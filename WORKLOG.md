@@ -2126,12 +2126,14 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
 - Tested: No code changed.
 - Left or unclear: Codex Astra is building the plan into the screens. Raj still gives the final OK on the design.
+
 ### 2026-12-26 13:52 - #257 - Codex (gpt-6.2-sol, high) - independent returns
 - Did: Worked six Saskatchewan farm building sale returns from the 2025 CRA forms. Added the sale calculations, settlements and T691 exemption workings for every case.
 - Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 1,040 tax amounts, six CPP month counts, 265 child benefit amounts and 137 minimum-tax amounts.
 - Added 2026-12-26 14:05: Worked return 07 through T691 Part 8. The full deduction leads to $1,519.16 in additional federal tax and $759.58 in Saskatchewan minimum tax.
 - Tested return 07: Both type checks and all 29 format tests passed. A second exact-arithmetic calculation matched the 279 listed amounts and the CPP month count. It also checked the published T691 workings and the same sale with a zero deduction.
 - Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
+
 ### 2026-12-26 13:49 - #254 - Codex gpt-6.3-astra - builder
 - Did: Added T5013 slips for limited and non-active partners, including line 12200, rent, investment income, taxes and CPP. Used the shared loss check and Forms T936, T657 and T691. Checked the CRA forms and guides with 10 ordinary lookups. No new rates. After review, extended the missing box 220 check to gross rent and rental charges. Clarified which province codes are fine and why box 212 goes on T691 row 5.
 - Tested: Both type checks and all 5,766 tests passed with the independent returns and review fixes. A $100 partnership loss tipped the example into minimum tax by one cent. A $99 loss did not. I tried 1,176 pairs of large entries without a crash. The new tests cover a $9,214.64 difference, a $4,271.93 claim on line 40427 and an unsure rental loss beside a known gain.
@@ -2166,7 +2168,33 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Made the one-line change from reviewer re-check 3. The class cost check (Folio S3-F4-C1, 1.90) now shows whenever something is left in the class and the price can matter, even if the sold building was an ordinary purchase.
 - Tested: Added the reviewer's kept shed example. No calculation changed. Type checks and all 5,815 tests passed.
 - Left or unclear: The reviewer looks at this line before the merge.
+
 ### 2026-12-26 14:31 - #262 - Opus 5.6 (coordinator)
 - Did: Recorded Raj's approval of the screen design. Split the real app into four tasks: the engine in the page, one T4 from start to estimate, the other slips and claims, and typing real returns into the page to compare.
 - Tested: No code changed.
 - Left or unclear: The first task has started. The design merges once its screens cover T5013 slips and farm buildings.
+
+### 2026-12-26 14:23 - #257 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm buildings sold with land at bd099733 against the CRA forms and guides. Asked for five fixes: sale timing asked when it cannot matter, inherited property refused, no question about an inheritance or gift, fences or dugouts not stopped, and an empty Class 6 row accepted. The CRA text supports taking selling costs off once after the deemed price.
+- Tested: 5,200 returns against my own calculator, 4,053 with amounts through T1 row 167 and no differences. 2,000 more against main with the sale rewritten as income and land gains, including benefits. 2,000 returns without a building sale against main, with seven status differences on an empty Class 6 row. 18 deliberate breaks, 16 caught. npm ci and type checks passed, 5,744 tests passed and the expected coverage test failed.
+- Left or unclear: The five fixes need a recheck. Screens, business equipment beside a building sale and the later T5013 join were not checked. Main has the same fence gap for land sold alone.
+
+### 2026-12-26 14:30 - #257 - Claude Opus 5.6 - reviewer re-check
+- Did: Rechecked 11a70454 after the five fixes and the join with main and T5013 slips. Approved.
+- Tested: Read each new text as the daughter, the widow, the farmer with two sale dates, the fenced quarter and the ordinary farmer. 983 building sales and 690 with a T5013 matched my own calculator, including minimum tax and T936. 99 returns were checked one cent either side of the T1A limit. All seven hand-worked returns match. 2,006 returns without a building sale match main exactly. npm ci, type checks and all 5,811 tests passed.
+- Left or unclear: Screens were not checked. T5013 slips with dividends, foreign income or a non-active partner were not tried with a building sale. Fences on land sold alone stay in #259.
+
+### 2026-12-26 14:39 - #257 - Claude Opus 5.6 - reviewer re-check 2
+- Did: Checked 2e953a03 against Folio S3-F4-C1, paragraphs 1.86 to 1.94. The land statement follows 1.93. Asked for two statement fixes: land sold by a connected person (1.88) and market value in the class share (1.90).
+- Tested: The statement appears exactly when a price moves, one cent either side. 388 returns with one quarter split into two entries matched my own calculator, including T657, T936 and minimum tax. 4,213 earlier returns gave the same answers as 11a70454. Type checks and all 5,812 tests passed.
+- Left or unclear: The two fixes need a recheck. Extra land with fences gets through until #259. Rental sales may need the same check for land a connected person sold. Screens were not checked.
+
+### 2026-12-26 14:43 - #257 - Claude Opus 5.6 - reviewer re-check 3
+- Did: Checked cbd00c86. Both statements use the agreed wording. Asked for one more fix: my suggested condition hid the class cost statement (1.90) when the limited building was one the farmer kept.
+- Tested: When each statement appears, one cent either side for 1.88, and what a no and a blank do. 4,692 earlier returns gave the same answers. Type checks and all 5,815 tests passed. The one-line fix type-checks and only the test that expects the old condition fails.
+- Left or unclear: The one-line fix needs a quick look. Fences stay in #259. Screens were not checked.
+
+### 2026-12-26 14:44 - #257 - Claude Opus 5.6 - reviewer re-check 4
+- Did: Checked 37f1512d. The class cost statement now also shows when a building kept in the class may be limited. Approved.
+- Tested: The new test fails with the old condition. 4,692 earlier returns gave the same answers. Type checks and all 5,815 tests passed.
+- Left or unclear: Fences on extra land stay in #259 and should be in before release. Rental sales may need the connected land check. Screens were not checked.
