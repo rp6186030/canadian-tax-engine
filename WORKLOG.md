@@ -1787,3 +1787,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added six 2025 Saskatchewan returns for homes and a cottage received from a spouse. The README shows how the costs and years combine, why the recent sale qualifies for the death exception, and why all six filers owe no minimum tax.
 - Tested: A separate exact-arithmetic script matched 897 tax amounts, 47 counts, 330 benefit amounts and all six T691 workings. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Compare these returns against the engine when issue #230 is integrated. Schedule 8 uses the printed five-digit codes requested for these returns.
+
+### 2026-12-25 19:44 - #230 - Codex GPT-6.3 Astra - builder
+- Did: Applied the seven review changes. A home a partner bought alone before the seller was born now gets a reason and no estimate. A joint purchase before birth remains invalid. Clarified whose years, costs and gain to report, including the exception for spouses living apart all year under a court order or written separation agreement.
+- Tested: Both type checks and all 5,303 tests passed. The new tests cover both rollover answers, a joint purchase before birth and a purchase in the birth year. No expected amount changed.
+- Left or unclear: The reviewer will recheck the birth-year rule and the separation exception.

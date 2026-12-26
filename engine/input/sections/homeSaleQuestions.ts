@@ -102,13 +102,13 @@ export function homeTransferQuestions(kind: 'death' | 'living', years: readonly 
   const q = HOME_SALE_QUESTIONS;
   return {
     kind: 'Did you receive the home or a share of it when your partner died, or while they were alive? Include a former spouse or common-law partner who transferred it during their lifetime. If unsure, check the transfer records.',
-    joint: 'Did you buy the home together and keep your share until the transfer? Answer no if your partner owned it alone. If you became co-owners later or are unsure, answer no to the transfer conditions.',
+    joint: 'Did you buy the home together and keep your share until the transfer? Answer no if your partner owned it alone until this transfer, even if the transfer gave you only part of it. If you already had a share that you did not buy together, or if you are unsure, answer no to the transfer conditions.',
     yearAcquired: 'What year did your partner buy it, alone or with you? Use the year ownership passed to them. For a home built on land they already owned, use the year they acquired the land.',
     yearTransferred: death ? 'What year did your partner die? If it was 2025, also answer yes to the change in marital status.'
       : 'What year did your partner transfer their share to you? If unsure, check the transfer records.',
     rolloverConfirmed: [
       'Can you confirm these transfer conditions? Answer no if unsure.',
-      death ? `- You inherited the share directly from your spouse or common-law partner. It became yours unconditionally within ${v.homeRolloverMonths.multiplier} months of death or within an extension the CRA allowed.`
+      death ? `- The share passed directly to you because your spouse or common-law partner died, whether through a will, by law or because both names were on the title. It became yours unconditionally within ${v.homeRolloverMonths.multiplier} months of death or within an extension the CRA allowed.`
         : '- You received the share directly from a current or former spouse or common-law partner.',
       death ? '- Your partner’s tax cost passed to you as usual. The person who handled the estate did not opt out. If unsure, ask them. You do not need the cost amount if this is the only home you designate and you cover all years or all but one.'
         : '- Your partner’s tax cost carried over to you under the spousal rollover rule (subsection 73(1)). They did not opt out. Check their return or ask them if unsure.',
@@ -123,8 +123,9 @@ export function homeTransferQuestions(kind: 'death' | 'living', years: readonly 
     principalYears: [
       death ? 'Before the year of death, which years could your partner have designated this home as their principal residence? Include all those years, even if they never filed a designation.'
         : 'Before the transfer year, which years did your partner designate this home as their principal residence? Check their Form T2091(IND). Do not assume they designated every year they lived there.',
-      '- Count years when your partner owned it and they, their current or former spouse or common-law partner, or their child lived there, even briefly.',
-      '- Leave out years they designated another home. Select none if no years qualify. If unsure, check the records before continuing.',
+      '- Count years when your partner owned it and someone here lived there, even briefly: your partner, you as their spouse or common-law partner, another current or former spouse or common-law partner of theirs, or their child.',
+      '- Leave out years when your partner designated another home. Also leave out years when you designated another home while you were their spouse or common-law partner all year, unless you lived apart all year under a court order or written separation agreement. Select none if no years qualify. If unsure, check the records before continuing.',
+      ...death ? [] : ['- If your partner never completed that form, do not select none for that reason alone. For a transfer before 2016, they may not have had to file it. For a later transfer, ask the CRA whether they can still make a late designation. Check before continuing.'],
     ].join('\n'),
     designatedYears: [
       'From the year of death or transfer through 2025, which years do you designate this home as your principal residence?',
@@ -135,18 +136,24 @@ export function homeTransferQuestions(kind: 'death' | 'living', years: readonly 
     ].join('\n'),
     designationConfirmed: [
       'Can you confirm the years in both lists? Answer no if unsure.',
-      '- Each year meets the rules above. For your partner’s years, check the family rules below for their family too.',
-      ...family,
+      '- Each year meets the rules above.',
+      `- If the sale included land, all of it served the home and the entire lot was no more than ${v.residenceLandHectares.multiplier} hectare.`,
+      '- From the year of death or transfer on, neither you nor your family designated a different home for the same year. If you bought this home together, this also applies to your earlier years.',
+      '- For the years before the death or transfer, neither your partner nor their family designated a different home for the same year. You count as their family only for years when you were their spouse or common-law partner all year. If they owned this home alone, a home you designated before then does not matter.',
+      '- For each person, family means anyone who was their spouse or common-law partner all year, unless they lived apart all year under a court order or written separation agreement.',
+      `- It also includes their children who were under ${age} all year and did not have a spouse or common-law partner at any time that year.`,
+      '- If the person met that same age and relationship test, count their parents. Also count brothers and sisters who met the test.',
       ...years.some(y => y < Number(v.residencePartnerYear.multiplier)) ? [q.earlierPartners] : [],
     ].join('\n'),
-    proceeds: 'What was the sale price before expenses for everything you sold? Include the share you received and any share you already owned. Enter all amounts in Canadian dollars.',
+    proceeds: 'What was the sale price before expenses for everything you sold? Include the share you received and any share you already owned. If someone else still owned part of the home, enter only your share of this and every other amount. Enter all amounts in Canadian dollars.',
     outlaysAndExpenses: q.outlaysAndExpenses + ' Include the costs for both shares if you sold both.',
     adjustedCostBase: 'What was the adjusted cost base of any share you already owned, plus capital improvements you paid for after the transfer? Include your original buying costs. Leave out repairs and the share you received. Enter 0.00 if none.',
     carriedCost: 'What was your partner’s adjusted cost base for the share you received? Include their purchase cost, buying costs and capital improvements. Leave out repairs. Do not use the value at death or separation. If unsure, check their records.',
     ...!death && { gainIsMine: [
       'Have you confirmed that the entire remaining gain belongs on your return? Answer no if unsure.',
-      '- If you are still married or common-law, your partner may have to report the gain on the share they transferred.',
-      '- If you separated, you may need a joint signed election. Check Guide T4037 or ask the CRA before answering.',
+      '- If you were still married or common-law when you sold, your partner may have to report the gain on the share they transferred.',
+      '- If you were separated but still married, you may need a joint signed election. Check Guide T4037 or ask the CRA before answering.',
+      '- If you were already divorced or no longer common-law partners when you sold, or your partner had died, the gain usually stays with you.',
     ].join('\n') },
   };
 }

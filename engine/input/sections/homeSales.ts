@@ -147,7 +147,7 @@ function read(reader: Reader, raw: unknown, path: string, otherYear: boolean): H
 
 export const homeSales: Section<readonly HomeSale[]> = {
   none: [], read,
-  reasons(sales, path) {
+  reasons(sales, path, person) {
     const reasons: UnsupportedReason[] = [];
     for (const s of sales) {
       const at = `${path}[${s.index}].`;
@@ -159,7 +159,11 @@ export const homeSales: Section<readonly HomeSale[]> = {
         code: 'HOME_SALE_CONDITIONS', cra: 'Schedule 3 and Guide T4037',
         message: 'Check the sale conditions for this type of property. BrightTax cannot estimate a sale outside those conditions.',
       }));
-      if (s.spouseTransfer && !s.spouseTransfer.rolloverConfirmed) reasons.push(reasonAt(at + 'spouseTransfer.rolloverConfirmed', {
+      if (s.spouseTransfer && !s.spouseTransfer.joint && s.yearAcquired < person.birthYear) reasons.push(reasonAt(at + 'yearAcquired', {
+        code: 'HOME_BEFORE_BIRTH', cra: 'Income Tax Folio S1-F3-C2, paragraphs 2.20 and 2.71',
+        message: 'Your partner owned this home before you were born. The CRA counts an earlier year only if you lived in Canada that year, and does not say how to work out this case. Ask the CRA before you file.',
+      }));
+      else if (s.spouseTransfer && !s.spouseTransfer.rolloverConfirmed) reasons.push(reasonAt(at + 'spouseTransfer.rolloverConfirmed', {
         code: 'HOME_ROLLOVER', cra: 'Income Tax Folio S1-F3-C2, paragraphs 2.69 to 2.72',
         message: 'BrightTax needs one direct transfer from a spouse or partner at their tax cost. Check the transfer records and both ownership histories. A different cost or different years for two shares can change the gain.',
       }));

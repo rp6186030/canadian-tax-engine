@@ -219,6 +219,34 @@ test('only earlier years still require confirmation and count towards box 3, onc
   invalid([earlier, overlap], 'homeSales[1].designatedYears[0]');
 });
 
+const beforeBirth = { ...full, yearAcquired: 1984, designatedYears: [2020, 2021, 2022, 2023, 2024, 2025],
+  spouseTransfer: { ...death, joint: false, yearTransferred: 2020, principalYears: Array.from({ length: 36 }, (_, i) => 1984 + i) } };
+
+test.each([true, false])('a partner bought alone before the seller was born, rollover confirmed %s', rolloverConfirmed => {
+  // Folio 2.20 and 2.71: deemed ownership does not establish the recipient’s residence in 1984 and 1985.
+  const home = { ...beforeBirth, spouseTransfer: { ...beforeBirth.spouseTransfer, rolloverConfirmed } };
+  expect(run([home], { birthYear: 1986 })).toEqual({ status: 'unsupported', reasons: [{
+    field: 'homeSales[0].yearAcquired', code: 'HOME_BEFORE_BIRTH', cra: 'Income Tax Folio S1-F3-C2, paragraphs 2.20 and 2.71',
+    message: 'Your partner owned this home before you were born. The CRA counts an earlier year only if you lived in Canada that year, and does not say how to work out this case. Ask the CRA before you file.',
+  }] });
+});
+
+test('a joint purchase before the seller was born remains invalid', () => {
+  const home = { ...beforeBirth, spouseTransfer: { ...beforeBirth.spouseTransfer, joint: true } };
+  expect(run([home], { birthYear: 1986 })).toEqual({ status: 'invalid', problems: [{
+    field: 'homeSales[0].yearAcquired', message: 'Check the year you acquired the property. It is before your year of birth.',
+  }] });
+});
+
+test('the original purchase may be in the seller’s birth year', () => {
+  // 1984–2019 plus 2020–2025 covers all 42 years, so Schedule 3 uses box 1.
+  const a = estimate([beforeBirth], { birthYear: 1984 });
+  expect(a.row('9955', 'T2091(IND)', 'Property 1')?.value).toEqual(count(1984));
+  expect(a.row('9956', 'T2091(IND)', 'Property 1')?.value).toEqual(count(42));
+  expect(a.row('17900')?.value).toEqual(count(1));
+  expect(a.row('15800')).toBeUndefined();
+});
+
 test('the earliest original year, same-year transfer, and applicable costs', () => {
   // 1982 through 2025 = 44 years. Two earlier years plus 2024 plus one exempt 4/44 of 110000.
   const old = { ...sale, yearAcquired: 1982, proceeds: '220000.00', spouseTransfer: { ...share, principalYears: [1982, 2023] } };
