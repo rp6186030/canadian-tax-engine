@@ -2434,3 +2434,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the shared purchase wording, app scope review and join at a10f8dbe. Approved.
 - Tested: Three text variants, four purchase confirmation paths, 895 response comparisons, 6,600 tests, the app build and Chrome browser suite.
 - Left or unclear: No open findings in the recheck.
+
+### 2026-12-26 17:50 CST - #264 - Codex - hand-worked app slips
+- Did: Added three 2025 Saskatchewan returns for mixed slips, T4E only, and T5 with T3 only. Committed the form workings at b2b1d35f before running the engine. The first comparison exposed a missed dividend-credit add-back in T2209 note 4 and showed that unused T1 lines 25700 and 41600 are blank for the two no-T4 returns. Reworked the credit from the form and recorded the correction at 1f27df4a.
+- Tested: Checked the slip amounts and settlements again with exact fractions. The final comparison found no engine amount differences. The mixed return owes $1,503.68, the T4E-only return gets $1,089.32 back, and the T5/T3 return owes $4,970.51. All 6,605 npm tests passed.
+- Left or unclear: The fixtures cover the engine results. The new app entry screens are outside this task.
