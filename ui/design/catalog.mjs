@@ -2,6 +2,9 @@
 export const groups = {
   Work: {
     t4Slips: 'T4 · Employment income',
+    wageLossReplacement:'Wage-loss replacement plan',
+    clergyResidence:'Clergy residence · T1223',
+    deferredSecurityOptions:'Deferred stock options · T1212',
     otherEmploymentIncome: 'Tips and occasional earnings',
     otherDues: 'Dues outside a T4',
     employmentExpenses: 'Employment expenses · T777',
@@ -17,6 +20,8 @@ export const groups = {
     dividendsWithoutSlip: 'Dividends without a slip',
     foreignIncome: 'Foreign income and tax',
     investmentExpenses: 'Investment expenses',
+    jointInvestmentConditions:'Joint investments',
+    businessInvestmentLoss:'Business investment loss',
     capitalGains: 'Capital gains and losses',
     rrsp: 'RRSP contributions',
     rrspRepayments: 'HBP and LLP repayments',
@@ -28,14 +33,17 @@ export const groups = {
   },
   'Business and rental': {
     farming: 'Farming · T2042',
+    agriInvest:'AgriInvest withdrawals',
+    farmCca:'Farm machinery and equipment sales',
     selfEmployment: 'Sole owner · T2125',
     businessVehicle: 'Business vehicle',
-    businessCca: 'Equipment depreciation',
-    rentalIncome: 'Rental income and depreciation · T776',
+    businessCca: 'Equipment depreciation and sales',
+    rentalIncome: 'Rental income, co-ownership and sales · T776',
   },
   Family: {
     partner: 'Spouse or common-law partner',
     partnerTransfers: 'Transfers from your partner',
+    spousalPlan:'Spousal RRSP or RRIF · T2205',
     pensionSplit: 'Pension splitting · T1032',
     dependentChildren: 'Dependent children',
     childCare: 'Child care expenses',
@@ -51,6 +59,7 @@ export const groups = {
   },
   Home: {
     northernResidents: 'Northern residents · T2222',
+    homeSales:'Home, cottage and land sales · T2091',
     homeBuyers: 'Home buyers’ amounts',
     homeAccessibility: 'Home accessibility',
     multigenerationalRenovations: 'Multigenerational renovations',
@@ -73,6 +82,9 @@ export const groups = {
   'Past years': {
     netCapitalLosses: 'Net capital losses of other years',
     nonCapitalLosses: 'Non-capital losses of other years',
+    rdspRepayment:'Disability savings plan repayments',
+    restrictedFarmLosses:'Restricted farm losses',
+    minimumTaxCarryover:'Minimum tax from previous years · T691',
     taxInstalments: 'Tax instalments for 2025',
   },
 };
@@ -91,9 +103,14 @@ export const samples = {
   'business-vehicle/01-freelancer-running-costs': 'Freelancer with a vehicle',
   'rental/01-single-property-profit': 'Landlord with one property',
   'pension-split/01-age-70-maximum': 'Retired couple splitting pension income',
-  'minimum-tax/02-600k-first-owed': 'Why an estimate stops',
+  'minimum-tax/08-negative-taxable-owed': 'Why an estimate stops',
   '14-rrsp-partial': 'T4 and RRSP contributions',
   '11-ei-one-dollar': 'No refund or balance owing',
   'northern-residents/01-zone-a-teacher': 'Northern teacher · Zone A',
   'farming/01-grain-and-crop-insurance': 'Grain farmer · Wheat and canola',
+  'equipment-sale/01-carpenter-two-class-8-sales':'Carpenter who sold equipment',
+  'rental-sale/05-half-owner-keeps-second-rental':'Landlord who sold a shared rental',
+  'home-sale/03-home-and-cottage':'Home and cottage sales',
+  'home-from-spouse/02-sole-owner-cottage-years':'Home received from a spouse',
+  'minimum-tax-owed/01-job-and-investment-land':'Land sale with minimum tax owing',
 };

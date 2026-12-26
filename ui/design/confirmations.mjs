@@ -2,6 +2,20 @@
 // engine lines (zero is the question), or sentences for single-paragraph prompts.
 // Examples, alternative ways to qualify and any-of questions are plain text.
 const reviewed = {
+'WAGE_LOSS_QUESTION':'1-4','JOINT_INVESTMENT_QUESTION':'1-5 8','BUSINESS_INVESTMENT_LOSS_QUESTIONS.meetsConditions':'1 2 5 7-11 15','CLERGY_QUESTIONS.amountsConfirmed':'1-5','CLERGY_QUESTIONS.costsConfirmed':'1-3 5-12','DEFERRED_SECURITY_OPTIONS_QUESTIONS.meetsConditions':'1-5','RESTRICTED_FARM_LOSS_QUESTIONS.meetsConditions':'1 2','SPOUSAL_PLAN_QUESTIONS.meetsConditions':'1 2','RDSP_REPAYMENT':'2 3','saleConditions.home':'1-8 10-12','saleConditions.personalLand':'1-8','saleConditions.investmentLand':'1-8','HOME_SALE_QUESTIONS.designationConfirmed':'1-4','designationConditions.early':'1-4','rentalSaleConditions.true':'1-10 12-15','rentalSaleConditions.false':'1-9',
+'death.early.meetsConditions':'1-8 10-12',
+'death.early.rolloverConfirmed':'1-6',
+'death.early.designationConfirmed':'1-4',
+'death.recent.meetsConditions':'1-8 10-12',
+'death.recent.rolloverConfirmed':'1-6',
+'death.recent.designationConfirmed':'1-4',
+'living.early.meetsConditions':'1-8 10-12',
+'living.early.rolloverConfirmed':'1-6',
+'living.early.designationConfirmed':'1-4',
+'living.recent.meetsConditions':'1-8 10-12',
+'living.recent.rolloverConfirmed':'1-6',
+'living.recent.designationConfirmed':'1-4',
+
   ADOPTION_CONDITIONS_QUESTION: '1 2 4 5',
   'ADULT_CARE_QUESTIONS.eligibleDependantConditions': '1-5 9 10 13-15',
   'ADULT_CARE_QUESTIONS.meetsConditions': '2-4 6 9 13-15 17 19 20 22 24-26 30 32-34 37-40',
@@ -52,9 +66,9 @@ const reviewed = {
   t3ConditionsQuestion: '1-3 5 6 9',
   AWARD_CONDITIONS: '2-11',
   WITHDRAWAL_CONDITIONS: '1-5',
-  'VOLUNTEER_HOURS_QUESTIONS.firefighter': '1 2 7',
-  'VOLUNTEER_HOURS_QUESTIONS.searchAndRescue': '1 2 7',
-  'VOLUNTEER_HOURS_QUESTIONS.medicalFirstResponder': '1-5',
+  'VOLUNTEER_HOURS_QUESTIONS.firefighter': '1 2 5',
+  'VOLUNTEER_HOURS_QUESTIONS.searchAndRescue': '1 2 5',
+  'VOLUNTEER_HOURS_QUESTIONS.medicalFirstResponder': '1 2',
 };
 const segmenter = new Intl.Segmenter('en-CA', { granularity: 'sentence' });
 const split = (text) => Array.from(segmenter.segment(text), (s) => s.segment.trim());
@@ -137,7 +151,7 @@ export function confirmation(key, text, rental) {
   key = key
     .replace('OTHER_DEPENDANT_QUESTIONS.care.', 'ADULT_CARE_QUESTIONS.')
     .replace('CHILD_QUESTIONS.disability.', 'CHILD_DISABILITY_QUESTIONS.');
-  const business = /^(selfEmployment|businessVehicle|businessCca|rental|rentalCca)ConditionsQuestion/.test(key);
+  const business = key.startsWith("agriConditions.") || /^(selfEmployment|businessVehicle|businessCca|farmCca|rental|rentalCca)ConditionsQuestion/.test(key);
   const group = key.startsWith('EMPLOYMENT_EXPENSE_GROUPS.') || key.startsWith('farmingConditionsQuestion.');
   if (!business && !group && !(key in reviewed)) return;
   if (key === 'farmingConditionsQuestion.confirm' || key === 'EMPLOYMENT_EXPENSES_QUESTION')

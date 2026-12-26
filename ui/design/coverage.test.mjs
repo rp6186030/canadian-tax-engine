@@ -28,9 +28,9 @@ test('every leaf in the four conditional sections has a labelled control and a t
   const run = renderContext();
   const map = readFileSync('ui/design/README.md', 'utf8');
   run(`
-    selected=new Set([...Object.keys(claimScreens),'t4Slips']);
+    selected=new Set([...Object.keys(claimScreens),'t4Slips','t4aSlips']);
     values={
-      'farming.agriPrograms':'false','farming.method':'cash',
+      'farming.agriPrograms':'false','farming.method':'cash','t4aSlips.0.box048':'100',
       'northernResidents.qualifies':'true','t4Slips.0.box31':'1',
       'fhsa.openedFirstIn2025':'false',hasWithdrawals:'true',
       'fhsa.withdrawals.firstQualifyingIn2024':'true','fhsa.withdrawals.priorTaxableWithdrawal':'true'
@@ -40,7 +40,9 @@ test('every leaf in the four conditional sections has a labelled control and a t
   for (const id of ['farming', 'northernResidents', 'fhsa', 'disabilitySupports']) {
     assert(run('picker()').includes('id="' + id + '"'));
     const html = run('page="' + id + '";entry()');
+    const alternate=id==='farming'?run("values['farming.method']='accrual';entry()"):'';
     function verify(type, path) {
+      if(path==='farming.t4aReportedEarlier'){assert(alternate.includes('name="'+path+'"'));return;}
       if (typeof type === 'object' && !Array.isArray(type)) {
         for (const [key, v] of Object.entries(type)) verify(v, path + '.' + (key === 'repeat' ? '0' : key));
         return;
@@ -71,7 +73,7 @@ function renderContext() {
   };
   const context = createContext({ document: stub, window: stub });
   const run = (source) => runInContext(source, context);
-  for (const file of ['preview.js', 'answers.js', 'claims.js', 'design.js'])
+  for (const file of ['preview.js', 'answers.js', 'sales.js', 'claims.js', 'design.js'])
     run(readFileSync('ui/design/' + file, 'utf8'));
   return run;
 }

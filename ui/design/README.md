@@ -43,8 +43,11 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 
 | Entry or question | Screen | When |
 | --- | --- | --- |
+| `minimumTaxCarryover` | Minimum tax from previous years · T691 | Past years selection |
 | `benefits` | Child and groceries benefits | Government benefits selection |
 | `northernResidents` | Northern residents · T2222 | Home selection |
+| `deferredSecurityOptions` | Deferred stock options · T1212 | Work selection |
+| `wageLossReplacement` | Wage-loss replacement plan | Work selection |
 | `partner` | Spouse or common-law partner | Married or common-law |
 | `statusChangedIn2025` | About you | Before the picker |
 | `partnerTransfers` | Transfers from your partner | Family selection |
@@ -59,22 +62,27 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `cppElection` | CPP election | Savings and investments selection |
 | `t4rifSlips` | T4RIF · Retirement income | Savings and investments selection |
 | `pensionFromSpouseDeath` | T4A, T4RIF or T4RSP | First selected pension slip |
-| `businessCca` | Equipment depreciation | Business and rental selection |
+| `businessCca` | Equipment depreciation and sales | Business and rental selection |
+| `farmCca` | Farm machinery and equipment sales | Business and rental selection |
 | `selfEmployment` | Sole owner · T2125 | Business and rental selection |
 | `farming` | Farming · T2042 | Business and rental selection |
+| `agriInvest` | AgriInvest withdrawals | Business and rental selection |
 | `businessVehicle` | Business vehicle | Business and rental selection |
-| `rentalIncome` | Rental income and depreciation · T776 | Business and rental selection |
+| `rentalIncome` | Rental income, co-ownership and sales · T776 | Business and rental selection |
 | `rrspRepayments` | HBP and LLP repayments | Savings and investments selection |
 | `t4Slips` | T4 · Employment income | Work selection |
 | `t4aSlips` | T4A · Pension, awards and other income | Savings and investments selection |
 | `scholarships` | Scholarships and bursaries · T4A box 105 | School selection |
+| `rdspRepayment` | Disability savings plan repayments | Past years selection |
 | `t4rspSlips` | T4RSP · RRSP income | Savings and investments selection |
+| `spousalPlan` | Spousal RRSP or RRIF · T2205 | Family selection |
 | `t4eSlips` | T4E · Employment insurance | Government benefits selection |
 | `t5007Slips` | T5007 · Workers’ compensation and social assistance | Government benefits selection |
 | `rrsp` | RRSP contributions | Savings and investments selection |
 | `t3Slips` | T3 · Trust income | Savings and investments selection |
 | `t3Conditions` | T3 · Trust income | Savings and investments selection |
 | `t5Slips` | T5 · Investment income | Savings and investments selection |
+| `jointInvestmentConditions` | Joint investments | Savings and investments selection |
 | `foreignIncome` | Foreign income and tax | Savings and investments selection |
 | `foreignIncomeConditions` | Foreign income or T5 | Foreign income selected or foreign boxes on T5 |
 | `foreignTaxConditions` | Foreign income or T5 | Foreign income selected or foreign boxes on T5 |
@@ -101,11 +109,15 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `medicalExpenses` | Medical expenses | Health selection |
 | `otherDues` | Dues outside a T4 | Work selection |
 | `investmentExpenses` | Investment expenses | Savings and investments selection |
+| `clergyResidence` | Clergy residence · T1223 | Work selection |
 | `movingExpenses` | Moving for work | Work selection |
 | `otherEmploymentIncome` | Tips and occasional earnings | Work selection |
 | `employmentExpenses` | Employment expenses · T777 | Work selection |
 | `capitalGains` | Capital gains and losses | Savings and investments selection |
+| `homeSales` | Home, cottage and land sales · T2091 | Home selection |
+| `businessInvestmentLoss` | Business investment loss | Savings and investments selection |
 | `nonCapitalLosses` | Non-capital losses of other years | Past years selection |
+| `restrictedFarmLosses` | Restricted farm losses | Past years selection |
 | `netCapitalLosses` | Net capital losses of other years | Past years selection |
 | `supportPayments` | Support paid or received | Family selection |
 | `taxYear` | About you | Fixed at 2025 |
@@ -167,6 +179,11 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `cgebConditions.single` | Child and groceries benefits | Stable household without partner |
 | `ccbChildConditions.single` | Child and groceries benefits | Stable household without partner |
 | `cgebChildConditions.single` | Child and groceries benefits | Stable household without partner |
+| `BUSINESS_INVESTMENT_LOSS_QUESTIONS.grossLoss` | Business investment loss | Savings and investments selection |
+| `BUSINESS_INVESTMENT_LOSS_QUESTIONS.priorDeductions` | Business investment loss | Savings and investments selection |
+| `BUSINESS_INVESTMENT_LOSS_QUESTIONS.priorReductions` | Business investment loss | Savings and investments selection |
+| `BUSINESS_INVESTMENT_LOSS_QUESTIONS.election` | Business investment loss | Savings and investments selection |
+| `BUSINESS_INVESTMENT_LOSS_QUESTIONS.meetsConditions` | Business investment loss | Savings and investments selection |
 | `CWB_DEPENDANT_QUESTION` | Canada workers benefit · RC210 | Government benefits selection |
 | `CWB_CONDITIONS_QUESTION` | Canada workers benefit · RC210 | Government benefits selection |
 | `CWB_PARTNER_QUESTIONS.isEligibleSpouse` | Canada workers benefit · RC210 | Workers benefit with a partner |
@@ -176,6 +193,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `CWB_PARTNER_QUESTIONS.advancedBasic` | Canada workers benefit · RC210 | Workers benefit with a partner |
 | `CWB_PARTNER_QUESTIONS.claimBasic` | Canada workers benefit · RC210 | Workers benefit with a partner |
 | `CWB_ADVANCES_QUESTION` | Canada workers benefit · RC210 | Government benefits selection |
+| `CWB_EXEMPT_QUESTION` | Canada workers benefit · RC210 | Government benefits selection |
 | `CAPITAL_GAINS_QUESTION` | Capital gains and losses | Savings and investments selection |
 | `CHILD_CARE_QUESTIONS.children` | Child care expenses | Family selection |
 | `CHILD_CARE_QUESTIONS.otherPerson` | Child care expenses | Family selection |
@@ -184,6 +202,8 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `CHILD_CARE_QUESTIONS.claimed` | Child care expenses | Family selection |
 | `CHILD_CARE_QUESTIONS.situation` | Child care expenses | Family selection |
 | `CHILD_CARE_QUESTIONS.program` | Child care expenses | Family selection |
+| `CHILD_CARE_QUESTIONS.fullTimeWeeks` | Child care expenses | Family selection |
+| `CHILD_CARE_QUESTIONS.months` | Child care expenses | Family selection |
 | `CHILD_CARE_QUESTIONS.meetsConditions` | Child care expenses | Family selection |
 | `CHILD_DISABILITY_QUESTIONS.disability` | Dependent children | Family selection |
 | `CHILD_DISABILITY_QUESTIONS.caregiverAmount` | Dependent children | Family selection |
@@ -205,6 +225,16 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `CHILD_QUESTIONS.netIncome` | Dependent children | Family selection |
 | `CHILD_QUESTIONS.claim` | Dependent children | Family selection |
 | `CHILD_QUESTIONS.eligibleDependantConditions` | Dependent children | Family selection |
+| `CLERGY_QUESTIONS.statusConfirmed` | Clergy residence · T1223 | Work selection |
+| `CLERGY_QUESTIONS.functionConfirmed` | Clergy residence · T1223 | Work selection |
+| `CLERGY_QUESTIONS.amountsConfirmed` | Clergy residence · T1223 | Work selection |
+| `CLERGY_QUESTIONS.costsConfirmed` | Clergy residence · T1223 | Work selection |
+| `CLERGY_QUESTIONS.homeOfficeOtherJob` | Clergy residence · T1223 | Work selection |
+| `CLERGY_QUESTIONS.partMonthsCount` | Clergy residence · T1223 | Work selection |
+| `CLERGY_QUESTIONS.newWorkplaceDeduction` | Clergy residence · T1223 | Work selection |
+| `DEFERRED_SECURITY_OPTIONS_QUESTIONS.openingBalance` | Deferred stock options · T1212 | Work selection |
+| `DEFERRED_SECURITY_OPTIONS_QUESTIONS.benefitsNoLongerDeferred` | Deferred stock options · T1212 | Work selection |
+| `DEFERRED_SECURITY_OPTIONS_QUESTIONS.meetsConditions` | Deferred stock options · T1212 | Work selection |
 | `DISABILITY_CONDITIONS_QUESTION` | Disability amount for yourself | Health selection |
 | `DISABILITY_SUPPORTS_HELP` | Disability supports · T929 | Health selection |
 | `DISABILITY_SUPPORTS_QUESTIONS.paid` | Disability supports · T929 | Health selection |
@@ -223,9 +253,13 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `EMPLOYEE_GST_AMOUNTS` | Employee GST/HST rebate | Work selection |
 | `EMPLOYEE_GST_CONDITIONS` | Employee GST/HST rebate | Work selection |
 | `EMPLOYMENT_EXPENSES_QUESTION` | Employment expenses · T777 | Work selection |
+| `EXPENSE_METHOD_QUESTION` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Everyone` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Contract and T2200` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Legal or accounting fees` | Employment expenses · T777 | Work selection |
+| `EMPLOYMENT_EXPENSE_GROUPS.Advertising and promotion` | Employment expenses · T777 | Work selection |
+| `EMPLOYMENT_EXPENSE_GROUPS.Travel meals` | Employment expenses · T777 | Work selection |
+| `EMPLOYMENT_EXPENSE_GROUPS.Client entertainment` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Work travel` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Lodging` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Vehicle` | Employment expenses · T777 | Work selection |
@@ -258,7 +292,94 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `HOME_BUYERS_SK_AMOUNT_QUESTION` | Home buyers’ amounts | Home selection |
 | `HOME_BUYERS_FEDERAL_CONDITIONS_QUESTION` | Home buyers’ amounts | Home selection |
 | `HOME_BUYERS_SK_CONDITIONS_QUESTION` | Home buyers’ amounts | Home selection |
+| `HOME_SALE_QUESTIONS.type` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.yearAcquired` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.proceeds` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.adjustedCostBase` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.outlaysAndExpenses` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.meetsConditions` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.home` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.personalLand` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.investmentLand` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.earlierPartners` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.held365Days` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.lifeEvents` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.designatedYears` | Home, cottage and land sales · T2091 | Home selection |
+| `HOME_SALE_QUESTIONS.designationConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `saleConditions.home` | Home, cottage and land sales · T2091 | Home selection |
+| `saleConditions.investmentLand` | Home, cottage and land sales · T2091 | Home selection |
+| `saleConditions.personalLand` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.kind` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.joint` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.yearAcquired` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.yearTransferred` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.rolloverConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.meetsConditions` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.held365Days` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.lifeEvents` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.principalYears` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.designatedYears` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.designationConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.proceeds` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.outlaysAndExpenses` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.adjustedCostBase` | Home, cottage and land sales · T2091 | Home selection |
+| `death.recent.carriedCost` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.kind` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.joint` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.yearAcquired` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.yearTransferred` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.rolloverConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.meetsConditions` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.held365Days` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.lifeEvents` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.principalYears` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.designatedYears` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.designationConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.proceeds` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.outlaysAndExpenses` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.adjustedCostBase` | Home, cottage and land sales · T2091 | Home selection |
+| `death.early.carriedCost` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.kind` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.joint` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.yearAcquired` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.yearTransferred` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.rolloverConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.meetsConditions` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.held365Days` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.lifeEvents` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.principalYears` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.designatedYears` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.designationConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.proceeds` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.outlaysAndExpenses` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.adjustedCostBase` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.carriedCost` | Home, cottage and land sales · T2091 | Home selection |
+| `living.recent.gainIsMine` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.kind` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.joint` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.yearAcquired` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.yearTransferred` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.rolloverConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.meetsConditions` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.held365Days` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.lifeEvents` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.principalYears` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.designatedYears` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.designationConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.proceeds` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.outlaysAndExpenses` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.adjustedCostBase` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.carriedCost` | Home, cottage and land sales · T2091 | Home selection |
+| `living.early.gainIsMine` | Home, cottage and land sales · T2091 | Home selection |
+| `designationConditions.early` | Home, cottage and land sales · T2091 | Home selection |
 | `INVESTMENT_EXPENSES_QUESTION` | Investment expenses | Savings and investments selection |
+| `JOINT_ENTRY_HELP.t5Slips` | Joint investments | Savings and investments selection |
+| `JOINT_ENTRY_HELP.t3Slips` | Joint investments | Savings and investments selection |
+| `JOINT_ENTRY_HELP.dividendsWithoutSlip` | Joint investments | Savings and investments selection |
+| `JOINT_ENTRY_HELP.otherInterest` | Joint investments | Savings and investments selection |
+| `JOINT_ENTRY_HELP.foreignIncome` | Joint investments | Savings and investments selection |
+| `JOINT_ENTRY_HELP.capitalGains` | Joint investments | Savings and investments selection |
+| `JOINT_INVESTMENT_QUESTION` | Joint investments | Savings and investments selection |
 | `MEDICAL_EXPENSES_QUESTION` | Medical expenses | Health selection |
 | `MEDICAL_CONDITIONS_QUESTION` | Medical expenses | Health selection |
 | `MEDICAL_CARE_QUESTION` | Medical expenses | Health selection |
@@ -295,6 +416,8 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `PARTNER_QUESTIONS.statusChangedIn2025` | About you | Before the picker |
 | `PARTNER_QUESTIONS.hasDependants` | About you | Before the picker |
 | `PARTNER_QUESTIONS.netIncome` | Spouse or common-law partner | Married or common-law |
+| `PARTNER_QUESTIONS.rdspIncome` | Spouse or common-law partner | Married or common-law |
+| `PARTNER_QUESTIONS.rdspRepayment` | Spouse or common-law partner | Married or common-law |
 | `PARTNER_QUESTIONS.claimPartnerAmount` | Spouse or common-law partner | Married or common-law |
 | `PARTNER_QUESTIONS.caregiver` | Spouse or common-law partner | Married or common-law |
 | `PARTNER_QUESTIONS.meetsConditions` | Spouse or common-law partner | Married or common-law |
@@ -325,40 +448,68 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `SPOUSE_DEATH_QUESTION` | T4A, T4RIF or T4RSP | First selected pension slip |
 | `OTHER_BOXES` | T4A · Pension, awards and other income | Savings and investments selection |
 | `BOX018_QUESTION` | T4A · Pension, awards and other income | Savings and investments selection |
-| `omitRentalCca` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalConditionsQuestion` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.1.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 1 |
-| `rentalCcaFieldHelp.1.ordinaryRate` | Rental income and depreciation · T776 | Rental instructions, class 1 |
-| `rentalCcaFieldHelp.1.class` | Rental income and depreciation · T776 | Rental instructions, class 1 |
-| `rentalCcaFieldHelp.1.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 1 |
-| `rentalCcaFieldHelp.1.additions` | Rental income and depreciation · T776 | Rental instructions, class 1 |
-| `rentalCcaFieldHelp.12.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 12 |
-| `rentalCcaFieldHelp.12.class` | Rental income and depreciation · T776 | Rental instructions, class 12 |
-| `rentalCcaFieldHelp.12.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 12 |
-| `rentalCcaFieldHelp.12.additions` | Rental income and depreciation · T776 | Rental instructions, class 12 |
-| `rentalCcaFieldHelp.3.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 3 |
-| `rentalCcaFieldHelp.3.ordinaryRate` | Rental income and depreciation · T776 | Rental instructions, class 3 |
-| `rentalCcaFieldHelp.3.class` | Rental income and depreciation · T776 | Rental instructions, class 3 |
-| `rentalCcaFieldHelp.3.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 3 |
-| `rentalCcaFieldHelp.3.additions` | Rental income and depreciation · T776 | Rental instructions, class 3 |
-| `rentalCcaFieldHelp.6.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 6 |
-| `rentalCcaFieldHelp.6.ordinaryRate` | Rental income and depreciation · T776 | Rental instructions, class 6 |
-| `rentalCcaFieldHelp.6.class` | Rental income and depreciation · T776 | Rental instructions, class 6 |
-| `rentalCcaFieldHelp.6.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 6 |
-| `rentalCcaFieldHelp.6.additions` | Rental income and depreciation · T776 | Rental instructions, class 6 |
-| `rentalCcaFieldHelp.8.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 8 |
-| `rentalCcaFieldHelp.8.class` | Rental income and depreciation · T776 | Rental instructions, class 8 |
-| `rentalCcaFieldHelp.8.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 8 |
-| `rentalCcaFieldHelp.8.additions` | Rental income and depreciation · T776 | Rental instructions, class 8 |
-| `rentalCcaConditionsQuestion` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaConditionsQuestion.opening` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalConditionsQuestion.example` | Rental income and depreciation · T776 | Fixed example with these costs |
+| `omitRentalCca` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalConditionsQuestion` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalCcaFieldHelp.1.calendarYear` | Rental income, co-ownership and sales · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.1.ordinaryRate` | Rental income, co-ownership and sales · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.1.class` | Rental income, co-ownership and sales · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.1.openingUcc` | Rental income, co-ownership and sales · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.1.additions` | Rental income, co-ownership and sales · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.12.calendarYear` | Rental income, co-ownership and sales · T776 | Rental instructions, class 12 |
+| `rentalCcaFieldHelp.12.class` | Rental income, co-ownership and sales · T776 | Rental instructions, class 12 |
+| `rentalCcaFieldHelp.12.openingUcc` | Rental income, co-ownership and sales · T776 | Rental instructions, class 12 |
+| `rentalCcaFieldHelp.12.additions` | Rental income, co-ownership and sales · T776 | Rental instructions, class 12 |
+| `rentalCcaFieldHelp.3.calendarYear` | Rental income, co-ownership and sales · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.3.ordinaryRate` | Rental income, co-ownership and sales · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.3.class` | Rental income, co-ownership and sales · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.3.openingUcc` | Rental income, co-ownership and sales · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.3.additions` | Rental income, co-ownership and sales · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.6.calendarYear` | Rental income, co-ownership and sales · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.6.ordinaryRate` | Rental income, co-ownership and sales · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.6.class` | Rental income, co-ownership and sales · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.6.openingUcc` | Rental income, co-ownership and sales · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.6.additions` | Rental income, co-ownership and sales · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.8.calendarYear` | Rental income, co-ownership and sales · T776 | Rental instructions, class 8 |
+| `rentalCcaFieldHelp.8.class` | Rental income, co-ownership and sales · T776 | Rental instructions, class 8 |
+| `rentalCcaFieldHelp.8.openingUcc` | Rental income, co-ownership and sales · T776 | Rental instructions, class 8 |
+| `rentalCcaFieldHelp.8.additions` | Rental income, co-ownership and sales · T776 | Rental instructions, class 8 |
+| `rentalCcaConditionsQuestion` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalCcaConditionsQuestion.opening` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalConditionsQuestion.example` | Rental income, co-ownership and sales · T776 | Fixed example with these costs |
+| `coOwnerHelp.ownershipPercent` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `coOwnerHelp.coOwnerExpenses` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.yearAcquired` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.rent` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.amounts` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.capitalCost` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.proceeds` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.openingUcc` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.claim` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.classCapitalCost` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.hasPropertyAtYearEnd` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.rentalGroup` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.housingUnit` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.held365Days` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleHelp.lifeEvents` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `minimumTaxCarryingCharges` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleConditions.true` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalSaleConditions.false` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `RESTRICTED_FARM_LOSS_QUESTIONS.available` | Restricted farm losses | Past years selection |
+| `RESTRICTED_FARM_LOSS_QUESTIONS.claimed` | Restricted farm losses | Past years selection |
+| `RESTRICTED_FARM_LOSS_QUESTIONS.meetsConditions` | Restricted farm losses | Past years selection |
+| `RESTRICTED_FARM_LOSS_QUESTIONS.rentalOrResource` | Restricted farm losses | Past years selection |
 | `RRSP_REPAYMENTS_QUESTION` | HBP and LLP repayments | Savings and investments selection |
 | `SELF_CPP_MONTH_HELP` | CPP election | Savings and investments selection |
 | `CPP_ELECTION_QUESTION` | CPP election | Savings and investments selection |
 | `SK_FERTILITY_CONDITIONS_QUESTION` | Saskatchewan fertility credit | Health selection |
 | `SK_HOME_RENOVATION_CONDITIONS_QUESTION` | Saskatchewan home renovation | Home selection |
 | `SK_HOME_RENOVATION_SENIOR_QUESTION` | Saskatchewan home renovation | Home selection |
+| `SPOUSAL_PLAN_QUESTIONS.spousal` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `SPOUSAL_PLAN_QUESTIONS.box24` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `SPOUSAL_PLAN_QUESTIONS.received` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `SPOUSAL_PLAN_QUESTIONS.prior` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `SPOUSAL_PLAN_QUESTIONS.copied` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `SPOUSAL_PLAN_QUESTIONS.meetsConditions` | Spousal RRSP or RRIF · T2205 | Family selection |
 | `STUDENT_LOAN_INTEREST_QUESTION` | Student loan interest | School selection |
 | `SUPPORT_QUESTIONS.total` | Support paid or received | Family selection |
 | `SUPPORT_QUESTIONS.childSupport` | Support paid or received | Family selection |
@@ -367,6 +518,8 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `supportConditionsQuestion` | Support paid or received | Family selection |
 | `T3_OTHER_BOX_QUESTION` | T3 · Trust income | Savings and investments selection |
 | `t3ConditionsQuestion` | T3 · Trust income | Savings and investments selection |
+| `T4_AMOUNTS_HELP` | T4 · Employment income | Work selection |
+| `T4_OPTIONS_HELP` | T4 · Employment income | Work selection |
 | `OTHER_BOX_QUESTION` | T4 · Employment income | Work selection |
 | `AWARD_CONDITIONS` | Scholarships and bursaries · T4A box 105 | School selection |
 | `OTHER_AMOUNTS` | T4RSP · RRSP income | Savings and investments selection |
@@ -389,12 +542,19 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `VOLUNTEER_HOURS_QUESTIONS.searchAndRescue` | Volunteer service | For searchAndRescue |
 | `VOLUNTEER_HOURS_QUESTIONS.medicalFirstResponder` | Volunteer service | For medicalFirstResponder |
 | `VOLUNTEER_EXEMPT_PAY_QUESTION` | Volunteer service | Work selection |
+| `WAGE_LOSS_QUESTION` | Wage-loss replacement plan | Work selection |
 | `selfEmploymentConditionsQuestion.business` | Sole owner · T2125 | For business |
 | `selfEmploymentConditionsQuestion.commission` | Sole owner · T2125 | For commission |
 | `selfEmploymentConditionsQuestion.professional` | Sole owner · T2125 | For professional |
 | `selfEmploymentConditionsQuestion.example` | Sole owner · T2125 | Fixed example with these costs |
-| `businessCcaConditionsQuestion.full` | Equipment depreciation | For full |
-| `businessCcaConditionsQuestion.partial` | Equipment depreciation | For partial |
+| `commissionMethodQuestion` | Sole owner · T2125 | Business and rental selection |
+| `t4aReportedEarlierQuestion` | Sole owner · T2125 | Business and rental selection |
+| `commissionEarlier` | Sole owner · T2125 | Business and rental selection |
+| `businessCcaConditionsQuestion.full` | Equipment depreciation and sales | For full |
+| `businessCcaConditionsQuestion.partial` | Equipment depreciation and sales | For partial |
+| `businessSaleHelp` | Equipment depreciation and sales | Business and rental selection |
+| `businessCcaConditionsQuestion.full.sale` | Equipment depreciation and sales | For full.sale |
+| `businessCcaConditionsQuestion.partial.sale` | Equipment depreciation and sales | For partial.sale |
 | `businessVehicleConditionsQuestion.running` | Business vehicle | For running |
 | `businessVehicleConditionsQuestion.lease` | Business vehicle | For lease |
 | `businessVehicleConditionsQuestion.notPassenger` | Business vehicle | For notPassenger |
@@ -411,6 +571,17 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `businessVehicleConditionsQuestion.Class 54 other opening` | Business vehicle | For Class 54 other opening |
 | `businessVehicleConditionsQuestion.Class 54 other purchase` | Business vehicle | For Class 54 other purchase |
 | `businessVehicleConditionsQuestion.example` | Business vehicle | Fixed example with these costs |
+| `minimumTaxQuestions.available` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxQuestions.from2018` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxQuestions.claimed` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxQuestions.meetsConditions` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxQuestions.minimumTaxCarryingCharges` | Minimum tax from previous years · T691 | Past years selection |
+| `RDSP_REPAYMENT` | Disability savings plan repayments | Past years selection |
+| `farmLossQuestion` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `agriHelp` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `t4aReportedEarlierQuestion` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `agriConditions.cash` | Farming · T2042 | Cash method |
+| `agriConditions.accrual` | Farming · T2042 | Accrual method |
 | `farmProgramsQuestion` | Farming · T2042 | Before farm entry |
 | `farmIncomeHelp` | Farming · T2042 | Picker and income lines |
 | `grainHelp` | Farming · T2042 | Crops |
@@ -423,6 +594,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `farmingConditionsQuestion.payments` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `farmingConditionsQuestion.costs` | Farming · T2042 | Farm or home costs |
 | `farmingConditionsQuestion.inventory` | Farming · T2042 | Inventory entered |
+| `farmingConditionsQuestion.earlierFees` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `farmingConditionsQuestion.box048` | Farming · T2042 | T4A box 048 |
 | `farmingConditionsQuestion.homeOffice` | Farming · T2042 | Farmhouse costs |
 | `farmingConditionsQuestion.current` | Farming · T2042 | Current farmhouse costs |
@@ -450,8 +622,316 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `farmingConditionsQuestion.9814` | Farming · T2042 | Amount on line 9814 |
 | `farmingConditionsQuestion.9820` | Farming · T2042 | Amount on line 9820 |
 | `farmingConditionsQuestion.9790` | Farming · T2042 | Amount on line 9790 |
+| `farmCcaHelp` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCcaConditionsQuestion.full.sale` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCcaConditionsQuestion.full` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCcaConditionsQuestion.partial.sale` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCcaConditionsQuestion.partial` | Farm machinery and equipment sales | Business and rental selection |
+| `agriInvestQuestion` | AgriInvest withdrawals | Business and rental selection |
+| `t4Slips.repeat.box17` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box17A` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box30` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box31` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box32` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box33` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box34` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box36` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box38` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box39` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box40` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box41` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box42` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box43` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box56` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box69` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box71` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box74` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box75` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box77` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box78` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box79` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box80` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box81` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box82` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box83` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box86` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box87` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box88` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box90` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box91` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box92` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box94` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box95` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box10` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box14` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box16` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box16A` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box18` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box20` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box22` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box24` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box26` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box28.cppQpp` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box28.ei` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box28.ppip` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box44` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box45` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box46` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box52` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box55` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box66` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box67` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.box85` | T4 · Employment income | Work selection |
+| `t4Slips.repeat.hasOtherBoxesOrCodes` | T4 · Employment income | Work selection |
+| `wageLossReplacement.payments` | Wage-loss replacement plan | Work selection |
+| `wageLossReplacement.contributions` | Wage-loss replacement plan | Work selection |
+| `wageLossReplacement.unusedContributions` | Wage-loss replacement plan | Work selection |
+| `wageLossReplacement.meetsConditions` | Wage-loss replacement plan | Work selection |
+| `clergyResidence.statusConfirmed` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.functionConfirmed` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.amountsConfirmed` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.homeOfficeOtherJob` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.clergyBox30` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.providedBenefit` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.ownedOrRented.qualifyingIncome` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.ownedOrRented.monthsOccupied` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.ownedOrRented.qualifyingMonths` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.ownedOrRented.partMonths` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.ownedOrRented.partMonthsCount` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.ownedOrRented.rentOrValue` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.ownedOrRented.otherClaims` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.ownedOrRented.costsConfirmed` | Clergy residence · T1223 | Work selection |
+| `clergyResidence.newWorkplaceDeduction` | Clergy residence · T1223 | Work selection |
+| `deferredSecurityOptions.openingBalance` | Deferred stock options · T1212 | Work selection |
+| `deferredSecurityOptions.benefitsNoLongerDeferred` | Deferred stock options · T1212 | Work selection |
+| `deferredSecurityOptions.meetsConditions` | Deferred stock options · T1212 | Work selection |
+| `otherEmploymentIncome.tips` | Tips and occasional earnings | Work selection |
+| `otherEmploymentIncome.occasionalEarnings` | Tips and occasional earnings | Work selection |
+| `otherEmploymentIncome.meetsConditions` | Tips and occasional earnings | Work selection |
+| `otherDues.amount` | Dues outside a T4 | Work selection |
+| `otherDues.meetsConditions` | Dues outside a T4 | Work selection |
+| `employmentExpenses.legalFees` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.lodging` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.officeSupplies` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.otherExpenses` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.parking` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.accountingFees` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.advertising` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.entertainment` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.meals` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.method` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.vehicle.fuel` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.vehicle.insurance` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.vehicle.licence` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.vehicle.maintenance` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.vehicle.other` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.vehicle.reimbursements` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.vehicle.workKm` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.vehicle.totalKm` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.homeOffice.maintenance` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.homeOffice.other` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.homeOffice.relatedDeductions` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.homeOffice.relatedIncome` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.homeOffice.utilities` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.homeOffice.insurance` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.homeOffice.propertyTaxes` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.homeOffice.employmentUsePercent` | Employment expenses · T777 | Work selection |
+| `employmentExpenses.meetsConditions` | Employment expenses · T777 | Work selection |
+| `employeeGstRebate.meetsConditions` | Employee GST/HST rebate | Work selection |
+| `employeeGstRebate.expensesGst5` | Employee GST/HST rebate | Work selection |
+| `employeeGstRebate.expensesHst13` | Employee GST/HST rebate | Work selection |
+| `employeeGstRebate.expensesHst14` | Employee GST/HST rebate | Work selection |
+| `employeeGstRebate.expensesHst15` | Employee GST/HST rebate | Work selection |
+| `movingExpenses.advertising` | Moving for work | Work selection |
+| `movingExpenses.buyingLegalFees` | Moving for work | Work selection |
+| `movingExpenses.incidentalCosts` | Moving for work | Work selection |
+| `movingExpenses.leaseCancellation` | Moving for work | Work selection |
+| `movingExpenses.newWorkDeductions` | Moving for work | Work selection |
+| `movingExpenses.newWorkIncome` | Moving for work | Work selection |
+| `movingExpenses.otherSellingCosts` | Moving for work | Work selection |
+| `movingExpenses.realEstateCommission` | Moving for work | Work selection |
+| `movingExpenses.reimbursementNotInIncome` | Moving for work | Work selection |
+| `movingExpenses.sellingLegalFees` | Moving for work | Work selection |
+| `movingExpenses.temporaryAccommodation` | Moving for work | Work selection |
+| `movingExpenses.temporaryMeals` | Moving for work | Work selection |
+| `movingExpenses.transferTaxes` | Moving for work | Work selection |
+| `movingExpenses.transportationAndStorage` | Moving for work | Work selection |
+| `movingExpenses.travel` | Moving for work | Work selection |
+| `movingExpenses.travelAccommodation` | Moving for work | Work selection |
+| `movingExpenses.travelMeals` | Moving for work | Work selection |
+| `movingExpenses.vacantHomeCosts` | Moving for work | Work selection |
+| `movingExpenses.newWorkExpenses` | Moving for work | Work selection |
+| `movingExpenses.newWorkTips` | Moving for work | Work selection |
+| `movingExpenses.oldHomeToNewWorkKm` | Moving for work | Work selection |
+| `movingExpenses.newHomeToNewWorkKm` | Moving for work | Work selection |
+| `movingExpenses.soldOldHomeBecauseOfMove` | Moving for work | Work selection |
+| `movingExpenses.meetsConditions` | Moving for work | Work selection |
+| `volunteer.claim` | Volunteer service | Work selection |
+| `volunteer.had200EligibleHours` | Volunteer service | Work selection |
+| `volunteer.receivedExemptPay` | Volunteer service | Work selection |
+| `educatorSupplies.expenses` | Educator supplies | Work selection |
+| `educatorSupplies.meetsConditions` | Educator supplies | Work selection |
+| `t5Slips.repeat.joint` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box17` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box19` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box10` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box11` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box12` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box13` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box14` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box15` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box24` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box25` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box26` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box30` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box16` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.foreignCountry` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.treatyExempt` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box18` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box21` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box23` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.box27` | T5 · Investment income | Savings and investments selection |
+| `t5Slips.repeat.hasOtherBoxesOrCodes` | T5 · Investment income | Savings and investments selection |
+| `t3Slips.repeat.joint` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box21` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box22` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box23` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box24` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box25` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box26` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box30` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box31` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box32` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box33` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box34` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box35` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box37` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box38` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box39` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box40` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box41` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box42` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box43` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box45` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box46` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box47` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box48` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box49` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box50` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box51` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box55` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box57` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.foreignCapitalGains` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.box18` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.foreignCountry` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.treatyExempt` | T3 · Trust income | Savings and investments selection |
+| `t3Slips.repeat.hasOtherBoxesOrCodes` | T3 · Trust income | Savings and investments selection |
+| `otherInterest.joint` | Interest without a slip | Savings and investments selection |
+| `otherInterest.creditedNotReceived` | Interest without a slip | Savings and investments selection |
+| `otherInterest.onTaxRefund` | Interest without a slip | Savings and investments selection |
+| `otherInterest.noSlip` | Interest without a slip | Savings and investments selection |
+| `dividendsWithoutSlip.joint` | Dividends without a slip | Savings and investments selection |
+| `dividendsWithoutSlip.eligible` | Dividends without a slip | Savings and investments selection |
+| `dividendsWithoutSlip.other` | Dividends without a slip | Savings and investments selection |
+| `foreignIncome.repeat.joint` | Foreign income and tax | Savings and investments selection |
+| `foreignIncome.repeat.country` | Foreign income and tax | Savings and investments selection |
+| `foreignIncome.repeat.interest` | Foreign income and tax | Savings and investments selection |
+| `foreignIncome.repeat.dividends` | Foreign income and tax | Savings and investments selection |
+| `foreignIncome.repeat.taxPaid` | Foreign income and tax | Savings and investments selection |
+| `foreignIncome.repeat.treatyExempt` | Foreign income and tax | Savings and investments selection |
+| `investmentExpenses.carryingCharges` | Investment expenses | Savings and investments selection |
+| `investmentExpenses.interestExpenses` | Investment expenses | Savings and investments selection |
+| `investmentExpenses.otherExpenses` | Investment expenses | Savings and investments selection |
+| `investmentExpenses.meetsConditions` | Investment expenses | Savings and investments selection |
+| `jointInvestmentConditions.0` | Joint investments | Savings and investments selection |
+| `jointInvestmentConditions.1` | Joint investments | Savings and investments selection |
+| `jointInvestmentConditions.2` | Joint investments | Savings and investments selection |
+| `jointInvestmentConditions.3` | Joint investments | Savings and investments selection |
+| `jointInvestmentConditions.4` | Joint investments | Savings and investments selection |
+| `jointInvestmentConditions.5` | Joint investments | Savings and investments selection |
+| `jointInvestmentConditions.6` | Joint investments | Savings and investments selection |
+| `businessInvestmentLoss.grossLoss` | Business investment loss | Savings and investments selection |
+| `businessInvestmentLoss.priorDeductions` | Business investment loss | Savings and investments selection |
+| `businessInvestmentLoss.priorReductions` | Business investment loss | Savings and investments selection |
+| `businessInvestmentLoss.election` | Business investment loss | Savings and investments selection |
+| `businessInvestmentLoss.meetsConditions` | Business investment loss | Savings and investments selection |
+| `capitalGains.dispositions.joint` | Capital gains and losses | Savings and investments selection |
+| `capitalGains.dispositions.type` | Capital gains and losses | Savings and investments selection |
+| `capitalGains.dispositions.proceeds` | Capital gains and losses | Savings and investments selection |
+| `capitalGains.dispositions.adjustedCostBase` | Capital gains and losses | Savings and investments selection |
+| `capitalGains.dispositions.outlaysAndExpenses` | Capital gains and losses | Savings and investments selection |
+| `capitalGains.meetsConditions` | Capital gains and losses | Savings and investments selection |
+| `rrsp.unusedContributions` | RRSP contributions | Savings and investments selection |
+| `rrsp.contributionsMar4ToDec31of2025` | RRSP contributions | Savings and investments selection |
+| `rrsp.contributionsJan1ToMar2of2026` | RRSP contributions | Savings and investments selection |
+| `rrsp.deductionLimit` | RRSP contributions | Savings and investments selection |
+| `rrsp.amountToDeduct` | RRSP contributions | Savings and investments selection |
+| `rrspRepayments.hbpRequired` | HBP and LLP repayments | Savings and investments selection |
+| `rrspRepayments.hbpDesignated` | HBP and LLP repayments | Savings and investments selection |
+| `rrspRepayments.llpRequired` | HBP and LLP repayments | Savings and investments selection |
+| `rrspRepayments.llpDesignated` | HBP and LLP repayments | Savings and investments selection |
+| `t4rspSlips.repeat.box16` | T4RSP · RRSP income | Savings and investments selection |
+| `t4rspSlips.repeat.box22` | T4RSP · RRSP income | Savings and investments selection |
+| `t4rspSlips.repeat.box25` | T4RSP · RRSP income | Savings and investments selection |
+| `t4rspSlips.repeat.box26` | T4RSP · RRSP income | Savings and investments selection |
+| `t4rspSlips.repeat.box27` | T4RSP · RRSP income | Savings and investments selection |
+| `t4rspSlips.repeat.box28` | T4RSP · RRSP income | Savings and investments selection |
+| `t4rspSlips.repeat.box30` | T4RSP · RRSP income | Savings and investments selection |
+| `t4rspSlips.repeat.spousal` | T4RSP · RRSP income | Savings and investments selection |
+| `t4rspSlips.repeat.hasOtherAmounts` | T4RSP · RRSP income | Savings and investments selection |
+| `t4rspSlips.repeat.meetsConditions` | T4RSP · RRSP income | Savings and investments selection |
+| `fhsa.openedFirstIn2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.contributions2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box20` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box22` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box24` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box26` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box28` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box30` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box32` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box34` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box36` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box38` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.firstQualifyingIn2024` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals with contributions |
+| `fhsa.withdrawals.priorTaxableWithdrawal` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals |
+| `fhsa.withdrawals.contributionsAfterFirstQualifying` | FHSA opening, contributions and withdrawals · T4FHSA | Qualifying withdrawal and contributions |
+| `fhsa.withdrawals.sameAddress` | FHSA opening, contributions and withdrawals · T4FHSA | Box 20 |
+| `fhsa.statement.variableB2024` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `fhsa.statement.carryforward2025` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `fhsa.statement.annualLimitsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `fhsa.statement.deductionsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `fhsa.statement.unusedContributions` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `fhsa.statement.contributions2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
+| `fhsa.statement.contributionsBeforeFirstQualifying2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
+| `fhsa.statement.participationRoom2025` | FHSA opening, contributions and withdrawals · T4FHSA | Prior taxable withdrawal and contributions |
+| `fhsa.amountToDeduct` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `t4aSlips.repeat.box016` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box018` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box020` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box022` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box024` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box028` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box042` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box048` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box105` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box116` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box124` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box130` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box131` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.hasOtherBoxes` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4aSlips.repeat.box018Plan` | T4A · Pension, awards and other income | Savings and investments selection |
+| `t4rifSlips.repeat.box16` | T4RIF · Retirement income | Savings and investments selection |
+| `t4rifSlips.repeat.box22` | T4RIF · Retirement income | Savings and investments selection |
+| `t4rifSlips.repeat.box28` | T4RIF · Retirement income | Savings and investments selection |
+| `t4rifSlips.repeat.spousal` | T4RIF · Retirement income | Savings and investments selection |
+| `t4rifSlips.repeat.box24` | T4RIF · Retirement income | Savings and investments selection |
+| `cppElection.status` | CPP election | Savings and investments selection |
+| `cppElection.receivedRetirementPensionAllYear` | CPP election | Savings and investments selection |
+| `cppElection.month` | CPP election | Savings and investments selection |
+| `farming.lossType` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `farming.agriPrograms` | Farming · T2042 | Before farm entry |
 | `farming.method` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `farming.t4aReportedEarlier` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `farming.income.9370` | Farming · T2042 | Crops |
 | `farming.income.9371` | Farming · T2042 | Crops |
 | `farming.income.9372` | Farming · T2042 | Crops |
@@ -524,6 +1004,247 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `farming.homeOffice.personalPart` | Farming · T2042 | Farmhouse costs |
 | `farming.homeOffice.propertyTaxes` | Farming · T2042 | Farmhouse costs |
 | `farming.meetsConditions` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `agriInvest.fund2` | AgriInvest withdrawals | Business and rental selection |
+| `farmCca.days` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.classes.class` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.classes.openingUcc` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.classes.additions` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.classes.dispositions.capitalCost` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.classes.dispositions.proceeds` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.classes.dispositions.sellingExpenses` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.classes.hasPropertyAtYearEnd` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.classes.claim` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.meetsConditions` | Farm machinery and equipment sales | Business and rental selection |
+| `selfEmployment.kind` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.sales` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.t4aReportedEarlier` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.commissionMethod` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.otherIncome` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.goodsSold.closingInventory` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.goodsSold.directWages` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.goodsSold.openingInventory` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.goodsSold.otherCosts` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.goodsSold.purchases` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.goodsSold.subcontracts` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.advertising` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.badDebts` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.delivery` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.fuel` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.insurance` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.interestAndBankCharges` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.management` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.meals` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.office` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.other` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.professionalFees` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.propertyTaxes` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.rent` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.repairs` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.salaries` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.supplies` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.taxesLicencesMemberships` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.travel` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.expenses.utilities` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.homeOffice.carriedForward` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.homeOffice.electricity` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.homeOffice.heat` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.homeOffice.insurance` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.homeOffice.maintenance` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.homeOffice.mortgageInterest` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.homeOffice.other` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.homeOffice.personalPart` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.homeOffice.propertyTaxes` | Sole owner · T2125 | Business and rental selection |
+| `selfEmployment.meetsConditions` | Sole owner · T2125 | Business and rental selection |
+| `businessVehicle.electricity` | Business vehicle | Business and rental selection |
+| `businessVehicle.fuel` | Business vehicle | Business and rental selection |
+| `businessVehicle.insurance` | Business vehicle | Business and rental selection |
+| `businessVehicle.licence` | Business vehicle | Business and rental selection |
+| `businessVehicle.maintenance` | Business vehicle | Business and rental selection |
+| `businessVehicle.other` | Business vehicle | Business and rental selection |
+| `businessVehicle.parking` | Business vehicle | Business and rental selection |
+| `businessVehicle.supplementaryInsurance` | Business vehicle | Business and rental selection |
+| `businessVehicle.businessKm` | Business vehicle | Business and rental selection |
+| `businessVehicle.totalKm` | Business vehicle | Business and rental selection |
+| `businessVehicle.interest.amount` | Business vehicle | Business and rental selection |
+| `businessVehicle.interest.days` | Business vehicle | Business and rental selection |
+| `businessVehicle.interest.vehicle` | Business vehicle | Business and rental selection |
+| `businessVehicle.cca.class` | Business vehicle | Business and rental selection |
+| `businessVehicle.cca.passenger` | Business vehicle | Business and rental selection |
+| `businessVehicle.cca.openingUcc` | Business vehicle | Business and rental selection |
+| `businessVehicle.cca.cost` | Business vehicle | Business and rental selection |
+| `businessVehicle.cca.costBeforeTax` | Business vehicle | Business and rental selection |
+| `businessVehicle.cca.days` | Business vehicle | Business and rental selection |
+| `businessVehicle.cca.claim` | Business vehicle | Business and rental selection |
+| `businessVehicle.lease.charges` | Business vehicle | Business and rental selection |
+| `businessVehicle.lease.deductedBefore` | Business vehicle | Business and rental selection |
+| `businessVehicle.lease.daysLeased` | Business vehicle | Business and rental selection |
+| `businessVehicle.lease.listPrice` | Business vehicle | Business and rental selection |
+| `businessVehicle.lease.year` | Business vehicle | Business and rental selection |
+| `businessVehicle.meetsConditions` | Business vehicle | Business and rental selection |
+| `businessCca.days` | Equipment depreciation and sales | Business and rental selection |
+| `businessCca.classes.class` | Equipment depreciation and sales | Business and rental selection |
+| `businessCca.classes.openingUcc` | Equipment depreciation and sales | Business and rental selection |
+| `businessCca.classes.additions` | Equipment depreciation and sales | Business and rental selection |
+| `businessCca.classes.dispositions.capitalCost` | Equipment depreciation and sales | Business and rental selection |
+| `businessCca.classes.dispositions.proceeds` | Equipment depreciation and sales | Business and rental selection |
+| `businessCca.classes.dispositions.sellingExpenses` | Equipment depreciation and sales | Business and rental selection |
+| `businessCca.classes.hasPropertyAtYearEnd` | Equipment depreciation and sales | Business and rental selection |
+| `businessCca.classes.claim` | Equipment depreciation and sales | Business and rental selection |
+| `businessCca.meetsConditions` | Equipment depreciation and sales | Business and rental selection |
+| `rentalIncome.grossRents` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.otherIncome` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.personalPortion` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.advertising` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.insurance` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.interestAndBankCharges` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.management` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.office` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.other` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.professionalFees` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.propertyTaxes` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.repairs` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.salaries` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.travel` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.expenses.utilities` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.meetsConditions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.ownershipPercent` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.coOwnerExpenses` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.minimumTaxCarryingCharges` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.grossRents` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.otherIncome` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.personalPortion` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.advertising` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.insurance` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.interestAndBankCharges` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.management` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.office` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.other` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.professionalFees` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.propertyTaxes` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.repairs` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.salaries` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.travel` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.expenses.utilities` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.meetsConditions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.ownershipPercent` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.additionalProperties.coOwnerExpenses` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.class` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.openingUcc` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.additions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.claim` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.yearAcquired` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.capitalCost` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.proceeds` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.sellingExpenses` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.meetsConditions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.land.adjustedCostBase` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.land.proceeds` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.land.sellingExpenses` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.housingUnit` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.held365Days` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.lifeEvents.0` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.lifeEvents.1` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.lifeEvents.2` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.lifeEvents.3` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.lifeEvents.4` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.lifeEvents.5` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.hasPropertyAtYearEnd` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.rentalGroup` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.classes.classCapitalCost` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.landAdditions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.cca.meetsConditions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `partner.rdspIncome` | Spouse or common-law partner | Married or common-law |
+| `partner.rdspRepayment` | Spouse or common-law partner | Married or common-law |
+| `partner.netIncome` | Spouse or common-law partner | Married or common-law |
+| `partner.claimPartnerAmount` | Spouse or common-law partner | Married or common-law |
+| `partner.caregiver` | Spouse or common-law partner | Married or common-law |
+| `partner.meetsConditions` | Spouse or common-law partner | Married or common-law |
+| `partnerTransfers.taxableIncome` | Transfers from your partner | Family selection |
+| `partnerTransfers.federal.childCaregiver` | Transfers from your partner | Family selection |
+| `partnerTransfers.federal.ageAmount` | Transfers from your partner | Family selection |
+| `partnerTransfers.federal.pensionIncomeAmount` | Transfers from your partner | Family selection |
+| `partnerTransfers.federal.disabilityAmount` | Transfers from your partner | Family selection |
+| `partnerTransfers.federal.tuitionTransferred` | Transfers from your partner | Family selection |
+| `partnerTransfers.federal.basicPersonalAmount` | Transfers from your partner | Family selection |
+| `partnerTransfers.federal.line96` | Transfers from your partner | Family selection |
+| `partnerTransfers.federal.tuitionUsed` | Transfers from your partner | Family selection |
+| `partnerTransfers.saskatchewan.dependentChildren` | Transfers from your partner | Family selection |
+| `partnerTransfers.saskatchewan.ageAmount` | Transfers from your partner | Family selection |
+| `partnerTransfers.saskatchewan.seniorSupplementary` | Transfers from your partner | Family selection |
+| `partnerTransfers.saskatchewan.pensionIncomeAmount` | Transfers from your partner | Family selection |
+| `partnerTransfers.saskatchewan.disabilityAmount` | Transfers from your partner | Family selection |
+| `partnerTransfers.saskatchewan.basicPersonalAmount` | Transfers from your partner | Family selection |
+| `partnerTransfers.saskatchewan.line31` | Transfers from your partner | Family selection |
+| `partnerTransfers.saskatchewan.tuitionUsed` | Transfers from your partner | Family selection |
+| `spousalPlan.received.contributions2023` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `spousalPlan.received.contributions2024` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `spousalPlan.received.contributions2025` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `spousalPlan.received.prior.attributed2023` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `spousalPlan.received.prior.attributed2024` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `spousalPlan.received.prior.available2021` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `spousalPlan.received.prior.available2022` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `spousalPlan.line10` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `spousalPlan.line21` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `spousalPlan.meetsConditions` | Spousal RRSP or RRIF · T2205 | Family selection |
+| `pensionSplit.splitAmount` | Pension splitting · T1032 | Family selection |
+| `pensionSplit.meetsConditions` | Pension splitting · T1032 | Family selection |
+| `pensionSplit.role` | Pension splitting · T1032 | Family selection |
+| `pensionSplit.monthsTogether` | Pension splitting · T1032 | Transferring partner |
+| `pensionSplit.taxDeducted` | Pension splitting · T1032 | Receiving partner |
+| `pensionSplit.pensionAmountFromSplit` | Pension splitting · T1032 | Receiving partner |
+| `dependentChildren.repeat.netIncome` | Dependent children | Family selection |
+| `dependentChildren.repeat.claim` | Dependent children | Family selection |
+| `dependentChildren.repeat.disability.caregiverAmount` | Dependent children | Family selection |
+| `dependentChildren.repeat.disability.transfer.careExpenses` | Dependent children | Family selection |
+| `dependentChildren.repeat.disability.transfer.line98` | Dependent children | Family selection |
+| `dependentChildren.repeat.disability.transfer.saskatchewanRow35` | Dependent children | Family selection |
+| `dependentChildren.repeat.disability.transfer.taxableIncome` | Dependent children | Family selection |
+| `dependentChildren.repeat.disability.meetsConditions` | Dependent children | Family selection |
+| `childCare.childrenWithDisability` | Child care expenses | Family selection |
+| `childCare.childrenBorn2019OrLater` | Child care expenses | Family selection |
+| `childCare.childrenBorn2009To2018` | Child care expenses | Family selection |
+| `childCare.expenses` | Child care expenses | Family selection |
+| `childCare.otherPerson.netIncome` | Child care expenses | Family selection |
+| `childCare.otherPerson.claimed` | Child care expenses | Family selection |
+| `childCare.otherPerson.situation.weeks` | Child care expenses | Family selection |
+| `childCare.otherPerson.situation.partTimeMonths` | Child care expenses | Family selection |
+| `childCare.study.fullTimeWeeks` | Child care expenses | Family selection |
+| `childCare.study.months` | Child care expenses | Family selection |
+| `childCare.meetsConditions` | Child care expenses | Family selection |
+| `otherDependants.repeat.tuitionTransferred` | Other dependants | Family selection |
+| `otherDependants.repeat.medicalExpenses` | Other dependants | Family selection |
+| `otherDependants.repeat.line109` | Other dependants | Family selection |
+| `otherDependants.repeat.care.eligibleDependant.caregiver` | Other dependants | Family selection |
+| `otherDependants.repeat.care.eligibleDependant.meetsConditions` | Other dependants | Family selection |
+| `otherDependants.repeat.care.netIncome` | Other dependants | Family selection |
+| `otherDependants.repeat.care.federalCaregiver` | Other dependants | Family selection |
+| `otherDependants.repeat.care.saskatchewanAmount` | Other dependants | Family selection |
+| `otherDependants.repeat.care.transfer.line98` | Other dependants | Family selection |
+| `otherDependants.repeat.care.transfer.saskatchewanRow35` | Other dependants | Family selection |
+| `otherDependants.repeat.care.transfer.taxableIncome` | Other dependants | Family selection |
+| `otherDependants.repeat.care.meetsConditions` | Other dependants | Family selection |
+| `adoptions.repeat.expenses` | Adoption expenses | Family selection |
+| `adoptions.repeat.reimbursed` | Adoption expenses | Family selection |
+| `adoptions.repeat.claimedByOtherParent` | Adoption expenses | Family selection |
+| `adoptions.repeat.finalizedIn2025` | Adoption expenses | Family selection |
+| `supportPayments.paid.total` | Support paid or received | Family selection |
+| `supportPayments.paid.childSupport` | Support paid or received | Family selection |
+| `supportPayments.received.total` | Support paid or received | Family selection |
+| `supportPayments.received.childSupport` | Support paid or received | Family selection |
+| `supportPayments.received.ownSupportDue` | Support paid or received | Family selection |
+| `supportPayments.meetsConditions` | Support paid or received | Family selection |
+| `disabilitySupports.paid` | Disability supports · T929 | Health selection |
+| `disabilitySupports.reimbursed` | Disability supports · T929 | Health selection |
+| `disabilitySupports.schoolWeeks` | Disability supports · T929 | Health selection |
+| `disabilitySupports.meetsConditions` | Disability supports · T929 | Health selection |
+| `disabilitySupports.otherEarnedIncome` | Disability supports · T929 | Health selection |
+| `medicalExpenses.expenses` | Medical expenses | Health selection |
+| `medicalExpenses.meetsConditions` | Medical expenses | Health selection |
+| `medicalExpenses.wageLossPlanIncome` | Medical expenses | Health selection |
+| `medicalExpenses.attendantOrFacilityCare` | Medical expenses | Health selection |
+| `disabilityAmount.meetsConditions` | Disability amount for yourself | Health selection |
+| `skFertility.expenses` | Saskatchewan fertility credit | Health selection |
+| `skFertility.meetsConditions` | Saskatchewan fertility credit | Health selection |
 | `northernResidents.qualifies` | Northern residents · T2222 | Before claiming days or travel |
 | `northernResidents.daysA` | Northern residents · T2222 | Qualifying period |
 | `northernResidents.daysB` | Northern residents · T2222 | Qualifying period |
@@ -545,36 +1266,152 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `northernResidents.travelEligible` | Northern residents · T2222 | Trips claimed |
 | `northernResidents.benefitsEligible` | Northern residents · T2222 | Taxable travel benefits |
 | `northernResidents.noMedicalOverlap` | Northern residents · T2222 | Medical trips |
-| `disabilitySupports.paid` | Disability supports · T929 | Health selection |
-| `disabilitySupports.reimbursed` | Disability supports · T929 | Health selection |
-| `disabilitySupports.schoolWeeks` | Disability supports · T929 | Health selection |
-| `disabilitySupports.meetsConditions` | Disability supports · T929 | Health selection |
-| `disabilitySupports.otherEarnedIncome` | Disability supports · T929 | Health selection |
-| `fhsa.openedFirstIn2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.contributions2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box20` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.slips.box22` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.slips.box24` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.slips.box26` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.slips.box28` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.slips.box30` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.slips.box32` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.slips.box34` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.slips.box36` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.slips.box38` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
-| `fhsa.withdrawals.firstQualifyingIn2024` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals with contributions |
-| `fhsa.withdrawals.priorTaxableWithdrawal` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals |
-| `fhsa.withdrawals.contributionsAfterFirstQualifying` | FHSA opening, contributions and withdrawals · T4FHSA | Qualifying withdrawal and contributions |
-| `fhsa.withdrawals.sameAddress` | FHSA opening, contributions and withdrawals · T4FHSA | Box 20 |
-| `fhsa.statement.variableB2024` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
-| `fhsa.statement.carryforward2025` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
-| `fhsa.statement.annualLimitsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
-| `fhsa.statement.deductionsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
-| `fhsa.statement.unusedContributions` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
-| `fhsa.statement.contributions2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
-| `fhsa.statement.contributionsBeforeFirstQualifying2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
-| `fhsa.statement.participationRoom2025` | FHSA opening, contributions and withdrawals · T4FHSA | Prior taxable withdrawal and contributions |
-| `fhsa.amountToDeduct` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `homeSales.repeat.type` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.yearAcquired` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.proceeds` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.adjustedCostBase` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.outlaysAndExpenses` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.meetsConditions` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.designatedYears.0` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.designatedYears.1` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.designatedYears.2` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.designatedYears.3` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.designatedYears.4` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.designatedYears.5` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.designationConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.held365Days` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.lifeEvents.0` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.lifeEvents.1` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.lifeEvents.2` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.lifeEvents.3` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.lifeEvents.4` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.lifeEvents.5` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.kind` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.yearTransferred` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.joint` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.principalYears.0` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.principalYears.1` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.principalYears.2` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.principalYears.3` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.principalYears.4` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.principalYears.5` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.rolloverConfirmed` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.adjustedCostBase` | Home, cottage and land sales · T2091 | Home selection |
+| `homeSales.repeat.spouseTransfer.gainIsMine` | Home, cottage and land sales · T2091 | Home selection |
+| `homeBuyers.federal` | Home buyers’ amounts | Home selection |
+| `homeBuyers.saskatchewan` | Home buyers’ amounts | Home selection |
+| `homeBuyers.meetsFederalConditions` | Home buyers’ amounts | Home selection |
+| `homeBuyers.meetsSaskatchewanConditions` | Home buyers’ amounts | Home selection |
+| `homeAccessibility.expenses` | Home accessibility | Home selection |
+| `homeAccessibility.claimedByOthers` | Home accessibility | Home selection |
+| `homeAccessibility.meetsConditions` | Home accessibility | Home selection |
+| `multigenerationalRenovations.repeat.expenses` | Multigenerational renovations | Home selection |
+| `multigenerationalRenovations.repeat.reimbursed` | Multigenerational renovations | Home selection |
+| `multigenerationalRenovations.repeat.claimedByOthers` | Multigenerational renovations | Home selection |
+| `multigenerationalRenovations.repeat.meetsConditions` | Multigenerational renovations | Home selection |
+| `skHomeRenovation.expenses` | Saskatchewan home renovation | Home selection |
+| `skHomeRenovation.claimedByOthers` | Saskatchewan home renovation | Home selection |
+| `skHomeRenovation.allFamilyMembers65OrOlder` | Saskatchewan home renovation | Home selection |
+| `skHomeRenovation.meetsConditions` | Saskatchewan home renovation | Home selection |
+| `tuition.canadianFees` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.foreignFees` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.trainingCreditClaimed` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.trainingCreditLimit` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.transferredOut` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.unusedFederal` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.unusedSaskatchewan` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.monthsPartTime` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.monthsFullTime` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.disabilityOrImpairment` | Tuition and Canada training credit · T2202 | School selection |
+| `tuition.livedInSaskatchewanAtEndOf2024` | Tuition and Canada training credit · T2202 | School selection |
+| `studentLoanInterest.0` | Student loan interest | School selection |
+| `studentLoanInterest.1` | Student loan interest | School selection |
+| `studentLoanInterest.2` | Student loan interest | School selection |
+| `studentLoanInterest.3` | Student loan interest | School selection |
+| `studentLoanInterest.4` | Student loan interest | School selection |
+| `scholarships.fullTimeExempt` | Scholarships and bursaries · T4A box 105 | School selection |
+| `scholarships.partTimeAwards` | Scholarships and bursaries · T4A box 105 | School selection |
+| `scholarships.partTimeCosts` | Scholarships and bursaries · T4A box 105 | School selection |
+| `scholarships.meetsConditions` | Scholarships and bursaries · T4A box 105 | School selection |
+| `donations.charities` | Donations and gifts | Giving selection |
+| `donations.ecologicalAndCultural` | Donations and gifts | Giving selection |
+| `donations.ecologicalFeb2014To2015` | Donations and gifts | Giving selection |
+| `donations.foreignUniversities` | Donations and gifts | Giving selection |
+| `donations.governments` | Donations and gifts | Giving selection |
+| `donations.unitedNationsAndForeignCharities` | Donations and gifts | Giving selection |
+| `politicalContributions.federal` | Political contributions | Giving selection |
+| `politicalContributions.saskatchewan` | Political contributions | Giving selection |
+| `benefits.stable` | Child and groceries benefits | First benefit question |
+| `benefits.ccb` | Child and groceries benefits | For each listed child |
+| `benefits.cgeb` | Child and groceries benefits | For each listed child |
+| `benefits.newcomerInfo` | Child and groceries benefits | Groceries benefit requested |
+| `benefits.partnerSplitIncome` | Child and groceries benefits | Partner and either benefit |
+| `benefits.cgebPartner` | Child and groceries benefits | Partner and groceries benefit |
+| `benefits.under19Exception` | Child and groceries benefits | Single, groceries benefit, age exception |
+| `benefits.children.birthYear` | Child and groceries benefits | For each listed child |
+| `benefits.children.birthMonth` | Child and groceries benefits | For each listed child |
+| `benefits.children.sharedCustody` | Child and groceries benefits | For each listed child |
+| `benefits.children.ccb` | Child and groceries benefits | For each listed child |
+| `benefits.children.cgeb` | Child and groceries benefits | For each listed child |
+| `benefits.children.disabilityTaxCredit` | Child and groceries benefits | Child included for child benefit |
+| `benefits.children.birthdayOnFirst` | Child and groceries benefits | Child turning 19 in a payment month |
+| `canadaWorkersBenefit.partner.isEligibleSpouse` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.partner.workingIncome` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.partner.hasDisabilityTaxCredit` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.partner.advancedBasic` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.hasEligibleDependant` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.includeExemptIncome` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.claimBasic` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.claimDisabilitySupplement` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.meetsConditions` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.advancedBasic` | Canada workers benefit · RC210 | Government benefits selection |
+| `canadaWorkersBenefit.advancedDisability` | Canada workers benefit · RC210 | Government benefits selection |
+| `t4aOas.box18` | T4A(OAS) · Old age security | Government benefits selection |
+| `t4aOas.box20` | T4A(OAS) · Old age security | Government benefits selection |
+| `t4aOas.box21` | T4A(OAS) · Old age security | Government benefits selection |
+| `t4aOas.box22` | T4A(OAS) · Old age security | Government benefits selection |
+| `t4aP.box14` | T4A(P) · CPP benefits | Government benefits selection |
+| `t4aP.box15` | T4A(P) · CPP benefits | Government benefits selection |
+| `t4aP.box16` | T4A(P) · CPP benefits | Government benefits selection |
+| `t4aP.box18` | T4A(P) · CPP benefits | Government benefits selection |
+| `t4aP.box19` | T4A(P) · CPP benefits | Government benefits selection |
+| `t4aP.box20` | T4A(P) · CPP benefits | Government benefits selection |
+| `t4aP.box22` | T4A(P) · CPP benefits | Government benefits selection |
+| `t4eSlips.repeat.box14` | T4E · Employment insurance | Government benefits selection |
+| `t4eSlips.repeat.box15` | T4E · Employment insurance | Government benefits selection |
+| `t4eSlips.repeat.box17` | T4E · Employment insurance | Government benefits selection |
+| `t4eSlips.repeat.box20` | T4E · Employment insurance | Government benefits selection |
+| `t4eSlips.repeat.box22` | T4E · Employment insurance | Government benefits selection |
+| `t4eSlips.repeat.box23` | T4E · Employment insurance | Government benefits selection |
+| `t4eSlips.repeat.box33` | T4E · Employment insurance | Government benefits selection |
+| `t4eSlips.repeat.box37` | T4E · Employment insurance | Government benefits selection |
+| `t4eSlips.repeat.box7` | T4E · Employment insurance | Government benefits selection |
+| `t4eSlips.repeat.hasStoppingBoxes` | T4E · Employment insurance | Government benefits selection |
+| `t5007Slips.repeat.box10` | T5007 · Workers’ compensation and social assistance | Government benefits selection |
+| `t5007Slips.repeat.box11` | T5007 · Workers’ compensation and social assistance | Government benefits selection |
+| `t5007Slips.repeat.box11NeedsReview` | T5007 · Workers’ compensation and social assistance | Government benefits selection |
+| `netCapitalLosses.available` | Net capital losses of other years | Past years selection |
+| `netCapitalLosses.claimed` | Net capital losses of other years | Past years selection |
+| `netCapitalLosses.meetsConditions` | Net capital losses of other years | Past years selection |
+| `nonCapitalLosses.available` | Non-capital losses of other years | Past years selection |
+| `nonCapitalLosses.claimed` | Non-capital losses of other years | Past years selection |
+| `nonCapitalLosses.meetsConditions` | Non-capital losses of other years | Past years selection |
+| `nonCapitalLosses.rentalOrResource` | Non-capital losses of other years | Past years selection |
+| `rdspRepayment.amount` | Disability savings plan repayments | Past years selection |
+| `rdspRepayment.meetsConditions` | Disability savings plan repayments | Past years selection |
+| `restrictedFarmLosses.available` | Restricted farm losses | Past years selection |
+| `restrictedFarmLosses.claimed` | Restricted farm losses | Past years selection |
+| `restrictedFarmLosses.meetsConditions` | Restricted farm losses | Past years selection |
+| `restrictedFarmLosses.rentalOrResource` | Restricted farm losses | Past years selection |
+| `minimumTaxCarryover.available` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxCarryover.from2018` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxCarryover.claimed` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxCarryover.meetsConditions` | Minimum tax from previous years · T691 | Past years selection |
+| `taxInstalments.0` | Tax instalments for 2025 | Past years selection |
+| `taxInstalments.1` | Tax instalments for 2025 | Past years selection |
+| `taxInstalments.2` | Tax instalments for 2025 | Past years selection |
+| `taxInstalments.3` | Tax instalments for 2025 | Past years selection |
+| `taxInstalments.4` | Tax instalments for 2025 | Past years selection |
 | `medicalExpenses.wageLossPlanIncome` | Disability supports · T929 | T4 pay without a separate medical expenses screen |
 | `medicalExpenses.expenses` | Disability supports · T929 | T4 pay without a separate medical expenses screen |
 | `questions.livedOutsideSaskatchewanAtEndOf2024` | About you | Before the picker |
@@ -588,14 +1425,13 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.diedIn2025` | Remaining questions · Changes during the year | Everyone |
 | `questions.employerPrpp` | Remaining questions · Your employer | T4 · Employment income or Other work payments, wage replacement or special deductions |
 | `questions.pensionContributionsNotInBox20` | Remaining questions · Your employer | T4 · Employment income or Other work payments, wage replacement or special deductions |
-| `questions.wageLossReplacement` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings |
-| `questions.otherLine10400Income` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings |
-| `questions.clergyResidence` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.securityOptions` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.wageLossReplacement` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings or Wage-loss replacement plan |
+| `questions.otherLine10400Income` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings or Wage-loss replacement plan |
+| `questions.securityOptions` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits or Deferred stock options · T1212 |
 | `questions.employmentExpenses` | Remaining questions · Expenses for your job | Employment expenses · T777 |
 | `questions.gstHstRebate` | Remaining questions · GST/HST rebate | Employee GST/HST rebate |
 | `questions.selfEmployment` | Remaining questions · Business income | Sole owner · T2125 or Farming · T2042 |
-| `questions.rentalExceptions` | Remaining questions · Rental income | Rental income and depreciation · T776 |
+| `questions.rentalExceptions` | Remaining questions · Rental income | Rental income, co-ownership and sales · T776 |
 | `questions.oldAgeSecurity` | Remaining questions · Old age security | T4A(OAS) · Old age security or Other pensions, retirement plans, transfers or withdrawals |
 | `questions.cppBenefits` | Remaining questions · Canada Pension Plan | T4A(P) · CPP benefits or Other pensions, retirement plans, transfers or withdrawals |
 | `questions.pensionIncome` | Remaining questions · Pension payments | T4A · Pension, awards and other income or T4RIF · Retirement income or Pension splitting · T1032 or Other pensions, retirement plans, transfers or withdrawals |
@@ -627,7 +1463,6 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.capitalGainsSplitIncome` | Remaining questions · Sales of investments | Capital gains and losses or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
 | `questions.capitalGainsDeduction` | Remaining questions · Sales of investments | Capital gains and losses or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
 | `questions.lossesOfOtherYears` | Remaining questions · Losses from other years | Net capital losses of other years or Non-capital losses of other years or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.businessInvestmentLoss` | Remaining questions · Investment deductions | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.explorationExpenses` | Remaining questions · Investment deductions | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.investmentTaxCredit` | Remaining questions · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.labourSponsoredFunds` | Remaining questions · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
@@ -635,12 +1470,12 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.partXii2Credit` | Remaining questions · Trust credits | T3 · Trust income or Special taxes, prior minimum tax or split income |
 | `questions.splitIncome` | Remaining questions · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
 | `questions.splitIncomeReserve` | Remaining questions · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
-| `questions.minimumTax` | Remaining questions · Other taxes | Special taxes, prior minimum tax or split income |
+| `questions.minimumTaxExceptions` | Remaining questions · Minimum tax | Special taxes, prior minimum tax or split income or Home, cottage and land sales · T2091 or Capital gains and losses or Rental income, co-ownership and sales · T776 or Equipment depreciation and sales or Minimum tax from previous years · T691 or Business investment loss or Donations and gifts |
 | `questions.specialTaxes` | Remaining questions · Other taxes | Special taxes, prior minimum tax or split income |
 | `questions.journalismLabour` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.farmersFuelCharge` | Remaining questions · Farm fuel charges | Farming · T2042 or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.benefitsOutsideSlips` | Remaining questions · Other benefit income | Other government payments or repayments or T4E · Employment insurance or T5007 · Workers’ compensation and social assistance |
-| `questions.rdspIncome` | Remaining questions · Disability savings | Other government payments or repayments or Other investments, partnerships, foreign income or property |
+| `questions.rdspIncome` | Remaining questions · Disability savings | Other government payments or repayments or Other investments, partnerships, foreign income or property or Disability savings plan repayments |
 | `questions.universalChildCareBenefit` | Remaining questions · Child payments | Dependent children |
 | `questions.childInfirmity` | Remaining questions · Child disability and age | eligible dependant claim for a child or child disability claim |
 | `questions.sharedCustodyDisagreement` | Remaining questions · Child claims | Saskatchewan child claim or eligible dependant claim for a child or eligible dependant for the workers benefit |
@@ -674,4 +1509,3 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.cwbPartnerDied` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
 | `questions.cwbPartnerExemptIncome` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
 | `questions.cwbBox10Choice` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
-| `#193 Stock options, Forces and police` | In review | After #193 lands on main |

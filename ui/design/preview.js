@@ -1385,6 +1385,125 @@ const preview = {
         ]
       }
     },
+    "businessInvestmentLoss": {
+      "BUSINESS_INVESTMENT_LOSS_QUESTIONS.meetsConditions": {
+        "lead": "Does every loss meet all the points below that apply to it? Answer no if unsure.",
+        "parts": [
+          [
+            "You had a capital loss on shares of a small business corporation or a debt it owed you.",
+            true
+          ],
+          [
+            "Money you paid to honour a guarantee of its debts counts as a debt.",
+            false
+          ],
+          [
+            "Leave out registered accounts and denied losses, such as superficial losses.",
+            false
+          ],
+          [
+            "The company met both tests when you disposed of the investment or at some point in the previous 12 months.",
+            true
+          ],
+          [
+            "For an election, any time in 2025 counts.",
+            false
+          ],
+          [
+            "1. It was a Canadian-controlled private corporation.",
+            false
+          ],
+          [
+            "2. At least 90% of its assets by fair market value were used mainly in an active business run primarily in Canada by it or a related corporation, or were shares or debts of connected small business corporations, or both.",
+            false
+          ],
+          [
+            "For a debt owed by a Canadian-controlled private corporation that was still bankrupt when you disposed of the debt, it can instead have met both tests when it last went bankrupt.",
+            true
+          ],
+          [
+            "If it was insolvent, it can instead have met both tests when a winding-up order was made under the Winding-up and Restructuring Act.",
+            false
+          ],
+          [
+            "For an election, look at the end of 2025.",
+            false
+          ],
+          [
+            "For a guarantee, it can instead have met both tests when it took on the debt and again at some point in the 12 months before an amount first became payable under the guarantee.",
+            false
+          ],
+          [
+            "This works only if you paid someone at arm’s length.",
+            false
+          ],
+          [
+            "For a debt, you lent the money or gave the guarantee to earn income for yourself from a business or property, such as interest or dividends, and not just to help someone.",
+            true
+          ],
+          [
+            "If you own shares of the company, a loan or guarantee to give it capital generally counts, even at a low interest rate.",
+            false
+          ],
+          [
+            "Exempt income does not count.",
+            false
+          ],
+          [
+            "A debt you received for capital property sold at arm’s length also counts.",
+            false
+          ],
+          [
+            "If you sold or transferred the investment, you did so in 2025 at arm’s length.",
+            true
+          ],
+          [
+            "You and the buyer were unrelated and each acted in your own interest.",
+            false
+          ],
+          [
+            "If you did not sell or transfer it, you are making the election and answered yes to the election question.",
+            true
+          ],
+          [
+            "You still held the share or debt at year-end and did not receive it for selling personal-use property.",
+            false
+          ],
+          [
+            "For an election on a debt, you can show the entire unpaid balance became uncollectible in 2025.",
+            true
+          ],
+          [
+            "For an election on a share, one of these applies.",
+            true
+          ],
+          [
+            "1. The company went bankrupt in 2025.",
+            false
+          ],
+          [
+            "2. It was insolvent and a winding-up order was made in 2025 under the Winding-up and Restructuring Act.",
+            false
+          ],
+          [
+            "3. At year-end the company was insolvent and the share was worth nothing. Neither the company nor any company it controlled was doing business. You reasonably expected it to be dissolved or wound up without starting business again.",
+            false
+          ],
+          [
+            "For shares issued after 1995 that did not replace older shares, skip this point.",
+            true
+          ],
+          [
+            "For older shares, none was issued before 1972 or replaced one that was, unless you got it after 1971 from someone at arm’s length.",
+            false
+          ],
+          [
+            "Their cost was not increased under old subsection 85(4).",
+            false
+          ]
+        ]
+      }
+    },
     "canadaWorkersBenefit": {
       "CWB_DEPENDANT_QUESTION": {
         "lead": "Did at least one child meet all these conditions for the Canada workers benefit? If unsure, check with the CRA before answering.",
@@ -1555,8 +1674,16 @@ const preview = {
             true
           ],
           [
-            "You owned it alone and held it outside a registered account.",
+            "Selling shares or units soon after using employee options to buy them does not count as quick resale by itself.",
+            false
+          ],
+          [
+            "You held it outside a registered account.",
             true
+          ],
+          [
+            "For a joint sale, enter your share only of the proceeds, adjusted cost base and selling expenses.",
+            false
           ],
           [
             "You sold or exchanged it at fair market value with someone you dealt with at arm’s length.",
@@ -1607,7 +1734,11 @@ const preview = {
             true
           ],
           [
-            "Use the average cost at each purchase when those rules apply.",
+            "Use your own average cost at each purchase when those rules apply.",
+            false
+          ],
+          [
+            "Include identical investments you own separately and your share of those you own jointly.",
             false
           ],
           [
@@ -1615,7 +1746,7 @@ const preview = {
             true
           ],
           [
-            "This applies only to a sale at a loss.",
+            "For a sale at a loss, check your own accounts, joint accounts and those of affiliated persons, including your spouse or common-law partner.",
             false
           ],
           [
@@ -1706,7 +1837,7 @@ const preview = {
             true
           ],
           [
-            "BrightTax counts T4 pay, tips, occasional employment earnings, business profits, taxable awards, T4A box 130 apprenticeship grants and CPP disability benefits.",
+            "BrightTax counts T4 pay, including exempt emergency volunteer pay, tips, occasional employment earnings, business profits, taxable awards, T4A box 130 apprenticeship grants and CPP disability benefits.",
             false
           ],
           [
@@ -1714,7 +1845,7 @@ const preview = {
             true
           ],
           [
-            "Check for research grants, exempt pay and government COVID-19 payments on a T4A or T4E.",
+            "Check for research grants, other exempt pay and government COVID-19 payments on a T4A or T4E.",
             false
           ],
           [
@@ -2191,6 +2322,169 @@ const preview = {
         ]
       }
     },
+    "clergyResidence": {
+      "CLERGY_QUESTIONS.amountsConfirmed": {
+        "lead": "Is all of this true for your pay and housing? Skip points that do not apply. Answer no if unsure.",
+        "parts": [
+          [
+            "All my pay from qualifying jobs is on my T4 slips, and I combined those jobs in one claim.",
+            true
+          ],
+          [
+            "I entered all clergy housing and utilities that are in both box 30 and box 14.",
+            true
+          ],
+          [
+            "I left out other board and lodging.",
+            false
+          ],
+          [
+            "The only utilities I counted are electricity, heating, water and sewer.",
+            true
+          ],
+          [
+            "I entered the part for a home my employer provided that I did not own or rent, including any eligible utility allowance.",
+            true
+          ],
+          [
+            "If I owned or rented the home, I used section (B), even with an allowance.",
+            false
+          ],
+          [
+            "If I used both sections, the periods do not overlap.",
+            true
+          ],
+          [
+            "Enter zero for amounts you did not receive.",
+            false
+          ],
+          [
+            "Do not enter box 30 again as tips or occasional earnings.",
+            false
+          ],
+          [
+            "A deduction for a vow of perpetual poverty belongs under other deductions on line 25600.",
+            false
+          ]
+        ]
+      },
+      "CLERGY_QUESTIONS.costsConfirmed": {
+        "lead": "Is all of this true for your pay, months and home? Skip points that do not apply. Answer no if unsure.",
+        "parts": [
+          [
+            "Line 1 is all box 14 pay from qualifying jobs, with taxable benefits and allowances counted once.",
+            true
+          ],
+          [
+            "It leaves out other jobs, wage-loss payments and CPP or QPP disability benefits.",
+            false
+          ],
+          [
+            "This was my main home.",
+            true
+          ],
+          [
+            "I entered the months I normally lived there separately from my months in qualifying work.",
+            false
+          ],
+          [
+            "I counted each calendar month of qualifying work once, even with two jobs.",
+            true
+          ],
+          [
+            "A part month is one where I held qualifying jobs for only part of the month.",
+            false
+          ],
+          [
+            "I entered part months separately, or zero if there were none.",
+            false
+          ],
+          [
+            "Line 6 covers only time I lived there and was in qualifying work.",
+            true
+          ],
+          [
+            "If I rented, line 6 is the rent and utilities I paid.",
+            true
+          ],
+          [
+            "If I or my spouse or common-law partner owned the home, it is what the home would rent for unfurnished, including utilities.",
+            false
+          ],
+          [
+            "The only utilities I counted are electricity, heating, water and sewer, each counted once.",
+            true
+          ],
+          [
+            "Line 7 includes every other job or business deduction anyone claimed for this home for the same period, including home office amounts deducted on T777, T2125 or T2042.",
+            true
+          ],
+          [
+            "It is zero if there were none.",
+            false
+          ],
+          [
+            "Line 7 leaves out home office costs carried to another year and my own clergy deduction.",
+            true
+          ],
+          [
+            "If my spouse or common-law partner is also a clergy member, line 6 is still the full rent or rental value.",
+            true
+          ],
+          [
+            "If we both claim, the person with the higher salary goes first.",
+            true
+          ],
+          [
+            "Answer no if you have not settled the order.",
+            false
+          ],
+          [
+            "If I go second, line 7 includes my partner's clergy deduction for the same period.",
+            true
+          ],
+          [
+            "If I go first, it leaves theirs out.",
+            false
+          ]
+        ]
+      }
+    },
+    "deferredSecurityOptions": {
+      "DEFERRED_SECURITY_OPTIONS_QUESTIONS.meetsConditions": {
+        "lead": "Is all of this true for your deferred benefits? Answer no if unsure.",
+        "parts": [
+          [
+            "You exercised the options after February 27, 2000 and no later than 4 pm Eastern time on March 4, 2010.",
+            true
+          ],
+          [
+            "You acquired common shares of a class listed on a designated stock exchange in Canada or abroad, or units of a mutual fund trust.",
+            true
+          ],
+          [
+            "If any benefit came due in 2025, it was because you disposed of the securities.",
+            true
+          ],
+          [
+            "You included all such benefits.",
+            false
+          ],
+          [
+            "None of the benefits you entered as due in 2025 are also on a T4 you entered.",
+            true
+          ],
+          [
+            "Answer no for a final return after death or if you became a non-resident.",
+            true
+          ],
+          [
+            "Both events bring deferred benefits into income.",
+            false
+          ]
+        ]
+      }
+    },
     "disabilityAmount": {
       "DISABILITY_CONDITIONS_QUESTION": {
         "lead": "Answer yes only if all of this is true.",
@@ -2424,7 +2718,7 @@ const preview = {
         "lead": "",
         "parts": [
           [
-            "These are salaried employee expenses paid in 2025 to earn employment income.",
+            "These are employee expenses paid in 2025 to earn employment income.",
             true
           ],
           [
@@ -2482,8 +2776,63 @@ const preview = {
             true
           ],
           [
-            "Legal and accounting fees do not require Form T2200.",
+            "I entered each fee once.",
             false
+          ],
+          [
+            "I kept accounting fees separate from legal fees for the commission method.",
+            false
+          ]
+        ]
+      },
+      "EMPLOYMENT_EXPENSE_GROUPS.Advertising and promotion": {
+        "lead": "",
+        "parts": [
+          [
+            "I included only promotion for this job, such as business cards, promotional gifts and ads.",
+            true
+          ],
+          [
+            "I put client meals and entertainment in the entertainment entry.",
+            false
+          ]
+        ]
+      },
+      "EMPLOYMENT_EXPENSE_GROUPS.Travel meals": {
+        "lead": "",
+        "parts": [
+          [
+            "My employer required me to be away for at least 12 consecutive hours outside the municipality and any metropolitan area where I normally report for work.",
+            true
+          ],
+          [
+            "I received no tax-free travel allowance for these costs.",
+            true
+          ],
+          [
+            "I left out meals included in a ticket price.",
+            false
+          ],
+          [
+            "I entered the smaller of what I paid and a reasonable amount, before the reduction for meals.",
+            true
+          ]
+        ]
+      },
+      "EMPLOYMENT_EXPENSE_GROUPS.Client entertainment": {
+        "lead": "",
+        "parts": [
+          [
+            "I paid to entertain clients for this job.",
+            true
+          ],
+          [
+            "I counted meals only once.",
+            false
+          ],
+          [
+            "I entered the smaller of what I paid and a reasonable amount, before the reduction for entertainment.",
+            true
           ]
         ]
       },
@@ -2628,12 +2977,36 @@ const preview = {
             true
           ],
           [
+            "Only for the commission method — If I included annual licence fees, I needed the licence to do my work.",
+            true
+          ],
+          [
+            "If I included bonding or liability insurance premiums or medical underwriting fees, I paid them for this job.",
+            true
+          ],
+          [
+            "Only for the commission method — If I included training, it kept up or improved skills or qualifications I use in this job, and the cost was reasonable.",
+            true
+          ],
+          [
+            "I excluded personal courses and any course counting toward a degree, diploma, professional qualification or similar certificate.",
+            false
+          ],
+          [
+            "I also excluded any other course that gave me a new skill or qualification.",
+            false
+          ],
+          [
+            "A course required each year to keep my licence is allowed.",
+            false
+          ],
+          [
             "If I included work fares such as air, train or bus tickets, I normally had to work away from my employer’s premises or in different places.",
             true
           ],
           [
             "I excluded commuting and received no tax-free travel allowance for these fares.",
-            true
+            false
           ]
         ]
       },
@@ -2678,8 +3051,12 @@ const preview = {
             true
           ],
           [
-            "I excluded mortgage payments and interest, property taxes, home insurance, improvements, furniture, electronics, Internet setup and modem or router rental.",
+            "I included property taxes and home insurance only for the commission method.",
             true
+          ],
+          [
+            "I excluded mortgage payments and interest, improvements, furniture, electronics, Internet setup and modem or router rental.",
+            false
           ],
           [
             "I divided my share of the work area by the total finished area, including halls, bathrooms and kitchen.",
@@ -2737,7 +3114,7 @@ const preview = {
             true
           ],
           [
-            "If a joint account paid only interest and gave no T5, enter your share of the interest and foreign tax, generally based on how much you contributed.",
+            "For joint investments, enter your share only of the income and foreign tax, with or without a T5.",
             false
           ],
           [
@@ -2971,6 +3348,1093 @@ const preview = {
         ]
       }
     },
+    "homeSales": {
+      "HOME_SALE_QUESTIONS.designationConfirmed": {
+        "lead": "Can you confirm all of the following for the years you chose? Answer no if unsure.",
+        "parts": [
+          [
+            "You owned the home and met the rule about who lived there in each year you chose.",
+            true
+          ],
+          [
+            "You acquired the property on a day other than December 31.",
+            true
+          ],
+          [
+            "If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.",
+            true
+          ],
+          [
+            "Neither you nor anyone below designated a different home for the same year.",
+            true
+          ],
+          [
+            "Count anyone who was your spouse or common-law partner all year, unless you lived apart all year under a court order or written separation agreement.",
+            false
+          ],
+          [
+            "Count your children who were under 18 all year and did not have a spouse or common-law partner at any time that year.",
+            false
+          ],
+          [
+            "If you met that same age and relationship test, count your parents.",
+            false
+          ],
+          [
+            "Also count brothers and sisters who met the test.",
+            false
+          ]
+        ]
+      },
+      "saleConditions.home": {
+        "lead": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.",
+        "parts": [
+          [
+            "The property was in Canada.",
+            true
+          ],
+          [
+            "You owned it directly, alone or with others.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident the whole time you owned it.",
+            false
+          ],
+          [
+            "You sold your entire interest at fair market value in 2025.",
+            true
+          ],
+          [
+            "You did not buy it for quick resale or sell it as a business.",
+            false
+          ],
+          [
+            "This was not farm property or property held through a trust or partnership.",
+            true
+          ],
+          [
+            "You did not inherit any part of the property or receive any part of it as a gift or a transfer from a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "You did not transfer any part of it to a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
+            false
+          ],
+          [
+            "While you owned it, there was no change between personal and income use.",
+            true
+          ],
+          [
+            "Neither you nor a co-owner claimed depreciation (CCA) on it.",
+            false
+          ],
+          [
+            "There was no foreclosure or repossession.",
+            true
+          ],
+          [
+            "You are reporting the entire sale this year without a reserve or deferral.",
+            false
+          ],
+          [
+            "If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).",
+            true
+          ],
+          [
+            "For a home or cottage, also confirm these points.",
+            false
+          ],
+          [
+            "You or your family used it mainly as a home or vacation home.",
+            true
+          ],
+          [
+            "It was never mainly a rental or business property.",
+            false
+          ],
+          [
+            "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
+            true
+          ],
+          [
+            "If you earned income from it, that use was minor and you made no structural changes for it.",
+            true
+          ],
+          [
+            "With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+            false
+          ]
+        ]
+      },
+      "saleConditions.investmentLand": {
+        "lead": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.",
+        "parts": [
+          [
+            "The property was in Canada.",
+            true
+          ],
+          [
+            "You owned it directly, alone or with others.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident the whole time you owned it.",
+            false
+          ],
+          [
+            "You sold your entire interest at fair market value in 2025.",
+            true
+          ],
+          [
+            "You did not buy it for quick resale or sell it as a business.",
+            false
+          ],
+          [
+            "This was not farm property or property held through a trust or partnership.",
+            true
+          ],
+          [
+            "You did not inherit any part of the property or receive any part of it as a gift or a transfer from a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "You did not transfer any part of it to a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
+            false
+          ],
+          [
+            "While you owned it, there was no change between personal and income use.",
+            true
+          ],
+          [
+            "Neither you nor a co-owner claimed depreciation (CCA) on it.",
+            false
+          ],
+          [
+            "There was no foreclosure or repossession.",
+            true
+          ],
+          [
+            "You are reporting the entire sale this year without a reserve or deferral.",
+            false
+          ],
+          [
+            "If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).",
+            true
+          ],
+          [
+            "For investment land, confirm it was never rented or used for business or personal enjoyment.",
+            false
+          ],
+          [
+            "If you sold at a loss, check both events below.",
+            false
+          ],
+          [
+            "If both happened, answer no to the sale conditions unless you confirmed an exception in Guide T4037.",
+            false
+          ],
+          [
+            "1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before through 30 calendar days after the sale.",
+            false
+          ],
+          [
+            "2. You or an affiliated person still owned it or had the right to buy it 30 days after the sale.",
+            false
+          ],
+          [
+            "Affiliated persons include your spouse or common-law partner and a company you control.",
+            false
+          ]
+        ]
+      },
+      "saleConditions.personalLand": {
+        "lead": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.",
+        "parts": [
+          [
+            "The property was in Canada.",
+            true
+          ],
+          [
+            "You owned it directly, alone or with others.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident the whole time you owned it.",
+            false
+          ],
+          [
+            "You sold your entire interest at fair market value in 2025.",
+            true
+          ],
+          [
+            "You did not buy it for quick resale or sell it as a business.",
+            false
+          ],
+          [
+            "This was not farm property or property held through a trust or partnership.",
+            true
+          ],
+          [
+            "You did not inherit any part of the property or receive any part of it as a gift or a transfer from a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "You did not transfer any part of it to a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
+            false
+          ],
+          [
+            "While you owned it, there was no change between personal and income use.",
+            true
+          ],
+          [
+            "Neither you nor a co-owner claimed depreciation (CCA) on it.",
+            false
+          ],
+          [
+            "There was no foreclosure or repossession.",
+            true
+          ],
+          [
+            "You are reporting the entire sale this year without a reserve or deferral.",
+            false
+          ],
+          [
+            "If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).",
+            true
+          ],
+          [
+            "For personal land, confirm it was mainly for personal use and never rented or used for business.",
+            false
+          ],
+          [
+            "Include land sold with a home in the home sale only.",
+            false
+          ]
+        ]
+      },
+      "death.recent.rolloverConfirmed": {
+        "lead": "Can you confirm these transfer conditions? Answer no if unsure.",
+        "parts": [
+          [
+            "The share passed directly to you because your spouse or common-law partner died, whether through a will, by law or because both names were on the title.",
+            true
+          ],
+          [
+            "It became yours unconditionally within 36 months of death or within an extension the CRA allowed.",
+            false
+          ],
+          [
+            "Your partner’s tax cost passed to you as usual.",
+            true
+          ],
+          [
+            "The person who handled the estate did not opt out.",
+            false
+          ],
+          [
+            "If unsure, ask them.",
+            false
+          ],
+          [
+            "You do not need the cost amount if this is the only home you designate and you cover all years or all but one.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident from the original purchase through the sale.",
+            true
+          ],
+          [
+            "Your partner was one from the purchase through the transfer.",
+            false
+          ],
+          [
+            "The original purchase was on a day other than December 31.",
+            true
+          ],
+          [
+            "If you already owned a share, you bought together and the same principal residence years apply to both shares.",
+            true
+          ],
+          [
+            "Your partner held the home for personal use.",
+            true
+          ],
+          [
+            "During their ownership there was no change of use, structural change for earning income or depreciation claim.",
+            false
+          ],
+          [
+            "Any income use was minor.",
+            false
+          ]
+        ]
+      },
+      "death.recent.meetsConditions": {
+        "lead": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.",
+        "parts": [
+          [
+            "The property was in Canada.",
+            true
+          ],
+          [
+            "You owned it directly, alone or with others.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident the whole time you owned it.",
+            false
+          ],
+          [
+            "You sold your entire interest at fair market value in 2025.",
+            true
+          ],
+          [
+            "You did not buy it for quick resale or sell it as a business.",
+            false
+          ],
+          [
+            "This was not farm property or property held through a trust or partnership.",
+            true
+          ],
+          [
+            "Apart from this one transfer, neither of you received any part of the home as a gift, an inheritance or a transfer from a partner.",
+            true
+          ],
+          [
+            "You did not transfer any part of it to a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
+            false
+          ],
+          [
+            "While you owned it, there was no change between personal and income use.",
+            true
+          ],
+          [
+            "Neither you nor a co-owner claimed depreciation (CCA) on it.",
+            false
+          ],
+          [
+            "There was no foreclosure or repossession.",
+            true
+          ],
+          [
+            "You are reporting the entire sale this year without a reserve or deferral.",
+            false
+          ],
+          [
+            "If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).",
+            true
+          ],
+          [
+            "For a home or cottage, also confirm these points.",
+            false
+          ],
+          [
+            "You or your family used it mainly as a home or vacation home.",
+            true
+          ],
+          [
+            "It was never mainly a rental or business property.",
+            false
+          ],
+          [
+            "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
+            true
+          ],
+          [
+            "If you earned income from it, that use was minor and you made no structural changes for it.",
+            true
+          ],
+          [
+            "With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+            false
+          ]
+        ]
+      },
+      "death.recent.designationConfirmed": {
+        "lead": "Can you confirm the years in both lists? Answer no if unsure.",
+        "parts": [
+          [
+            "Each year meets the rules above.",
+            true
+          ],
+          [
+            "If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.",
+            true
+          ],
+          [
+            "From the year of death or transfer on, neither you nor your family designated a different home for the same year.",
+            true
+          ],
+          [
+            "If you bought this home together, this also applies to your earlier years.",
+            false
+          ],
+          [
+            "For the years before the death or transfer, neither your partner nor their family designated a different home for the same year.",
+            true
+          ],
+          [
+            "You count as their family only for years when you were their spouse or common-law partner all year.",
+            false
+          ],
+          [
+            "If they owned this home alone, a home you designated before then does not matter.",
+            false
+          ],
+          [
+            "For each person, family means anyone who was their spouse or common-law partner all year, unless they lived apart all year under a court order or written separation agreement.",
+            false
+          ],
+          [
+            "It also includes their children who were under 18 all year and did not have a spouse or common-law partner at any time that year.",
+            false
+          ],
+          [
+            "If the person met that same age and relationship test, count their parents.",
+            false
+          ],
+          [
+            "Also count brothers and sisters who met the test.",
+            false
+          ]
+        ]
+      },
+      "death.early.rolloverConfirmed": {
+        "lead": "Can you confirm these transfer conditions? Answer no if unsure.",
+        "parts": [
+          [
+            "The share passed directly to you because your spouse or common-law partner died, whether through a will, by law or because both names were on the title.",
+            true
+          ],
+          [
+            "It became yours unconditionally within 36 months of death or within an extension the CRA allowed.",
+            false
+          ],
+          [
+            "Your partner’s tax cost passed to you as usual.",
+            true
+          ],
+          [
+            "The person who handled the estate did not opt out.",
+            false
+          ],
+          [
+            "If unsure, ask them.",
+            false
+          ],
+          [
+            "You do not need the cost amount if this is the only home you designate and you cover all years or all but one.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident from the original purchase through the sale.",
+            true
+          ],
+          [
+            "Your partner was one from the purchase through the transfer.",
+            false
+          ],
+          [
+            "The original purchase was on a day other than December 31.",
+            true
+          ],
+          [
+            "If you already owned a share, you bought together and the same principal residence years apply to both shares.",
+            true
+          ],
+          [
+            "Your partner held the home for personal use.",
+            true
+          ],
+          [
+            "During their ownership there was no change of use, structural change for earning income or depreciation claim.",
+            false
+          ],
+          [
+            "Any income use was minor.",
+            false
+          ]
+        ]
+      },
+      "death.early.meetsConditions": {
+        "lead": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.",
+        "parts": [
+          [
+            "The property was in Canada.",
+            true
+          ],
+          [
+            "You owned it directly, alone or with others.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident the whole time you owned it.",
+            false
+          ],
+          [
+            "You sold your entire interest at fair market value in 2025.",
+            true
+          ],
+          [
+            "You did not buy it for quick resale or sell it as a business.",
+            false
+          ],
+          [
+            "This was not farm property or property held through a trust or partnership.",
+            true
+          ],
+          [
+            "Apart from this one transfer, neither of you received any part of the home as a gift, an inheritance or a transfer from a partner.",
+            true
+          ],
+          [
+            "You did not transfer any part of it to a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
+            false
+          ],
+          [
+            "While you owned it, there was no change between personal and income use.",
+            true
+          ],
+          [
+            "Neither you nor a co-owner claimed depreciation (CCA) on it.",
+            false
+          ],
+          [
+            "There was no foreclosure or repossession.",
+            true
+          ],
+          [
+            "You are reporting the entire sale this year without a reserve or deferral.",
+            false
+          ],
+          [
+            "If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).",
+            true
+          ],
+          [
+            "For a home or cottage, also confirm these points.",
+            false
+          ],
+          [
+            "You or your family used it mainly as a home or vacation home.",
+            true
+          ],
+          [
+            "It was never mainly a rental or business property.",
+            false
+          ],
+          [
+            "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
+            true
+          ],
+          [
+            "If you earned income from it, that use was minor and you made no structural changes for it.",
+            true
+          ],
+          [
+            "With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+            false
+          ]
+        ]
+      },
+      "death.early.designationConfirmed": {
+        "lead": "Can you confirm the years in both lists? Answer no if unsure.",
+        "parts": [
+          [
+            "Each year meets the rules above.",
+            true
+          ],
+          [
+            "If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.",
+            true
+          ],
+          [
+            "From the year of death or transfer on, neither you nor your family designated a different home for the same year.",
+            true
+          ],
+          [
+            "If you bought this home together, this also applies to your earlier years.",
+            false
+          ],
+          [
+            "For the years before the death or transfer, neither your partner nor their family designated a different home for the same year.",
+            true
+          ],
+          [
+            "You count as their family only for years when you were their spouse or common-law partner all year.",
+            false
+          ],
+          [
+            "If they owned this home alone, a home you designated before then does not matter.",
+            false
+          ],
+          [
+            "For each person, family means anyone who was their spouse or common-law partner all year, unless they lived apart all year under a court order or written separation agreement.",
+            false
+          ],
+          [
+            "It also includes their children who were under 18 all year and did not have a spouse or common-law partner at any time that year.",
+            false
+          ],
+          [
+            "If the person met that same age and relationship test, count their parents.",
+            false
+          ],
+          [
+            "Also count brothers and sisters who met the test.",
+            false
+          ],
+          [
+            "For years before 1993, count only married spouses as partners.",
+            false
+          ],
+          [
+            "Count same-sex common-law partners from 2001, and for 1998 to 2000 if you made the election for those years.",
+            false
+          ]
+        ]
+      },
+      "living.recent.rolloverConfirmed": {
+        "lead": "Can you confirm these transfer conditions? Answer no if unsure.",
+        "parts": [
+          [
+            "You received the share directly from a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "Your partner’s tax cost carried over to you under the spousal rollover rule (subsection 73(1)).",
+            true
+          ],
+          [
+            "They did not opt out.",
+            false
+          ],
+          [
+            "Check their return or ask them if unsure.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident from the original purchase through the sale.",
+            true
+          ],
+          [
+            "Your partner was one from the purchase through the transfer.",
+            false
+          ],
+          [
+            "The original purchase was on a day other than December 31.",
+            true
+          ],
+          [
+            "If you already owned a share, you bought together and the same principal residence years apply to both shares.",
+            true
+          ],
+          [
+            "Your partner held the home for personal use.",
+            true
+          ],
+          [
+            "During their ownership there was no change of use, structural change for earning income or depreciation claim.",
+            false
+          ],
+          [
+            "Any income use was minor.",
+            false
+          ]
+        ]
+      },
+      "living.recent.meetsConditions": {
+        "lead": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.",
+        "parts": [
+          [
+            "The property was in Canada.",
+            true
+          ],
+          [
+            "You owned it directly, alone or with others.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident the whole time you owned it.",
+            false
+          ],
+          [
+            "You sold your entire interest at fair market value in 2025.",
+            true
+          ],
+          [
+            "You did not buy it for quick resale or sell it as a business.",
+            false
+          ],
+          [
+            "This was not farm property or property held through a trust or partnership.",
+            true
+          ],
+          [
+            "Apart from this one transfer, neither of you received any part of the home as a gift, an inheritance or a transfer from a partner.",
+            true
+          ],
+          [
+            "You did not transfer any part of it to a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
+            false
+          ],
+          [
+            "While you owned it, there was no change between personal and income use.",
+            true
+          ],
+          [
+            "Neither you nor a co-owner claimed depreciation (CCA) on it.",
+            false
+          ],
+          [
+            "There was no foreclosure or repossession.",
+            true
+          ],
+          [
+            "You are reporting the entire sale this year without a reserve or deferral.",
+            false
+          ],
+          [
+            "If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).",
+            true
+          ],
+          [
+            "For a home or cottage, also confirm these points.",
+            false
+          ],
+          [
+            "You or your family used it mainly as a home or vacation home.",
+            true
+          ],
+          [
+            "It was never mainly a rental or business property.",
+            false
+          ],
+          [
+            "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
+            true
+          ],
+          [
+            "If you earned income from it, that use was minor and you made no structural changes for it.",
+            true
+          ],
+          [
+            "With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+            false
+          ]
+        ]
+      },
+      "living.recent.designationConfirmed": {
+        "lead": "Can you confirm the years in both lists? Answer no if unsure.",
+        "parts": [
+          [
+            "Each year meets the rules above.",
+            true
+          ],
+          [
+            "If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.",
+            true
+          ],
+          [
+            "From the year of death or transfer on, neither you nor your family designated a different home for the same year.",
+            true
+          ],
+          [
+            "If you bought this home together, this also applies to your earlier years.",
+            false
+          ],
+          [
+            "For the years before the death or transfer, neither your partner nor their family designated a different home for the same year.",
+            true
+          ],
+          [
+            "You count as their family only for years when you were their spouse or common-law partner all year.",
+            false
+          ],
+          [
+            "If they owned this home alone, a home you designated before then does not matter.",
+            false
+          ],
+          [
+            "For each person, family means anyone who was their spouse or common-law partner all year, unless they lived apart all year under a court order or written separation agreement.",
+            false
+          ],
+          [
+            "It also includes their children who were under 18 all year and did not have a spouse or common-law partner at any time that year.",
+            false
+          ],
+          [
+            "If the person met that same age and relationship test, count their parents.",
+            false
+          ],
+          [
+            "Also count brothers and sisters who met the test.",
+            false
+          ]
+        ]
+      },
+      "living.early.rolloverConfirmed": {
+        "lead": "Can you confirm these transfer conditions? Answer no if unsure.",
+        "parts": [
+          [
+            "You received the share directly from a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "Your partner’s tax cost carried over to you under the spousal rollover rule (subsection 73(1)).",
+            true
+          ],
+          [
+            "They did not opt out.",
+            false
+          ],
+          [
+            "Check their return or ask them if unsure.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident from the original purchase through the sale.",
+            true
+          ],
+          [
+            "Your partner was one from the purchase through the transfer.",
+            false
+          ],
+          [
+            "The original purchase was on a day other than December 31.",
+            true
+          ],
+          [
+            "If you already owned a share, you bought together and the same principal residence years apply to both shares.",
+            true
+          ],
+          [
+            "Your partner held the home for personal use.",
+            true
+          ],
+          [
+            "During their ownership there was no change of use, structural change for earning income or depreciation claim.",
+            false
+          ],
+          [
+            "Any income use was minor.",
+            false
+          ]
+        ]
+      },
+      "living.early.meetsConditions": {
+        "lead": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.",
+        "parts": [
+          [
+            "The property was in Canada.",
+            true
+          ],
+          [
+            "You owned it directly, alone or with others.",
+            false
+          ],
+          [
+            "You were a Canadian tax resident the whole time you owned it.",
+            false
+          ],
+          [
+            "You sold your entire interest at fair market value in 2025.",
+            true
+          ],
+          [
+            "You did not buy it for quick resale or sell it as a business.",
+            false
+          ],
+          [
+            "This was not farm property or property held through a trust or partnership.",
+            true
+          ],
+          [
+            "Apart from this one transfer, neither of you received any part of the home as a gift, an inheritance or a transfer from a partner.",
+            true
+          ],
+          [
+            "You did not transfer any part of it to a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
+            false
+          ],
+          [
+            "While you owned it, there was no change between personal and income use.",
+            true
+          ],
+          [
+            "Neither you nor a co-owner claimed depreciation (CCA) on it.",
+            false
+          ],
+          [
+            "There was no foreclosure or repossession.",
+            true
+          ],
+          [
+            "You are reporting the entire sale this year without a reserve or deferral.",
+            false
+          ],
+          [
+            "If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).",
+            true
+          ],
+          [
+            "For a home or cottage, also confirm these points.",
+            false
+          ],
+          [
+            "You or your family used it mainly as a home or vacation home.",
+            true
+          ],
+          [
+            "It was never mainly a rental or business property.",
+            false
+          ],
+          [
+            "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
+            true
+          ],
+          [
+            "If you earned income from it, that use was minor and you made no structural changes for it.",
+            true
+          ],
+          [
+            "With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+            false
+          ]
+        ]
+      },
+      "living.early.designationConfirmed": {
+        "lead": "Can you confirm the years in both lists? Answer no if unsure.",
+        "parts": [
+          [
+            "Each year meets the rules above.",
+            true
+          ],
+          [
+            "If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.",
+            true
+          ],
+          [
+            "From the year of death or transfer on, neither you nor your family designated a different home for the same year.",
+            true
+          ],
+          [
+            "If you bought this home together, this also applies to your earlier years.",
+            false
+          ],
+          [
+            "For the years before the death or transfer, neither your partner nor their family designated a different home for the same year.",
+            true
+          ],
+          [
+            "You count as their family only for years when you were their spouse or common-law partner all year.",
+            false
+          ],
+          [
+            "If they owned this home alone, a home you designated before then does not matter.",
+            false
+          ],
+          [
+            "For each person, family means anyone who was their spouse or common-law partner all year, unless they lived apart all year under a court order or written separation agreement.",
+            false
+          ],
+          [
+            "It also includes their children who were under 18 all year and did not have a spouse or common-law partner at any time that year.",
+            false
+          ],
+          [
+            "If the person met that same age and relationship test, count their parents.",
+            false
+          ],
+          [
+            "Also count brothers and sisters who met the test.",
+            false
+          ],
+          [
+            "For years before 1993, count only married spouses as partners.",
+            false
+          ],
+          [
+            "Count same-sex common-law partners from 2001, and for 1998 to 2000 if you made the election for those years.",
+            false
+          ]
+        ]
+      },
+      "designationConditions.early": {
+        "lead": "Can you confirm all of the following for the years you chose? Answer no if unsure.",
+        "parts": [
+          [
+            "You owned the home and met the rule about who lived there in each year you chose.",
+            true
+          ],
+          [
+            "You acquired the property on a day other than December 31.",
+            true
+          ],
+          [
+            "If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.",
+            true
+          ],
+          [
+            "Neither you nor anyone below designated a different home for the same year.",
+            true
+          ],
+          [
+            "Count anyone who was your spouse or common-law partner all year, unless you lived apart all year under a court order or written separation agreement.",
+            false
+          ],
+          [
+            "Count your children who were under 18 all year and did not have a spouse or common-law partner at any time that year.",
+            false
+          ],
+          [
+            "If you met that same age and relationship test, count your parents.",
+            false
+          ],
+          [
+            "Also count brothers and sisters who met the test.",
+            false
+          ],
+          [
+            "For years before 1993, count only married spouses as partners.",
+            false
+          ],
+          [
+            "Count same-sex common-law partners from 2001, and for 1998 to 2000 if you made the election for those years.",
+            false
+          ]
+        ]
+      }
+    },
     "investmentExpenses": {
       "INVESTMENT_EXPENSES_QUESTION": {
         "lead": "Does your claim meet these conditions? Answer yes only if every applicable condition is met. If an expense fits none of these categories, or you are unsure, answer no and check with the CRA.",
@@ -3085,6 +4549,73 @@ const preview = {
           ],
           [
             "Keep your supporting documents in case the CRA asks for them.",
+            false
+          ]
+        ]
+      }
+    },
+    "jointInvestmentConditions": {
+      "JOINT_INVESTMENT_QUESTION": {
+        "lead": "Can you confirm each point that applies to your joint investments? Answer no if a point is false or you are unsure.",
+        "parts": [
+          [
+            "I know what share of each joint investment to report.",
+            true
+          ],
+          [
+            "I worked it out from what each owner contributed or, if that does not fit, such as after inheriting it together, from records of what each of us owned.",
+            false
+          ],
+          [
+            "I entered my share only, in Canadian dollars.",
+            true
+          ],
+          [
+            "My share can be the full amount, such as when I put in all the money or nobody else owned any of it in 2025.",
+            false
+          ],
+          [
+            "If we both put our pay into one account, I used our contributions to work out my share.",
+            true
+          ],
+          [
+            "Having two names on the account does not mean we each report half.",
+            false
+          ],
+          [
+            "If one person earned and put in all the money, I checked who reports the income.",
+            true
+          ],
+          [
+            "Answer no if you split it just because the account is joint.",
+            false
+          ],
+          [
+            "No family gift, loan or transfer could change who reports the income, gain or loss.",
+            true
+          ],
+          [
+            "Check both directions.",
+            false
+          ],
+          [
+            "Include transfers through a trust and anything bought with the money.",
+            false
+          ],
+          [
+            "Check transfers to a spouse or common-law partner. For interest and dividends, also check transfers to a relative under 18 at the end of 2025, including a niece or nephew.",
+            false
+          ],
+          [
+            "Interest on Canada child benefit payments deposited in a child’s name belongs to the child.",
+            false
+          ],
+          [
+            "If there was a slip, all owners’ shares add up to the full amount in each box.",
+            true
+          ],
+          [
+            "If rounding leaves a cent, count it once between you.",
             false
           ]
         ]
@@ -3274,12 +4805,16 @@ const preview = {
             true
           ],
           [
+            "I did not also enter these selling costs in the home and land section.",
+            true
+          ],
+          [
             "Buying costs include only legal or notarial fees and title registration or transfer taxes.",
             true
           ],
           [
             "I excluded GST/HST from those taxes.",
-            true
+            false
           ],
           [
             "I excluded work to make the old home easier to sell, losses on sale and mortgage default insurance.",
@@ -3303,15 +4838,15 @@ const preview = {
           ],
           [
             "For this move I entered only T4 pay from the new workplace.",
-            true
+            false
           ],
           [
             "I left out pay without a slip, including tips and occasional earnings on line 10400.",
-            true
+            false
           ],
           [
             "I entered only the new workplace share of lines 20700 and 21200 as deductions.",
-            true
+            false
           ],
           [
             "BrightTax handles lines 22215 and 22900.",
@@ -3563,7 +5098,7 @@ const preview = {
             true
           ],
           [
-            "This is the part of a farm loss you could not deduct that year because farming was not your main source of income.",
+            "Enter those in the separate restricted farm loss section.",
             false
           ],
           [
@@ -3851,15 +5386,11 @@ const preview = {
         "lead": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.",
         "parts": [
           [
-            "I am the sole owner of each rental property.",
+            "I owned each Canadian rental in this group on my own.",
             true
           ],
           [
-            "All are in Canada.",
-            true
-          ],
-          [
-            "I rent to earn a profit.",
+            "I held the rental property to earn a profit.",
             true
           ],
           [
@@ -3867,19 +5398,15 @@ const preview = {
             true
           ],
           [
-            "I earn income from property.",
+            "I provided at most basic services such as heat, light, parking or laundry facilities.",
             true
           ],
           [
-            "I provide at most basic services such as heat, light, parking or laundry facilities.",
+            "I did not run a rental business or offer tenants extra services such as cleaning, security or meals.",
             true
           ],
           [
-            "I do not run a rental business or offer tenants extra services such as cleaning, security or meals.",
-            true
-          ],
-          [
-            "I combined all my rentals for 2025.",
+            "I entered all my 2025 rentals, grouped by owners and ownership percentages.",
             true
           ],
           [
@@ -4055,7 +5582,7 @@ const preview = {
             "expenses.interestAndBankCharges"
           ],
           [
-            "I spread any lump-sum interest, rate reduction fees and early payoff penalties or bonuses over the remaining original loan term.",
+            "For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.",
             true,
             "expenses.interestAndBankCharges"
           ],
@@ -4197,7 +5724,7 @@ const preview = {
         ]
       },
       "rentalCcaConditionsQuestion": {
-        "lead": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.",
+        "lead": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.",
         "parts": [
           [
             "CCA cannot create or increase a rental loss.",
@@ -4208,19 +5735,11 @@ const preview = {
             false
           ],
           [
-            "My rentals can use one CCA limit.",
+            "If I claim depreciation, my rentals can use one limit.",
             true
           ],
           [
-            "If you charge separately to lease equipment, check whether it needs a separate limit.",
-            false
-          ],
-          [
-            "If it does or you’re unsure, leave the whole CCA claim blank.",
-            false
-          ],
-          [
-            "Keep reporting all rental and leasing income and expenses.",
+            "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
             false
           ],
           [
@@ -4232,11 +5751,11 @@ const preview = {
             false
           ],
           [
-            "I entered only the rental share of property I own in each class.",
+            "I included every sale and all additions in each class with a sale.",
             true
           ],
           [
-            "I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.",
+            "I excluded land from depreciation and left out vehicles and leasehold interests.",
             true
           ],
           [
@@ -4248,35 +5767,19 @@ const preview = {
             true
           ],
           [
-            "I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed.",
+            "I confirmed the rental share of each opening balance, including any adjustment for investment tax credits.",
             true
           ],
           [
-            "I still owned property in each class at the end of 2025.",
+            "I used zero only for a new class or a confirmed zero balance.",
             true
           ],
           [
-            "If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.",
-            false
-          ],
-          [
-            "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
+            "I counted everything left in each class at year-end, even fully depreciated items.",
             true
           ],
           [
-            "Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036.",
-            false
-          ],
-          [
-            "A claim can affect your principal residence exemption and can make you report a change of use.",
-            false
-          ],
-          [
-            "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim.",
-            true
-          ],
-          [
-            "If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
+            "I kept buildings in separate classes where required.",
             true
           ],
           [
@@ -4304,6 +5807,18 @@ const preview = {
             true
           ],
           [
+            "If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it.",
+            true
+          ],
+          [
+            "I entered its confirmed cost in additions.",
+            true
+          ],
+          [
+            "Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.",
+            false
+          ],
+          [
             "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
             true
           ],
@@ -4324,11 +5839,11 @@ const preview = {
             true
           ],
           [
-            "If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim.",
-            false
+            "If unfinished work does not meet this test in a class with a sale, answer no.",
+            true
           ],
           [
-            "Leave out work that was not complete and less than 90% rented by the end of 2025.",
+            "Keep the sale and ask the CRA how to report the work.",
             false
           ],
           [
@@ -4342,39 +5857,63 @@ const preview = {
         ]
       },
       "rentalCcaConditionsQuestion.opening": {
-        "lead": "Confirm each statement that applies. You can leave the CCA claim blank and still get an estimate.",
+        "lead": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.",
         "parts": [
           [
-            "I used the building’s class and its confirmed rental-only opening balance, adjusted for any investment tax credits.",
-            true
-          ],
-          [
-            "I still owned it on December 31, 2025.",
-            true
-          ],
-          [
-            "I used the ordinary rate for this class and counted eligible costs only once.",
-            true
-          ],
-          [
-            "If I lived in this property, I checked the home and change-of-use rules before claiming.",
-            true
-          ],
-          [
-            "My rentals can use one CCA limit.",
-            true
-          ],
-          [
-            "If you charge separately to lease equipment, check whether it needs a separate limit.",
+            "CCA cannot create or increase a rental loss.",
             false
           ],
           [
-            "If it does or you’re unsure, leave the whole CCA claim blank.",
+            "BrightTax limits the total claim to combined net rental income before CCA.",
             false
           ],
           [
-            "Keep reporting all rental and leasing income and expenses.",
+            "If I claim depreciation, my rentals can use one limit.",
+            true
+          ],
+          [
+            "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
             false
+          ],
+          [
+            "My tax year covers all of 2025.",
+            true
+          ],
+          [
+            "Buying a property or starting to rent it during the year does not shorten my tax year.",
+            false
+          ],
+          [
+            "I included every sale and all additions in each class with a sale.",
+            true
+          ],
+          [
+            "I excluded land from depreciation and left out vehicles and leasehold interests.",
+            true
+          ],
+          [
+            "I checked the classes in Guide T4036 or Guide T4002, Chapter 4.",
+            true
+          ],
+          [
+            "I did not also deduct these costs as expenses.",
+            true
+          ],
+          [
+            "I confirmed the rental share of each opening balance, including any adjustment for investment tax credits.",
+            true
+          ],
+          [
+            "I used zero only for a new class or a confirmed zero balance.",
+            true
+          ],
+          [
+            "I counted everything left in each class at year-end, even fully depreciated items.",
+            true
+          ],
+          [
+            "I kept buildings in separate classes where required.",
+            true
           ]
         ]
       },
@@ -4382,15 +5921,23 @@ const preview = {
         "lead": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.",
         "parts": [
           [
-            "I am the sole owner of each rental property.",
+            "I entered my ownership percentage for this group of Canadian rentals.",
             true
           ],
           [
-            "All are in Canada.",
+            "I used the same share for income and losses.",
             true
           ],
           [
-            "I rent to earn a profit.",
+            "I entered the rent and other income for all owners.",
+            true
+          ],
+          [
+            "For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.",
+            false
+          ],
+          [
+            "I held the rental property to earn a profit.",
             true
           ],
           [
@@ -4398,19 +5945,15 @@ const preview = {
             true
           ],
           [
-            "I earn income from property.",
+            "I provided at most basic services such as heat, light, parking or laundry facilities.",
             true
           ],
           [
-            "I provide at most basic services such as heat, light, parking or laundry facilities.",
+            "I did not run a rental business or offer tenants extra services such as cleaning, security or meals.",
             true
           ],
           [
-            "I do not run a rental business or offer tenants extra services such as cleaning, security or meals.",
-            true
-          ],
-          [
-            "I combined all my rentals for 2025.",
+            "I entered all my 2025 rentals, grouped by owners and ownership percentages.",
             true
           ],
           [
@@ -4486,16 +6029,6 @@ const preview = {
             true
           ],
           [
-            "I used fair market value for any goods, services or crop shares received as rent.",
-            true,
-            "otherIncome"
-          ],
-          [
-            "I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.",
-            true,
-            "otherIncome"
-          ],
-          [
             "I entered full expenses before personal use.",
             true,
             "expenses"
@@ -4561,79 +6094,9 @@ const preview = {
             "expenses"
           ],
           [
-            "Advertising covers rental ads or fees for finding tenants.",
-            false,
-            "expenses.advertising"
-          ],
-          [
             "Insurance includes only the premiums for coverage in 2025.",
             true,
             "expenses.insurance"
-          ],
-          [
-            "I claimed only eligible interest and bank charges.",
-            true,
-            "expenses.interestAndBankCharges"
-          ],
-          [
-            "I left out loan principal and did not deduct interest for personal use.",
-            true,
-            "expenses.interestAndBankCharges"
-          ],
-          [
-            "I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.",
-            false,
-            "expenses.interestAndBankCharges"
-          ],
-          [
-            "I spread any lump-sum interest, rate reduction fees and early payoff penalties or bonuses over the remaining original loan term.",
-            true,
-            "expenses.interestAndBankCharges"
-          ],
-          [
-            "I used only the allowable share of any loan fees, such as mortgage application and guarantee fees.",
-            true,
-            "expenses.interestAndBankCharges"
-          ],
-          [
-            "Usually this is 20% a year for five years, reduced for a short fiscal period.",
-            false,
-            "expenses.interestAndBankCharges"
-          ],
-          [
-            "I checked the rules in Guide T4036 for any early repayment or fees deductible in full.",
-            true,
-            "expenses.interestAndBankCharges"
-          ],
-          [
-            "I did not also claim rental interest on line 22100.",
-            true,
-            "expenses.interestAndBankCharges"
-          ],
-          [
-            "Office expenses are small supplies such as stationery.",
-            false,
-            "expenses.office"
-          ],
-          [
-            "I excluded equipment and furniture.",
-            true,
-            "expenses.office"
-          ],
-          [
-            "Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.",
-            false,
-            "expenses.professionalFees"
-          ],
-          [
-            "I excluded legal fees for buying the property.",
-            true,
-            "expenses.professionalFees"
-          ],
-          [
-            "Management fees are for managing the property, collecting rent or finding tenants.",
-            false,
-            "expenses.management"
           ],
           [
             "Repairs cover labour and materials for minor repairs or maintenance.",
@@ -4646,49 +6109,226 @@ const preview = {
             "expenses.repairs"
           ],
           [
-            "Wages and benefits are for rental employees and can include eligible employer contributions.",
-            false,
-            "expenses.salaries"
-          ],
-          [
             "Property taxes cover the time the property was available for rent.",
             true,
             "expenses.propertyTaxes"
+          ]
+        ]
+      },
+      "rentalSaleConditions.true": {
+        "lead": "Can you confirm these points for this sale? Skip points that do not apply. Answer no if any applicable point is false or you are unsure.",
+        "parts": [
+          [
+            "I owned the property directly in Canada, alone or with others.",
+            true
           ],
           [
-            "My rental agreement makes me responsible for the utilities I included.",
-            true,
-            "expenses.utilities"
+            "I used it only to earn rent.",
+            false
           ],
           [
-            "I used Other expenses for eligible deductions with no separate expense line on Form T776.",
-            true,
-            "expenses.other"
+            "I was a Canadian tax resident throughout.",
+            false
           ],
           [
-            "I left out amounts entered elsewhere.",
-            true,
-            "expenses.other"
+            "I sold my entire share at market value in 2025.",
+            true
           ],
           [
-            "For landscaping I used the amount paid in 2025.",
-            true,
-            "expenses.other"
+            "I did not buy for resale or sell as a business.",
+            false
           ],
           [
-            "For condo fees I used only current costs.",
-            true,
-            "expenses.other"
+            "I used my share of the price and costs.",
+            true
           ],
           [
-            "I checked the allowable share of any lease cancellation or phone costs.",
-            true,
-            "expenses.other"
+            "I counted each cost once and left selling costs out of rental expenses.",
+            false
           ],
           [
-            "I excluded the basic home phone rate and the cost of buying a phone.",
-            true,
-            "expenses.other"
+            "I used the same cost before depreciation for both the capital gain and the depreciation calculation.",
+            true
+          ],
+          [
+            "No special valuation or earlier capital gains election applies.",
+            false
+          ],
+          [
+            "If I inherited the property or received it as a gift, I confirmed my cost and depreciation balance with the CRA or my tax preparer.",
+            true
+          ],
+          [
+            "For any family sale I confirmed market value.",
+            true
+          ],
+          [
+            "No special transfer, attribution or loss restriction applies.",
+            false
+          ],
+          [
+            "This sale did not involve a gift to the buyer, foreclosure, repossession, insurance proceeds, replacement property or tax deferral.",
+            true
+          ],
+          [
+            "I entered the full price, even if the buyer pays part of it after 2025.",
+            true
+          ],
+          [
+            "I am not claiming a reserve, which can spread the gain over later years when part of the price is still unpaid.",
+            false
+          ],
+          [
+            "I included this sale only here, even if I never claimed depreciation.",
+            true
+          ],
+          [
+            "The building was never my principal residence.",
+            true
+          ],
+          [
+            "There was no change of use.",
+            false
+          ],
+          [
+            "I sold the land with the building.",
+            false
+          ],
+          [
+            "If you built or placed housing on land you already owned and the holding question was skipped, answer no unless you owned the finished unit for at least 365 consecutive days.",
+            false
+          ],
+          [
+            "I split the price using the market value of each part.",
+            true
+          ],
+          [
+            "I made any additions in this class before the sale.",
+            false
+          ],
+          [
+            "I counted repairs made only to sell the property once, in selling costs.",
+            true
+          ],
+          [
+            "I left them out of improvements and rental expenses.",
+            false
+          ],
+          [
+            "Repairs I would have made anyway can still qualify as rental expenses.",
+            false
+          ],
+          [
+            "I left any penalty for paying off the mortgage early because of this sale out of both selling costs and rental expenses.",
+            true
+          ],
+          [
+            "In the 3 years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me.",
+            true
+          ],
+          [
+            "Count changes of use.",
+            false
+          ],
+          [
+            "Check Guide T4036, Calculation A, line 5 if unsure.",
+            false
+          ],
+          [
+            "Only for a land loss, check whether you or an affiliated person bought or had the right to buy the same or identical land from 30 calendar days before through 30 calendar days after the sale.",
+            false
+          ],
+          [
+            "If that happened and any of you still owned it or had that right 30 days after the sale, answer no unless you confirmed an exception in Guide T4037.",
+            false
+          ],
+          [
+            "Affiliated people include your spouse or common-law partner and a company you control.",
+            false
+          ]
+        ]
+      },
+      "rentalSaleConditions.false": {
+        "lead": "Can you confirm these points for this sale? Skip points that do not apply. Answer no if any applicable point is false or you are unsure.",
+        "parts": [
+          [
+            "I owned the property directly in Canada, alone or with others.",
+            true
+          ],
+          [
+            "I used it only to earn rent.",
+            false
+          ],
+          [
+            "I was a Canadian tax resident throughout.",
+            false
+          ],
+          [
+            "I sold my entire share at market value in 2025.",
+            true
+          ],
+          [
+            "I did not buy for resale or sell as a business.",
+            false
+          ],
+          [
+            "I used my share of the price and costs.",
+            true
+          ],
+          [
+            "I counted each cost once and left selling costs out of rental expenses.",
+            false
+          ],
+          [
+            "I used the same cost before depreciation for both the capital gain and the depreciation calculation.",
+            true
+          ],
+          [
+            "No special valuation or earlier capital gains election applies.",
+            false
+          ],
+          [
+            "If I inherited the property or received it as a gift, I confirmed my cost and depreciation balance with the CRA or my tax preparer.",
+            true
+          ],
+          [
+            "For any family sale I confirmed market value.",
+            true
+          ],
+          [
+            "No special transfer, attribution or loss restriction applies.",
+            false
+          ],
+          [
+            "This sale did not involve a gift to the buyer, foreclosure, repossession, insurance proceeds, replacement property or tax deferral.",
+            true
+          ],
+          [
+            "I entered the full price, even if the buyer pays part of it after 2025.",
+            true
+          ],
+          [
+            "I am not claiming a reserve, which can spread the gain over later years when part of the price is still unpaid.",
+            false
+          ],
+          [
+            "I included this sale only here, even if I never claimed depreciation.",
+            true
+          ]
+        ]
+      }
+    },
+    "restrictedFarmLosses": {
+      "RESTRICTED_FARM_LOSS_QUESTIONS.meetsConditions": {
+        "lead": "Can you confirm these points for the losses you want to claim? Answer no if unsure. You can answer no with a zero claim.",
+        "parts": [
+          [
+            "These are my unused restricted farm losses from 2006 to 2024.",
+            true
+          ],
+          [
+            "I checked that they are still available and did not count them in any other claim.",
+            true
           ]
         ]
       }
@@ -4787,6 +6427,25 @@ const preview = {
         ]
       }
     },
+    "spousalPlan": {
+      "SPOUSAL_PLAN_QUESTIONS.meetsConditions": {
+        "lead": "Can you confirm both points for each Form T2205 you need? Answer no if unsure. Skip this check if neither of you needs the form.",
+        "parts": [
+          [
+            "We checked who paid into each plan and when.",
+            true
+          ],
+          [
+            "For any earlier withdrawals, we used the oldest eligible contributions first.",
+            false
+          ],
+          [
+            "I used my partner’s net income from line 23600 after both of us reported our shares and after any pension split.",
+            true
+          ]
+        ]
+      }
+    },
     "supportPayments": {
       "supportConditionsQuestion": {
         "lead": "Is all of this true for the support you entered? Answer no if unsure.",
@@ -4843,24 +6502,20 @@ const preview = {
         "lead": "Are these your own 2025 T3 slips from Canadian mutual funds, exchange-traded funds or other Canadian investment trusts? Answer yes only if all these points are true. Answer no if unsure.",
         "parts": [
           [
-            "Each slip is in your name.",
+            "Each slip is in your name alone or with the other owners.",
             true
           ],
           [
-            "You were the only owner.",
+            "You held the units outside a registered plan.",
             true
           ],
           [
-            "The units were not in a registered plan or a joint account.",
+            "For a joint T3, enter your share only of every amount.",
             true
           ],
           [
             "None came from an estate, a family trust or a trust linked to a business that you or a relative own or take part in.",
             true
-          ],
-          [
-            "You do not have to share the income with anyone else.",
-            false
           ],
           [
             "You used only the latest valid slips.",
@@ -4879,7 +6534,7 @@ const preview = {
             false
           ],
           [
-            "For foreign gains, copy the taxable amount printed in the footnote.",
+            "For foreign gains, enter your share of the taxable amount in the footnote.",
             false
           ],
           [
@@ -5021,93 +6676,132 @@ const preview = {
     },
     "volunteer": {
       "VOLUNTEER_HOURS_QUESTIONS.firefighter": {
-        "lead": "Answer yes only if all of this is true.",
+        "lead": "Can you confirm all of these statements? Answer no if unsure.",
         "parts": [
           [
             "In 2025 you were a volunteer firefighter.",
             true
           ],
           [
-            "You did at least 200 hours of eligible volunteer firefighting or search and rescue services in 2025.",
+            "You did at least 200 hours of eligible volunteer firefighting or search and rescue work in 2025.",
             true
-          ],
-          [
-            "Eligible services are: responding to and being on call for firefighting, search and rescue and related emergency calls; attending meetings held by the fire department or search and rescue organization; and required training.",
-            false
           ],
           [
             "You may add firefighting hours and search and rescue hours together.",
             false
           ],
           [
-            "Do not count hours for an organization that also employed you to do the same or similar work for pay.",
+            "Count emergency calls and time on call, meetings held by the fire department or search and rescue organization, and required training for that work.",
             false
           ],
           [
-            "A search and rescue organization must be a member of the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary, or be recognized by a provincial, municipal or public authority.",
+            "Leave out hours for an organization that also employed you for the same or similar duties.",
             false
           ],
           [
-            "You did not go bankrupt in 2025.",
+            "If you counted search and rescue hours, check that your organization qualifies.",
             true
+          ],
+          [
+            "Ask the organization if unsure.",
+            false
+          ],
+          [
+            "An eligible search and rescue organization belongs to the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary.",
+            false
+          ],
+          [
+            "Recognition as a search and rescue organization by a provincial, municipal or public authority also qualifies.",
+            false
           ]
         ]
       },
       "VOLUNTEER_HOURS_QUESTIONS.searchAndRescue": {
-        "lead": "Answer yes only if all of this is true.",
+        "lead": "Can you confirm all of these statements? Answer no if unsure.",
         "parts": [
           [
             "In 2025 you were a search and rescue volunteer.",
             true
           ],
           [
-            "You did at least 200 hours of eligible volunteer firefighting or search and rescue services in 2025.",
+            "You did at least 200 hours of eligible volunteer firefighting or search and rescue work in 2025.",
             true
-          ],
-          [
-            "Eligible services are: responding to and being on call for firefighting, search and rescue and related emergency calls; attending meetings held by the fire department or search and rescue organization; and required training.",
-            false
           ],
           [
             "You may add firefighting hours and search and rescue hours together.",
             false
           ],
           [
-            "Do not count hours for an organization that also employed you to do the same or similar work for pay.",
+            "Count emergency calls and time on call, meetings held by the fire department or search and rescue organization, and required training for that work.",
             false
           ],
           [
-            "A search and rescue organization must be a member of the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary, or be recognized by a provincial, municipal or public authority.",
+            "Leave out hours for an organization that also employed you for the same or similar duties.",
             false
           ],
           [
-            "You did not go bankrupt in 2025.",
+            "If you counted search and rescue hours, check that your organization qualifies.",
             true
+          ],
+          [
+            "Ask the organization if unsure.",
+            false
+          ],
+          [
+            "An eligible search and rescue organization belongs to the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary.",
+            false
+          ],
+          [
+            "Recognition as a search and rescue organization by a provincial, municipal or public authority also qualifies.",
+            false
           ]
         ]
       },
       "VOLUNTEER_HOURS_QUESTIONS.medicalFirstResponder": {
-        "lead": "Answer yes only if all of this is true.",
+        "lead": "Can you confirm all of these statements? Answer no if unsure.",
         "parts": [
           [
-            "You cannot claim the volunteer firefighters' amount or the search and rescue volunteers' amount.",
+            "You cannot claim the volunteer firefighters’ amount or the search and rescue volunteers’ amount.",
             true
           ],
           [
-            "In 2025 you did at least 200 hours of eligible volunteer emergency medical first responder service.",
+            "In 2025 you did at least 200 hours of eligible volunteer emergency medical first responder service for the provincial health authority.",
             true
           ],
           [
-            "You provided that service to the provincial health authority.",
+            "Count medical first responder and related emergency calls, time on call, meetings held by that authority and required training for that service.",
+            false
+          ]
+        ]
+      }
+    },
+    "wageLossReplacement": {
+      "WAGE_LOSS_QUESTION": {
+        "lead": "Can you confirm all of these statements? Answer no if unsure.",
+        "parts": [
+          [
+            "My employer contributed to the plan.",
             true
           ],
           [
-            "It was responding to and being on call for medical first responder and related emergency calls, attending meetings held by the provincial health authority, and required training.",
+            "All my taxable wage-loss replacement payments came from this one plan.",
+            false
+          ],
+          [
+            "I entered the payments included in box 14 of my 2025 T4 slips, before subtracting contributions.",
             true
           ],
           [
-            "You did not go bankrupt in 2025.",
+            "I entered my total contributions to this plan from my employer’s or insurer’s records.",
             true
+          ],
+          [
+            "For unused contributions, I entered only the part I have never used on an earlier return.",
+            true
+          ],
+          [
+            "I entered zero if none remain.",
+            false
           ]
         ]
       }
@@ -5129,15 +6823,35 @@ const preview = {
             true
           ],
           [
-            "I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.",
+            "I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.",
             true
           ],
           [
-            "I already included the full amount of every T4A box 020 in sales before GST/HST.",
+            "I left out sales of equipment used in the business.",
             true
           ],
           [
-            "I already included the full amount of every T4A box 048 in sales before GST/HST.",
+            "My T4A box 020 commissions were for this business.",
+            true
+          ],
+          [
+            "If I count income when received, I included all commissions received in 2025 in sales before GST/HST.",
+            true
+          ],
+          [
+            "If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.",
+            true
+          ],
+          [
+            "My T4A box 048 fees were for this business.",
+            true
+          ],
+          [
+            "In sales before GST/HST, I included all fees earned in 2025, even if unpaid.",
+            false
+          ],
+          [
+            "I left out any fees I reported in an earlier year.",
             true
           ],
           [
@@ -5446,15 +7160,35 @@ const preview = {
             true
           ],
           [
-            "I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.",
+            "I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.",
             true
           ],
           [
-            "I already included the full amount of every T4A box 020 in sales before GST/HST.",
+            "I left out sales of equipment used in the business.",
             true
           ],
           [
-            "I already included the full amount of every T4A box 048 in sales before GST/HST.",
+            "My T4A box 020 commissions were for this business.",
+            true
+          ],
+          [
+            "If I count income when received, I included all commissions received in 2025 in sales before GST/HST.",
+            true
+          ],
+          [
+            "If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.",
+            true
+          ],
+          [
+            "My T4A box 048 fees were for this business.",
+            true
+          ],
+          [
+            "In sales before GST/HST, I included all fees earned in 2025, even if unpaid.",
+            false
+          ],
+          [
+            "I left out any fees I reported in an earlier year.",
             true
           ],
           [
@@ -5759,7 +7493,11 @@ const preview = {
             true
           ],
           [
-            "I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.",
+            "I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.",
+            true
+          ],
+          [
+            "I left out sales of equipment used in the business.",
             true
           ],
           [
@@ -5767,11 +7505,27 @@ const preview = {
             true
           ],
           [
-            "I already included the full amount of every T4A box 020 in sales before GST/HST.",
+            "My T4A box 020 commissions were for this business.",
             true
           ],
           [
-            "I already included the full amount of every T4A box 048 in sales before GST/HST.",
+            "If I count income when received, I included all commissions received in 2025 in sales before GST/HST.",
+            true
+          ],
+          [
+            "If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.",
+            true
+          ],
+          [
+            "My T4A box 048 fees were for this business.",
+            true
+          ],
+          [
+            "In sales before GST/HST, I included all fees earned in 2025, even if unpaid.",
+            false
+          ],
+          [
+            "I left out any fees I reported in an earlier year.",
             true
           ],
           [
@@ -6076,19 +7830,11 @@ const preview = {
             true
           ],
           [
-            "I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.",
+            "I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.",
             true
           ],
           [
-            "I accounted for work in progress under Guide T4002, Chapter 2.",
-            true
-          ],
-          [
-            "I used line 8230 for other business income, including any bad debts recovered.",
-            true
-          ],
-          [
-            "I first applied any assistance against related costs as Guide T4002 requires.",
+            "I left out sales of equipment used in the business.",
             true
           ],
           [
@@ -6124,15 +7870,19 @@ const preview = {
             true
           ],
           [
-            "Office costs are small items such as stamps.",
-            false
+            "I included only deductible business premiums.",
+            true
           ],
           [
-            "I left out furniture and equipment.",
+            "I checked any life insurance used as loan collateral.",
             true
           ],
           [
             "I used the supplies to provide goods or services.",
+            true
+          ],
+          [
+            "Rent was for property used in the business outside my home.",
             true
           ]
         ]
@@ -6317,6 +8067,384 @@ const preview = {
           ],
           [
             "I took off any GST/HST I claimed back and any rebate or grant before working out the business share.",
+            true
+          ],
+          [
+            "Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.",
+            true
+          ],
+          [
+            "Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright.",
+            true
+          ],
+          [
+            "I left out monthly or yearly software fees, which are not equipment.",
+            true
+          ],
+          [
+            "I also left out computers, phones and operating systems, whatever they cost.",
+            true
+          ],
+          [
+            "Class 50: I entered computers, such as laptops and desktops, or their operating systems.",
+            true
+          ],
+          [
+            "Printers and phones belong in Class 8, not here.",
+            false
+          ],
+          [
+            "I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
+            true
+          ]
+        ]
+      },
+      "businessCcaConditionsQuestion.full.sale": {
+        "lead": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. Report sales even if you claim no depreciation.",
+        "parts": [
+          [
+            "I checked the classes in Guide T4002.",
+            true
+          ],
+          [
+            "I owned the equipment and kept its cost out of other expenses.",
+            true
+          ],
+          [
+            "For each class with a sale, trade-in or scrapped item, I included the whole class.",
+            true
+          ],
+          [
+            "I used everything in it only for this business.",
+            true
+          ],
+          [
+            "I included no vehicles, buildings, land, quota or goodwill in these classes.",
+            true
+          ],
+          [
+            "I did not file an election to put any of it in a separate class.",
+            true
+          ],
+          [
+            "My business ran from January 1 to December 31, 2025.",
+            true
+          ],
+          [
+            "Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class.",
+            true
+          ],
+          [
+            "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
+            false
+          ],
+          [
+            "I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025.",
+            true
+          ],
+          [
+            "I used zero only for a new or fully depreciated class or a confirmed zero balance.",
+            true
+          ],
+          [
+            "If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.",
+            true
+          ],
+          [
+            "I counted everything I still owned at year-end, including fully depreciated items.",
+            true
+          ],
+          [
+            "I entered every item I sold, traded in or scrapped in these classes, even if I got nothing.",
+            true
+          ],
+          [
+            "I used its capital cost before depreciation.",
+            true
+          ],
+          [
+            "For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later.",
+            true
+          ],
+          [
+            "I use the same cost before depreciation to work out any gain on Schedule 3.",
+            true
+          ],
+          [
+            "I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls.",
+            true
+          ],
+          [
+            "If I sold to another relative or connected business, I charged what the item was worth on the open market.",
+            true
+          ],
+          [
+            "For each sale I entered the full price before fees or loan payments, including any amount due after 2025.",
+            true
+          ],
+          [
+            "I left out any GST/HST or PST I charged the buyer.",
+            true
+          ],
+          [
+            "I counted selling costs only once.",
+            true
+          ],
+          [
+            "For any trade-in, I used the dealer allowance for the old item and the full cost of the new one.",
+            true
+          ],
+          [
+            "The allowance was about what the old item was worth.",
+            false
+          ],
+          [
+            "None of these sales included land, a building, quota or goodwill.",
+            true
+          ],
+          [
+            "None of these disposals involved a gift, insurance payment, foreclosure or repossession.",
+            true
+          ],
+          [
+            "I used no special rules for transferring or replacing property.",
+            true
+          ],
+          [
+            "I am not putting off any gain or recapture, including through a reserve for unpaid amounts.",
+            true
+          ],
+          [
+            "I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.",
+            true
+          ],
+          [
+            "In classes without sales or disposals, I still owned equipment at year-end.",
+            true
+          ],
+          [
+            "I entered only the business share and that share has not changed for older items.",
+            true
+          ],
+          [
+            "I bought each new entry in 2025, new or second-hand.",
+            true
+          ],
+          [
+            "It was ready to use in my business before my 2025 business year ended.",
+            true
+          ],
+          [
+            "I bought it from a store or someone who is not a relative or otherwise connected to me.",
+            true
+          ],
+          [
+            "As far as I know, no relative or connected business owned it before.",
+            true
+          ],
+          [
+            "I did not own it before either.",
+            true
+          ],
+          [
+            "I took off any GST/HST I claimed back and any rebate or grant before working out the business share.",
+            true
+          ],
+          [
+            "I did not receive any of these purchases in a transfer that postponed tax.",
+            true
+          ],
+          [
+            "Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.",
+            true
+          ],
+          [
+            "Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright.",
+            true
+          ],
+          [
+            "I left out monthly or yearly software fees, which are not equipment.",
+            true
+          ],
+          [
+            "I also left out computers, phones and operating systems, whatever they cost.",
+            true
+          ],
+          [
+            "Class 50: I entered computers, such as laptops and desktops, or their operating systems.",
+            true
+          ],
+          [
+            "Printers and phones belong in Class 8, not here.",
+            false
+          ],
+          [
+            "I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
+            true
+          ]
+        ]
+      },
+      "businessCcaConditionsQuestion.partial.sale": {
+        "lead": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. Report sales even if you claim no depreciation.",
+        "parts": [
+          [
+            "I checked the classes in Guide T4002.",
+            true
+          ],
+          [
+            "I owned the equipment and kept its cost out of other expenses.",
+            true
+          ],
+          [
+            "For each class with a sale, trade-in or scrapped item, I included the whole class.",
+            true
+          ],
+          [
+            "I used everything in it only for this business.",
+            true
+          ],
+          [
+            "I included no vehicles, buildings, land, quota or goodwill in these classes.",
+            true
+          ],
+          [
+            "I did not file an election to put any of it in a separate class.",
+            true
+          ],
+          [
+            "My business started or stopped in 2025.",
+            true
+          ],
+          [
+            "I counted every day it ran in 2025, including the first and last, not the days I owned the equipment.",
+            true
+          ],
+          [
+            "For example, June 1 to December 31 is 214 days.",
+            false
+          ],
+          [
+            "Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class.",
+            true
+          ],
+          [
+            "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
+            false
+          ],
+          [
+            "I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025.",
+            true
+          ],
+          [
+            "I used zero only for a new or fully depreciated class or a confirmed zero balance.",
+            true
+          ],
+          [
+            "If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.",
+            true
+          ],
+          [
+            "I counted everything I still owned at year-end, including fully depreciated items.",
+            true
+          ],
+          [
+            "I entered every item I sold, traded in or scrapped in these classes, even if I got nothing.",
+            true
+          ],
+          [
+            "I used its capital cost before depreciation.",
+            true
+          ],
+          [
+            "For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later.",
+            true
+          ],
+          [
+            "I use the same cost before depreciation to work out any gain on Schedule 3.",
+            true
+          ],
+          [
+            "I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls.",
+            true
+          ],
+          [
+            "If I sold to another relative or connected business, I charged what the item was worth on the open market.",
+            true
+          ],
+          [
+            "For each sale I entered the full price before fees or loan payments, including any amount due after 2025.",
+            true
+          ],
+          [
+            "I left out any GST/HST or PST I charged the buyer.",
+            true
+          ],
+          [
+            "I counted selling costs only once.",
+            true
+          ],
+          [
+            "For any trade-in, I used the dealer allowance for the old item and the full cost of the new one.",
+            true
+          ],
+          [
+            "The allowance was about what the old item was worth.",
+            false
+          ],
+          [
+            "None of these sales included land, a building, quota or goodwill.",
+            true
+          ],
+          [
+            "None of these disposals involved a gift, insurance payment, foreclosure or repossession.",
+            true
+          ],
+          [
+            "I used no special rules for transferring or replacing property.",
+            true
+          ],
+          [
+            "I am not putting off any gain or recapture, including through a reserve for unpaid amounts.",
+            true
+          ],
+          [
+            "I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.",
+            true
+          ],
+          [
+            "In classes without sales or disposals, I still owned equipment at year-end.",
+            true
+          ],
+          [
+            "I entered only the business share and that share has not changed for older items.",
+            true
+          ],
+          [
+            "I bought each new entry in 2025, new or second-hand.",
+            true
+          ],
+          [
+            "It was ready to use in my business before my 2025 business year ended.",
+            true
+          ],
+          [
+            "I bought it from a store or someone who is not a relative or otherwise connected to me.",
+            true
+          ],
+          [
+            "As far as I know, no relative or connected business owned it before.",
+            true
+          ],
+          [
+            "I did not own it before either.",
+            true
+          ],
+          [
+            "I took off any GST/HST I claimed back and any rebate or grant before working out the business share.",
+            true
+          ],
+          [
+            "I did not receive any of these purchases in a transfer that postponed tax.",
             true
           ],
           [
@@ -8688,7 +10816,668 @@ const preview = {
         ]
       }
     },
+    "rdspRepayment": {
+      "RDSP_REPAYMENT": {
+        "lead": "Enter the RDSP income you repaid in 2025. Leave this blank if you repaid none.",
+        "parts": [
+          [
+            "Are both statements true?",
+            false
+          ],
+          [
+            "Answer no if you are unsure.",
+            false
+          ],
+          [
+            "I included this amount in RDSP income on my 2025 return or an earlier return.",
+            true
+          ],
+          [
+            "I counted only what I paid back.",
+            true
+          ],
+          [
+            "I left out any grants or bonds the plan returned to the government.",
+            false
+          ]
+        ]
+      }
+    },
     "farming": {
+      "agriConditions.cash": {
+        "lead": "Are these statements true for your farm? Answer no if any is false or you are unsure.",
+        "parts": [
+          [
+            "I ran one farm for profit in Saskatchewan only.",
+            true
+          ],
+          [
+            "I was its sole owner.",
+            true
+          ],
+          [
+            "My farm year ended on December 31, 2025.",
+            true
+          ],
+          [
+            "I did not run it through a corporation, partnership or joint venture.",
+            true
+          ],
+          [
+            "If I rented out land for a share of the crop, the deal was not a joint venture under Guide RC4060, page 27, and I reported that share separately as rental income.",
+            true
+          ],
+          [
+            "I am not claiming immediate expensing or depreciation on my home, quota or property under the old Part XVII rules.",
+            true
+          ],
+          [
+            "Any building claim is in Class 6 under farm depreciation.",
+            false
+          ],
+          [
+            "I checked any codes and totals on my lists.",
+            true
+          ],
+          [
+            "I included taxable amounts once, even without a slip.",
+            true
+          ],
+          [
+            "I left out loans on unsold crops and sales taxes collected.",
+            true
+          ],
+          [
+            "I counted income when received and costs when paid.",
+            true
+          ],
+          [
+            "I checked any prepaid costs, post-dated cheques and deferred grain tickets.",
+            true
+          ],
+          [
+            "I put any previous 9942 on 9937 and previous 9941 on 9938.",
+            true
+          ],
+          [
+            "I used the same method for tax and the programs.",
+            true
+          ],
+          [
+            "If I farmed last year, I kept the same tax method.",
+            true
+          ],
+          [
+            "I included the market value of any products I normally sell that I traded, gave away or paid as wages.",
+            true
+          ],
+          [
+            "If I farmed as a crop-share tenant, I counted only my share of income and expenses.",
+            true
+          ],
+          [
+            "I did not defer any livestock sales or compensation for destroyed animals.",
+            true
+          ],
+          [
+            "I had none deferred from earlier years.",
+            true
+          ],
+          [
+            "I included all my T4A box 048 fees once, before GST/HST.",
+            true
+          ],
+          [
+            "I put any farm contract work on 9601, farm trucking on 9611, machine rentals on 9614, pay for feeding other people's livestock in Total A and other farm work with no separate line on 9600.",
+            true
+          ],
+          [
+            "I kept payments with a program code and disaster or business risk payments off 9540.",
+            true
+          ],
+          [
+            "I left crop insurance off 9544.",
+            true
+          ],
+          [
+            "I included any AgriStability advances only once.",
+            true
+          ],
+          [
+            "My contract work was a side activity of this farm.",
+            true
+          ],
+          [
+            "I put any machine rentals on 9614.",
+            true
+          ],
+          [
+            "I included only taxable farm patronage dividends.",
+            true
+          ],
+          [
+            "I checked any tax-deferred shares.",
+            true
+          ],
+          [
+            "I included only incidental farm account interest on 9607.",
+            true
+          ],
+          [
+            "I kept it out of other interest income.",
+            true
+          ],
+          [
+            "I checked any sales of soil, sand, gravel or stone for a depletion allowance.",
+            true
+          ],
+          [
+            "I am not claiming one.",
+            true
+          ],
+          [
+            "I included only trucking related to my farm.",
+            true
+          ],
+          [
+            "I included the sales of goods bought for resale on 9612 and left them out of Total A.",
+            true
+          ],
+          [
+            "I checked the income part of any surface leases.",
+            true
+          ],
+          [
+            "I left out capital payments and checked whether I must report a gain.",
+            true
+          ],
+          [
+            "I used 9614 only for renting out farm machinery.",
+            true
+          ],
+          [
+            "I used 9600 only for other farm income with no separate line.",
+            true
+          ],
+          [
+            "I included any insurance for damage to depreciable property only if I spent it all on repairs in a reasonable time.",
+            true
+          ],
+          [
+            "I left out rebates already deducted from an expense or asset cost.",
+            true
+          ],
+          [
+            "I left recapture to BrightTax.",
+            true
+          ],
+          [
+            "I valued any stock under Guide RC4060, including any horses or designated cattle.",
+            true
+          ],
+          [
+            "I claimed reasonable farm costs once, after any GST/HST I claimed back.",
+            true
+          ],
+          [
+            "I left out capital purchases and improvements.",
+            true
+          ],
+          [
+            "I kept any farm machinery separate from road vehicles.",
+            true
+          ],
+          [
+            "I entered only the farm share of expenses outside the vehicle section.",
+            true
+          ],
+          [
+            "I used 9665 only for crop, production or hail insurance premiums.",
+            true
+          ],
+          [
+            "I used 9953 for any private livestock premiums.",
+            true
+          ],
+          [
+            "I left out my own pay.",
+            true
+          ],
+          [
+            "I put any pay for related employees on 9816.",
+            true
+          ],
+          [
+            "I did not claim payroll deductions twice.",
+            true
+          ],
+          [
+            "On 9836 I left out penalties, fines, salespeople’s commissions and costs after the point of sale.",
+            true
+          ],
+          [
+            "On 9953 I included only private insurance for allowable commodities.",
+            true
+          ],
+          [
+            "I put any hail premiums on 9665.",
+            true
+          ],
+          [
+            "On 9765 I excluded passenger vehicles and any leases treated as purchases.",
+            true
+          ],
+          [
+            "On 9795 I left out my own labour, improvements and farmhouse repairs.",
+            true
+          ],
+          [
+            "I checked eligible land work paid for under Guide RC4060.",
+            true
+          ],
+          [
+            "I excluded rented-out land, paved roads and capital equipment.",
+            true
+          ],
+          [
+            "I separated any itemized allowable costs from contract work.",
+            true
+          ],
+          [
+            "I left out custom feeding.",
+            true
+          ],
+          [
+            "I checked the limits for any life or health insurance.",
+            true
+          ],
+          [
+            "I did not also claim these premiums as medical expenses.",
+            true
+          ],
+          [
+            "On 9805 I excluded principal, vehicle interest and personal borrowing.",
+            true
+          ],
+          [
+            "I checked any limit for vacant land and left out interest on money borrowed to pay overdue income taxes.",
+            true
+          ],
+          [
+            "I excluded dues for clubs mainly for dining, recreation or sports.",
+            true
+          ],
+          [
+            "I left out office equipment and furniture.",
+            true
+          ],
+          [
+            "I left out fees for capital purchases and for income tax, CPP or EI objections and appeals.",
+            true
+          ],
+          [
+            "I left out payments on land drainage loans.",
+            true
+          ],
+          [
+            "I kept records of reasonable wages actually paid for necessary work.",
+            true
+          ],
+          [
+            "I left out my own pay and board for related employees.",
+            true
+          ],
+          [
+            "I did not claim payroll deductions twice.",
+            true
+          ],
+          [
+            "Each small tool cost less than $500.00.",
+            true
+          ],
+          [
+            "I did not also claim depreciation on it.",
+            true
+          ],
+          [
+            "I left out any basic monthly charge for my home phone.",
+            true
+          ],
+          [
+            "I kept purchases for resale out of Total C.",
+            true
+          ],
+          [
+            "I checked the limits on my other expenses on 9896.",
+            true
+          ],
+          [
+            "I left home costs and terminal losses to BrightTax.",
+            true
+          ],
+          [
+            "Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
+            true
+          ]
+        ]
+      },
+      "agriConditions.accrual": {
+        "lead": "Are these statements true for your farm? Answer no if any is false or you are unsure.",
+        "parts": [
+          [
+            "I ran one farm for profit in Saskatchewan only.",
+            true
+          ],
+          [
+            "I was its sole owner.",
+            true
+          ],
+          [
+            "My farm year ended on December 31, 2025.",
+            true
+          ],
+          [
+            "I did not run it through a corporation, partnership or joint venture.",
+            true
+          ],
+          [
+            "If I rented out land for a share of the crop, the deal was not a joint venture under Guide RC4060, page 27, and I reported that share separately as rental income.",
+            true
+          ],
+          [
+            "I am not claiming immediate expensing or depreciation on my home, quota or property under the old Part XVII rules.",
+            true
+          ],
+          [
+            "Any building claim is in Class 6 under farm depreciation.",
+            false
+          ],
+          [
+            "I checked any codes and totals on my lists.",
+            true
+          ],
+          [
+            "I included taxable amounts once, even without a slip.",
+            true
+          ],
+          [
+            "I left out loans on unsold crops and sales taxes collected.",
+            true
+          ],
+          [
+            "I counted income when earned and costs when incurred.",
+            true
+          ],
+          [
+            "I worked out the cost of goods sold separately.",
+            true
+          ],
+          [
+            "I listed any changes in opening and closing stock separately under their commodity codes in Total A or Total C, and counted each only once.",
+            true
+          ],
+          [
+            "I used the same method for tax and the programs.",
+            true
+          ],
+          [
+            "If I farmed last year, I kept the same tax method.",
+            true
+          ],
+          [
+            "I included the market value of any products I normally sell that I traded, gave away or paid as wages.",
+            true
+          ],
+          [
+            "If I farmed as a crop-share tenant, I counted only my share of income and expenses.",
+            true
+          ],
+          [
+            "I did not defer any livestock sales or compensation for destroyed animals.",
+            true
+          ],
+          [
+            "I had none deferred from earlier years.",
+            true
+          ],
+          [
+            "My T4A box 048 fees were for this farm.",
+            true
+          ],
+          [
+            "I included all fees earned in 2025 before GST/HST, even if unpaid.",
+            true
+          ],
+          [
+            "I left out any fees I reported in an earlier year.",
+            true
+          ],
+          [
+            "I kept payments with a program code and disaster or business risk payments off 9540.",
+            true
+          ],
+          [
+            "I left crop insurance off 9544.",
+            true
+          ],
+          [
+            "I included any AgriStability advances only once.",
+            true
+          ],
+          [
+            "My contract work was a side activity of this farm.",
+            true
+          ],
+          [
+            "I put any machine rentals on 9614.",
+            true
+          ],
+          [
+            "I included only taxable farm patronage dividends.",
+            true
+          ],
+          [
+            "I checked any tax-deferred shares.",
+            true
+          ],
+          [
+            "I included only incidental farm account interest on 9607.",
+            true
+          ],
+          [
+            "I kept it out of other interest income.",
+            true
+          ],
+          [
+            "I checked any sales of soil, sand, gravel or stone for a depletion allowance.",
+            true
+          ],
+          [
+            "I am not claiming one.",
+            true
+          ],
+          [
+            "I included only trucking related to my farm.",
+            true
+          ],
+          [
+            "I included the sales of goods bought for resale on 9612 and left them out of Total A.",
+            true
+          ],
+          [
+            "I checked the income part of any surface leases.",
+            true
+          ],
+          [
+            "I left out capital payments and checked whether I must report a gain.",
+            true
+          ],
+          [
+            "I used 9614 only for renting out farm machinery.",
+            true
+          ],
+          [
+            "I used 9600 only for other farm income with no separate line.",
+            true
+          ],
+          [
+            "I included any insurance for damage to depreciable property only if I spent it all on repairs in a reasonable time.",
+            true
+          ],
+          [
+            "I left out rebates already deducted from an expense or asset cost.",
+            true
+          ],
+          [
+            "I left recapture to BrightTax.",
+            true
+          ],
+          [
+            "I claimed reasonable farm costs once, after any GST/HST I claimed back.",
+            true
+          ],
+          [
+            "I left out capital purchases and improvements.",
+            true
+          ],
+          [
+            "I kept any farm machinery separate from road vehicles.",
+            true
+          ],
+          [
+            "I entered only the farm share of expenses outside the vehicle section.",
+            true
+          ],
+          [
+            "I used 9665 only for crop, production or hail insurance premiums.",
+            true
+          ],
+          [
+            "I used 9953 for any private livestock premiums.",
+            true
+          ],
+          [
+            "I left out my own pay.",
+            true
+          ],
+          [
+            "I put any pay for related employees on 9816.",
+            true
+          ],
+          [
+            "I did not claim payroll deductions twice.",
+            true
+          ],
+          [
+            "On 9836 I left out penalties, fines, salespeople’s commissions and costs after the point of sale.",
+            true
+          ],
+          [
+            "On 9953 I included only private insurance for allowable commodities.",
+            true
+          ],
+          [
+            "I put any hail premiums on 9665.",
+            true
+          ],
+          [
+            "On 9765 I excluded passenger vehicles and any leases treated as purchases.",
+            true
+          ],
+          [
+            "On 9795 I left out my own labour, improvements and farmhouse repairs.",
+            true
+          ],
+          [
+            "I checked eligible land work paid for under Guide RC4060.",
+            true
+          ],
+          [
+            "I excluded rented-out land, paved roads and capital equipment.",
+            true
+          ],
+          [
+            "I separated any itemized allowable costs from contract work.",
+            true
+          ],
+          [
+            "I left out custom feeding.",
+            true
+          ],
+          [
+            "I checked the limits for any life or health insurance.",
+            true
+          ],
+          [
+            "I did not also claim these premiums as medical expenses.",
+            true
+          ],
+          [
+            "On 9805 I excluded principal, vehicle interest and personal borrowing.",
+            true
+          ],
+          [
+            "I checked any limit for vacant land and left out interest on money borrowed to pay overdue income taxes.",
+            true
+          ],
+          [
+            "I excluded dues for clubs mainly for dining, recreation or sports.",
+            true
+          ],
+          [
+            "I left out office equipment and furniture.",
+            true
+          ],
+          [
+            "I left out fees for capital purchases and for income tax, CPP or EI objections and appeals.",
+            true
+          ],
+          [
+            "I left out payments on land drainage loans.",
+            true
+          ],
+          [
+            "I kept records of reasonable wages actually paid for necessary work.",
+            true
+          ],
+          [
+            "I left out my own pay and board for related employees.",
+            true
+          ],
+          [
+            "I did not claim payroll deductions twice.",
+            true
+          ],
+          [
+            "Each small tool cost less than $500.00.",
+            true
+          ],
+          [
+            "I did not also claim depreciation on it.",
+            true
+          ],
+          [
+            "I left out any basic monthly charge for my home phone.",
+            true
+          ],
+          [
+            "I kept purchases for resale out of Total C.",
+            true
+          ],
+          [
+            "I checked the limits on my other expenses on 9896.",
+            true
+          ],
+          [
+            "I left home costs and terminal losses to BrightTax.",
+            true
+          ],
+          [
+            "Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
+            true
+          ]
+        ]
+      },
       "farmingConditionsQuestion.confirm": {
         "lead": "Are these statements true for your farm? Answer no if any is false or you are unsure.",
         "parts": []
@@ -8768,6 +11557,15 @@ const preview = {
         "parts": [
           [
             "I valued any stock using Guide T4002, including any horses or designated cattle.",
+            true
+          ]
+        ]
+      },
+      "farmingConditionsQuestion.earlierFees": {
+        "lead": "",
+        "parts": [
+          [
+            "My T4A box 048 fees were for this farm. On line 9601 before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.",
             true
           ]
         ]
@@ -9019,6 +11817,712 @@ const preview = {
           ]
         ]
       }
+    },
+    "farmCca": {
+      "farmCcaConditionsQuestion.full.sale": {
+        "lead": "Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.",
+        "parts": [
+          [
+            "I included every item in each class I entered.",
+            true
+          ],
+          [
+            "These items were only for my farm business.",
+            false
+          ],
+          [
+            "I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.",
+            true
+          ],
+          [
+            "I checked each class in Guide T4002.",
+            true
+          ],
+          [
+            "These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery.",
+            false
+          ],
+          [
+            "I did not choose a separate class for any item.",
+            true
+          ],
+          [
+            "My farm ran from January 1 to December 31, 2025.",
+            true
+          ],
+          [
+            "Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class.",
+            true
+          ],
+          [
+            "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
+            false
+          ],
+          [
+            "I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025.",
+            true
+          ],
+          [
+            "I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.",
+            true
+          ],
+          [
+            "I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.",
+            true
+          ],
+          [
+            "I owned nothing else at year-end in any class I marked as empty.",
+            true
+          ],
+          [
+            "I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.",
+            true
+          ],
+          [
+            "I bought or built each addition in 2025.",
+            true
+          ],
+          [
+            "Used items count.",
+            false
+          ],
+          [
+            "Each one was ready for farm use by the end of my farm year.",
+            false
+          ],
+          [
+            "I left out the value of my own labour.",
+            true
+          ],
+          [
+            "For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer.",
+            true
+          ],
+          [
+            "As far as I know, neither I nor a relative or connected business owned these purchases before.",
+            true
+          ],
+          [
+            "I entered every item I sold, traded in or scrapped in these classes, even if I got nothing.",
+            true
+          ],
+          [
+            "I used its capital cost before depreciation.",
+            true
+          ],
+          [
+            "For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later.",
+            true
+          ],
+          [
+            "I use the same cost before depreciation to work out any gain on Schedule 3.",
+            true
+          ],
+          [
+            "I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls.",
+            true
+          ],
+          [
+            "If I sold to another relative or connected business, I charged what the item was worth on the open market.",
+            true
+          ],
+          [
+            "For each sale I entered the full price before fees or loan payments, including any amount due after 2025.",
+            true
+          ],
+          [
+            "I left out any GST/HST or PST I charged the buyer.",
+            true
+          ],
+          [
+            "I counted selling costs only once.",
+            true
+          ],
+          [
+            "For any trade-in, I used the dealer allowance for the old item and the full cost of the new one.",
+            true
+          ],
+          [
+            "The allowance was about what the old item was worth.",
+            false
+          ],
+          [
+            "None of these sales included land, a building, quota or goodwill.",
+            true
+          ],
+          [
+            "None of these disposals involved a gift, insurance payment, foreclosure or repossession.",
+            true
+          ],
+          [
+            "I used no special rules for transferring or replacing property.",
+            true
+          ],
+          [
+            "I am not putting off any gain or recapture, including through a reserve for unpaid amounts.",
+            true
+          ],
+          [
+            "I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.",
+            true
+          ]
+        ]
+      },
+      "farmCcaConditionsQuestion.full": {
+        "lead": "Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.",
+        "parts": [
+          [
+            "I included every item in each class I entered.",
+            true
+          ],
+          [
+            "These items were only for my farm business.",
+            false
+          ],
+          [
+            "I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.",
+            true
+          ],
+          [
+            "I checked each class in Guide T4002.",
+            true
+          ],
+          [
+            "These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery.",
+            false
+          ],
+          [
+            "I did not choose a separate class for any item.",
+            true
+          ],
+          [
+            "My farm ran from January 1 to December 31, 2025.",
+            true
+          ],
+          [
+            "Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class.",
+            true
+          ],
+          [
+            "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
+            false
+          ],
+          [
+            "I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025.",
+            true
+          ],
+          [
+            "I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.",
+            true
+          ],
+          [
+            "I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.",
+            true
+          ],
+          [
+            "I owned nothing else at year-end in any class I marked as empty.",
+            true
+          ],
+          [
+            "I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.",
+            true
+          ],
+          [
+            "I bought or built each addition in 2025.",
+            true
+          ],
+          [
+            "Used items count.",
+            false
+          ],
+          [
+            "Each one was ready for farm use by the end of my farm year.",
+            false
+          ],
+          [
+            "I left out the value of my own labour.",
+            true
+          ],
+          [
+            "For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer.",
+            true
+          ],
+          [
+            "As far as I know, neither I nor a relative or connected business owned these purchases before.",
+            true
+          ]
+        ]
+      },
+      "farmCcaConditionsQuestion.partial.sale": {
+        "lead": "Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.",
+        "parts": [
+          [
+            "I included every item in each class I entered.",
+            true
+          ],
+          [
+            "These items were only for my farm business.",
+            false
+          ],
+          [
+            "I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.",
+            true
+          ],
+          [
+            "I checked each class in Guide T4002.",
+            true
+          ],
+          [
+            "These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery.",
+            false
+          ],
+          [
+            "I did not choose a separate class for any item.",
+            true
+          ],
+          [
+            "My farm started or stopped in 2025.",
+            true
+          ],
+          [
+            "I counted every day it ran, including the first and last, regardless of when I bought equipment.",
+            true
+          ],
+          [
+            "Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class.",
+            true
+          ],
+          [
+            "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
+            false
+          ],
+          [
+            "I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025.",
+            true
+          ],
+          [
+            "I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.",
+            true
+          ],
+          [
+            "I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.",
+            true
+          ],
+          [
+            "I owned nothing else at year-end in any class I marked as empty.",
+            true
+          ],
+          [
+            "I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.",
+            true
+          ],
+          [
+            "I bought or built each addition in 2025.",
+            true
+          ],
+          [
+            "Used items count.",
+            false
+          ],
+          [
+            "Each one was ready for farm use by the end of my farm year.",
+            false
+          ],
+          [
+            "I left out the value of my own labour.",
+            true
+          ],
+          [
+            "For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer.",
+            true
+          ],
+          [
+            "As far as I know, neither I nor a relative or connected business owned these purchases before.",
+            true
+          ],
+          [
+            "I entered every item I sold, traded in or scrapped in these classes, even if I got nothing.",
+            true
+          ],
+          [
+            "I used its capital cost before depreciation.",
+            true
+          ],
+          [
+            "For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later.",
+            true
+          ],
+          [
+            "I use the same cost before depreciation to work out any gain on Schedule 3.",
+            true
+          ],
+          [
+            "I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls.",
+            true
+          ],
+          [
+            "If I sold to another relative or connected business, I charged what the item was worth on the open market.",
+            true
+          ],
+          [
+            "For each sale I entered the full price before fees or loan payments, including any amount due after 2025.",
+            true
+          ],
+          [
+            "I left out any GST/HST or PST I charged the buyer.",
+            true
+          ],
+          [
+            "I counted selling costs only once.",
+            true
+          ],
+          [
+            "For any trade-in, I used the dealer allowance for the old item and the full cost of the new one.",
+            true
+          ],
+          [
+            "The allowance was about what the old item was worth.",
+            false
+          ],
+          [
+            "None of these sales included land, a building, quota or goodwill.",
+            true
+          ],
+          [
+            "None of these disposals involved a gift, insurance payment, foreclosure or repossession.",
+            true
+          ],
+          [
+            "I used no special rules for transferring or replacing property.",
+            true
+          ],
+          [
+            "I am not putting off any gain or recapture, including through a reserve for unpaid amounts.",
+            true
+          ],
+          [
+            "I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.",
+            true
+          ]
+        ]
+      },
+      "farmCcaConditionsQuestion.partial": {
+        "lead": "Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.",
+        "parts": [
+          [
+            "I included every item in each class I entered.",
+            true
+          ],
+          [
+            "These items were only for my farm business.",
+            false
+          ],
+          [
+            "I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.",
+            true
+          ],
+          [
+            "I checked each class in Guide T4002.",
+            true
+          ],
+          [
+            "These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery.",
+            false
+          ],
+          [
+            "I did not choose a separate class for any item.",
+            true
+          ],
+          [
+            "My farm started or stopped in 2025.",
+            true
+          ],
+          [
+            "I counted every day it ran, including the first and last, regardless of when I bought equipment.",
+            true
+          ],
+          [
+            "Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class.",
+            true
+          ],
+          [
+            "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
+            false
+          ],
+          [
+            "I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025.",
+            true
+          ],
+          [
+            "I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.",
+            true
+          ],
+          [
+            "I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.",
+            true
+          ],
+          [
+            "I owned nothing else at year-end in any class I marked as empty.",
+            true
+          ],
+          [
+            "I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.",
+            true
+          ],
+          [
+            "I bought or built each addition in 2025.",
+            true
+          ],
+          [
+            "Used items count.",
+            false
+          ],
+          [
+            "Each one was ready for farm use by the end of my farm year.",
+            false
+          ],
+          [
+            "I left out the value of my own labour.",
+            true
+          ],
+          [
+            "For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer.",
+            true
+          ],
+          [
+            "As far as I know, neither I nor a relative or connected business owned these purchases before.",
+            true
+          ]
+        ]
+      }
+    }
+  },
+  "programRows": {
+    "income": {
+      "Commodity sales": [
+        [
+          "9950",
+          "Total A: Total of commodity sales and program payments"
+        ]
+      ],
+      "Other income": [
+        [
+          "9540",
+          "Other program payments"
+        ],
+        [
+          "9544",
+          "Business risk management (BRM) and disaster assistance program payments"
+        ],
+        [
+          "9574",
+          "Resales, rebates, GST/HST for allowable expenses"
+        ],
+        [
+          "9575",
+          "Resales, rebates, GST/HST for non-allowable expenses, and recapture of capital cost allowance (CCA)"
+        ],
+        [
+          "9601",
+          "Agricultural contract work"
+        ],
+        [
+          "9605",
+          "Patronage dividends"
+        ],
+        [
+          "9607",
+          "Interest"
+        ],
+        [
+          "9610",
+          "Gravel"
+        ],
+        [
+          "9611",
+          "Trucking (farm-related only)"
+        ],
+        [
+          "9612",
+          "Resales of commodities purchased"
+        ],
+        [
+          "9613",
+          "Leases (gas, oil well, surface, etc.)"
+        ],
+        [
+          "9614",
+          "Machine rentals"
+        ],
+        [
+          "9600",
+          "Other (specify):"
+        ]
+      ]
+    },
+    "expenses": {
+      "Commodity purchases": [
+        [
+          "9960",
+          "Total C: Total of commodity purchases and repayment of program benefits"
+        ]
+      ],
+      "Allowable expenses": [
+        [
+          "9661",
+          "Containers and twine"
+        ],
+        [
+          "9662",
+          "Fertilizers and soil supplements"
+        ],
+        [
+          "9663",
+          "Pesticides and chemical treatments"
+        ],
+        [
+          "9665",
+          "Insurance premiums (crop or production)"
+        ],
+        [
+          "9713",
+          "Veterinary fees, medicine, and breeding fees"
+        ],
+        [
+          "9714",
+          "Minerals and salts"
+        ],
+        [
+          "9764",
+          "Machinery (gasoline, diesel fuel, oil)"
+        ],
+        [
+          "9799",
+          "Electricity"
+        ],
+        [
+          "9801",
+          "Freight and shipping"
+        ],
+        [
+          "9802",
+          "Heating fuel"
+        ],
+        [
+          "9815",
+          "Arm's length salaries"
+        ],
+        [
+          "9822",
+          "Storage/drying"
+        ],
+        [
+          "9836",
+          "Commissions and levies"
+        ],
+        [
+          "9953",
+          "Private insurance premiums for allowable commodities"
+        ]
+      ],
+      "Other expenses": [
+        [
+          "9760",
+          "Machinery (repairs, licences, insurance)"
+        ],
+        [
+          "9765",
+          "Machinery lease/rental"
+        ],
+        [
+          "9792",
+          "Advertising and promotion costs"
+        ],
+        [
+          "9795",
+          "Building and fence repairs"
+        ],
+        [
+          "9796",
+          "Land clearing and draining"
+        ],
+        [
+          "9798",
+          "Agricultural contract work"
+        ],
+        [
+          "9804",
+          "Other insurance premiums"
+        ],
+        [
+          "9805",
+          "Interest (real estate, mortgage, other)"
+        ],
+        [
+          "9807",
+          "Memberships/subscription fees"
+        ],
+        [
+          "9808",
+          "Office expenses"
+        ],
+        [
+          "9809",
+          "Legal and accounting fees"
+        ],
+        [
+          "9810",
+          "Property taxes"
+        ],
+        [
+          "9811",
+          "Rent (land, buildings, pastures)"
+        ],
+        [
+          "9816",
+          "Non-arm's length salaries"
+        ],
+        [
+          "9820",
+          "Small tools"
+        ],
+        [
+          "9821",
+          "Soil testing"
+        ],
+        [
+          "9823",
+          "Licences/permits"
+        ],
+        [
+          "9824",
+          "Telephone"
+        ],
+        [
+          "9825",
+          "Quota rental (tobacco, dairy)"
+        ],
+        [
+          "9826",
+          "Gravel"
+        ],
+        [
+          "9827",
+          "Purchases of commodities resold"
+        ],
+        [
+          "9937",
+          "Mandatory inventory adjustments – prior year"
+        ],
+        [
+          "9938",
+          "Optional inventory adjustments – prior year"
+        ],
+        [
+          "9896",
+          "Other (specify):"
+        ]
+      ]
     }
   },
   "farmGroups": {
@@ -9292,8 +12796,8 @@ const preview = {
     "northernResidents.noMedicalOverlap": "No one can claim the same travel costs here and as medical expenses. Check both claims and count each cost only once."
   },
   "farmStops": [
-    "Saskatchewan individuals in either program generally need Form T1163 and Form T1164 for each additional farm. Use T1175 for depreciation and home expenses. Check Guide RC4060 or ask your program office which forms to use. If you only took money out of an old AgriInvest account, ask the CRA which form to use and where to report it.",
-    "Check the farm income, expenses and inventory rules in Guide T4002. Ask the CRA about any special payments, deferrals or amounts you cannot confirm before estimating your tax."
+    "Check your farm, program payments and costs against Guide RC4060. BrightTax covers one Saskatchewan sole owner with a December 31 year-end. Ask the CRA about any amounts or conditions you cannot confirm.",
+    "Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing."
   ],
   "withdrawalStop": "BrightTax cannot handle FHSA beneficiary payments, RRSP transfers, designated transfers or designated withdrawals.",
   "supportsUrl": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21500-disability-supports-deduction.html",
@@ -9369,6 +12873,10 @@ const preview = {
       "otherIncome",
       "expenses",
       "personalPortion",
+      "ownershipPercent",
+      "coOwnerExpenses",
+      "minimumTaxCarryingCharges",
+      "additionalProperties",
       "cca"
     ],
     "donations": [
@@ -9491,7 +12999,7 @@ const preview = {
     },
     {
       "title": "Work payments",
-      "when": "extraPay otherEmploymentIncome",
+      "when": "extraPay otherEmploymentIncome wageLossReplacement",
       "ids": [
         "wageLossReplacement",
         "otherLine10400Income"
@@ -9499,9 +13007,8 @@ const preview = {
     },
     {
       "title": "Work deductions",
-      "when": "extraPay extraClaims",
+      "when": "extraPay extraClaims deferredSecurityOptions",
       "ids": [
-        "clergyResidence",
         "securityOptions"
       ]
     },
@@ -9682,7 +13189,6 @@ const preview = {
       "title": "Investment deductions",
       "when": "extraSavings extraClaims",
       "ids": [
-        "businessInvestmentLoss",
         "explorationExpenses"
       ]
     },
@@ -9711,10 +13217,16 @@ const preview = {
       ]
     },
     {
+      "title": "Minimum tax",
+      "when": "extraTax homeSales capitalGains rentalIncome businessCca minimumTaxCarryover businessInvestmentLoss donations",
+      "ids": [
+        "minimumTaxExceptions"
+      ]
+    },
+    {
       "title": "Other taxes",
       "when": "extraTax",
       "ids": [
-        "minimumTax",
         "specialTaxes"
       ]
     },
@@ -9741,7 +13253,7 @@ const preview = {
     },
     {
       "title": "Disability savings",
-      "when": "extraBenefits extraSavings",
+      "when": "extraBenefits extraSavings rdspRepayment",
       "ids": [
         "rdspIncome"
       ]
@@ -9949,7 +13461,7 @@ const preview = {
   "slipStops": {
     "t4aSlips": "This T4A has another amount that BrightTax cannot handle yet.",
     "t3Slips": "This T3 has another amount, code or instruction that needs checking before an estimate.",
-    "t4rspSlips": "BrightTax cannot handle the other boxes, spousal plan details or deductions on this T4RSP.",
+    "t4rspSlips": "BrightTax cannot handle the other boxes or deductions on this T4RSP.",
     "t4eSlips": "This T4E has a box or code that BrightTax cannot handle yet. Check the slip before calculating your return.",
     "t5007Slips": "BrightTax cannot determine who should report these payments. Check box 11 with the CRA."
   },
@@ -9969,6 +13481,9 @@ const preview = {
   "groups": {
     "Work": {
       "t4Slips": "T4 · Employment income",
+      "wageLossReplacement": "Wage-loss replacement plan",
+      "clergyResidence": "Clergy residence · T1223",
+      "deferredSecurityOptions": "Deferred stock options · T1212",
       "otherEmploymentIncome": "Tips and occasional earnings",
       "otherDues": "Dues outside a T4",
       "employmentExpenses": "Employment expenses · T777",
@@ -9984,6 +13499,8 @@ const preview = {
       "dividendsWithoutSlip": "Dividends without a slip",
       "foreignIncome": "Foreign income and tax",
       "investmentExpenses": "Investment expenses",
+      "jointInvestmentConditions": "Joint investments",
+      "businessInvestmentLoss": "Business investment loss",
       "capitalGains": "Capital gains and losses",
       "rrsp": "RRSP contributions",
       "rrspRepayments": "HBP and LLP repayments",
@@ -9995,14 +13512,17 @@ const preview = {
     },
     "Business and rental": {
       "farming": "Farming · T2042",
+      "agriInvest": "AgriInvest withdrawals",
+      "farmCca": "Farm machinery and equipment sales",
       "selfEmployment": "Sole owner · T2125",
       "businessVehicle": "Business vehicle",
-      "businessCca": "Equipment depreciation",
-      "rentalIncome": "Rental income and depreciation · T776"
+      "businessCca": "Equipment depreciation and sales",
+      "rentalIncome": "Rental income, co-ownership and sales · T776"
     },
     "Family": {
       "partner": "Spouse or common-law partner",
       "partnerTransfers": "Transfers from your partner",
+      "spousalPlan": "Spousal RRSP or RRIF · T2205",
       "pensionSplit": "Pension splitting · T1032",
       "dependentChildren": "Dependent children",
       "childCare": "Child care expenses",
@@ -10018,6 +13538,7 @@ const preview = {
     },
     "Home": {
       "northernResidents": "Northern residents · T2222",
+      "homeSales": "Home, cottage and land sales · T2091",
       "homeBuyers": "Home buyers’ amounts",
       "homeAccessibility": "Home accessibility",
       "multigenerationalRenovations": "Multigenerational renovations",
@@ -10043,12 +13564,18 @@ const preview = {
     "Past years": {
       "netCapitalLosses": "Net capital losses of other years",
       "nonCapitalLosses": "Non-capital losses of other years",
+      "rdspRepayment": "Disability savings plan repayments",
+      "restrictedFarmLosses": "Restricted farm losses",
+      "minimumTaxCarryover": "Minimum tax from previous years · T691",
       "taxInstalments": "Tax instalments for 2025"
     }
   },
   "titles": {
     "about": "About you",
     "t4Slips": "T4 · Employment income",
+    "wageLossReplacement": "Wage-loss replacement plan",
+    "clergyResidence": "Clergy residence · T1223",
+    "deferredSecurityOptions": "Deferred stock options · T1212",
     "otherEmploymentIncome": "Tips and occasional earnings",
     "otherDues": "Dues outside a T4",
     "employmentExpenses": "Employment expenses · T777",
@@ -10062,6 +13589,8 @@ const preview = {
     "dividendsWithoutSlip": "Dividends without a slip",
     "foreignIncome": "Foreign income and tax",
     "investmentExpenses": "Investment expenses",
+    "jointInvestmentConditions": "Joint investments",
+    "businessInvestmentLoss": "Business investment loss",
     "capitalGains": "Capital gains and losses",
     "rrsp": "RRSP contributions",
     "rrspRepayments": "HBP and LLP repayments",
@@ -10071,12 +13600,15 @@ const preview = {
     "t4rifSlips": "T4RIF · Retirement income",
     "cppElection": "CPP election",
     "farming": "Farming · T2042",
+    "agriInvest": "AgriInvest withdrawals",
+    "farmCca": "Farm machinery and equipment sales",
     "selfEmployment": "Sole owner · T2125",
     "businessVehicle": "Business vehicle",
-    "businessCca": "Equipment depreciation",
-    "rentalIncome": "Rental income and depreciation · T776",
+    "businessCca": "Equipment depreciation and sales",
+    "rentalIncome": "Rental income, co-ownership and sales · T776",
     "partner": "Spouse or common-law partner",
     "partnerTransfers": "Transfers from your partner",
+    "spousalPlan": "Spousal RRSP or RRIF · T2205",
     "pensionSplit": "Pension splitting · T1032",
     "dependentChildren": "Dependent children",
     "childCare": "Child care expenses",
@@ -10088,6 +13620,7 @@ const preview = {
     "disabilityAmount": "Disability amount for yourself",
     "skFertility": "Saskatchewan fertility credit",
     "northernResidents": "Northern residents · T2222",
+    "homeSales": "Home, cottage and land sales · T2091",
     "homeBuyers": "Home buyers’ amounts",
     "homeAccessibility": "Home accessibility",
     "multigenerationalRenovations": "Multigenerational renovations",
@@ -10105,6 +13638,9 @@ const preview = {
     "t5007Slips": "T5007 · Workers’ compensation and social assistance",
     "netCapitalLosses": "Net capital losses of other years",
     "nonCapitalLosses": "Non-capital losses of other years",
+    "rdspRepayment": "Disability savings plan repayments",
+    "restrictedFarmLosses": "Restricted farm losses",
+    "minimumTaxCarryover": "Minimum tax from previous years · T691",
     "taxInstalments": "Tax instalments for 2025"
   },
   "fields": {
@@ -10115,6 +13651,9 @@ const preview = {
         "claimedByOtherParent": "money",
         "finalizedIn2025": "boolean"
       }
+    },
+    "agriInvest": {
+      "fund2": "money"
     },
     "benefits": {
       "stable": [
@@ -10182,9 +13721,24 @@ const preview = {
           ],
           "openingUcc": "money",
           "additions": "money",
+          "dispositions": {
+            "repeat": {
+              "capitalCost": "money",
+              "proceeds": "money",
+              "sellingExpenses": "money"
+            }
+          },
+          "hasPropertyAtYearEnd": "boolean",
           "claim": "money"
         }
       },
+      "meetsConditions": "boolean"
+    },
+    "businessInvestmentLoss": {
+      "grossLoss": "money",
+      "priorDeductions": "money",
+      "priorReductions": "money",
+      "election": "boolean",
       "meetsConditions": "boolean"
     },
     "businessVehicle": {
@@ -10237,6 +13791,7 @@ const preview = {
         "advancedBasic": "money"
       },
       "hasEligibleDependant": "boolean",
+      "includeExemptIncome": "boolean",
       "claimBasic": "boolean",
       "claimDisabilitySupplement": "boolean",
       "meetsConditions": "boolean",
@@ -10246,6 +13801,7 @@ const preview = {
     "capitalGains": {
       "dispositions": {
         "repeat": {
+          "joint": "boolean",
           "type": [
             "bonds",
             "crypto",
@@ -10271,7 +13827,30 @@ const preview = {
           "partTimeMonths": "number"
         }
       },
+      "study": {
+        "fullTimeWeeks": "number",
+        "months": "number"
+      },
       "meetsConditions": "boolean"
+    },
+    "clergyResidence": {
+      "statusConfirmed": "boolean",
+      "functionConfirmed": "boolean",
+      "amountsConfirmed": "boolean",
+      "homeOfficeOtherJob": "boolean",
+      "clergyBox30": "money",
+      "providedBenefit": "money",
+      "ownedOrRented": {
+        "qualifyingIncome": "money",
+        "monthsOccupied": "number",
+        "qualifyingMonths": "number",
+        "partMonths": "number",
+        "partMonthsCount": "boolean",
+        "rentOrValue": "money",
+        "otherClaims": "money",
+        "costsConfirmed": "boolean"
+      },
+      "newWorkplaceDeduction": "money"
     },
     "cppElection": {
       "status": [
@@ -10282,6 +13861,11 @@ const preview = {
       ],
       "receivedRetirementPensionAllYear": "boolean",
       "month": "number"
+    },
+    "deferredSecurityOptions": {
+      "openingBalance": "money",
+      "benefitsNoLongerDeferred": "money",
+      "meetsConditions": "boolean"
     },
     "dependentChildren": {
       "repeat": {
@@ -10314,6 +13898,7 @@ const preview = {
       "otherEarnedIncome": "boolean"
     },
     "dividendsWithoutSlip": {
+      "joint": "boolean",
       "eligible": "money",
       "other": "money"
     },
@@ -10343,6 +13928,14 @@ const preview = {
       "officeSupplies": "money",
       "otherExpenses": "money",
       "parking": "money",
+      "accountingFees": "money",
+      "advertising": "money",
+      "entertainment": "money",
+      "meals": "money",
+      "method": [
+        "commission",
+        "salary"
+      ],
       "vehicle": {
         "fuel": "money",
         "insurance": "money",
@@ -10359,19 +13952,52 @@ const preview = {
         "relatedDeductions": "money",
         "relatedIncome": "money",
         "utilities": "money",
+        "insurance": "money",
+        "propertyTaxes": "money",
         "employmentUsePercent": "percent"
       },
       "meetsConditions": "boolean"
     },
+    "farmCca": {
+      "days": "number",
+      "classes": {
+        "repeat": {
+          "class": [
+            "10",
+            "12",
+            "16",
+            "50",
+            "6",
+            "8"
+          ],
+          "openingUcc": "money",
+          "additions": "money",
+          "dispositions": {
+            "repeat": {
+              "capitalCost": "money",
+              "proceeds": "money",
+              "sellingExpenses": "money"
+            }
+          },
+          "hasPropertyAtYearEnd": "boolean",
+          "claim": "money"
+        }
+      },
+      "meetsConditions": "boolean"
+    },
     "farming": {
-      "agriPrograms": [
-        false,
-        true
+      "lossType": [
+        "main",
+        "personal",
+        "restricted",
+        "unsure"
       ],
+      "agriPrograms": "boolean",
       "method": [
         "accrual",
         "cash"
       ],
+      "t4aReportedEarlier": "money",
       "income": {
         "9370": "money",
         "9371": "money",
@@ -10490,6 +14116,7 @@ const preview = {
     },
     "foreignIncome": {
       "repeat": {
+        "joint": "boolean",
         "country": "string",
         "interest": "money",
         "dividends": "money",
@@ -10510,17 +14137,60 @@ const preview = {
       "meetsFederalConditions": "boolean",
       "meetsSaskatchewanConditions": "boolean"
     },
+    "homeSales": {
+      "repeat": {
+        "type": [
+          "home",
+          "investmentLand",
+          "personalLand"
+        ],
+        "yearAcquired": "number",
+        "proceeds": "money",
+        "adjustedCostBase": "money",
+        "outlaysAndExpenses": "money",
+        "meetsConditions": "boolean",
+        "designatedYears": {
+          "repeat": "number"
+        },
+        "designationConfirmed": "boolean",
+        "held365Days": "boolean",
+        "lifeEvents": {
+          "repeat": "number"
+        },
+        "spouseTransfer": {
+          "kind": [
+            "death",
+            "living"
+          ],
+          "yearTransferred": "number",
+          "joint": "boolean",
+          "principalYears": {
+            "repeat": "number"
+          },
+          "rolloverConfirmed": "boolean",
+          "adjustedCostBase": "money",
+          "gainIsMine": "boolean"
+        }
+      }
+    },
     "investmentExpenses": {
       "carryingCharges": "money",
       "interestExpenses": "money",
       "otherExpenses": "money",
       "meetsConditions": "boolean"
     },
+    "jointInvestmentConditions": "boolean",
     "medicalExpenses": {
       "expenses": "money",
       "meetsConditions": "boolean",
       "wageLossPlanIncome": "boolean",
       "attendantOrFacilityCare": "boolean"
+    },
+    "minimumTaxCarryover": {
+      "available": "money",
+      "from2018": "money",
+      "claimed": "money",
+      "meetsConditions": "boolean"
     },
     "movingExpenses": {
       "advertising": "money",
@@ -10651,11 +14321,14 @@ const preview = {
       "meetsConditions": "boolean"
     },
     "otherInterest": {
+      "joint": "boolean",
       "creditedNotReceived": "money",
       "onTaxRefund": "money",
       "noSlip": "money"
     },
     "partner": {
+      "rdspIncome": "money",
+      "rdspRepayment": "money",
       "netIncome": "money",
       "claimPartnerAmount": "boolean",
       "caregiver": "boolean",
@@ -10700,6 +14373,10 @@ const preview = {
       "federal": "money",
       "saskatchewan": "money"
     },
+    "rdspRepayment": {
+      "amount": "money",
+      "meetsConditions": "boolean"
+    },
     "rentalIncome": {
       "grossRents": "money",
       "otherIncome": "money",
@@ -10719,6 +14396,33 @@ const preview = {
         "utilities": "money"
       },
       "meetsConditions": "boolean",
+      "ownershipPercent": "percent",
+      "coOwnerExpenses": "money",
+      "minimumTaxCarryingCharges": "money",
+      "additionalProperties": {
+        "repeat": {
+          "grossRents": "money",
+          "otherIncome": "money",
+          "personalPortion": "money",
+          "expenses": {
+            "advertising": "money",
+            "insurance": "money",
+            "interestAndBankCharges": "money",
+            "management": "money",
+            "office": "money",
+            "other": "money",
+            "professionalFees": "money",
+            "propertyTaxes": "money",
+            "repairs": "money",
+            "salaries": "money",
+            "travel": "money",
+            "utilities": "money"
+          },
+          "meetsConditions": "boolean",
+          "ownershipPercent": "percent",
+          "coOwnerExpenses": "money"
+        }
+      },
       "cca": {
         "classes": {
           "repeat": {
@@ -10731,12 +14435,40 @@ const preview = {
             ],
             "openingUcc": "money",
             "additions": "money",
-            "claim": "money"
+            "claim": "money",
+            "dispositions": {
+              "repeat": {
+                "yearAcquired": "number",
+                "capitalCost": "money",
+                "proceeds": "money",
+                "sellingExpenses": "money",
+                "meetsConditions": "boolean",
+                "land": {
+                  "adjustedCostBase": "money",
+                  "proceeds": "money",
+                  "sellingExpenses": "money"
+                },
+                "housingUnit": "boolean",
+                "held365Days": "boolean",
+                "lifeEvents": {
+                  "repeat": "number"
+                }
+              }
+            },
+            "hasPropertyAtYearEnd": "boolean",
+            "rentalGroup": "number",
+            "classCapitalCost": "money"
           }
         },
         "landAdditions": "money",
         "meetsConditions": "boolean"
       }
+    },
+    "restrictedFarmLosses": {
+      "available": "money",
+      "claimed": "money",
+      "meetsConditions": "boolean",
+      "rentalOrResource": "boolean"
     },
     "rrsp": {
       "unusedContributions": "money",
@@ -10764,6 +14496,11 @@ const preview = {
         "professional"
       ],
       "sales": "money",
+      "t4aReportedEarlier": "money",
+      "commissionMethod": [
+        "accrual",
+        "cash"
+      ],
       "otherIncome": "money",
       "goodsSold": {
         "closingInventory": "money",
@@ -10817,6 +14554,22 @@ const preview = {
       "allFamilyMembers65OrOlder": "boolean",
       "meetsConditions": "boolean"
     },
+    "spousalPlan": {
+      "received": {
+        "contributions2023": "money",
+        "contributions2024": "money",
+        "contributions2025": "money",
+        "prior": {
+          "attributed2023": "money",
+          "attributed2024": "money",
+          "available2021": "money",
+          "available2022": "money"
+        }
+      },
+      "line10": "money",
+      "line21": "money",
+      "meetsConditions": "boolean"
+    },
     "statusChangedIn2025": "boolean",
     "studentLoanInterest": "money",
     "supportPayments": {
@@ -10834,6 +14587,7 @@ const preview = {
     "t3Conditions": "boolean",
     "t3Slips": {
       "repeat": {
+        "joint": "boolean",
         "box21": "money",
         "box22": "money",
         "box23": "money",
@@ -10863,6 +14617,13 @@ const preview = {
         "box55": "money",
         "box57": "money",
         "foreignCapitalGains": "money",
+        "box18": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
         "foreignCountry": "string",
         "treatyExempt": "boolean",
         "hasOtherBoxesOrCodes": "boolean"
@@ -10980,6 +14741,7 @@ const preview = {
         "box116": "money",
         "box124": "money",
         "box130": "money",
+        "box131": "money",
         "hasOtherBoxes": "boolean",
         "box018Plan": [
           "no",
@@ -11009,7 +14771,9 @@ const preview = {
       "repeat": {
         "box16": "money",
         "box22": "money",
-        "box28": "money"
+        "box28": "money",
+        "spousal": "boolean",
+        "box24": "money"
       }
     },
     "t4rspSlips": {
@@ -11021,6 +14785,7 @@ const preview = {
         "box27": "money",
         "box28": "money",
         "box30": "money",
+        "spousal": "boolean",
         "hasOtherAmounts": "boolean",
         "meetsConditions": "boolean"
       }
@@ -11034,6 +14799,7 @@ const preview = {
     },
     "t5Slips": {
       "repeat": {
+        "joint": "boolean",
         "box17": "money",
         "box19": "money",
         "box10": "money",
@@ -11089,6 +14855,12 @@ const preview = {
       "had200EligibleHours": "boolean",
       "receivedExemptPay": "boolean"
     },
+    "wageLossReplacement": {
+      "payments": "money",
+      "contributions": "money",
+      "unusedContributions": "money",
+      "meetsConditions": "boolean"
+    },
     "taxYear": "number",
     "birthYear": "number",
     "birthMonth": "number",
@@ -11105,7 +14877,6 @@ const preview = {
     "questions": {
       "bankruptcy": "boolean",
       "benefitsOutsideSlips": "boolean",
-      "businessInvestmentLoss": "boolean",
       "capitalGains": "boolean",
       "capitalGainsDeduction": "boolean",
       "capitalGainsSplitIncome": "boolean",
@@ -11116,7 +14887,6 @@ const preview = {
       "childCareStudy": "boolean",
       "childInfirmity": "boolean",
       "childSupportPayable": "boolean",
-      "clergyResidence": "boolean",
       "cppBenefits": "boolean",
       "cppDisabilityPension": "boolean",
       "cppPensionStarted": "boolean",
@@ -11153,7 +14923,7 @@ const preview = {
       "livedOutsideSaskatchewanAtEndOf2024": "boolean",
       "lossesOfOtherYears": "boolean",
       "medicalExpensesForOthers": "boolean",
-      "minimumTax": "boolean",
+      "minimumTaxExceptions": "boolean",
       "minorT5Dividends": "boolean",
       "oldAgeSecurity": "boolean",
       "otherDeductions": "boolean",
@@ -11262,6 +15032,13 @@ const preview = {
       "ccbChildConditions.single": "Does this child count for the child benefit? If unsure, choose Unsure for the child benefit.\nThe child lives with me and was under 18 at the end of June 2026. The month they turn 18 still counts.\nI take primary responsibility for the child’s care while they live with me.\nCare includes daily needs, medical care and arranging child care.\nNo Children’s Special Allowance is payable for this child. Kinship or close relationship care can qualify.",
       "cgebChildConditions.single": "Does this child count for the groceries benefit? If unsure, choose Unsure for the groceries benefit.\nThe child lives with me and is under 19 both at the end of the previous month and at the start of the payment month. Count only those quarters.\nThis is my child or a child who depends on me for support.\nAt those times the child is alive and a Canadian resident for tax purposes.\nThe child is not exempt from Canadian tax as a foreign official, a member of their family or their employee.\nThe child is not confined to a prison or similar institution for at least 90 days in a row.\nThe child has never had a spouse or common-law partner.\nThe child has never lived with their own child as a parent.\nLeave out foster children. Kinship or close relationship care can qualify even if an agency is involved."
     },
+    "businessInvestmentLoss": {
+      "BUSINESS_INVESTMENT_LOSS_QUESTIONS.grossLoss": "What is your total business investment loss for 2025 on Form T1436, line 16?\n- This section is only for shares of a small Canadian private company or a debt it owed you, including money you paid under a guarantee. Leave it blank for anything else. If you sold public shares, funds, ordinary bonds or crypto-assets in 2025, use the capital gains section.\n- Use Canadian dollars.\n- For each share or debt, subtract the adjusted cost base and selling expenses from the proceeds. Use zero proceeds for a subsection 50(1) election.\n- Add the losses as positive amounts. Enter the full total before the reduction or inclusion rate. Do not enter these transactions again on Schedule 3.\n- If unsure, check Guide T4037, chapter 5, and answer no to the conditions question.",
+      "BUSINESS_INVESTMENT_LOSS_QUESTIONS.priorDeductions": "What is on line 7 of the 2025 Form T1436 worksheet for line 21700?\n- Enter 0.00 if you never claimed a capital gains deduction. This is the deduction for the lifetime capital gains exemption. If you filed Form T664, check your 1994 return for a claim.\n- Otherwise, apply the factors on lines 1 to 6 before adding them. Simply adding your old deductions gives the wrong total.\n- If unsure, check your earlier returns and the worksheet with the CRA.\n- Form T1436 (PDF) https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf",
+      "BUSINESS_INVESTMENT_LOSS_QUESTIONS.priorReductions": "What is on line 14 of the same worksheet?\n- Add the earlier business investment loss reductions on lines 8 to 13. Enter 0.00 if none.\n- If unsure, check your earlier Schedule 3 forms with the CRA.\n- Form T1436 (PDF) https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf",
+      "BUSINESS_INVESTMENT_LOSS_QUESTIONS.election": "Are you making a subsection 50(1) election for any of these losses?\n- Answer yes if you will file a signed letter to treat a debt or share as sold for zero at year-end and bought back immediately afterwards for zero.\n- Answer no if you actually sold or transferred every investment. If unsure, answer no here and no to the conditions question.",
+      "BUSINESS_INVESTMENT_LOSS_QUESTIONS.meetsConditions": "Does every loss meet all the points below that apply to it? Answer no if unsure.\n- You had a capital loss on shares of a small business corporation or a debt it owed you. Money you paid to honour a guarantee of its debts counts as a debt. Leave out registered accounts and denied losses, such as superficial losses.\n- The company met both tests when you disposed of the investment or at some point in the previous 12 months. For an election, any time in 2025 counts.\n  1. It was a Canadian-controlled private corporation.\n  2. At least 90% of its assets by fair market value were used mainly in an active business run primarily in Canada by it or a related corporation, or were shares or debts of connected small business corporations, or both.\n- For a debt owed by a Canadian-controlled private corporation that was still bankrupt when you disposed of the debt, it can instead have met both tests when it last went bankrupt. If it was insolvent, it can instead have met both tests when a winding-up order was made under the Winding-up and Restructuring Act. For an election, look at the end of 2025.\n- For a guarantee, it can instead have met both tests when it took on the debt and again at some point in the 12 months before an amount first became payable under the guarantee. This works only if you paid someone at arm’s length.\n- For a debt, you lent the money or gave the guarantee to earn income for yourself from a business or property, such as interest or dividends, and not just to help someone. If you own shares of the company, a loan or guarantee to give it capital generally counts, even at a low interest rate. Exempt income does not count. A debt you received for capital property sold at arm’s length also counts.\n- If you sold or transferred the investment, you did so in 2025 at arm’s length. You and the buyer were unrelated and each acted in your own interest.\n- If you did not sell or transfer it, you are making the election and answered yes to the election question. You still held the share or debt at year-end and did not receive it for selling personal-use property.\n- For an election on a debt, you can show the entire unpaid balance became uncollectible in 2025.\n- For an election on a share, one of these applies.\n  1. The company went bankrupt in 2025.\n  2. It was insolvent and a winding-up order was made in 2025 under the Winding-up and Restructuring Act.\n  3. At year-end the company was insolvent and the share was worth nothing. Neither the company nor any company it controlled was doing business. You reasonably expected it to be dissolved or wound up without starting business again.\n- For shares issued after 1995 that did not replace older shares, skip this point. For older shares, none was issued before 1972 or replaced one that was, unless you got it after 1971 from someone at arm’s length. Their cost was not increased under old subsection 85(4)."
+    },
     "canadaWorkersBenefit": {
       "CWB_DEPENDANT_QUESTION": "Did at least one child meet all these conditions for the Canada workers benefit? If unsure, check with the CRA before answering.\n- They were your child or your spouse’s or common-law partner’s child. Include a child in your custody and control who depended entirely on you for support.\n- They were under 19 and lived with you on December 31, 2025. If they died after June 30, 2025, they must have lived with you when they died and would have been under 19 on December 31.\n- They did not qualify for their own Canada workers benefit for 2025. A child who qualified but chose not to claim it cannot count.\n- If the child also lived on December 31, 2025 with someone else who could count them, such as the other parent, and that person is not your spouse or common-law partner, you all agreed the child counts for you, or the CRA chose you. If the child died after June 30, 2025, use the date of death instead. If the child did not live with anyone else who could count them, you need no agreement. If you share custody and are unsure, check with the CRA.\nA child you lived with and cared for under a federal, provincial, territorial or Indigenous government kinship or close relationship program can qualify. Payments under the program are allowed unless they were a children’s special allowance for that child.\nUse the same answer for the basic benefit and the disability supplement, even in shared custody. If the child counts for that other person, answer no unless another child qualifies for you. You can still claim the single amount if eligible. If you cannot agree, the CRA will decide. Until then, answer yes to the shared custody question if you are claiming the benefit.",
       "CWB_CONDITIONS_QUESTION": "Are all the following statements true? Answer no if you are unsure.\n- You were a resident of Canada throughout 2025.\n- You earned working income in 2025.\n- On December 31, 2025, you were at least 19 years old or lived with your spouse, common-law partner or child.\n- If you were enrolled full time at a designated educational institution for more than 13 weeks in total in 2025, you had an eligible dependant for this benefit at year-end.\n- If you are claiming the basic benefit for a child, you are the only person claiming it for that child.\n- You were not confined to a prison or similar institution for a period of at least 90 days in 2025.\n- You were not exempt from Canadian income tax for any period in 2025 as an officer or servant of another country residing in Canada, such as a diplomat.\n- You were not exempt from Canadian income tax for any period in 2025 as a family member living with such a person or as their employee.\n- If you are claiming the disability supplement, you were eligible for the disability tax credit for 2025 and the CRA has an approved Form T2201 for you that covers 2025.",
@@ -11271,10 +15048,11 @@ const preview = {
       "CWB_PARTNER_QUESTIONS.claimDisabilitySupplement": "Are you claiming your own Canada workers benefit disability supplement? If unsure, check your eligibility and Form T2201 approval with the CRA before choosing.",
       "CWB_PARTNER_QUESTIONS.advancedBasic": "Enter the total from box 10 of all your partner’s 2025 RC210 slips, even if they are not an eligible spouse or neither of you claims the benefit. Leave it blank if none. They report their own box 11. If unsure, check their slips before continuing.",
       "CWB_PARTNER_QUESTIONS.claimBasic": "Are you claiming the basic Canada workers benefit? Only one of you can claim it. If unsure, check with your partner or the CRA before choosing.\n- If you have an eligible spouse and only one of you qualifies for the disability tax credit, the CRA recommends that person claim both parts if eligible.\n- If you and your eligible spouse both qualify for the disability tax credit, claim your supplements on separate copies of Schedule 6. This estimate covers only your claim.\n- Whoever claims the basic benefit reports both box 10 totals. If neither claims it, choose one person to report both.",
-      "CWB_ADVANCES_QUESTION": "Enter the totals from boxes 10 and 11 of all your RC210 slips for 2025, even if you are not claiming either part of the Canada workers benefit. Leave a box blank if you received no amount for it. If you are unsure, check your slips in CRA My Account before continuing."
+      "CWB_ADVANCES_QUESTION": "Enter the totals from boxes 10 and 11 of all your RC210 slips for 2025, even if you are not claiming either part of the Canada workers benefit. Leave a box blank if you received no amount for it. If you are unsure, check your slips in CRA My Account before continuing.",
+      "CWB_EXEMPT_QUESTION": "Do you want to include your exempt emergency volunteer pay when calculating the Canada workers benefit?\n- Yes adds line 10105 to both working income and adjusted net income on Schedule 6. It stays tax-exempt.\n- No leaves it out of both. If unsure, compare both choices before deciding."
     },
     "capitalGains": {
-      "CAPITAL_GAINS_QUESTION": "Do all your dispositions meet these conditions? Answer no if you are unsure.\n- You disposed of each investment in 2025. Include exchanges of one crypto-asset for another.\n- You held it as an investment. You did not trade it as a business or buy it for quick resale.\n- You owned it alone and held it outside a registered account.\n- You sold or exchanged it at fair market value with someone you dealt with at arm’s length. This generally means you were unrelated and each acted in your own interest.\n- Enter all amounts in Canadian dollars. Report interest separately. Answer no for Treasury bills (T-bills) or stripped bonds.\n- For foreign amounts, use the exchange rate on the sale date for proceeds. Convert each purchase cost at the rate on the purchase date. Convert each selling expense at the rate on the date you incurred it.\n- If you have a T5008, check the proceeds in box 21. Check the adjusted cost base against your records. Box 20 may need adjusting.\n- You followed the CRA rules for identical properties. Use the average cost at each purchase when those rules apply.\n- You included no superficial loss. This applies only to a sale at a loss. A loss is superficial only if both of these happened:\n  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it.\n  2. You or an affiliated person still owned that property or had the right to buy it 30 calendar days after the sale.\n- If only one or neither happened, the loss is not superficial. If both happened, check the exceptions in Guide T4037.\n- Enter each disposition once. Enter gains shown in T3 box 21 or T5 box 18 only on the slip."
+      "CAPITAL_GAINS_QUESTION": "Do all your dispositions meet these conditions? Answer no if you are unsure.\n- You disposed of each investment in 2025. Include exchanges of one crypto-asset for another.\n- You held it as an investment. You did not trade it as a business or buy it for quick resale. Selling shares or units soon after using employee options to buy them does not count as quick resale by itself.\n- You held it outside a registered account. For a joint sale, enter your share only of the proceeds, adjusted cost base and selling expenses.\n- You sold or exchanged it at fair market value with someone you dealt with at arm’s length. This generally means you were unrelated and each acted in your own interest.\n- Enter all amounts in Canadian dollars. Report interest separately. Answer no for Treasury bills (T-bills) or stripped bonds.\n- For foreign amounts, use the exchange rate on the sale date for proceeds. Convert each purchase cost at the rate on the purchase date. Convert each selling expense at the rate on the date you incurred it.\n- If you have a T5008, check the proceeds in box 21. Check the adjusted cost base against your records. Box 20 may need adjusting.\n- You followed the CRA rules for identical properties. Use your own average cost at each purchase when those rules apply. Include identical investments you own separately and your share of those you own jointly.\n- You included no superficial loss. For a sale at a loss, check your own accounts, joint accounts and those of affiliated persons, including your spouse or common-law partner.\n- A loss is superficial only if both of these happened:\n  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it.\n  2. You or an affiliated person still owned that property or had the right to buy it 30 calendar days after the sale.\n- If only one or neither happened, the loss is not superficial. If both happened, check the exceptions in Guide T4037.\n- Enter each disposition once. Enter gains shown in T3 box 21 or T5 box 18 only on the slip."
     },
     "childCare": {
       "CHILD_CARE_QUESTIONS.children": "How many eligible children belong in each group on Form T778?\n- Line 2 first. Count every child who qualifies for the disability amount, even if nobody claims it. Leave these children out of lines 1 and 3.\n- Line 1. Count the remaining children born in 2019 or later.\n- Line 3. Count the remaining children born from 2009 to 2018. Include eligible children born in 2008 with an infirmity here too.\n- Count each eligible child once, even if you paid nothing for that child. Include them in your list of dependent children.\n- The child must have been under 16 at some time in 2025 unless they had a mental or physical infirmity and depended on you or your partner.\n- Count your children and those of your spouse or common-law partner regardless of their income.\n- Count another child only if they depended on you or your partner and their 2025 net income was $16,129.00 or less.\n- Enter zero for an empty group. If unsure, check with the CRA before continuing.",
@@ -11284,7 +15062,9 @@ const preview = {
       "CHILD_CARE_QUESTIONS.claimed": "How much did the person you entered claim on line 21400? If unsure, check their Form T778.\n- Normally the person with lower net income claims, even if their income is zero. If Part C or D applies, the higher earner calculates first and each person completes a separate Form T778.\n- Enter their claim if they had the higher net income. Otherwise enter 0.00. With equal incomes, agree who claims before continuing.",
       "CHILD_CARE_QUESTIONS.situation": "If you had a higher net income than the person you entered, how many weeks and months qualify for Part C? Enter zero where none apply. If unsure, ask the CRA.\n- Count a week in 2025 only once. Include weeks when the other person attended school full time in a qualifying program or was in one of these situations.\n- They could not care for children because of a mental or physical infirmity. They were confined to bed, a wheelchair, a hospital or a similar institution for at least two weeks.\n- They could not care for children because of a mental or physical infirmity likely to keep them from providing care indefinitely.\n- For either infirmity, attach a statement from a medical doctor or nurse practitioner confirming the condition and how long it lasted or is expected to last.\n- They were confined to prison or a similar institution for at least two weeks.\n- Separately count months when they attended school part time in a qualifying program. Skip any month containing a week you counted.",
       "CHILD_CARE_QUESTIONS.program": "Does the program qualify? If unsure, check with the school or the CRA.\n- It must last at least three consecutive weeks at a secondary school, college, university or other designated institution.\n- Include institutions certified by the Minister of Employment and Social Development Canada for courses that develop or improve job skills.\n- Full time requires at least 10 hours a week on courses or program work. Part time requires at least 12 hours of courses in a calendar month.",
-      "CHILD_CARE_QUESTIONS.meetsConditions": "Are all the statements that apply to your claim true? Answer no if you are unsure.\n- The care let you or the person you entered earn employment income, run a business alone or as an active partner, attend a qualifying program or do grant-funded research or similar work. Fees that keep a child care place during a temporary leave, such as maternity leave, may count if the parent stayed employed and planned to return to the same employer. This applies if you or the person you entered paid to keep a daycare place or babysitter available for that return to work.\n- The child lived with you or the person you entered when the cost arose. If you chose no other person, you paid the cost of care for the time the child lived with you.\n- A Canadian resident provided the care in Canada.\n- No individual you counted as a caregiver was the child’s parent or, if you are a parent, your spouse or common-law partner.\n- Neither you nor anyone who qualifies as the other person claimed the caregiver on line 30400, 30425, 30450 or 30500.\n- No caregiver under 18 was related to you by blood, marriage, common-law partnership or adoption. This includes siblings, siblings-in-law and your or your partner’s children. Nieces, nephews, aunts and uncles do not count as relatives here.\n- If you chose no other person and lived with your year-end partner at any time in 2025, you did not live with that partner at any time in the first 60 days of 2026.\n- If you and the person you entered had equal net incomes, you both agreed that you would claim.\nBrightTax counts T4 pay, tips, occasional employment earnings, business profits, taxable awards, T4A box 130 apprenticeship grants and CPP disability benefits.\n- You had no additional earned income listed on page 2 of Form T778.\n- Check for research grants, exempt pay and government COVID-19 payments on a T4A or T4E.\n- Check for earnings supplements under federal employment projects, Part II of the Employment Insurance Act or similar programs."
+      "CHILD_CARE_QUESTIONS.fullTimeWeeks": "How many weeks in 2025 were you enrolled full time in a qualifying program? Skip this question and the next if you answered no about studying.\n- Use your school records and count each week once.\n- If you entered another person, count only weeks when you were both enrolled full time in qualifying programs.\n- Enter zero if none. If unsure about either count, leave both blank and check with the school or the CRA.",
+      "CHILD_CARE_QUESTIONS.months": "How many other months in 2025 were you enrolled part time in a qualifying program? Count each month once. Skip any month that includes even part of a week you counted above.\n- If you entered another person, count instead the months when you were both enrolled in qualifying programs, full time or part time.\n- Enter zero if none.",
+      "CHILD_CARE_QUESTIONS.meetsConditions": "Are all the statements that apply to your claim true? Answer no if you are unsure.\n- The care let you or the person you entered earn employment income, run a business alone or as an active partner, attend a qualifying program or do grant-funded research or similar work. Fees that keep a child care place during a temporary leave, such as maternity leave, may count if the parent stayed employed and planned to return to the same employer. This applies if you or the person you entered paid to keep a daycare place or babysitter available for that return to work.\n- The child lived with you or the person you entered when the cost arose. If you chose no other person, you paid the cost of care for the time the child lived with you.\n- A Canadian resident provided the care in Canada.\n- No individual you counted as a caregiver was the child’s parent or, if you are a parent, your spouse or common-law partner.\n- Neither you nor anyone who qualifies as the other person claimed the caregiver on line 30400, 30425, 30450 or 30500.\n- No caregiver under 18 was related to you by blood, marriage, common-law partnership or adoption. This includes siblings, siblings-in-law and your or your partner’s children. Nieces, nephews, aunts and uncles do not count as relatives here.\n- If you chose no other person and lived with your year-end partner at any time in 2025, you did not live with that partner at any time in the first 60 days of 2026.\n- If you and the person you entered had equal net incomes, you both agreed that you would claim.\nBrightTax counts T4 pay, including exempt emergency volunteer pay, tips, occasional employment earnings, business profits, taxable awards, T4A box 130 apprenticeship grants and CPP disability benefits.\n- You had no additional earned income listed on page 2 of Form T778.\n- Check for research grants, other exempt pay and government COVID-19 payments on a T4A or T4E.\n- Check for earnings supplements under federal employment projects, Part II of the Employment Insurance Act or similar programs."
     },
     "dependentChildren": {
       "CHILD_DISABILITY_QUESTIONS.disability": "Does this child qualify for the disability tax credit or do you want to claim the Canada caregiver amount?\n- Use this section for a child who was under 18 at year-end or died in 2025 before turning 18.\n- If they turned 18 in 2025, leave this section blank. Use the adult care section under other dependants for their caregiver or disability claims.\n- Leave this section blank if neither applies. If your partner claims the caregiver amount for this child, answer no to that amount. You may still be able to claim the disability transfer.\n- If the CRA approved the child’s disability tax credit for 2025, you may qualify for both amounts.\n- If the credit is approved and neither of you claims either amount, choose no for the caregiver amount and no transfer.\n- If unsure, check Schedule 5 and the child’s disability tax credit approval before continuing.",
@@ -11308,6 +15088,20 @@ const preview = {
       "CHILD_QUESTIONS.claim": "Which amount do you want to claim for this child?\n- Eligible dependant (lines 30400 and 58160). Choose only one person across both lists. BrightTax can estimate this only if you had no spouse or common-law partner at year-end.\n- Leave out the eligible dependant claim on this list if the child’s net income was $21,440 or more.\n- Saskatchewan child amount (line 58210). Check the conditions below. You cannot claim both amounts on this list for the same child.\n- Neither. Choose this if your partner claims the child or if you are unsure. Check before filing.\nFor a child who depended on you because of an infirmity\n- If this child turned 18 in 2025, keep them on the children list and leave their child disability section blank. Use adult care for their eligible dependant and caregiver claim. If anyone claims an amount for them on Saskatchewan line 58160 or 58120, choose neither on the children list. At net income of $21,440 or more, there is no amount on either of those lines. If nobody claims either amount, check whether you qualify for line 58210. A federal line 30425 claim alone does not prevent line 58210.",
       "CHILD_QUESTIONS.eligibleDependantConditions": "Are all these statements true for your eligible dependant? Answer no if you are unsure or are making no such claim.\n- At some point in 2025, while this child was under 18, you helped pay their living expenses or other financial needs and lived with them in a home you maintained.\n- At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other.\n- The child was more than a visitor. Time away at school counts if they normally live with you outside school. Your child need not live in Canada.\n- This is your child by blood, marriage, common-law partnership or adoption. They are not your spouse or common-law partner.\n- You are not claiming a spouse or common-law partner amount. Nobody else is claiming this child on line 30300 or 30400, or on SK428 line 58120 or 58160.\n- Nobody else in your household is claiming an eligible dependant. You are not splitting this claim.\n- If anyone else could claim this child, they agreed that you will claim. Answer the separate child support question even if you both pay support."
     },
+    "clergyResidence": {
+      "CLERGY_QUESTIONS.statusConfirmed": "Did each employer for this claim complete and sign a separate Part B of Form T1223 and tick at least one box below in question 1? Answer no if unsure.\n- You were a member of the clergy.\n- You were a regular minister of a religious denomination.\n- You were a member of a religious order.\nCheck that each employer completed the questions that apply and included the required documents.",
+      "CLERGY_QUESTIONS.functionConfirmed": "Did each of those employers tick at least one of these in question 3? Answer no if unsure.\n- You were in charge of a diocese, parish or congregation.\n- You ministered to a diocese, parish or congregation.\n- You worked exclusively in full-time administration by appointment of a religious order or religious denomination.",
+      "CLERGY_QUESTIONS.amountsConfirmed": "Is all of this true for your pay and housing? Skip points that do not apply. Answer no if unsure.\n- All my pay from qualifying jobs is on my T4 slips, and I combined those jobs in one claim.\n- I entered all clergy housing and utilities that are in both box 30 and box 14. I left out other board and lodging.\n- The only utilities I counted are electricity, heating, water and sewer.\n- I entered the part for a home my employer provided that I did not own or rent, including any eligible utility allowance. If I owned or rented the home, I used section (B), even with an allowance.\n- If I used both sections, the periods do not overlap.\nEnter zero for amounts you did not receive. Do not enter box 30 again as tips or occasional earnings. A deduction for a vow of perpetual poverty belongs under other deductions on line 25600.",
+      "CLERGY_QUESTIONS.costsConfirmed": "Is all of this true for your pay, months and home? Skip points that do not apply. Answer no if unsure.\n- Line 1 is all box 14 pay from qualifying jobs, with taxable benefits and allowances counted once. It leaves out other jobs, wage-loss payments and CPP or QPP disability benefits.\n- This was my main home. I entered the months I normally lived there separately from my months in qualifying work.\n- I counted each calendar month of qualifying work once, even with two jobs.\n- A part month is one where I held qualifying jobs for only part of the month. I entered part months separately, or zero if there were none.\n- Line 6 covers only time I lived there and was in qualifying work.\n- If I rented, line 6 is the rent and utilities I paid. If I or my spouse or common-law partner owned the home, it is what the home would rent for unfurnished, including utilities.\n- The only utilities I counted are electricity, heating, water and sewer, each counted once.\n- Line 7 includes every other job or business deduction anyone claimed for this home for the same period, including home office amounts deducted on T777, T2125 or T2042. It is zero if there were none.\n- Line 7 leaves out home office costs carried to another year and my own clergy deduction.\n- If my spouse or common-law partner is also a clergy member, line 6 is still the full rent or rental value.\n- If we both claim, the person with the higher salary goes first. Answer no if you have not settled the order.\n- If I go second, line 7 includes my partner's clergy deduction for the same period. If I go first, it leaves theirs out.",
+      "CLERGY_QUESTIONS.homeOfficeOtherJob": "Does your home office serve only a job that is not part of this clergy claim? Answer no if it also serves a qualifying job, or if you are unsure.",
+      "CLERGY_QUESTIONS.partMonthsCount": "Did the CRA tell you that your part months count as months on line 3? Answer yes if they count and no if they do not. If only some count, add those to your full months, take them out of your part months, and answer no. Leave this blank if you have not asked the CRA.",
+      "CLERGY_QUESTIONS.newWorkplaceDeduction": "How much of line 23100 relates to your new workplace?\nAnswer only for a moving claim when some but not all T4 pay came from the new workplace.\nInclude T4 clergy pay on line 10400 in workplace pay. Enter zero for an unrelated claim. If unsure, leave the share blank and check with the CRA."
+    },
+    "deferredSecurityOptions": {
+      "DEFERRED_SECURITY_OPTIONS_QUESTIONS.openingBalance": "What balance of deferred security option benefits did the CRA show on your 2024 assessment or reassessment?\n- Use Form T1212 only for benefits you previously deferred. Leave this section blank if you have none.\n- If unsure, check your notice or ask the CRA before continuing.",
+      "DEFERRED_SECURITY_OPTIONS_QUESTIONS.benefitsNoLongerDeferred": "How much of that balance relates to securities you sold or otherwise disposed of in 2025?\n- Enter the deferred benefit, not the sale price or gain. Enter 0.00 if none.\n- If unsure, check your records or ask the CRA before continuing.",
+      "DEFERRED_SECURITY_OPTIONS_QUESTIONS.meetsConditions": "Is all of this true for your deferred benefits? Answer no if unsure.\n- You exercised the options after February 27, 2000 and no later than 4 pm Eastern time on March 4, 2010.\n- You acquired common shares of a class listed on a designated stock exchange in Canada or abroad, or units of a mutual fund trust.\n- If any benefit came due in 2025, it was because you disposed of the securities. You included all such benefits.\n- None of the benefits you entered as due in 2025 are also on a T4 you entered.\n- Answer no for a final return after death or if you became a non-resident. Both events bring deferred benefits into income."
+    },
     "disabilityAmount": {
       "DISABILITY_CONDITIONS_QUESTION": "Answer yes only if all of this is true. You had a severe and prolonged impairment in physical or mental functions during 2025. The CRA approved your Form T2201, Disability Tax Credit Certificate, certified by a medical practitioner, and that approval covers 2025. If you were eligible for 2024 and still meet the eligibility requirements in 2025, you do not need a new Form T2201 unless your previous period of approval ended before 2025 or the CRA asked you to send one. Neither you nor anyone else is claiming medical expenses for you on line 33099 or 33199 under an option that does not allow the disability amount: fees paid for full-time care in a nursing home; a full-time attendant at home; salaries and wages for one full-time attendant outside a self-contained domestic establishment; or more than $10,000 in salaries and wages for attendant care given in Canada. A claim limited to salaries and wages for attendant care given in Canada, up to $10,000, does not rule out the disability amount, including the salary and wage part of full-time care at home or in a nursing home. A claim for salaries and wages for care or supervision in a group home in Canada (without the $10,000 limit), or for care, or training and care, at a school, institution, or other place (such as a detoxification clinic), also does not rule out the disability amount (see the chart in Guide RC4065, \"Attendant care and care in a facility\"). If another person claimed care expenses for you and you are unsure which option they used, answer no, and no estimate is shown."
     },
@@ -11320,7 +15114,7 @@ const preview = {
       "DISABILITY_SUPPORTS_QUESTIONS.otherEarnedIncome": "Did you receive any of these payments in 2025?\n- An earnings supplement from a project sponsored by a government in Canada to encourage employment.\n- Financial support under Part II of the Employment Insurance Act or a similar program. Check the program behind any amount in T4E box 17 or 33.\n- Support from a program that provides income replacement benefits similar to employment insurance.\n- Federal, provincial or territorial COVID-19 payments reported on a T4A or T4E.\nOrdinary EI benefits, CPP or QPP disability benefits and apprenticeship grants in T4A box 130 are not on this list. Answer no if you had only those or none of these. If you are unsure about any other payment, answer yes."
     },
     "dividendsWithoutSlip": {
-      "DIVIDENDS_WITHOUT_SLIP_QUESTION": "Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it."
+      "DIVIDENDS_WITHOUT_SLIP_QUESTION": "Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. For joint investments, include your share only. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it."
     },
     "donations": {
       "DONATION_RECIPIENTS_QUESTION": "Charities: registered charities, registered Canadian amateur athletic associations, registered journalism organizations, and registered housing corporations resident in Canada set up only to provide low-cost housing for older people.\nGovernments: Canada, a province or territory; registered Canadian municipalities; and registered municipal or public bodies performing government functions in Canada.\nForeign universities: the university must be registered with the CRA and ordinarily have students from Canada. An overseas university receipt alone is not enough.\nUnited Nations and foreign charities: the United Nations and its agencies, or a registered foreign charity that has received a gift from the Government of Canada.\nCheck registration and whether the organization could issue a receipt for your gift on the CRA lists: https://www.canada.ca/en/revenue-agency/services/charities-giving/list-charities/list-charities-other-qualified-donees.html . Canada, provinces, territories, and the United Nations and its agencies qualify without appearing on those lists.",
@@ -11338,22 +15132,26 @@ const preview = {
       "T5007_BOX11_QUESTION": "Does either statement apply to box 11 on this T5007?\n- You lived with a spouse or common-law partner when you received any of these payments, even if you were single at year-end.\n- Any of the money was paid for someone else.\nInclude provincial or territorial supplements. Answer yes if you are unsure."
     },
     "employeeGstRebate": {
-      "EMPLOYEE_GST_AMOUNTS": "How much of your 2025 deductions on lines 22900 and 21200 qualifies for the employee GST/HST rebate?\n- Enter the expenses including tax, not just the tax. Enter zero for each unused rate.\n- Use Form GST370, Chart 1. Subtract ineligible costs in column 2 from the costs in column 1.\n- Enter the totals for 3A (5% GST), 3B (13% HST), 3C (14% HST) and 3D (15% HST). Count each expense once.\n- If you deducted only dues, skip the charts. Enter eligible dues by rate directly from your receipts.",
+      "EMPLOYEE_GST_AMOUNTS": "How much of your 2025 deductions on lines 22900 and 21200 qualifies for the employee GST/HST rebate?\n- Enter the expenses including tax, not just the tax. Enter zero for each unused rate.\n- Use Form GST370, Chart 1. Subtract ineligible costs in column 2 from the costs in column 1.\n- Enter the totals for 3A (5% GST), 3B (13% HST), 3C (14% HST) and 3D (15% HST). Count each expense once.\n- Leave out T4 box 77. For commission expenses, count only the part you deducted after the commission limit.\n- For meals and entertainment, use the reduced amount from T777 line 4. Do not reduce it again.\n- If you deducted only dues, skip the charts. Enter eligible dues by rate directly from your receipts.",
       "EMPLOYEE_GST_CONDITIONS": "Can you confirm all of the following for the amounts you entered? Answer no if unsure and check with your employer or the CRA.\n- I am claiming as an employee for 2025. I included only costs I deducted this year. I left out personal use and costs I can only deduct in a later year.\n- Each employer for these costs is registered for GST/HST and was registered when I incurred the costs.\n- None of those employers was a listed financial institution at any time in 2025. Examples include banks, credit unions, investment dealers, trust companies, insurance companies and corporations mainly in the business of lending money.\n- I paid GST or HST at the rate shown for each amount. Provincial sales tax (PST) alone does not qualify.\n- I included any PST on purchases with GST. I included tips only if they were on the bill and I paid GST or HST on them.\n- I excluded exempt and zero-rated items, including insurance, interest, vehicle licences and registration, property taxes, residential rent, salaries and basic groceries.\n- I excluded purchases from unregistered suppliers and suppliers using simplified GST/HST registration. Most costs outside Canada do not qualify.\n- I left out trade-union dues. If I counted dues from line 21200, they are professional dues and the receipt shows GST or HST.\n- I left out any amount my employer reimbursed or must reimburse. None of these costs relates to an allowance I received, including an unreasonable allowance requiring Part C.\n- I left out costs where the tax was already rebated, refunded, credited or remitted, or I can recover it another way.\n- I excluded amounts covered by a credit note I received or a debit note I issued.\n- This is my only GST370 application for 2025. I am within four years of the end of the year the expenses relate to."
     },
     "employmentExpenses": {
       "EMPLOYMENT_EXPENSES_QUESTION": "Can you confirm each statement that applies to your expenses? If you cannot confirm one or are unsure, answer no and check with the CRA.",
-      "EMPLOYMENT_EXPENSE_GROUPS.Everyone": "These are salaried employee expenses paid in 2025 to earn employment income. I included sales taxes, kept records and receipts, and claimed each cost once.\nOnly if you own shares in the employer — I can show I incurred these costs as an employee and had to pay them for my job.\nOnly if you own shares in the employer — I can show comparable costs for similar work here or at a similar business. Those employees do not own shares and are unrelated to shareholders.",
+      "EXPENSE_METHOD_QUESTION": "Which method are you using for your employment expenses?\n- Use the salaried method for a salaried job. You can also use it for a commission job if you meet the salaried conditions.\n- The commission method allows more types of costs but limits your deduction to commissions. Compare both if your costs are higher.\n- Use only one method. If unsure, check Guide T4044 before claiming.",
+      "EMPLOYMENT_EXPENSE_GROUPS.Everyone": "These are employee expenses paid in 2025 to earn employment income. I included sales taxes, kept records and receipts, and claimed each cost once.\nOnly if you own shares in the employer — I can show I incurred these costs as an employee and had to pay them for my job.\nOnly if you own shares in the employer — I can show comparable costs for similar work here or at a similar business. Those employees do not own shares and are unrelated to shareholders.",
       "EMPLOYMENT_EXPENSE_GROUPS.Contract and T2200": "For costs other than legal and accounting fees, my employment contract, written or understood, required me to pay. I kept a completed and signed Form T2200 from each employer concerned.\nI paid my own costs except where payment for me is allowed below. Apart from vehicle repayments and allowances entered separately, I excluded costs my employer repaid or will repay and included allowances in income.",
-      "EMPLOYMENT_EXPENSE_GROUPS.Legal or accounting fees": "If I included legal fees, I paid them to collect salary, wages or other reportable employment income, or to establish my right to collect it. I subtracted any awards or reimbursements for the fees.\nIf I included accounting fees, I confirmed they qualify under Guide T4044. Legal and accounting fees do not require Form T2200.",
+      "EMPLOYMENT_EXPENSE_GROUPS.Legal or accounting fees": "If I included legal fees, I paid them to collect salary, wages or other reportable employment income, or to establish my right to collect it. I subtracted any awards or reimbursements for the fees.\nIf I included accounting fees, I confirmed they qualify under Guide T4044. I entered each fee once. I kept accounting fees separate from legal fees for the commission method.",
+      "EMPLOYMENT_EXPENSE_GROUPS.Advertising and promotion": "I included only promotion for this job, such as business cards, promotional gifts and ads. I put client meals and entertainment in the entertainment entry.",
+      "EMPLOYMENT_EXPENSE_GROUPS.Travel meals": "My employer required me to be away for at least 12 consecutive hours outside the municipality and any metropolitan area where I normally report for work.\nI received no tax-free travel allowance for these costs. I left out meals included in a ticket price.\nI entered the smaller of what I paid and a reasonable amount, before the reduction for meals.",
+      "EMPLOYMENT_EXPENSE_GROUPS.Client entertainment": "I paid to entertain clients for this job. I counted meals only once.\nI entered the smaller of what I paid and a reasonable amount, before the reduction for entertainment.",
       "EMPLOYMENT_EXPENSE_GROUPS.Work travel": "I normally had to work away from my employer’s premises or in different places. I excluded commuting.",
       "EMPLOYMENT_EXPENSE_GROUPS.Lodging": "I paid for lodging on work trips and received no tax-free travel allowance for it.",
       "EMPLOYMENT_EXPENSE_GROUPS.Vehicle": "I had to pay my own vehicle costs. I did not turn down reimbursement or a reasonable allowance.\nI received no tax-free vehicle allowance, or I can show my work costs exceeded it and I voluntarily included it in income.\nI kept a trip log and recorded total and work kilometres for 2025.\nI entered full, reasonable costs for fuel or electricity, maintenance and repairs, insurance, licence and registration, and other eligible running costs. I excluded the vehicle purchase.\nI entered all vehicle rebates, allowances and reimbursements outside income in vehicle reimbursements. I did not subtract them from my costs first.",
       "EMPLOYMENT_EXPENSE_GROUPS.Parking": "I had to pay my own vehicle costs. I did not turn down reimbursement or a reasonable allowance.\nI received no tax-free vehicle allowance, or I can show my work costs exceeded it and I voluntarily included it in income.\nI entered work parking separately. I excluded parking at my employer’s office and traffic fines.",
       "EMPLOYMENT_EXPENSE_GROUPS.Office supplies": "I had to provide supplies such as postage, stationery or ink. I used them directly and only for work. I excluded clothing and equipment.\nIf someone paid for supplies for me, the payment was included in my income.",
-      "EMPLOYMENT_EXPENSE_GROUPS.Other expenses": "If I included calls or a cell plan, I claimed only work long-distance calls and a reasonable work share of a reasonably priced basic cell plan. I can prove the work minutes or data and their cost.\nIf I included phone expenses, I excluded basic landline charges, cell connection and licence fees, and equipment purchases, leases and interest.\nIf I included outside office rent, I had to rent the office for work. Any rent paid for me was included in my income.\nIf I included paid help, I had to pay an assistant or substitute who was my employee. I included only their salary and my share of CPP or QPP, EI and PPIP. Any salary paid for me was included in my income.\nIf I included work fares such as air, train or bus tickets, I normally had to work away from my employer’s premises or in different places. I excluded commuting and received no tax-free travel allowance for these fares.",
+      "EMPLOYMENT_EXPENSE_GROUPS.Other expenses": "If I included calls or a cell plan, I claimed only work long-distance calls and a reasonable work share of a reasonably priced basic cell plan. I can prove the work minutes or data and their cost.\nIf I included phone expenses, I excluded basic landline charges, cell connection and licence fees, and equipment purchases, leases and interest.\nIf I included outside office rent, I had to rent the office for work. Any rent paid for me was included in my income.\nIf I included paid help, I had to pay an assistant or substitute who was my employee. I included only their salary and my share of CPP or QPP, EI and PPIP. Any salary paid for me was included in my income.\nOnly for the commission method — If I included annual licence fees, I needed the licence to do my work. If I included bonding or liability insurance premiums or medical underwriting fees, I paid them for this job.\nOnly for the commission method — If I included training, it kept up or improved skills or qualifications I use in this job, and the cost was reasonable. I excluded personal courses and any course counting toward a degree, diploma, professional qualification or similar certificate. I also excluded any other course that gave me a new skill or qualification. A course required each year to keep my licence is allowed.\nIf I included work fares such as air, train or bus tickets, I normally had to work away from my employer’s premises or in different places. I excluded commuting and received no tax-free travel allowance for these fares.",
       "EMPLOYMENT_EXPENSE_GROUPS.Home office eligibility": "My employer required me to work at home, in writing or verbally, or I chose to under a formal telework arrangement with my employer. My costs relate directly to my work.\nI worked at home more than 50% of my working time for at least four consecutive weeks, or I used the space only for employment and regularly and continually met people there in person for work.",
-      "EMPLOYMENT_EXPENSE_GROUPS.Home office amounts": "For the qualifying periods I included electricity, heat, water and reasonable monthly home Internet access. I counted only utilities from condo fees.\nFor maintenance I counted only eligible costs such as cleaning or minor repairs. I excluded work on unrelated rooms. Any rent is for the home I live in.\nI excluded mortgage payments and interest, property taxes, home insurance, improvements, furniture, electronics, Internet setup and modem or router rental.\nI divided my share of the work area by the total finished area, including halls, bathrooms and kitchen. For a work-only room I used that percentage.\nFor common space I also multiplied by weekly work hours divided by 168. The T777 example uses 40 ÷ 168 × 12% to give 2.9%.\nI entered a percentage from 0 to 100 with up to two decimals. It applies to all my home costs. Answer no for upkeep of the work space alone or if any cost needs a different share.\nI entered only this job’s income from lines 10100 and 10400, including related tips and occasional earnings. I entered its deductions from lines 20700 and 21200. All my T777 line 15 costs relate to this job. BrightTax adds them itself."
+      "EMPLOYMENT_EXPENSE_GROUPS.Home office amounts": "For the qualifying periods I included electricity, heat, water and reasonable monthly home Internet access. I counted only utilities from condo fees.\nFor maintenance I counted only eligible costs such as cleaning or minor repairs. I excluded work on unrelated rooms. Any rent is for the home I live in.\nI included property taxes and home insurance only for the commission method. I excluded mortgage payments and interest, improvements, furniture, electronics, Internet setup and modem or router rental.\nI divided my share of the work area by the total finished area, including halls, bathrooms and kitchen. For a work-only room I used that percentage.\nFor common space I also multiplied by weekly work hours divided by 168. The T777 example uses 40 ÷ 168 × 12% to give 2.9%.\nI entered a percentage from 0 to 100 with up to two decimals. It applies to all my home costs. Answer no for upkeep of the work space alone or if any cost needs a different share.\nI entered only this job’s income from lines 10100 and 10400, including related tips and occasional earnings. I entered its deductions from lines 20700 and 21200. All my T777 line 15 costs relate to this job. BrightTax adds them itself."
     },
     "fhsa": {
       "FHSA_ENTRY_QUESTIONS.openedFirstIn2025": "Did you open your first FHSA in 2025? Answer yes even if you made no contribution. This records the tick in Schedule 15 box 68930.",
@@ -11372,7 +15170,7 @@ const preview = {
       "FHSA_ACTIVITY_QUESTION": "Did any of these apply to you in 2025 or earlier? Answer yes if any apply or you are unsure.\n\nAnswer no to the whole list if all of this is true. In 2025 you did not open an FHSA, contribute to one or become entitled to one after a death. You have no 2025 T4FHSA slip. You were not over your FHSA participation room at any time in 2025. You have no earlier FHSA contributions left to deduct.\n\n- You made a designated withdrawal (box 38) or a designated transfer (box 36).\n- Money or property moved directly from an RRSP to your FHSA (box 32 or 34), or from your FHSA to someone else's plan. Leave out direct transfers from your FHSA to your own FHSA, RRSP or RRIF. If you took money out yourself and put it in another plan, that is a withdrawal. Enter it from box 22.\n- You became a successor holder or received or became entitled to FHSA property after a death (including box 24 or a beneficiary’s box 26).\n- Your FHSA participation period ended before 2025 because you turned 71 before then or made your first qualifying withdrawal in 2023.\n- Your contributions and RRSP transfers went over your FHSA participation room at any time, even if you later removed the excess. Before you compare, subtract any taxable withdrawals you had already made that year. If you opened your first FHSA in 2025, your room for 2025 is $8,000. Otherwise use the room on your 2025 CRA statement, which includes room from taxable withdrawals in earlier years.\n- You want to claim a deduction on line 23200 for an amount in brackets in box 28.\n- You have other FHSA amounts to report that you have not entered here.\n- When you opened your first FHSA, you were under 18 or were not a resident of Canada. Also answer yes if you were over 71 at the end of that year.\n- Before opening your first FHSA, you lived in a home you owned or jointly owned as your main home. Count only the part of that year before opening and the four preceding calendar years. Include homes outside Canada.\n- During that same period, you lived in a main home owned or jointly owned by the spouse or common-law partner you had when you opened your first FHSA. Include homes outside Canada."
     },
     "foreignIncome": {
-      "FOREIGN_INCOME_QUESTION": "Is all of this true for your foreign interest and dividends on T5 slips or without a Canadian slip? Answer no if unsure. Skip this if you have none. Check T3 income in the T3 question.\n- It is your own 2025 income from outside registered plans such as an RRSP or TFSA. If a joint account paid only interest and gave no T5, enter your share of the interest and foreign tax, generally based on how much you contributed.\n- You entered each amount once, in Canadian dollars and before foreign tax. Generally use the Bank of Canada rate on the day the income arose, and the same rate for the tax. For several payments in the year, you can use the annual average rate.\n- You are not claiming any expense for earning this income, such as interest on borrowed money or investment fees.",
+      "FOREIGN_INCOME_QUESTION": "Is all of this true for your foreign interest and dividends on T5 slips or without a Canadian slip? Answer no if unsure. Skip this if you have none. Check T3 income in the T3 question.\n- It is your own 2025 income from outside registered plans such as an RRSP or TFSA. For joint investments, enter your share only of the income and foreign tax, with or without a T5.\n- You entered each amount once, in Canadian dollars and before foreign tax. Generally use the Bank of Canada rate on the day the income arose, and the same rate for the tax. For several payments in the year, you can use the annual average rate.\n- You are not claiming any expense for earning this income, such as interest on borrowed money or investment fees.",
       "FOREIGN_TAX_QUESTION": "You entered foreign tax from a T5 or without a Canadian slip. Is all of this true for it? Answer no if unsure.\n- The country the income came from, or one of its regional or local governments, charged the tax on this income.\n- You left out any tax that was or can be refunded to you, and any tax above the limit in the tax treaty. For U.S. dividends, the limit is generally 15%. Nobody else received or can recover any of the tax you entered.\n- If any one investment was charged more than 15%, you entered it on its own line.\n- Each line has only taxed income or only untaxed income. Enter income that had no foreign tax, such as interest from a U.S. bank account, on its own line, even if it came from the same country as taxed income. If a T5 mixes them, enter it as two slips and enter its other boxes only once.\n- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax, including T3 box 34, is $200 or less.\n- Leave out gains reported in T3 footnotes for this point. You did not sell investments in a country that charged this tax, or a tax treaty exempts any gain on them there. The Canada–U.S. treaty generally does this for shares sold on a U.S. stock exchange. It does not cover U.S. real estate interests.",
       "TREATY_EXEMPT_QUESTION": "Does a tax treaty exempt this income from tax in the country it came from? Interest from a U.S. bank account is generally exempt there. Its income still counts on your Canadian return. If unsure, check with the CRA before answering."
     },
@@ -11387,19 +15185,110 @@ const preview = {
       "HOME_BUYERS_FEDERAL_CONDITIONS_QUESTION": "Do you meet all the conditions that apply to you? Answer no if you are unsure.\n- You or your spouse or common-law partner acquired a qualifying home in Canada in 2025. It can be an existing home or one under construction, such as a house, townhouse, mobile home, condo or apartment. A co-operative share must give the buyer ownership and an equity interest. A right to tenancy alone does not qualify.\n- The home is registered in your name or your spouse’s or common-law partner’s name under the applicable land registration system.\n- You did not live in another home in Canada or abroad that you or your spouse or common-law partner owned in 2025 or in the four preceding years (2021 to 2024). The disability exception is explained below.\n- The previous ownership test does not apply if you qualify for the disability tax credit for 2025 or you acquired the home for a related person who qualifies for that credit for 2025.\n- To use this exception, the purchase must let the person with the disability live in a home that is more accessible or better suited to their needs.\n- You intend that you, or the related person with a disability, will occupy the home as a principal place of residence no later than one year after it is acquired.\n- Only eligible people may split the claim. Together, they can claim up to $10,000.",
       "HOME_BUYERS_SK_CONDITIONS_QUESTION": "Do you meet all the conditions that apply to you? Answer no if you are unsure.\n- You meet the rules for the federal home buyers' amount (line 31270).\n- The qualifying home is located in Saskatchewan and is registered in your name or your spouse’s or common-law partner’s name with the Land Titles Registry.\n- You did not previously own another home during 2025 or in any of the previous four years (2021 to 2024).\n- You occupy the home within one year of purchase.\n- You did not receive a loan through the Graduate Retention Program First Home Plan.\n- Only eligible people may split the claim. Together, they can claim up to $15,000."
     },
+    "homeSales": {
+      "HOME_SALE_QUESTIONS.type": "What did you sell in 2025? Enter each sale once.\n- Choose home for a house, condo, cottage or other home used mainly for personal enjoyment.\n- If you received all or part of a home from a current, former or deceased spouse or common-law partner, use the partner transfer questions for that home. Enter the sale only once.\n- Choose personal land for vacant land used mainly by you or your family for enjoyment.\n- Choose investment land for vacant land you held for growth in value, even if you sold it at a loss.\n- Enter a property used only to earn rent under rental sales. For other sales, including an investment house you never rented, or if unsure, leave the sale out here and answer yes to the capital gains question about other property.",
+      "HOME_SALE_QUESTIONS.yearAcquired": "In what year did you become the owner of the property? If you built a home on land you already owned, use the year you became the owner of the land. If you agreed to buy a home before it was built, use the year ownership passed to you, not the year you signed the agreement.",
+      "HOME_SALE_QUESTIONS.proceeds": "What was the sale price before expenses? Enter only your share of every amount in Canadian dollars, even if you owned the property with someone else.",
+      "HOME_SALE_QUESTIONS.adjustedCostBase": "What was your adjusted cost base? Usually this is the purchase price plus buying costs and capital improvements. Leave out maintenance and repairs.",
+      "HOME_SALE_QUESTIONS.outlaysAndExpenses": "What did you spend to sell the property? Include selling commissions and legal fees. Leave out any selling costs you claim as moving expenses on line 21900, because you can count each cost only once. Enter 0.00 if you have none to enter.",
+      "HOME_SALE_QUESTIONS.meetsConditions": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.\n- The property was in Canada. You owned it directly, alone or with others. You were a Canadian tax resident the whole time you owned it.\n- You sold your entire interest at fair market value in 2025. You did not buy it for quick resale or sell it as a business.\n- This was not farm property or property held through a trust or partnership.\n- You did not inherit any part of the property or receive any part of it as a gift or a transfer from a current or former spouse or common-law partner.\n- You did not transfer any part of it to a current or former spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.\n- While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.\n- There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.\n- If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).",
+      "HOME_SALE_QUESTIONS.home": "For a home or cottage, also confirm these points.\n- You or your family used it mainly as a home or vacation home. It was never mainly a rental or business property.\n- If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.\n- If you earned income from it, that use was minor and you made no structural changes for it. With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+      "HOME_SALE_QUESTIONS.personalLand": "For personal land, confirm it was mainly for personal use and never rented or used for business. Include land sold with a home in the home sale only.",
+      "HOME_SALE_QUESTIONS.investmentLand": "For investment land, confirm it was never rented or used for business or personal enjoyment.\n- If you sold at a loss, check both events below. If both happened, answer no to the sale conditions unless you confirmed an exception in Guide T4037.\n  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before through 30 calendar days after the sale.\n  2. You or an affiliated person still owned it or had the right to buy it 30 days after the sale.\n- Affiliated persons include your spouse or common-law partner and a company you control.",
+      "HOME_SALE_QUESTIONS.earlierPartners": "For years before 1993, count only married spouses as partners. Count same-sex common-law partners from 2001, and for 1998 to 2000 if you made the election for those years.",
+      "HOME_SALE_QUESTIONS.held365Days": "Did you own the home for at least 365 consecutive days before selling it? If unsure, check the dates before answering.",
+      "HOME_SALE_QUESTIONS.lifeEvents": "Was the sale because of, or in anticipation of, any of these events? Select every box that applies. Leave the list empty if none apply or you are unsure.\n1. The death of the owner or a related person.\n2. A related person joined your household or you joined theirs, including a birth or adoption.\n3. Your marriage or common-law relationship broke down and you lived apart from your partner for at least 90 days before the sale.\n4. Your safety or a related person’s safety was threatened.\n5. You or a related person had a serious disability or illness.\n6. You or your spouse or common-law partner made an eligible move, generally for work, business or full-time post-secondary studies. Your new home was at least 40 kilometres closer to the new work location or school.\n7. You or your spouse or common-law partner lost a job involuntarily.\n8. You became insolvent.\n9. Your property was destroyed or expropriated.\nAn exception does not turn a business sale into a capital gain.",
+      "HOME_SALE_QUESTIONS.designatedYears": "Which years do you choose to designate this home as your principal residence? Select none if you are not claiming the exemption.\n- For each year, you must have owned the home. You, your current or former spouse or common-law partner, or your child must have lived there, even briefly.\n- Choose only one home per year. Do not add the extra year yourself. If unsure, check Guide T4037 before choosing.",
+      "HOME_SALE_QUESTIONS.designationConfirmed": "Can you confirm all of the following for the years you chose? Answer no if unsure.\n- You owned the home and met the rule about who lived there in each year you chose.\n- You acquired the property on a day other than December 31.\n- If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.\n- Neither you nor anyone below designated a different home for the same year.\n- Count anyone who was your spouse or common-law partner all year, unless you lived apart all year under a court order or written separation agreement.\n- Count your children who were under 18 all year and did not have a spouse or common-law partner at any time that year.\n- If you met that same age and relationship test, count your parents. Also count brothers and sisters who met the test.",
+      "saleConditions.home": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.\n- The property was in Canada. You owned it directly, alone or with others. You were a Canadian tax resident the whole time you owned it.\n- You sold your entire interest at fair market value in 2025. You did not buy it for quick resale or sell it as a business.\n- This was not farm property or property held through a trust or partnership.\n- You did not inherit any part of the property or receive any part of it as a gift or a transfer from a current or former spouse or common-law partner.\n- You did not transfer any part of it to a current or former spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.\n- While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.\n- There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.\n- If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).\nFor a home or cottage, also confirm these points.\n- You or your family used it mainly as a home or vacation home. It was never mainly a rental or business property.\n- If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.\n- If you earned income from it, that use was minor and you made no structural changes for it. With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+      "saleConditions.investmentLand": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.\n- The property was in Canada. You owned it directly, alone or with others. You were a Canadian tax resident the whole time you owned it.\n- You sold your entire interest at fair market value in 2025. You did not buy it for quick resale or sell it as a business.\n- This was not farm property or property held through a trust or partnership.\n- You did not inherit any part of the property or receive any part of it as a gift or a transfer from a current or former spouse or common-law partner.\n- You did not transfer any part of it to a current or former spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.\n- While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.\n- There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.\n- If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).\nFor investment land, confirm it was never rented or used for business or personal enjoyment.\n- If you sold at a loss, check both events below. If both happened, answer no to the sale conditions unless you confirmed an exception in Guide T4037.\n  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before through 30 calendar days after the sale.\n  2. You or an affiliated person still owned it or had the right to buy it 30 days after the sale.\n- Affiliated persons include your spouse or common-law partner and a company you control.",
+      "saleConditions.personalLand": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.\n- The property was in Canada. You owned it directly, alone or with others. You were a Canadian tax resident the whole time you owned it.\n- You sold your entire interest at fair market value in 2025. You did not buy it for quick resale or sell it as a business.\n- This was not farm property or property held through a trust or partnership.\n- You did not inherit any part of the property or receive any part of it as a gift or a transfer from a current or former spouse or common-law partner.\n- You did not transfer any part of it to a current or former spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.\n- While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.\n- There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.\n- If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).\nFor personal land, confirm it was mainly for personal use and never rented or used for business. Include land sold with a home in the home sale only.",
+      "death.recent.kind": "Did you receive the home or a share of it when your partner died, or while they were alive? Include a former spouse or common-law partner who transferred it during their lifetime. If unsure, check the transfer records.",
+      "death.recent.joint": "Did you buy the home together and keep your share until the transfer? Answer no if your partner owned it alone until this transfer, even if the transfer gave you only part of it. If you already had a share that you did not buy together, or if you are unsure, answer no to the transfer conditions.",
+      "death.recent.yearAcquired": "What year did your partner buy it, alone or with you? Use the year ownership passed to them. For a home built on land they already owned, use the year they acquired the land.",
+      "death.recent.yearTransferred": "What year did your partner die? If it was 2025, also answer yes to the change in marital status.",
+      "death.recent.rolloverConfirmed": "Can you confirm these transfer conditions? Answer no if unsure.\n- The share passed directly to you because your spouse or common-law partner died, whether through a will, by law or because both names were on the title. It became yours unconditionally within 36 months of death or within an extension the CRA allowed.\n- Your partner’s tax cost passed to you as usual. The person who handled the estate did not opt out. If unsure, ask them. You do not need the cost amount if this is the only home you designate and you cover all years or all but one.\n- You were a Canadian tax resident from the original purchase through the sale. Your partner was one from the purchase through the transfer.\n- The original purchase was on a day other than December 31.\n- If you already owned a share, you bought together and the same principal residence years apply to both shares.\n- Your partner held the home for personal use. During their ownership there was no change of use, structural change for earning income or depreciation claim. Any income use was minor.",
+      "death.recent.meetsConditions": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.\n- The property was in Canada. You owned it directly, alone or with others. You were a Canadian tax resident the whole time you owned it.\n- You sold your entire interest at fair market value in 2025. You did not buy it for quick resale or sell it as a business.\n- This was not farm property or property held through a trust or partnership.\n- Apart from this one transfer, neither of you received any part of the home as a gift, an inheritance or a transfer from a partner.\n- You did not transfer any part of it to a current or former spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.\n- While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.\n- There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.\n- If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).\nFor a home or cottage, also confirm these points.\n- You or your family used it mainly as a home or vacation home. It was never mainly a rental or business property.\n- If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.\n- If you earned income from it, that use was minor and you made no structural changes for it. With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+      "death.recent.held365Days": "Did you own the home for at least 365 consecutive days before selling it? If unsure, check the dates before answering. Count from the original purchase if you bought together. Otherwise count from the death or transfer.",
+      "death.recent.lifeEvents": "Was the sale because of, or in anticipation of, any of these events? Select every box that applies. Leave the list empty if none apply or you are unsure.\n1. The death of the owner or a related person.\n2. A related person joined your household or you joined theirs, including a birth or adoption.\n3. Your marriage or common-law relationship broke down and you lived apart from your partner for at least 90 days before the sale.\n4. Your safety or a related person’s safety was threatened.\n5. You or a related person had a serious disability or illness.\n6. You or your spouse or common-law partner made an eligible move, generally for work, business or full-time post-secondary studies. Your new home was at least 40 kilometres closer to the new work location or school.\n7. You or your spouse or common-law partner lost a job involuntarily.\n8. You became insolvent.\n9. Your property was destroyed or expropriated.\nAn exception does not turn a business sale into a capital gain.",
+      "death.recent.principalYears": "Before the year of death, which years could your partner have designated this home as their principal residence? Include all those years, even if they never filed a designation.\n- Count years when your partner owned it and someone here lived there, even briefly: your partner, you as their spouse or common-law partner, another current or former spouse or common-law partner of theirs, or their child.\n- Leave out years when your partner designated another home. Also leave out years when you designated another home while you were their spouse or common-law partner all year, unless you lived apart all year under a court order or written separation agreement. Select none if no years qualify. If unsure, check the records before continuing.",
+      "death.recent.designatedYears": "From the year of death or transfer through 2025, which years do you designate this home as your principal residence?\n- Choose years when you, your current or former spouse or common-law partner, or your child lived there, even briefly.\n- Include the year of death here if your partner could have designated it, even if you moved in later.\n- Do not add the extra year yourself. Select none if no years apply. If unsure, check Guide T4037.",
+      "death.recent.designationConfirmed": "Can you confirm the years in both lists? Answer no if unsure.\n- Each year meets the rules above.\n- If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.\n- From the year of death or transfer on, neither you nor your family designated a different home for the same year. If you bought this home together, this also applies to your earlier years.\n- For the years before the death or transfer, neither your partner nor their family designated a different home for the same year. You count as their family only for years when you were their spouse or common-law partner all year. If they owned this home alone, a home you designated before then does not matter.\n- For each person, family means anyone who was their spouse or common-law partner all year, unless they lived apart all year under a court order or written separation agreement.\n- It also includes their children who were under 18 all year and did not have a spouse or common-law partner at any time that year.\n- If the person met that same age and relationship test, count their parents. Also count brothers and sisters who met the test.",
+      "death.recent.proceeds": "What was the sale price before expenses for everything you sold? Include the share you received and any share you already owned. If someone else still owned part of the home, enter only your share of this and every other amount. Enter all amounts in Canadian dollars.",
+      "death.recent.outlaysAndExpenses": "What did you spend to sell the property? Include selling commissions and legal fees. Leave out any selling costs you claim as moving expenses on line 21900, because you can count each cost only once. Enter 0.00 if you have none to enter. Include the costs for both shares if you sold both.",
+      "death.recent.adjustedCostBase": "What was the adjusted cost base of any share you already owned, plus capital improvements you paid for after the transfer? Include your original buying costs. Leave out repairs and the share you received. Enter 0.00 if none.",
+      "death.recent.carriedCost": "What was your partner’s adjusted cost base for the share you received? Include their purchase cost, buying costs and capital improvements. Leave out repairs. Do not use the value at death or separation. If unsure, check their records.",
+      "death.early.kind": "Did you receive the home or a share of it when your partner died, or while they were alive? Include a former spouse or common-law partner who transferred it during their lifetime. If unsure, check the transfer records.",
+      "death.early.joint": "Did you buy the home together and keep your share until the transfer? Answer no if your partner owned it alone until this transfer, even if the transfer gave you only part of it. If you already had a share that you did not buy together, or if you are unsure, answer no to the transfer conditions.",
+      "death.early.yearAcquired": "What year did your partner buy it, alone or with you? Use the year ownership passed to them. For a home built on land they already owned, use the year they acquired the land.",
+      "death.early.yearTransferred": "What year did your partner die? If it was 2025, also answer yes to the change in marital status.",
+      "death.early.rolloverConfirmed": "Can you confirm these transfer conditions? Answer no if unsure.\n- The share passed directly to you because your spouse or common-law partner died, whether through a will, by law or because both names were on the title. It became yours unconditionally within 36 months of death or within an extension the CRA allowed.\n- Your partner’s tax cost passed to you as usual. The person who handled the estate did not opt out. If unsure, ask them. You do not need the cost amount if this is the only home you designate and you cover all years or all but one.\n- You were a Canadian tax resident from the original purchase through the sale. Your partner was one from the purchase through the transfer.\n- The original purchase was on a day other than December 31.\n- If you already owned a share, you bought together and the same principal residence years apply to both shares.\n- Your partner held the home for personal use. During their ownership there was no change of use, structural change for earning income or depreciation claim. Any income use was minor.",
+      "death.early.meetsConditions": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.\n- The property was in Canada. You owned it directly, alone or with others. You were a Canadian tax resident the whole time you owned it.\n- You sold your entire interest at fair market value in 2025. You did not buy it for quick resale or sell it as a business.\n- This was not farm property or property held through a trust or partnership.\n- Apart from this one transfer, neither of you received any part of the home as a gift, an inheritance or a transfer from a partner.\n- You did not transfer any part of it to a current or former spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.\n- While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.\n- There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.\n- If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).\nFor a home or cottage, also confirm these points.\n- You or your family used it mainly as a home or vacation home. It was never mainly a rental or business property.\n- If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.\n- If you earned income from it, that use was minor and you made no structural changes for it. With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+      "death.early.held365Days": "Did you own the home for at least 365 consecutive days before selling it? If unsure, check the dates before answering. Count from the original purchase if you bought together. Otherwise count from the death or transfer.",
+      "death.early.lifeEvents": "Was the sale because of, or in anticipation of, any of these events? Select every box that applies. Leave the list empty if none apply or you are unsure.\n1. The death of the owner or a related person.\n2. A related person joined your household or you joined theirs, including a birth or adoption.\n3. Your marriage or common-law relationship broke down and you lived apart from your partner for at least 90 days before the sale.\n4. Your safety or a related person’s safety was threatened.\n5. You or a related person had a serious disability or illness.\n6. You or your spouse or common-law partner made an eligible move, generally for work, business or full-time post-secondary studies. Your new home was at least 40 kilometres closer to the new work location or school.\n7. You or your spouse or common-law partner lost a job involuntarily.\n8. You became insolvent.\n9. Your property was destroyed or expropriated.\nAn exception does not turn a business sale into a capital gain.",
+      "death.early.principalYears": "Before the year of death, which years could your partner have designated this home as their principal residence? Include all those years, even if they never filed a designation.\n- Count years when your partner owned it and someone here lived there, even briefly: your partner, you as their spouse or common-law partner, another current or former spouse or common-law partner of theirs, or their child.\n- Leave out years when your partner designated another home. Also leave out years when you designated another home while you were their spouse or common-law partner all year, unless you lived apart all year under a court order or written separation agreement. Select none if no years qualify. If unsure, check the records before continuing.",
+      "death.early.designatedYears": "From the year of death or transfer through 2025, which years do you designate this home as your principal residence?\n- Choose years when you, your current or former spouse or common-law partner, or your child lived there, even briefly.\n- Include the year of death here if your partner could have designated it, even if you moved in later.\n- Do not add the extra year yourself. Select none if no years apply. If unsure, check Guide T4037.",
+      "death.early.designationConfirmed": "Can you confirm the years in both lists? Answer no if unsure.\n- Each year meets the rules above.\n- If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.\n- From the year of death or transfer on, neither you nor your family designated a different home for the same year. If you bought this home together, this also applies to your earlier years.\n- For the years before the death or transfer, neither your partner nor their family designated a different home for the same year. You count as their family only for years when you were their spouse or common-law partner all year. If they owned this home alone, a home you designated before then does not matter.\n- For each person, family means anyone who was their spouse or common-law partner all year, unless they lived apart all year under a court order or written separation agreement.\n- It also includes their children who were under 18 all year and did not have a spouse or common-law partner at any time that year.\n- If the person met that same age and relationship test, count their parents. Also count brothers and sisters who met the test.\nFor years before 1993, count only married spouses as partners. Count same-sex common-law partners from 2001, and for 1998 to 2000 if you made the election for those years.",
+      "death.early.proceeds": "What was the sale price before expenses for everything you sold? Include the share you received and any share you already owned. If someone else still owned part of the home, enter only your share of this and every other amount. Enter all amounts in Canadian dollars.",
+      "death.early.outlaysAndExpenses": "What did you spend to sell the property? Include selling commissions and legal fees. Leave out any selling costs you claim as moving expenses on line 21900, because you can count each cost only once. Enter 0.00 if you have none to enter. Include the costs for both shares if you sold both.",
+      "death.early.adjustedCostBase": "What was the adjusted cost base of any share you already owned, plus capital improvements you paid for after the transfer? Include your original buying costs. Leave out repairs and the share you received. Enter 0.00 if none.",
+      "death.early.carriedCost": "What was your partner’s adjusted cost base for the share you received? Include their purchase cost, buying costs and capital improvements. Leave out repairs. Do not use the value at death or separation. If unsure, check their records.",
+      "living.recent.kind": "Did you receive the home or a share of it when your partner died, or while they were alive? Include a former spouse or common-law partner who transferred it during their lifetime. If unsure, check the transfer records.",
+      "living.recent.joint": "Did you buy the home together and keep your share until the transfer? Answer no if your partner owned it alone until this transfer, even if the transfer gave you only part of it. If you already had a share that you did not buy together, or if you are unsure, answer no to the transfer conditions.",
+      "living.recent.yearAcquired": "What year did your partner buy it, alone or with you? Use the year ownership passed to them. For a home built on land they already owned, use the year they acquired the land.",
+      "living.recent.yearTransferred": "What year did your partner transfer their share to you? If unsure, check the transfer records.",
+      "living.recent.rolloverConfirmed": "Can you confirm these transfer conditions? Answer no if unsure.\n- You received the share directly from a current or former spouse or common-law partner.\n- Your partner’s tax cost carried over to you under the spousal rollover rule (subsection 73(1)). They did not opt out. Check their return or ask them if unsure.\n- You were a Canadian tax resident from the original purchase through the sale. Your partner was one from the purchase through the transfer.\n- The original purchase was on a day other than December 31.\n- If you already owned a share, you bought together and the same principal residence years apply to both shares.\n- Your partner held the home for personal use. During their ownership there was no change of use, structural change for earning income or depreciation claim. Any income use was minor.",
+      "living.recent.meetsConditions": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.\n- The property was in Canada. You owned it directly, alone or with others. You were a Canadian tax resident the whole time you owned it.\n- You sold your entire interest at fair market value in 2025. You did not buy it for quick resale or sell it as a business.\n- This was not farm property or property held through a trust or partnership.\n- Apart from this one transfer, neither of you received any part of the home as a gift, an inheritance or a transfer from a partner.\n- You did not transfer any part of it to a current or former spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.\n- While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.\n- There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.\n- If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).\nFor a home or cottage, also confirm these points.\n- You or your family used it mainly as a home or vacation home. It was never mainly a rental or business property.\n- If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.\n- If you earned income from it, that use was minor and you made no structural changes for it. With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+      "living.recent.held365Days": "Did you own the home for at least 365 consecutive days before selling it? If unsure, check the dates before answering. Count from the original purchase if you bought together. Otherwise count from the death or transfer.",
+      "living.recent.lifeEvents": "Was the sale because of, or in anticipation of, any of these events? Select every box that applies. Leave the list empty if none apply or you are unsure.\n1. The death of the owner or a related person.\n2. A related person joined your household or you joined theirs, including a birth or adoption.\n3. Your marriage or common-law relationship broke down and you lived apart from your partner for at least 90 days before the sale.\n4. Your safety or a related person’s safety was threatened.\n5. You or a related person had a serious disability or illness.\n6. You or your spouse or common-law partner made an eligible move, generally for work, business or full-time post-secondary studies. Your new home was at least 40 kilometres closer to the new work location or school.\n7. You or your spouse or common-law partner lost a job involuntarily.\n8. You became insolvent.\n9. Your property was destroyed or expropriated.\nAn exception does not turn a business sale into a capital gain.",
+      "living.recent.principalYears": "Before the transfer year, which years did your partner designate this home as their principal residence? Check their Form T2091(IND). Do not assume they designated every year they lived there.\n- Count years when your partner owned it and someone here lived there, even briefly: your partner, you as their spouse or common-law partner, another current or former spouse or common-law partner of theirs, or their child.\n- Leave out years when your partner designated another home. Also leave out years when you designated another home while you were their spouse or common-law partner all year, unless you lived apart all year under a court order or written separation agreement. Select none if no years qualify. If unsure, check the records before continuing.\n- If your partner never completed that form, do not select none for that reason alone. For a transfer before 2016, they may not have had to file it. For a later transfer, ask the CRA whether they can still make a late designation. Check before continuing.",
+      "living.recent.designatedYears": "From the year of death or transfer through 2025, which years do you designate this home as your principal residence?\n- Choose years when you, your current or former spouse or common-law partner, or your child lived there, even briefly.\n- Include the transfer year here if your partner designated it. Count that year only once.\n- Do not add the extra year yourself. Select none if no years apply. If unsure, check Guide T4037.",
+      "living.recent.designationConfirmed": "Can you confirm the years in both lists? Answer no if unsure.\n- Each year meets the rules above.\n- If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.\n- From the year of death or transfer on, neither you nor your family designated a different home for the same year. If you bought this home together, this also applies to your earlier years.\n- For the years before the death or transfer, neither your partner nor their family designated a different home for the same year. You count as their family only for years when you were their spouse or common-law partner all year. If they owned this home alone, a home you designated before then does not matter.\n- For each person, family means anyone who was their spouse or common-law partner all year, unless they lived apart all year under a court order or written separation agreement.\n- It also includes their children who were under 18 all year and did not have a spouse or common-law partner at any time that year.\n- If the person met that same age and relationship test, count their parents. Also count brothers and sisters who met the test.",
+      "living.recent.proceeds": "What was the sale price before expenses for everything you sold? Include the share you received and any share you already owned. If someone else still owned part of the home, enter only your share of this and every other amount. Enter all amounts in Canadian dollars.",
+      "living.recent.outlaysAndExpenses": "What did you spend to sell the property? Include selling commissions and legal fees. Leave out any selling costs you claim as moving expenses on line 21900, because you can count each cost only once. Enter 0.00 if you have none to enter. Include the costs for both shares if you sold both.",
+      "living.recent.adjustedCostBase": "What was the adjusted cost base of any share you already owned, plus capital improvements you paid for after the transfer? Include your original buying costs. Leave out repairs and the share you received. Enter 0.00 if none.",
+      "living.recent.carriedCost": "What was your partner’s adjusted cost base for the share you received? Include their purchase cost, buying costs and capital improvements. Leave out repairs. Do not use the value at death or separation. If unsure, check their records.",
+      "living.recent.gainIsMine": "Have you confirmed that the entire remaining gain belongs on your return? Answer no if unsure.\n- If you were still married or common-law when you sold, your partner may have to report the gain on the share they transferred.\n- If you were separated but still married, you may need a joint signed election. Check Guide T4037 or ask the CRA before answering.\n- If you were already divorced or no longer common-law partners when you sold, or your partner had died, the gain usually stays with you.",
+      "living.early.kind": "Did you receive the home or a share of it when your partner died, or while they were alive? Include a former spouse or common-law partner who transferred it during their lifetime. If unsure, check the transfer records.",
+      "living.early.joint": "Did you buy the home together and keep your share until the transfer? Answer no if your partner owned it alone until this transfer, even if the transfer gave you only part of it. If you already had a share that you did not buy together, or if you are unsure, answer no to the transfer conditions.",
+      "living.early.yearAcquired": "What year did your partner buy it, alone or with you? Use the year ownership passed to them. For a home built on land they already owned, use the year they acquired the land.",
+      "living.early.yearTransferred": "What year did your partner transfer their share to you? If unsure, check the transfer records.",
+      "living.early.rolloverConfirmed": "Can you confirm these transfer conditions? Answer no if unsure.\n- You received the share directly from a current or former spouse or common-law partner.\n- Your partner’s tax cost carried over to you under the spousal rollover rule (subsection 73(1)). They did not opt out. Check their return or ask them if unsure.\n- You were a Canadian tax resident from the original purchase through the sale. Your partner was one from the purchase through the transfer.\n- The original purchase was on a day other than December 31.\n- If you already owned a share, you bought together and the same principal residence years apply to both shares.\n- Your partner held the home for personal use. During their ownership there was no change of use, structural change for earning income or depreciation claim. Any income use was minor.",
+      "living.early.meetsConditions": "Can you confirm these points for this sale? Answer no if a point is false or you are unsure about a point or amount.\n- The property was in Canada. You owned it directly, alone or with others. You were a Canadian tax resident the whole time you owned it.\n- You sold your entire interest at fair market value in 2025. You did not buy it for quick resale or sell it as a business.\n- This was not farm property or property held through a trust or partnership.\n- Apart from this one transfer, neither of you received any part of the home as a gift, an inheritance or a transfer from a partner.\n- You did not transfer any part of it to a current or former spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.\n- While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.\n- There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.\n- If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).\nFor a home or cottage, also confirm these points.\n- You or your family used it mainly as a home or vacation home. It was never mainly a rental or business property.\n- If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.\n- If you earned income from it, that use was minor and you made no structural changes for it. With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.",
+      "living.early.held365Days": "Did you own the home for at least 365 consecutive days before selling it? If unsure, check the dates before answering. Count from the original purchase if you bought together. Otherwise count from the death or transfer.",
+      "living.early.lifeEvents": "Was the sale because of, or in anticipation of, any of these events? Select every box that applies. Leave the list empty if none apply or you are unsure.\n1. The death of the owner or a related person.\n2. A related person joined your household or you joined theirs, including a birth or adoption.\n3. Your marriage or common-law relationship broke down and you lived apart from your partner for at least 90 days before the sale.\n4. Your safety or a related person’s safety was threatened.\n5. You or a related person had a serious disability or illness.\n6. You or your spouse or common-law partner made an eligible move, generally for work, business or full-time post-secondary studies. Your new home was at least 40 kilometres closer to the new work location or school.\n7. You or your spouse or common-law partner lost a job involuntarily.\n8. You became insolvent.\n9. Your property was destroyed or expropriated.\nAn exception does not turn a business sale into a capital gain.",
+      "living.early.principalYears": "Before the transfer year, which years did your partner designate this home as their principal residence? Check their Form T2091(IND). Do not assume they designated every year they lived there.\n- Count years when your partner owned it and someone here lived there, even briefly: your partner, you as their spouse or common-law partner, another current or former spouse or common-law partner of theirs, or their child.\n- Leave out years when your partner designated another home. Also leave out years when you designated another home while you were their spouse or common-law partner all year, unless you lived apart all year under a court order or written separation agreement. Select none if no years qualify. If unsure, check the records before continuing.\n- If your partner never completed that form, do not select none for that reason alone. For a transfer before 2016, they may not have had to file it. For a later transfer, ask the CRA whether they can still make a late designation. Check before continuing.",
+      "living.early.designatedYears": "From the year of death or transfer through 2025, which years do you designate this home as your principal residence?\n- Choose years when you, your current or former spouse or common-law partner, or your child lived there, even briefly.\n- Include the transfer year here if your partner designated it. Count that year only once.\n- Do not add the extra year yourself. Select none if no years apply. If unsure, check Guide T4037.",
+      "living.early.designationConfirmed": "Can you confirm the years in both lists? Answer no if unsure.\n- Each year meets the rules above.\n- If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.\n- From the year of death or transfer on, neither you nor your family designated a different home for the same year. If you bought this home together, this also applies to your earlier years.\n- For the years before the death or transfer, neither your partner nor their family designated a different home for the same year. You count as their family only for years when you were their spouse or common-law partner all year. If they owned this home alone, a home you designated before then does not matter.\n- For each person, family means anyone who was their spouse or common-law partner all year, unless they lived apart all year under a court order or written separation agreement.\n- It also includes their children who were under 18 all year and did not have a spouse or common-law partner at any time that year.\n- If the person met that same age and relationship test, count their parents. Also count brothers and sisters who met the test.\nFor years before 1993, count only married spouses as partners. Count same-sex common-law partners from 2001, and for 1998 to 2000 if you made the election for those years.",
+      "living.early.proceeds": "What was the sale price before expenses for everything you sold? Include the share you received and any share you already owned. If someone else still owned part of the home, enter only your share of this and every other amount. Enter all amounts in Canadian dollars.",
+      "living.early.outlaysAndExpenses": "What did you spend to sell the property? Include selling commissions and legal fees. Leave out any selling costs you claim as moving expenses on line 21900, because you can count each cost only once. Enter 0.00 if you have none to enter. Include the costs for both shares if you sold both.",
+      "living.early.adjustedCostBase": "What was the adjusted cost base of any share you already owned, plus capital improvements you paid for after the transfer? Include your original buying costs. Leave out repairs and the share you received. Enter 0.00 if none.",
+      "living.early.carriedCost": "What was your partner’s adjusted cost base for the share you received? Include their purchase cost, buying costs and capital improvements. Leave out repairs. Do not use the value at death or separation. If unsure, check their records.",
+      "living.early.gainIsMine": "Have you confirmed that the entire remaining gain belongs on your return? Answer no if unsure.\n- If you were still married or common-law when you sold, your partner may have to report the gain on the share they transferred.\n- If you were separated but still married, you may need a joint signed election. Check Guide T4037 or ask the CRA before answering.\n- If you were already divorced or no longer common-law partners when you sold, or your partner had died, the gain usually stays with you.",
+      "designationConditions.early": "Can you confirm all of the following for the years you chose? Answer no if unsure.\n- You owned the home and met the rule about who lived there in each year you chose.\n- You acquired the property on a day other than December 31.\n- If the sale included land, all of it served the home and the entire lot was no more than 0.5 hectare.\n- Neither you nor anyone below designated a different home for the same year.\n- Count anyone who was your spouse or common-law partner all year, unless you lived apart all year under a court order or written separation agreement.\n- Count your children who were under 18 all year and did not have a spouse or common-law partner at any time that year.\n- If you met that same age and relationship test, count your parents. Also count brothers and sisters who met the test.\nFor years before 1993, count only married spouses as partners. Count same-sex common-law partners from 2001, and for 1998 to 2000 if you made the election for those years."
+    },
     "investmentExpenses": {
       "INVESTMENT_EXPENSES_QUESTION": "Does your claim meet these conditions? Answer yes only if every applicable condition is met. If an expense fits none of these categories, or you are unsure, answer no and check with the CRA.\n- Enter zero for a category with no claim. You paid each expense in 2025. Claim it only once and exclude reimbursed amounts.\n- Claim only expenses for taxable interest, dividends or other taxable fund income from Canadian sources. Answer no if any claimed expense relates to foreign income. Having foreign income alone is fine. A T3 slip is fine. Exclude tax shelters, resource expenses, carrying charges on flow-through shares and T5013 amounts.\n- In carrying charges, enter reasonable investment counsel fees for advice on buying or selling your specific shares or securities, or for administering or managing them.\n- The provider’s main business must be advice on buying or selling specific shares, or include administering or managing shares or securities. Include record-keeping that qualifies as this investment administration here, not in other expenses.\n- In interest expenses, enter only interest you were legally required to pay. Claim the lesser of the actual interest paid and a reasonable amount.\n- Trace the borrowed money to its use during each period of interest claimed. That use must be to try to earn taxable interest, dividends or other taxable income from a Canadian fund or another covered Canadian investment. Check again after any return of capital.\n- Exclude interest for personal use of the money, including returned capital spent personally while you still own the shares or units. Do not include an investment that can produce only capital gains.\n- Answer no if you are unsure how to allocate the interest or your claim needs an exception to these conditions.\n- In other expenses, enter fees for recording investment income that are not investment counsel fees, and reasonable return-preparation or filing-assistance fees if you have property income and have not already deducted them.\n- Other expenses may also include CRA refund interest repaid in 2025 after a reassessment, up to the amount you previously reported as income.\n- Do not include management or advice fees for a PRPP, RRIF, RRSP, SPP, TFSA or FHSA.\n- Do not include interest on money borrowed to contribute to an RRSP, DPSP, PRPP, RPP, RCA, net income stabilization account, SPP, RESP, RDSP, TFSA or FHSA.\n- Do not include safety deposit box charges, student loan interest, financial newspaper, magazine or newsletter subscriptions, or brokerage fees or commissions for buying or selling securities.\n- Do not include general financial counselling or planning fees, or legal fees for separation, divorce, custody or visitation.\n- BrightTax does not cover policy loan interest, financing expenses, life insurance premiums used as loan collateral, or legal fees relating to support payments. Answer no if you need any of these deductions.\n- Keep your supporting documents in case the CRA asks for them."
+    },
+    "jointInvestmentConditions": {
+      "JOINT_ENTRY_HELP.t5Slips": "Joint T5 (box 23 is 2). Enter your share only of each box, even if both owners received a copy of the full slip. Mark it as joint if the code is missing.",
+      "JOINT_ENTRY_HELP.t3Slips": "Joint T3 (box 18 is 2). Enter your share only of each box and footnote, including any cost adjustment. Mark it as joint if the code is missing.",
+      "JOINT_ENTRY_HELP.dividendsWithoutSlip": "For joint dividends without a slip, include your share only of the actual dividends in each total.",
+      "JOINT_ENTRY_HELP.otherInterest": "For joint interest without a slip, include your share only, generally based on how much you contributed. Enter your own tax refund interest separately.",
+      "JOINT_ENTRY_HELP.foreignIncome": "For a joint investment, enter your share only of the foreign income before tax and your share only of the foreign tax.",
+      "JOINT_ENTRY_HELP.capitalGains": "For a joint sale, enter your share only of the proceeds, adjusted cost base and selling expenses. Check your own purchase records.",
+      "JOINT_INVESTMENT_QUESTION": "Can you confirm each point that applies to your joint investments? Answer no if a point is false or you are unsure.\n- I know what share of each joint investment to report. I worked it out from what each owner contributed or, if that does not fit, such as after inheriting it together, from records of what each of us owned.\n- I entered my share only, in Canadian dollars. My share can be the full amount, such as when I put in all the money or nobody else owned any of it in 2025.\n- If we both put our pay into one account, I used our contributions to work out my share. Having two names on the account does not mean we each report half.\n- If one person earned and put in all the money, I checked who reports the income. Answer no if you split it just because the account is joint.\n- No family gift, loan or transfer could change who reports the income, gain or loss. Check both directions. Include transfers through a trust and anything bought with the money.\n  Check transfers to a spouse or common-law partner. For interest and dividends, also check transfers to a relative under 18 at the end of 2025, including a niece or nephew.\n  Interest on Canada child benefit payments deposited in a child’s name belongs to the child.\n- If there was a slip, all owners’ shares add up to the full amount in each box. If rounding leaves a cent, count it once between you."
     },
     "medicalExpenses": {
       "MEDICAL_EXPENSES_QUESTION": "How much are you claiming on line 33099?\n- Include eligible expenses for yourself, your spouse or common-law partner and dependent children of either of you under 18 at the end of 2025.\n- Use one period of 12 months in a row ending in 2025. Enter expenses for other dependants separately on line 33199.\n- Exclude amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return, as explained in the conditions below.\n- Enter each expense once, including any eligible health plan premiums.\n- If you have T4 pay and claim line 21500 or 33199 without a line 33099 claim, enter \"0.00\" here and answer the wage-loss question.\n- Otherwise, enter \"0.00\" if zero or say you have no claim. If unsure, check the conditions below.",
       "MEDICAL_CONDITIONS_QUESTION": "- Answer yes only if every statement below is true. Answer no if you are unsure; BrightTax will give a reason and no estimate for a positive claim.\n- You or your spouse or common-law partner paid these expenses for yourself, your spouse or common-law partner, or dependent children of either of you under 18 at the end of 2025.\n- All the expenses were paid in one period of 12 months in a row ending in 2025.\n- Neither you nor anyone else claimed these expenses for 2024, and no one else is claiming them for 2025.\n- Each expense meets the CRA rules for that expense. Check the CRA list of eligible medical expenses and its required documents before answering.\n- You excluded amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return.\n- You have the records the CRA requires for each expense and the method you used. Where receipts are required, they show who was paid.\n- For eligible meals and vehicle travel under the simplified method, detailed expense receipts are not required, but you must keep supporting records, including a kilometre log for vehicle travel.\n- Accommodation still requires receipts.\n- You have any prescription, written certification or CRA-approved Form T2201 required for each expense. Keep these records; do not enter personal details here.\n- None of these expenses is also claimed for the multigenerational home renovation tax credit.\n- The amount you entered leaves out every dollar claimed as a disability supports deduction on line 21500. If you split an expense with line 21500, you entered only the rest here.\n- This is not a return for someone who died. BrightTax does not yet handle the special medical expense period for a death.",
       "MEDICAL_CARE_QUESTION": "Does this claim include attendant care, full-time care in a nursing home, care or supervision in a group home, or specialized care or training in a school, institution or other place? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.",
-      "MEDICAL_WAGE_LOSS_QUESTION": "Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. BrightTax gives no estimate if excluding that income could affect the refundable medical expense supplement."
+      "MEDICAL_WAGE_LOSS_QUESTION": "Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. Enter the plan payments and contributions in the wage-loss section so BrightTax can exclude that income from the refundable medical expense supplement test."
     },
     "movingExpenses": {
-      "MOVING_QUESTION": "Does every applicable statement fit your claim? If you are unsure, answer no and check with the CRA.\n- I moved once within Canada to work as an employee at a new location. My new home is where I normally live.\n- I lived in Saskatchewan throughout 2025. I moved and started that work in 2025.\n- I am claiming only an employee move. I excluded moves for school or self-employment and unused expenses from earlier years.\n- I moved for my T4 job only. I did not earn self-employment income at the new work location.\n- I measured both distances to the new workplace by the shortest public route.\n- I paid these eligible costs in 2025 for my move, my household or our belongings. Nobody else is claiming the same costs.\n- Transportation and storage costs cover household items, including boats and trailers.\n- Travel costs cover the trip from the old home to the new one.\n- Temporary lodging and meals near either home cover at most 15 days in total.\n- For each meal or vehicle expense I kept records and receipts for actual costs or calculated the simplified amount using CRA rates for 2025.\n- For simplified vehicle costs I used the moving kilometres and the rate where the trip began.\n- Lease costs cover cancellation only. I excluded rent paid before cancellation.\n- Incidental costs cover address changes on legal documents, replacement driving licences or non-commercial vehicle permits, and utility connections or disconnections. I excluded insurance from these incidental costs.\n- Vacant home costs cover only interest, property taxes, insurance, heating and utilities after I moved while I made reasonable efforts to sell.\n- During that time the old home was not rented. Neither I nor anyone who lived with me just before the move occupied it.\n- I included any penalty for paying off the mortgage on my old home early in other selling costs.\n- Selling costs relate to the sale of my old home. I excluded costs from delaying the sale for investment or a better market.\n- Buying costs include only legal or notarial fees and title registration or transfer taxes. I excluded GST/HST from those taxes.\n- I excluded work to make the old home easier to sell, losses on sale and mortgage default insurance.\n- I excluded advance house-hunting trips, job-hunting travel and the value of items movers refused.\n- I excluded rental cleaning or repairs required by the landlord, replacement personal items, mail forwarding and appliance transformers or adaptors.\n- For a mobile home I included at most the estimated cost of moving the personal items carried inside separately.\n- I entered every reimbursement or allowance for these costs that was left out of my income.\n- For this move I entered only T4 pay from the new workplace. I left out pay without a slip, including tips and occasional earnings on line 10400. I entered only the new workplace share of lines 20700 and 21200 as deductions. BrightTax handles lines 22215 and 22900.",
+      "MOVING_QUESTION": "Does every applicable statement fit your claim? If you are unsure, answer no and check with the CRA.\n- I moved once within Canada to work as an employee at a new location. My new home is where I normally live.\n- I lived in Saskatchewan throughout 2025. I moved and started that work in 2025.\n- I am claiming only an employee move. I excluded moves for school or self-employment and unused expenses from earlier years.\n- I moved for my T4 job only. I did not earn self-employment income at the new work location.\n- I measured both distances to the new workplace by the shortest public route.\n- I paid these eligible costs in 2025 for my move, my household or our belongings. Nobody else is claiming the same costs.\n- Transportation and storage costs cover household items, including boats and trailers.\n- Travel costs cover the trip from the old home to the new one.\n- Temporary lodging and meals near either home cover at most 15 days in total.\n- For each meal or vehicle expense I kept records and receipts for actual costs or calculated the simplified amount using CRA rates for 2025.\n- For simplified vehicle costs I used the moving kilometres and the rate where the trip began.\n- Lease costs cover cancellation only. I excluded rent paid before cancellation.\n- Incidental costs cover address changes on legal documents, replacement driving licences or non-commercial vehicle permits, and utility connections or disconnections. I excluded insurance from these incidental costs.\n- Vacant home costs cover only interest, property taxes, insurance, heating and utilities after I moved while I made reasonable efforts to sell.\n- During that time the old home was not rented. Neither I nor anyone who lived with me just before the move occupied it.\n- I included any penalty for paying off the mortgage on my old home early in other selling costs.\n- Selling costs relate to the sale of my old home. I excluded costs from delaying the sale for investment or a better market.\n- I did not also enter these selling costs in the home and land section.\n- Buying costs include only legal or notarial fees and title registration or transfer taxes. I excluded GST/HST from those taxes.\n- I excluded work to make the old home easier to sell, losses on sale and mortgage default insurance.\n- I excluded advance house-hunting trips, job-hunting travel and the value of items movers refused.\n- I excluded rental cleaning or repairs required by the landlord, replacement personal items, mail forwarding and appliance transformers or adaptors.\n- For a mobile home I included at most the estimated cost of moving the personal items carried inside separately.\n- I entered every reimbursement or allowance for these costs that was left out of my income.\n- For this move I entered only T4 pay from the new workplace. I left out pay without a slip, including tips and occasional earnings on line 10400. I entered only the new workplace share of lines 20700 and 21200 as deductions. BrightTax handles lines 22215 and 22900.",
       "MOVING_SALE_QUESTION": "Did you or your spouse or common-law partner sell your old home because of this move? If unsure, answer no.",
-      "movingWorkQuestion": "How much of each amount was for your new workplace?\n- Employment expenses claimed on line 22900, including legal and accounting fees\n- Tips outside your T4 slips on line 10400\nEnter zero for none. Leave an amount blank if you are unsure."
+      "movingWorkQuestion": "How much of each amount was for your new workplace?\n- Line 22900 after any commission limit, including legal and accounting fees and T4 box 77 repayments\n- Tips outside your T4 slips on line 10400\nEnter zero for none. Leave an amount blank if you are unsure."
     },
     "multigenerationalRenovations": {
       "MULTIGENERATIONAL_EXPENSES_QUESTION": "Enter one row for each qualifying renovation, even if it houses more than one qualifying individual. Enter your qualifying expenses, including applicable taxes, before reimbursements. If you are a trust beneficiary, also include once the qualifying trust amount notified to you that is reasonably attributable to the dwelling. Do not enter another individual's expenses. Enter an empty list if you have no claim.",
@@ -11413,10 +15302,10 @@ const preview = {
       "NET_CAPITAL_LOSS_QUESTIONS.meetsConditions": "Do your losses meet all these conditions? Answer no if unsure or if you have no losses.\n- If you claim 0.00, answering no does not stop your estimate.\n- Losses from 2001 to 2024 meet the 50% inclusion rate test.\n- For a loss from 2000, confirm the 50% rate on your 2000 notice of assessment or latest reassessment.\n- Answer no if any of these losses are from 1988 to 1999. The rate was not 50% in those years.\n- For earlier losses, confirm the rate was 50%. Answer no for any loss or sale agreement before May 23, 1985.\n- These are ordinary net capital losses. They exclude listed personal property, business investment, farm, limited partnership and non-capital losses.\n- None came from a mortgage foreclosure or conditional sale repossession."
     },
     "nonCapitalLosses": {
-      "NON_CAPITAL_LOSS_QUESTIONS.available": "How much do you have in unused non-capital losses from before 2025?\n- This is usually a loss from your own business, farm, rental property or job that was more than your other income that year.\n- Leave out losses from selling investments such as shares or crypto-assets. Net capital losses go in the line 25300 section.\n- Enter the total non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.\n- For losses from tax years ending after 2005, you can generally carry the unused amount forward up to 20 years. Check with the CRA if a loss is close to expiring.\n- Leave this section blank if you have no such losses. If unsure of the balance, leave it blank for now and ask the CRA. Your estimate will not include the loss until you enter it.",
+      "NON_CAPITAL_LOSS_QUESTIONS.available": "How much do you have in unused non-capital losses from before 2025?\n- This is usually a loss from your own business, farm, rental property or job that was more than your other income that year.\n- Leave out losses from selling investments such as shares or crypto-assets. Net capital losses go in the line 25300 section.\n- Leave out restricted farm losses. Enter the ordinary non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.\n- For losses from tax years ending after 2005, you can generally carry the unused amount forward up to 20 years. Check with the CRA if a loss is close to expiring.\n- Leave this section blank if you have no such losses. If unsure of the balance, leave it blank for now and ask the CRA. Your estimate will not include the loss until you enter it.",
       "NON_CAPITAL_LOSS_QUESTIONS.claimed": "How much do you choose to deduct on line 25200 for 2025?\n- You can use up to your available balance against any type of income. Use the oldest losses of each type first.\n- Enter 0.00 to save the losses. If unsure, check with the CRA before claiming them.",
-      "NON_CAPITAL_LOSS_QUESTIONS.meetsConditions": "Do the losses you want to claim meet all these conditions? Answer no if unsure.\n- If you claim 0.00, you can answer no and still get an estimate.\n- None are net capital losses, limited partnership losses or fishing losses.\n- None are restricted farm losses. This is the part of a farm loss you could not deduct that year because farming was not your main source of income.\n- None began as a business investment loss. Check your earlier return for a loss on shares of a small business corporation or money it owed you.",
-      "NON_CAPITAL_LOSS_QUESTIONS.rentalOrResource": "Did any part of the losses you want to claim come from one of these? Leave this blank if unsure.\n- Depreciation (capital cost allowance) or carrying charges, such as mortgage interest, on a rental or leasing property or a multiple-unit residential building.\n- Depreciation or carrying charges on a certified feature film or certified production.\n- Resource expenditures or depletion allowances.\n- Answer no if the only depreciation was on ordinary business equipment, such as a laptop or shop fixtures you used yourself."
+      "NON_CAPITAL_LOSS_QUESTIONS.meetsConditions": "Do the losses you want to claim meet all these conditions? Answer no if unsure.\n- If you claim 0.00, you can answer no and still get an estimate.\n- None are net capital losses, limited partnership losses or fishing losses.\n- None are restricted farm losses. Enter those in the separate restricted farm loss section.\n- None began as a business investment loss. Check your earlier return for a loss on shares of a small business corporation or money it owed you.",
+      "NON_CAPITAL_LOSS_QUESTIONS.rentalOrResource": "Did any part of the losses you want to claim come from one of these? Leave this blank if unsure.\n- Depreciation (capital cost allowance) or carrying charges, such as mortgage interest, on a rental or leasing property or a multiple-unit residential building.\n- Depreciation or carrying charges on a certified feature film or certified production.\n- Resource expenditures or depletion allowances.\n- Answer no if the only depreciation was on ordinary business equipment, such as a tractor, a laptop or shop fixtures you used yourself."
     },
     "northernResidents": {
       "NORTHERN_QUESTIONS.qualifies": "Have you already lived in one or more prescribed zones for at least 6 months in a row, including time in 2025?\n- Check your location at https://www.canada.ca/taxes-northern-residents under “Places located in prescribed zones”. Choose Zone A for northern or Zone B for intermediate.\n- You must have lived there on a permanent basis. The period can begin or end in 2025. A direct move between prescribed zones does not break it.\n- If your main home was in a zone, temporary absences usually count as time there. Check page 5 of Form T2222 if you were away.\n- If your main home was outside the zones, you may still qualify for basic days at a special work site in a zone where you lived for at least 6 months in a row. If you went home between shifts, ask the CRA whether you qualify and which days count. Until you know, answer no.\n- Answer no if you are unsure or have not yet qualified. Check with the CRA. You can still get an estimate without the claim.",
@@ -11444,7 +15333,9 @@ const preview = {
       "PARTNER_QUESTIONS.hasDependants": "Do you want to make any of these other dependant claims? Answer yes if unsure. Answer no if none apply.\n- An eligible dependant outside your dependent children list who was under 18 at year-end or died in 2025 before turning 18. This could be a grandchild, brother or sister, including someone who qualifies for line 51100.\n  - Check this if their net income was below $21,440 and you supported them while they lived with you in a home you maintained.\n  - At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other. Leave this out if you or someone in your household already claims another eligible dependant.\n  - Leave this out for your or your partner’s child. Use the child disability section for their caregiver amount on line 30500. A child includes someone in your custody and control who depends entirely on you for support.\n- A split caregiver amount, infirm dependant amount or disability transfer. Leave out cases where each person claims a different amount in full.\n- Any other dependant claim outside the choices here. Leave out the partner, child and adult claims covered here, including transfers and medical expenses."
     },
     "partner": {
-      "PARTNER_QUESTIONS.netIncome": "Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.\nIf you are splitting pension income, use their line 23600 after the split.\nUse the whole year even if you married, became common-law or got back together during the year.\nIf they did not file, use what they would have reported. Include worldwide income if they were temporarily abroad but still resident in Canada.\nEnter \"0.00\" for zero. If unsure, check their return or ask the CRA before continuing.",
+      "PARTNER_QUESTIONS.netIncome": "Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.\nUse their line 23600 after each of you reports your share from Form T2205 and after any pension split.\nUse the whole year even if you married, became common-law or got back together during the year.\nIf they did not file, use what they would have reported. Include worldwide income if they were temporarily abroad but still resident in Canada.\nEnter \"0.00\" for zero. If unsure, check their return or ask the CRA before continuing.",
+      "PARTNER_QUESTIONS.rdspIncome": "Enter your partner’s 2025 registered disability savings plan (RDSP) income from line 12500. Leave it in their net income on line 23600 too.",
+      "PARTNER_QUESTIONS.rdspRepayment": "Enter only the RDSP income repayment included on your partner’s 2025 line 23200. Leave either RDSP box blank if none. If unsure, check their return or ask the CRA.",
       "PARTNER_QUESTIONS.claimPartnerAmount": "Do you want to claim the spouse or common-law partner amount?\n- Check lines 30300 and 58120 if their net income was below $21,440.\n- If you qualify for the caregiver amount below, choose yes here too. It can apply below $28,798 even when both partner amounts are zero.\n- If unsure, check the conditions before choosing.",
       "PARTNER_QUESTIONS.caregiver": "Do you want to claim the Canada caregiver amount for your partner on Schedule 5?\n- Their net income must be below $28,798. Choose yes to the partner amount too.\n- Line 51090 increases line 30300 before subtracting their income. If their income was over $8,624, we also check line 30425.\n- At some time in 2025 they depended on you solely because of a mental or physical infirmity. They needed your support for a considerable time. A temporary illness or injury does not count.\n- Nobody else claims them on line 30400, 30425 or 30450. You cannot split this claim.\n- Answer no if you have no claim. If unsure, check with the CRA before choosing.",
       "PARTNER_QUESTIONS.meetsConditions": "Are both statements true? Answer no if you are unsure or are making no claim.\n- At some point in 2025 you supported your spouse or common-law partner by contributing to living expenses or other financial needs.\n- They are not claiming the spouse or common-law partner amount for you this year."
@@ -11479,12 +15370,12 @@ const preview = {
     },
     "t4aSlips": {
       "SPOUSE_DEATH_QUESTION": "Did you receive any pension, lump sum, RRIF payment or annuity on a T4A, T4RIF or T4RSP because your spouse or common-law partner died? Answer yes if you are unsure.",
-      "OTHER_BOXES": "Does this T4A show any other amount? Answer yes if you are unsure.\n- Enter only boxes 016, 018, 020, 022, 024, 028, 042, 048, 105, 116, 124 and 130.\n- Ignore box 030 if all of it is a farm patronage dividend you already included on line 9605.\n- Ignore boxes 108, 158, 180 and 190. Box 018 already includes them.\n- Ignore boxes 111 and 115. Box 024 already includes them.\n- Leave out box 135 here. Enter any eligible health plan premiums you paid in the medical expenses section. Count each expense only once.\n- For past-service contributions in box 032, answer yes only if you want to deduct them on your 2025 return.\n- Answer yes for amounts in boxes 102, 109, 110, 128, 133 or 194, even if another box includes them.\n- Ignore boxes 014, 036, 037 and 210. Boxes 116 and 124 help with northern residents deductions. Do not add them to income.\n- Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.",
+      "OTHER_BOXES": "Does this T4A show any other amount? Answer yes if you are unsure.\n- Enter only boxes 016, 018, 020, 022, 024, 028, 042, 048, 105, 116, 124, 130 and 131.\n- Ignore box 030 if all of it is a farm patronage dividend you already included on line 9605.\n- Ignore boxes 108, 158, 180 and 190. Box 018 already includes them.\n- Ignore boxes 111 and 115. Box 024 already includes them.\n- Leave out box 135 here. Enter any eligible health plan premiums you paid in the medical expenses section. Count each expense only once.\n- For past-service contributions in box 032, answer yes only if you want to deduct them on your 2025 return.\n- Answer yes for amounts in boxes 102, 109, 110, 128, 133 or 194, even if another box includes them.\n- Ignore boxes 014, 036, 037 and 210. Boxes 116 and 124 help with northern residents deductions. Do not add them to income.\n- Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.",
       "BOX018_QUESTION": "Was the lump sum in box 018 from a specified pension plan (SPP) or a money purchase registered pension plan (RPP)?\n- Choose yes if all of it was from those plans. Choose no if none of it was.\n- Choose unsure if only part was from those plans or you do not know. If you were 65 or older at the end of 2025, check with the payer."
     },
     "rentalIncome": {
       "omitRentalCca": "If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.",
-      "rentalConditionsQuestion": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I am the sole owner of each rental property. All are in Canada.\n- I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.\n- I do not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I combined all my rentals for 2025. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I used fair market value for any goods, services or crop shares received as rent.\n- I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Advertising covers rental ads or fees for finding tenants.\n- Insurance includes only the premiums for coverage in 2025.\n- I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.\n- I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.\n- I spread any lump-sum interest, rate reduction fees and early payoff penalties or bonuses over the remaining original loan term.\n- I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is 20% a year for five years, reduced for a short fiscal period.\n- I checked the rules in Guide T4036 for any early repayment or fees deductible in full.\n- I did not also claim rental interest on line 22100.\n- Office expenses are small supplies such as stationery. I excluded equipment and furniture.\n- Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.\n- I excluded legal fees for buying the property.\n- Management fees are for managing the property, collecting rent or finding tenants.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Wages and benefits are for rental employees and can include eligible employer contributions.\n- Property taxes cover the time the property was available for rent.\n- Travel covers reasonable costs of getting to the property. I excluded meals, lodging and motor vehicle expenses.\n- If I have one rental property, it is in my area. I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.\n- If I have multiple properties, they are at two or more sites away from my home. In that case I can also count trips to collect rent, supervise repairs or manage them.\n- My rental agreement makes me responsible for the utilities I included.\n- I used Other expenses for eligible deductions with no separate expense line on Form T776. I left out amounts entered elsewhere.\n- For landscaping I used the amount paid in 2025. For condo fees I used only current costs.\n- I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.\n- I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.",
+      "rentalConditionsQuestion": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I owned each Canadian rental in this group on my own.\n- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I provided at most basic services such as heat, light, parking or laundry facilities.\n- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I used fair market value for any goods, services or crop shares received as rent.\n- I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Advertising covers rental ads or fees for finding tenants.\n- Insurance includes only the premiums for coverage in 2025.\n- I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.\n- I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.\n- For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.\n- I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is 20% a year for five years, reduced for a short fiscal period.\n- I checked the rules in Guide T4036 for any early repayment or fees deductible in full.\n- I did not also claim rental interest on line 22100.\n- Office expenses are small supplies such as stationery. I excluded equipment and furniture.\n- Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.\n- I excluded legal fees for buying the property.\n- Management fees are for managing the property, collecting rent or finding tenants.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Wages and benefits are for rental employees and can include eligible employer contributions.\n- Property taxes cover the time the property was available for rent.\n- Travel covers reasonable costs of getting to the property. I excluded meals, lodging and motor vehicle expenses.\n- If I have one rental property, it is in my area. I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.\n- If I have multiple properties, they are at two or more sites away from my home. In that case I can also count trips to collect rent, supervise repairs or manage them.\n- My rental agreement makes me responsible for the utilities I included.\n- I used Other expenses for eligible deductions with no separate expense line on Form T776. I left out amounts entered elsewhere.\n- For landscaping I used the amount paid in 2025. For condo fees I used only current costs.\n- I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.\n- I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.",
       "rentalCcaFieldHelp.1.calendarYear": "My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.",
       "rentalCcaFieldHelp.1.ordinaryRate": "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
       "rentalCcaFieldHelp.1.class": "Class 1 includes most buildings acquired after 1987, including older buildings bought later. A condo unit normally uses the building's class. Check the condo's class before choosing it. Use a separate row for each rental building acquired after 1971 with a building capital cost of $50,000.00 or more. Include costs of buying the building, such as its share of legal fees. Leave land out of that test. Group smaller buildings in the same class.",
@@ -11508,9 +15399,33 @@ const preview = {
       "rentalCcaFieldHelp.8.class": "Class 8 includes freestanding appliances such as stoves and fridges, furniture, phones and tools costing $500.00 or more each. Central heating such as a furnace, plumbing and wiring generally go in the building's class.",
       "rentalCcaFieldHelp.8.openingUcc": "For property you already rented before 2025, enter the confirmed rental-only opening balance in BrightTax. Use the rental-only closing balance from Area A, column 21 of your 2024 T776 if available. If that column is blank because you never claimed CCA, check the opening balance before entering it. If use was mixed or changed, leave out this class unless you confirmed the rental-only balance separately. Never enter a pre-2025 cost as a 2025 addition.",
       "rentalCcaFieldHelp.8.additions": "Enter only the rental part of equipment bought in 2025.",
-      "rentalCcaConditionsQuestion": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.\n- If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than 90% rented by the end of 2025.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
-      "rentalCcaConditionsQuestion.opening": "Confirm each statement that applies. You can leave the CCA claim blank and still get an estimate.\n- I used the building’s class and its confirmed rental-only opening balance, adjusted for any investment tax credits. I still owned it on December 31, 2025.\n- I used the ordinary rate for this class and counted eligible costs only once. If I lived in this property, I checked the home and change-of-use rules before claiming.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.",
-      "rentalConditionsQuestion.example": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I am the sole owner of each rental property. All are in Canada.\n- I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.\n- I do not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I combined all my rentals for 2025. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I used fair market value for any goods, services or crop shares received as rent.\n- I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Advertising covers rental ads or fees for finding tenants.\n- Insurance includes only the premiums for coverage in 2025.\n- I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.\n- I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.\n- I spread any lump-sum interest, rate reduction fees and early payoff penalties or bonuses over the remaining original loan term.\n- I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is 20% a year for five years, reduced for a short fiscal period.\n- I checked the rules in Guide T4036 for any early repayment or fees deductible in full.\n- I did not also claim rental interest on line 22100.\n- Office expenses are small supplies such as stationery. I excluded equipment and furniture.\n- Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.\n- I excluded legal fees for buying the property.\n- Management fees are for managing the property, collecting rent or finding tenants.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Wages and benefits are for rental employees and can include eligible employer contributions.\n- Property taxes cover the time the property was available for rent.\n- My rental agreement makes me responsible for the utilities I included.\n- I used Other expenses for eligible deductions with no separate expense line on Form T776. I left out amounts entered elsewhere.\n- For landscaping I used the amount paid in 2025. For condo fees I used only current costs.\n- I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone."
+      "rentalCcaConditionsQuestion": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
+      "rentalCcaConditionsQuestion.opening": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.",
+      "rentalConditionsQuestion.example": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.\n- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.\n- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I provided at most basic services such as heat, light, parking or laundry facilities.\n- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Insurance includes only the premiums for coverage in 2025.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Property taxes cover the time the property was available for rent.",
+      "coOwnerHelp.ownershipPercent": "Enter the percentage of the property you own, for example 50 for half or 33.333333 for one third. Use your share of ownership, not a different split you agreed on. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. Round to six decimal places if needed.",
+      "coOwnerHelp.coOwnerExpenses": "Enter only your own extra deductible expenses on line 9945. Leave out anything already in the expenses for all owners or claimed elsewhere. Enter 0.00 if you have none.",
+      "rentalSaleHelp.yearAcquired": "Enter the year you became the owner. For a pre-construction purchase, use the year ownership passed to you. For a building you built on your land, use the year you acquired the land. Check how long you owned the finished building separately.",
+      "rentalSaleHelp.rent": "Enter rent and expenses for the time you rented the property in 2025. Use zero if you had none. Keep reporting rent and shared expenses for all owners. Leave out sale proceeds, recapture and terminal losses.",
+      "rentalSaleHelp.amounts": "For the sale, enter only your share in Canadian dollars. Split the price and selling costs reasonably between land, building and any equipment. Keep records supporting the split. Include the land that comes with a condo.",
+      "rentalSaleHelp.capitalCost": "Use the cost before depreciation. Include buying costs and capital improvements. Keep land separate. Enter selling costs such as commissions and legal fees separately.",
+      "rentalSaleHelp.proceeds": "Enter your share of the full sale price, before selling costs and before paying off any mortgage. Include any part the buyer will pay after 2025. Enter the building, land and any equipment separately.",
+      "rentalSaleHelp.openingUcc": "Use your confirmed balance for the whole class. Leave out land. For a building in its own class that you rented before 2025 with no other adjustments, use your share of the building cost before 2025, without land, less the depreciation you claimed. If you never claimed any, use that building cost. Use zero for a fully depreciated class. If unsure, ask the CRA for the balance.",
+      "rentalSaleHelp.claim": "Enter zero if nothing was left in the class at year-end or the class has recapture. Otherwise, leave the claim blank for the maximum or choose a smaller amount. Keep every sale even if you choose zero.",
+      "rentalSaleHelp.classCapitalCost": "Add the costs before depreciation of all buildings in this pool just before the sale. Include the building you sold and any improvements. Leave out land.",
+      "rentalSaleHelp.hasPropertyAtYearEnd": "Did you still own anything in this class on December 31, 2025? Count fully depreciated items. Leave out buildings in separate classes. If unsure, check your records before answering.",
+      "rentalSaleHelp.rentalGroup": "Which rental group does this sale belong to? The first group is 1. For equipment from different groups in one class, check which group should report any recapture or terminal loss.",
+      "rentalSaleHelp.housingUnit": "Did the building include a housing unit? If unsure, check with the CRA before answering.",
+      "rentalSaleHelp.held365Days": "Did you own the housing unit for at least 365 consecutive days before the sale? If unsure, check the dates before answering.",
+      "rentalSaleHelp.lifeEvents": "Was the sale because of, or in anticipation of, any of these events? Select every box that applies. Leave the list empty if none apply or you are unsure.\n1. The death of the owner or a related person.\n2. A related person joined your household or you joined theirs, including a birth or adoption.\n3. Your marriage or common-law relationship broke down and you lived apart from your partner for at least 90 days before the sale.\n4. Your safety or a related person’s safety was threatened.\n5. You or a related person had a serious disability or illness.\n6. You or your spouse or common-law partner made an eligible move, generally for work, business or full-time post-secondary studies. Your new home was at least 40 kilometres closer to the new work location or school.\n7. You or your spouse or common-law partner lost a job involuntarily.\n8. You became insolvent.\n9. Your property was destroyed or expropriated.\nAn exception does not turn a business sale into a capital gain.",
+      "minimumTaxCarryingCharges": "How much of your rental expenses was interest or other carrying charges for Form T691?\n- Enter only your share for all your rentals after taking out personal use.\n- Include qualifying charges in lines 8710, 9270 and 9945 of Form T776. Count each charge once.\n- Include interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee.\n- Leave out routine bank account fees, loan principal and depreciation (CCA).\n- Enter 0.00 if none apply. If unsure, leave this blank and check Part 1, line 5 with the CRA.",
+      "rentalSaleConditions.true": "Can you confirm these points for this sale? Skip points that do not apply. Answer no if any applicable point is false or you are unsure.\n- I owned the property directly in Canada, alone or with others. I used it only to earn rent. I was a Canadian tax resident throughout.\n- I sold my entire share at market value in 2025. I did not buy for resale or sell as a business.\n- I used my share of the price and costs. I counted each cost once and left selling costs out of rental expenses.\n- I used the same cost before depreciation for both the capital gain and the depreciation calculation. No special valuation or earlier capital gains election applies.\n- If I inherited the property or received it as a gift, I confirmed my cost and depreciation balance with the CRA or my tax preparer.\n- For any family sale I confirmed market value. No special transfer, attribution or loss restriction applies.\n- This sale did not involve a gift to the buyer, foreclosure, repossession, insurance proceeds, replacement property or tax deferral.\n- I entered the full price, even if the buyer pays part of it after 2025. I am not claiming a reserve, which can spread the gain over later years when part of the price is still unpaid.\n- I included this sale only here, even if I never claimed depreciation.\n- The building was never my principal residence. There was no change of use. I sold the land with the building.\n- If you built or placed housing on land you already owned and the holding question was skipped, answer no unless you owned the finished unit for at least 365 consecutive days.\n- I split the price using the market value of each part. I made any additions in this class before the sale.\n- I counted repairs made only to sell the property once, in selling costs. I left them out of improvements and rental expenses. Repairs I would have made anyway can still qualify as rental expenses.\n- I left any penalty for paying off the mortgage early because of this sale out of both selling costs and rental expenses.\n- In the 3 years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4036, Calculation A, line 5 if unsure.\n- Only for a land loss, check whether you or an affiliated person bought or had the right to buy the same or identical land from 30 calendar days before through 30 calendar days after the sale.\n- If that happened and any of you still owned it or had that right 30 days after the sale, answer no unless you confirmed an exception in Guide T4037. Affiliated people include your spouse or common-law partner and a company you control.",
+      "rentalSaleConditions.false": "Can you confirm these points for this sale? Skip points that do not apply. Answer no if any applicable point is false or you are unsure.\n- I owned the property directly in Canada, alone or with others. I used it only to earn rent. I was a Canadian tax resident throughout.\n- I sold my entire share at market value in 2025. I did not buy for resale or sell as a business.\n- I used my share of the price and costs. I counted each cost once and left selling costs out of rental expenses.\n- I used the same cost before depreciation for both the capital gain and the depreciation calculation. No special valuation or earlier capital gains election applies.\n- If I inherited the property or received it as a gift, I confirmed my cost and depreciation balance with the CRA or my tax preparer.\n- For any family sale I confirmed market value. No special transfer, attribution or loss restriction applies.\n- This sale did not involve a gift to the buyer, foreclosure, repossession, insurance proceeds, replacement property or tax deferral.\n- I entered the full price, even if the buyer pays part of it after 2025. I am not claiming a reserve, which can spread the gain over later years when part of the price is still unpaid.\n- I included this sale only here, even if I never claimed depreciation."
+    },
+    "restrictedFarmLosses": {
+      "RESTRICTED_FARM_LOSS_QUESTIONS.available": "How much do you have in unused restricted farm losses from before 2025?\n- This is the part of a farm loss you could not deduct because farming was not your main source of income.\n- Use the balance the CRA shows after earlier claims, carrybacks and expired losses. Keep a record for each year.\n- Do not enter these losses in the ordinary non-capital loss section. If unsure, leave this blank and ask the CRA.",
+      "RESTRICTED_FARM_LOSS_QUESTIONS.claimed": "How much of your restricted farm losses do you want to deduct on line 25200?\n- Use the oldest first. You can claim up to your unused balance or your net farming income on line 14100, whichever is less.\n- Enter 0.00 if you have no farm profit, want to save the losses or are unsure.",
+      "RESTRICTED_FARM_LOSS_QUESTIONS.meetsConditions": "Can you confirm these points for the losses you want to claim? Answer no if unsure. You can answer no with a zero claim.\n- These are my unused restricted farm losses from 2006 to 2024.\n- I checked that they are still available and did not count them in any other claim.",
+      "RESTRICTED_FARM_LOSS_QUESTIONS.rentalOrResource": "Did any part of the losses you want to claim come from one of these? Leave this blank if unsure.\n- Depreciation (capital cost allowance) or carrying charges, such as mortgage interest, on a rental or leasing property or a multiple-unit residential building.\n- Depreciation or carrying charges on a certified feature film or certified production.\n- Resource expenditures or depletion allowances.\n- Answer no if the only depreciation was on ordinary business equipment, such as a tractor, a laptop or shop fixtures you used yourself."
     },
     "rrspRepayments": {
       "RRSP_REPAYMENTS_QUESTION": "Enter each plan separately. Enter zero if no repayment is required or designated for that plan.\n- Required: copy the 2025 minimum from your latest notice of assessment or reassessment, or Form T1028 for 2025.\n- Designated: enter the contributions you choose to use as that plan’s 2025 repayment. You may repay more than the minimum, up to your remaining balance.\n- Use contributions to your own RRSP, PRPP or SPP. Do not use contributions to a spouse’s plan or contributions a spouse made to your plan.\n- Do not use employer PRPP contributions or direct transfers from an RPP, DPSP, RRIF, FHSA, SPP, RRSP or PRPP.\n- Do not use money withdrawn to have a provisional past service pension adjustment approved, then recontributed to that plan and for which you can claim a deduction.\n- Do not use amounts already deducted or designated on your 2024 return, amounts refunded to you, or amounts you will deduct or report as transfers on your 2025 Schedule 7.\n- Do not designate the same contribution under both plans.\n- This version handles designations only from contributions made from March 4, 2025, to March 2, 2026. Include them in the matching RRSP contribution fields.\n- If you are unsure of the minimum or whether a contribution qualifies, answer yes to the repayment details question. No estimate will be shown until the details are checked."
@@ -11526,6 +15441,14 @@ const preview = {
       "SK_HOME_RENOVATION_CONDITIONS_QUESTION": "Answer yes only if all of this is true for the expenses you entered. At the time of the renovations, you owned, alone or jointly with another person, an eligible dwelling (a house, cottage, condominium unit, or a housing unit or share in a co-operative housing corporation) that was your principal residence in Saskatchewan. You or an eligible family member paid or incurred the expenses between October 1, 2024 and December 31, 2025, and no third party paid them directly. You entered the family’s total eligible expenses before the limit and the part of line 3 claimed by other eligible family members, including your partner. If unsure, answer no. The expenses were for improvements of an enduring nature that are integral to your principal residence or the land needed to use and enjoy it. For a condominium or co-operative housing corporation, the expenses are only for your unit or your share of common areas. If you earn business or rental income from part of the property, the expenses include only renovations to personal-use areas and the personal-use share of renovations to the property as a whole. None of the expenses are for annual, recurring or routine repairs, maintenance or services, furniture, appliances, hot tubs, audio or visual electronics, tools, carpet or house cleaning, maintenance contracts, or financing costs. Any goods or services provided by someone related to you came from a person registered for GST/HST. You did not go bankrupt in 2025.",
       "SK_HOME_RENOVATION_SENIOR_QUESTION": "Were you and all eligible family members 65 years of age or older at the end of 2025? An eligible family member is you, your spouse or common-law partner, and any child of either of you who was under 18 at the end of 2025. Do not count a child who was married, in a common-law relationship or a parent at any time during the eligibility period (October 1, 2024 to December 31, 2025)."
     },
+    "spousalPlan": {
+      "SPOUSAL_PLAN_QUESTIONS.spousal": "Is this a spousal or common-law partner plan? Check each slip, even if you no longer have a partner.\n- If you have a current partner, answer yes only if they paid into this plan or money was moved here from a plan they paid into. If only a former partner paid in, answer no even if the boxes below say yes.\n- Otherwise, on a T4RSP, answer yes if box 24 says yes or box 36 is filled in.\n- Otherwise, on a T4RIF, answer yes if box 26 says yes or box 32 is filled in.\n- Never enter a SIN or account number. If unsure, check with the issuer before continuing.",
+      "SPOUSAL_PLAN_QUESTIONS.box24": "For a spousal T4RIF, enter box 24 or leave it blank if empty. It shows the amount above the minimum. Enter all of box 16 as printed. It already includes box 24. If unsure, ask the issuer.",
+      "SPOUSAL_PLAN_QUESTIONS.received": "If you have no current spouse or common-law partner, skip these contribution questions.\nDo you have an amount above zero in box 22 of a spousal T4RSP or box 24 of a spousal T4RIF?\n- If no, skip this step. Regular RRSP annuity payments, HBP and LLP withdrawals and the RRIF minimum do not count here.\n- If yes, enter what your current partner paid into all your RRSPs for each calendar year from 2023 to 2025.\n- Include contributions made after the withdrawal. Use the year paid, even if the deduction was for another year.\n- Leave out your own contributions and those of a former partner.\n- Enter 0.00 for each year with none. If unsure, check the receipts with your partner.",
+      "SPOUSAL_PLAN_QUESTIONS.prior": "If all three contributions are zero, skip this step. Otherwise, did your current partner report any of your withdrawals as their income for 2023 or 2024? If no, skip this step.\n- How much of their 2021 and 2022 contributions to your plans was left at the start of 2023? Enter each year separately. Subtract amounts already counted as their income, oldest contributions first.\n- How much of your withdrawals did they report for 2023 and for 2024? Include both RRSP and RRIF amounts. Enter each year separately.\n- If you lost an earlier Form T2205, your partner’s 2023 and 2024 returns include the amounts they reported.\n- Enter 0.00 for zero. If unsure, check the earlier Forms T2205 and receipts with your partner before continuing.",
+      "SPOUSAL_PLAN_QUESTIONS.copied": "Did your current partner take money out of a spousal plan in 2025? Check even if you got no slip. Skip this step if you have no current partner.\n- If you paid into any of their RRSPs in 2023, 2024 or 2025, check whether they need Form T2205. Regular RRSP annuity payments and the RRIF minimum alone do not need it.\n- Copy lines 10 and 21 from their 2025 Form T2205. Enter 0.00 for a blank line or if there is no form. If unsure, check the form together first.\n- Enter only your own slips. Leave their tax deducted on their return. You can also have withdrawals of your own.",
+      "SPOUSAL_PLAN_QUESTIONS.meetsConditions": "Can you confirm both points for each Form T2205 you need? Answer no if unsure. Skip this check if neither of you needs the form.\n- We checked who paid into each plan and when. For any earlier withdrawals, we used the oldest eligible contributions first.\n- I used my partner’s net income from line 23600 after both of us reported our shares and after any pension split."
+    },
     "studentLoanInterest": {
       "STUDENT_LOAN_INTEREST_QUESTION": "How much eligible student loan interest do you choose to claim for 2025? Enter only interest actually paid in 2025 or the preceding five years that you have not claimed before. Use the oldest unused interest first. You must be the student legally responsible for the loan, even if someone else paid the interest for you. The loan must be for post-secondary education under the Canada Student Loans Act, Canada Student Financial Assistance Act, Apprentice Loans Act, or a similar provincial or territorial law. Do not include private loans, loans combined, renegotiated or reconsolidated with another loan, or interest paid because of a court judgment for failing to repay. Keep your supporting documents. Say none if you have no eligible interest to claim."
     },
@@ -11537,17 +15460,19 @@ const preview = {
       "supportConditionsQuestion": "Is all of this true for the support you entered? Answer no if unsure.\n- If you were a couple, you lived apart because your relationship had broken down. Otherwise, the payer was a legal parent of the recipient's child and a court order set the support.\n- The order or agreement set regular payments, or a court order set support for a past period. It said how much was only for the living costs of the former partner or other parent.\n- The money went to the recipient, a support enforcement office or a province, and the recipient could spend it freely.\n- Any lump sum caught up overdue regular payments without cancelling any, or covered a past period set by a court order.\n- If you counted payments made before the order or agreement, it says they count. They were made in the same year or the year before.\n- If either of you lived outside Canada, you checked that a tax treaty does not change the result.\n- Any child support came from an order or agreement made on or after May 1, 1997, or you checked that it is not taxable.\n- You are not also claiming the spouse or common-law partner amount for the person you paid."
     },
     "t3Slips": {
-      "T3_OTHER_BOX_QUESTION": "Does this T3 have any other amount, code or special instruction you have not covered here? Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you as an individual. Answer yes if unsure.",
-      "t3ConditionsQuestion": "Are these your own 2025 T3 slips from Canadian mutual funds, exchange-traded funds or other Canadian investment trusts? Answer yes only if all these points are true. Answer no if unsure.\n- Each slip is in your name. You were the only owner. The units were not in a registered plan or a joint account.\n- None came from an estate, a family trust or a trust linked to a business that you or a relative own or take part in. You do not have to share the income with anyone else.\n- You used only the latest valid slips. You entered each amount once in Canadian dollars. Do not add reinvested distributions again if they are already on the slip.\n- Enter box 21 only on the T3. For foreign gains, copy the taxable amount printed in the footnote. It is already half the foreign gain. Do not halve it again.\n- Box 26 has no special instructions for rental or self-employment income.\n- Box 42 did not bring the cost of your units below zero in 2025. If you sold any of them, you first adjusted their cost using box 42 from every year you owned them.\n- Enter the source country in three capital letters. You are not claiming expenses for this foreign income, such as fees or loan interest.\n- Use VARIOUS for several countries or an unnamed country while your total foreign tax from all slips and investments is $200 or less. Above that, ask the fund company for the income and tax for each country and enter one line for each. If box 21 has a foreign gain footnote, put each country’s share of box 21 on its line. Enter everything else on the slip only once.\n- Outside registered plans, you did not sell anything on a stock exchange outside Canada and the United States in 2025."
+      "T3_OTHER_BOX_QUESTION": "Does this T3 have any other amount, code or special instruction you have not covered here? Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you alone or jointly. Answer yes if unsure.",
+      "t3ConditionsQuestion": "Are these your own 2025 T3 slips from Canadian mutual funds, exchange-traded funds or other Canadian investment trusts? Answer yes only if all these points are true. Answer no if unsure.\n- Each slip is in your name alone or with the other owners. You held the units outside a registered plan. For a joint T3, enter your share only of every amount.\n- None came from an estate, a family trust or a trust linked to a business that you or a relative own or take part in.\n- You used only the latest valid slips. You entered each amount once in Canadian dollars. Do not add reinvested distributions again if they are already on the slip.\n- Enter box 21 only on the T3. For foreign gains, enter your share of the taxable amount in the footnote. It is already half the foreign gain. Do not halve it again.\n- Box 26 has no special instructions for rental or self-employment income.\n- Box 42 did not bring the cost of your units below zero in 2025. If you sold any of them, you first adjusted their cost using box 42 from every year you owned them.\n- Enter the source country in three capital letters. You are not claiming expenses for this foreign income, such as fees or loan interest.\n- Use VARIOUS for several countries or an unnamed country while your total foreign tax from all slips and investments is $200 or less. Above that, ask the fund company for the income and tax for each country and enter one line for each. If box 21 has a foreign gain footnote, put each country’s share of box 21 on its line. Enter everything else on the slip only once.\n- Outside registered plans, you did not sell anything on a stock exchange outside Canada and the United States in 2025."
     },
     "t4Slips": {
+      "T4_AMOUNTS_HELP": "Copy boxes 42, 77 and 87 as printed. Leave missing boxes blank. The only exception is taxable volunteer pay in box 87.\nBox 87 is taxable if the same employer also paid you as an employee for the same or similar duties. Add it to box 14 and leave box 87 blank. If box 24 or 26 is blank, enter the original box 14 amount there, or 0.00 if there was none.\nThe exemption is up to $1,000 for each employer, even with two slips.\nIf box 87 has an amount and you volunteered at least 200 hours, compare the exemption with the federal volunteer amount.\nBox 42 is already in box 14. BrightTax adds box 77 to line 22900 automatically. Leave it out of T777 and GST370.\nIf your slip shows only a repayment or exempt pay, enter 0.00 in box 14. If unsure, check with your employer.",
+      "T4_OPTIONS_HELP": "Enter codes from an overflow T4 once on the main slip because the extra slip leaves box 14 blank.\nCopy the amounts as printed. Boxes 38 and 90 are already in box 14.\nIf unsure which slips go together, ask your employer.",
       "OTHER_BOX_QUESTION": "Does this slip show any box or code with something in it that you have not entered here? Ignore your SIN (box 12), the pension plan registration number (box 50) and the employer's account number (box 54)."
     },
     "scholarships": {
       "AWARD_CONDITIONS": "Answer yes only if all statements that apply to you are true. Answer no if you are unsure.\nIf you have a T2202, check box 24 for part-time months and box 25 for full-time months.\n- Each box 105 amount is a scholarship, fellowship or bursary.\n- None was for employment or business. None was a research grant, an arts project grant or a prize.\n- If I entered award amounts for a program, I included only support for my enrolment in a qualifying program.\n- If I entered award amounts for a program, I checked the award terms, the program length and the period of support.\n- If I entered a full-time amount, I was a full-time qualifying student in that program in 2024, 2025 or 2026.\n- If I entered a part-time amount, I was a part-time qualifying student in that program in 2024, 2025 or 2026.\n- I did not claim a scholarship exemption for a postdoctoral fellowship.\n- If I entered part-time costs, I counted only tuition paid to the designated school and materials essential to the program.\n- If I entered costs for materials, those materials normally last only for the program.\n- If I entered part-time costs, I did not use them for an exemption in an earlier year."
     },
     "t4rspSlips": {
-      "OTHER_AMOUNTS": "Does any of this appear on your T4RSP? Answer yes if you are unsure.\n- An amount in box 18, 20, 34, 35, 37 or 40.\n- An amount in brackets in box 28. Leave that amount out of the entry.\n- Yes in box 24 or anything in box 36. Never enter a SIN or account number.",
+      "OTHER_AMOUNTS": "Does any of this appear on your T4RSP? Answer yes if you are unsure.\n- An amount in box 18, 20, 34, 35, 37 or 40.\n- An amount in brackets in box 28. Leave that amount out of the entry.\nMark a spousal plan separately. Boxes 24 and 36 alone do not count here. Never enter a SIN or account number.",
       "WITHDRAWAL_CONDITIONS": "Answer yes if all the statements for boxes with amounts apply to you. Answer no if you are unsure.\n- If box 16 has an amount, the annuity was unrelated to the death of a spouse or common-law partner.\n- If box 22 has an amount, I am not claiming a deduction on line 23200 for a refund of unused contributions from that amount.\n- If box 27 has an amount, my withdrawal met the Home Buyers’ Plan conditions.\n- If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.\n- If box 25 has an amount, my LLP withdrawals across all slips were no more than $10,000.00 in any year and $20,000.00 in total for this participation period. Leave out taxable amounts already in box 22."
     },
     "t5Slips": {
@@ -11571,20 +15496,29 @@ const preview = {
       "TUITION_ENROLMENT_QUESTIONS.livedInSaskatchewanAtEndOf2024": "Did you live in Saskatchewan on December 31, 2024? If not, Schedule SK(S11) needs your unused federal amounts from 2016 and claims made from 2017 through 2024. This engine cannot work out that amount yet."
     },
     "volunteer": {
-      "VOLUNTEER_HOURS_QUESTIONS.firefighter": "Answer yes only if all of this is true. In 2025 you were a volunteer firefighter. You did at least 200 hours of eligible volunteer firefighting or search and rescue services in 2025. Eligible services are: responding to and being on call for firefighting, search and rescue and related emergency calls; attending meetings held by the fire department or search and rescue organization; and required training. You may add firefighting hours and search and rescue hours together. Do not count hours for an organization that also employed you to do the same or similar work for pay. A search and rescue organization must be a member of the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary, or be recognized by a provincial, municipal or public authority. You did not go bankrupt in 2025.",
-      "VOLUNTEER_HOURS_QUESTIONS.searchAndRescue": "Answer yes only if all of this is true. In 2025 you were a search and rescue volunteer. You did at least 200 hours of eligible volunteer firefighting or search and rescue services in 2025. Eligible services are: responding to and being on call for firefighting, search and rescue and related emergency calls; attending meetings held by the fire department or search and rescue organization; and required training. You may add firefighting hours and search and rescue hours together. Do not count hours for an organization that also employed you to do the same or similar work for pay. A search and rescue organization must be a member of the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary, or be recognized by a provincial, municipal or public authority. You did not go bankrupt in 2025.",
-      "VOLUNTEER_HOURS_QUESTIONS.medicalFirstResponder": "Answer yes only if all of this is true. You cannot claim the volunteer firefighters' amount or the search and rescue volunteers' amount. In 2025 you did at least 200 hours of eligible volunteer emergency medical first responder service. You provided that service to the provincial health authority. It was responding to and being on call for medical first responder and related emergency calls, attending meetings held by the provincial health authority, and required training. You did not go bankrupt in 2025.",
-      "VOLUNTEER_EXEMPT_PAY_QUESTION": "Were you paid for emergency volunteer work in 2025, where some of the pay is tax-exempt or is shown in box 87 of a T4?"
+      "VOLUNTEER_HOURS_QUESTIONS.firefighter": "Can you confirm all of these statements? Answer no if unsure.\n- In 2025 you were a volunteer firefighter.\n- You did at least 200 hours of eligible volunteer firefighting or search and rescue work in 2025. You may add firefighting hours and search and rescue hours together.\n- Count emergency calls and time on call, meetings held by the fire department or search and rescue organization, and required training for that work.\n- Leave out hours for an organization that also employed you for the same or similar duties.\n- If you counted search and rescue hours, check that your organization qualifies. Ask the organization if unsure.\n- An eligible search and rescue organization belongs to the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary. Recognition as a search and rescue organization by a provincial, municipal or public authority also qualifies.",
+      "VOLUNTEER_HOURS_QUESTIONS.searchAndRescue": "Can you confirm all of these statements? Answer no if unsure.\n- In 2025 you were a search and rescue volunteer.\n- You did at least 200 hours of eligible volunteer firefighting or search and rescue work in 2025. You may add firefighting hours and search and rescue hours together.\n- Count emergency calls and time on call, meetings held by the fire department or search and rescue organization, and required training for that work.\n- Leave out hours for an organization that also employed you for the same or similar duties.\n- If you counted search and rescue hours, check that your organization qualifies. Ask the organization if unsure.\n- An eligible search and rescue organization belongs to the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary. Recognition as a search and rescue organization by a provincial, municipal or public authority also qualifies.",
+      "VOLUNTEER_HOURS_QUESTIONS.medicalFirstResponder": "Can you confirm all of these statements? Answer no if unsure.\n- You cannot claim the volunteer firefighters’ amount or the search and rescue volunteers’ amount.\n- In 2025 you did at least 200 hours of eligible volunteer emergency medical first responder service for the provincial health authority.\n- Count medical first responder and related emergency calls, time on call, meetings held by that authority and required training for that service.",
+      "VOLUNTEER_EXEMPT_PAY_QUESTION": "Do any of your T4 entries have an amount in box 87? Answer no if you volunteered without pay or moved all of it to box 14. If unsure, check with your employer.\n- Copy box 87 as printed unless the T4 help says to move it. If the total for one employer exceeds $1,000.00, check with that employer. If a slip shows only exempt pay, enter 0.00 in box 14.\n- To keep the exemption, leave the federal volunteer credit blank. This includes volunteers with too few hours.\n- If you claim the firefighter or search and rescue amount, all box 87 pay becomes taxable. Saskatchewan follows your federal choice.\n- The Saskatchewan emergency medical first responder amount can go with the exemption."
+    },
+    "wageLossReplacement": {
+      "WAGE_LOSS_QUESTION": "Can you confirm all of these statements? Answer no if unsure.\n- My employer contributed to the plan. All my taxable wage-loss replacement payments came from this one plan.\n- I entered the payments included in box 14 of my 2025 T4 slips, before subtracting contributions.\n- I entered my total contributions to this plan from my employer’s or insurer’s records.\n- For unused contributions, I entered only the part I have never used on an earlier return. I entered zero if none remain."
     },
     "selfEmployment": {
-      "selfEmploymentConditionsQuestion.business": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.\n- I already included the full amount of every T4A box 020 in sales before GST/HST.\n- I already included the full amount of every T4A box 048 in sales before GST/HST.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
-      "selfEmploymentConditionsQuestion.commission": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I earned commissions on my own account. I used either cash or accrual consistently for income and costs.\n- I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.\n- I already included the full amount of every T4A box 020 in sales before GST/HST.\n- I already included the full amount of every T4A box 048 in sales before GST/HST.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
-      "selfEmploymentConditionsQuestion.professional": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.\n- I accounted for work in progress under Guide T4002, Chapter 2.\n- I already included the full amount of every T4A box 020 in sales before GST/HST.\n- I already included the full amount of every T4A box 048 in sales before GST/HST.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
-      "selfEmploymentConditionsQuestion.example": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.\n- I accounted for work in progress under Guide T4002, Chapter 2.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services."
+      "selfEmploymentConditionsQuestion.business": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
+      "selfEmploymentConditionsQuestion.commission": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I earned commissions on my own account. I used either cash or accrual consistently for income and costs.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
+      "selfEmploymentConditionsQuestion.professional": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I accounted for work in progress under Guide T4002, Chapter 2.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
+      "selfEmploymentConditionsQuestion.example": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I used the supplies to provide goods or services.\n- Rent was for property used in the business outside my home.",
+      "commissionMethodQuestion": "Do you count commissions when you receive them (cash) or when you earn them (accrual)?",
+      "t4aReportedEarlierQuestion": "How much of the fees in box 048 on your 2025 T4A slips did you report in an earlier year? Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure. Do not include fees you earned in an earlier year but did not report. Ask the CRA how to correct that year.",
+      "commissionEarlier": "How much of the commissions in box 020 on your 2025 T4A slips did you report in an earlier year? Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure. Do not include commissions you earned in an earlier year but did not report. Ask the CRA how to correct that year."
     },
     "businessCca": {
       "businessCcaConditionsQuestion.full": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form T2125, and the balance shown here for next year will not include it.\n- I own this equipment and use it in my business. I did not also claim its cost as another expense.\n- I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.\n- I did not file an election to put any of it in a separate class.\n- My business ran from January 1 to December 31, 2025.\n- Each opening balance comes from column 19 of Area A on my 2024 Form T2125. I still owned equipment in that class when my 2025 business year ended.\n- I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.\n- My business share of anything I also use personally has not changed.\n- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.\n- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.\n- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
-      "businessCcaConditionsQuestion.partial": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form T2125, and the balance shown here for next year will not include it.\n- I own this equipment and use it in my business. I did not also claim its cost as another expense.\n- I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.\n- I did not file an election to put any of it in a separate class.\n- My business started or stopped in 2025. I counted every day it ran in 2025, including the first and last, not the days I owned the equipment. For example, June 1 to December 31 is 214 days.\n- Each opening balance comes from column 19 of Area A on my 2024 Form T2125. I still owned equipment in that class when my 2025 business year ended.\n- I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.\n- My business share of anything I also use personally has not changed.\n- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.\n- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.\n- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications."
+      "businessCcaConditionsQuestion.partial": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form T2125, and the balance shown here for next year will not include it.\n- I own this equipment and use it in my business. I did not also claim its cost as another expense.\n- I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.\n- I did not file an election to put any of it in a separate class.\n- My business started or stopped in 2025. I counted every day it ran in 2025, including the first and last, not the days I owned the equipment. For example, June 1 to December 31 is 214 days.\n- Each opening balance comes from column 19 of Area A on my 2024 Form T2125. I still owned equipment in that class when my 2025 business year ended.\n- I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.\n- My business share of anything I also use personally has not changed.\n- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.\n- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.\n- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
+      "businessSaleHelp": "For a farm, use farm depreciation for the whole class. For a business, use one row per class and include every purchase, sale, trade-in and scrapped item in that class.\nClass 8 includes furniture, printers, phones and ordinary tools costing $500.00 or more each. Class 12 includes ordinary tools costing less than $500.00 each and purchased application software. Class 50 includes general-purpose computers and their operating systems.\nUse the class balance from Area A, column 19 of your 2024 Form T2125. If you never claimed depreciation on this class, enter the total cost of everything you owned in it at the start of 2025, after subtracting sales taxes you recovered, rebates and grants. Do this only if you never deducted that cost as an expense, used everything in the class only for this business since you bought it and got rid of nothing in the class before 2025. Otherwise, or if you cannot find the balance, ask the CRA. Do not assume it is zero.\nCount everything you still owned in that class at year-end, even fully depreciated items. If nothing was left, include everything you got rid of.\nFor each item, enter its cost before depreciation. Include buying costs and improvements. Subtract any sales taxes you recovered, rebates and grants.\nUse the full price before fees or loan payments, including amounts due later. Leave out any GST/HST or PST you charged the buyer. Enter selling costs separately. If you got nothing for a scrapped item, enter zero proceeds.\nFor a trade-in, enter the dealer allowance as the old item’s price. Include the full new cost in purchases before the trade-in.\nLeave these sales out of line 8000. BrightTax adds recapture to 8230, terminal losses to 9270 and gains to Schedule 3. Enter only other amounts on those lines.\nIf you are unsure about a sale, answer no to the equipment statements and ask the CRA. You cannot skip a sale by claiming zero depreciation.",
+      "businessCcaConditionsQuestion.full.sale": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. Report sales even if you claim no depreciation.\n- I checked the classes in Guide T4002. I owned the equipment and kept its cost out of other expenses.\n- For each class with a sale, trade-in or scrapped item, I included the whole class. I used everything in it only for this business.\n- I included no vehicles, buildings, land, quota or goodwill in these classes.\n- I did not file an election to put any of it in a separate class.\n- My business ran from January 1 to December 31, 2025.\n- Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025. I used zero only for a new or fully depreciated class or a confirmed zero balance.\n- If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.\n- I counted everything I still owned at year-end, including fully depreciated items.\n- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.\n- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.\n- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.\n- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.\n- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.\n- None of these sales included land, a building, quota or goodwill.\n- None of these disposals involved a gift, insurance payment, foreclosure or repossession.\n- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.\n- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.\n- In classes without sales or disposals, I still owned equipment at year-end. I entered only the business share and that share has not changed for older items.\n- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.\n- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.\n- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.\n- I did not receive any of these purchases in a transfer that postponed tax.\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
+      "businessCcaConditionsQuestion.partial.sale": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. Report sales even if you claim no depreciation.\n- I checked the classes in Guide T4002. I owned the equipment and kept its cost out of other expenses.\n- For each class with a sale, trade-in or scrapped item, I included the whole class. I used everything in it only for this business.\n- I included no vehicles, buildings, land, quota or goodwill in these classes.\n- I did not file an election to put any of it in a separate class.\n- My business started or stopped in 2025. I counted every day it ran in 2025, including the first and last, not the days I owned the equipment. For example, June 1 to December 31 is 214 days.\n- Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025. I used zero only for a new or fully depreciated class or a confirmed zero balance.\n- If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.\n- I counted everything I still owned at year-end, including fully depreciated items.\n- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.\n- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.\n- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.\n- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.\n- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.\n- None of these sales included land, a building, quota or goodwill.\n- None of these disposals involved a gift, insurance payment, foreclosure or repossession.\n- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.\n- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.\n- In classes without sales or disposals, I still owned equipment at year-end. I entered only the business share and that share has not changed for older items.\n- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.\n- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.\n- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.\n- I did not receive any of these purchases in a transfer that postponed tax.\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications."
     },
     "businessVehicle": {
       "businessVehicleConditionsQuestion.running": "Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9281.\n- I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.\n- I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.\n- I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.\n- I removed any refunds, rebates, grants or other assistance for these costs. I did not subtract an employer's payments for job trips. If I claimed input tax credits on any of these costs, I entered those costs before GST/HST.\n- I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.\n- My records show the business kilometres and total kilometres driven in this vehicle for the same period. The total includes personal and job trips in it, but no trips in other vehicles.\n- I entered the full running costs before dividing them by use. BrightTax works out the business share.\n- The electricity was for a zero-emission vehicle.\n- Other costs are eligible running expenses with no separate line on Chart A.\n- I entered only business parking fees in full. I left out parking fines.\n- I entered the extra premium for business use in full and kept it out of regular insurance.",
@@ -11604,11 +15538,26 @@ const preview = {
       "businessVehicleConditionsQuestion.Class 54 other purchase": "Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, chapters 3 and 4. You can leave out the lease or depreciation claim and keep separate running costs.\n- I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.\n- I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.\n- I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.\n- For running costs, I took off refunds, rebates, grants and other assistance. I left out GST/HST I claimed back. I did not subtract an employer's payments for job trips.\n- I kept purchases, loan principal, improvements, depreciation, lease payments and costs bundled into them out of running costs.\n- My records show the business kilometres and total kilometres driven in this vehicle for the same period. The total includes personal and job trips in it, but no trips in other vehicles.\n- I entered the full running costs before dividing them by use. BrightTax works out the business share.\n- The electricity was for a zero-emission vehicle.\n- Other costs are eligible running expenses with no separate line on Chart A.\n- I entered only business parking fees in full. I left out parking fines.\n- I entered the extra premium for business use in full and kept it out of regular insurance.\n- I left vehicle depreciation and lease costs out of any job claim on Form T777, even if I also drove this vehicle for work.\n- I checked the vehicle definitions in Guide T4002 for the year I bought or leased it. Most cars and station wagons are passenger vehicles.\n- A pickup or van with up to three seats including the driver is outside that group if I used it more than 50% to carry goods or equipment to earn income.\n- A pickup, van or SUV is also outside that group if I used it 90% or more to carry goods, equipment or passengers to earn income. I checked any special rules that apply, including for pickups at remote or special work sites.\n- I still owned the vehicle at the end of my business year. I used it in my business and did not rent it out.\n- I entered amounts for the whole vehicle. BrightTax works out the business share by kilometres. If I share ownership, our combined claims stay within the limit for one owner.\n- My business ran from January 1 to December 31, 2025.\n- My vehicle is outside the passenger vehicle group.\n- I bought the vehicle new or used in 2025 to use in my business, even if I also use it personally. It was ready to use before my business year ended. If I first had it only for personal use, I can leave out this claim.\n- I entered the full price before tax and before any trade-in. For the full cost, I added the sales taxes I paid to that price.\n- I bought it from an unrelated seller in an ordinary sale. No one used a special transfer to defer tax. As far as I know, neither I nor a relative or connected business owned it before.\n- I received no government incentive, grant or rebate on the purchase price. GST/HST credits are covered separately.\n- It is not a taxi, a daily rental vehicle or a freight truck rated over 11788 kg.\n- I took any GST/HST I claimed back on this purchase off the full cost.\n- Class 54: My vehicle is fully electric, hydrogen powered or a plug-in hybrid with a battery of at least 7 kWh. I did not choose to give up Class 54 treatment.",
       "businessVehicleConditionsQuestion.example": "Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9281.\n- I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.\n- I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.\n- I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.\n- I removed any refunds, rebates, grants or other assistance for these costs. I did not subtract an employer's payments for job trips. If I claimed input tax credits on any of these costs, I entered those costs before GST/HST.\n- I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.\n- My records show the business kilometres and total kilometres driven in this vehicle for the same period. The total includes personal and job trips in it, but no trips in other vehicles.\n- I entered the full running costs before dividing them by use. BrightTax works out the business share.\n- Other costs are eligible running expenses with no separate line on Chart A."
     },
+    "minimumTaxCarryover": {
+      "minimumTaxQuestions.available": "How much unused alternative minimum tax do you have from 2018 to 2024?\n- Check your latest CRA notice of assessment or reassessment.\n- Leave this section blank if you did not pay alternative minimum tax for any of those years or have none left. If you paid it and cannot confirm the balance, answer yes to the minimum tax exceptions question.",
+      "minimumTaxQuestions.from2018": "How much of that balance is from 2018?\n- Enter 0.00 if none is from 2018. Check with the CRA if you are unsure.\n- BrightTax uses the 2018 balance first because it expires after 2025. This is a choice.",
+      "minimumTaxQuestions.claimed": "How much do you want to use in 2025?\n- You can claim up to your balance or Part 8 line 11 of Form T691, whichever is less.\n- Enter 0.00 if you owe minimum tax this year or want to save the balance. If unsure, try 0.00 to see your limit.",
+      "minimumTaxQuestions.meetsConditions": "Have you confirmed both your unused balance and how much is from 2018? Answer no if unsure.",
+      "minimumTaxQuestions.minimumTaxCarryingCharges": "How much of your rental expenses was interest or other carrying charges for Form T691?\n- Enter only your share for all your rentals after taking out personal use.\n- Include qualifying charges in lines 8710, 9270 and 9945 of Form T776. Count each charge once.\n- Include interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee.\n- Leave out routine bank account fees, loan principal and depreciation (CCA).\n- Enter 0.00 if none apply. If unsure, leave this blank and check Part 1, line 5 with the CRA."
+    },
+    "rdspRepayment": {
+      "RDSP_REPAYMENT": "Enter the RDSP income you repaid in 2025. Leave this blank if you repaid none.\nAre both statements true? Answer no if you are unsure.\n- I included this amount in RDSP income on my 2025 return or an earlier return.\n- I counted only what I paid back. I left out any grants or bonds the plan returned to the government."
+    },
     "farming": {
-      "farmProgramsQuestion": "Are you taking part in AgriStability or AgriInvest for 2025? Answer yes if you are unsure.\n- AgriStability is income protection. Answer yes if you are in it for 2025, whatever year you joined, or plan to be. Also answer yes if you received an interim payment or targeted advance for 2025.\n- AgriInvest is a savings account with matching government deposits. Answer yes if you applied or plan to apply for 2025.\n- Answer yes if you took money out of an AgriInvest account in 2025.\n- An older AgriInvest account does not count by itself. Answer no if you are not applying for 2025 and took nothing out in 2025.\n- Crop insurance on its own does not count.",
+      "farmLossQuestion": "Which describes your farm in 2025? Choose Unsure if you hesitate.\n- Main. I made my living from farming. Any other source of income was secondary.\n- Restricted. I ran the farm to make a profit and can show that. Farming was not my main source of income.\n- Personal. I did not run the farm as a business. For example, the farm had no realistic chance of making a profit now or in the near future.\n- Unsure. I need help deciding which applies.\nA bad year or a side job does not rule out Main. After a bad year, think about how you usually make your living. Do not choose Main if you usually live on another job or business and it took most of your time and effort in 2025. If farming is usually your living but other work took most of your time and effort in 2025, choose Unsure. If you usually live on another job but spend most of your time on the farm, choose Unsure. Review these points each year.\nLook at your own work and income.\nThink about farm income before and after expenses, money invested, cash flow, how much of the work you did, past and possible profit, and what you did to carry out your plans.\nIf unsure, check Chapter 5 of Guide T4002 or ask the CRA. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+      "agriHelp": "Use the 2025 lists on pages 100 to 106 of Guide RC4060. Check each code there. If unsure, ask your program office before continuing.\n- List each commodity sale and each payment with a program code at its full amount. Leave out resales and payments on 9540 or 9544. Include crop insurance, even without an AGR-1. Round each entry to the nearest dollar and copy Total A to 9950.\n- For Total C on 9960, include purchases such as seed, feed and livestock. Include costs after the point of sale on 575, such as freight and elevation after delivery. Count them only once. Round each entry before adding.\n- If you were paid to feed other people's livestock, include that income in Total A under code 243, 246 or 576, not on 9601. Include custom feeding costs in Total C.\n- Include listed program repayments in Total C under the program code. Check AGR-1 boxes 16 and 17 for insurance proceeds and repayments.\n- Use 9544 for business risk and disaster payments, including AgriStability in AGR-1 box 14, interim payments and targeted advances. Use 9540 for other subsidies with no program code. Put repayments for either line, including negative box 14 amounts, on 9896 as positive costs.\n- Leave AgriInvest withdrawals off this form. Enter Fund 2 separately. If box 15 has an amount, answer yes to the other income question and ask the CRA about the debt settlement.\n- Both expense lists count for income tax. Include paid AgriStability fees and the administrative cost share on 9807. Use 9815 for unrelated employees and 9816 for related employees, including a spouse or common-law partner.\n- Enter other lines in cents. BrightTax rounds them to whole dollars. Use separate sections for road vehicles, depreciation and home costs. Leave recapture out of 9575 and terminal losses and home costs out of 9896. BrightTax adds them.",
+      "t4aReportedEarlierQuestion": "How much of the fees in box 048 on your 2025 T4A slips did you report in an earlier year? Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure. Do not include fees you earned in an earlier year but did not report. Ask the CRA how to correct that year.",
+      "agriConditions.cash": "Are these statements true for your farm? Answer no if any is false or you are unsure.\n- I ran one farm for profit in Saskatchewan only. I was its sole owner. My farm year ended on December 31, 2025.\n- I did not run it through a corporation, partnership or joint venture. If I rented out land for a share of the crop, the deal was not a joint venture under Guide RC4060, page 27, and I reported that share separately as rental income.\n- I am not claiming immediate expensing or depreciation on my home, quota or property under the old Part XVII rules. Any building claim is in Class 6 under farm depreciation.\n- I checked any codes and totals on my lists. I included taxable amounts once, even without a slip. I left out loans on unsold crops and sales taxes collected.\n- I counted income when received and costs when paid. I checked any prepaid costs, post-dated cheques and deferred grain tickets. I put any previous 9942 on 9937 and previous 9941 on 9938.\n- I used the same method for tax and the programs. If I farmed last year, I kept the same tax method.\n- I included the market value of any products I normally sell that I traded, gave away or paid as wages. If I farmed as a crop-share tenant, I counted only my share of income and expenses.\n- I did not defer any livestock sales or compensation for destroyed animals. I had none deferred from earlier years.\n- I included all my T4A box 048 fees once, before GST/HST. I put any farm contract work on 9601, farm trucking on 9611, machine rentals on 9614, pay for feeding other people's livestock in Total A and other farm work with no separate line on 9600.\n- I kept payments with a program code and disaster or business risk payments off 9540.\n- I left crop insurance off 9544. I included any AgriStability advances only once.\n- My contract work was a side activity of this farm. I put any machine rentals on 9614.\n- I included only taxable farm patronage dividends. I checked any tax-deferred shares.\n- I included only incidental farm account interest on 9607. I kept it out of other interest income.\n- I checked any sales of soil, sand, gravel or stone for a depletion allowance. I am not claiming one.\n- I included only trucking related to my farm.\n- I included the sales of goods bought for resale on 9612 and left them out of Total A.\n- I checked the income part of any surface leases. I left out capital payments and checked whether I must report a gain.\n- I used 9614 only for renting out farm machinery.\n- I used 9600 only for other farm income with no separate line. I included any insurance for damage to depreciable property only if I spent it all on repairs in a reasonable time.\n- I left out rebates already deducted from an expense or asset cost. I left recapture to BrightTax.\n- I valued any stock under Guide RC4060, including any horses or designated cattle.\n- I claimed reasonable farm costs once, after any GST/HST I claimed back. I left out capital purchases and improvements.\n- I kept any farm machinery separate from road vehicles. I entered only the farm share of expenses outside the vehicle section.\n- I used 9665 only for crop, production or hail insurance premiums. I used 9953 for any private livestock premiums.\n- I left out my own pay. I put any pay for related employees on 9816. I did not claim payroll deductions twice.\n- On 9836 I left out penalties, fines, salespeople’s commissions and costs after the point of sale.\n- On 9953 I included only private insurance for allowable commodities. I put any hail premiums on 9665.\n- On 9765 I excluded passenger vehicles and any leases treated as purchases.\n- On 9795 I left out my own labour, improvements and farmhouse repairs.\n- I checked eligible land work paid for under Guide RC4060. I excluded rented-out land, paved roads and capital equipment.\n- I separated any itemized allowable costs from contract work. I left out custom feeding.\n- I checked the limits for any life or health insurance. I did not also claim these premiums as medical expenses.\n- On 9805 I excluded principal, vehicle interest and personal borrowing. I checked any limit for vacant land and left out interest on money borrowed to pay overdue income taxes.\n- I excluded dues for clubs mainly for dining, recreation or sports.\n- I left out office equipment and furniture.\n- I left out fees for capital purchases and for income tax, CPP or EI objections and appeals.\n- I left out payments on land drainage loans.\n- I kept records of reasonable wages actually paid for necessary work. I left out my own pay and board for related employees. I did not claim payroll deductions twice.\n- Each small tool cost less than $500.00. I did not also claim depreciation on it.\n- I left out any basic monthly charge for my home phone.\n- I kept purchases for resale out of Total C.\n- I checked the limits on my other expenses on 9896. I left home costs and terminal losses to BrightTax.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
+      "agriConditions.accrual": "Are these statements true for your farm? Answer no if any is false or you are unsure.\n- I ran one farm for profit in Saskatchewan only. I was its sole owner. My farm year ended on December 31, 2025.\n- I did not run it through a corporation, partnership or joint venture. If I rented out land for a share of the crop, the deal was not a joint venture under Guide RC4060, page 27, and I reported that share separately as rental income.\n- I am not claiming immediate expensing or depreciation on my home, quota or property under the old Part XVII rules. Any building claim is in Class 6 under farm depreciation.\n- I checked any codes and totals on my lists. I included taxable amounts once, even without a slip. I left out loans on unsold crops and sales taxes collected.\n- I counted income when earned and costs when incurred. I worked out the cost of goods sold separately. I listed any changes in opening and closing stock separately under their commodity codes in Total A or Total C, and counted each only once.\n- I used the same method for tax and the programs. If I farmed last year, I kept the same tax method.\n- I included the market value of any products I normally sell that I traded, gave away or paid as wages. If I farmed as a crop-share tenant, I counted only my share of income and expenses.\n- I did not defer any livestock sales or compensation for destroyed animals. I had none deferred from earlier years.\n- My T4A box 048 fees were for this farm. I included all fees earned in 2025 before GST/HST, even if unpaid. I left out any fees I reported in an earlier year.\n- I kept payments with a program code and disaster or business risk payments off 9540.\n- I left crop insurance off 9544. I included any AgriStability advances only once.\n- My contract work was a side activity of this farm. I put any machine rentals on 9614.\n- I included only taxable farm patronage dividends. I checked any tax-deferred shares.\n- I included only incidental farm account interest on 9607. I kept it out of other interest income.\n- I checked any sales of soil, sand, gravel or stone for a depletion allowance. I am not claiming one.\n- I included only trucking related to my farm.\n- I included the sales of goods bought for resale on 9612 and left them out of Total A.\n- I checked the income part of any surface leases. I left out capital payments and checked whether I must report a gain.\n- I used 9614 only for renting out farm machinery.\n- I used 9600 only for other farm income with no separate line. I included any insurance for damage to depreciable property only if I spent it all on repairs in a reasonable time.\n- I left out rebates already deducted from an expense or asset cost. I left recapture to BrightTax.\n- I claimed reasonable farm costs once, after any GST/HST I claimed back. I left out capital purchases and improvements.\n- I kept any farm machinery separate from road vehicles. I entered only the farm share of expenses outside the vehicle section.\n- I used 9665 only for crop, production or hail insurance premiums. I used 9953 for any private livestock premiums.\n- I left out my own pay. I put any pay for related employees on 9816. I did not claim payroll deductions twice.\n- On 9836 I left out penalties, fines, salespeople’s commissions and costs after the point of sale.\n- On 9953 I included only private insurance for allowable commodities. I put any hail premiums on 9665.\n- On 9765 I excluded passenger vehicles and any leases treated as purchases.\n- On 9795 I left out my own labour, improvements and farmhouse repairs.\n- I checked eligible land work paid for under Guide RC4060. I excluded rented-out land, paved roads and capital equipment.\n- I separated any itemized allowable costs from contract work. I left out custom feeding.\n- I checked the limits for any life or health insurance. I did not also claim these premiums as medical expenses.\n- On 9805 I excluded principal, vehicle interest and personal borrowing. I checked any limit for vacant land and left out interest on money borrowed to pay overdue income taxes.\n- I excluded dues for clubs mainly for dining, recreation or sports.\n- I left out office equipment and furniture.\n- I left out fees for capital purchases and for income tax, CPP or EI objections and appeals.\n- I left out payments on land drainage loans.\n- I kept records of reasonable wages actually paid for necessary work. I left out my own pay and board for related employees. I did not claim payroll deductions twice.\n- Each small tool cost less than $500.00. I did not also claim depreciation on it.\n- I left out any basic monthly charge for my home phone.\n- I kept purchases for resale out of Total C.\n- I checked the limits on my other expenses on 9896. I left home costs and terminal losses to BrightTax.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
+      "farmProgramsQuestion": "Are you taking part in AgriStability or AgriInvest for 2025 and producing an allowable commodity?\n- For AgriStability, count 2025 coverage, plans to participate and any interim payment or targeted advance for 2025.\n- For AgriInvest, count an application you made or plan to make for 2025.\n- An old account, a withdrawal or crop insurance alone does not count. Enter taxable Fund 2 withdrawals separately.\n- Did you produce an allowable commodity such as grain or cattle? Check Guide RC4060, chapter 3. For AgriInvest, supply-managed products alone do not count. If you produced no allowable commodity, use T2042 and answer no.\n- Answer yes only if both parts apply. If unsure, choose Unsure and check with your program office before entering amounts.",
       "farmIncomeHelp": "Rent from land you rent out is rental income, not farm income, even if you are paid with a share of the crop.\n- Use 9470 for beekeeping income and other livestock and animal products with no separate line.\n- Use 9540 for other taxable program payments such as disaster aid or compensation for destroying livestock.",
-      "grainHelp": "Use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420.\nEnter the full ticket amount before costs were taken off. Claim eligible costs separately.\nWith accrual accounting, include all grain you sold in 2025, even if the ticket pays later. The points below are for the cash method.\n- A storage ticket is not a sale. Include an ordinary cash purchase ticket in the year you receive it.\n- A deferred cash purchase ticket pays without interest after the end of the year you delivered the grain. Include one for grain delivered in 2024. Leave out one for grain delivered in 2025, because it goes in your 2026 income.\n- If you swapped a storage ticket for a cash purchase ticket, use the date of the swap as the delivery date.\n- These deferral rules apply to wheat, oats, barley, rye, flaxseed and rapeseed (canola) grown in a designated area and delivered to a licensed primary or process elevator. All of Saskatchewan is a designated area.\n- For another crop or buyer, a ticket with interest or any uncertainty, check CRA bulletin IT-184R or ask the CRA before continuing.",
-      "farmInventoryHelp": "With the cash method, fill this in if line 9899 is a loss or you choose to add inventory to income.\n- For purchased stock, count feed, seed, fertilizer, fuel, cattle and other animals that you bought, paid for and still had at year-end, whatever year you bought them. Except for the animals in the last point, use the lower of what you paid and market value for each item or group. Add them up. Leave out seed already planted and fertilizer already applied. Enter zero if none.\n- For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.\n- Enter any optional amount to add to income, or zero. It cannot be more than the total market value less the mandatory amount. If the mandatory amount is the same or higher, enter zero.\n- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 also allows a lower value using its charts. If you bought the animal from a relative, check the guide first.",
+      "grainHelp": "On T2042, use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420. On T1163, use the commodity codes for Total A.\nEnter the full ticket amount before costs were taken off. Claim eligible costs separately.\nWith accrual accounting, include all grain you sold in 2025, even if the ticket pays later. The points below are for the cash method.\n- A storage ticket is not a sale. Include an ordinary cash purchase ticket in the year you receive it.\n- A deferred cash purchase ticket pays without interest after the end of the year you delivered the grain. Include one for grain delivered in 2024. Leave out one for grain delivered in 2025, because it goes in your 2026 income.\n- If you swapped a storage ticket for a cash purchase ticket, use the date of the swap as the delivery date.\n- These deferral rules apply to wheat, oats, barley, rye, flaxseed and rapeseed (canola) grown in a designated area and delivered to a licensed primary or process elevator. All of Saskatchewan is a designated area.\n- For another crop or buyer, a ticket with interest or any uncertainty, check CRA bulletin IT-184R or ask the CRA before continuing.",
+      "farmInventoryHelp": "With the cash method, fill this in if line 9899 of T2042 or line 9969 of T1163 is a loss or you choose to add inventory to income.\n- For purchased stock, count feed, seed, fertilizer, fuel, cattle and other animals that you bought, paid for and still had at year-end, whatever year you bought them. Except for the animals in the last point, use the lower of what you paid and market value for each item or group. Add them up. Leave out seed already planted and fertilizer already applied. Enter zero if none.\n- For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.\n- Enter any optional amount to add to income, or zero. It cannot be more than the total market value less the mandatory amount. If the mandatory amount is the same or higher, enter zero.\n- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 and Guide RC4060 also allow a lower value using their charts. If you bought the animal from a relative, check the guide first.",
       "farmingConditionsQuestion.confirm": "Are these statements true for your farm? Answer no if any is false or you are unsure.",
       "farmingConditionsQuestion.farm": "- I ran one farm in Saskatchewan for profit as its only owner. I can show how I intended to make a profit. My farm year ended on December 31, 2025.\n- I used one method for farm income tax throughout. If I farmed last year, I used the same method then. I included all taxable farm income once, even small payments with no AGR-1 slip.",
       "farmingConditionsQuestion.accrual": "- I counted income when earned and expenses when incurred, even if paid later. I checked any prepaid costs. I worked out the cost of goods sold separately, including changes in stock, using Guide T4002.",
@@ -11617,6 +15566,7 @@ const preview = {
       "farmingConditionsQuestion.payments": "- I checked the reporting year for any deferred grain tickets. I reported all my 2025 livestock sales and payments for destroyed animals in 2025, even if I sold because of drought or flooding. I had none put off from an earlier year.\n- I left out any loans on unsold crops. I excluded any sales taxes from income. If I received a rebate, grant or assistance for line 9570, I reduced the related expense or asset cost first. I put any remainder on 9570.",
       "farmingConditionsQuestion.costs": "- I claimed only reasonable costs to earn farm income, once each. I removed any GST/HST I claimed back. I left out capital purchases and improvements. Outside the home section I entered only the farm share.\n- I kept any farm machinery costs separate from road vehicle costs. I used the vehicle section for any road vehicle claim and the home section for any farmhouse claim.",
       "farmingConditionsQuestion.inventory": "- I valued any stock using Guide T4002, including any horses or designated cattle.",
+      "farmingConditionsQuestion.earlierFees": "- My T4A box 048 fees were for this farm. On line 9601 before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.",
       "farmingConditionsQuestion.box048": "- I included the full amount of every T4A box 048 on 9601 before GST/HST.",
       "farmingConditionsQuestion.homeOffice": "- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
       "farmingConditionsQuestion.current": "- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.",
@@ -11644,6 +15594,16 @@ const preview = {
       "farmingConditionsQuestion.9814": "- I excluded my own pay and unpaid work. Any wages for my children or spouse or common-law partner were reasonable for necessary work, paid, documented and reported on a T4. I excluded board and lodging for my spouse or common-law partner and dependent children.",
       "farmingConditionsQuestion.9820": "- Each tool on 9820 cost less than $500.00. I did not also claim depreciation on it.",
       "farmingConditionsQuestion.9790": "- I used 9790 only for other eligible costs with no separate line. I applied the limits in Guide T4002 first."
+    },
+    "farmCca": {
+      "farmCcaHelp": "Use one row per class. If you claimed depreciation before, use the class numbers on your 2024 Form T2042 or T1175. Include all purchases and disposals in that class, even if you claim zero depreciation.\nClass 6 includes frame buildings such as wood-frame barns, as well as log, stucco on frame, galvanized iron or corrugated metal buildings. Include only buildings used to earn farm income. It also includes wood or galvanized steel grain bins, fences and dugouts. Check the CRA class chart for portable buildings, fruit and vegetable storage and greenhouses. Leave out land and your home. Silos are Class 8.\nClass 8 includes drawn combines, drawn balers, drawn swathers, seed drills, cultivators, plows, sprayers, grain loaders, grain dryers and ordinary tools costing $500.00 or more each.\nClass 10 includes tractors, self-propelled combines, self-propelled balers and swathers, trailers and ordinary farm trucks. Check Class 16 for freight trucks rated above 11788 kg. Class 10.1 is a separate class for costlier passenger vehicles, including some pickups. Those go in the vehicle section.\nClass 12 includes ordinary tools costing less than $500.00 each and purchased software other than operating systems. Leave out subscriptions and tools already on line 9820.\nClass 16 here covers freight trucks rated above 11788 kg and acquired after December 6, 1991.\nClass 50 includes general-purpose computers and their operating systems. Leave out network equipment and equipment used mainly to control machinery or communications.\nFor Classes 8, 12 and 50, use this section if you used everything in the class only for the farm.\nThe opening balance is in Area A, column 19 of your 2024 form. If you cannot find it, ask whoever prepared your return. Enter zero only if that form shows zero, the class was fully depreciated or you owned nothing in it before 2025.\nIf you owned something in the class before 2025 but never claimed depreciation on it, do not enter zero. If you disposed of nothing in the class, you can leave it out. Otherwise enter the total cost of everything you owned in it at the start of 2025, after subtracting sales taxes you recovered, rebates and grants. Do this only if you never deducted that cost as an expense, used everything in the class only for the farm since you bought it and got rid of nothing in the class before 2025. If not, ask the CRA for the opening balance.\nWhen deciding whether anything was left at year-end, count everything you still owned in the class. Include fully depreciated items and any truck or pickup in that class that you entered only for running costs.\nFor cost, include delivery, installation and sales taxes paid, including PST. Subtract GST/HST claimed back and any grants, subsidies or rebates for the purchase. If you built something, leave out the value of your own labour.\nFor a trade-in, enter the full cost of the new machine before the trade-in. Enter the allowance for the old machine as sale proceeds. Enter selling costs separately.\nUse the full selling price before fees or loan payments, including any amount due later. Leave out any GST/HST or PST you charged the buyer. A sale above cost after fees can give both a capital gain and recapture. Enter the sale only here.\nFor a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.\nLeave recapture and terminal losses out of your entries. BrightTax adds them on lines 9600 and 9790 of T2042 or lines 9575 and 9896 of T1163.\nLeave out land, quota and property under the old Part XVII rules for purchases before 1972.\nLeave out a whole class here if you used anything in it personally, bought something in it from a relative in 2025, or bought something in it before 2025 that was first ready to use in 2025. If you used Class 8, 12 or 50 items personally and disposed of nothing in the class, you can enter the farm share of the whole class under equipment depreciation instead.\nYou can leave out a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.",
+      "farmCcaConditionsQuestion.full.sale": "Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.\n- I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.\n- I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.\n- My farm ran from January 1 to December 31, 2025.\n- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.\n- I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.\n- I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.\n- I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.\n- For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.\n- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.\n- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.\n- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.\n- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.\n- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.\n- None of these sales included land, a building, quota or goodwill.\n- None of these disposals involved a gift, insurance payment, foreclosure or repossession.\n- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.\n- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.",
+      "farmCcaConditionsQuestion.full": "Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.\n- I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.\n- I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.\n- My farm ran from January 1 to December 31, 2025.\n- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.\n- I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.\n- I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.\n- I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.\n- For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.",
+      "farmCcaConditionsQuestion.partial.sale": "Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.\n- I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.\n- I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.\n- My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.\n- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.\n- I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.\n- I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.\n- I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.\n- For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.\n- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.\n- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.\n- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.\n- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.\n- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.\n- None of these sales included land, a building, quota or goodwill.\n- None of these disposals involved a gift, insurance payment, foreclosure or repossession.\n- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.\n- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.",
+      "farmCcaConditionsQuestion.partial": "Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.\n- I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.\n- I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.\n- My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.\n- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.\n- I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.\n- I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.\n- I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.\n- For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before."
+    },
+    "agriInvest": {
+      "agriInvestQuestion": "How much taxable money did you take out of AgriInvest Fund 2 in 2025?\n- Add the positive amounts from box 18 of your AGR-1 slips. For withdrawals without a slip, check the taxable amount on your annual statement. Count each amount once.\n- Include government contributions and interest withdrawn, even from an old account. Leave out your own deposits from Fund 1.\n- Enter cents. Leave this off the farm and interest lines. Say none if you took nothing out of Fund 2.\n- If any box 18 is negative, enter just that amount with a minus sign. Do not subtract it from positive amounts. If unsure, ask the CRA before continuing."
     }
   },
   "checks": {
@@ -11719,13 +15679,8 @@ const preview = {
     },
     "childCareStudy": {
       "group": "deductions",
-      "ask": "Did either situation apply in 2025? Answer no without a child care claim. Answer yes if unsure.\n- You chose no other person and were enrolled in a qualifying educational program at some time in 2025.\n- You had a higher net income than the person you entered and both of you were enrolled in qualifying educational programs at the same time.",
-      "message": "Your study period may allow a further child care deduction. BrightTax cannot calculate Part D of Form T778."
-    },
-    "businessInvestmentLoss": {
-      "group": "deductions",
-      "ask": "Do you want to claim a business investment loss?",
-      "message": "Business investment losses are not covered yet."
+      "ask": "Did either situation apply in 2025? Answer yes if unsure. Answer no if neither applies or you have no child care claim.\n- You chose no other person and attended school in a qualifying full-time or part-time program.\n- You and the other person both attended school in qualifying programs at the same time, full time or part time, and your net income was higher. Compare incomes before child care expenses and social benefits repayment.",
+      "message": "You may be able to deduct more child care expenses. Check the program with your school or the CRA and enter both counts for Part D of Form T778. Enter zero where none apply."
     },
     "supportPaid": {
       "group": "deductions",
@@ -11739,23 +15694,18 @@ const preview = {
     },
     "employmentExpenses": {
       "group": "deductions",
-      "ask": "Does your employment expense claim involve any of these? Answer yes if unsure.\n- Commission employees or transport employees using Form TL2.\n- Advertising or promotion, meals, beverages or entertainment.\n- Capital cost allowance, vehicle interest or leasing, or more than one vehicle.\n- Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.\n- Musical instruments or artists’ employment expenses.\n- More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.\n- Workers’ compensation repaid to your employer (T4 box 77).\n- Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.\n- Any other employment expense outside the salaried employee question.",
+      "ask": "Does your employment expense claim involve any of these? Answer yes if unsure.\n- Expenses for more than one commission job, or a mix of the commission and salaried methods.\n- Transport expenses on Form TL2 or a claim for leased equipment.\n- Capital cost allowance, vehicle interest or leasing, or more than one vehicle.\n- Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.\n- Musical instruments or artists’ employment expenses.\n- More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.\n- Workers’ compensation repaid to your employer that is missing from T4 box 77.\n- Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.\n- Other costs outside the employment expense questions. Leave out amounts you are not claiming.",
       "message": "BrightTax cannot cover these employment expenses. Check the claim with the CRA before using an estimate."
-    },
-    "clergyResidence": {
-      "group": "deductions",
-      "ask": "Do you want to claim the clergy residence deduction?",
-      "message": "The clergy residence deduction is not covered yet."
     },
     "securityOptions": {
       "group": "deductions",
-      "ask": "Do you want to claim a security options deduction?",
-      "message": "Security options deductions are not covered yet."
+      "ask": "Did any of these apply to your employee stock options in 2025? Answer yes if unsure.\n- You donated shares or mutual fund units from the plan, or had a broker sell them and donate the money.\n- You had a benefit or deduction for 2025 that is not on a T4 or Form T1212 you entered, such as one from an employer outside Canada. A blank deduction box on a T4 does not count by itself.\n- Your 2024 notice of assessment or reassessment shows a deferred benefit that you did not enter on Form T1212.\n- Leave out options you have not used. Also leave out shares you still own in a Canadian-controlled private corporation, if you and your employer are unrelated and deal at arm’s length. You report that benefit for the year you sell.",
+      "message": "BrightTax cannot cover these gifts or missing option amounts. Check missing benefits or deductions with your employer or the CRA. For gifts, see Guide P113 and Form T1170."
     },
     "lossesOfOtherYears": {
       "group": "deductions",
-      "ask": "Do you want to claim any of these losses from years before 2025? Answer no if unsure. The line 25200 section checks the type before any claim.\n- A fishing loss or a restricted farm loss. A restricted farm loss is the part you could not deduct that year because farming was not your main source of income.\n- A business investment loss on shares of a small business corporation or money it owed you. Look under Business investment loss on your earlier return.\n- Answer no for any other loss. Business, rental, job and other farm losses go in the line 25200 section. Net capital losses go in the line 25300 section.",
-      "message": "BrightTax does not cover these losses yet. Restricted farm losses can be used only against net farming income. For a fishing loss, ask the CRA whether you can use it against your 2025 income. Business investment losses have different carryforward rules. To continue without claiming them, answer no."
+      "ask": "Do you want to claim any of these losses from years before 2025? Answer no if unsure. The line 25200 section checks the type before any claim.\n- A fishing loss.\n- A business investment loss on shares of a small business corporation or money it owed you. Look under Business investment loss on your earlier return.\n- Answer no for any other loss. Business, rental, job and farm losses go in the line 25200 section. Enter restricted farm losses separately there. Net capital losses go in the line 25300 section.",
+      "message": "BrightTax does not cover these losses yet. For a fishing loss, ask the CRA whether you can use it against your 2025 income. Business investment losses have different carryforward rules. To continue without claiming them, answer no."
     },
     "capitalGainsDeduction": {
       "group": "deductions",
@@ -11764,7 +15714,7 @@ const preview = {
     },
     "otherDeductions": {
       "group": "deductions",
-      "ask": "Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20. Answer yes if you are unsure.",
+      "ask": "Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20 and the RDSP income repayment you entered. Answer yes if you are unsure.",
       "message": "That deduction is not covered yet."
     },
     "cwbPartnerDied": {
@@ -11775,7 +15725,7 @@ const preview = {
     "cwbPartnerExemptIncome": {
       "group": "federal-credits",
       "ask": "Did your spouse or common-law partner have either of these amounts in 2025? Answer no if you have no partner or are not claiming the Canada workers benefit. Answer yes if you are unsure.\n- Tax-exempt income earned on a reserve on Form T90, line 10000 or 10026.\n- The tax-exempt part of an emergency volunteer allowance on line 10105.",
-      "message": "Schedule 6 has a choice about including exempt income on lines 4 and 8 for both partners. BrightTax cannot estimate that choice."
+      "message": "BrightTax cannot include a partner’s exempt income on Schedule 6. Check the choice for both partners on lines 4 and 8."
     },
     "cwbBox10Choice": {
       "group": "federal-credits",
@@ -11812,10 +15762,10 @@ const preview = {
       "ask": "Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025.",
       "message": "A reserve from the 2024 tax-on-split-income form is not covered yet."
     },
-    "minimumTax": {
+    "minimumTaxExceptions": {
       "group": "federal-credits",
-      "ask": "Did you pay alternative minimum tax in an earlier year, and is some of it still left to use?",
-      "message": "Minimum tax carried over from an earlier year is not covered yet."
+      "ask": "Do any of these apply to you for 2025? Answer yes if unsure.\n- You paid alternative minimum tax for any year from 2018 to 2024 and cannot confirm how much is still unused or how much is from 2018.\n- You need the section 119 credit for a former resident of Canada.\n- You have resource property or flow-through shares to report in Part 9 of Form T691.\n- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business, or you have to pay income tax to more than one province or territory. Customers or online sales elsewhere do not count by themselves.\n- You need the federal surtax on income earned outside Canada or the federal logging tax credit.\n- You have a certified film property or tax shelter adjustment on Form T691.",
+      "message": "Check the minimum tax exceptions with the CRA. BrightTax needs confirmed balances and cannot calculate the special credits, adjustments or taxes listed here."
     },
     "foreignIncomeTax": {
       "group": "federal-credits",
@@ -11869,18 +15819,18 @@ const preview = {
     },
     "selfEmployment": {
       "group": "income",
-      "ask": "Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.\n- You had fishing income or losses, more than one farm, a farm and a separate business, or two or more other businesses.\n- You ran the business through a corporation, partnership or joint venture, or co-owned it, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.\n- You left out income you must report or costs you want to claim on Form T2125 or T2042.\n- Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.\n- You deducted a reserve last year.\n- You used the GST/HST quick method or a tax shelter.\n- Your business claimed carrying charges on certified film property covered by Form T691.\n- You want to claim depreciation (CCA) on a building, your home workspace, leasehold improvements, goodwill, farm quota, a tractor or combine, or anything outside Classes 8, 10, 10.1, 12, 50 and 54. These cover most furniture, tools, computers, phones, software and ordinary cars, vans and pickups. If you leave this claim out, answer no.\n- You want to claim depreciation (CCA) on equipment you owned before using it in the business, bought from a relative, or bought before 2025 but first had ready to use in 2025. If you leave this claim out, answer no.\n- You want to claim lease costs for a vehicle outside the passenger vehicle group. You can leave out the lease claim and still enter separate running costs.\n- You want to claim costs for more than one business vehicle. Each needs a separate chart. You can leave out the extra claims.\n- You want to claim interest on a passenger vehicle bought before 2001. You can leave out the interest claim.\n- You sold, traded in or gave away a business vehicle, equipment, building, quota or other capital property, received proceeds for it, or started using it personally instead. Answer yes even if you claim no CCA. You may have to add past CCA back to income (recapture). Ordinary sales of crops or livestock, payments for repairs fully spent in time and changes in kilometres do not count.\n- You threw out or lost business property, or it was stolen or destroyed, you got nothing for it, its class still had a balance, and you own nothing else in that class. You may be able to deduct that balance (terminal loss). If you still own something else in the class, or the class had no balance, answer no.\n- In 2025 you started using something you already owned in the business, and it was worth more at that time than you paid for it. If it was worth the same or less, such as an older laptop or your own car, answer no and leave out CCA on it.\n- You flipped a property or ran a short-term rental.\n- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business. Customers or online sales elsewhere do not count by themselves.\n- You had an agreement for optional EI special benefits in 2025 (Schedule 13).\n- Any T4A box 028 was for work or services you provided on your own account.",
-      "message": "BrightTax covers one Saskatchewan sole owner using Form T2125 or Form T2042. The self-employment exceptions listed in this question need a separate calculation."
+      "ask": "Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.\n- You had fishing income or losses, more than one farm, a farm and a separate business, or two or more other businesses.\n- You ran the business through a corporation, partnership or joint venture, or co-owned it, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.\n- You left out income you must report or costs you want to claim on Form T2125, T2042 or T1163.\n- Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.\n- You deducted a reserve last year.\n- You used the GST/HST quick method or a tax shelter.\n- Your business claimed carrying charges on certified film property covered by Form T691.\n- You want to claim depreciation (CCA) on your home workspace, leasehold improvements, goodwill, farm quota, a building or anything outside Classes 8, 10, 10.1, 12, 50 and 54. These cover most furniture, tools, computers, phones, software and ordinary cars, vans and pickups. Do not count anything you entered under farm depreciation. If you leave out the claim, answer no.\n- You want to claim depreciation (CCA) on equipment you owned before using it in the business, bought from a relative, or bought before 2025 but first had ready to use in 2025. If you leave this claim out, answer no.\n- You want to claim lease costs for a vehicle outside the passenger vehicle group. You can leave out the lease claim and still enter separate running costs.\n- You want to claim costs for more than one business vehicle. Count only vehicles that need their own chart. Leave out trucks if you claim only farm depreciation on them. You can leave out the extra claims.\n- You want to claim interest on a passenger vehicle bought before 2001. You can leave out the interest claim.\n- You sold, traded in or gave away a business vehicle, equipment, building, quota or other capital property, received proceeds for it, or started using it personally instead. Leave out sales and trade-ins entered under rental sales, farm depreciation or business equipment depreciation. Count other disposals even if you claim no CCA. You may have to add past CCA back to income (recapture). Ordinary sales of crops or livestock, payments for repairs fully spent in time and changes in kilometres do not count. Leave out a home you entered in the home and land section if its rental or business use was minor, you made no structural changes for that use and nobody claimed CCA on it.\n- You threw out or lost business property, or it was stolen or destroyed, you got nothing for it, its class still had a balance, and you own nothing else in that class. You may be able to deduct that balance (terminal loss). Leave out scrapped items reported under farm or business equipment depreciation. If you still own something else in the class, or the class had no balance, answer no.\n- In 2025 you started using something you already owned in the business, and it was worth more at that time than you paid for it. If it was worth the same or less, such as an older laptop or your own car, answer no and leave out CCA on it.\n- You flipped a property or ran a short-term rental.\n- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business. Customers or online sales elsewhere do not count by themselves.\n- You had an agreement for optional EI special benefits in 2025 (Schedule 13).\n- Any T4A box 028 was for work or services you provided on your own account.",
+      "message": "BrightTax covers one Saskatchewan sole owner using Form T2125, T2042 or T1163. If you sold or traded in equipment, check whether you can enter it under business equipment depreciation or farm depreciation. Leave sales you enter there out of this question. Any exceptions that still apply need a separate calculation."
     },
     "employmentIncomeNotOnT4": {
       "group": "income",
-      "ask": "Did you receive regular pay or emergency volunteer pay in 2025 that is missing from the T4 slips you entered? Answer yes if you are unsure.\n- Include ordinary wages paid in cash and pay for which a T4 has not arrived.\n- Include pay for work as a volunteer ambulance technician, volunteer firefighter, search and rescue volunteer or other emergency worker if it is not on a T4 you entered.\n- Include pay received in 2025 for work you did earlier.\n- Leave out pay you received in 2026 and tips or occasional earnings that belong in the other employment income section.",
-      "message": "Regular employment pay or emergency volunteer pay missing from the T4 slips you entered is not covered yet."
+      "ask": "Is any regular pay or emergency volunteer pay from 2025 missing from your T4 entries? Answer yes if unsure.\n- Include ordinary wages paid in cash and pay for which a T4 has not arrived.\n- Include pay for work as a volunteer ambulance technician, volunteer firefighter, search and rescue volunteer or other emergency worker if it is not on a T4 you entered.\n- Answer yes if you left taxable volunteer pay in box 87. It is taxable if the same employer also paid you as an employee for the same or similar duties. The T4 help explains how to move it to box 14.\n- Include pay received in 2025 for work you did earlier.\n- Leave out pay you received in 2026 and tips or occasional earnings that belong in the other employment income section.",
+      "message": "Check your T4 entries for missing pay. If your box 87 pay is taxable, move it to box 14 as the T4 help explains. If a T4 is missing or unclear, ask your employer."
     },
     "wageLossReplacement": {
       "group": "income",
-      "ask": "Do you have wage-loss replacement amounts to report? Answer yes if either applies or you are unsure.\n- You received taxable payments from a wage-loss replacement plan in 2025 outside your entered T4 slips.\n- You have contributions to report against wage-loss replacement payments included in T4 box 14.",
-      "message": "Wage-loss replacement payments outside your entered T4 slips and wage-loss replacement contributions are not covered yet."
+      "ask": "Does either statement apply to your wage-loss replacement payments? Answer no if you had none. Answer yes if unsure.\n- You received taxable payments from a wage-loss replacement plan in 2025 outside your entered T4 slips.\n- You received payments from more than one plan, or you left out payments or contributions in the wage-loss section.",
+      "message": "Check the wage-loss section. BrightTax covers one plan with payments included in box 14 of your T4 slips."
     },
     "otherLine10400Income": {
       "group": "income",
@@ -11904,8 +15854,8 @@ const preview = {
     },
     "rrifExceptions": {
       "group": "income",
-      "ask": "Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.\nIgnore box 37. The slip says to leave this annuity purchase out of income and deductions.\n- There is an amount in box 18, 20, 35 or 36, or a date in box 30.\n- Box 26 says yes or box 32 is filled in. Never enter a SIN or account number.\n- You may have to report income from a spouse’s or common-law partner’s RRIF, or they may have to report yours.\n- Box 22 shows a deduction in brackets.",
-      "message": "These RRIF details need a separate review for death, deregistration, transfers, spousal income or deductions."
+      "ask": "Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.\nIgnore box 37. The slip says to leave this annuity purchase out of income and deductions.\n- There is an amount in box 18, 20, 35 or 36, or a date in box 30.\nMark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.\n- Box 22 shows a deduction in brackets.",
+      "message": "These RRIF details need a separate review for death, deregistration, transfers or deductions."
     },
     "universalChildCareBenefit": {
       "group": "income",
@@ -11929,7 +15879,7 @@ const preview = {
     },
     "familyDividendTransfers": {
       "group": "income",
-      "ask": "Did any dividends come from money or property a family member lent or gave you? Did any dividends come from money or property you lent or gave a family member? Include transfers through a trust. Answer yes if either applies.",
+      "ask": "Apart from investments covered by the joint investment question, did any dividends come from money or property lent or given between you and a family member? Check both directions. Include transfers through a trust and anything bought with the money. Answer yes if unsure.",
       "message": "Dividends from money or property lent or given within a family may belong on another return. That allocation is not covered yet."
     },
     "relatedBusinessDividends": {
@@ -11939,8 +15889,8 @@ const preview = {
     },
     "sharedDividends": {
       "group": "income",
-      "ask": "Did you receive dividends from an investment you own jointly with someone else? Did you receive dividends that must be shared or allocated to someone else? Include dividends received without a slip. Answer yes if either applies.",
-      "message": "Jointly owned or shared dividends need an allocation that is not covered yet."
+      "ask": "Does any of this apply to your investments outside registered plans? Answer yes if any point applies or you are unsure.\n- For a joint investment, you cannot work out what share to report.\n- You entered a joint investment without marking it as joint, entered more or less than your share or left out a share you must report. Check income and sales even if you had no slip or the joint code was missing.\n- You entered an amount from an investment you held for someone else, or an estate or trust was a co-owner. If your name is on an account only to help its owner and none of the money is yours, leave its income out, check that the owner reports it and answer no for this point. A fund that issued your T3 does not count as a co-owner just for issuing the slip.\n- You owned private company shares jointly, even if you got them through employee options.\n- You have dividends to share with someone else outside the joint amounts entered here.\nAnswer no if none apply. For joint interest, generally report your share based on how much you contributed. If only one person funded the account, do not split the interest.",
+      "message": "Mark each joint investment and enter your share only. BrightTax cannot divide unknown shares or cover other shared dividends, joint private company shares or investments held for someone else, an estate or a trust."
     },
     "minorT5Dividends": {
       "group": "income",
@@ -11949,8 +15899,8 @@ const preview = {
     },
     "otherInvestmentIncome": {
       "group": "income",
-      "ask": "Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.\n- You received a T5013 or T4PS slip, royalties or investment income outside the T3, interest, dividend and Schedule 3 amounts entered here.\n- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.\n- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, support payments and Schedule 3 amounts entered here.\n- You already reported an amount you are entering on an earlier return.",
-      "message": "Check for unsupported slips, foreign income outside the entries covered here or income reported in an earlier year. BrightTax cannot include these amounts."
+      "ask": "Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.\n- You received a T5013 or T4PS slip, royalties or investment income outside the T3, interest, dividend and Schedule 3 amounts entered here.\n- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.\n- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, support payments and Schedule 3 amounts entered here.\n- You already reported an amount you are entering on an earlier return. Ignore T4A fees or commissions you reported in an earlier year because you count income when you earn it, if you left them out of this year's income.",
+      "message": "Check for unsupported slips, foreign income outside the entries covered here or income reported in an earlier year. BrightTax cannot include these amounts. Ignore T4A fees or commissions you reported in an earlier year because you count income when you earn it, if you left them out of this year's income."
     },
     "interestFromPrivateDebtor": {
       "group": "income",
@@ -11959,7 +15909,7 @@ const preview = {
     },
     "familyTransferInterest": {
       "group": "income",
-      "ask": "Did you lend or give money or property to a relative under 18 that earned interest? Or, if you were under 18 at the end of 2025, is any of your interest from money a relative lent or gave you (not counting Canada child benefit payments)?",
+      "ask": "Does either point apply to interest you have not already checked in the joint investment question? Include joint Canadian interest if you skipped that question. Answer yes if unsure.\n- A relative under 18 at the end of 2025 earned interest on money or property you lent or gave them.\n- You were under 18 at the end of 2025 and earned interest on money or property a relative lent or gave you.\nInclude transfers through a trust and anything bought with the money. Leave out interest on Canada child benefit payments deposited in the child’s name. Answer no if neither applies.",
       "message": "Interest from money lent or given within a family may belong on another person's return, which is not covered yet."
     },
     "limitedPartnership": {
@@ -11969,17 +15919,17 @@ const preview = {
     },
     "rdspIncome": {
       "group": "income",
-      "ask": "Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?",
-      "message": "Registered disability savings plan income is not covered yet."
+      "ask": "Does any of this apply to your 2025 return? Answer yes if you are unsure. Answer no if none apply.\n- You are the beneficiary of a registered disability savings plan (RDSP) and are missing a T4A for taxable income from it.\n- You received a T4A in your own name for an RDSP payment made after the beneficiary died.\n- You are the beneficiary and the RDSP lost its registration in 2025. Answer no for this point if the holder chose to close the plan.\n- In 2025, money from the RRSP, RRIF or pension plan of a parent or grandparent who died was rolled into your RDSP. Leave out a rollover from a registered education savings plan (RESP).\n- You want to include an RDSP T4A for another year on this return.\nRDSP income belongs on the beneficiary’s return, even if you hold the plan or the slip was sent to you. If you are the beneficiary, enter box 131 from each 2025 T4A, including a payment when the plan was closed. Enter any RDSP income you repaid separately.",
+      "message": "BrightTax needs the taxable amount on your 2025 T4A. It cannot handle a T4A in your own name for an RDSP payment made after the beneficiary died, a plan that lost its registration, retirement savings rolled into your RDSP or a T4A for another year."
     },
     "rentalExceptions": {
       "group": "income",
-      "ask": "Did any of these apply to your rentals in 2025? Answer yes if you are unsure.\n- You had a co-owner or rented through a partnership or trust.\n- You rented property outside Canada or used a tax shelter.\n- You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.\n- Did you start renting a home you used to live in, move into a former rental, or otherwise change its use in 2025? Include changes affecting only part of a home. For a small rental use of your own home, answer no for this point if you made no structural changes to rent it out and you claim no CCA on the building. An actual change of use may have to be reported even with no CCA claim.\n- Did you sell, trade in or give away rental property, or receive compensation you must report as proceeds on Form T776, such as for destroyed or stolen property? Answer yes even if you claim no CCA.\n- You have to add past CCA back to income or deduct a terminal loss. Check this if you no longer own anything in a class that still has a balance.\n- You want to claim motor vehicle expenses for your rentals. Answer no for costs you leave out.\n- You rented part of your home and have yet to split shared costs between rental and personal use.\n- You had to account for GST/HST on your rental operations.",
+      "ask": "Did any of these apply to your rentals in 2025? Answer yes if you are unsure.\n- You rented through a trust or a partnership, even without a T5013 slip. A partnership can exist if you run a business together for profit, even without a written agreement.\n  Answer no for simply owning a rental together as an investment, including with your spouse or common-law partner.\n- An owner was added or removed, or anyone’s ownership percentage changed in 2025. Answer no if you, or you and your co-owners together, bought the whole property in 2025 and have kept the same shares since. Also answer no if the whole property was sold in 2025, everyone’s share stayed the same until the sale and you entered your share under rental sales or in the home and land section.\n- You agreed to split the net rent differently from your shares of ownership, or someone is on title but may not be a real owner, such as a parent added only to get the mortgage.\n- A gift, transfer or loan means the person who provided the property or money must report someone else’s rental income or loss. This can happen between spouses or common-law partners, or with a related child, niece or nephew who was under 18 at the end of 2025. A gift to any other adult usually does not count. An interest-free or low-interest loan between adult relatives can count, so check it.\n  Answer no for this point if each owner paid for their own share. That can be with their own savings or bank loan, a joint mortgage they both pay, or a joint account where each put in enough to cover their share. If you paid for some or all of your spouse or common-law partner’s share, or they paid for some or all of yours, including mortgage principal, check who must report the rent. Answer yes if unsure.\n- You rented property outside Canada or used a tax shelter.\n- You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.\n- Did you start renting a home you used to live in, move into a former rental, or otherwise change its use in 2025? Include changes affecting only part of a home. For a small rental use of your own home, answer no for this point if you made no structural changes to rent it out and you claim no CCA on the building. An actual change of use may have to be reported even with no CCA claim.\n- Did you sell, trade in or give away rental property, or receive compensation you must report as proceeds on Form T776, such as for destroyed or stolen property? Leave out sales entered under rental sales. Count other disposals even if you claim no CCA. Leave out a home you entered in the home and land section if its rental or business use was minor, you made no structural changes for that use and nobody claimed CCA on it.\n- Leave out sales entered under rental sales. For anything else, do you have to add past CCA back to income or deduct a terminal loss? Check this if you no longer own anything in a class that still has a balance.\n- You want to claim motor vehicle expenses for your rentals. Answer no for costs you leave out.\n- You rented part of your home and have yet to split shared costs between rental and personal use.\n- You had to account for GST/HST on your rental operations.",
       "message": "BrightTax cannot cover these rental situations yet. Check the rental questions and Guide T4036 before using an estimate."
     },
     "capitalGains": {
       "group": "income",
-      "ask": "Did any of these apply in 2025? Answer yes if any apply or you are unsure.\n- Leave out anything you bought, sold or held inside a registered account, such as a TFSA or RRSP.\n- You disposed of a home, land, other real estate, flipped property or depreciable property.\n- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.\n- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.\n- You disposed of qualified small business corporation shares, qualified farm or fishing property or private company shares.\n- You dealt in options, employee stock options or short sales.\n- Your net gain or net loss on foreign currency itself was more than CAN$200 for the year.\n- You sold a Treasury bill (T-bill) or a stripped bond, or one matured.\n- You had a foreclosure, a conditional sale repossession, a reserve, a deferral or a business investment loss.\n- You donated securities.\n- You gave or sold an investment to a family member, or sold one you received from a family member.\n- You had gains or losses on a T5013 or T4PS slip or a negative amount in T5008 box 21.\n- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.\n- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).\n- You want to claim the Saskatchewan farm and small business capital gains tax credit.\n- You have another 2025 disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.",
+      "ask": "Did any of these apply in 2025? Answer yes if any apply or you are unsure.\n- Leave out anything you bought, sold or held inside a registered account, such as a TFSA or RRSP.\n- For all the points below, leave out sales entered under rental sales or in the home and land section. Also leave out sales, trade-ins and scrapped items reported under farm or business equipment depreciation.\n- You disposed of a home, cottage, land, other real estate, a right to buy a home, flipped property or depreciable property. Include a fully exempt sale you have not entered.\n- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.\n- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.\n- You disposed of qualified small business corporation shares, qualified farm or fishing property or private company shares. Leave out a loss you entered in the business investment loss section. Also leave out private company shares you got through employee options if you know they were not qualified small business corporation shares and you entered the sale on Schedule 3.\n- You traded options or made short sales. Leave out employee option benefits entered on a T4 or Form T1212 and ordinary sales of the shares or units entered on Schedule 3.\n- Your net gain or net loss on foreign currency itself was more than CAN$200 for the year.\n- You sold a Treasury bill (T-bill) or a stripped bond, or one matured.\n- You had a foreclosure, a conditional sale repossession, a reserve or a deferral. Leave out benefits entered on Form T1212.\n- You had a business investment loss that you did not enter in the business investment loss section.\n- You donated securities.\n- You gave or sold an investment to a family member, or sold one you received from a family member.\n- You had gains or losses on a T5013 or T4PS slip or a negative amount in T5008 box 21.\n- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.\n- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).\n- You want to claim the Saskatchewan farm and small business capital gains tax credit.\n- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from sales entered under rental sales or in the home and land section and items reported under farm or business equipment depreciation or business investment losses, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.",
       "message": "These dispositions, gains or losses need calculations outside the supported Schedule 3 entries."
     },
     "capitalGainsSplitIncome": {
@@ -12004,8 +15954,8 @@ const preview = {
     },
     "otherIncome": {
       "group": "income",
-      "ask": "Did you have any other income that you have not entered here? Answer yes if you are unsure.\n- Include RESP accumulated income payments (T4A box 040) and death benefits.\n- Leave out support entered under support payments, retiring allowances entered in T4 boxes 66 and 67 and other income entered in T4A box 028 or T3 box 26.\n- Include any other income or slip that these questions do not cover.",
-      "message": "That other income is not covered yet."
+      "ask": "Did you have any other income that you have not entered here? Answer yes if you are unsure.\n- Include RESP accumulated income payments (T4A box 040) and death benefits.\n- Leave out support entered under support payments, retiring allowances entered in T4 boxes 66 and 67 and other income entered in T4A box 028 or T3 box 26.\n- Leave out AgriInvest Fund 2 withdrawals entered separately. Include any AGR-1 amount in box 15.\n- Include any other income or slip that these questions do not cover.",
+      "message": "That other income is not covered yet. For an AGR-1 amount in box 15, ask the CRA how to report the debt settlement."
     },
     "indianActExemptIncome": {
       "group": "income",
@@ -12049,7 +15999,7 @@ const preview = {
     },
     "partnerMedicalAdjustments": {
       "group": "partner",
-      "ask": "Did your partner have either of these amounts in 2025? Answer yes if you are unsure. Answer no if you had no partner.\n- Universal child care benefit income or repayments on line 11700 or 21300.\n- Registered disability savings plan income on line 12500 or a repayment included on line 23200.",
+      "ask": "Does either statement apply to your partner for 2025? Answer yes if you are unsure. Answer no if neither applies or you had no partner.\n- They had universal child care benefit income or repayments on line 11700 or 21300.\n- You could not enter all their registered disability savings plan income from line 12500 or repayments from line 23200.",
       "message": "To calculate the medical expense supplement, BrightTax needs your partner’s benefit or savings plan amounts as well as their net income."
     },
     "partnerSocialAssistance": {
@@ -12064,13 +16014,13 @@ const preview = {
     },
     "spousalPlanIncome": {
       "group": "partner",
-      "ask": "Could a withdrawal from a spousal or common-law partner RRSP, RRIF or SPP require either of you to report the other’s income on Form T2205? Answer yes if you are unsure.\n- Check withdrawals from either person’s plan, even if you received no slip.\n- Contributions alone do not count.",
-      "message": "Spousal plan income may have to be divided using Form T2205. BrightTax cannot allocate it."
+      "ask": "Do any of these points apply to a spousal or common-law partner plan for 2025? Answer yes if unsure. Check both people’s withdrawals, even if you got no slip.\n- You left out one of your spousal slips, or did not mark a slip as spousal when your current partner paid into that plan or into a plan its money came from. Check T4RSP boxes 24 and 36 and T4RIF boxes 26 and 32. Never enter a SIN.\n- A specified pension plan (SPP) is involved in the withdrawal or in the contributions for Form T2205.\n- Money went directly from a spousal RRSP to a first home savings account (FHSA).\n- All or part of an amount in T4RSP box 22 or T4RIF box 24 from a spousal plan went directly to an RRSP, RRIF, PRPP or SPP, or paid for an annuity that could not be cashed in for at least three years. Moving an RRSP into a RRIF does not count if the amount is not on one of these slips.\n- A spousal plan was deregistered, or either of you was a non-resident of Canada when the payment was made.\n- You have a current partner and were living apart because of a relationship breakdown when a payment was made. Time apart only for work, school, health or prison does not count.\n- Either of you needs Form T746 for contributions that were never deducted.\n- You missed income from your partner’s Form T2205 or combined amounts from different partners’ Forms T2205.\nAnswer no if none apply. Contributions alone do not count.",
+      "message": "Check both people’s slips and Form T2205. Missing amounts, different partners, SPPs, transfers, deregistration, non-residence, separation at payment or a Form T746 deduction need separate review."
     },
     "partnerInvestments": {
       "group": "partner",
-      "ask": "Does any of this apply to your investments? Answer yes if you are unsure.\n- A joint T5 shows amounts other than Canadian interest in box 13, or you cannot work out your share of the interest. Check even if box 23 is blank.\n- Either of you may have to report income, losses or capital gains from money or property lent or transferred between you. Include replacement property and transfers through a trust.\n- You want to report your partner’s taxable Canadian dividends, or they want to report yours, to increase the spouse or common-law partner amount.\nFor a joint T5 with only Canadian interest, enter only your share in box 13. Generally, use the share each person contributed. Answer no if none of the statements apply.",
-      "message": "BrightTax cannot work out your share of a joint T5, allocate investment income or losses between partners, or move dividends to the other return."
+      "ask": "Does any of this apply to your investments? Answer yes if you are unsure.\n- A loan, gift or transfer between you could change who reports investment income, losses or capital gains. Include anything bought with the money and transfers through a trust. Skip only amounts you already checked in the joint investment question.\n- You want to report your partner’s taxable Canadian dividends, or they want to report yours, to increase the spouse or common-law partner amount.\nPutting both paycheques in one account does not by itself mean either of you gave the other money. If one of you put in all the money and reports all of its income, gains and losses, answer no to the first point for that account. Answer no if neither point applies.",
+      "message": "BrightTax cannot allocate a partner’s investment income, gains or losses after a transfer or move dividends to the other return."
     },
     "partnerReceipts": {
       "group": "partner",
@@ -18873,7 +22823,7 @@ const preview = {
       ]
     },
     {
-      "path": "minimum-tax/02-600k-first-owed",
+      "path": "minimum-tax/08-negative-taxable-owed",
       "title": "Why an estimate stops",
       "input": {
         "birthYear": 1990,
@@ -18888,13 +22838,13 @@ const preview = {
             "box22": "0.00",
             "box24": "65700.00",
             "box26": "81200.00",
-            "box44": "376770.19"
+            "box44": "650000.00"
           }
         ],
         "rrsp": null
       },
       "lines": [],
-      "stop": "You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown."
+      "stop": "Your basic federal tax is negative on Form T691 but zero on the return. Ask the CRA which amount to use for Saskatchewan tax and your minimum tax carryover."
     },
     {
       "path": "14-rrsp-partial",
@@ -22549,31 +26499,6609 @@ const preview = {
           "message": "The due date for a 2025 balance owing is April 30, 2026."
         }
       ]
+    },
+    {
+      "path": "equipment-sale/01-carpenter-two-class-8-sales",
+      "title": "Carpenter who sold equipment",
+      "input": {
+        "birthYear": 1989,
+        "birthMonth": 6,
+        "t4Slips": [],
+        "rrsp": null,
+        "selfEmployment": {
+          "kind": "business",
+          "sales": "55200.00",
+          "otherIncome": "0.00",
+          "goodsSold": null,
+          "expenses": {
+            "advertising": "0.00",
+            "meals": "0.00",
+            "badDebts": "0.00",
+            "insurance": "950.00",
+            "interestAndBankCharges": "0.00",
+            "taxesLicencesMemberships": "0.00",
+            "office": "0.00",
+            "supplies": "2200.00",
+            "professionalFees": "0.00",
+            "management": "0.00",
+            "rent": "4600.00",
+            "repairs": "0.00",
+            "salaries": "0.00",
+            "propertyTaxes": "0.00",
+            "travel": "0.00",
+            "utilities": "0.00",
+            "fuel": "0.00",
+            "delivery": "0.00",
+            "other": "0.00"
+          },
+          "homeOffice": null,
+          "meetsConditions": true
+        },
+        "businessCca": {
+          "days": 365,
+          "classes": [
+            {
+              "class": "8",
+              "openingUcc": "6900.00",
+              "additions": "0.00",
+              "dispositions": [
+                {
+                  "capitalCost": "2800.00",
+                  "proceeds": "3450.00",
+                  "sellingExpenses": "150.00"
+                },
+                {
+                  "capitalCost": "1800.00",
+                  "proceeds": "1250.00",
+                  "sellingExpenses": "50.00"
+                }
+              ],
+              "hasPropertyAtYearEnd": true,
+              "claim": null
+            }
+          ],
+          "meetsConditions": true
+        }
+      },
+      "lines": [
+        {
+          "form": "T2125",
+          "part": "Area D, Class 8",
+          "line": "3",
+          "amount": "4000.00",
+          "working": "Add the lesser of $2800.00 cost and $3450.00 less $150.00 plus the lesser of $1800.00 cost and $1250.00 less $50.00."
+        },
+        {
+          "form": "T2125",
+          "part": "Area D, Class 8",
+          "line": "5",
+          "amount": "4000.00",
+          "working": "Copy column 3. All equipment was used wholly for the business or farm."
+        },
+        {
+          "form": "T2125",
+          "part": "Area D",
+          "line": "9926",
+          "amount": "4000.00",
+          "working": "Total of column 5. Class 8 supplies the only amount."
+        },
+        {
+          "form": "T2125",
+          "part": "Area A, Class 8",
+          "line": "2",
+          "amount": "6900.00",
+          "working": "Opening UCC from the asset records."
+        },
+        {
+          "form": "T2125",
+          "part": "Area A, Class 8",
+          "line": "5",
+          "amount": "4000.00",
+          "working": "Copy the business part of capped proceeds from Area D column 5."
+        },
+        {
+          "form": "T2125",
+          "part": "Area A, Class 8",
+          "line": "7",
+          "amount": "2900.00",
+          "working": "Add opening UCC and additions, if any, then subtract column 5."
+        },
+        {
+          "form": "T2125",
+          "part": "Area A, Class 8",
+          "line": "13",
+          "amount": "2900.00",
+          "working": "Copy column 7. Column 9 for immediate expensing is blank."
+        },
+        {
+          "form": "T2125",
+          "part": "Area A, Class 8",
+          "line": "19",
+          "amount": "2900.00",
+          "working": "Add column 13 and any RIIP adjustment from column 17. No other adjustments apply."
+        },
+        {
+          "form": "T2125",
+          "part": "Area A, Class 8",
+          "line": "21",
+          "amount": "580.00",
+          "working": "Claim the maximum for the full year. Multiply column 19 by 20% and cap at column 7."
+        },
+        {
+          "form": "T2125",
+          "part": "Area A, Class 8",
+          "line": "22",
+          "amount": "2320.00",
+          "working": "Subtract CCA in column 21 from the balance in column 7."
+        },
+        {
+          "form": "T2125",
+          "part": "Area A",
+          "line": "ii",
+          "amount": "580.00",
+          "working": "Sum the column 21 claims. Only one class is present."
+        },
+        {
+          "form": "T2125",
+          "line": "8000",
+          "amount": "55200.00",
+          "working": "Adjusted sales from the business records."
+        },
+        {
+          "form": "T2125",
+          "line": "8299",
+          "amount": "55200.00",
+          "working": "Add line 8000 and the recapture in 3O, if filled. Equipment gains go to Schedule 3."
+        },
+        {
+          "form": "T2125",
+          "line": "4A",
+          "amount": "55200.00",
+          "working": "Carry gross business income from line 8299. There is no cost of goods sold."
+        },
+        {
+          "form": "T2125",
+          "line": "8690",
+          "amount": "950.00",
+          "working": "Business insurance from the business records."
+        },
+        {
+          "form": "T2125",
+          "line": "8811",
+          "amount": "2200.00",
+          "working": "Supplies from the business records."
+        },
+        {
+          "form": "T2125",
+          "line": "8910",
+          "amount": "4600.00",
+          "working": "Business premises rent from the business records."
+        },
+        {
+          "form": "T2125",
+          "line": "9936",
+          "amount": "580.00",
+          "working": "Copy the current CCA total from Area A amount ii."
+        },
+        {
+          "form": "T2125",
+          "line": "9368",
+          "amount": "8330.00",
+          "working": "Add current expenses, CCA and any terminal loss."
+        },
+        {
+          "form": "T2125",
+          "line": "9369",
+          "amount": "46870.00",
+          "working": "Amount 4A minus the expense total on line 9368."
+        },
+        {
+          "form": "T2125",
+          "line": "5A",
+          "amount": "46870.00",
+          "working": "The sole owner reports all of line 9369."
+        },
+        {
+          "form": "T2125",
+          "line": "5C",
+          "amount": "46870.00",
+          "working": "Copy 5A. There is no rebate or partnership adjustment."
+        },
+        {
+          "form": "T2125",
+          "line": "5D",
+          "amount": "46870.00",
+          "working": "Copy 5C. The other deductions line 9943 is blank."
+        },
+        {
+          "form": "T2125",
+          "line": "9946",
+          "amount": "46870.00",
+          "working": "Copy 5D. No business-use-of-home expense is claimed."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "13599",
+          "amount": "4700.00",
+          "working": "Report the full gross price of each equipment disposition before selling costs."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "13800",
+          "amount": "500.00",
+          "working": "Add each gain after selling costs and capital cost. Floor the result for each item at zero."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "11",
+          "amount": "500.00",
+          "working": "Add equipment gains and any listed-share result."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "12",
+          "amount": "500.00",
+          "working": "Carry row 11 to Part 4."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "14",
+          "amount": "500.00",
+          "working": "Copy row 12. There is no deferral on line 16100."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "17",
+          "amount": "500.00",
+          "working": "Copy row 14. There are no slip gains or losses."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19100",
+          "amount": "500.00",
+          "working": "Copy row 17. There is no reduction in business investment loss."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19700",
+          "amount": "500.00",
+          "working": "Copy line 19100. No reserve is reported."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "22",
+          "amount": "500.00",
+          "working": "Copy line 19700 to Part 5."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "24",
+          "amount": "250.00",
+          "working": "Multiply row 22 by the printed 50% inclusion rate."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19900",
+          "amount": "250.00",
+          "working": "Copy row 24. Line 19890 is blank. Transfer a positive amount to T1 line 12700."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "A",
+          "count": 12,
+          "working": "CPP applies for all 12 months. None of conditions (a) to (h) applies."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "B",
+          "amount": "71300.00",
+          "working": "Printed 12-month first earnings maximum."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "C",
+          "amount": "9900.00",
+          "working": "Printed 12-month second-tier band."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "D",
+          "amount": "81200.00",
+          "working": "Printed 12-month second earnings maximum."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "E",
+          "amount": "3500.00",
+          "working": "Printed 12-month basic exemption."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "1",
+          "amount": "46870.00",
+          "working": "T1 row 27. The capital gain is excluded from CPP earnings."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "3",
+          "amount": "46870.00",
+          "working": "Carry row 1. There is no CPT20 election on row 2."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "4",
+          "amount": "46870.00",
+          "working": "Lesser of row 3 and Part 2 row D."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "5",
+          "amount": "71300.00",
+          "working": "First earnings maximum from Part 2 row B."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "6",
+          "amount": "0.00",
+          "working": "Row 4 less row 5, floored at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "7",
+          "amount": "46870.00",
+          "working": "Row 4 less row 6, floored at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "8",
+          "amount": "3500.00",
+          "working": "Basic exemption from Part 2 row E."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "9",
+          "amount": "43370.00",
+          "working": "Row 7 less row 8, floored at zero and capped at $67,800.00."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "10",
+          "amount": "4293.63",
+          "working": "Multiply row 9 by 9.9%, up to $6,712.20."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "11",
+          "amount": "867.40",
+          "working": "Multiply row 9 by 2%, up to $1,356.00."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "12",
+          "amount": "0.00",
+          "working": "Multiply row 6 by 8%, up to $792.00."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "13",
+          "amount": "867.40",
+          "working": "Add rows 11 and 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "14",
+          "amount": "5161.03",
+          "working": "Add rows 10 and 13. Transfer the CPP payable to T1 line 42100."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "15",
+          "amount": "2146.82",
+          "working": "Take 50% of row 10. Transfer to T1 line 31000."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "16",
+          "amount": "867.40",
+          "working": "Copy row 13 enhanced contributions."
+        },
+        {
+          "form": "S8",
+          "part": "Part 4",
+          "line": "17",
+          "amount": "3014.22",
+          "working": "Add rows 15 and 16. Transfer to T1 line 22200."
+        },
+        {
+          "form": "T1",
+          "line": "12700",
+          "amount": "250.00",
+          "working": "Copy the positive taxable gain from Schedule 3 line 19900."
+        },
+        {
+          "form": "T1",
+          "line": "21",
+          "amount": "250.00",
+          "working": "Add filled income lines above the self-employment section."
+        },
+        {
+          "form": "T1",
+          "line": "13499",
+          "amount": "55200.00",
+          "working": "Copy gross income from T2125 line 8299."
+        },
+        {
+          "form": "T1",
+          "line": "13500",
+          "amount": "46870.00",
+          "working": "Copy net income from T2125 line 9946."
+        },
+        {
+          "form": "T1",
+          "line": "27",
+          "amount": "46870.00",
+          "working": "Copy the only net self-employment amount, from line 13500."
+        },
+        {
+          "form": "T1",
+          "line": "28",
+          "amount": "47120.00",
+          "working": "Add net self-employment income to row 21 if it is filled."
+        },
+        {
+          "form": "T1",
+          "line": "15000",
+          "amount": "47120.00",
+          "working": "Copy row 28. No social payments were received."
+        },
+        {
+          "form": "T1",
+          "line": "34",
+          "amount": "47120.00",
+          "working": "Carry line 15000 to Step 3."
+        },
+        {
+          "form": "T1",
+          "line": "22200",
+          "amount": "3014.22",
+          "working": "Copy Schedule 8 Part 4 row 17."
+        },
+        {
+          "form": "T1",
+          "line": "23300",
+          "amount": "3014.22",
+          "working": "Add the applicable CPP deductions."
+        },
+        {
+          "form": "T1",
+          "line": "23400",
+          "amount": "44105.78",
+          "working": "Row 34 less deductions on line 23300."
+        },
+        {
+          "form": "T1",
+          "line": "23500",
+          "amount": "0.00",
+          "working": "Enter zero. The filer received no EI benefits, OAS or net federal supplements."
+        },
+        {
+          "form": "T1",
+          "line": "23600",
+          "amount": "44105.78",
+          "working": "Line 23400 less line 23500, floored at zero."
+        },
+        {
+          "form": "T1",
+          "line": "57",
+          "amount": "44105.78",
+          "working": "Carry net income from line 23600."
+        },
+        {
+          "form": "T1",
+          "line": "26000",
+          "amount": "44105.78",
+          "working": "Copy row 57. The deductions on line 25700 are blank."
+        },
+        {
+          "form": "T1",
+          "line": "70",
+          "amount": "44105.78",
+          "working": "Copy line 26000 into the applicable tax bracket."
+        },
+        {
+          "form": "T1",
+          "line": "71",
+          "amount": "0.00",
+          "working": "Printed threshold for the selected tax bracket."
+        },
+        {
+          "form": "T1",
+          "line": "72",
+          "amount": "44105.78",
+          "working": "Row 70 less row 71."
+        },
+        {
+          "form": "T1",
+          "line": "74",
+          "amount": "6395.34",
+          "working": "Multiply row 72 by the printed rate of 14.5%."
+        },
+        {
+          "form": "T1",
+          "line": "75",
+          "amount": "0.00",
+          "working": "Printed cumulative tax for the selected bracket."
+        },
+        {
+          "form": "T1",
+          "line": "76",
+          "amount": "6395.34",
+          "working": "Add rows 74 and 75."
+        },
+        {
+          "form": "T1",
+          "line": "30000",
+          "amount": "16129.00",
+          "working": "Use the printed maximum. Net income does not exceed $177,882.00."
+        },
+        {
+          "form": "T1",
+          "line": "84",
+          "amount": "16129.00",
+          "working": "Add the federal personal amounts claimed on the preceding lines."
+        },
+        {
+          "form": "T1",
+          "line": "85",
+          "amount": "16129.00",
+          "working": "Carry row 84."
+        },
+        {
+          "form": "T1",
+          "line": "31000",
+          "amount": "2146.82",
+          "working": "Copy the self-employment CPP credit from Schedule 8 Part 4 row 15."
+        },
+        {
+          "form": "T1",
+          "line": "96",
+          "amount": "2146.82",
+          "working": "Add completed federal CPP, EI and Canada employment credit amounts."
+        },
+        {
+          "form": "T1",
+          "line": "98",
+          "amount": "18275.82",
+          "working": "Add rows 85 and 96. The pension amount is blank."
+        },
+        {
+          "form": "T1",
+          "line": "101",
+          "amount": "18275.82",
+          "working": "Carry row 98. No disability credit amount is entered."
+        },
+        {
+          "form": "T1",
+          "line": "106",
+          "amount": "18275.82",
+          "working": "Carry row 101. The tuition and student loan lines are blank."
+        },
+        {
+          "form": "T1",
+          "line": "33500",
+          "amount": "18275.82",
+          "working": "Carry row 106. There is no medical expense amount."
+        },
+        {
+          "form": "T1",
+          "line": "33800",
+          "amount": "2649.99",
+          "working": "Multiply line 33500 by 14.5%."
+        },
+        {
+          "form": "T1",
+          "line": "34990",
+          "amount": "0.00",
+          "working": "Copy Federal Worksheet line 34990 row 7."
+        },
+        {
+          "form": "T1",
+          "line": "35000",
+          "amount": "2649.99",
+          "working": "Add line 33800 and the zero on line 34990. No gifts are claimed."
+        },
+        {
+          "form": "T1",
+          "line": "119",
+          "amount": "6395.34",
+          "working": "Copy federal tax from row 76."
+        },
+        {
+          "form": "T1",
+          "line": "40400",
+          "amount": "6395.34",
+          "working": "Carry row 119. There is no tax on split income."
+        },
+        {
+          "form": "T1",
+          "line": "122",
+          "amount": "2649.99",
+          "working": "Copy line 35000."
+        },
+        {
+          "form": "T1",
+          "line": "125",
+          "amount": "2649.99",
+          "working": "Carry row 122. No other deduction from basic federal tax applies."
+        },
+        {
+          "form": "T1",
+          "line": "42900",
+          "amount": "3745.35",
+          "working": "Line 40400 less row 125, floored at zero."
+        },
+        {
+          "form": "T1",
+          "line": "128",
+          "amount": "3745.35",
+          "working": "Copy line 42900. No federal surtax applies."
+        },
+        {
+          "form": "T1",
+          "line": "130",
+          "amount": "3745.35",
+          "working": "Copy row 128. There is no foreign tax credit."
+        },
+        {
+          "form": "T1",
+          "line": "132",
+          "amount": "3745.35",
+          "working": "Copy row 130. There is no investment tax credit recapture."
+        },
+        {
+          "form": "T1",
+          "line": "40600",
+          "amount": "3745.35",
+          "working": "Copy row 132. No logging credit applies."
+        },
+        {
+          "form": "T1",
+          "line": "41700",
+          "amount": "3745.35",
+          "working": "Copy line 40600. The credit subtotal on line 41600 is blank."
+        },
+        {
+          "form": "T1",
+          "line": "42000",
+          "amount": "3745.35",
+          "working": "Copy line 41700. No CWB advance or special tax applies."
+        },
+        {
+          "form": "T1",
+          "line": "143",
+          "amount": "3745.35",
+          "working": "Carry net federal tax from line 42000."
+        },
+        {
+          "form": "T1",
+          "line": "42100",
+          "amount": "5161.03",
+          "working": "Copy CPP payable from Schedule 8 Part 4 row 14."
+        },
+        {
+          "form": "T1",
+          "line": "42800",
+          "amount": "2359.14",
+          "working": "Copy Saskatchewan tax from SK428 row 82."
+        },
+        {
+          "form": "T1",
+          "line": "43500",
+          "amount": "11265.52",
+          "working": "Add net federal tax, CPP payable and Saskatchewan tax."
+        },
+        {
+          "form": "T1",
+          "line": "149",
+          "amount": "11265.52",
+          "working": "Carry line 43500."
+        },
+        {
+          "form": "T1",
+          "line": "167",
+          "amount": "11265.52",
+          "working": "Row 149 less line 48200 if filled."
+        },
+        {
+          "form": "T1",
+          "line": "48500",
+          "amount": "11265.52",
+          "working": "Enter the positive balance owing from row 167."
+        },
+        {
+          "form": "SK428",
+          "line": "1",
+          "amount": "44105.78",
+          "working": "Copy taxable income from T1 line 26000."
+        },
+        {
+          "form": "SK428",
+          "line": "2",
+          "amount": "44105.78",
+          "working": "Copy row 1 into the applicable bracket."
+        },
+        {
+          "form": "SK428",
+          "line": "3",
+          "amount": "0.00",
+          "working": "Printed threshold for the selected bracket."
+        },
+        {
+          "form": "SK428",
+          "line": "4",
+          "amount": "44105.78",
+          "working": "Row 2 less row 3."
+        },
+        {
+          "form": "SK428",
+          "line": "6",
+          "amount": "4631.11",
+          "working": "Multiply row 4 by the printed 10.5% rate."
+        },
+        {
+          "form": "SK428",
+          "line": "7",
+          "amount": "0.00",
+          "working": "Printed cumulative tax for the selected bracket."
+        },
+        {
+          "form": "SK428",
+          "line": "8",
+          "amount": "4631.11",
+          "working": "Add rows 6 and 7."
+        },
+        {
+          "form": "SK428",
+          "line": "58040",
+          "amount": "19491.00",
+          "working": "Printed Saskatchewan basic personal amount."
+        },
+        {
+          "form": "SK428",
+          "line": "20",
+          "amount": "19491.00",
+          "working": "Add the filled Saskatchewan personal amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "21",
+          "amount": "19491.00",
+          "working": "Carry row 20."
+        },
+        {
+          "form": "SK428",
+          "line": "58280",
+          "amount": "2146.82",
+          "working": "Copy the self-employment CPP credit from T1 line 31000."
+        },
+        {
+          "form": "SK428",
+          "line": "31",
+          "amount": "2146.82",
+          "working": "Add the filled CPP and EI amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "32",
+          "amount": "21637.82",
+          "working": "Add rows 21 and 31."
+        },
+        {
+          "form": "SK428",
+          "line": "35",
+          "amount": "21637.82",
+          "working": "Carry row 32. No pension or disability amount applies."
+        },
+        {
+          "form": "SK428",
+          "line": "38",
+          "amount": "21637.82",
+          "working": "Carry row 35. There is no interest on a student loan or tuition claim."
+        },
+        {
+          "form": "SK428",
+          "line": "42",
+          "amount": "21637.82",
+          "working": "Carry row 38. There is no transfer or other credit base."
+        },
+        {
+          "form": "SK428",
+          "line": "58800",
+          "amount": "21637.82",
+          "working": "Carry row 42. There are no medical expenses to claim."
+        },
+        {
+          "form": "SK428",
+          "line": "58840",
+          "amount": "2271.97",
+          "working": "Multiply line 58800 by 10.5%."
+        },
+        {
+          "form": "SK428",
+          "line": "61500",
+          "amount": "2271.97",
+          "working": "Copy line 58840. No gifts are claimed."
+        },
+        {
+          "form": "SK428",
+          "line": "58",
+          "amount": "4631.11",
+          "working": "Copy Saskatchewan tax from row 8."
+        },
+        {
+          "form": "SK428",
+          "line": "60",
+          "amount": "4631.11",
+          "working": "Copy row 58. The farm and small business capital gains credit line is blank."
+        },
+        {
+          "form": "SK428",
+          "line": "62",
+          "amount": "4631.11",
+          "working": "Copy row 60. There is no tax on split income."
+        },
+        {
+          "form": "SK428",
+          "line": "63",
+          "amount": "2271.97",
+          "working": "Copy line 61500."
+        },
+        {
+          "form": "SK428",
+          "line": "66",
+          "amount": "2271.97",
+          "working": "Carry row 63. No dividend credit or minimum tax carryover applies."
+        },
+        {
+          "form": "SK428",
+          "line": "67",
+          "amount": "2359.14",
+          "working": "Row 62 less row 66, floored at zero."
+        },
+        {
+          "form": "SK428",
+          "line": "69",
+          "amount": "2359.14",
+          "working": "Carry row 67. The T691 calculation gives no minimum tax."
+        },
+        {
+          "form": "SK428",
+          "line": "71",
+          "amount": "2359.14",
+          "working": "Carry row 69. No foreign tax credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "74",
+          "amount": "2359.14",
+          "working": "Carry row 71. No political contributions credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "78",
+          "amount": "2359.14",
+          "working": "Carry row 74. No labour-sponsored venture capital credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "80",
+          "amount": "2359.14",
+          "working": "Carry row 78. No mineral exploration credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "82",
+          "amount": "2359.14",
+          "working": "Carry row 80. No graduate tuition credit applies. Transfer to T1 line 42800."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "1",
+          "amount": "2649.99",
+          "working": "Copy federal non-refundable tax credits from T1 line 33800."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "3",
+          "amount": "2649.99",
+          "working": "Copy row 1. There is no Schedule 9 amount."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "4",
+          "amount": "8319.38",
+          "working": "Printed threshold for the top-up tax credit."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "5",
+          "amount": "0.00",
+          "working": "Row 3 less row 4, floored at zero."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "7",
+          "amount": "0.00",
+          "working": "Multiply the zero on row 5 by 3.45%."
+        }
+      ],
+      "checklist": [
+        {
+          "code": "BUSINESS_CCA_BALANCES",
+          "message": "Keep column 22 of Area A for each class next year. If you chose less than the maximum, a larger claim may reduce your tax or CPP now. Claiming more leaves less for future years. List each item on Schedule 3 with its description and the year you acquired it. If part of the price is still unpaid, check whether a reserve could defer tax on a gain.",
+          "field": "businessCca",
+          "cra": null
+        },
+        {
+          "code": "BUSINESS_COSTS_OMITTED",
+          "message": "This estimate leaves out motor vehicle expenses and CCA on anything you did not enter. Check whether claiming eligible costs would reduce your tax.",
+          "field": "selfEmployment",
+          "cra": null
+        },
+        {
+          "code": "BUSINESS_DEADLINES",
+          "message": "File your 2025 return by June 15, 2026. Pay any balance by April 30, 2026.",
+          "field": "selfEmployment",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        },
+        {
+          "code": "PAYMENT_DUE",
+          "cra": "T1 line 48500",
+          "field": null,
+          "message": "The due date for a 2025 balance owing is April 30, 2026."
+        }
+      ]
+    },
+    {
+      "path": "rental-sale/05-half-owner-keeps-second-rental",
+      "title": "Landlord who sold a shared rental",
+      "input": {
+        "birthYear": 1989,
+        "birthMonth": 6,
+        "t4Slips": [
+          {
+            "box10": "SK",
+            "box14": "57000.00",
+            "box16": "3183.25",
+            "box16A": "0.00",
+            "box18": "934.80",
+            "box22": "12200.00",
+            "box24": "57000.00",
+            "box26": "57000.00"
+          }
+        ],
+        "rrsp": null,
+        "rentalIncome": {
+          "grossRents": "8400.00",
+          "otherIncome": "0.00",
+          "expenses": {
+            "advertising": "0.00",
+            "insurance": "1100.00",
+            "interestAndBankCharges": "0.00",
+            "office": "0.00",
+            "professionalFees": "0.00",
+            "management": "0.00",
+            "repairs": "14000.00",
+            "salaries": "0.00",
+            "propertyTaxes": "1300.00",
+            "travel": "0.00",
+            "utilities": "0.00",
+            "other": "0.00"
+          },
+          "personalPortion": "0.00",
+          "meetsConditions": true,
+          "ownershipPercent": "50",
+          "coOwnerExpenses": "0.00",
+          "additionalProperties": [
+            {
+              "grossRents": "16800.00",
+              "otherIncome": "0.00",
+              "expenses": {
+                "advertising": "0.00",
+                "insurance": "1400.00",
+                "interestAndBankCharges": "0.00",
+                "office": "0.00",
+                "professionalFees": "0.00",
+                "management": "0.00",
+                "repairs": "5500.00",
+                "salaries": "0.00",
+                "propertyTaxes": "3700.00",
+                "travel": "0.00",
+                "utilities": "0.00",
+                "other": "0.00"
+              },
+              "personalPortion": "0.00",
+              "meetsConditions": true
+            }
+          ],
+          "cca": {
+            "classes": [
+              {
+                "class": "1",
+                "openingUcc": "105000.00",
+                "additions": "0.00",
+                "claim": "0.00",
+                "dispositions": [
+                  {
+                    "yearAcquired": 2019,
+                    "capitalCost": "112000.00",
+                    "proceeds": "110000.00",
+                    "sellingExpenses": "2000.00",
+                    "meetsConditions": true,
+                    "housingUnit": true,
+                    "land": {
+                      "adjustedCostBase": "37000.00",
+                      "proceeds": "53000.00",
+                      "sellingExpenses": "1000.00"
+                    }
+                  }
+                ],
+                "hasPropertyAtYearEnd": false,
+                "rentalGroup": 1
+              },
+              {
+                "class": "1",
+                "openingUcc": "174000.00",
+                "additions": "0.00",
+                "claim": null
+              }
+            ],
+            "landAdditions": "0.00",
+            "meetsConditions": true
+          }
+        }
+      },
+      "lines": [
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "8141",
+          "amount": "8400.00",
+          "working": "Enter the whole gross rent earned while the property was rented in 2025."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "8299",
+          "amount": "8400.00",
+          "working": "Copy line 8141. There was no other rental income."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "8690",
+          "amount": "1100.00",
+          "working": "Enter insurance premiums for the period the property was rented."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "8960",
+          "amount": "14000.00",
+          "working": "Enter repairs and maintenance for the period the property was rented."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "9180",
+          "amount": "1300.00",
+          "working": "Enter property taxes for the period the property was rented."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "A",
+          "amount": "16400.00",
+          "working": "Add the operating expenses entered above."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "1",
+          "amount": "16400.00",
+          "working": "Copy amount A. No personal or non-compliant short-term rental portions apply."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "9369",
+          "amount": "-8000.00",
+          "working": "Subtract deductible expenses on amount 1 from gross rent on line 8299."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "2",
+          "amount": "-4000.00",
+          "working": "Multiply line 9369 by the taxpayer's 50% share."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "9945",
+          "amount": "0.00",
+          "working": "The co-owner has no separately deductible expenses."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "3",
+          "amount": "-4000.00",
+          "working": "Subtract line 9945 from the co-owner's share on amount 2."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "9947",
+          "amount": "3000.00",
+          "working": "Enter the absolute value of the negative Area A column 7 balance for the building sold."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "4",
+          "amount": "-1000.00",
+          "working": "Start from amount 3 and add any recapture on line 9947."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 1",
+          "line": "5",
+          "amount": "-1000.00",
+          "working": "Subtract any terminal loss on line 9948 from amount 4."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 2",
+          "line": "8141",
+          "amount": "16800.00",
+          "working": "Enter the whole gross rent earned while the property was rented in 2025."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 2",
+          "line": "8299",
+          "amount": "16800.00",
+          "working": "Copy line 8141. There was no other rental income."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 2",
+          "line": "8690",
+          "amount": "1400.00",
+          "working": "Enter insurance premiums for the period the property was rented."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 2",
+          "line": "8960",
+          "amount": "5500.00",
+          "working": "Enter repairs and maintenance for the period the property was rented."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 2",
+          "line": "9180",
+          "amount": "3700.00",
+          "working": "Enter property taxes for the period the property was rented."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 2",
+          "line": "A",
+          "amount": "10600.00",
+          "working": "Add the operating expenses entered above."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 2",
+          "line": "1",
+          "amount": "10600.00",
+          "working": "Copy amount A. No personal or non-compliant short-term rental portions apply."
+        },
+        {
+          "form": "T776",
+          "part": "Rental 2",
+          "line": "9369",
+          "amount": "6200.00",
+          "working": "Subtract deductible expenses on amount 1 from gross rent on line 8299."
+        },
+        {
+          "form": "T776",
+          "line": "8299",
+          "amount": "25200.00",
+          "working": "Add line 8299 for both rental groups before splitting ownership."
+        },
+        {
+          "form": "T776",
+          "line": "5",
+          "amount": "5200.00",
+          "working": "Add Rental 1 amount 5 and Rental 2 line 9369. Rental 2 has no recapture or terminal loss."
+        },
+        {
+          "form": "T776",
+          "line": "9936",
+          "amount": "5200.00",
+          "working": "Copy Area A amount ii. It is already the owner's share."
+        },
+        {
+          "form": "T776",
+          "line": "6",
+          "amount": "0.00",
+          "working": "Subtract line 9936 from amount 5."
+        },
+        {
+          "form": "T776",
+          "line": "9946",
+          "amount": "0.00",
+          "working": "Copy amount 6 to T1 line 12600."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1",
+          "line": "2",
+          "amount": "105000.00",
+          "working": "Copy the opening undepreciated capital cost for this class."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1",
+          "line": "5",
+          "amount": "108000.00",
+          "working": "Copy capped rental proceeds from Area E column 5."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1",
+          "line": "7",
+          "amount": "-3000.00",
+          "working": "Subtract the disposition amount in column 5 from opening UCC. There were no additions."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1",
+          "line": "21",
+          "amount": "0.00",
+          "working": "No CCA is available. No property remains in the disposed class."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1",
+          "line": "23",
+          "amount": "0.00",
+          "working": "Copy the zero from column 21."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1",
+          "line": "24",
+          "amount": "0.00",
+          "working": "The negative balance is recaptured on line 9947. Enter zero because the class is closed."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1, building 2",
+          "line": "2",
+          "amount": "174000.00",
+          "working": "Copy the opening undepreciated capital cost for this class."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1, building 2",
+          "line": "7",
+          "amount": "174000.00",
+          "working": "Copy opening UCC. There were no additions or disposals in this class."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1, building 2",
+          "line": "13",
+          "amount": "174000.00",
+          "working": "Copy column 7. There was no immediate expensing."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1, building 2",
+          "line": "19",
+          "amount": "174000.00",
+          "working": "Copy column 13. No adjustments for current-year additions apply."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1, building 2",
+          "line": "21",
+          "amount": "5200.00",
+          "working": "At 4%, the retained class maximum is $6960.00. Limit CCA to $5200.00, the combined pre-CCA rental income."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1, building 2",
+          "line": "23",
+          "amount": "5200.00",
+          "working": "Copy column 21. No non-compliant short-term rental amount applies."
+        },
+        {
+          "form": "T776",
+          "part": "Area A, Class 1, building 2",
+          "line": "24",
+          "amount": "168800.00",
+          "working": "Subtract the CCA claim in column 23 from column 7."
+        },
+        {
+          "form": "T776",
+          "part": "Area A",
+          "line": "ii",
+          "amount": "5200.00",
+          "working": "Add the claims in Area A column 23, including zeros for disposed classes."
+        },
+        {
+          "form": "T776",
+          "part": "Area E, Class 1",
+          "line": "3",
+          "amount": "108000.00",
+          "working": "Use the lesser of $112000.00 cost and $108000.00 proceeds after $2000.00 selling costs."
+        },
+        {
+          "form": "T776",
+          "part": "Area E, Class 1",
+          "line": "5",
+          "amount": "108000.00",
+          "working": "Copy column 3. The property was used entirely to earn rent."
+        },
+        {
+          "form": "T776",
+          "part": "Area E",
+          "line": "9928",
+          "amount": "108000.00",
+          "working": "Add the rental proceeds in column 5."
+        },
+        {
+          "form": "T776",
+          "part": "Area F",
+          "line": "9924",
+          "amount": "53000.00",
+          "working": "Use the land proceeds before selling costs, after Calculation A where applicable."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "17905",
+          "count": 0,
+          "working": "No. The Canadian housing unit sold was held for at least 365 consecutive days."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "13599",
+          "amount": "163000.00",
+          "working": "Add the gross selling prices: $110000.00 + $53000.00."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "13800",
+          "amount": "15000.00",
+          "working": "Add the component gains. Land proceeds of $53000.00 less $37000.00 cost and $1000.00 selling costs give $15000.00. The building gain is $0.00 after subtracting $112000.00 cost and $2000.00 selling costs from $110000.00 proceeds and flooring at zero."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "11",
+          "amount": "15000.00",
+          "working": "Carry the gain or loss on line 13800. No other Part 3 categories have entries."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "12",
+          "amount": "15000.00",
+          "working": "Copy row 11."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "14",
+          "amount": "15000.00",
+          "working": "Carry row 12. There is no deferral."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "17",
+          "amount": "15000.00",
+          "working": "Carry row 14. There are no gains or losses from slips."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19100",
+          "amount": "15000.00",
+          "working": "Carry row 17. No business investment loss adjustment applies."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19700",
+          "amount": "15000.00",
+          "working": "Carry line 19100. There is no reserve."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "22",
+          "amount": "15000.00",
+          "working": "Copy line 19700."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "24",
+          "amount": "7500.00",
+          "working": "Multiply row 22 by the printed 50% inclusion rate."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19900",
+          "amount": "7500.00",
+          "working": "Carry row 24. There are no qualifying partnership dispositions."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "A",
+          "count": 12,
+          "working": "CPP applies for all 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "B",
+          "amount": "71300.00",
+          "working": "First CPP earnings ceiling for 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "C",
+          "amount": "9900.00",
+          "working": "Maximum earnings slice subject to CPP2 for 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "D",
+          "amount": "81200.00",
+          "working": "Second CPP earnings ceiling for 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "E",
+          "amount": "3500.00",
+          "working": "Basic CPP exemption for 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "1",
+          "amount": "57000.00",
+          "working": "Copy pensionable earnings from T4 box 26."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "2",
+          "amount": "57000.00",
+          "working": "Take the lesser of row 1 and the Part 2 line D ceiling."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "3",
+          "amount": "71300.00",
+          "working": "Copy the Part 2 line B ceiling."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "4",
+          "amount": "0.00",
+          "working": "Subtract row 3 from row 2 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "5",
+          "amount": "57000.00",
+          "working": "Subtract row 4 from row 2."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "6",
+          "amount": "3500.00",
+          "working": "Copy the Part 2 line E exemption."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "7",
+          "amount": "53500.00",
+          "working": "Subtract row 6 from row 5 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "8",
+          "amount": "3183.25",
+          "working": "Copy CPP contributions from T4 box 16."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "9",
+          "amount": "2648.25",
+          "working": "Multiply row 8 by the printed 83.1933% base share."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "10",
+          "amount": "535.00",
+          "working": "Subtract actual base CPP on row 9 from row 8."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "11",
+          "amount": "2648.25",
+          "working": "Multiply row 7 by 4.95% for required base CPP."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "12",
+          "amount": "535.00",
+          "working": "Multiply row 7 by 1% for required first additional CPP."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "13",
+          "amount": "3183.25",
+          "working": "Add rows 11 and 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "14",
+          "amount": "2648.25",
+          "working": "Copy actual base CPP from row 9."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "15",
+          "amount": "2648.25",
+          "working": "Copy required base CPP from row 11."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "16",
+          "amount": "0.00",
+          "working": "Subtract row 15 from row 14."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "17",
+          "amount": "535.00",
+          "working": "Copy actual first additional CPP from row 10."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "18",
+          "amount": "535.00",
+          "working": "Copy required first additional CPP from row 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "19",
+          "amount": "0.00",
+          "working": "Subtract row 18 from row 17."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "20",
+          "amount": "0.00",
+          "working": "Add the differences on rows 16 and 19."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "21",
+          "amount": "0.00",
+          "working": "Copy CPP2 from T4 box 16A."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "22",
+          "amount": "0.00",
+          "working": "Multiply row 4 by 4% for required CPP2."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "23",
+          "amount": "0.00",
+          "working": "Subtract row 22 from row 21."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "24",
+          "amount": "0.00",
+          "working": "Add rows 20 and 23. Continue at Part 3b."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "30",
+          "amount": "2648.25",
+          "working": "Copy Part 3 row 15 because Part 3 row 16 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "36",
+          "amount": "2648.25",
+          "working": "Copy row 30 directly to row 36 for the base CPP credit."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "37",
+          "amount": "535.00",
+          "working": "Copy Part 3 row 18 because Part 3 row 19 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "43",
+          "amount": "535.00",
+          "working": "Copy row 37 directly to row 43."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "44",
+          "amount": "0.00",
+          "working": "Copy Part 3 row 22 because Part 3 row 23 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "47",
+          "amount": "0.00",
+          "working": "Copy row 44 directly to row 47."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "48",
+          "amount": "535.00",
+          "working": "Add rows 43 and 47 for the enhanced CPP deduction."
+        },
+        {
+          "form": "T2204",
+          "line": "1",
+          "amount": "57000.00",
+          "working": "Copy insurable earnings from T4 box 24."
+        },
+        {
+          "form": "T2204",
+          "line": "3",
+          "amount": "57000.00",
+          "working": "Carry Saskatchewan insurable earnings up to 65,700.00."
+        },
+        {
+          "form": "T2204",
+          "line": "4",
+          "amount": "934.80",
+          "working": "Copy EI premiums from T4 box 18."
+        },
+        {
+          "form": "T2204",
+          "line": "6",
+          "amount": "934.80",
+          "working": "Copy row 4. There are no self-employed premiums."
+        },
+        {
+          "form": "T2204",
+          "line": "7",
+          "amount": "55000.00",
+          "working": "Subtract 2,000.00 from row 3 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "8",
+          "amount": "0.00",
+          "working": "Subtract row 7 from row 6 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "9",
+          "amount": "934.80",
+          "working": "Copy actual premiums from row 4."
+        },
+        {
+          "form": "T2204",
+          "line": "10",
+          "amount": "934.80",
+          "working": "Multiply row 1 by 1.64%, up to 1,077.48."
+        },
+        {
+          "form": "T2204",
+          "line": "12",
+          "amount": "934.80",
+          "working": "Copy required premiums outside Quebec from row 10."
+        },
+        {
+          "form": "T2204",
+          "line": "13",
+          "amount": "0.00",
+          "working": "Subtract row 12 from row 9 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "14",
+          "amount": "0.00",
+          "working": "Take the greater of rows 8 and 13."
+        },
+        {
+          "form": "T2204",
+          "line": "15",
+          "amount": "0.00",
+          "working": "Take the lesser of rows 9 and 14."
+        },
+        {
+          "form": "T2204",
+          "line": "16",
+          "amount": "934.80",
+          "working": "Take the least of rows 7, 9 and 12."
+        },
+        {
+          "form": "T1",
+          "line": "10100",
+          "amount": "57000.00",
+          "working": "Copy employment income from T4 box 14."
+        },
+        {
+          "form": "T1",
+          "line": "12599",
+          "amount": "25200.00",
+          "working": "Copy gross rents from T776 line 8299 before splitting ownership."
+        },
+        {
+          "form": "T1",
+          "line": "12600",
+          "amount": "0.00",
+          "working": "Copy the taxpayer's net result from T776 line 9946."
+        },
+        {
+          "form": "T1",
+          "line": "12700",
+          "amount": "7500.00",
+          "working": "Copy the positive taxable capital gain from Schedule 3 line 19900."
+        },
+        {
+          "form": "T1",
+          "line": "21",
+          "amount": "64500.00",
+          "working": "Add taxable income on rows 1 through 20. Gross rental income is informational."
+        },
+        {
+          "form": "T1",
+          "line": "28",
+          "amount": "64500.00",
+          "working": "Carry row 21. There is no self-employment income."
+        },
+        {
+          "form": "T1",
+          "line": "15000",
+          "amount": "64500.00",
+          "working": "Carry row 28. There are no other payments on row 32."
+        },
+        {
+          "form": "T1",
+          "line": "34",
+          "amount": "64500.00",
+          "working": "Copy total income from line 15000."
+        },
+        {
+          "form": "T1",
+          "line": "22215",
+          "amount": "535.00",
+          "working": "Copy the enhanced employment CPP deduction from Schedule 8 Part 3b row 48."
+        },
+        {
+          "form": "T1",
+          "line": "23300",
+          "amount": "535.00",
+          "working": "Add the applicable deductions. Only line 22215 is filled."
+        },
+        {
+          "form": "T1",
+          "line": "23400",
+          "amount": "63965.00",
+          "working": "Subtract deductions on line 23300, if any, from row 34."
+        },
+        {
+          "form": "T1",
+          "line": "23500",
+          "amount": "0.00",
+          "working": "Enter zero as instructed. There is no OAS or EI repayment."
+        },
+        {
+          "form": "T1",
+          "line": "23600",
+          "amount": "63965.00",
+          "working": "Subtract the social benefits repayment on line 23500 from line 23400, floored at zero."
+        },
+        {
+          "form": "T1",
+          "line": "57",
+          "amount": "63965.00",
+          "working": "Copy line 23600."
+        },
+        {
+          "form": "T1",
+          "line": "26000",
+          "amount": "63965.00",
+          "working": "Carry row 57. None of the taxable income deductions applies."
+        },
+        {
+          "form": "T1",
+          "line": "70",
+          "amount": "63965.00",
+          "working": "Enter taxable income in the applicable bracket column."
+        },
+        {
+          "form": "T1",
+          "line": "71",
+          "amount": "57375.00",
+          "working": "Use the printed lower limit for the selected bracket."
+        },
+        {
+          "form": "T1",
+          "line": "72",
+          "amount": "6590.00",
+          "working": "Subtract row 71 from row 70."
+        },
+        {
+          "form": "T1",
+          "line": "74",
+          "amount": "1350.95",
+          "working": "Multiply row 72 by the printed 20.500% bracket rate."
+        },
+        {
+          "form": "T1",
+          "line": "75",
+          "amount": "8319.38",
+          "working": "Use the printed base tax in the selected bracket."
+        },
+        {
+          "form": "T1",
+          "line": "76",
+          "amount": "9670.33",
+          "working": "Add the tax on the slice at row 74 to the base tax at row 75."
+        },
+        {
+          "form": "T1",
+          "line": "30000",
+          "amount": "16129.00",
+          "working": "Use the printed maximum for net income of 177,882.00 or less."
+        },
+        {
+          "form": "T1",
+          "line": "84",
+          "amount": "16129.00",
+          "working": "Add the applicable personal amounts above."
+        },
+        {
+          "form": "T1",
+          "line": "85",
+          "amount": "16129.00",
+          "working": "Copy row 84."
+        },
+        {
+          "form": "T1",
+          "line": "30800",
+          "amount": "2648.25",
+          "working": "Copy the base CPP credit from Schedule 8 Part 3b row 36."
+        },
+        {
+          "form": "T1",
+          "line": "31200",
+          "amount": "934.80",
+          "working": "Copy the allowable EI credit from T2204 row 16."
+        },
+        {
+          "form": "T1",
+          "line": "31260",
+          "amount": "1471.00",
+          "working": "Take the lesser of employment income and the printed 1,471.00 maximum."
+        },
+        {
+          "form": "T1",
+          "line": "96",
+          "amount": "5054.05",
+          "working": "Add the employment CPP, EI and Canada employment amounts."
+        },
+        {
+          "form": "T1",
+          "line": "98",
+          "amount": "21183.05",
+          "working": "Add row 85 and any employment and pension amounts."
+        },
+        {
+          "form": "T1",
+          "line": "101",
+          "amount": "21183.05",
+          "working": "Carry row 98. No disability amounts apply."
+        },
+        {
+          "form": "T1",
+          "line": "106",
+          "amount": "21183.05",
+          "working": "Carry row 101. No other credits apply on rows 102 to 105."
+        },
+        {
+          "form": "T1",
+          "line": "33500",
+          "amount": "21183.05",
+          "working": "Carry row 106. No medical expense amounts are claimed."
+        },
+        {
+          "form": "T1",
+          "line": "33800",
+          "amount": "3071.54",
+          "working": "Multiply line 33500 by the printed 14.5% credit rate."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "1",
+          "amount": "3071.54",
+          "working": "Copy T1 line 33800."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "3",
+          "amount": "3071.54",
+          "working": "Carry row 1. There are no amounts from Schedule 9."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "4",
+          "amount": "8319.38",
+          "working": "Use the printed top-up threshold."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "5",
+          "amount": "0.00",
+          "working": "Subtract row 4 from row 3 and floor at zero."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "7",
+          "amount": "0.00",
+          "working": "Multiply row 5 by the printed 3.45%."
+        },
+        {
+          "form": "T1",
+          "line": "34990",
+          "amount": "0.00",
+          "working": "Copy the top-up worksheet row 7."
+        },
+        {
+          "form": "T1",
+          "line": "35000",
+          "amount": "3071.54",
+          "working": "Add lines 33800 and 34990. No donations are claimed."
+        },
+        {
+          "form": "T1",
+          "line": "119",
+          "amount": "9670.33",
+          "working": "Copy federal tax on taxable income from row 76."
+        },
+        {
+          "form": "T1",
+          "line": "40400",
+          "amount": "9670.33",
+          "working": "Carry row 119. No tax on split income applies."
+        },
+        {
+          "form": "T1",
+          "line": "122",
+          "amount": "3071.54",
+          "working": "Copy the total federal credits from line 35000."
+        },
+        {
+          "form": "T1",
+          "line": "125",
+          "amount": "3071.54",
+          "working": "Carry row 122. No dividend credit or minimum tax carryover applies."
+        },
+        {
+          "form": "T1",
+          "line": "42900",
+          "amount": "6598.79",
+          "working": "Subtract row 125 from line 40400 and floor at zero."
+        },
+        {
+          "form": "T1",
+          "line": "128",
+          "amount": "6598.79",
+          "working": "Carry line 42900. No federal surtax applies."
+        },
+        {
+          "form": "T1",
+          "line": "130",
+          "amount": "6598.79",
+          "working": "Carry row 128. No federal foreign tax credit applies."
+        },
+        {
+          "form": "T1",
+          "line": "132",
+          "amount": "6598.79",
+          "working": "Carry row 130. No investment tax credit is recaptured."
+        },
+        {
+          "form": "T1",
+          "line": "40600",
+          "amount": "6598.79",
+          "working": "Carry row 132. No federal logging tax credit applies."
+        },
+        {
+          "form": "T1",
+          "line": "41700",
+          "amount": "6598.79",
+          "working": "Carry line 40600. No credits feed line 41600."
+        },
+        {
+          "form": "T1",
+          "line": "42000",
+          "amount": "6598.79",
+          "working": "Carry line 41700. No advanced Canada workers benefit or special tax applies."
+        },
+        {
+          "form": "SK428",
+          "line": "1",
+          "amount": "63965.00",
+          "working": "Copy taxable income from T1 line 26000."
+        },
+        {
+          "form": "SK428",
+          "line": "2",
+          "amount": "63965.00",
+          "working": "Enter taxable income in the applicable bracket column."
+        },
+        {
+          "form": "SK428",
+          "line": "3",
+          "amount": "53463.00",
+          "working": "Use the printed lower limit for the selected bracket."
+        },
+        {
+          "form": "SK428",
+          "line": "4",
+          "amount": "10502.00",
+          "working": "Subtract row 3 from row 2."
+        },
+        {
+          "form": "SK428",
+          "line": "6",
+          "amount": "1312.75",
+          "working": "Multiply row 4 by the printed 12.500% bracket rate."
+        },
+        {
+          "form": "SK428",
+          "line": "7",
+          "amount": "5613.62",
+          "working": "Use the printed base tax in the selected bracket."
+        },
+        {
+          "form": "SK428",
+          "line": "8",
+          "amount": "6926.37",
+          "working": "Add the tax on the slice at row 6 to the base tax at row 7."
+        },
+        {
+          "form": "SK428",
+          "line": "58040",
+          "amount": "19491.00",
+          "working": "Use the printed Saskatchewan basic personal amount."
+        },
+        {
+          "form": "SK428",
+          "line": "20",
+          "amount": "19491.00",
+          "working": "Add the applicable Saskatchewan personal amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "21",
+          "amount": "19491.00",
+          "working": "Copy row 20."
+        },
+        {
+          "form": "SK428",
+          "line": "58240",
+          "amount": "2648.25",
+          "working": "Copy the base CPP credit from T1 line 30800."
+        },
+        {
+          "form": "SK428",
+          "line": "58300",
+          "amount": "934.80",
+          "working": "Copy the EI credit from T1 line 31200."
+        },
+        {
+          "form": "SK428",
+          "line": "31",
+          "amount": "3583.05",
+          "working": "Add the applicable CPP and EI amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "32",
+          "amount": "23074.05",
+          "working": "Add row 21 and any CPP and EI amounts on row 31."
+        },
+        {
+          "form": "SK428",
+          "line": "35",
+          "amount": "23074.05",
+          "working": "Add row 32 and any pension income amount. No caregiver amount applies."
+        },
+        {
+          "form": "SK428",
+          "line": "38",
+          "amount": "23074.05",
+          "working": "Carry row 35. No disability amount applies."
+        },
+        {
+          "form": "SK428",
+          "line": "42",
+          "amount": "23074.05",
+          "working": "Carry row 38. No interest, tuition or transfer credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "58800",
+          "amount": "23074.05",
+          "working": "Carry row 42. There is no medical expense claim."
+        },
+        {
+          "form": "SK428",
+          "line": "58840",
+          "amount": "2422.78",
+          "working": "Apply the printed 10.5% Saskatchewan rate to line 58800."
+        },
+        {
+          "form": "SK428",
+          "line": "61500",
+          "amount": "2422.78",
+          "working": "Carry line 58840. No donation credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "58",
+          "amount": "6926.37",
+          "working": "Copy the tax on taxable income from row 8."
+        },
+        {
+          "form": "SK428",
+          "line": "60",
+          "amount": "6926.37",
+          "working": "Carry row 58. No farm or small business capital gains credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "62",
+          "amount": "6926.37",
+          "working": "Carry row 60. No tax on split income applies."
+        },
+        {
+          "form": "SK428",
+          "line": "63",
+          "amount": "2422.78",
+          "working": "Copy Saskatchewan non-refundable credits from line 61500."
+        },
+        {
+          "form": "SK428",
+          "line": "66",
+          "amount": "2422.78",
+          "working": "Carry row 63. No dividend credit or minimum tax carryover applies."
+        },
+        {
+          "form": "SK428",
+          "line": "67",
+          "amount": "4503.59",
+          "working": "Subtract row 66 from row 62 and floor at zero."
+        },
+        {
+          "form": "SK428",
+          "line": "69",
+          "amount": "4503.59",
+          "working": "Carry row 67. No Saskatchewan minimum tax applies."
+        },
+        {
+          "form": "SK428",
+          "line": "71",
+          "amount": "4503.59",
+          "working": "Carry row 69. No provincial foreign tax credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "74",
+          "amount": "4503.59",
+          "working": "Carry row 71. No political contribution credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "78",
+          "amount": "4503.59",
+          "working": "Carry row 74. No labour-sponsored venture capital credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "80",
+          "amount": "4503.59",
+          "working": "Carry row 78. No mineral exploration credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "82",
+          "amount": "4503.59",
+          "working": "Carry row 80. No graduate tuition credit applies. Transfer to T1 line 42800."
+        },
+        {
+          "form": "T1",
+          "line": "143",
+          "amount": "6598.79",
+          "working": "Copy federal net tax from line 42000."
+        },
+        {
+          "form": "T1",
+          "line": "42800",
+          "amount": "4503.59",
+          "working": "Copy Saskatchewan tax from SK428 row 82."
+        },
+        {
+          "form": "T1",
+          "line": "43500",
+          "amount": "11102.38",
+          "working": "Add federal and Saskatchewan tax and any social benefits repayment."
+        },
+        {
+          "form": "T1",
+          "line": "149",
+          "amount": "11102.38",
+          "working": "Copy total payable from line 43500."
+        },
+        {
+          "form": "T1",
+          "line": "43700",
+          "amount": "12200.00",
+          "working": "Copy income tax deducted from T4 box 22."
+        },
+        {
+          "form": "T1",
+          "line": "48200",
+          "amount": "12200.00",
+          "working": "Carry line 43700. No other refundable credits apply."
+        },
+        {
+          "form": "T1",
+          "line": "167",
+          "amount": "-1097.62",
+          "working": "Subtract total credits on line 48200 from row 149."
+        },
+        {
+          "form": "T1",
+          "line": "48400",
+          "amount": "1097.62",
+          "working": "Enter the magnitude of the negative amount on row 167."
+        }
+      ],
+      "checklist": [
+        {
+          "code": "RENTAL_SALES",
+          "message": "Report each sale on Schedule 3 and Form T776. Keep records of how you split the price and costs. If this was your last year renting, mark the final year in Part 1 of Form T776. Check any eligible costs you left out as they may reduce your tax. The CRA pages we checked do not say how to claim a penalty for paying off a mortgage early because of a sale. Ask the CRA before you file. It could lower your tax.",
+          "field": "rentalIncome.cca",
+          "cra": null
+        },
+        {
+          "code": "RENTAL_CO_OWNERS",
+          "message": "Complete Part 2 of Form T776 with the other owners’ details. Compare the whole rental amounts and ownership percentages with them. BrightTax cannot check another return. Rounding two shares can make a cent of difference. Use line 9945 only for eligible costs of your own, such as interest on your own loan to buy your share. If a cost is in the shared expenses on any owner’s return, leave it off line 9945, even if you paid the bill yourself. Leaving out an eligible cost may increase your tax.",
+          "field": "rentalIncome",
+          "cra": null
+        },
+        {
+          "code": "RENTAL_CCA_SHARE",
+          "message": "Form T776 page 7, note 10 says to claim only your share of amount ii on line 9936. Area A here already shows your share. Do not split it again.",
+          "field": "rentalIncome.cca",
+          "cra": null
+        },
+        {
+          "code": "RENTAL_CCA_BALANCES",
+          "message": "Rental CCA cannot create or increase a loss. BrightTax reserves your chosen claims first, then uses the remaining rental income in entry order for maximum claims. You can split the claim differently. This estimate leaves out CCA on anything you did not enter. A larger allowable claim may reduce tax now but leaves less for later. If you already pay no income tax, consider claiming less. Keep these Form T776 column 24 balances for next year. Class 1, building 2 $168,800.00.",
+          "field": "rentalIncome.cca",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        }
+      ]
+    },
+    {
+      "path": "home-sale/03-home-and-cottage",
+      "title": "Home and cottage sales",
+      "input": {
+        "birthYear": 1988,
+        "birthMonth": 6,
+        "t4Slips": [
+          {
+            "box10": "SK",
+            "box14": "52000.00",
+            "box16": "2885.75",
+            "box16A": "0.00",
+            "box18": "852.80",
+            "box22": "8200.00",
+            "box24": "52000.00",
+            "box26": "52000.00"
+          }
+        ],
+        "rrsp": null,
+        "homeSales": [
+          {
+            "type": "home",
+            "yearAcquired": 2017,
+            "proceeds": "352000.00",
+            "adjustedCostBase": "253000.00",
+            "outlaysAndExpenses": "16000.00",
+            "meetsConditions": true,
+            "designatedYears": [
+              2017,
+              2018,
+              2019,
+              2020,
+              2021,
+              2022,
+              2023
+            ],
+            "designationConfirmed": true
+          },
+          {
+            "type": "home",
+            "yearAcquired": 2023,
+            "proceeds": "190000.00",
+            "adjustedCostBase": "158000.00",
+            "outlaysAndExpenses": "8000.00",
+            "meetsConditions": true,
+            "designatedYears": [
+              2024,
+              2025
+            ],
+            "designationConfirmed": true
+          }
+        ]
+      },
+      "lines": [
+        {
+          "form": "Schedule 3",
+          "line": "17905",
+          "count": 0,
+          "working": "No. Every housing unit sold was owned for at least 365 consecutive days."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "17900",
+          "count": 3,
+          "working": "Two sold properties are designated. The home uses 2017 to 2023 and the cottage uses 2024 and 2025."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "9955",
+          "count": 2017,
+          "working": "Year the taxpayer acquired the property, 2017."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "9954",
+          "amount": "352000.00",
+          "working": "Enter the taxpayer’s share of the proceeds of disposition."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "1",
+          "count": 7,
+          "working": "Count the designated years ending after acquisition: 2017, 2018, 2019, 2020, 2021, 2022, 2023."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "9956",
+          "count": 7,
+          "working": "Carry row 1. Row 2 is blank because every designated year is after 1981."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "4",
+          "count": 7,
+          "working": "Copy the number of years designated from field 9956."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "5",
+          "count": 9,
+          "working": "Count the years ending after acquisition, from 2017 through 2025 inclusive."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "7",
+          "count": 9,
+          "working": "Carry row 5. No years of ownership before 1982 apply."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "8",
+          "amount": "352000.00",
+          "working": "Copy proceeds of disposition from field 9954."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "9",
+          "amount": "16000.00",
+          "working": "Enter the selling expenses paid by the taxpayer."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "10",
+          "amount": "253000.00",
+          "working": "Enter the adjusted cost base at disposition."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "14",
+          "amount": "352000.00",
+          "working": "Copy proceeds from row 8."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "15",
+          "amount": "253000.00",
+          "working": "Copy the adjusted cost base from row 10."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "16",
+          "amount": "16000.00",
+          "working": "Copy the selling expenses from row 9."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "17",
+          "amount": "269000.00",
+          "working": "Add adjusted cost base and selling expenses at rows 15 and 16."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "18",
+          "amount": "83000.00",
+          "working": "Subtract row 17 from proceeds at row 14."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "19",
+          "amount": "83000.00",
+          "working": "Copy the gain before exemption from row 18."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "20",
+          "count": 8,
+          "working": "Add one to row 4. The taxpayer was a Canadian resident in the acquisition year."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "21",
+          "amount": "664000.00",
+          "working": "Multiply the gain at row 19 by the year count at row 20."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "22",
+          "count": 9,
+          "working": "Copy the number of years owned from row 7."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "23",
+          "amount": "73777.78",
+          "working": "Divide row 21 by the years owned at row 22 and round to cents."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "24",
+          "amount": "9222.22",
+          "working": "Subtract the exemption at row 23 from the gain at row 18 and floor at zero."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "54",
+          "amount": "9222.22",
+          "working": "Copy row 24 to row 54 because Part 2 does not apply. Carry the result to Schedule 3 line 15800."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "9955",
+          "count": 2023,
+          "working": "Year the taxpayer acquired the property, 2023."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "9954",
+          "amount": "190000.00",
+          "working": "Enter the taxpayer’s share of the proceeds of disposition."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "1",
+          "count": 2,
+          "working": "Count the designated years ending after acquisition: 2024, 2025."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "9956",
+          "count": 2,
+          "working": "Carry row 1. Row 2 is blank because every designated year is after 1981."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "4",
+          "count": 2,
+          "working": "Copy the number of years designated from field 9956."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "5",
+          "count": 3,
+          "working": "Count the years ending after acquisition, from 2023 through 2025 inclusive."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "7",
+          "count": 3,
+          "working": "Carry row 5. No years of ownership before 1982 apply."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "8",
+          "amount": "190000.00",
+          "working": "Copy proceeds of disposition from field 9954."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "9",
+          "amount": "8000.00",
+          "working": "Enter the selling expenses paid by the taxpayer."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "10",
+          "amount": "158000.00",
+          "working": "Enter the adjusted cost base at disposition."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "14",
+          "amount": "190000.00",
+          "working": "Copy proceeds from row 8."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "15",
+          "amount": "158000.00",
+          "working": "Copy the adjusted cost base from row 10."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "16",
+          "amount": "8000.00",
+          "working": "Copy the selling expenses from row 9."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "17",
+          "amount": "166000.00",
+          "working": "Add adjusted cost base and selling expenses at rows 15 and 16."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "18",
+          "amount": "24000.00",
+          "working": "Subtract row 17 from proceeds at row 14."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "19",
+          "amount": "24000.00",
+          "working": "Copy the gain before exemption from row 18."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "20",
+          "count": 3,
+          "working": "Add one to row 4. The taxpayer was a Canadian resident in the acquisition year."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "21",
+          "amount": "72000.00",
+          "working": "Multiply the gain at row 19 by the year count at row 20."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "22",
+          "count": 3,
+          "working": "Copy the number of years owned from row 7."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "23",
+          "amount": "24000.00",
+          "working": "Divide row 21 by the years owned at row 22 and round to cents."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "24",
+          "amount": "0.00",
+          "working": "Subtract the exemption at row 23 from the gain at row 18 and floor at zero."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 2",
+          "line": "54",
+          "amount": "0.00",
+          "working": "Copy row 24 to row 54 because Part 2 does not apply. Carry the result to Schedule 3 line 15800."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "15800",
+          "amount": "9222.22",
+          "working": "Add Property 1 T2091(IND) row 54, $9,222.22 and Property 2 T2091(IND) row 54, $0.00."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "11",
+          "amount": "9222.22",
+          "working": "Carry the total gain from line 15800."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "12",
+          "amount": "9222.22",
+          "working": "Carry row 11 to Part 4."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "14",
+          "amount": "9222.22",
+          "working": "Carry row 12. There is no capital gains deferral."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "17",
+          "amount": "9222.22",
+          "working": "Carry row 14. There are no capital gains or losses from slips."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19100",
+          "amount": "9222.22",
+          "working": "Carry row 17. There is no business investment loss adjustment."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19700",
+          "amount": "9222.22",
+          "working": "Carry line 19100. There are no capital gains reserves."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "22",
+          "amount": "9222.22",
+          "working": "Carry line 19700 to Part 5."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "24",
+          "amount": "4611.11",
+          "working": "Multiply row 22 by the printed 50% inclusion rate."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19900",
+          "amount": "4611.11",
+          "working": "Carry row 24. There are no gains with a 100% inclusion rate."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "A",
+          "count": 12,
+          "working": "CPP applied for all 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "B",
+          "amount": "71300.00",
+          "working": "Use column B of the 12-month row in the Schedule 8 proration table."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "C",
+          "amount": "9900.00",
+          "working": "Use column C of the 12-month row in the Schedule 8 proration table."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "D",
+          "amount": "81200.00",
+          "working": "Use column D of the 12-month row in the Schedule 8 proration table."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "E",
+          "amount": "3500.00",
+          "working": "Use column E of the 12-month row in the Schedule 8 proration table."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "1",
+          "amount": "52000.00",
+          "working": "Copy T4 box 26. The amount is below the $81,200.00 per-slip cap."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "2",
+          "amount": "52000.00",
+          "working": "Take the lesser of row 1 and Part 2 row D."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "3",
+          "amount": "71300.00",
+          "working": "Copy the maximum pensionable earnings from Part 2 row B."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "4",
+          "amount": "0.00",
+          "working": "Subtract row 3 from row 2 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "5",
+          "amount": "52000.00",
+          "working": "Subtract row 4 from row 2."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "6",
+          "amount": "3500.00",
+          "working": "Copy the basic exemption from Part 2 row E."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "7",
+          "amount": "48500.00",
+          "working": "Subtract row 6 from row 5 and apply the $67,800.00 cap."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "8",
+          "amount": "2885.75",
+          "working": "Copy the CPP contributions from T4 box 16."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "9",
+          "amount": "2400.75",
+          "working": "Multiply row 8 by 83.1933% and round to cents."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "10",
+          "amount": "485.00",
+          "working": "Subtract row 9 from row 8."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "11",
+          "amount": "2400.75",
+          "working": "Multiply row 7 by 4.95% and apply the $3,356.10 cap."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "12",
+          "amount": "485.00",
+          "working": "Multiply row 7 by 1% and apply the $678.00 cap."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "13",
+          "amount": "2885.75",
+          "working": "Add the required base and first additional CPP from rows 11 and 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "14",
+          "amount": "2400.75",
+          "working": "Copy actual base CPP from row 9."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "15",
+          "amount": "2400.75",
+          "working": "Copy required base CPP from row 11."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "16",
+          "amount": "0.00",
+          "working": "Subtract required base CPP at row 15 from actual base CPP at row 14."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "17",
+          "amount": "485.00",
+          "working": "Copy actual first additional CPP from row 10."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "18",
+          "amount": "485.00",
+          "working": "Copy required first additional CPP from row 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "19",
+          "amount": "0.00",
+          "working": "Subtract required first additional CPP at row 18 from actual at row 17."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "20",
+          "amount": "0.00",
+          "working": "Add the base and first additional differences at rows 16 and 19."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "21",
+          "amount": "0.00",
+          "working": "Copy T4 box 16A."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "22",
+          "amount": "0.00",
+          "working": "Multiply row 4 by 4% and apply the $396.00 cap."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "23",
+          "amount": "0.00",
+          "working": "Subtract required second additional CPP at row 22 from actual at row 21."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "24",
+          "amount": "0.00",
+          "working": "Add the differences at rows 20 and 23. Use Part 3b."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "30",
+          "amount": "2400.75",
+          "working": "Row 16 is zero. Use required base CPP at row 15 and skip rows 31 to 35."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "36",
+          "amount": "2400.75",
+          "working": "Carry row 30 to T1 line 30800 and SK428 line 58240."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "37",
+          "amount": "485.00",
+          "working": "Row 19 is zero. Use required first additional CPP at row 18 and skip rows 38 to 42."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "43",
+          "amount": "485.00",
+          "working": "Carry row 37 under the zero-difference instruction at that row."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "44",
+          "amount": "0.00",
+          "working": "Row 23 is zero. Use required second additional CPP at row 22 and skip rows 45 and 46."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "47",
+          "amount": "0.00",
+          "working": "Carry row 44 under the zero-difference instruction at that row."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "48",
+          "amount": "485.00",
+          "working": "Add first and second additional CPP from rows 43 and 47. Carry to T1 line 22215."
+        },
+        {
+          "form": "T2204",
+          "line": "1",
+          "amount": "52000.00",
+          "working": "Copy insurable earnings from T4 box 24."
+        },
+        {
+          "form": "T2204",
+          "line": "3",
+          "amount": "52000.00",
+          "working": "Carry row 1, up to $65,700.00. There are no self-employment EI earnings."
+        },
+        {
+          "form": "T2204",
+          "line": "4",
+          "amount": "852.80",
+          "working": "Copy EI premiums deducted at T4 box 18."
+        },
+        {
+          "form": "T2204",
+          "line": "6",
+          "amount": "852.80",
+          "working": "Carry row 4. There are no premiums payable from Schedule 13."
+        },
+        {
+          "form": "T2204",
+          "line": "7",
+          "amount": "50000.00",
+          "working": "Subtract $2,000.00 from row 3 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "8",
+          "amount": "0.00",
+          "working": "Subtract row 7 from row 6 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "9",
+          "amount": "852.80",
+          "working": "Copy premiums deducted from row 4."
+        },
+        {
+          "form": "T2204",
+          "line": "10",
+          "amount": "852.80",
+          "working": "Multiply row 1 by 1.64%, up to $1,077.48."
+        },
+        {
+          "form": "T2204",
+          "line": "12",
+          "amount": "852.80",
+          "working": "Copy the required non-Quebec premiums from row 10."
+        },
+        {
+          "form": "T2204",
+          "line": "13",
+          "amount": "0.00",
+          "working": "Subtract row 12 from row 9 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "14",
+          "amount": "0.00",
+          "working": "Take the larger of rows 8 and 13."
+        },
+        {
+          "form": "T2204",
+          "line": "15",
+          "amount": "0.00",
+          "working": "Take the lesser of rows 9 and 14. A zero overpayment does not transfer to T1 line 45000."
+        },
+        {
+          "form": "T2204",
+          "line": "16",
+          "amount": "852.80",
+          "working": "Take the least of rows 7, 9 and 12. Carry to T1 line 31200 and SK428 line 58300."
+        },
+        {
+          "form": "T1",
+          "line": "10100",
+          "amount": "52000.00",
+          "working": "Copy employment income from T4 box 14."
+        },
+        {
+          "form": "T1",
+          "line": "12700",
+          "amount": "4611.11",
+          "working": "Carry the positive taxable capital gain from Schedule 3 line 19900."
+        },
+        {
+          "form": "T1",
+          "line": "21",
+          "amount": "56611.11",
+          "working": "Add all the applicable income entries in T1 Step 2, rows 1 to 20."
+        },
+        {
+          "form": "T1",
+          "line": "28",
+          "amount": "56611.11",
+          "working": "Carry row 21. There is no self-employment income."
+        },
+        {
+          "form": "T1",
+          "line": "15000",
+          "amount": "56611.11",
+          "working": "Carry row 28. There are no workers’ compensation, assistance or federal supplement amounts."
+        },
+        {
+          "form": "T1",
+          "line": "34",
+          "amount": "56611.11",
+          "working": "Copy total income from line 15000."
+        },
+        {
+          "form": "T1",
+          "line": "22215",
+          "amount": "485.00",
+          "working": "Copy the enhanced CPP deduction from Schedule 8 Part 3b row 48."
+        },
+        {
+          "form": "T1",
+          "line": "23300",
+          "amount": "485.00",
+          "working": "The deduction at line 22215 is the only amount in rows 35 to 52."
+        },
+        {
+          "form": "T1",
+          "line": "23400",
+          "amount": "56126.11",
+          "working": "Subtract the deductions at line 23300 from row 34."
+        },
+        {
+          "form": "T1",
+          "line": "23500",
+          "amount": "0.00",
+          "working": "Enter zero. No EI benefits, OAS pension or federal supplements are included."
+        },
+        {
+          "form": "T1",
+          "line": "23600",
+          "amount": "56126.11",
+          "working": "Subtract the zero social benefits repayment at line 23500 from line 23400."
+        },
+        {
+          "form": "T1",
+          "line": "57",
+          "amount": "56126.11",
+          "working": "Carry net income from line 23600."
+        },
+        {
+          "form": "T1",
+          "line": "26000",
+          "amount": "56126.11",
+          "working": "Carry row 57. There are no deductions from net income."
+        },
+        {
+          "form": "T1",
+          "line": "70",
+          "amount": "56126.11",
+          "working": "Copy taxable income from line 26000."
+        },
+        {
+          "form": "T1",
+          "line": "71",
+          "amount": "0.00",
+          "working": "Use the printed lower threshold of the applicable federal column."
+        },
+        {
+          "form": "T1",
+          "line": "72",
+          "amount": "56126.11",
+          "working": "Subtract row 71 from row 70."
+        },
+        {
+          "form": "T1",
+          "line": "74",
+          "amount": "8138.29",
+          "working": "Multiply row 72 by the printed rate of 14.500%."
+        },
+        {
+          "form": "T1",
+          "line": "75",
+          "amount": "0.00",
+          "working": "Use the printed base tax for the applicable federal column."
+        },
+        {
+          "form": "T1",
+          "line": "76",
+          "amount": "8138.29",
+          "working": "Add marginal tax at row 74 and base tax at row 75."
+        },
+        {
+          "form": "T1",
+          "line": "30000",
+          "amount": "16129.00",
+          "working": "Use the full 2025 federal basic personal amount since net income is no more than $177,882.00."
+        },
+        {
+          "form": "T1",
+          "line": "84",
+          "amount": "16129.00",
+          "working": "Add the applicable federal personal amounts in rows 77 to 83."
+        },
+        {
+          "form": "T1",
+          "line": "85",
+          "amount": "16129.00",
+          "working": "Carry row 84 from the previous page."
+        },
+        {
+          "form": "T1",
+          "line": "30800",
+          "amount": "2400.75",
+          "working": "Copy base CPP from Schedule 8 Part 3b row 36."
+        },
+        {
+          "form": "T1",
+          "line": "31200",
+          "amount": "852.80",
+          "working": "Copy the creditable EI premiums from T2204 row 16."
+        },
+        {
+          "form": "T1",
+          "line": "31260",
+          "amount": "1471.00",
+          "working": "Take the lesser of $1,471.00 and employment income on line 10100."
+        },
+        {
+          "form": "T1",
+          "line": "96",
+          "amount": "4724.55",
+          "working": "Add base CPP, creditable EI and the Canada employment amount."
+        },
+        {
+          "form": "T1",
+          "line": "98",
+          "amount": "20853.55",
+          "working": "Add the applicable entries on rows 85, 96 and 97."
+        },
+        {
+          "form": "T1",
+          "line": "101",
+          "amount": "20853.55",
+          "working": "Carry row 98. There are no disability amounts."
+        },
+        {
+          "form": "T1",
+          "line": "106",
+          "amount": "20853.55",
+          "working": "Carry row 101. There are no student loan interest, tuition or spousal transfers."
+        },
+        {
+          "form": "T1",
+          "line": "33500",
+          "amount": "20853.55",
+          "working": "Carry row 106. There are no medical expenses."
+        },
+        {
+          "form": "T1",
+          "line": "33800",
+          "amount": "3023.76",
+          "working": "Multiply line 33500 by the printed 14.5% rate."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "1",
+          "amount": "3023.76",
+          "working": "Copy T1 line 33800."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "3",
+          "amount": "3023.76",
+          "working": "Carry row 1. There are no donations from Schedule 9."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "4",
+          "amount": "8319.38",
+          "working": "Enter the printed federal top-up threshold."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "5",
+          "amount": "0.00",
+          "working": "Subtract row 4 from row 3 and floor at zero."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "7",
+          "amount": "0.00",
+          "working": "Multiply row 5 by the printed 3.45% rate."
+        },
+        {
+          "form": "T1",
+          "line": "34990",
+          "amount": "0.00",
+          "working": "Copy the top-up tax credit from federal worksheet row 7."
+        },
+        {
+          "form": "T1",
+          "line": "35000",
+          "amount": "3023.76",
+          "working": "Add credits at lines 33800 and 34990."
+        },
+        {
+          "form": "T1",
+          "line": "119",
+          "amount": "8138.29",
+          "working": "Copy federal tax on taxable income from row 76."
+        },
+        {
+          "form": "T1",
+          "line": "40400",
+          "amount": "8138.29",
+          "working": "Carry row 119. There is no tax on split income."
+        },
+        {
+          "form": "T1",
+          "line": "122",
+          "amount": "3023.76",
+          "working": "Copy total federal non-refundable credits from line 35000."
+        },
+        {
+          "form": "T1",
+          "line": "125",
+          "amount": "3023.76",
+          "working": "Carry row 122. There is no dividend credit or minimum tax carryover."
+        },
+        {
+          "form": "T1",
+          "line": "42900",
+          "amount": "5114.53",
+          "working": "Subtract row 125 from line 40400 and floor at zero."
+        },
+        {
+          "form": "T1",
+          "line": "128",
+          "amount": "5114.53",
+          "working": "Carry line 42900. There is no federal surtax."
+        },
+        {
+          "form": "T1",
+          "line": "130",
+          "amount": "5114.53",
+          "working": "Carry row 128. There is no foreign tax credit."
+        },
+        {
+          "form": "T1",
+          "line": "132",
+          "amount": "5114.53",
+          "working": "Carry row 130. There is no recaptured investment tax credit."
+        },
+        {
+          "form": "T1",
+          "line": "40600",
+          "amount": "5114.53",
+          "working": "Carry row 132. There is no federal logging tax credit."
+        },
+        {
+          "form": "T1",
+          "line": "41700",
+          "amount": "5114.53",
+          "working": "Carry line 40600. No credits at line 41600 apply."
+        },
+        {
+          "form": "T1",
+          "line": "42000",
+          "amount": "5114.53",
+          "working": "Carry line 41700. There are no advanced CWB payments or special taxes."
+        },
+        {
+          "form": "T1",
+          "line": "143",
+          "amount": "5114.53",
+          "working": "Carry line 42000 to the settlement."
+        },
+        {
+          "form": "SK428",
+          "line": "1",
+          "amount": "56126.11",
+          "working": "Copy taxable income from T1 line 26000."
+        },
+        {
+          "form": "SK428",
+          "line": "2",
+          "amount": "56126.11",
+          "working": "Carry row 1 into the applicable tax column."
+        },
+        {
+          "form": "SK428",
+          "line": "3",
+          "amount": "53463.00",
+          "working": "Use the printed lower threshold of the applicable Saskatchewan column."
+        },
+        {
+          "form": "SK428",
+          "line": "4",
+          "amount": "2663.11",
+          "working": "Subtract row 3 from row 2."
+        },
+        {
+          "form": "SK428",
+          "line": "6",
+          "amount": "332.89",
+          "working": "Multiply row 4 by the printed rate of 12.500%."
+        },
+        {
+          "form": "SK428",
+          "line": "7",
+          "amount": "5613.62",
+          "working": "Use the printed base tax for the applicable Saskatchewan column."
+        },
+        {
+          "form": "SK428",
+          "line": "8",
+          "amount": "5946.51",
+          "working": "Add marginal tax at row 6 and base tax at row 7."
+        },
+        {
+          "form": "SK428",
+          "line": "58040",
+          "amount": "19491.00",
+          "working": "Claim the printed Saskatchewan basic personal amount."
+        },
+        {
+          "form": "SK428",
+          "line": "20",
+          "amount": "19491.00",
+          "working": "Add the applicable Saskatchewan personal amounts in rows 9 to 19."
+        },
+        {
+          "form": "SK428",
+          "line": "21",
+          "amount": "19491.00",
+          "working": "Carry row 20 from the previous page."
+        },
+        {
+          "form": "SK428",
+          "line": "58240",
+          "amount": "2400.75",
+          "working": "Copy base CPP from T1 line 30800."
+        },
+        {
+          "form": "SK428",
+          "line": "58300",
+          "amount": "852.80",
+          "working": "Copy creditable EI premiums from T1 line 31200."
+        },
+        {
+          "form": "SK428",
+          "line": "31",
+          "amount": "3253.55",
+          "working": "Add the applicable CPP and EI amounts in rows 22 to 30."
+        },
+        {
+          "form": "SK428",
+          "line": "32",
+          "amount": "22744.55",
+          "working": "Add rows 21 and 31."
+        },
+        {
+          "form": "SK428",
+          "line": "35",
+          "amount": "22744.55",
+          "working": "Add the applicable rows 32 to 34."
+        },
+        {
+          "form": "SK428",
+          "line": "38",
+          "amount": "22744.55",
+          "working": "Carry row 35. There are no disability amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "42",
+          "amount": "22744.55",
+          "working": "Carry row 38. There are no student loan interest, tuition or partner transfers."
+        },
+        {
+          "form": "SK428",
+          "line": "58800",
+          "amount": "22744.55",
+          "working": "Carry row 42. There are no medical expenses."
+        },
+        {
+          "form": "SK428",
+          "line": "58840",
+          "amount": "2388.18",
+          "working": "Multiply line 58800 by the printed 10.5% credit rate."
+        },
+        {
+          "form": "SK428",
+          "line": "61500",
+          "amount": "2388.18",
+          "working": "Carry line 58840. There are no donation amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "58",
+          "amount": "5946.51",
+          "working": "Copy Saskatchewan tax on taxable income from row 8."
+        },
+        {
+          "form": "SK428",
+          "line": "60",
+          "amount": "5946.51",
+          "working": "Carry row 58. There is no farm and small business capital gains tax credit."
+        },
+        {
+          "form": "SK428",
+          "line": "62",
+          "amount": "5946.51",
+          "working": "Carry row 60. There is no Saskatchewan tax on split income."
+        },
+        {
+          "form": "SK428",
+          "line": "63",
+          "amount": "2388.18",
+          "working": "Copy Saskatchewan non-refundable tax credits from line 61500."
+        },
+        {
+          "form": "SK428",
+          "line": "66",
+          "amount": "2388.18",
+          "working": "Carry row 63. There is no dividend credit or minimum tax carryover."
+        },
+        {
+          "form": "SK428",
+          "line": "67",
+          "amount": "3558.33",
+          "working": "Subtract row 66 from row 62 and floor at zero."
+        },
+        {
+          "form": "SK428",
+          "line": "69",
+          "amount": "3558.33",
+          "working": "Carry row 67. T691 Part 1 row 95 is zero, so there is no minimum tax addition."
+        },
+        {
+          "form": "SK428",
+          "line": "71",
+          "amount": "3558.33",
+          "working": "Carry row 69. There is no provincial foreign tax credit."
+        },
+        {
+          "form": "SK428",
+          "line": "74",
+          "amount": "3558.33",
+          "working": "Carry row 71. There is no Saskatchewan political contribution tax credit."
+        },
+        {
+          "form": "SK428",
+          "line": "78",
+          "amount": "3558.33",
+          "working": "Carry row 74. There is no labour-sponsored venture capital credit."
+        },
+        {
+          "form": "SK428",
+          "line": "80",
+          "amount": "3558.33",
+          "working": "Carry row 78. There is no mineral exploration tax credit."
+        },
+        {
+          "form": "SK428",
+          "line": "82",
+          "amount": "3558.33",
+          "working": "Carry row 80. There is no graduate tuition tax credit."
+        },
+        {
+          "form": "T1",
+          "line": "42800",
+          "amount": "3558.33",
+          "working": "Copy Saskatchewan tax from SK428 row 82."
+        },
+        {
+          "form": "T1",
+          "line": "43500",
+          "amount": "8672.86",
+          "working": "Add federal tax at row 143 and Saskatchewan tax at line 42800."
+        },
+        {
+          "form": "T1",
+          "line": "149",
+          "amount": "8672.86",
+          "working": "Carry total payable from line 43500."
+        },
+        {
+          "form": "T1",
+          "line": "43700",
+          "amount": "8200.00",
+          "working": "Copy tax withheld from T4 box 22."
+        },
+        {
+          "form": "T1",
+          "line": "48200",
+          "amount": "8200.00",
+          "working": "Carry line 43700. No other settlement credits apply."
+        },
+        {
+          "form": "T1",
+          "line": "167",
+          "amount": "472.86",
+          "working": "Subtract total credits at line 48200 from total payable at row 149."
+        },
+        {
+          "form": "T1",
+          "line": "48500",
+          "amount": "472.86",
+          "working": "Enter the positive balance owing from row 167."
+        }
+      ],
+      "checklist": [
+        {
+          "code": "REPORT_RESIDENCE",
+          "message": "Report the sale on Schedule 3 even if the entire gain is exempt. Complete a separate Form T2091(IND) for each home you designate. Keep it if you file online. Sign it and attach it if you file on paper. If you missed or misstated a designation, ask the CRA about correcting it promptly. A late designation may carry a penalty.",
+          "field": "homeSales",
+          "cra": null
+        },
+        {
+          "code": "CHECK_RESIDENCE_YEARS",
+          "message": "Check your choice of years before filing. Designating more eligible years may reduce a gain, but your family cannot use those years for another home. The extra year may already cover the whole gain.",
+          "field": "homeSales",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        },
+        {
+          "code": "PAYMENT_DUE",
+          "cra": "T1 line 48500",
+          "field": null,
+          "message": "The due date for a 2025 balance owing is April 30, 2026."
+        }
+      ]
+    },
+    {
+      "path": "home-from-spouse/02-sole-owner-cottage-years",
+      "title": "Home received from a spouse",
+      "input": {
+        "birthYear": 1968,
+        "birthMonth": 6,
+        "maritalStatus": "widowed",
+        "statusChangedIn2025": false,
+        "partner": null,
+        "t4Slips": [
+          {
+            "box10": "SK",
+            "box14": "52000.00",
+            "box16": "2885.75",
+            "box16A": "0.00",
+            "box18": "852.80",
+            "box22": "10000.00",
+            "box24": "52000.00",
+            "box26": "52000.00"
+          }
+        ],
+        "rrsp": null,
+        "homeSales": [
+          {
+            "type": "home",
+            "yearAcquired": 2010,
+            "proceeds": "454000.00",
+            "meetsConditions": true,
+            "designatedYears": [
+              2021,
+              2022,
+              2023,
+              2024,
+              2025
+            ],
+            "designationConfirmed": true,
+            "adjustedCostBase": "16000.00",
+            "outlaysAndExpenses": "16000.00",
+            "spouseTransfer": {
+              "kind": "death",
+              "yearTransferred": 2021,
+              "joint": false,
+              "principalYears": [
+                2015,
+                2016,
+                2017,
+                2018,
+                2019,
+                2020
+              ],
+              "rolloverConfirmed": true,
+              "adjustedCostBase": "194000.00"
+            }
+          }
+        ]
+      },
+      "lines": [
+        {
+          "form": "Schedule 3",
+          "line": "17905",
+          "count": 0,
+          "working": "No. The seller owned an interest in the property for at least 365 consecutive days before the sale."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "17900",
+          "count": 2,
+          "working": "Only one home is designated. 11 of the 16 ownership years are designated."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "15800",
+          "amount": "57000.00",
+          "working": "Carry the gain after the exemption from T2091(IND) line 54."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "11",
+          "amount": "57000.00",
+          "working": "Add the applicable gains and losses in rows 1 to 10."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "12",
+          "amount": "57000.00",
+          "working": "Copy row 11."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "14",
+          "amount": "57000.00",
+          "working": "Carry row 12. No share deferral applies."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "17",
+          "amount": "57000.00",
+          "working": "Carry row 14. There are no gains or losses from slips."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19100",
+          "amount": "57000.00",
+          "working": "Carry row 17. There is no business investment loss adjustment."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19700",
+          "amount": "57000.00",
+          "working": "Carry line 19100. There are no reserves."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "22",
+          "amount": "57000.00",
+          "working": "Copy line 19700."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "24",
+          "amount": "28500.00",
+          "working": "Multiply row 22 by the printed 50% inclusion rate."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19900",
+          "amount": "28500.00",
+          "working": "Carry row 24. No partnership interest subject to 100% inclusion was sold."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "9955",
+          "count": 2010,
+          "working": "Use the original purchase year, 2010, for the exemption after the rollover."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "9954",
+          "amount": "454000.00",
+          "working": "Enter the proceeds for the entire property the seller owned at sale."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "1",
+          "count": 11,
+          "working": "Combine 6 qualifying years before the transfer and 5 years designated from 2021 onward. The transfer year is counted once at most."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "9956",
+          "count": 11,
+          "working": "Carry the total from line 1. There are no years before 1982."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "4",
+          "count": 11,
+          "working": "Copy the combined designated years from field 9956."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "5",
+          "count": 16,
+          "working": "Count 2010 through 2025 inclusive, including the years deemed owned under the rollover."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "7",
+          "count": 16,
+          "working": "Carry the ownership years from line 5. There are none before 1982."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "8",
+          "amount": "454000.00",
+          "working": "Copy the whole proceeds from field 9954."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "9",
+          "amount": "16000.00",
+          "working": "Enter the total selling expenses for the whole property."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "10",
+          "amount": "210000.00",
+          "working": "Add the seller’s basis entry of $16,000.00 and the carried basis of $194,000.00."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "14",
+          "amount": "454000.00",
+          "working": "Copy proceeds from line 8."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "15",
+          "amount": "210000.00",
+          "working": "Copy the combined adjusted cost base from line 10."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "16",
+          "amount": "16000.00",
+          "working": "Copy the selling expenses from line 9."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "17",
+          "amount": "226000.00",
+          "working": "Add lines 15 and 16."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "18",
+          "amount": "228000.00",
+          "working": "Subtract line 17 from line 14 to find the gain before exemption."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "19",
+          "amount": "228000.00",
+          "working": "Copy the gain from line 18."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "20",
+          "count": 12,
+          "working": "Add one to line 4. The acquisition-year Canadian residence condition is met."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "21",
+          "amount": "2736000.00",
+          "working": "Multiply line 19 by line 20."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "22",
+          "count": 16,
+          "working": "Copy the combined ownership years from line 7."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "23",
+          "amount": "171000.00",
+          "working": "Divide line 21 by line 22 to find the exemption."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "24",
+          "amount": "57000.00",
+          "working": "Subtract the exemption on line 23 from line 18 and floor at zero."
+        },
+        {
+          "form": "T2091(IND)",
+          "part": "Property 1",
+          "line": "54",
+          "amount": "57000.00",
+          "working": "Carry line 24 to the total capital gain. Part 2 does not apply."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "A",
+          "count": 12,
+          "working": "CPP applies for all 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "B",
+          "amount": "71300.00",
+          "working": "Use the 12-month maximum pensionable earnings from the printed table."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "C",
+          "amount": "9900.00",
+          "working": "Use the 12-month second-tier earnings limit from the printed table."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "D",
+          "amount": "81200.00",
+          "working": "Use the 12-month additional maximum pensionable earnings from the printed table."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "E",
+          "amount": "3500.00",
+          "working": "Use the 12-month basic exemption from the printed table."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "1",
+          "amount": "52000.00",
+          "working": "Use the T4 box 26 pensionable earnings at row 1."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "2",
+          "amount": "52000.00",
+          "working": "Use the lower of Part 2 D and row 1."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "3",
+          "amount": "71300.00",
+          "working": "Copy Part 2 B."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "4",
+          "amount": "0.00",
+          "working": "Subtract row 3 from row 2 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "5",
+          "amount": "52000.00",
+          "working": "Subtract row 4 from row 2 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "6",
+          "amount": "3500.00",
+          "working": "Copy Part 2 E."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "7",
+          "amount": "48500.00",
+          "working": "Subtract the exemption on row 6 from row 5 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "8",
+          "amount": "2885.75",
+          "working": "Enter the actual T4 box 16 contributions at row 8."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "9",
+          "amount": "2400.75",
+          "working": "Multiply row 8 by the printed 83.1933% to compute actual base contributions."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "10",
+          "amount": "485.00",
+          "working": "Subtract row 9 from row 8 to compute actual first additional contributions."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "11",
+          "amount": "2400.75",
+          "working": "Multiply row 7 by 4.95%."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "12",
+          "amount": "485.00",
+          "working": "Multiply row 7 by 1%."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "13",
+          "amount": "2885.75",
+          "working": "Add rows 11 and 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "14",
+          "amount": "2400.75",
+          "working": "Copy the actual base contributions from row 9."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "15",
+          "amount": "2400.75",
+          "working": "Copy the required base contributions from row 11."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "16",
+          "amount": "0.00",
+          "working": "Subtract row 15 from row 14."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "17",
+          "amount": "485.00",
+          "working": "Copy the actual first additional contributions from row 10."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "18",
+          "amount": "485.00",
+          "working": "Copy the required first additional contributions from row 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "19",
+          "amount": "0.00",
+          "working": "Subtract row 18 from row 17."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "20",
+          "amount": "0.00",
+          "working": "Add the differences from rows 16 and 19."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "21",
+          "amount": "0.00",
+          "working": "Enter the actual T4 box 16A contributions at row 21."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "22",
+          "amount": "0.00",
+          "working": "Multiply row 4 by 4%."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "23",
+          "amount": "0.00",
+          "working": "Subtract row 22 from row 21."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "24",
+          "amount": "0.00",
+          "working": "Add rows 20 and 23. The result routes the calculation to Part 3b."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "30",
+          "amount": "2400.75",
+          "working": "Copy Part 3 row 15 because row 16 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "36",
+          "amount": "2400.75",
+          "working": "Copy Part 3 row 15 because row 16 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "37",
+          "amount": "485.00",
+          "working": "Copy Part 3 row 18 because row 19 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "43",
+          "amount": "485.00",
+          "working": "Copy Part 3 row 18 because row 19 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "44",
+          "amount": "0.00",
+          "working": "Copy Part 3 row 22 because row 23 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "47",
+          "amount": "0.00",
+          "working": "Copy Part 3 row 22 because row 23 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "48",
+          "amount": "485.00",
+          "working": "Add rows 43 and 47 for the enhanced CPP deduction."
+        },
+        {
+          "form": "T2204",
+          "line": "1",
+          "amount": "52000.00",
+          "working": "Use the T4 box 24 insurable earnings."
+        },
+        {
+          "form": "T2204",
+          "line": "3",
+          "amount": "52000.00",
+          "working": "Carry row 1. There are no self-employed EI earnings."
+        },
+        {
+          "form": "T2204",
+          "line": "4",
+          "amount": "852.80",
+          "working": "Use the T4 box 18 premiums deducted in Saskatchewan."
+        },
+        {
+          "form": "T2204",
+          "line": "6",
+          "amount": "852.80",
+          "working": "Carry row 4. No Schedule 13 premiums apply."
+        },
+        {
+          "form": "T2204",
+          "line": "7",
+          "amount": "50000.00",
+          "working": "Subtract $2,000.00 from row 3 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "8",
+          "amount": "0.00",
+          "working": "Subtract row 7 from row 6 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "9",
+          "amount": "852.80",
+          "working": "Copy row 4."
+        },
+        {
+          "form": "T2204",
+          "line": "10",
+          "amount": "852.80",
+          "working": "Multiply row 1 by 1.64% and cap at $1,077.48."
+        },
+        {
+          "form": "T2204",
+          "line": "12",
+          "amount": "852.80",
+          "working": "Copy the Saskatchewan premium requirement from row 10."
+        },
+        {
+          "form": "T2204",
+          "line": "13",
+          "amount": "0.00",
+          "working": "Subtract row 12 from row 9 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "14",
+          "amount": "0.00",
+          "working": "Use the greater of rows 8 and 13."
+        },
+        {
+          "form": "T2204",
+          "line": "15",
+          "amount": "0.00",
+          "working": "Use the lesser of rows 9 and 14. Nothing transfers to T1 line 45000."
+        },
+        {
+          "form": "T2204",
+          "line": "16",
+          "amount": "852.80",
+          "working": "Use the least of rows 7, 9 and 12."
+        },
+        {
+          "form": "T1",
+          "line": "10100",
+          "amount": "52000.00",
+          "working": "Enter employment income from T4 box 14."
+        },
+        {
+          "form": "T1",
+          "line": "12700",
+          "amount": "28500.00",
+          "working": "Carry the positive taxable capital gain from Schedule 3 line 19900."
+        },
+        {
+          "form": "T1",
+          "line": "21",
+          "amount": "80500.00",
+          "working": "Add the applicable income entries from rows 1 to 20."
+        },
+        {
+          "form": "T1",
+          "line": "28",
+          "amount": "80500.00",
+          "working": "Carry row 21. There is no self-employment income."
+        },
+        {
+          "form": "T1",
+          "line": "15000",
+          "amount": "80500.00",
+          "working": "Carry row 28. There are no benefit amounts from lines 14400 to 14600."
+        },
+        {
+          "form": "T1",
+          "line": "34",
+          "amount": "80500.00",
+          "working": "Copy line 15000 from the previous page."
+        },
+        {
+          "form": "T1",
+          "line": "22215",
+          "amount": "485.00",
+          "working": "Copy enhanced CPP contributions from Schedule 8 Part 3b row 48."
+        },
+        {
+          "form": "T1",
+          "line": "23300",
+          "amount": "485.00",
+          "working": "Sum the applicable deductions at rows 35 to 52."
+        },
+        {
+          "form": "T1",
+          "line": "23400",
+          "amount": "80015.00",
+          "working": "Subtract the applicable deductions from row 34."
+        },
+        {
+          "form": "T1",
+          "line": "23500",
+          "amount": "0.00",
+          "working": "Enter zero. Neither of the printed social benefits repayment conditions applies."
+        },
+        {
+          "form": "T1",
+          "line": "23600",
+          "amount": "80015.00",
+          "working": "Subtract line 23500 from line 23400 and floor at zero."
+        },
+        {
+          "form": "T1",
+          "line": "57",
+          "amount": "80015.00",
+          "working": "Copy net income from line 23600."
+        },
+        {
+          "form": "T1",
+          "line": "26000",
+          "amount": "80015.00",
+          "working": "Carry row 57. There are no deductions from net income."
+        },
+        {
+          "form": "T1",
+          "line": "70",
+          "amount": "80015.00",
+          "working": "Copy taxable income from line 26000 into the applicable column."
+        },
+        {
+          "form": "T1",
+          "line": "71",
+          "amount": "57375.00",
+          "working": "Use the printed lower threshold for the applicable federal column."
+        },
+        {
+          "form": "T1",
+          "line": "72",
+          "amount": "22640.00",
+          "working": "Subtract row 71 from row 70."
+        },
+        {
+          "form": "T1",
+          "line": "74",
+          "amount": "4641.20",
+          "working": "Multiply row 72 by the printed 20.5% rate."
+        },
+        {
+          "form": "T1",
+          "line": "75",
+          "amount": "8319.38",
+          "working": "Use the printed base tax for the applicable federal column."
+        },
+        {
+          "form": "T1",
+          "line": "76",
+          "amount": "12960.58",
+          "working": "Add rows 74 and 75."
+        },
+        {
+          "form": "T1",
+          "line": "30000",
+          "amount": "16129.00",
+          "working": "Claim $16,129.00 because net income does not exceed $177,882.00."
+        },
+        {
+          "form": "T1",
+          "line": "84",
+          "amount": "16129.00",
+          "working": "Add the applicable federal personal amounts at rows 77 to 83."
+        },
+        {
+          "form": "T1",
+          "line": "85",
+          "amount": "16129.00",
+          "working": "Copy row 84 from the previous page."
+        },
+        {
+          "form": "T1",
+          "line": "30800",
+          "amount": "2400.75",
+          "working": "Copy the base CPP credit amount from Schedule 8 Part 3b row 36."
+        },
+        {
+          "form": "T1",
+          "line": "31200",
+          "amount": "852.80",
+          "working": "Copy the creditable EI premiums from T2204 row 16."
+        },
+        {
+          "form": "T1",
+          "line": "31260",
+          "amount": "1471.00",
+          "working": "Take the lesser of employment income and the $1,471.00 cap."
+        },
+        {
+          "form": "T1",
+          "line": "96",
+          "amount": "4724.55",
+          "working": "Add the applicable amounts at rows 86 to 95."
+        },
+        {
+          "form": "T1",
+          "line": "98",
+          "amount": "20853.55",
+          "working": "Add the applicable amounts from rows 85, 96 and 97."
+        },
+        {
+          "form": "T1",
+          "line": "101",
+          "amount": "20853.55",
+          "working": "Carry row 98. There are no disability amounts."
+        },
+        {
+          "form": "T1",
+          "line": "106",
+          "amount": "20853.55",
+          "working": "Carry row 101. No student loan interest, tuition or partner transfer applies."
+        },
+        {
+          "form": "T1",
+          "line": "33500",
+          "amount": "20853.55",
+          "working": "Carry row 106. No medical expenses apply."
+        },
+        {
+          "form": "T1",
+          "line": "33800",
+          "amount": "3023.76",
+          "working": "Multiply line 33500 by 14.5%."
+        },
+        {
+          "form": "T1",
+          "line": "34990",
+          "amount": "0.00",
+          "working": "Copy the result from Federal Worksheet line 34990 row 7."
+        },
+        {
+          "form": "T1",
+          "line": "35000",
+          "amount": "3023.76",
+          "working": "Add the applicable non-refundable tax credits in rows 115 to 117."
+        },
+        {
+          "form": "T1",
+          "line": "119",
+          "amount": "12960.58",
+          "working": "Copy the federal tax on taxable income from row 76."
+        },
+        {
+          "form": "T1",
+          "line": "40400",
+          "amount": "12960.58",
+          "working": "Carry row 119. There is no tax on split income."
+        },
+        {
+          "form": "T1",
+          "line": "122",
+          "amount": "3023.76",
+          "working": "Copy line 35000."
+        },
+        {
+          "form": "T1",
+          "line": "125",
+          "amount": "3023.76",
+          "working": "Carry row 122. There is no dividend tax credit or minimum tax carryover."
+        },
+        {
+          "form": "T1",
+          "line": "42900",
+          "amount": "9936.82",
+          "working": "Subtract row 125 from row 121 and floor at zero."
+        },
+        {
+          "form": "T1",
+          "line": "128",
+          "amount": "9936.82",
+          "working": "Carry line 42900. No federal surtax applies."
+        },
+        {
+          "form": "T1",
+          "line": "130",
+          "amount": "9936.82",
+          "working": "Carry row 128. No foreign tax credit applies."
+        },
+        {
+          "form": "T1",
+          "line": "132",
+          "amount": "9936.82",
+          "working": "Carry row 130. No investment tax credit recapture applies."
+        },
+        {
+          "form": "T1",
+          "line": "40600",
+          "amount": "9936.82",
+          "working": "Carry row 132. There is no federal logging tax credit."
+        },
+        {
+          "form": "T1",
+          "line": "41700",
+          "amount": "9936.82",
+          "working": "Carry line 40600. None of the credits from rows 135 to 137 is claimed."
+        },
+        {
+          "form": "T1",
+          "line": "42000",
+          "amount": "9936.82",
+          "working": "Carry line 41700. No advanced CWB or special tax applies."
+        },
+        {
+          "form": "T1",
+          "line": "143",
+          "amount": "9936.82",
+          "working": "Copy line 42000."
+        },
+        {
+          "form": "T1",
+          "line": "42800",
+          "amount": "6544.44",
+          "working": "Copy SK428 row 82."
+        },
+        {
+          "form": "T1",
+          "line": "43500",
+          "amount": "16481.26",
+          "working": "Add the applicable payable amounts from rows 143 to 147."
+        },
+        {
+          "form": "T1",
+          "line": "149",
+          "amount": "16481.26",
+          "working": "Copy line 43500 from the previous page."
+        },
+        {
+          "form": "T1",
+          "line": "43700",
+          "amount": "10000.00",
+          "working": "Enter the withholding from T4 box 22."
+        },
+        {
+          "form": "T1",
+          "line": "48200",
+          "amount": "10000.00",
+          "working": "Carry line 43700. No other payment or refundable credit applies."
+        },
+        {
+          "form": "T1",
+          "line": "167",
+          "amount": "6481.26",
+          "working": "Subtract line 48200 from row 149."
+        },
+        {
+          "form": "T1",
+          "line": "48500",
+          "amount": "6481.26",
+          "working": "Enter the positive balance from row 167."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "1",
+          "amount": "3023.76",
+          "working": "Copy T1 line 33800."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "3",
+          "amount": "3023.76",
+          "working": "Carry row 1. There are no Schedule 9 gifts."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "4",
+          "amount": "8319.38",
+          "working": "Use the printed $8,319.38 threshold."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "5",
+          "amount": "0.00",
+          "working": "Subtract row 4 from row 3 and floor at zero."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "7",
+          "amount": "0.00",
+          "working": "Multiply row 5 by 3.45%."
+        },
+        {
+          "form": "SK428",
+          "line": "1",
+          "amount": "80015.00",
+          "working": "Copy taxable income from T1 line 26000."
+        },
+        {
+          "form": "SK428",
+          "line": "2",
+          "amount": "80015.00",
+          "working": "Carry row 1 to the applicable Saskatchewan column."
+        },
+        {
+          "form": "SK428",
+          "line": "3",
+          "amount": "53463.00",
+          "working": "Use the printed lower threshold for the applicable Saskatchewan column."
+        },
+        {
+          "form": "SK428",
+          "line": "4",
+          "amount": "26552.00",
+          "working": "Subtract row 3 from row 2."
+        },
+        {
+          "form": "SK428",
+          "line": "6",
+          "amount": "3319.00",
+          "working": "Multiply row 4 by the printed 12.5% rate."
+        },
+        {
+          "form": "SK428",
+          "line": "7",
+          "amount": "5613.62",
+          "working": "Use the printed base tax for the applicable Saskatchewan column."
+        },
+        {
+          "form": "SK428",
+          "line": "8",
+          "amount": "8932.62",
+          "working": "Add rows 6 and 7."
+        },
+        {
+          "form": "SK428",
+          "line": "58040",
+          "amount": "19491.00",
+          "working": "Claim the printed Saskatchewan basic personal amount."
+        },
+        {
+          "form": "SK428",
+          "line": "20",
+          "amount": "19491.00",
+          "working": "Add the applicable personal amounts from rows 9 to 19."
+        },
+        {
+          "form": "SK428",
+          "line": "21",
+          "amount": "19491.00",
+          "working": "Copy row 20 from the previous page."
+        },
+        {
+          "form": "SK428",
+          "line": "58240",
+          "amount": "2400.75",
+          "working": "Copy the base CPP credit amount from T1 line 30800."
+        },
+        {
+          "form": "SK428",
+          "line": "58300",
+          "amount": "852.80",
+          "working": "Copy the EI credit amount from T1 line 31200."
+        },
+        {
+          "form": "SK428",
+          "line": "31",
+          "amount": "3253.55",
+          "working": "Add the applicable credits in rows 22 to 30."
+        },
+        {
+          "form": "SK428",
+          "line": "32",
+          "amount": "22744.55",
+          "working": "Add the applicable amounts from rows 21 and 31."
+        },
+        {
+          "form": "SK428",
+          "line": "35",
+          "amount": "22744.55",
+          "working": "Add the applicable amounts from rows 32 to 34."
+        },
+        {
+          "form": "SK428",
+          "line": "38",
+          "amount": "22744.55",
+          "working": "Carry row 35. There are no disability amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "42",
+          "amount": "22744.55",
+          "working": "Carry row 38. There are no student or partner transfer amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "58800",
+          "amount": "22744.55",
+          "working": "Carry row 42. There are no medical expenses."
+        },
+        {
+          "form": "SK428",
+          "line": "58840",
+          "amount": "2388.18",
+          "working": "Multiply line 58800 by 10.5%."
+        },
+        {
+          "form": "SK428",
+          "line": "61500",
+          "amount": "2388.18",
+          "working": "Carry line 58840. There are no donation amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "58",
+          "amount": "8932.62",
+          "working": "Copy the Saskatchewan tax on taxable income from row 8."
+        },
+        {
+          "form": "SK428",
+          "line": "60",
+          "amount": "8932.62",
+          "working": "Carry row 58. There is no farm and small business capital gains tax credit."
+        },
+        {
+          "form": "SK428",
+          "line": "62",
+          "amount": "8932.62",
+          "working": "Carry row 60. There is no tax on split income."
+        },
+        {
+          "form": "SK428",
+          "line": "63",
+          "amount": "2388.18",
+          "working": "Copy line 61500."
+        },
+        {
+          "form": "SK428",
+          "line": "66",
+          "amount": "2388.18",
+          "working": "Carry row 63. There is no dividend tax credit or minimum tax carryover."
+        },
+        {
+          "form": "SK428",
+          "line": "67",
+          "amount": "6544.44",
+          "working": "Subtract row 66 from row 62 and floor at zero."
+        },
+        {
+          "form": "SK428",
+          "line": "69",
+          "amount": "6544.44",
+          "working": "Carry row 67. No additional minimum tax applies."
+        },
+        {
+          "form": "SK428",
+          "line": "71",
+          "amount": "6544.44",
+          "working": "Carry row 69. No provincial foreign tax credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "74",
+          "amount": "6544.44",
+          "working": "Carry row 71. No political contribution credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "78",
+          "amount": "6544.44",
+          "working": "Carry row 74. No labour-sponsored venture capital credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "80",
+          "amount": "6544.44",
+          "working": "Carry row 78. No mineral exploration credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "82",
+          "amount": "6544.44",
+          "working": "Carry row 80. No graduate tuition tax credit applies."
+        }
+      ],
+      "checklist": [
+        {
+          "code": "HOME_TRANSFER_RECORDS",
+          "message": "Form T2091(IND) does not explain how to show a home received from a partner. Keep a note of the actual transfer year and how you combined the years for the home.",
+          "field": "homeSales[0].spouseTransfer",
+          "cra": null
+        },
+        {
+          "code": "REPORT_RESIDENCE",
+          "message": "Report the sale on Schedule 3 even if the entire gain is exempt. Complete a separate Form T2091(IND) for each home you designate. Keep it if you file online. Sign it and attach it if you file on paper. If you missed or misstated a designation, ask the CRA about correcting it promptly. A late designation may carry a penalty.",
+          "field": "homeSales",
+          "cra": null
+        },
+        {
+          "code": "CHECK_RESIDENCE_YEARS",
+          "message": "Check your choice of years before filing. Designating more eligible years may reduce a gain, but your family cannot use those years for another home. The extra year may already cover the whole gain.",
+          "field": "homeSales",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        },
+        {
+          "code": "PAYMENT_DUE",
+          "cra": "T1 line 48500",
+          "field": null,
+          "message": "The due date for a 2025 balance owing is April 30, 2026."
+        }
+      ]
+    },
+    {
+      "path": "minimum-tax-owed/01-job-and-investment-land",
+      "title": "Land sale with minimum tax owing",
+      "input": {
+        "birthYear": 1989,
+        "birthMonth": 6,
+        "t4Slips": [
+          {
+            "box10": "SK",
+            "box14": "50000.00",
+            "box16": "2766.75",
+            "box16A": "0.00",
+            "box18": "820.00",
+            "box22": "8500.00",
+            "box24": "50000.00",
+            "box26": "50000.00"
+          }
+        ],
+        "rrsp": null,
+        "homeSales": [
+          {
+            "type": "investmentLand",
+            "yearAcquired": 2009,
+            "proceeds": "745000.00",
+            "adjustedCostBase": "200000.00",
+            "outlaysAndExpenses": "15000.00",
+            "meetsConditions": true
+          }
+        ]
+      },
+      "lines": [
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "A",
+          "count": 12,
+          "working": "CPP applies for all 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "B",
+          "amount": "71300.00",
+          "working": "First earnings ceiling in the printed 12-month column."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "C",
+          "amount": "9900.00",
+          "working": "Maximum CPP2 earnings slice in the printed 12-month column."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "D",
+          "amount": "81200.00",
+          "working": "Second earnings ceiling in the printed 12-month column."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "E",
+          "amount": "3500.00",
+          "working": "Basic exemption in the printed 12-month column."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "1",
+          "amount": "50000.00",
+          "working": "Copy T4 box 26 up to the printed $81,200.00 cap."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "2",
+          "amount": "50000.00",
+          "working": "Use the lesser of row 1 and Part 2 D."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "3",
+          "amount": "71300.00",
+          "working": "Copy the first earnings ceiling from Part 2 B."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "4",
+          "amount": "0.00",
+          "working": "Subtract row 3 from row 2 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "5",
+          "amount": "50000.00",
+          "working": "Subtract row 4 from row 2."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "6",
+          "amount": "3500.00",
+          "working": "Copy the basic exemption from Part 2 E."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "7",
+          "amount": "46500.00",
+          "working": "Subtract row 6 from row 5 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "8",
+          "amount": "2766.75",
+          "working": "Copy T4 box 16."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "9",
+          "amount": "2301.75",
+          "working": "Multiply row 8 by the printed 83.1933% base share."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "10",
+          "amount": "465.00",
+          "working": "Subtract the base share on row 9 from row 8."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "11",
+          "amount": "2301.75",
+          "working": "Multiply row 7 by the printed 4.95% base rate."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "12",
+          "amount": "465.00",
+          "working": "Multiply row 7 by the printed 1% first additional rate."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "13",
+          "amount": "2766.75",
+          "working": "Add rows 11 and 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "14",
+          "amount": "2301.75",
+          "working": "Copy row 9."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "15",
+          "amount": "2301.75",
+          "working": "Copy row 11."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "16",
+          "amount": "0.00",
+          "working": "Subtract row 15 from row 14."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "17",
+          "amount": "465.00",
+          "working": "Copy row 10."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "18",
+          "amount": "465.00",
+          "working": "Copy row 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "19",
+          "amount": "0.00",
+          "working": "Subtract row 18 from row 17."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "20",
+          "amount": "0.00",
+          "working": "Add rows 16 and 19."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "21",
+          "amount": "0.00",
+          "working": "Copy T4 box 16A."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "22",
+          "amount": "0.00",
+          "working": "Multiply row 4 by the printed 4% rate."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "23",
+          "amount": "0.00",
+          "working": "Subtract row 22 from row 21."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "24",
+          "amount": "0.00",
+          "working": "Add rows 20 and 23. A zero result leads to Part 3b."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "30",
+          "amount": "2301.75",
+          "working": "Copy Part 3 row 15 because its row 16 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "36",
+          "amount": "2301.75",
+          "working": "Copy row 30. Carry the base CPP amount to T1 and SK428."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "37",
+          "amount": "465.00",
+          "working": "Copy Part 3 row 18 because its row 19 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "43",
+          "amount": "465.00",
+          "working": "Copy row 37."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "44",
+          "amount": "0.00",
+          "working": "Copy Part 3 row 22 because its row 23 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "47",
+          "amount": "0.00",
+          "working": "Copy row 44."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "48",
+          "amount": "465.00",
+          "working": "Add rows 43 and 47. Carry to T1 line 22215."
+        },
+        {
+          "form": "T2204",
+          "line": "1",
+          "amount": "50000.00",
+          "working": "Copy insurable earnings from T4 box 24."
+        },
+        {
+          "form": "T2204",
+          "line": "3",
+          "amount": "50000.00",
+          "working": "Apply the printed $65,700.00 cap to insurable earnings."
+        },
+        {
+          "form": "T2204",
+          "line": "4",
+          "amount": "820.00",
+          "working": "Copy premiums from T4 box 18."
+        },
+        {
+          "form": "T2204",
+          "line": "6",
+          "amount": "820.00",
+          "working": "Copy row 4. There are no self-employment premiums."
+        },
+        {
+          "form": "T2204",
+          "line": "7",
+          "amount": "48000.00",
+          "working": "Subtract the printed $2,000.00 from row 3 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "8",
+          "amount": "0.00",
+          "working": "Subtract row 7 from row 6 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "9",
+          "amount": "820.00",
+          "working": "Copy row 4."
+        },
+        {
+          "form": "T2204",
+          "line": "10",
+          "amount": "820.00",
+          "working": "Multiply row 1 by 1.64%, to a maximum of $1,077.48."
+        },
+        {
+          "form": "T2204",
+          "line": "12",
+          "amount": "820.00",
+          "working": "Copy row 10 because the person lives outside Quebec."
+        },
+        {
+          "form": "T2204",
+          "line": "13",
+          "amount": "0.00",
+          "working": "Subtract row 12 from row 9 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "14",
+          "amount": "0.00",
+          "working": "Take the greater of rows 8 and 13."
+        },
+        {
+          "form": "T2204",
+          "line": "15",
+          "amount": "0.00",
+          "working": "Take the lesser of rows 9 and 14. No EI overpayment goes to T1."
+        },
+        {
+          "form": "T2204",
+          "line": "16",
+          "amount": "820.00",
+          "working": "Take the least of rows 7, 9 and 12. Carry to T1 and SK428."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "13599",
+          "amount": "745000.00",
+          "working": "Enter the gross proceeds for the investment land."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "13800",
+          "amount": "530000.00",
+          "working": "Subtract the $200,000.00 adjusted cost base and $15,000.00 selling costs from $745,000.00 proceeds."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "11",
+          "amount": "530000.00",
+          "working": "Carry the sole disposition category result."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "12",
+          "amount": "530000.00",
+          "working": "Copy row 11."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "14",
+          "amount": "530000.00",
+          "working": "Copy row 12. There is no deferral."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "17",
+          "amount": "530000.00",
+          "working": "Copy row 14. There are no capital gains or losses from slips."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19100",
+          "amount": "530000.00",
+          "working": "Copy row 17. There is no business investment loss adjustment."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19700",
+          "amount": "530000.00",
+          "working": "Copy line 19100. There is no reserve."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "22",
+          "amount": "530000.00",
+          "working": "Copy line 19700."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "24",
+          "amount": "265000.00",
+          "working": "Multiply row 22 by the printed 50% inclusion rate."
+        },
+        {
+          "form": "Schedule 3",
+          "line": "19900",
+          "amount": "265000.00",
+          "working": "Copy row 24. There are no qualifying partnership dispositions."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "1",
+          "amount": "2773.96",
+          "working": "Copy T1 line 33800."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "3",
+          "amount": "2773.96",
+          "working": "Add the applicable amounts from rows 1 and 2."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "4",
+          "amount": "8319.38",
+          "working": "Enter the printed top-up threshold."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "5",
+          "amount": "0.00",
+          "working": "Subtract row 4 from row 3 and floor at zero."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "7",
+          "amount": "0.00",
+          "working": "Multiply row 5 by the printed 3.45% and carry to T1."
+        },
+        {
+          "form": "T1",
+          "line": "10100",
+          "amount": "50000.00",
+          "working": "Copy employment income from T4 box 14."
+        },
+        {
+          "form": "T1",
+          "line": "12700",
+          "amount": "265000.00",
+          "working": "Copy taxable capital gains from Schedule 3 line 19900."
+        },
+        {
+          "form": "T1",
+          "line": "21",
+          "amount": "315000.00",
+          "working": "Add the applicable income lines on page 3, counting the dividend and rental subtotals only once."
+        },
+        {
+          "form": "T1",
+          "line": "28",
+          "amount": "315000.00",
+          "working": "Copy row 21. There is no self-employment income."
+        },
+        {
+          "form": "T1",
+          "line": "15000",
+          "amount": "315000.00",
+          "working": "Copy row 28. There are no other payments at the end of Step 2."
+        },
+        {
+          "form": "T1",
+          "line": "34",
+          "amount": "315000.00",
+          "working": "Copy total income from T1 line 15000."
+        },
+        {
+          "form": "T1",
+          "line": "22215",
+          "amount": "465.00",
+          "working": "Copy the enhanced employment CPP deduction from Schedule 8 Part 3b row 48."
+        },
+        {
+          "form": "T1",
+          "line": "23300",
+          "amount": "465.00",
+          "working": "Add the applicable deduction lines, including employment CPP, dues or other deductions where present."
+        },
+        {
+          "form": "T1",
+          "line": "23400",
+          "amount": "314535.00",
+          "working": "Subtract applicable deductions from row 34 and retain the sign."
+        },
+        {
+          "form": "T1",
+          "line": "23500",
+          "amount": "0.00",
+          "working": "Enter zero as instructed because no EI, OAS or net federal supplements are reported."
+        },
+        {
+          "form": "T1",
+          "line": "23600",
+          "amount": "314535.00",
+          "working": "Subtract any social benefits repayment from line 23400 and floor at zero."
+        },
+        {
+          "form": "T1",
+          "line": "57",
+          "amount": "314535.00",
+          "working": "Copy net income from T1 line 23600."
+        },
+        {
+          "form": "T1",
+          "line": "26000",
+          "amount": "314535.00",
+          "working": "Copy row 57. No taxable-income deductions apply."
+        },
+        {
+          "form": "T1",
+          "line": "70",
+          "amount": "314535.00",
+          "working": "Copy the taxable income into its bracket column."
+        },
+        {
+          "form": "T1",
+          "line": "71",
+          "amount": "253414.00",
+          "working": "Enter the printed lower bound for the column."
+        },
+        {
+          "form": "T1",
+          "line": "72",
+          "amount": "61121.00",
+          "working": "Subtract row 71 from row 70."
+        },
+        {
+          "form": "T1",
+          "line": "74",
+          "amount": "20169.93",
+          "working": "Multiply row 72 by the printed 33% rate."
+        },
+        {
+          "form": "T1",
+          "line": "75",
+          "amount": "58399.85",
+          "working": "Enter the printed tax constant for the column."
+        },
+        {
+          "form": "T1",
+          "line": "76",
+          "amount": "78569.78",
+          "working": "Add rows 74 and 75."
+        },
+        {
+          "form": "T1",
+          "line": "30000",
+          "amount": "14538.00",
+          "working": "Use the printed minimum basic personal amount because net income is at least $253,414.00."
+        },
+        {
+          "form": "T1",
+          "line": "84",
+          "amount": "14538.00",
+          "working": "Add the applicable personal credits on rows 77 to 83."
+        },
+        {
+          "form": "T1",
+          "line": "85",
+          "amount": "14538.00",
+          "working": "Copy row 84."
+        },
+        {
+          "form": "T1",
+          "line": "30800",
+          "amount": "2301.75",
+          "working": "Copy base CPP from Schedule 8 Part 3b row 36."
+        },
+        {
+          "form": "T1",
+          "line": "31200",
+          "amount": "820.00",
+          "working": "Copy the allowable EI premiums from Form T2204 row 16."
+        },
+        {
+          "form": "T1",
+          "line": "31260",
+          "amount": "1471.00",
+          "working": "Use the lesser of the printed $1,471.00 and employment income."
+        },
+        {
+          "form": "T1",
+          "line": "96",
+          "amount": "4592.75",
+          "working": "Add the base CPP, EI and Canada employment amounts."
+        },
+        {
+          "form": "T1",
+          "line": "98",
+          "amount": "19130.75",
+          "working": "Add rows 85 and 96 where filled. No pension income amount applies."
+        },
+        {
+          "form": "T1",
+          "line": "101",
+          "amount": "19130.75",
+          "working": "Add the amounts on row 98 and any disability amount."
+        },
+        {
+          "form": "T1",
+          "line": "106",
+          "amount": "19130.75",
+          "working": "Copy row 101. No education or transferred credits apply."
+        },
+        {
+          "form": "T1",
+          "line": "33500",
+          "amount": "19130.75",
+          "working": "Copy row 106. No medical expenses are claimed."
+        },
+        {
+          "form": "T1",
+          "line": "33800",
+          "amount": "2773.96",
+          "working": "Multiply line 33500 by the printed 14.5% rate."
+        },
+        {
+          "form": "T1",
+          "line": "34990",
+          "amount": "0.00",
+          "working": "Copy the top-up credit from federal worksheet row 7 for this line."
+        },
+        {
+          "form": "T1",
+          "line": "35000",
+          "amount": "2773.96",
+          "working": "Add lines 33800, 34900 and 34990 where applicable."
+        },
+        {
+          "form": "T1",
+          "line": "119",
+          "amount": "78569.78",
+          "working": "Copy federal tax on taxable income from row 76."
+        },
+        {
+          "form": "T1",
+          "line": "40400",
+          "amount": "78569.78",
+          "working": "Copy row 119. No tax on split income applies."
+        },
+        {
+          "form": "T1",
+          "line": "122",
+          "amount": "2773.96",
+          "working": "Copy line 35000."
+        },
+        {
+          "form": "T1",
+          "line": "125",
+          "amount": "2773.96",
+          "working": "Add the applicable amounts on rows 122 to 124."
+        },
+        {
+          "form": "T1",
+          "line": "42900",
+          "amount": "75795.82",
+          "working": "Subtract row 125 from line 40400 and floor at zero. Minimum tax does not replace this amount."
+        },
+        {
+          "form": "T1",
+          "line": "128",
+          "amount": "75795.82",
+          "working": "Copy line 42900. No federal surtax applies."
+        },
+        {
+          "form": "T1",
+          "line": "130",
+          "amount": "75795.82",
+          "working": "Subtract any ordinary foreign tax credit from row 128."
+        },
+        {
+          "form": "T1",
+          "line": "132",
+          "amount": "75795.82",
+          "working": "Copy row 130. No investment tax credit recapture applies."
+        },
+        {
+          "form": "T1",
+          "line": "40600",
+          "amount": "75795.82",
+          "working": "No logging credit applies. Carry row 132, floored at zero."
+        },
+        {
+          "form": "T1",
+          "line": "41700",
+          "amount": "80999.55",
+          "working": "Copy T691 Part 6 row 14 because Part 5 row 11 is positive."
+        },
+        {
+          "form": "T1",
+          "line": "42000",
+          "amount": "80999.55",
+          "working": "Copy line 41700. No ACWB or special taxes apply."
+        },
+        {
+          "form": "T1",
+          "line": "143",
+          "amount": "80999.55",
+          "working": "Copy net federal tax from line 42000."
+        },
+        {
+          "form": "T1",
+          "line": "42800",
+          "amount": "41710.85",
+          "working": "Copy the Saskatchewan tax from SK428 row 82."
+        },
+        {
+          "form": "T1",
+          "line": "43500",
+          "amount": "122710.40",
+          "working": "Add federal tax, any OAS repayment and Saskatchewan tax."
+        },
+        {
+          "form": "T1",
+          "line": "149",
+          "amount": "122710.40",
+          "working": "Copy line 43500."
+        },
+        {
+          "form": "T1",
+          "line": "43700",
+          "amount": "8500.00",
+          "working": "Add income tax withheld on the Canadian slips."
+        },
+        {
+          "form": "T1",
+          "line": "48200",
+          "amount": "8500.00",
+          "working": "Add applicable withholding and tax instalments."
+        },
+        {
+          "form": "T1",
+          "line": "167",
+          "amount": "114210.40",
+          "working": "Subtract total credits on line 48200 from total payable on row 149."
+        },
+        {
+          "form": "T1",
+          "line": "48500",
+          "amount": "114210.40",
+          "working": "Carry the positive result from row 167."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "1",
+          "amount": "314535.00",
+          "working": "Use the signed taxable income before the T1 net and taxable income floors."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "12",
+          "amount": "314535.00",
+          "working": "Add row 1 and any rental adjustment on row 7. Film and shelter adjustments do not apply."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "13",
+          "amount": "314535.00",
+          "working": "Copy row 12."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "15",
+          "amount": "530000.00",
+          "working": "Copy Schedule 3 line 19700."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "19",
+          "amount": "0.00",
+          "working": "Add rows 16 to 18. No excluded gains apply."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "20",
+          "amount": "530000.00",
+          "working": "Subtract row 19 from row 15."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "21",
+          "amount": "265000.00",
+          "working": "Copy T1 line 12700."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "22",
+          "amount": "265000.00",
+          "working": "Subtract row 21 from row 20."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "23",
+          "amount": "265000.00",
+          "working": "Use row 22 because row 20 is positive."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "27",
+          "amount": "579535.00",
+          "working": "Add rows 13 and 23 where filled. No resource or securities-gift adjustment applies."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "33",
+          "amount": "579535.00",
+          "working": "Copy row 27. No options adjustment applies."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "34",
+          "amount": "579535.00",
+          "working": "Copy row 33."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "43",
+          "amount": "0.00",
+          "working": "Add the applicable loss adjustments. No prior losses apply."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "44",
+          "amount": "579535.00",
+          "working": "Add rows 34 and 43. No options adjustment applies."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "53",
+          "amount": "0.00",
+          "working": "Add the applicable losses, dues and child-care deductions. Only dues can apply here."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "54",
+          "amount": "0.00",
+          "working": "Copy row 53."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "58",
+          "amount": "465.00",
+          "working": "Copy the enhanced employment CPP deduction from T1 line 22215."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "63",
+          "amount": "465.00",
+          "working": "Add row 54 and the enhanced CPP deduction, if present."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "68",
+          "amount": "0.00",
+          "working": "No separately deductible investment expenses apply."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "76",
+          "amount": "0.00",
+          "working": "No excluded employment expenses apply."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "77",
+          "amount": "0.00",
+          "working": "No employment expenses to adjust on rows 69 and 76."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "78",
+          "amount": "465.00",
+          "working": "Add rows 63, 68 and 77."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "80",
+          "amount": "232.50",
+          "working": "Multiply row 78 by the printed 50% rate."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "81",
+          "amount": "579535.00",
+          "working": "Copy row 44."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "82",
+          "amount": "579767.50",
+          "working": "Add rows 80 and 81."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "83",
+          "amount": "579767.50",
+          "working": "Copy row 82."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "88",
+          "amount": "0.00",
+          "working": "Carry any amount on row 86. No lifetime capital gains exemption applies."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "92",
+          "amount": "0.00",
+          "working": "Carry row 88. No qualifying business transfer adjustment applies."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "93",
+          "amount": "579767.50",
+          "working": "Subtract row 92 from row 83 and floor at zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "94",
+          "amount": "177882.00",
+          "working": "Enter the printed basic exemption."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "95",
+          "amount": "401885.50",
+          "working": "Subtract row 94 from row 93 and floor at zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "97",
+          "amount": "82386.53",
+          "working": "Multiply row 95 by the printed 20.5% rate."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "98",
+          "amount": "1386.98",
+          "working": "Multiply T1 line 33800 by the printed 50% rate."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "102",
+          "amount": "1386.98",
+          "working": "Add the amounts on rows 98 and 99 where applicable."
+        },
+        {
+          "form": "T691",
+          "part": "Part 1",
+          "line": "103",
+          "amount": "80999.55",
+          "working": "Subtract row 102 from row 97 and floor at zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 2",
+          "line": "1",
+          "amount": "78569.78",
+          "working": "Copy T1 line 40400."
+        },
+        {
+          "form": "T691",
+          "part": "Part 2",
+          "line": "2",
+          "amount": "2773.96",
+          "working": "Copy T1 line 35000."
+        },
+        {
+          "form": "T691",
+          "part": "Part 2",
+          "line": "4",
+          "amount": "2773.96",
+          "working": "Add rows 2 and 3 where applicable."
+        },
+        {
+          "form": "T691",
+          "part": "Part 2",
+          "line": "5",
+          "amount": "75795.82",
+          "working": "Subtract row 4 from row 1 and retain the sign."
+        },
+        {
+          "form": "T691",
+          "part": "Part 2",
+          "line": "7",
+          "amount": "75795.82",
+          "working": "Subtract any row 6 carryover from row 5. The form does not floor this amount."
+        },
+        {
+          "form": "T691",
+          "part": "Part 3",
+          "line": "1",
+          "amount": "75795.82",
+          "working": "Copy Part 2 row 7."
+        },
+        {
+          "form": "T691",
+          "part": "Part 3",
+          "line": "4",
+          "amount": "0.00",
+          "working": "Enter zero under the domestic single-jurisdiction instruction."
+        },
+        {
+          "form": "T691",
+          "part": "Part 3",
+          "line": "6",
+          "amount": "75795.82",
+          "working": "Add the applicable amounts on rows 1, 4 and 5."
+        },
+        {
+          "form": "T691",
+          "part": "Part 3",
+          "line": "9",
+          "amount": "0.00",
+          "working": "Add the foreign and logging tax credits. Only the foreign credit can apply here."
+        },
+        {
+          "form": "T691",
+          "part": "Part 3",
+          "line": "10",
+          "amount": "75795.82",
+          "working": "Subtract row 9 from row 6 and floor at zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 3",
+          "line": "14",
+          "amount": "0.00",
+          "working": "No federal political, investment or labour-sponsored funds tax credit applies."
+        },
+        {
+          "form": "T691",
+          "part": "Part 3",
+          "line": "15",
+          "amount": "75795.82",
+          "working": "Subtract row 14 from row 10 and floor at zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 5",
+          "line": "1",
+          "amount": "80999.55",
+          "working": "Copy the minimum amount from Part 1 row 103."
+        },
+        {
+          "form": "T691",
+          "part": "Part 5",
+          "line": "3",
+          "amount": "80999.55",
+          "working": "Subtract any special foreign credit on row 2 from row 1 and floor at zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 5",
+          "line": "4",
+          "amount": "75795.82",
+          "working": "Copy Part 3 row 15."
+        },
+        {
+          "form": "T691",
+          "part": "Part 5",
+          "line": "6",
+          "amount": "75795.82",
+          "working": "Subtract any surtax from row 4 and floor at zero. There is no surtax."
+        },
+        {
+          "form": "T691",
+          "part": "Part 5",
+          "line": "7",
+          "amount": "5203.73",
+          "working": "Subtract row 6 from row 3 and floor at zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 5",
+          "line": "10",
+          "amount": "0.00",
+          "working": "There is no investment tax credit adjustment."
+        },
+        {
+          "form": "T691",
+          "part": "Part 5",
+          "line": "11",
+          "amount": "5203.73",
+          "working": "Subtract row 10 from row 7 and floor at zero. A positive amount requires minimum tax."
+        },
+        {
+          "form": "T691",
+          "part": "Part 6",
+          "line": "1",
+          "amount": "75795.82",
+          "working": "Copy Part 2 row 7."
+        },
+        {
+          "form": "T691",
+          "part": "Part 6",
+          "line": "3",
+          "amount": "75795.82",
+          "working": "Copy row 1 and floor at zero. There is no split income tax."
+        },
+        {
+          "form": "T691",
+          "part": "Part 6",
+          "line": "4",
+          "amount": "80999.55",
+          "working": "Copy Part 1 row 103."
+        },
+        {
+          "form": "T691",
+          "part": "Part 6",
+          "line": "5",
+          "amount": "80999.55",
+          "working": "Use the greater of rows 3 and 4."
+        },
+        {
+          "form": "T691",
+          "part": "Part 6",
+          "line": "7",
+          "amount": "80999.55",
+          "working": "Copy row 5. There is no split income tax."
+        },
+        {
+          "form": "T691",
+          "part": "Part 6",
+          "line": "8",
+          "amount": "80999.55",
+          "working": "Copy Part 5 row 3."
+        },
+        {
+          "form": "T691",
+          "part": "Part 6",
+          "line": "11",
+          "amount": "0.00",
+          "working": "Enter zero under the domestic single-jurisdiction instruction."
+        },
+        {
+          "form": "T691",
+          "part": "Part 6",
+          "line": "12",
+          "amount": "80999.55",
+          "working": "Add rows 8 and 11."
+        },
+        {
+          "form": "T691",
+          "part": "Part 6",
+          "line": "14",
+          "amount": "80999.55",
+          "working": "Use the greater of row 12 and any T1206 tax. Carry to T1 line 41700."
+        },
+        {
+          "form": "T691",
+          "part": "Part 7",
+          "line": "1",
+          "amount": "80999.55",
+          "working": "Copy Part 1 row 103."
+        },
+        {
+          "form": "T691",
+          "part": "Part 7",
+          "line": "2",
+          "amount": "75795.82",
+          "working": "Copy Part 2 row 7."
+        },
+        {
+          "form": "T691",
+          "part": "Part 7",
+          "line": "4",
+          "amount": "75795.82",
+          "working": "Copy row 2. No investment tax credit recapture applies."
+        },
+        {
+          "form": "T691",
+          "part": "Part 7",
+          "line": "7",
+          "amount": "0.00",
+          "working": "No federal logging or T1 line 41600 credits apply."
+        },
+        {
+          "form": "T691",
+          "part": "Part 7",
+          "line": "8",
+          "amount": "75795.82",
+          "working": "Subtract row 7 from row 4."
+        },
+        {
+          "form": "T691",
+          "part": "Part 7",
+          "line": "11",
+          "amount": "0.00",
+          "working": "Subtract row 10 from row 9 and floor at zero. With no foreign tax the result is zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 7",
+          "line": "12",
+          "amount": "0.00",
+          "working": "Enter zero because no foreign taxes were paid."
+        },
+        {
+          "form": "T691",
+          "part": "Part 7",
+          "line": "13",
+          "amount": "75795.82",
+          "working": "Add rows 8 and 12."
+        },
+        {
+          "form": "T691",
+          "part": "Part 7",
+          "line": "14",
+          "amount": "5203.73",
+          "working": "Subtract row 13 from row 1 and floor at zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "1",
+          "amount": "0.00",
+          "working": "There is no carryover from 2018 to 2024."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "2",
+          "amount": "75795.82",
+          "working": "Copy Part 2 row 5 before deducting the carryover claim."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "4",
+          "amount": "75795.82",
+          "working": "Copy row 2. No investment tax credit recapture applies."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "8",
+          "amount": "0.00",
+          "working": "No split income, logging or T1 line 41600 credits apply."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "9",
+          "amount": "75795.82",
+          "working": "Subtract row 8 from row 4."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "10",
+          "amount": "80999.55",
+          "working": "Copy the minimum amount from Part 1 row 103."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "11",
+          "amount": "0.00",
+          "working": "Subtract row 10 from row 9 and floor at zero."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "12",
+          "amount": "0.00",
+          "working": "No carryover is applied in the year minimum tax is owed."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "13",
+          "amount": "0.00",
+          "working": "Subtract row 12 from row 1."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "14",
+          "amount": "5203.73",
+          "working": "Copy the additional taxes from Part 7 row 14."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "15",
+          "amount": "5203.73",
+          "working": "Add the old balance on row 13 and any new amount on row 14."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "16",
+          "amount": "0.00",
+          "working": "No unused amount comes from 2018."
+        },
+        {
+          "form": "T691",
+          "part": "Part 8",
+          "line": "17",
+          "amount": "5203.73",
+          "working": "Subtract the expired 2018 amount from row 15."
+        },
+        {
+          "form": "SK428",
+          "line": "1",
+          "amount": "314535.00",
+          "working": "Copy T1 line 26000."
+        },
+        {
+          "form": "SK428",
+          "line": "2",
+          "amount": "314535.00",
+          "working": "Copy the taxable income into its bracket column."
+        },
+        {
+          "form": "SK428",
+          "line": "3",
+          "amount": "152750.00",
+          "working": "Enter the printed lower bound for the column."
+        },
+        {
+          "form": "SK428",
+          "line": "4",
+          "amount": "161785.00",
+          "working": "Subtract row 3 from row 2."
+        },
+        {
+          "form": "SK428",
+          "line": "6",
+          "amount": "23458.83",
+          "working": "Multiply row 4 by the printed 14.5% rate."
+        },
+        {
+          "form": "SK428",
+          "line": "7",
+          "amount": "18024.49",
+          "working": "Enter the printed tax constant for the column."
+        },
+        {
+          "form": "SK428",
+          "line": "8",
+          "amount": "41483.32",
+          "working": "Add rows 6 and 7."
+        },
+        {
+          "form": "SK428",
+          "line": "58040",
+          "amount": "19491.00",
+          "working": "Claim the printed Saskatchewan basic personal amount."
+        },
+        {
+          "form": "SK428",
+          "line": "20",
+          "amount": "19491.00",
+          "working": "Add the applicable personal amounts on rows 9 to 19."
+        },
+        {
+          "form": "SK428",
+          "line": "21",
+          "amount": "19491.00",
+          "working": "Copy row 20."
+        },
+        {
+          "form": "SK428",
+          "line": "58240",
+          "amount": "2301.75",
+          "working": "Copy the base CPP allowable on T1 line 30800."
+        },
+        {
+          "form": "SK428",
+          "line": "58300",
+          "amount": "820.00",
+          "working": "Copy the EI premiums allowable on T1 line 31200."
+        },
+        {
+          "form": "SK428",
+          "line": "31",
+          "amount": "3121.75",
+          "working": "Add the base CPP and EI amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "32",
+          "amount": "22612.75",
+          "working": "Add rows 21 and 31 where filled."
+        },
+        {
+          "form": "SK428",
+          "line": "35",
+          "amount": "22612.75",
+          "working": "Copy row 32. No homebuyer or adoption amounts apply."
+        },
+        {
+          "form": "SK428",
+          "line": "38",
+          "amount": "22612.75",
+          "working": "Add the disability amount where applicable to row 35."
+        },
+        {
+          "form": "SK428",
+          "line": "42",
+          "amount": "22612.75",
+          "working": "Copy row 38. No education or transferred credits apply."
+        },
+        {
+          "form": "SK428",
+          "line": "58800",
+          "amount": "22612.75",
+          "working": "Copy row 42. No medical expenses apply."
+        },
+        {
+          "form": "SK428",
+          "line": "58840",
+          "amount": "2374.34",
+          "working": "Multiply line 58800 by the printed 10.5% rate."
+        },
+        {
+          "form": "SK428",
+          "line": "61500",
+          "amount": "2374.34",
+          "working": "Add the credit on line 58840 and any donation credit."
+        },
+        {
+          "form": "SK428",
+          "line": "58",
+          "amount": "41483.32",
+          "working": "Copy Saskatchewan tax on taxable income from row 8."
+        },
+        {
+          "form": "SK428",
+          "line": "60",
+          "amount": "41483.32",
+          "working": "Copy row 58. No farm or small business capital gains tax credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "62",
+          "amount": "41483.32",
+          "working": "Copy row 60. No tax on split income applies."
+        },
+        {
+          "form": "SK428",
+          "line": "63",
+          "amount": "2374.34",
+          "working": "Copy Saskatchewan non-refundable tax credits from line 61500."
+        },
+        {
+          "form": "SK428",
+          "line": "66",
+          "amount": "2374.34",
+          "working": "Add the applicable amounts on rows 63 to 65."
+        },
+        {
+          "form": "SK428",
+          "line": "67",
+          "amount": "39108.98",
+          "working": "Subtract row 66 from row 62 and floor at zero."
+        },
+        {
+          "form": "SK428",
+          "line": "68",
+          "amount": "2601.87",
+          "working": "Subtract T691 Part 7 row 2 from row 1 and multiply the result by 50%."
+        },
+        {
+          "form": "SK428",
+          "line": "69",
+          "amount": "41710.85",
+          "working": "Add rows 67 and 68 where applicable."
+        },
+        {
+          "form": "SK428",
+          "line": "71",
+          "amount": "41710.85",
+          "working": "Subtract any provincial foreign tax credit from row 69 and floor at zero."
+        },
+        {
+          "form": "SK428",
+          "line": "74",
+          "amount": "41710.85",
+          "working": "Copy row 71. There is no Saskatchewan political contribution credit."
+        },
+        {
+          "form": "SK428",
+          "line": "78",
+          "amount": "41710.85",
+          "working": "Copy row 74. No labour-sponsored venture capital credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "80",
+          "amount": "41710.85",
+          "working": "Copy row 78. No mineral exploration credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "82",
+          "amount": "41710.85",
+          "working": "Copy row 80. No graduate tuition tax credit applies. Carry to T1 line 42800."
+        }
+      ],
+      "checklist": [
+        {
+          "code": "MINIMUM_TAX_CARRYOVER",
+          "message": "Keep Form T691 and attach a copy if you file on paper. Your minimum tax balance for 2026 is $5,203.73. You may recover minimum tax when regular tax is higher. Each amount lasts 7 years after the year you paid it. Keep track of each year separately. You can use the 2025 amount from 2026 through 2032.",
+          "field": "minimumTaxCarryover",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        },
+        {
+          "code": "PAYMENT_DUE",
+          "cra": "T1 line 48500",
+          "field": null,
+          "message": "The due date for a 2025 balance owing is April 30, 2026."
+        }
+      ]
     }
   ],
   "excluded": {
     "t4Slips": [
       "box17",
       "box17A",
-      "box39",
-      "box41",
-      "box42",
-      "box43",
       "box69",
       "box71",
       "box74",
       "box75",
-      "box77",
       "box78",
       "box79",
       "box80",
       "box81",
       "box82",
       "box83",
-      "box87",
       "box88",
-      "box91",
-      "box92",
       "box94",
       "box95",
       "box55"
@@ -22599,14 +33127,14 @@ const preview = {
       "box47",
       "box48",
       "box55",
-      "box57"
+      "box57",
+      "box18"
     ]
   },
   "stops": {
     "TAX_YEAR_REASON": "Only the 2025 tax year is covered.",
     "RESIDENCY_REASON": "Only people who lived in Saskatchewan for all of 2025 are covered.",
     "DEPENDANTS_REASON": "BrightTax cannot split a claim or estimate this other dependant claim. Check Schedule 5 and the Saskatchewan guide before continuing.",
-    "MINIMUM_TAX_OWED": "You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.",
     "QUEBEC_PROVINCE_REASON": "Employment in Quebec is not covered yet.",
     "BOX55_REASON": "Quebec parental insurance (PPIP) premiums are not covered yet.",
     "OUTSIDE_CANADA_REASON": "Employment outside a Canadian province or territory is not covered yet.",
@@ -22615,7 +33143,6 @@ const preview = {
     "TURNED_18_IN_DECEMBER_CPP_REASON": "CPP contributions for someone who turned 18 in December 2025 are waiting on a BrightTax project decision, so no number is shown yet. This is not a CRA rule excluding them.",
     "T5_FOREIGN_CURRENCY_REASON": "This slip is in a foreign currency. Convert each amount to Canadian dollars, generally at the Bank of Canada rate for the day the income arose. For several payments in the year, you can use the annual average rate. Then enter the converted amounts and leave box 27 blank.",
     "T5_CANCELLED_REASON": "Box 21 says this slip is cancelled, so its amounts cannot be used. Remove it, and enter the slip that replaces it if there is one.",
-    "T5_JOINT_REASON": "For a joint T5, BrightTax covers only your share of Canadian interest in box 13.",
     "T5_NOT_INDIVIDUAL_REASON": "Box 23 says this slip was not issued to an individual, which is not covered.",
     "T5_OTHER_BOX_REASON": "This slip has a box or code that was not entered and may not be covered yet."
   },

@@ -144,10 +144,14 @@ function farmEntry() {
   let body =
     detail('Which programs count?', paragraphs(programs.slice(0, -1).join('\n'))) +
     field('farming.agriPrograms', '', 'boolean', question + '\n' + programs.at(-1));
-  if (values['farming.agriPrograms'] !== 'false') return body;
+  if (!values['farming.agriPrograms']) return body;
   const method = values['farming.method'];
   body += field('farming.method', 'Accounting method', fields.farming.method);
-  if (!method) return body;
+  body+=field('farming.lossType','',fields.farming.lossType,p.farmLossQuestion);
+ if (!method) return body;
+ if(values['farming.agriPrograms']==='true')return body+programEntry(method);
+ if(method==='accrual'&&slipAmount('t4aSlips','box048'))body+=field('farming.t4aReportedEarlier','','money',p.t4aReportedEarlierQuestion);
+
   body += '<p class="answer-hint">' + answerHint + '</p>' + show('farm') + show(method);
   const home = 'farming.homeOffice';
   const amounts = (keys) => keys.some((k) => entered(home + '.' + k));
@@ -169,7 +173,7 @@ function farmEntry() {
           field(path, code + ' · ' + label.replace(' (specify):', ''), 'money') +
           (help ? '<small>' + escapeText(p.farmIncomeHelp.split('\n')[help].slice(2)) + '</small>' : '') +
           (note(code) ? whenEntered(() => entered(path), show(code)) : '') +
-          (code === '9601' && slipAmount('t4aSlips', 'box048') ? show('box048') : '')
+          (code === '9601' && slipAmount('t4aSlips', 'box048') ? show(method==='cash'?'box048':'earlierFees') : '')
         );
       };
       const filled = ([code]) => populated(prefix + code) || (code === '9601' && slipAmount('t4aSlips', 'box048'));
@@ -319,7 +323,7 @@ function supportsEntry() {
     body += field('disabilitySupports.' + key, '', fields.disabilitySupports[key], q(key));
   return body;
 }
-const claimScreens = {
+const claimScreens = { homeSales:homeEntry,
   northernResidents: northernEntry,
   farming: farmEntry,
   fhsa: fhsaEntry,
@@ -327,8 +331,8 @@ const claimScreens = {
 };
 function claimStop() {
   if (page === 'farming') {
-    if (values['farming.agriPrograms'] === 'true') return preview.farmStops[0];
-    if (values['farming.meetsConditions'] === 'false' && values['farming.method']) return preview.farmStops[1];
+
+    if (values['farming.meetsConditions'] === 'false' && values['farming.method']) return preview.farmStops[values['farming.agriPrograms']==='true'?0:1];
   }
   if (
     page === 'fhsa' &&
