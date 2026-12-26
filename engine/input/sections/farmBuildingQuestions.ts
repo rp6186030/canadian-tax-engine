@@ -73,18 +73,18 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
   const sameYear = rows.some(c => !c.hasPropertyAtYearEnd && c.dispositions.some(s => isLinked(s) && s.yearAcquired === federal.year));
   const buildings = rows.some(c => c.dispositions.some(isBuilding));
   const structures = rows.some(c => c.dispositions.some(s => isLinked(s) && s.structure));
-  const item = structures ? 'a structure' : 'a building';
+  const item = structures ? buildings ? 'a building or structure' : 'a structure' : 'a building';
   const statements = [
     ...buildings ? [
-    'I sold each building with the land it stands on and any adjoining land needed to use it. I owned them directly and sold my entire share at market value.',
-    'Each building was Canadian real estate used only for my farm. None included a home or changed use. I was a Canadian tax resident throughout my ownership.',
-    structures ? 'I checked each building class in Guide T4002, Chapter 4. I entered Class 8 buildings separately from silos that are not buildings.'
-      : 'I checked the class in Guide T4002, Chapter 4. Each building belongs to one ordinary class, 1, 3 or 6. I included no movable bins, fences, dugouts or other non-building items in the building sales.',
+      'I sold each building with the land it stands on and any adjoining land needed to use it. I owned them directly and sold my entire share at market value.',
+      'Each building was Canadian real estate used only for my farm. None included a home or changed use. I was a Canadian tax resident throughout my ownership.',
+      structures ? 'I checked each building class in Guide T4002, Chapter 4. I counted a silo as a building only if I confirmed that it was one.'
+        : 'I checked the class in Guide T4002, Chapter 4. Each building belongs to one ordinary class, 1, 3 or 6. I included no movable bins, fences, dugouts or other non-building items in the building sales.',
     ] : [],
     ...structures ? [
       'I sold each structure with my farm land at market value. I owned it directly and sold my entire share. I was a Canadian tax resident throughout my ownership. There was no change of use.',
-      'I checked each class and whether each structure was a building. I included only fixed farm structures. I kept movable equipment separate.',
-      'I know each original cost and included it in the correct class. I never deducted that cost as an expense. Repairs alone do not count.',
+      'I checked each class and whether each structure was a building. I entered only fixed structures here and kept movable equipment separate.',
+      'I know each original cost and included it in the correct class. I never deducted that cost as an expense. Deducting repairs is fine.',
     ] : [],
     'I left land out of the opening balance and additions. I used the same cost before depreciation for Schedule 3 and the depreciation calculation.',
     ...acquisition === 'ordinary' ? [] : [

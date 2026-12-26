@@ -91,7 +91,7 @@ test('unsupported buildings and sales return a reason with no number', () => {
   stop({ ...entries(), farmCca: { ...entries().farmCca, meetsConditions: false } }, 'farmCca.meetsConditions', 'FARM_BUILDING_CONDITIONS',
     'Check the price split, ownership, class and sale conditions with the CRA before estimating tax.');
   stop(entries([row()], [{ ...land, meetsConditions: false }]), 'farmLandSales[0].meetsConditions', 'FARM_LAND_CONDITIONS',
-    'Only land needed to use the building counts when part of the land price moves to it. Link that land to the building and enter any extra land as a second farm land sale. Split the price, cost and selling costs reasonably between the two entries. Check any other unmet sale conditions with the CRA.');
+    'Only land needed to use the building counts when part of the land price moves to it. Link that land to the building and enter any extra land as a second farm land sale. Split the price, cost and selling costs reasonably between the two entries. Check any other unmet sale conditions with the CRA. This estimate does not cover a home, quota, movable bins or a structure whose class or cost is unclear.');
   stop(entries([row({ proceeds: '90000.00' })], [{ ...land, meetsConditions: false }]), 'farmLandSales[0].meetsConditions', 'FARM_LAND_CONDITIONS',
     'Enter each building, fence, dugout, dike, lagoon, silo or other supported structure separately under farm depreciation. Check the price split, ownership and sale conditions with the CRA. A home, quota or movable bin in the sale needs a separate check.');
   for (const number of ['1', '3']) stop(change({}, { class: number, dispositions: [], hasPropertyAtYearEnd: true }), items, 'FARM_BUILDING_CLASS',

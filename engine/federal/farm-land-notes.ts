@@ -15,6 +15,15 @@ export function farmLandNotes(input: SupportedTaxInput, draft: Draft, files: Rat
   const note = (code: string, message: string, field = 'capitalGainsDeduction') => notes.push({ code, message, field });
   const linked = input.farmCca?.classes.flatMap(c => 'classCapitalCost' in c ? c.dispositions.filter(isLinked) : []) ?? [];
   const buildings = linked.filter(isBuilding);
+  const structures = linked.filter(s => s.structure && !isBuilding(s));
+  if (structures.length) note('FARM_STRUCTURE_RECORDS',
+    'Keep the class records, market values and cost split. List each structure separately on Schedule 3. The CRA guides do not say where to list fixed structures that are not buildings. This estimate uses Area E, line 9928. Check the placement with the CRA. Moving the same amount to Area D, line 9926, would leave Area A column 5 and your tax unchanged.', 'farmCca');
+  if (structures.some(s => s.qualified === 'no')) note('FARM_STRUCTURE_QUALIFICATION',
+    'You treated a structure as unqualified. Check whether it is real estate and meets the farm tests separately from the land. If it qualifies, you may be able to deduct part of a gain.', 'farmCca');
+  if (input.farmCca?.classes.some(c => c.class === '8' && c.additions && c.dispositions.some(s => 'structure' in s))) {
+    note('FARM_STRUCTURE_ADDITIONS',
+      'Class 8 additions are in Area B, line 9925. If you bought or built a structure in 2025, check with the CRA whether to list it in Area C, line 9927. Count it only once in Area A column 3.', 'farmCca');
+  }
   if (buildings.length) note('FARM_BUILDING_RECORDS',
     'List each building separately on Schedule 3. Keep the acquisition year, class records, market values and price and cost split. If you replace a building, ask the CRA about deferring a gain or recapture. Check any mortgage penalty separately.', 'farmCca');
   if (input.farmCca?.classes.some(c => c.class === '1' && c.additions && c.hasPropertyAtYearEnd)) note('FARM_BUILDING_ELECTION',
