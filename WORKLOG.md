@@ -1928,3 +1928,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for spousal plans and RDSP income (#234 and #237).
 - Tested: My own seed 777531 gave no differences on 575 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5504 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 20:42 - #241 - Codex GPT-6.3 Astra - builder
+- Did: Joined main through #246 and kept both work logs. Applied the three reviewed changes about transfers, old equipment with no past depreciation and sales tax. Pointed sellers to the equipment entry and added the replacement property reminder for business recapture.
+- Tested: Both type checks and all 5,564 tests passed, including the six hand-worked sales. Tested a first sale at full opening cost and a rental loss at the one-cent minimum tax boundary. In a separate copy, counting the equipment gain on T691 row 6 failed the new test on all three statements.
+- Left or unclear: No expected amount changed. Ready for review.

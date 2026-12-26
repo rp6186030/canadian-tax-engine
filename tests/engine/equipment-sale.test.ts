@@ -356,6 +356,8 @@ test.each([null, farm, program])('T691 stops one cent over the minimum tax bound
   }
 });
 
+const saleNote = 'Keep column 22 of Area A for each class next year. If you chose less than the maximum, a larger claim may reduce your tax or CPP now. Claiming more leaves less for future years. List each item on Schedule 3 with its description and the year you acquired it. If part of the price is still unpaid, check whether a reserve could defer tax on a gain.';
+
 test('the sale questions apply only to the relevant classes and explain what to do if unsure', () => {
   const ask = (...rows: unknown[]) => {
     const check = checkInput(entries(group(rows)));
@@ -389,7 +391,7 @@ test('the sale questions apply only to the relevant classes and explain what to 
 - I did not receive any of these purchases in a transfer that postponed tax.
 - Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.`);
   expect(estimate(group([saleClass])).checklist).toContainEqual({ field: 'businessCca', code: 'BUSINESS_CCA_BALANCES', cra: null,
-    message: 'Keep column 22 of Area A for each class next year. If you chose less than the maximum, a larger claim may reduce your tax or CPP now. Claiming more leaves less for future years. List each item on Schedule 3 with its description and the year you acquired it. If part of the price is still unpaid, check whether a reserve could defer tax on a gain.' });
+    message: saleNote });
 });
 
 test('full help for equipment sales', () => {
@@ -426,4 +428,61 @@ test('recapture can be the only business income, with no opening balance and no 
   const a = estimate(row, { selfEmployment: { ...business, sales: z } });
   expect([a.amount('8000'), a.amount('8230'), a.t1('13500'), a.t1('12700'), a.t1('42100')]).toEqual([0, 440000, 440000, 50000, 10710]);
   expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 10710 });
+});
+
+test('the self-employment stop points sellers to the equipment entries', () => {
+  expect(run(null, { questions: { ...questions, selfEmployment: true } })).toMatchObject({ status: 'unsupported', reasons: [{
+    code: 'SELF_EMPLOYMENT', field: 'questions.selfEmployment',
+    message: 'BrightTax covers one Saskatchewan sole owner using Form T2125, T2042 or T1163. If you sold or traded in equipment, check whether you can enter it under business equipment depreciation or farm depreciation. Leave sales you enter there out of this question. Any exceptions that still apply need a separate calculation.',
+  }] });
+});
+
+test('only recapture triggers the business replacement property reminder', () => {
+  // T2125 note 3. The $15 of unrelated income on 8230 cannot turn a zero balance or terminal loss into recapture.
+  for (const price of ['99.99', '100.00', '100.01']) {
+    const a = estimate(group([item({ dispositions: [sale(price)] })]), { selfEmployment: { ...business, otherIncome: '15.00' } });
+    const expected = price === '100.01' ? saleNote + ' Check whether you can defer any recapture for replacement property.' : saleNote;
+    expect(a.checklist.filter(i => i.code === 'BUSINESS_CCA_BALANCES').map(i => i.message)).toEqual([expected]);
+  }
+});
+
+test('no previous depreciation or disposals means the full cost opens the class', () => {
+  // Folio S3-F4-C1 1.13. One old saw cost $1,000 after recovered tax. No CCA claimed, no earlier sales.
+  // $800 sale less $50 costs leaves a $250 terminal loss. No 2025 addition, recapture or capital loss.
+  const row = group([item({ openingUcc: '1000.00', dispositions: [sale('800.00', '1000.00', '50.00')] })]);
+  for (const f of [null, farm, program]) {
+    const a = estimate(f ? null : row, f ? farmEntry(row, f) : {});
+    const sheet = !f ? 'T2125' : f.agriPrograms ? 'T1175' : 'T2042';
+    const form = sheet === 'T1175' ? 'T1163' : sheet;
+    expect(['2', '5', '7', '21', '22'].map(line => a.amount(line, sheet, A))).toEqual([100000, 75000, 25000, 0, 0]);
+    expect(a.result.lines.some(l => l.ref.form === sheet && l.ref.part === A && ['3', '17'].includes(l.ref.line))).toBe(false);
+    expect(a.amount(!f ? '9270' : f.agriPrograms ? '9896' : '9790', form)).toBe(25000);
+    expect([a.s3('13599'), a.s3('13800'), a.t1(f ? '14100' : '13500')]).toEqual([80000, 0, 415000]);
+  }
+});
+
+test.each([null, farm, program])('T691 row 6 excludes equipment gains against a rental loss at the minimum tax boundary (%#)', f => {
+  // $100 rent less $200 interest. Note 3 gives rows 5–7 of $100, zero, $100. No rental property sold.
+  // At $1,200 the equipment gain is $1,000. Row 1 = 4500 + 500 - 100 + 361107.36 - 365937.86 - 69.50 = 0.
+  // Row 82 = 100 + 500 + (365937.86 + 69.50)/2 = 183603.68. Row 97 = (183603.68 - 177882) × 20.5%
+  // = 1172.9444, tying row 98 of $1,172.94. A cent more gives $1,172.95. Putting the taxable gain
+  // on row 6 would erase the $100 on row 7 and incorrectly allow that second return.
+  const changes = {
+    rentalIncome: { grossRents: '100.00', otherIncome: z, personalPortion: z, meetsConditions: true,
+      expenses: { ...Object.fromEntries(expenseKeys.map(k => [k, z])), interestAndBankCharges: '200.00' } },
+    otherInterest: { noSlip: '361107.36', creditedNotReceived: z, onTaxRefund: z },
+    investmentExpenses: { carryingCharges: z, interestExpenses: '365937.86', otherExpenses: z, meetsConditions: true },
+  };
+  const row = group([item()]);
+  const a = estimate(f ? null : row, { ...changes, ...f && farmEntry(row, f) });
+  expect([a.t1('12600'), a.t1('12700')]).toEqual([-10000, 50000]);
+  const draft = createDraft(2025);
+  draft.lines.push(...a.result.lines);
+  const check = checkMinimumTax(draft, federal, false);
+  expect(check.part1).toMatchObject({ 1: 0, 5: 10000, 6: 0, 7: 10000, 15: 100000, 21: 50000, 82: 18360368, 97: 117294, 98: 117294 });
+  expect(check.part5[11]).toBe(0);
+  const over = group([item({ dispositions: [sale('1200.01')] })]);
+  expect(run(f ? null : over, { ...changes, ...f && farmEntry(over, f) })).toEqual({
+    status: 'unsupported', reasons: [expect.objectContaining({ field: 'rentalIncome', code: 'RENTAL_MINIMUM_TAX' })],
+  });
 });

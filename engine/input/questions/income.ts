@@ -31,7 +31,7 @@ export const INCOME_QUESTIONS = {
       '- You had an agreement for optional EI special benefits in 2025 (Schedule 13).',
       '- Any T4A box 028 was for work or services you provided on your own account.',
     ].join('\n'),
-    message: 'BrightTax covers one Saskatchewan sole owner using Form T2125, T2042 or T1163. The self-employment exceptions listed in this question need a separate calculation.',
+    message: 'BrightTax covers one Saskatchewan sole owner using Form T2125, T2042 or T1163. If you sold or traded in equipment, check whether you can enter it under business equipment depreciation or farm depreciation. Leave sales you enter there out of this question. Any exceptions that still apply need a separate calculation.',
   },
   employmentIncomeNotOnT4: {
     // CRA line 10400 (tips and occasional earnings), checked 2026-12-23. Also refuse a
