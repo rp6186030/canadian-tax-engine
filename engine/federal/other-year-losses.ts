@@ -1,17 +1,15 @@
-// T1 E (25) page 5, T4037 chapter 5 and T1A E (25) Part 2. Checked 2026-12-24.
+// T1 E (25) page 5, T4037 chapter 5 and T1A E (25) Part 2. Checked 2026-12-24, T1A rechecked 2026-12-26.
 // See docs/other-year-losses-2025.md and docs/farm-loss-2025.md. Schedule 3 already applied the inclusion rate.
 import type { ChecklistItem } from '../checklist';
-import type { LineCalculation } from '../draft';
+import type { Draft, LineCalculation } from '../draft';
 import { EntryError } from '../entry-error';
 import { expiry } from '../input/sections/nonCapitalLosses';
 import type { SupportedTaxInput } from '../input/types';
-import { add, subtract, ZERO } from '../money';
+import { add, subtract, ZERO, type Cents } from '../money';
 import { moneyAt, type Result } from '../result';
 import type { TaxReturn } from '../return';
 import { UnsupportedError } from '../unsupported-error';
 import { farmCarry } from './farm-loss';
-import type { RateFiles } from '../rate-file';
-import { treatyDeduction } from './foreign-pension';
 import { beforeLossClaims } from './security-options';
 import { show, worksheet, type Source } from './worksheet';
 
@@ -53,7 +51,7 @@ export function nonCapitalLosses(input: SupportedTaxInput): LineCalculation {
   };
 }
 
-export function otherYearLosses(input: SupportedTaxInput, { federal }: RateFiles): LineCalculation {
+export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
   return draft => {
     const loss = input.netCapitalLosses;
     if (!loss?.claimed) return null;
@@ -72,29 +70,33 @@ export function otherYearLosses(input: SupportedTaxInput, { federal }: RateFiles
         : 'The deductions on lines 25000 and 25300 are too large together. Check both entries.');
     }
 
-    // T1A B includes 25300. If D − E − C was already negative, leave the original
-    // rental and business stops in place. Only suggest a smaller claim if it can help.
-    const before = BigInt(draft.get('T1', '23400').amount) - BigInt(draft.get('T1', '23500').amount);
-    // 25600 is written later. Include it now so the advice to reduce 25300 is true.
-    const treaty = BigInt(treatyDeduction(input, federal)?.amount ?? ZERO);
-    if (before >= BigInt(payments) + treaty && before < total + treaty) {
-      const rental = draft.find('T1', '12600')?.amount ?? ZERO;
-      const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27').amount : ZERO;
-      const advice = 'Check Form T1A. You can claim less on line 25300 so your deductions on lines 24400, 24900, 25000, 25300 and 25600 together do not exceed your net income.';
-      if (input.farming && business < ZERO) throw farmCarry(input.farming, treaty ? ' ' + advice :
-        ' You can claim less on line 25300 to keep your deductions on lines 24400, 24900, 25000 and 25300 within your net income.', field);
-      if (rental < ZERO || business < ZERO) throw new UnsupportedError({
-        code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
-        message: treaty ? 'This claim and your rental or business loss may leave a loss to carry over. ' + advice : employment
-          ? 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. You can claim less on line 25300 so lines 24400, 24900, 25000 and 25300 together do not exceed line 23600.'
-          : 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. To get past this check, claim less on line 25300 so lines 25000 and 25300 together do not exceed your net income on line 23600.',
-      });
-    }
-
     return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25300', 'Net capital losses of other years',
       loss.claimed, `You chose ${show(loss.claimed)}. The limit is the lesser of your unused losses (${show(loss.available)}) and line 12700 (${show(gains.amount)}).`,
       [{ input: field }, { input: 'netCapitalLosses.available' }, { input: 'netCapitalLosses.meetsConditions' }, gains]);
   };
+}
+
+// T1A Part 2, after all of Step 4. Suggest a smaller claim only when it can clear G.
+export function checkLossClaims(input: SupportedTaxInput, draft: Draft, rental: Cents, business: Cents, excess: bigint) {
+  if (excess <= 0n) return;
+  const land = draft.find('T1', '25400')?.amount ?? ZERO;
+  const loss = rental < ZERO || business < ZERO || draft.find('T1', '21700')?.amount;
+  if (loss && excess <= BigInt(land)) throw new UnsupportedError({
+    code: 'FARM_LAND_LOSS_CARRY', field: 'capitalGainsDeduction.claimed', cra: 'Form T1A Part 2, amounts B and G',
+    message: 'Your capital gains deduction and other losses may leave a loss to carry to another year. Check Form T1A. Try a smaller deduction or zero if the loss came from this claim.',
+  });
+  if (land || excess > BigInt(draft.find('T1', '25300')?.amount ?? ZERO)) return;
+  const treaty = draft.find('T1', '25600')?.amount;
+  const employment = beforeLossClaims(draft) > (draft.find('T1', '25000')?.amount ?? ZERO);
+  const advice = 'Check Form T1A. You can claim less on line 25300 so your deductions on lines 24400, 24900, 25000, 25300 and 25600 together do not exceed your net income.';
+  if (input.farming && business < ZERO) throw farmCarry(input.farming, treaty ? ' ' + advice :
+    ' You can claim less on line 25300 to keep your deductions on lines 24400, 24900, 25000 and 25300 within your net income.', field);
+  if (rental < ZERO || business < ZERO) throw new UnsupportedError({
+    code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
+    message: treaty ? 'This claim and your rental or business loss may leave a loss to carry over. ' + advice : employment
+      ? 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. You can claim less on line 25300 so lines 24400, 24900, 25000 and 25300 together do not exceed line 23600.'
+      : 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. To get past this check, claim less on line 25300 so lines 25000 and 25300 together do not exceed your net income on line 23600.',
+  });
 }
 
 // Check tax before ACWB, CPP, repayments and withholding. A refund alone says nothing about tax saved.

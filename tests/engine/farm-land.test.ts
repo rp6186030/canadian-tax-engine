@@ -29,6 +29,21 @@ test('one parcel, no history, no other investment activity or losses', () => {
   expect(a.codes).toEqual(['FARM_LAND_RECORDS', 'FARM_LAND_NET_INCOME', 'FARM_LAND_FORMS', 'FARM_LAND_HISTORY_BLANK', 'FARM_LAND_ZERO_TAX']);
 });
 
+test('a widow sells qualified farm land inherited directly from her spouse at tax cost', () => {
+  // Her spouse bought in 1989. She inherited in 2021 on a rollover at the verified
+  // $95,000 ACB and farmed it herself. Schedule 3: 280000 - 95000 - 5000 = 180000.
+  // Line 19900 and T657 Q are both 90000. The deduction leaves $30000 interest taxable.
+  const a = estimate({ maritalStatus: 'widowed', ...interest('30000.00'),
+    farmLandSales: [{ ...parcel, yearAcquired: 2021, proceeds: '280000.00',
+      adjustedCostBase: '95000.00', outlaysAndExpenses: '5000.00' }] });
+  expect(a.amount('11000', 'Schedule 3')).toBe(18000000);
+  expect(a.amount('12700')).toBe(9000000);
+  expect(a.amount('23600')).toBe(12000000);
+  expect(a.amount('Q', 'T657', 'Chart 2025 Part 2')).toBe(9000000);
+  expect(a.amount('25400')).toBe(9000000);
+  expect(a.amount('26000')).toBe(3000000);
+});
+
 test('two qualified parcels include the loss and keep the whole taxable gain in net income', () => {
   // 100000 - 40000 = 60000. T1 pp.5–6 and SK428 pp.1–3 on $30000 interest:
   // 4350 - 2338.71 + 3150 - 2046.56 = 3114.73. Instalments 4000 leave 885.27.

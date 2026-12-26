@@ -2008,10 +2008,26 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777551 gave no differences on 587 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5614 tests passed.
 - Left or unclear: Nothing.
 
+
+### 2026-12-26 13:08 - #250 - Codex (gpt-6.3-astra, high) - builder
+- Did: Added farm land sales, the deduction on line 25400, Forms T936 and T657 and row 87 of Form T691. Added reminders for earlier amounts, unused claims and the Saskatchewan credit.
+- Tested: Both type checks and 5,658 tests passed. The 45 new tests cover the questions, amounts, sources, cent limits, losses, benefits and minimum tax. Only the expected coverage check for line 25400 failed.
+- Left or unclear: Add the independent returns and review the work. When joining #251, include both 25400 and the treaty part of 25600 in the T1A check. The Saskatchewan credit still needs Form T1237.
+### 2026-12-26 12:56 - #250 - Codex (gpt-6.2-sol) - independent returns
+- Did: Worked six Saskatchewan farm land returns from the 2025 CRA forms. Wrote out the parcel sales, the three deduction limits, the Saskatchewan credit note, and the two minimum tax calculations through federal and Saskatchewan tax.
+- Tested: npm ci, both type checks and all 29 format tests passed. The format test checks the top-level returns. A separate integer-cent script checked the six new files directly, including 1,605 amounts and six CPP month counts.
+- Left or unclear: The returns are ready for the builder's engine comparison. The Saskatchewan farm and small business credit is outside the calculation scope.
+
+### 2026-12-26 13:11 - #250 - Codex (gpt-6.3-astra, high) - builder
+- Did: Updated the question to allow farm land inherited when a spouse or common-law partner died. Documented the usual cost and the election to use market value.
+- Tested: Checked the full wording and a widow’s sale using the cost carried over from her spouse. Both type checks and all 5,666 tests passed.
+- Left or unclear: Review is in progress. The calculation and ownership year are unchanged.
+
 ### 2026-12-26 12:53 - #251 - Codex (gpt-6.3-astra) - builder
 - Did: Added foreign pensions on 11500 and treaty deductions on 25600. Included the taxable part in pension credits and splitting. Updated foreign tax credits, loss checks and minimum tax.
 - Tested: Both type checks and 5,644 tests passed. I checked rounding, both partners, OAS, age amounts, benefits, loss limits, refunds, balances and returns with and without minimum tax.
 - Left or unclear: The only failing test awaits the independent 25600 return. Other pensions need a confirmed treaty amount. Foreign tax on pensions, mixed U.S. histories and other 25600 deductions still need review. Combine the T1A checks with #250 at integration.
+
 ### 2026-12-26 12:50 - #251 - Codex - independent returns
 - Did: Worked six 2025 Saskatchewan returns from the CRA forms. They cover the two U.S. Social Security deduction rates, OAS repayment, pension splitting, a fully taxable UK pension, German social security with medical expenses, and both foreign tax credits on U.S. dividends. Recorded each treaty deduction and the T691 calculation in the README.
 - Tested: A separate exact-arithmetic script checked all 694 monetary entries, the Schedule 8 month count and the README tables. All six T691 row 95 amounts were zero. npm ci, both type checks and all 29 format tests passed.
@@ -2040,3 +2056,28 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked seven exact T936, T657 and T691 cases, including a Social Security pension beside a full farm-land deduction. Refined optional rows and the concurrent land and equipment checks from the printed forms.
 - Tested: Checked 181 worked values and all 599 hand-worked fixtures. A focused run against 0f39f1e compared 60 returns and 13,965 shared rows, including 706 T691 rows. Only the reported one-cent T1A integration case differed.
 - Left or unclear: Both full seeds await the corrected engine ref. The box 024 amount alone cannot establish a taxable annuity component for T936.
+
+### 2026-12-26 13:10 - #251 - Codex (gpt-6.3-astra) - builder
+- Did: Clarified which war service payments to leave out, how to enter the amount tax-free in Canada and how to distinguish U.S. Social Security from employer pensions. Updated the exact wording test, the README and the pension and foreign income guides.
+- Tested: Both type checks and all 5,651 tests passed, including the six hand-worked returns. The diff showed no changes to calculations or expected amounts.
+- Left or unclear: The wording changes are ready for review.
+
+### 2026-12-26 13:07 - #251 - Claude Opus 5.6 - reviewer
+- Did: Reviewed foreign pensions on 11500 and the treaty deduction on 25600 at 1861346. Asked for three wording changes: leave out war service payments that are not reported, make clear the tax-free part is about Canadian tax, and keep U.S. government and military pensions apart from Social Security.
+- Tested: My own calculator matched 3,030 returns through T1 row 167. 1,700 returns without a foreign pension matched main. 17 of 17 deliberate breaks were caught. All 5,651 tests passed.
+- Left or unclear: The three wording changes. I did not read the treaties with India, the Philippines, Italy or the UK, or Form T1A.
+
+### 2026-12-26 13:10 - #251 - Claude Opus 5.6 - reviewer
+- Did: Checked the three wording fixes and the corrected guides at 2513a92 and approved them.
+- Tested: Read every change since 1861346. No calculation or expected amount changed. Both type checks and all 5,651 tests passed.
+- Left or unclear: I did not read the treaties with India, the Philippines, Italy or the UK, or Form T1A. I did not test two taxed countries while minimum tax is owed.
+
+### 2026-12-26 13:13 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for foreign pensions (#251).
+- Tested: My own seed 777565 gave no differences on 593 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5651 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-26 13:20 - #250 and #251 - Codex (gpt-6.3-astra, high) - builder
+- Did: Merged main and kept both sides of the only conflict, in WORKLOG.md. Checked line 25400 and the treaty part of 25600 together for T1A, line 25700 and loss reminders. Clarified why regular foreign pensions stay off T936.
+- Tested: Both type checks and all 5,706 tests passed. With a $100 farm gain and $100 of U.S. Social Security, an $85 rental loss passes and $85.01 stops. Checked the excess reminders and the last safe cent on 25700.
+- Left or unclear: Review is in progress. No existing expected amounts changed.

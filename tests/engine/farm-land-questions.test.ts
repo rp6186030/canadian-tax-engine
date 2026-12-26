@@ -39,7 +39,7 @@ test('T4037 gift, inheritance, special sale and superficial loss rules. Ask abou
 - The price was for land alone. It included no home, building, bins, quota or other property. No part was my principal residence.
 - I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.
 - I received the full price by the end of 2025. I have no reserve to claim or report.
-- I did not get this land from, or sell it to, a current or former spouse or common-law partner.
+- I did not sell this land to a current or former spouse or common-law partner. I did not get it from one, unless I inherited it when they died.
 - If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA. It can be the value on the day I got it, or the cost of the person who had it before me if the land was transferred without tax.
 - I sold the land for its market value. I did not give it away or transfer it under special farm rules.
 - There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.`;
@@ -60,7 +60,7 @@ test('T657 Steps 1 and 2, Charts 1 and 2 and T936 pp.2–3 distinguish missing i
 - A business investment loss, a net capital loss you claimed or a capital gains deduction since 1985.
 Earlier bank interest you earned, dividends, rental profits and gains do not count for this question.`,
     amounts: 'Use your earlier returns. Enter zero for none. You can leave earlier investment income and gains blank if unknown. If unsure about an expense, deduction or loss, go back and choose Unsure.',
-    investment: 'What are your earlier investment expenses and income on T936 lines 15 and 20? Use lines 16 and 19 of your 2024 T936. If you did not complete it, follow notes 1 and 2 on page 3. Do not enter just the difference.',
+    investment: 'What are your earlier investment expenses and income on T936 lines 15 and 20? Use lines 16 and 19 of your 2024 T936. If you did not complete it, follow notes 1 and 2 on page 3. Do not enter just the difference. Leave out regular foreign pensions, even if taxable.',
     gains: 'What are the amounts on lines 1 to 8 of T657 Step 2? Leave 2025 out of line 8. Use the years and earlier form lines printed beside each amount. Leave out reserves for sales before 1985 on line 1.',
     loss1985: 'What allowable capital loss was in brackets on line 127 of your 1985 return? Enter it as a positive amount, up to $2,000.',
     businessInvestmentLosses: 'What is the total on T657 Step 2 line 11? Add line 217 for 1985 to 2018 and line 21700 for 2019 to 2024.',

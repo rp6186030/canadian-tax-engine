@@ -4,10 +4,8 @@ import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import { earlierGains } from '../input/sections/farmLandSales';
 import type { SupportedTaxInput } from '../input/types';
-import { minCents, ZERO, type Cents } from '../money';
-import { UnsupportedError } from '../unsupported-error';
+import { minCents, ZERO } from '../money';
 import { checked, copy, historyField, included, investmentLoss, less, sum, type History } from './investment-loss';
-import { beforeLossClaims } from './security-options';
 import { federalRates, show, worksheet, type LineAmount, type Rates, type Worksheet } from './worksheet';
 
 const field = 'capitalGainsDeduction.claimed';
@@ -107,19 +105,6 @@ function maximum(draft: Draft, rates: Rates, gain: LineAmount, annualLimit: Line
   return least(s, 'Q', 'Enter whichever is less: line 21 of Step 1, line 19 of Step 2 or amount P above.', annualLimit, step.limit, p);
 }
 
-// T1A Part 2 B counts 25400 but excludes 25200 and 25500. Check before narrowing 25700.
-function checkClaim(draft: Draft, amount: Cents) {
-  const losses = BigInt(beforeLossClaims(draft)) + BigInt(draft.find('T1', '25300')?.amount ?? ZERO) + BigInt(amount);
-  checked(losses + BigInt(draft.find('T1', '25200')?.amount ?? ZERO));
-  const net = BigInt(draft.get('T1', '23400').amount) - BigInt(draft.get('T1', '23500').amount);
-  if (net >= losses) return;
-  const loss = ['12600', '13500', '13700', '13900', '14100'].some(id => (draft.find('T1', id)?.amount ?? ZERO) < ZERO);
-  if (loss || draft.find('T1', '21700')?.amount) throw new UnsupportedError({
-    code: 'FARM_LAND_LOSS_CARRY', field, cra: 'Form T1A Part 2, amounts B and G',
-    message: 'Your capital gains deduction and other losses may leave a loss to carry to another year. Check Form T1A. Try a smaller deduction or zero if the loss came from this claim.',
-  });
-}
-
 export const farmLandDeduction: AddedLine = (input: SupportedTaxInput, files) => draft => {
   const claim = input.capitalGainsDeduction;
   if (!claim?.meetsConditions || claim.history === 'unsure' || !input.farmLandSales.some(s => s.qualified === 'yes')) return null;
@@ -136,7 +121,6 @@ export const farmLandDeduction: AddedLine = (input: SupportedTaxInput, files) =>
   if (!amount) return null;
   if (!limit || amount > limit.amount) throw new EntryError(field,
     'Your claim exceeds the limit on Form T657. Choose the maximum or enter a smaller amount.');
-  checkClaim(draft, amount);
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25400', 'Capital gains deduction (complete Form T657)',
     amount, claim.claimed === null ? 'Maximum from T657 Chart 2025 Part 2, amount Q' : 'Your choice, limited to T657 Chart 2025 Part 2, amount Q',
     [limit, { input: field }, conditions]);
