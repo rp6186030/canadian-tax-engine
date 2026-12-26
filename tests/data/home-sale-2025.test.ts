@@ -9,6 +9,8 @@ const residence = pdf + 't2091ind/t2091ind-25e.pdf';
 const guide = 'https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html';
 
 test.each([
+  ['residencePartnerYear', '2001', residence, 'Page 1, Definitions and Note'],
+  ['propertyLossWindowDays', '30', guide, 'Chapter 5, Superficial loss'],
   ['residencePriorYear', '1981', residence, 'Pages 2 and 3, lines 1 and 5'],
   ['residenceExtraYear', '1', residence, 'Page 3, line 20 and page 4, Note'],
   ['residenceFamilyAge', '18', residence, 'Page 2, Section 1, Designation'],

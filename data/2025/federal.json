@@ -2015,6 +2015,28 @@
         "dateChecked": "2026-12-25"
       }
     },
+    "residencePartnerYear": {
+      "kind": "multiplier",
+      "description": "First year of the current common-law partner definition for designations",
+      "multiplier": "2001",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf",
+        "form": "T2091(IND) E (25)",
+        "location": "Page 1, Definitions and Note",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "propertyLossWindowDays": {
+      "kind": "multiplier",
+      "description": "Calendar days before and after a sale for the superficial loss test",
+      "multiplier": "30",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 5, Superficial loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "personalUsePropertyFloor": {
       "kind": "amount",
       "description": "Minimum proceeds and adjusted cost base for ordinary personal-use property in the Schedule 3 screening question",

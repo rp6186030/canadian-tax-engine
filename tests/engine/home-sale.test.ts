@@ -277,3 +277,87 @@ test('unsafe totals at each stage give field errors without leaking the amount',
   // Box 1 ignores both optional costs even when adding them would overflow.
   expect(run([{ ...full, adjustedCostBase: maximum, outlaysAndExpenses: maximum }])).toEqual(run([full]));
 });
+
+test('omission, empty list and zero amounts with no designation leave every line and note alone', () => {
+  const { homeSales: none, ...saved } = base;
+  const empty = calculateReturn(saved, files);
+  expect(none).toEqual([]);
+  expect(run([])).toEqual(empty);
+  const zero = { ...land, proceeds: z, adjustedCostBase: z, outlaysAndExpenses: z, meetsConditions: false };
+  expect(run([zero, { ...zero, type: 'personalLand' },
+    { ...zero, type: 'home', designatedYears: [], yearAcquired: 2025, held365Days: false, lifeEvents: [] }])).toEqual(empty);
+  expect(run([{ ...full, adjustedCostBase: null, outlaysAndExpenses: null }])).toEqual(run([full]));
+});
+
+test('only complete applicable answers are read, without echoing private text', () => {
+  const secret = 'InventedUnknownSensitiveValue';
+  const recent = { ...full, yearAcquired: 2025, designatedYears: [2025], held365Days: false, lifeEvents: [1] };
+  const bad = (sales: unknown, field: string) => {
+    const answer = run(sales);
+    if (answer.status !== 'invalid') throw new Error('Expected a field error');
+    expect(answer.problems.map(p => p.field)).toContain('homeSales' + field);
+    expect(JSON.stringify(answer)).not.toContain(secret);
+  };
+  for (const raw of [null, {}, secret, 0]) bad(raw, '');
+  for (const raw of [Array(1), [null], [secret], [[land]], [{ ...land, [secret]: secret }]]) bad(raw, '[0]');
+  for (const key of Object.keys(recent)) {
+    const copy: Record<string, unknown> = { ...recent };
+    delete copy[key];
+    bad([copy], '[0].' + key);
+    bad([{ ...recent, [key]: secret }], '[0].' + key);
+  }
+  for (const key of ['proceeds', 'adjustedCostBase', 'outlaysAndExpenses']) {
+    for (const raw of [null, undefined, '', 1, '-0.01', '1.005', secret]) {
+      for (const sale of [land, personal, partial]) bad([{ ...sale, [key]: raw }], '[0].' + key);
+    }
+  }
+  for (const raw of [2026, 2022.5, 1969, secret]) bad([{ ...land, yearAcquired: raw }], '[0].yearAcquired');
+  for (const raw of [2020, 2026, 2023.5, secret]) bad([{ ...partial, designatedYears: [raw] }], '[0].designatedYears[0]');
+  for (const raw of [0, 10, 1.5, secret]) bad([{ ...recent, lifeEvents: [raw] }], '[0].lifeEvents[0]');
+  bad([{ ...recent, lifeEvents: Array(1) }], '[0].lifeEvents[0]');
+  bad([{ ...recent, lifeEvents: [1, 1] }], '[0].lifeEvents[1]');
+  bad([{ ...partial, designatedYears: Array(1) }], '[0].designatedYears[0]');
+  bad([{ ...partial, designatedYears: [2024, 2024] }], '[0].designatedYears[1]');
+  bad([partial, { ...partial, designatedYears: [2024] }], '[1].designatedYears[0]');
+  bad([{ ...full, yearAcquired: 2024, designatedYears: [2024] }], '[0].held365Days');
+  bad([{ ...recent, held365Days: true }], '[0].held365Days');
+  for (const key of ['designatedYears', 'designationConfirmed', 'held365Days', 'lifeEvents']) {
+    bad([{ ...land, [key]: secret }], '[0].' + key);
+  }
+  bad([{ ...partial, designatedYears: [] }], '[0].designationConfirmed');
+  bad([{ ...partial, held365Days: true }], '[0].held365Days');
+  bad([{ ...partial, lifeEvents: [] }], '[0].lifeEvents');
+  bad([{ ...full, designatedYears: [2021, 2022, 2023, 2024] }, recent], '[0].adjustedCostBase');
+  bad([{ ...full, designatedYears: [2021, 2022, 2023, 2024] }, recent], '[1].outlaysAndExpenses');
+});
+
+test('scope limits with amounts and unconfirmed designations give only reasons', () => {
+  // 1982 is the first year after the line 5 cutoff. 44 years through 2025.
+  const first = { ...partial, yearAcquired: 1982 };
+  expect(estimate([first]).row('5', 'T2091(IND)', 'Property 1')?.value).toEqual(count(44));
+  for (const sale of [first, land, personal]) {
+    expect(run([{ ...sale, yearAcquired: 1981 }])).toEqual({ status: 'unsupported', reasons: [{
+      field: 'homeSales[0].yearAcquired', code: 'EARLY_PROPERTY', cra: 'T2091(IND), Section 2',
+      message: 'BrightTax covers sales of property acquired after 1981. Earlier purchases may need historical values.',
+    }] });
+  }
+  for (const type of ['home', 'investmentLand', 'personalLand']) {
+    for (const key of ['proceeds', 'adjustedCostBase', 'outlaysAndExpenses']) {
+      const sale = { type, yearAcquired: 2000, ...(type === 'home' && { designatedYears: [] }),
+        proceeds: z, adjustedCostBase: z, outlaysAndExpenses: z, [key]: '0.01', meetsConditions: false };
+      expect(run([sale])).toEqual({ status: 'unsupported', reasons: [{
+        field: 'homeSales[0].meetsConditions', code: 'HOME_SALE_CONDITIONS', cra: 'Schedule 3 and Guide T4037',
+        message: 'Check the sale conditions for this type of property. BrightTax cannot estimate a sale outside those conditions.',
+      }] });
+    }
+  }
+  for (const sale of [full, partial, { ...full, proceeds: z }]) {
+    expect(run([{ ...sale, designationConfirmed: false }])).toEqual({ status: 'unsupported', reasons: [{
+      field: 'homeSales[0].designationConfirmed', code: 'RESIDENCE_DESIGNATION', cra: 'T2091(IND), Section 1',
+      message: 'Check which years qualify and whether your family designated another home. BrightTax needs a confirmed designation.',
+    }] });
+  }
+  expect(run([full], { questions: { ...questions, capitalGains: true } })).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'CAPITAL_GAINS' }],
+  });
+});
