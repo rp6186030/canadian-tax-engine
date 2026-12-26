@@ -2332,3 +2332,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: npm ci and npm test passed, including both type checks and all 5,859 tests. Compared 622 farm returns with main and 1,186 rental cases with 217d5349, including all six rental price returns. All results matched. The only question change was “building” to “item” for rentals.
 - Updated 2026-12-26 15:24: Clarified the capital cost of inherited or gifted items kept in a rental class. Updated the refusal and guide. Added a full wording test. Both type checks and all 5,860 tests passed. Repeated both comparisons and found only the approved wording changes.
 - Left or unclear: Independent review remains.
+
+### 2026-12-26 15:31 - #258 - Codex - mixed check
+- Did: Updated the independent rental-sale checker to deduct selling costs after Calculation A. Added cent boundaries, pooled and empty classes, co-owner sales, split land, equipment, farming, benefits and minimum tax.
+- Tested: Seeds 777621 and 777622 at e2b407ce ran in 32.53 and 36.18 seconds with zero differences. Each checked 625 hand-worked returns, 12,000 random returns, 6,080 directed cases and 1,200 couples. Both type checks and all 5,860 npm tests passed.
+- Left or unclear: The checker tests calculation and refusal codes. The wording and display of the sale statements are part of the separate #258 review.

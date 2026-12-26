@@ -1525,8 +1525,6 @@ def rental_dispositions(entry):
             if not sale.get("meetsConditions"):
                 raise Refusal("rental sale conditions")
             capital_cost, price, fees = (money(sale, key) for key in ("capitalCost", "proceeds", "sellingExpenses"))
-            if fees > price:
-                raise Refusal("rental sale selling costs")
             if building:
                 land = sale.get("land")
                 if land is None:
@@ -1537,11 +1535,13 @@ def rental_dispositions(entry):
                 attributed_ucc = times(balance_before, capital_cost, class_cost) if retained else balance_before
                 if price < min(capital_cost, attributed_ucc):
                     calculation = calculation_a(price, land_price, land_basis, attributed_ucc, capital_cost)
-                    if calculation[13] != price and fees:
-                        raise Refusal("rental sale Calculation A selling costs")
                     price, land_price = calculation[13], calculation[16]
                 land_proceeds += land_price
                 gains += land_price - land_fees - land_basis
+            # Calculation A allocates the gross proceeds. T776 Areas D/E
+            # take sale costs off those proceeds before applying the CCA cap.
+            if fees > price:
+                raise Refusal("rental sale selling costs")
             if sale.get("housingUnit"):
                 short_housing = bool(short_housing)
                 if sale["yearAcquired"] >= 2024:

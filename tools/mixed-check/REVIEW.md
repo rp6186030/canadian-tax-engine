@@ -1,5 +1,48 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #258 Rental building selling costs
+
+The checker and all six new hand-worked returns agree on the order of
+the calculation. T4036 Calculation A rows 13 and 16 allocate the gross
+price. The UCC rule in T4037 then subtracts the building's selling
+costs from its deemed proceeds before applying the capital-cost cap.
+That net amount goes to T776 Area E and Area A column 5. Area F line
+9924 keeps the gross land proceeds. Schedule 3 line 13599 keeps the
+combined gross proceeds, and line 13800 deducts the land's own selling
+costs and basis. The existing conservation check covers sales with
+equipment and separate land. [T4036, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) · [T4037, UCC definition](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [T776 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+- One directed sale moves the building price from $8,500.00 to $21,000.00.
+  Building costs of $20,999.99 and $21,000.00 leave Area E proceeds of
+  $0.01 and $0.00 and terminal losses of $20,999.99 and $21,000.00.
+  The estimate stops at $21,000.01, one cent above the deemed price.
+  Costs of $8,499.99, $8,500.00 and $8,500.01 all permit estimates.
+- The retained Class 3 pool tests $15,999.99, $16,000.00 and $16,000.01
+  around its $16,000.00 allocated UCC. The one-cent move happens below
+  the limit. Other cases test the capital-cost limit, zero land gain,
+  and a move producing a one-cent gain or loss after land costs.
+  One split parcel includes the yard in Calculation A and reports the
+  excess rented farmland separately, with a co-owner, retained rental,
+  equipment, farm income and benefits. [Folio S3-F4-C1, paragraphs 1.86–1.94](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plans-folio-4-capital-cost-allowance/income-tax-folio-s3-f4-c1-general-discussion-capital-cost-allowance.html)
+- A moved price goes through T691 rows 5–7 and Schedule 3 rows 19700
+  and 19900. The minimum-tax fixture owes $9,539.96 on T691 Part 5
+  row 11 and $112,284.34 on T1 row 167. Linked co-owners also test a
+  moved price with each spouse's share of the proceeds and fees.
+  [T691 (25), Part 1 note 3 and Parts 5–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [Minimum-tax fixture](../../tests/returns/rental-price/06-moved-price-minimum-tax.json)
+
+Both seeds ran against `e2b407ce` with Node 26.10.0 and eight workers.
+Each checked 625 hand-worked returns with 78,089 saved values
+(including 880 from the six #258 returns), 6,080 directed cases,
+12,000 random returns and 1,200 reconciled couples. There were zero
+amount, status, benefit, invariant or couple differences. The counts
+for moved-price estimates include directed cases, fixtures and couples.
+[#258 contract](https://github.com/rp6186030/canadian-tax-engine/issues/258#issuecomment-8103042058)
+
+| Seed | Seconds | Random rental sales | Moved price with building costs | Accepted above raw price | Shared rental-sale couples | Tax rows | T691 rows | Benefit rows |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777621 | 32.53 | 5,077 of 7,149 rentals | 1,923 | 331 | 298 | 6,559,554 | 232,546 | 425,576 |
+| 777622 | 36.18 | 5,088 of 7,155 rentals | 1,882 | 326 | 300 | 6,541,978 | 230,626 | 425,148 |
+
 ## December 26, 2026 · #259 Farm structures sold with land
 
 The checker uses the Part A decisions on #259 and keeps the Calculation A
