@@ -2424,3 +2424,13 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined main and clarified when a previous owner counts, including a partnership. Compared the selfEmployment question with the app topics, named the sellers in the help and updated the reviewed copy and report.
 - Tested: npm test passed all three type checks and 6,600 tests. The app build and browser checks passed. All 625 hand-worked returns matched b1cb86a0 across 97,132 lines and one stop. Checked all 95 scope questions and 24 extra purchase and sale cases.
 - Left or unclear: Independent review of the wording and app update remains.
+
+### 2026-12-26 16:09 - #274 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed efc64fbf against the issue contract and CRA sources. Requested clarification so independent earlier partnership ownership does not fail the purchase confirmation.
+- Tested: 625 hand-worked returns, 270 controls, 95 scope questions and applicable section prompts, both type checks and all 5,865 tests. Reproduced the app’s expected scope-copy mismatch on latest main.
+- Left or unclear: Recheck the shared wording and the app’s reviewed selfEmployment question after the join. Browser rendering was outside this review.
+
+### 2026-12-26 17:44 - #274 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the shared purchase wording, app scope review and join at a10f8dbe. Approved.
+- Tested: Three text variants, four purchase confirmation paths, 895 response comparisons, 6,600 tests, the app build and Chrome browser suite.
+- Left or unclear: No open findings in the recheck.
