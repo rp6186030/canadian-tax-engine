@@ -7,10 +7,12 @@ from benefits import CCB_LOWER, CCB_UPPER, CGEB_PHASE_IN, CGEB_PHASE_OUT
 from oracle import (AGRI_ALLOWABLE_LINES, AGRI_INCOME_LINES, AGRI_OTHER_LINES,
                     BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, FARM_EXPENSE_LINES, FARM_INCOME_LINES,
                     GST_FIELDS, LIMITS,
-                    RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, business_investment_loss,
+                    DIVIDEND_BOXES, JOINT_SLIP_CODES, RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, T5_AMOUNTS,
+                    Ledger, Refusal, boxes, business_investment_loss,
                     calculate, cents, clergy_residence, cpp_months,
-                    cca_columns, eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit, positive,
-                    schedule_3, t777, times)
+                    cca_columns, dividend_box_error, eligible_pension_withholding, equipment_cca_columns,
+                    joint_investment_activity, joint_slip, money, pension_split_limit, positive,
+                    rental_groups, rental_ownership, rental_property_rows, rounded, schedule_3, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
@@ -23,7 +25,8 @@ PARTS = (*PERSON_PARTS, "partner",
          "farm machinery", "T4 commissions", "commission expenses", "workers compensation repayment",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
-         "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees")
+         "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
+         "joint investments")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -525,6 +528,89 @@ def rental(rents=0, other_income=0, personal=0, meets_conditions=True, **expense
             "meetsConditions": meets_conditions}
 
 
+def land_sale(kind, year, proceeds, basis, costs=0):
+    return {"type": kind, "yearAcquired": year, "meetsConditions": True,
+            **amounts(proceeds=proceeds, adjustedCostBase=basis, outlaysAndExpenses=costs)}
+
+
+def home_sale(year, proceeds, designated=(), *, basis=None, costs=None, held=None, events=()):
+    entry = {"type": "home", "yearAcquired": year, **amounts(proceeds=proceeds),
+             "meetsConditions": True, "designatedYears": list(designated)}
+    if designated:
+        entry["designationConfirmed"] = True
+    entry.update({field: dollars(value) for field, value in (("adjustedCostBase", basis), ("outlaysAndExpenses", costs))
+                  if value is not None})
+    if held is not None:
+        entry["held365Days"] = held
+        if not held:
+            entry["lifeEvents"] = list(events)
+    return entry
+
+
+def sample_home_sales(inputs, parts, index):
+    if index % 7 == 6:
+        return
+    profile = index // 3 % 8
+    proceeds = (850001, 940003, 35000001, 52000000)[index // 7 % 4]
+    if profile == 0:
+        sales = [home_sale(2022, proceeds, range(2022, 2026))]
+    elif profile == 1:
+        sales = [home_sale(2023, proceeds, (2023, 2024))]
+    elif profile == 2:
+        sales = [home_sale(2020, proceeds, (2021, 2022), basis=700003, costs=3217)]
+    elif profile == 3:
+        sales = [home_sale(2021, proceeds, (2021, 2022), basis=700019, costs=2351),
+                 home_sale(2023, 910021, (2023, 2024, 2025), basis=760001, costs=3307)]
+    elif profile == 4:
+        sales = [land_sale("investmentLand", 2021, 180000, (170001, 230001)[index % 2], 2300),
+                 land_sale("personalLand", 2022, (99999, 100000, 100001, proceeds)[index % 4], 65001)]
+    elif profile == 5:
+        sales = [home_sale(2025, proceeds, (2025,), held=False, events=(2, 6))]
+    elif profile == 6:
+        sales = [home_sale(2024, proceeds, basis=750001, costs=28001, held=True)]
+    else:
+        sales = [land_sale("personalLand", 2021, proceeds, 735981, 10018),
+                 land_sale("investmentLand", 2022, 62001, 93007)]
+    inputs["homeSales"] = sales
+    parts.append("home sale")
+
+
+def shared_home_sale(index, owner):
+    proceeds = 12500000 + owner
+    if index % 2:
+        return home_sale(2024, proceeds, (2024,), held=False, events=(6,))
+    return home_sale(2019, proceeds, (2020, 2022, 2023), basis=11005000 + owner, costs=400000)
+
+
+def co_owned(entry, share, separate=0):
+    return entry | {"ownershipPercent": share, **amounts(coOwnerExpenses=separate)}
+
+
+def sample_co_owned_rental(inputs, parts, index):
+    if not (entry := inputs.get("rentalIncome")) or index % 7 == 6:
+        return
+    share = ("50", "37.5", "33.333333", "0.000001", "99.999999", "67.000001")[index // 2 % 6]
+    inputs["rentalIncome"] = co_owned(entry, share, (0, 1, 85005, 225001)[index // 5 % 4])
+    if index % 3:
+        extra = co_owned(rental(260009, other_income=2003, personal=70001, repairs=110003), "37.5", 15003)
+        inputs["rentalIncome"]["additionalProperties"] = [extra]
+        if index % 3 == 2:
+            inputs["rentalIncome"]["additionalProperties"].append(rental(46001, insurance=110003))
+    parts.append("co-owned rental")
+
+
+def couple_rental(index, owner):
+    shares = (("50", "50"), ("37.5", "62.5"), ("33.333333", "66.666667"),
+              ("0.000001", "99.999999"))
+    share = shares[index % len(shares)][owner]
+    shared = rental(450003, other_income=201, personal=45000, repairs=75003, interestAndBankCharges=60000)
+    main = co_owned(shared, share, 54001 if owner else 8500)
+    if index % 3:
+        loss = rental(79501, insurance=87502)
+        main["additionalProperties"] = [co_owned(loss, shares[(index + 1) % len(shares)][owner])]
+    return main
+
+
 def dividends(eligible, other, interest=0, gain=0):
     eligible_taxable, other_taxable = times(eligible, 138), times(other, 115)
     return {**amounts(box13=interest, box18=gain, box24=eligible, box25=eligible_taxable,
@@ -884,6 +970,59 @@ def sample_t3(inputs, index, enabled, *, paired=False):
     return True
 
 
+def mark_joint(slip, collection, manual):
+    return slip | ({"joint": True} if manual else {JOINT_SLIP_CODES[collection]: "2"})
+
+
+def sample_joint_investments(inputs, parts, index):
+    if index % 7 == 5:
+        return
+    for offset, collection in enumerate(JOINT_SLIP_CODES):
+        if slips := inputs.get(collection):
+            slot = index // 3 % len(slips)
+            slips[slot] = mark_joint(slips[slot], collection, (index + offset) % 2 == 0)
+    for section in ("foreignIncome", "capitalGains"):
+        entries = inputs.get(section) if section == "foreignIncome" else (inputs.get(section) or {}).get("dispositions")
+        if entries:
+            entries[index // 2 % len(entries)]["joint"] = True
+    for section in ("dividendsWithoutSlip", "otherInterest"):
+        if inputs.get(section) is not None:
+            inputs[section]["joint"] = True
+    active, interest = joint_investment_activity(inputs)
+    if active or interest:
+        if active or index % 2:
+            inputs["jointInvestmentConditions"] = True
+        parts.append("joint investments")
+
+
+def couple_joint_issuer_slips(index):
+    return (dividends(234567 + index, 189043, 4371, 269137),
+            trust_slip(160011, 75021 + index, gain=270123, foreign=592021, tax=88803, income=125245,
+                       cost_base=-1307, country="DNK"))
+
+
+def add_couple_joint_investments(inputs, index, owner, include_t3):
+    numerator, denominator = ((1, 2), (3, 8), (7, 10), (99, 100))[index % 4]
+
+    def share(value):
+        first = times(value, numerator, denominator)
+        return value - first if owner else first
+
+    for collection, whole, fields in zip(JOINT_SLIP_CODES, couple_joint_issuer_slips(index), (T5_AMOUNTS, T3_AMOUNTS)):
+        if collection == "t3Slips" and not include_t3:
+            continue
+        allocated = whole | amounts(**{box: share(money(whole, box)) for box in fields if box in whole})
+        inputs.setdefault(collection, []).append(mark_joint(allocated, collection, owner == index % 2))
+    inputs["jointInvestmentConditions"] = True
+    if include_t3:
+        inputs["t3Conditions"] = True
+    inputs["dividendsWithoutSlip"] = amounts(eligible=share(4690), other=share(3230)) | {"joint": True}
+    inputs["otherInterest"] = amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=share(4370)) | {"joint": True}
+    inputs["capitalGains"] = {"meetsConditions": True, "dispositions": [
+        {"type": "shares", **amounts(proceeds=share(1801045), adjustedCostBase=share(1141221),
+                                     outlaysAndExpenses=share(5011)), "joint": True}]}
+
+
 def disability_claim(*, caregiver=True, costs=0, taxable=0, transfer=True, confirmed=True):
     return {"caregiverAmount": caregiver, "meetsConditions": confirmed, "transfer": amounts(
         careExpenses=costs, line98=1612900, saskatchewanRow35=1949100, taxableIncome=taxable) if transfer else None}
@@ -943,15 +1082,18 @@ def sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_deprecia
 
     rental_entry = inputs.get("rentalIncome")
     if rental_depreciation and rental_entry and index % 5 != 4:
-        net = money(rental_entry, "grossRents", "otherIncome", "personalPortion") - sum(
-            money(rental_entry.get("expenses"), name) for name in RENTAL_EXPENSES)
+        net = sum(rental_property_rows(group)[5] for group in rental_groups(rental_entry))
         numbers = tuple(LIMITS["rental_cca"])
-        number, other = numbers[index % 5], numbers[(index + 2) % 5]
-        claim = min(1301, max(net, 0)) if index % 3 == 1 else None
+        share = rental_ownership(rental_entry)
+        class_index = index // 2 if paired and share < 1 else index
+        number, other = numbers[class_index % 5], numbers[(class_index + 2) % 5]
+        opening, additions = rounded(260003 * share), rounded(10007 * share)
+        maximum = cca_columns(opening, additions, 365, LIMITS["rental_cca"][number])[3]
+        claim = min(1301, positive(net), maximum) if index % 3 == 1 else None
         rental_entry["cca"] = rental_cca_entry(
-            cca_class(number, opening=260003, additions=10007, claim=claim),
-            cca_class(other, additions=23001, claim=0 if index % 3 == 2 else None),
-            land=170001 if index % 11 == 0 else 0)
+            cca_class(number, opening=opening, additions=additions, claim=claim),
+            cca_class(other, additions=rounded(23001 * share), claim=0 if index % 3 == 2 else None),
+            land=rounded(170001 * share) if index % 11 == 0 else 0)
         parts.append("rental CCA")
 
 
@@ -1196,6 +1338,7 @@ def clergy_boundaries():
 
 def sample_pending_parts(inputs, parts, index, business_vehicle, child_disability,
                          vehicle_cca_lease, rental_depreciation):
+    sample_home_sales(inputs, parts, index)
     if business_vehicle and (inputs.get("selfEmployment") or inputs.get("farming")) and index % 3:
         job = (inputs.get("employmentExpenses") or {}).get("vehicle")
         if job:
@@ -1208,6 +1351,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
                 fuel=110005, insurance=65007, maintenance=21001,
                 interest={"amount": "1400.01", "days": 105, "vehicle": "passengerAfter2023"})
         parts.append("business vehicle")
+    sample_co_owned_rental(inputs, parts, index)
     sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_depreciation)
     sample_farm_machinery(inputs, parts, index)
     sample_t4_other_amounts(inputs, parts, index)
@@ -2275,6 +2419,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
             parts.append("foreign income")
         if sample_t3(inputs, index, t3_slips):
             parts.append("T3")
+        sample_joint_investments(inputs, parts, index)
         sample_net_capital_losses(inputs, parts, index, net_capital_losses)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
@@ -2330,6 +2475,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         parts.append("foreign income")
     if sample_t3(inputs, index, t3_slips):
         parts.append("T3")
+    sample_joint_investments(inputs, parts, index)
     sample_net_capital_losses(inputs, parts, index, net_capital_losses)
     return inputs, sorted(parts, key=PARTS.index)
 
@@ -3838,6 +3984,208 @@ def vehicle_cca_lease_boundaries():
         yield f"Vehicle CCA with business income at CPP exemption {delta:+d}", data, ["vehicle CCA"]
 
 
+def co_owned_rental_boundaries():
+    parts = ["rental", "co-owned rental"]
+    base = {"birthYear": 1985, "birthMonth": 6, "t4Slips": [t4(3100000)]}
+    for share in ("50", "37.5", "33.333333", "0.000001", "99.999999", "100"):
+        for net in (-150000000, -100002, -100004, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 100002, 150000000):
+            # The negative extreme still produces a small deductible share.
+            if net == -150000000 and share != "0.000001":
+                continue
+            entry = co_owned(rental(20001, other_income=4003, personal=18001, repairs=42005 - net), share)
+            if net > 42005:
+                entry = co_owned(rental(net), share)
+            yield f"T776 {share}% of signed {net} cents", base | {"rentalIncome": entry}, parts
+    for owner_cost in (0, 500, 501, 502, 2700):
+        entry = co_owned(rental(10001, interestAndBankCharges=9000), "50", owner_cost)
+        inputs = base | {"rentalIncome": entry, "dependentChildren": [dependent_child(claim="none")]}
+        inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 4)])
+        yield f"T776 own expenses of {owner_cost} against a 501-cent share", inputs, [*parts, "benefits"]
+    for group_count in (2, 3):
+        entry = co_owned(rental(11301, personal=301, repairs=13003), "50", 100)
+        # Rental 1 is −$8.01 and Rental 2 is $100.02 after rounding.
+        entry["additionalProperties"] = [co_owned(rental(26672), "37.5")]
+        if group_count == 3:
+            entry["additionalProperties"].append(co_owned(rental(3001, insurance=3004), "50"))
+        limit = 9201 if group_count == 2 else 9199
+        for claim in (None, 0, limit - 1, limit, limit + 1):
+            with_cca = entry | {"cca": rental_cca_entry(cca_class("1", 250001, 100001, claim),
+                                                       cca_class("8", additions=3001, claim=0), land=140003)}
+            yield f"T776 {group_count} groups, combined 5 {limit} and own CCA {claim}", (
+                base | {"rentalIncome": with_cca}), [*parts, "rental CCA"]
+    for share in ("0", "-0.000001", "100.000001", "33.3333333"):
+        yield f"T776 invalid ownership {share}", base | {"rentalIncome": co_owned(rental(1), share)}, parts
+    for entry, label in ((rental(1) | {"ownershipPercent": "50"}, "no separate costs answer"),
+                         (co_owned(rental(1), "100", 1), "sole owner with separate costs"),
+                         (co_owned(rental(1), "50", -1), "negative separate costs")):
+        yield f"T776 {label}", base | {"rentalIncome": entry}, parts
+    for adjustment in (-1, 0, 1):
+        _, inputs, _ = rental_carrying_case()
+        inputs["rentalIncome"] = co_owned(rental(1200000, repairs=1199998), "50", 1 + adjustment)
+        yield f"T776 own interest leaves {adjustment} cents of rental loss", inputs, parts
+    for label, entry in (("with shared amounts", co_owned(rental(1), "50")), ("before amounts are entered", None)):
+        yield f"T776 rental ownership or attribution requires review {label}", base | {
+            "rentalIncome": entry, "questions": {"rentalExceptions": True}}, parts
+
+
+def joint_investment_boundaries():
+    base = {"birthYear": 1985, "birthMonth": 6, "t4Slips": [t4(5303701)], "t3Conditions": True,
+            "foreignIncomeConditions": True, "foreignTaxConditions": True}
+    parts = ["joint investments"]
+    for collection, groups in DIVIDEND_BOXES.items():
+        for actual_box, taxable_box, credit_box in groups:
+            for label, marker in (("code 2", {JOINT_SLIP_CODES[collection]: "2"}), ("manual", {"joint": True}),
+                                  ("sole", {})):
+                for actual, taxable, credit in ((0, 1, 0), (0, 2, 0), (1, 2, 1), (1, 3, 1), (1, 4, 0),
+                                                (2, 1, 0), (2, 2, 0), (2, 2, 1), (2, 2, 2), (1, 3, 2)):
+                    slip = marker | {"hasOtherBoxesOrCodes": False, **amounts(**{
+                        actual_box: actual, taxable_box: taxable, credit_box: credit})}
+                    yield f"{collection} {actual_box} {label}, actual/taxable/credit {actual}/{taxable}/{credit}", (
+                        base | {collection: [slip], "jointInvestmentConditions": True}), parts
+        code = JOINT_SLIP_CODES[collection]
+        for value in ("3", "4", "5"):
+            yield f"{collection} non-individual code {value}", base | {collection: [
+                {"hasOtherBoxesOrCodes": False, code: value}]}, parts
+        for value, marker in (("1", True), ("2", False)):
+            yield f"{collection} conflicting code {value} and flag {marker}", base | {collection: [
+                {"hasOtherBoxesOrCodes": False, code: value, "joint": marker}]}, parts
+
+    for manual in (False, True):
+        for interest_field in ("noSlip", "creditedNotReceived", "onTaxRefund"):
+            for confirmed in (None, False, True):
+                interest = amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=0) | amounts(**{interest_field: 3001})
+                # The refund stays personal. With no slip interest it
+                # cannot activate the joint confirmation by itself.
+                slip_interest = 0 if interest_field == "onTaxRefund" else 6001
+                inputs = base | {"t5Slips": [mark_joint(dividends(0, 0, interest=slip_interest), "t5Slips", manual)],
+                                 "otherInterest": interest | {"joint": True}}
+                if confirmed is not None:
+                    inputs["jointInvestmentConditions"] = confirmed
+                yield f"Joint Canadian interest, manual {manual}, {interest_field}, confirmed {confirmed}", inputs, parts
+
+    sale = {"type": "shares", **amounts(proceeds=12001, adjustedCostBase=12000, outlaysAndExpenses=1), "joint": True}
+    sources = (
+        ("T5 box 18", {"t5Slips": [mark_joint(dividends(0, 0, gain=1), "t5Slips", False)]}),
+        ("T3 box 42", {"t3Slips": [mark_joint(trust_slip(cost_base=-1), "t3Slips", True)]}),
+        ("dividends without slip", {"dividendsWithoutSlip": amounts(eligible=1, other=0) | {"joint": True}}),
+        ("direct foreign income", {"foreignIncome": [foreign_position("DNK", income=1, interest=True) | {"joint": True}]}),
+        ("break-even sale", {"capitalGains": {"meetsConditions": True, "dispositions": [sale]}}),
+    )
+    for label, section in sources:
+        for confirmed in (None, False, True):
+            inputs = base | section
+            if confirmed is not None:
+                inputs["jointInvestmentConditions"] = confirmed
+            yield f"Joint {label}, confirmation {confirmed}", inputs, parts
+    yield "Joint share missing or not known", base | sources[0][1] | {
+        "jointInvestmentConditions": True, "questions": {"sharedDividends": True}}, parts
+    zeros = {"t5Slips": [mark_joint(dividends(0, 0), "t5Slips", False)],
+             "t3Slips": [mark_joint(trust_slip(), "t3Slips", True)],
+             "dividendsWithoutSlip": amounts(eligible=0, other=0) | {"joint": True},
+             "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=0) | {"joint": True},
+             "foreignIncome": [foreign_position("DNK", income=0, interest=True) | {"joint": True}],
+             "capitalGains": {"meetsConditions": False, "dispositions": [sale | amounts(proceeds=0, adjustedCostBase=0, outlaysAndExpenses=0)]}}
+    yield "All marked shares zero despite declined confirmation", base | zeros | {"jointInvestmentConditions": False}, parts
+    for tax in (14999, 15000, 15001, 20000, 20001):
+        for country in ("DNK", "VARIOUS"):
+            share = mark_joint(foreign_position(country, income=100000, tax=tax, slip=True), "t5Slips", True)
+            yield f"T2209 joint foreign share tax {tax} country {country}", base | {
+                "t5Slips": [share], "jointInvestmentConditions": True}, [*parts, "foreign income"]
+
+
+def home_sale_boundaries():
+    parts = ["home sale"]
+    base = {"birthYear": 1955, "birthMonth": 6, "t4Slips": [t4(5000000)], "t4aOas": oas(810001)}
+    for acquired in (1982, 2019, 2023):
+        for gap in (0, 1, 2):
+            years = range(acquired, 2026 - gap)
+            sale = home_sale(acquired, 31000001, years, basis=27500003, costs=125001)
+            yield f"T2091 acquired {acquired}, {gap} years undesignated", base | {"homeSales": [sale]}, parts
+    for second_basis in (130001, 180001, 180003, 220001):
+        house = home_sale(2020, 9100001, (2020, 2021), basis=7420017, costs=123577)
+        cottage = home_sale(2023, 180001, (2023, 2024, 2025), basis=second_basis, costs=0)
+        yield f"Schedule 3 box 3 with cottage basis {second_basis}", base | {"homeSales": [house, cottage]}, parts
+    empty = home_sale(2025, 0, basis=0, costs=0, held=False)
+    house = home_sale(2020, 22900001, range(2020, 2026))
+    land = land_sale("investmentLand", 2017, 500003, 520002)
+    yield "Schedule 3 box 1 with another sale and an ignored entry", base | {"homeSales": [empty, house, land]}, parts
+    for event in range(1, 10):
+        sale = home_sale(2025, 6500001, (2025,), held=False, events=(event,))
+        yield f"Schedule 3 line 17906 box {event}", base | {"homeSales": [sale]}, parts
+    first = home_sale(2024, 4900001, (2024,), basis=3513001, costs=80001, held=False, events=(9, 2))
+    second = home_sale(2025, 4400001, (2025,), basis=4400000, costs=0, held=False, events=(2, 6))
+    yield "Schedule 3 groups life events from two short sales", base | {"homeSales": [first, second]}, parts
+
+    for proceeds in (99999, 100000, 100001, 100002):
+        for basis in (99999, 100000, 100001):
+            for costs in (0, 1):
+                land = land_sale("personalLand", 2020, proceeds, basis, costs)
+                loss = land_sale("personalLand", 2020, 89999, 250000)
+                yield f"Schedule 3 personal use proceeds {proceeds}, basis {basis}, costs {costs}", (
+                    base | {"homeSales": [land, loss]}), parts
+    for gain in (-3, -1, 0, 1, 3):
+        inputs = base | {
+            "homeSales": [land_sale("investmentLand", 2020, 400000 - 1201 + gain, 400000),
+                          land_sale("personalLand", 2020, 103700, 95001)],
+            "capitalGains": {"meetsConditions": True, "dispositions": [
+                {"type": "shares", **amounts(proceeds=4501, adjustedCostBase=7000, outlaysAndExpenses=0)}]}}
+        yield f"Schedule 3 total from land and shares {gain:+d} cents", inputs, [*parts, "gains"]
+    invalid = (
+        ("1981 acquisition", [house | {"yearAcquired": 1981, **amounts(adjustedCostBase=900000, outlaysAndExpenses=0)}]),
+        ("unconfirmed conditions", [house | {"meetsConditions": False}]),
+        ("unconfirmed designation", [house | {"designationConfirmed": False}]),
+        ("year repeated on one property", [house | {"designatedYears": [2024, 2024],
+                                                  **amounts(adjustedCostBase=900000, outlaysAndExpenses=0)}]),
+        ("year repeated across properties", [first, second | {"yearAcquired": 2024, "designatedYears": [2024]}]),
+        ("2025 purchase held for 365 days", [second | {"held365Days": True, "lifeEvents": []}]),
+        ("short ownership without events", [second | {"lifeEvents": []}]),
+        ("partial designation without costs", [home_sale(2020, 1999999, (2021,))]),
+    )
+    for label, sales in invalid:
+        yield f"Schedule 3 stops for {label}", base | {"homeSales": sales}, parts
+
+    for delta in (-1, 0, 1, 3, 4):
+        inputs = {"birthYear": 1955, "birthMonth": 6, "t4Slips": [t4(4600000)], "t4aOas": oas(810001),
+                  "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=0),
+                  "dependentChildren": [dependent_child(claim="none")]}
+        # The short-hold example is fully exempt alone. Choose no years
+        # to get an ordinary capital gain on the same qualifying sale.
+        inputs["homeSales"] = [home_sale(2024, 4900001, basis=3513001, costs=80001, held=False, events=(6,))]
+        aim_with_interest(inputs, LIMITS["oas_repayment"][0] + delta, "23400")
+        inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 4)])
+        yield f"Schedule 3 with benefits at the OAS threshold {delta:+d} cents", inputs, [*parts, "OAS", "benefits"]
+
+    inputs, _ = minimum_tax_profile(13)
+    inputs["homeSales"] = [home_sale(2021, 18000001, (2021, 2023), basis=10800003, costs=150004)]
+    found = set()
+    for expense in minimum_tax_sweep(inputs, 13):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        delta = minimum_tax_delta(inputs)
+        if abs(delta) <= 1 and delta not in found:
+            found.add(delta)
+            yield f"T691 after a partial home exemption, minimum tax {delta:+d} cents", deepcopy(inputs), parts
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Incomplete home-sale minimum tax boundary: {found}")
+
+
+def home_sale_variants():
+    base = {"birthYear": 1985, "birthMonth": 6, "t4Slips": [t4(4500000)]}
+    no_sale = base | {"homeSales": []}
+    empty_sale = base | {"homeSales": [home_sale(2025, 0, basis=0, costs=0, held=False)]}
+    yield "empty home sales", no_sale, ["home sale"], {"omit home sales": base, "all-zero parts": empty_sale}
+    sale = home_sale(2020, 23000001, range(2020, 2026))
+    full = base | {"homeSales": [sale]}
+    yield "box 1 skips optional costs", full, ["home sale"], {"box 1 with optional costs": base | {
+        "homeSales": [sale | amounts(adjustedCostBase=700003, outlaysAndExpenses=300007)]}}
+
+
+def sole_rental_variant():
+    entry = rental(770011, 1503, 60001, repairs=100003) | {
+        "cca": rental_cca_entry(cca_class("1", 5333001, 151003), land=202001)}
+    inputs = {"birthYear": 1985, "birthMonth": 6, "rentalIncome": co_owned(entry, "100")}
+    return "explicit 100% has sole-owner rows", inputs, ["rental"], {"explicit 100%": inputs | {"rentalIncome": entry}}
+
+
 def rental_depreciation_boundaries(*, vehicle_cca_lease=True):
     for number, rates in LIMITS["rental_cca"].items():
         opening, additions = 20001, 30001
@@ -4607,6 +4955,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 "workKm": "4500", "totalKm": "18000", "reimbursements": "0.00", **amounts(**costs)})
         if rental_depreciation and (index % 8 == i or index % 12 == 4):
             data["rentalIncome"] = rental(320003, repairs=185001 + 33000 * i)
+        if index % 5 in (0, 1):
+            data["rentalIncome"] = couple_rental(index, i)
         if pay:
             data["t4Slips"] = [t4(pay, withholding=times(pay, 12), cpp_month_count=cpp_months(year, 6, {}))]
         if year <= 1960 and index % 4 == i:
@@ -4623,6 +4973,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["netCapitalLosses"] = net_capital_loss(taxable_gain, taxable_gain // 2 if i else taxable_gain)
         sample_foreign_income(data, index * 2 + i, foreign_income)
         sample_t3(data, index * 2 + i, t3_slips, paired=True)
+        if index % 5 in (0, 1):
+            add_couple_joint_investments(data, index, i, t3_slips)
         sample_fhsa_supports(data, [], index * 2 + i)
         if index % 4 == 0 or index % 4 == 1 and i == 0:
             # Where both claim days, neither claims additional days. Each
@@ -4639,6 +4991,10 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_agri_programs(data, [], index * 2 + i)
         sample_earlier_t4a_fees(data, [], index * 2 + i)
         sample_business_investment_loss(data, [], index * 2 + i, paired=True)
+        if index % 5 in (0, 1):
+            data["homeSales"] = [shared_home_sale(index, i)]
+        elif index % 5 == 2:
+            sample_home_sales(data, [], index * 2 + i)
         if claim := data.get("netCapitalLosses"):
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
@@ -5001,7 +5357,8 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
                 continue
             left, right = slip.copy(), slip.copy()
             for box, value in slip.items():
-                ordinary_box = box.startswith("box") and box != "box7" and isinstance(value, str) and value[0].isdigit()
+                ordinary_box = (box.startswith("box") and box not in ("box7", JOINT_SLIP_CODES.get(key))
+                                and isinstance(value, str) and value[0].isdigit())
                 if ordinary_box or (key == "t3Slips" and box in T3_AMOUNTS and value is not None):
                     amount = cents(value)
                     left[box] = dollars(amount // 2)
@@ -5011,7 +5368,8 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
                     or money(half, "box43") > money(half, "box14") for half in (left, right)):
                 continue
             if key == "t5Slips":
-                split_t5_dividends(slip, left, right)
+                if not joint_slip(slip, key):
+                    split_t5_dividends(slip, left, right)
                 if not all(any(money(half, box) for box in (
                         "box10", "box13", "box14", "box15", "box18", "box24", "box30")) for half in (left, right)):
                     continue
@@ -5027,6 +5385,8 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
                 or (money(half, "box34") and not money(half, "box25", "foreignCapitalGains"))
                 for half in (left, right)
             ):
+                continue
+            if key in JOINT_SLIP_CODES and any(dividend_box_error(half, key) for half in (left, right)):
                 continue
             split[key][index:index + 1] = [left, right]
             # T1032 row 35 rounds per slip. A changed row 35 is a new

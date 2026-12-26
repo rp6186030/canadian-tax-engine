@@ -4,6 +4,7 @@ from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 import json
+from re import fullmatch
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -296,6 +297,71 @@ def cpp_part5(profit, months, out, employee):
 
 T3_AMOUNTS = ("box21", "box23", "box25", "box26", "box32", "box34", "box39",
               "box42", "box49", "box50", "box51", "foreignCapitalGains")
+T5_AMOUNTS = ("box10", "box11", "box12", "box13", "box14", "box15", "box16", "box18",
+              "box24", "box25", "box26", "box30")
+DIVIDEND_BOXES = {"t5Slips": (("box10", "box11", "box12"), ("box24", "box25", "box26")),
+                  "t3Slips": (("box23", "box32", "box39"), ("box49", "box50", "box51"))}
+JOINT_SLIP_CODES = {"t5Slips": "box23", "t3Slips": "box18"}
+
+
+def joint_slip(slip, collection):
+    return slip.get(JOINT_SLIP_CODES[collection]) == "2" or slip.get("joint") is True
+
+
+def dividend_box_error(slip, collection):
+    """Check the issuer's three boxes without recomputing their amounts."""
+    allowance = int(joint_slip(slip, collection))
+    for actual_box, taxable_box, credit_box in DIVIDEND_BOXES[collection]:
+        actual, taxable, credit = (money(slip, box) for box in (actual_box, taxable_box, credit_box))
+        if (actual or taxable or credit) and slip.get(credit_box) is None:
+            return credit_box
+        if taxable < actual or taxable > 2 * actual + allowance:
+            return taxable_box
+        if credit > actual or credit > taxable - actual + allowance:
+            return credit_box
+    return None
+
+
+def joint_investment_activity(data):
+    """The two sets are active joint sources and the interest-only subset."""
+    active, interest_only = set(), set()
+    for collection, fields in (("t5Slips", T5_AMOUNTS), ("t3Slips", T3_AMOUNTS)):
+        for slip in data.get(collection) or ():
+            if joint_slip(slip, collection) and any(money(slip, box) for box in fields):
+                if collection == "t5Slips" and not any(money(slip, box) for box in fields if box != "box13"):
+                    interest_only.add("T5 interest")
+                else:
+                    active.add("T5" if collection == "t5Slips" else "T3")
+    for name, entries, fields in (
+        ("foreign income", data.get("foreignIncome") or (), ("interest", "dividends", "taxPaid")),
+        ("dividends without a slip", (data.get("dividendsWithoutSlip") or {},), ("eligible", "other")),
+        ("sales", (data.get("capitalGains") or {}).get("dispositions", ()), ("proceeds", "adjustedCostBase", "outlaysAndExpenses")),
+    ):
+        if any(entry.get("joint") and any(money(entry, field) for field in fields) for entry in entries):
+            active.add(name)
+    interest = data.get("otherInterest") or {}
+    if interest.get("joint") and money(interest, "creditedNotReceived", "noSlip"):
+        interest_only.add("Canadian interest without a slip")
+    return active, interest_only
+
+
+def validate_joint_investments(data):
+    for collection, code_box in JOINT_SLIP_CODES.items():
+        for index, slip in enumerate(data.get(collection) or ()):
+            code = slip.get(code_box)
+            marker = slip.get("joint")
+            if code in ("1", "2") and marker is not None and marker != (code == "2"):
+                raise Refusal(f"{collection}[{index}].joint")
+            if field := dividend_box_error(slip, collection):
+                raise Refusal(f"{collection}[{index}].{field}")
+            if code in ("3", "4", "5"):
+                raise Refusal(f"{collection} recipient type")
+    if (data.get("questions") or {}).get("sharedDividends"):
+        raise Refusal("shared investments")
+    active, interest_only = joint_investment_activity(data)
+    confirmed = data.get("jointInvestmentConditions")
+    if (active and confirmed is not True) or (interest_only and confirmed is False):
+        raise Refusal("joint investment conditions")
 
 
 class ForeignPosition(NamedTuple):
@@ -464,13 +530,96 @@ def business_investment_loss(entry, out):
     return {21699: gross, 21700: allowable}, capital_loss
 
 
+def principal_residence_rows(sale, box):
+    acquired = sale["yearAcquired"]
+    designated = len(sale["designatedYears"])
+    proceeds, basis, costs = (money(sale, field) for field in ("proceeds", "adjustedCostBase", "outlaysAndExpenses"))
+    rows = {9955: acquired, 9954: proceeds, 1: designated, 9956: designated}
+    if box == 1:
+        return rows
+    owned = 2025 - acquired + 1
+    # Folio S1-F3-C2 paragraph 2.31 deems a loss on the personal-use
+    # residence nil. Only a gain can enter the exemption calculation.
+    gain = positive(proceeds - basis - costs)
+    product = gain * (designated + 1)
+    exemption = rounded(Fraction(product, owned))
+    net = positive(gain - exemption)
+    return rows | {4: designated, 5: owned, 7: owned, 8: proceeds, 9: costs, 10: basis,
+                   14: proceeds, 15: basis, 16: costs, 17: basis + costs, 18: gain, 19: gain,
+                   20: designated + 1, 21: product, 22: owned, 23: exemption, 24: net, 54: net}
+
+
+def home_sales(sales, out):
+    """Schedule 3 Parts 1–3 and T2091, using each seller's own amounts."""
+    active = [(index, sale) for index, sale in enumerate(sales, 1)
+              if money(sale, "proceeds", "adjustedCostBase", "outlaysAndExpenses") or sale.get("designatedYears")]
+    designated = [sale for _, sale in active if sale.get("designatedYears")]
+    if len(designated) > 1:
+        box = 3
+    elif designated:
+        sale = designated[0]
+        box = 1 if len(sale["designatedYears"]) >= 2025 - sale["yearAcquired"] else 2
+    else:
+        box = 0
+    years_used, life_events = set(), set()
+    amounts = {"17900": box} if box else {}
+    for index, sale in active:
+        kind, acquired = sale["type"], sale["yearAcquired"]
+        proceeds, basis, costs = (money(sale, field) for field in ("proceeds", "adjustedCostBase", "outlaysAndExpenses"))
+        if acquired > 2025:
+            raise Refusal("home sale acquisition year")
+        if acquired < 1982 or not sale.get("meetsConditions"):
+            raise Refusal("home sale conditions")
+        years = sale.get("designatedYears") or []
+        if years:
+            if kind != "home" or len(set(years)) != len(years) or years_used.intersection(years) or any(
+                    not acquired <= year <= 2025 for year in years):
+                raise Refusal("home sale designation years")
+            if not sale.get("designationConfirmed"):
+                raise Refusal("home sale designation conditions")
+            years_used.update(years)
+        if kind == "home":
+            amounts.setdefault("17905", 0)
+            if acquired >= 2024:
+                held = sale.get("held365Days")
+                if held is None or (held and acquired == 2025):
+                    raise Refusal("home sale holding period")
+                if not held:
+                    events = sale.get("lifeEvents") or []
+                    if not events:
+                        raise Refusal("home sale flipped property")
+                    amounts["17905"] = 1
+                    life_events.update(events)
+        if not (box == 1 and years) and any(sale.get(field) is None for field in ("adjustedCostBase", "outlaysAndExpenses")):
+            raise Refusal("home sale missing costs")
+        if years:
+            residence = principal_residence_rows(sale, box)
+            out.rows("T2091(IND)", residence, f"Property {index}")
+            if box == 1:
+                continue
+            gain = residence[54]
+        elif kind == "investmentLand":
+            amounts["13599"] = amounts.get("13599", 0) + proceeds
+            amounts["13800"] = amounts.get("13800", 0) + proceeds - basis - costs
+            continue
+        else:
+            # T4037 chapter 2 gives the floors separately. Each sale's
+            # personal loss is nil before adding the gains on row 9.
+            gain = positive(max(proceeds, 100000) - max(basis, 100000) - costs)
+        amounts["15800"] = amounts.get("15800", 0) + gain
+    for event in sorted(life_events):
+        out.rows("Schedule 3", {17906: 1}, f"Box {event}")
+    return amounts
+
+
 def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0):
     entry = data.get("capitalGains") or {}
-    dispositions = entry.get("dispositions", [])
+    dispositions = [item for item in entry.get("dispositions", [])
+                    if money(item, "proceeds", "adjustedCostBase", "outlaysAndExpenses")]
     if dispositions and not entry.get("meetsConditions"):
         raise Refusal("capital gains conditions")
-    amounts = {}
-    subtotal = 0
+    amounts = home_sales(data.get("homeSales") or (), out)
+    subtotal = amounts.get("13800", 0) + amounts.get("15800", 0)
     for category, gross_field, net_field in (("shares", "13199", "13200"),
                                              ("bonds", "15199", "15300"),
                                              ("crypto", "15200", "15301")):
@@ -485,7 +634,7 @@ def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0):
     before_reduction = subtotal + distributed + trust_gain
     total = before_reduction - business_loss_reduction
     taxable = times(total, LIMITS["capital_inclusion"])
-    if dispositions or distributed or trust_gain or business_loss_reduction:
+    if amounts or distributed or trust_gain or business_loss_reduction:
         amounts.update({11: subtotal, 12: subtotal, 14: subtotal, "17400": distributed,
                         17: before_reduction, "19100": total, 22: total, "19700": total,
                         24: taxable, "19900": taxable})
@@ -892,7 +1041,23 @@ def rental_cca(entry, net_rent, out):
     return total_claim
 
 
-def t776(entry, out, cca_enabled):
+def rental_groups(entry):
+    return (entry, *(entry.get("additionalProperties") or ())) if entry else ()
+
+
+def rental_ownership(entry):
+    text = entry.get("ownershipPercent")
+    if text is None:
+        return Fraction(1)
+    if not isinstance(text, str) or not fullmatch(r"[0-9]+(?:\.[0-9]{1,6})?", text):
+        raise Refusal("rental ownership percentage")
+    share = Fraction(text) / 100
+    if not 0 < share <= 1:
+        raise Refusal("rental ownership percentage")
+    return share
+
+
+def rental_property_rows(entry):
     rents, other, personal = (money(entry, field) for field in
                               ("grossRents", "otherIncome", "personalPortion"))
     expenses = {line: money((entry or {}).get("expenses"), name)
@@ -900,19 +1065,46 @@ def t776(entry, out, cca_enabled):
     total = sum(expenses.values())
     if personal > total:
         raise Refusal("rental personal portion")
-    cca_entry = (entry or {}).get("cca") if cca_enabled else None
-    if not (rents or other or total or money(cca_entry, "landAdditions") or any(
-            money(row, "openingUcc", "additions", "claim") for row in (cca_entry or {}).get("classes", []))):
-        return 0, 0, 0
-    if not entry.get("meetsConditions"):
-        raise Refusal("rental conditions")
-    # T776 Parts 3–4. A sole owner uses the full 9369 through the subtotals,
-    # with co-owner amounts, recapture and terminal loss left blank.
+    share = rental_ownership(entry)
+    separate = money(entry, "coOwnerExpenses")
+    if (share < 1 and entry.get("coOwnerExpenses") is None) or (share == 1 and separate) or separate < 0:
+        raise Refusal("rental co-owner expenses")
+    # T776 Parts 3–4. Apply the ownership fraction to signed 9369
+    # only after taking out the whole property's personal-use costs.
     gross, deductible = rents + other, total - personal
     net = gross - deductible
-    cca = rental_cca(cca_entry, net, out) if cca_entry else 0
+    owner_net = rounded(net * share)
+    after_costs = owner_net - separate
     rows = {8141: rents, 8230: other, 8299: gross, **expenses, "A": total,
-            9949: personal, 1: deductible, 9369: net, 3: net, 4: net, 5: net, 6: net - cca, 9946: net - cca}
+            9949: personal, 1: deductible, 9369: net, 3: after_costs, 4: after_costs, 5: after_costs}
+    if share < 1:
+        rows.update({2: owner_net, 9945: separate})
+    return rows
+
+
+def t776(entry, out, cca_enabled, exceptions):
+    if exceptions:
+        raise Refusal("rental exceptions")
+    groups = rental_groups(entry)
+    if not groups:
+        return 0, 0, 0
+    properties = [rental_property_rows(group) for group in groups]
+    cca_entry = (entry or {}).get("cca") if cca_enabled else None
+    if not (any(rows[8299] or rows["A"] or rows.get(9945) for rows in properties)
+            or money(cca_entry, "landAdditions") or any(
+            money(row, "openingUcc", "additions", "claim") for row in (cca_entry or {}).get("classes", []))):
+        return 0, 0, 0
+    if not all(group.get("meetsConditions") for group in groups):
+        raise Refusal("rental conditions")
+    gross = sum(rows[8299] for rows in properties)
+    net = sum(rows[5] for rows in properties)
+    if len(properties) > 1:
+        for index, rows in enumerate(properties, 1):
+            out.rows("T776", rows, f"Rental {index}")
+    # The CCA section already holds the owner's portion. The total of
+    # the amounts 5 is the cap, with each group's income or loss signed.
+    cca = rental_cca(cca_entry, net, out) if cca_entry else 0
+    rows = (properties[0] if len(properties) == 1 else {8299: gross, 5: net}) | {6: net - cca, 9946: net - cca}
     if cca:
         rows[9936] = cca
     out.rows("T776", rows)
@@ -2640,6 +2832,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
               infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True, business_cca=True,
               support_payments=True, non_capital_losses=True, vehicle_cca_lease=True, rental_depreciation=True):
     out = Ledger()
+    validate_joint_investments(data)
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
     farm = data.get("farming")
@@ -2766,7 +2959,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[31400] = pension_split(data, own_eligible, senior, t1, out)
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028") + boxes(t3, "box26")
-    t1[12599], t1[12600], rental_claim = t776(data.get("rentalIncome"), out, rental_depreciation)
+    t1[12599], t1[12600], rental_claim = t776(data.get("rentalIncome"), out, rental_depreciation,
+                                             (data.get("questions") or {}).get("rentalExceptions"))
     for field, commission in (("box020", True), ("box048", False)):
         fees = boxes(t4a, field)
         if fees and farm and field == "box048":

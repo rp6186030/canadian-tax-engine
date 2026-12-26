@@ -1,14 +1,15 @@
 // 5000-D1 E (25), page 1, rows 11 and 14, checked 2026-12-23.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf
+import { readJoint, type Joint } from './jointInvestments';
 import { ZERO, type Cents } from '../../money';
 import { join, type Obj, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Person, type Section } from '../section';
 
-export type DividendsWithoutSlip = { readonly eligible: Cents; readonly other: Cents };
+export type DividendsWithoutSlip = Joint & { readonly eligible: Cents; readonly other: Cents };
 
 export const DIVIDENDS_WITHOUT_SLIP_QUESTION =
-  'Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it.';
+  'Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. For joint investments, include your share only. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it.';
 
 export const DIVIDENDS_UNDER_18: Reason = {
   code: 'DIVIDENDS_UNDER_18', cra: 'T1 lines 12000 and 12010; Form T1206',
@@ -24,11 +25,11 @@ export const dividendsWithoutSlip: Section<DividendsWithoutSlip | null> = {
   read: (reader, raw, path) => {
     if (raw === null) return null;
     if (raw === undefined) return reader.fail(path, 'This is required. Say that there are none if you have no dividends without a slip.');
-    const obj = reader.object(raw, path, ['eligible', 'other']);
+    const obj = reader.object(raw, path, ['eligible', 'other', 'joint']);
     if (obj === undefined) return undefined;
     const eligible = reader.requiredMoney(obj, 'eligible', path);
     const other = reader.requiredMoney(obj, 'other', path);
-    return eligible === undefined || other === undefined ? undefined : { eligible, other };
+    return eligible === undefined || other === undefined ? undefined : { eligible, other, ...readJoint(reader, obj, path) };
   },
   reasons: (value, path, person) => dividendAgeReasons(value !== null && (value.eligible > ZERO || value.other > ZERO), path, person),
   warnings: () => [],
@@ -37,8 +38,11 @@ export const dividendsWithoutSlip: Section<DividendsWithoutSlip | null> = {
 
 export function checkDividendGroups<K extends string>(
   reader: Reader, obj: Obj, path: string, kind: 'T3' | 'T5',
-  dividends: Readonly<Record<K, Cents | null>>, groups: readonly (readonly [K, K, K])[],
+  dividends: Readonly<Record<K, Cents | null>>, groups: readonly (readonly [K, K, K])[], joint = false,
 ): void {
+  // #227: each owner's share of each box rounds separately. Allow one cent
+  // on the two differences only. Keep the ordering and the credit ceiling.
+  const tolerance = joint ? 1 : 0;
   // A positive amount needs all three printed boxes in that dividend group (issue #55).
   for (const group of groups) {
     if (group.some(box => (dividends[box] ?? ZERO) > ZERO)) {
@@ -56,10 +60,10 @@ export function checkDividendGroups<K extends string>(
       // T4015's 15%/38% gross-ups cannot exceed a non-negative whole-cent payment,
       // even rounded per payment: rounding is monotone and the payment is already whole cents.
       // Adding payments preserves that bound; the alternative credit methods do not change it.
-      if (taxable < actual || (actual === ZERO && taxable > ZERO) || taxable - actual > actual) {
+      if (taxable < actual || taxable - actual - tolerance > actual) {
         reader.fail(join(path, group[1]), `These dividend boxes cannot go together. Check the actual and taxable amounts on your ${kind} slip.`);
       }
-      if (credit > actual || credit > taxable || (taxable >= actual && credit > taxable - actual)) {
+      if (credit > actual || credit > taxable || (taxable >= actual && credit - tolerance > taxable - actual)) {
         reader.fail(join(path, group[2]), `These dividend boxes cannot go together. Check the dividend tax credit on your ${kind} slip.`);
       }
     }

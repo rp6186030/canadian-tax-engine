@@ -354,6 +354,19 @@ and net rental income just below, at and above zero. The T776 amount
 6 after CCA supplies T1 line 12600.
 [T776 (25), Part 4, Areas A to C and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
 
+The co-ownership check keeps the whole-property figures through 9369.
+It rounds the signed share at amount 2 and deducts each owner's costs
+once at 9945. With several groups, it combines gross 8299 for T1 12599
+and signed amount 5 for the owner's CCA limit. Area A already holds
+the owner's share. The checker also compares explicit 100% ownership
+with the sole-owner entry.
+
+Linked returns for two owners reconcile the whole gross and net figures
+for each group and the signed shares within one cent per group. They
+then reconcile the combined T1 12600 after both owners' expenses and
+chosen CCA. The benefit checks use each owner's resulting net income.
+[T776 (25), pages 1, 2 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, chapters 2 and 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+
 The oracle works T691 Part 1 rows 5 to 7 with rental CCA included.
 A permitted positive rental CCA claim leaves row 7 at zero because
 post-CCA net rent is nonnegative. The public comparison checks the
@@ -605,6 +618,38 @@ It also checks when the CRA letter reminder appears. When all fees on a
 slip were reported earlier, a separate comparison removes those fees
 while keeping box 022 withholding and the other boxes.
 [T4A (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf) · [Guide T4002, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html) · [Guide RC4060, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-03.html)
+
+## Home, cottage and land sales
+
+The checker covers Schedule 3 line 17900 boxes 1, 2 and 3 and the
+365-day question and life events on lines 17905 and 17906. It checks
+Section 1 of T2091(IND) for each designation. For boxes 2 and 3 it
+also works the gain and exemption in Section 2, rounding line 23 once.
+Each seller reports their own share. The linked cases reconcile the
+two sellers' proceeds and designation for the same home.
+
+The checks include the separate $1,000 proceeds and basis floors on
+undesignated personal sales, personal losses that contribute zero,
+and investment land losses that offset other gains. Only the gain
+left after the exemption enters Schedule 3. The existing comparisons
+carry it through tax, OAS repayment and family benefits.
+[T2091(IND) (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [Guide T4037, chapters 2 and 6](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html)
+
+## Joint investments
+
+The checker uses the owner's entered share of each slip box and
+transaction. Code 2 on a T5 or T3 and the manual joint marker give
+the same amounts. The marker also covers foreign income, Canadian
+dividends and interest without a slip, and sales. Joint Canadian
+interest can be reported without the joint investment confirmation.
+
+For shares that also pass as sole-owner entries, the checker removes
+the joint markers and compares the complete form lines and benefits.
+The one-cent rounding controls distinguish joint slip boxes from
+sole-owner boxes. Linked couples allocate each issuer's odd cents
+once and reconcile all slip boxes and the worksheet amounts they
+feed.
+[T5 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf) · [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [Guide T4015](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html) · [CRA line 12100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html)
 
 ## Reviewing an engine revision separately
 
