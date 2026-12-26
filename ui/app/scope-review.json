@@ -30,7 +30,7 @@
   "pensionIncome": {
     "ask": "Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.\nLeave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.\n- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).\n- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).\n- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.\n- You want to deduct past-service pension contributions on your 2025 return.\n- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.",
     "id": "extraPlans",
-    "topic": "Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments and past-service deductions."
+    "topic": "Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts."
   },
   "rrifExceptions": {
     "ask": "Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.\nIgnore box 37. The slip says to leave this annuity purchase out of income and deductions.\n- There is an amount in box 18, 20, 35 or 36, or a date in box 30.\nMark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.\n- Box 22 shows a deduction in brackets.",
@@ -225,17 +225,17 @@
   "cwbPartnerDied": {
     "ask": "Did your spouse or common-law partner die in 2025? Answer no if you had no partner in 2025 or are not completing Schedule 6. Answer yes if you are unsure.",
     "id": "canadaWorkersBenefit",
-    "topic": "Canada workers benefit · RC210 — Include the disability supplement and advance payments for either partner."
+    "topic": "Canada workers benefit · RC210 — Include Schedule 6, disability supplements and advances for either partner, even after a death or if a partner had exempt income."
   },
   "cwbPartnerExemptIncome": {
     "ask": "Did your spouse or common-law partner have either of these amounts in 2025? Answer no if you have no partner or are not claiming the Canada workers benefit. Answer yes if you are unsure.\n- Tax-exempt income earned on a reserve on Form T90, line 10000 or 10026.\n- The tax-exempt part of an emergency volunteer allowance on line 10105.",
     "id": "canadaWorkersBenefit",
-    "topic": "Canada workers benefit · RC210 — Include the disability supplement and advance payments for either partner."
+    "topic": "Canada workers benefit · RC210 — Include Schedule 6, disability supplements and advances for either partner, even after a death or if a partner had exempt income."
   },
   "cwbBox10Choice": {
     "ask": "Do all these statements apply? Answer no if you have no partner, no claim or no box 10 amounts between you. Answer yes if you are unsure.\n- You are claiming only the Canada workers benefit disability supplement.\n- Neither you nor your spouse or common-law partner is claiming the basic benefit.\n- At least one of you received a 2025 RC210 slip with an amount in box 10.",
     "id": "canadaWorkersBenefit",
-    "topic": "Canada workers benefit · RC210 — Include the disability supplement and advance payments for either partner."
+    "topic": "Canada workers benefit · RC210 — Include Schedule 6, disability supplements and advances for either partner, even after a death or if a partner had exempt income."
   },
   "disabilityAmount": {
     "ask": "Do you want to claim a disability transfer on line 31800 or 58480 from a dependant outside the child disability and adult care sections? Leave out your spouse or common-law partner. Use child disability for a listed child who was under 18 at year-end or died in 2025 before turning 18. Answer no if none. Answer yes if unsure.",
@@ -260,17 +260,17 @@
   "splitIncome": {
     "ask": "Must you pay tax on split income (Form T1206)?",
     "id": "extraTax",
-    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, more than one tax province, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
+    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, a business location outside Saskatchewan, tax owed to multiple provinces or territories, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
   },
   "splitIncomeReserve": {
     "ask": "Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025.",
     "id": "extraTax",
-    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, more than one tax province, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
+    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, a business location outside Saskatchewan, tax owed to multiple provinces or territories, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
   },
   "minimumTaxExceptions": {
     "ask": "Do any of these apply to you for 2025? Answer yes if unsure.\n- You paid alternative minimum tax for any year from 2018 to 2024 and cannot confirm how much is still unused or how much is from 2018.\n- You need the section 119 credit for a former resident of Canada.\n- You have resource property or flow-through shares to report in Part 9 of Form T691.\n- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business, or you have to pay income tax to more than one province or territory. Customers or online sales elsewhere do not count by themselves.\n- You need the federal surtax on income earned outside Canada or the federal logging tax credit.\n- You have a certified film property or tax shelter adjustment on Form T691.",
     "id": "extraTax",
-    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, more than one tax province, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
+    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, a business location outside Saskatchewan, tax owed to multiple provinces or territories, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
   },
   "foreignIncomeTax": {
     "ask": "Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.\n- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.\n- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.\n- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.",
@@ -295,12 +295,12 @@
   "specialTaxes": {
     "ask": "Must you pay any special tax on your return, such as on accumulated income payments from an RESP or extra payments from an employees profit sharing plan?",
     "id": "extraTax",
-    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, more than one tax province, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
+    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, a business location outside Saskatchewan, tax owed to multiple provinces or territories, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
   },
   "partXii2Credit": {
     "ask": "Do you have a Part XII.2 tax credit (box 38 of a T3 slip or box 209 of a T5013 slip)?",
     "id": "extraTax",
-    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, more than one tax province, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
+    "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares, tax shelters, a business location outside Saskatchewan, tax owed to multiple provinces or territories, federal surtax or logging credits, RESP and profit-sharing taxes, and Part XII.2 credits."
   },
   "gstHstRebate": {
     "ask": "Does your GST/HST rebate claim include any of these? Answer yes if unsure. Answer no if you have no claim.\n- A claim as a partner in a partnership.\n- A claim for an earlier year.\n- Capital cost allowance on a vehicle, musical instrument or aircraft (GST370 Chart 2, lines 2 and 6 of Part B).\n- Property or services brought into a province with HST for which you paid some or all of the provincial part separately (Chart 3).\n- An expense for which you received an unreasonable allowance that your employer must report in Part C.",
