@@ -291,7 +291,9 @@ test('printed copy of the first-cent calculation, from Schedule 3 to both return
   a(63, 0, 'Add lines 54 to 62.', sum('Line 54'), one(54));
   a(68, 0, 'Add lines 64 to 67 (11)', blank, input('investmentExpenses'));
   a(76, 0, 'Add lines 70 to 75.', blank, input('employmentExpenses'), input('t4Slips'));
-  a(78, 0, 'Add lines 63, 68, and 77.', sum('$0.00 + $0.00'), one(63), one(68));
+  expect(rows.some(r => r.ref.part === 'Part 1' && r.ref.line === '69')).toBe(false);
+  a(77, 0, 'Line 69 minus line 76', 'zero (blank) minus $0.00', one(76));
+  a(78, 0, 'Add lines 63, 68, and 77.', sum('$0.00 + $0.00 + $0.00'), one(63), one(68), one(77));
   a(80, 0, 'Line 78 multiply by the percentage from line 79', '$0.00 times 50%', one(78), rate('minimumTaxAddBackRate'));
   a(81, 34056954, 'Enter the amount from line 44.', 'Part 1 line 44', one(44));
   a(82, 34056954, 'Line 80 plus line 81', sum('$0.00 + $340,569.54'), one(80), one(81));
@@ -367,7 +369,7 @@ test('printed copy of the first-cent calculation, from Schedule 3 to both return
   h(15, 1, 'Line 13 plus line 14', sum('$0.00 + $0.01'), p(8, 13), p(8, 14));
   h(16, 0, unused, 'No 2018 balance', p(8, 1));
   h(17, 1, amount2026, '$0.01 minus $0.00', p(8, 15), p(8, 16));
-  expect(rows).toHaveLength(34 + 5 + 7 + 7 + 9 + 9 + 13);
+  expect(rows).toHaveLength(35 + 5 + 7 + 7 + 9 + 9 + 13);
 });
 
 test('the printed credit lines use the assessment, the chosen amount and the actual limit', () => {

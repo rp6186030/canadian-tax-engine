@@ -139,7 +139,8 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
     'Deducted commission expenses after the limit, excluding fees on line 71', [deduction, commission, draft.get('T1', '10120'), ...(fees ? [fees] : [])]);
   const legal = deduction && fees && write(71, 'Legal and accounting expenses', 'Fees included in the deduction on line 22900', [fees, deduction]);
   const removed = plus(s, 76, 'Add lines 70 to 75.', claimed, legal);
-  const office = expenses && minus(s, 77, 'Line 69 minus line 76', expenses, removed, false);
+  const office = write(77, 'Line 69 minus line 76',
+    `${expenses ? show(expenses.amount) : 'zero (blank)'} minus ${show(removed.amount)}`, expenses ? [expenses, removed] : [removed]);
   plus(s, 78, 'Add lines 63, 68, and 77.', get(63), get(68), office);
   times(80, 'Line 78 multiply by the percentage from line 79', get(78), 'minimumTaxAddBackRate');
   copy(s, 81, 'Enter the amount from line 44.', get(44));
