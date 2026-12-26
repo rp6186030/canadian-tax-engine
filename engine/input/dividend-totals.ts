@@ -221,7 +221,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   const rdsp = input.t4aSlips.map((slip, i) => ({ field: `t4aSlips[${i}].box131`, amount: BigInt(slip.box131 ?? ZERO) }));
   const otherIncome: Entry[] = [
-    ...wages, ...pensions, ...foreign, ...rdsp,
+    ...wages, ...pensions, ...foreign,
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
     ...INTEREST_FIELDS.map(key => ({ field: `otherInterest.${key}`, amount: BigInt(input.otherInterest?.[key] ?? ZERO) })),
   ];
@@ -260,7 +260,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
   // 12599 is informational. Only signed 12600 reaches 15000.
-  const combined = [...otherIncome, ...rrspIncome, ...income, ...tips];
+  const combined = [...otherIncome, ...rrspIncome, ...income, ...tips, ...rdsp];
   if (rental) {
     // A loss must not hide an oversized withdrawal total or benefit subtotal.
     const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
