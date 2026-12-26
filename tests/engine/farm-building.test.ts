@@ -146,3 +146,21 @@ test('two buildings share one parcel without sharing the land gain twice', () =>
   expect(a.amount('10999', 'Schedule 3')).toBe(18000000);
   expect(a.amount('11000', 'Schedule 3')).toBe(-1000);
 });
+
+test('Folio S3-F4-C1 paragraph 1.93 limits Calculation A to the yard needed for the shop', () => {
+  // Whole quarter: $25,000 - $20,000 moves $5,000. Yard: $5,000 - $4,000 moves
+  // only $1,000. The other $20,000 - $16,000 stays a land gain. Both total $105,000.
+  const quarter = estimate(entries());
+  const split = estimate(entries([row()], [
+    { ...land, proceeds: '5000.00', adjustedCostBase: '4000.00' },
+    { ...land, proceeds: '20000.00', adjustedCostBase: '16000.00' },
+  ]));
+  for (const [a, moved] of [[quarter, 500000], [split, 100000]] as const) {
+    expect(a.amount('13', 'T2042', calc)).toBe(8000000 + moved);
+    expect(a.amount('9924', 'T2042', 'Area F')).toBe(2500000 - moved);
+    expect(a.amount('9928', 'T2042', 'Area E')).toBe(7900000 + moved);
+    expect(a.amount('9790', 'T2042')).toBe(1100000 - moved);
+    expect(a.amount('10999', 'Schedule 3')).toBe(10500000);
+    expect(a.amount('11000', 'Schedule 3')).toBe(500000 - moved);
+  }
+});

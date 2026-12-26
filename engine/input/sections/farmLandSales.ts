@@ -1,5 +1,5 @@
 // Schedule 3, T657 and T936 E (25). See docs/farm-land-2025.md.
-import { buildingsPerParcel } from './farmBuildings';
+import { buildingsPerParcel, costAmount } from './farmBuildings';
 import { farmSales } from '../../federal/farm-building';
 import { EntryError } from '../../entry-error';
 import { UnsupportedError } from '../../unsupported-error';
@@ -68,7 +68,12 @@ export const farmLandSales: Section<readonly Parcel[]> = {
       }));
       if (!s.meetsConditions) reasons.push(reasonAt(s.path + '.meetsConditions', {
         code: 'FARM_LAND_CONDITIONS', cra,
-        message: linked.has(s.path)
+        // Folio S3-F4-C1 ¶1.93. Calculation A line 5 is zero for supported sales.
+        message: s.proceeds > s.adjustedCostBase && person.farmCca?.classes.some(row =>
+          'classCapitalCost' in row && row.dispositions.some(b =>
+            'farmLandSales[' + (b.landSale - 1) + ']' === s.path && typeof costAmount(row, b) === 'number'))
+          ? 'Only land needed to use the building counts when part of the land price moves to it. Link that land to the building and enter any extra land as a second farm land sale. Split the price, cost and selling costs reasonably between the two entries. Check any other unmet sale conditions with the CRA.'
+          : linked.has(s.path)
           ? 'BrightTax does not yet cover a sale that includes a home, quota, fences, dugouts, dikes, lagoons, silos or movable bins. Check these and the other sale conditions, including ownership and the split between land and buildings, with the CRA before estimating tax.'
           : 'BrightTax covers a sale of land alone at market value, paid in full in 2025. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA.',
       }));

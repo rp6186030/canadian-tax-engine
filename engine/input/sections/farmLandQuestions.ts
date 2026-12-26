@@ -38,7 +38,7 @@ export const farmLandQuestions = {
   ].join('\n'),
 };
 
-export function farmLandConditions(loss: boolean, { building = false, specialAcquisition = true } = {}) {
+export function farmLandConditions(loss: boolean, { building = false, split = false, specialAcquisition = true } = {}) {
   return [
     'Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.',
     '- I sold Canadian farm land I owned directly as capital property. I did not hold it mainly for personal use or for resale.',
@@ -54,6 +54,7 @@ export function farmLandConditions(loss: boolean, { building = false, specialAcq
     ] : [],
     '- I sold the land for its market value. I did not give it away or transfer it under special farm rules.',
     '- There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.',
+    ...split ? ['- The linked parcel is only the land needed to use the building. I entered any extra land as a separate farm land sale and split the price, cost and selling costs reasonably between them.'] : [],
     ...loss ? [
       '- I checked that no loss restriction applies, including for a sale to a relative or a connected business.',
       `- Check Guide T4037 if both points below apply. Affiliated people include your spouse or common-law partner and a company either of you controls.`,
