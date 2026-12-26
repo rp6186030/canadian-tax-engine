@@ -2301,6 +2301,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked all 95 questions and the T4 labels against the sources in ui/app/REPORT.md. Added the foreign property question for everyone, checks for CPP elections, options and GST370, a box 29 stop and the box 85 claim choice. Named excluded credits, locked and verified device writes, kept the marked CRA link, used neutral checklist bullets and added form names. The existing test job now checks Chrome without an extra package.
 - Tested: The local job commands passed in about 20 seconds, including all 6,534 tests, 612 return comparisons and Chrome from the rebuilt ui/app/dist/BrightTax.html. Six typed returns matched. The Quebec variant stopped. The $18,000 wage example showed the expected $540.12 refund with the line 45200 exclusion. Tested a second tab holding the lock and caught all 31 original mistakes plus the eight missed in review.
 - Left or unclear: Only the Saskatchewan T4 path is available. Without Web Locks, the app warns to use one tab and verifies the write but cannot make concurrent writes atomic. Tested locally on Chrome. Hosted CI and independent review are pending.
+
 ### 2026-12-26 15:02 - #258 - Codex GPT-6.3 Astra - builder
 - Did: Applied rental selling costs once after Calculation A sets the building price. Shared the farm price checks and wording. Added checks for connected land sales, limited costs on sold or retained buildings, extra land and necessary land kept. Updated both guides and the README.
 - Tested: Read T4036, T4037 and Folio S3-F4-C1 and visually checked the 2025 forms. Reproduced the four examples on c8db8491. All 4,885 unaffected comparisons matched. Both type checks and all 5,822 tests passed, including fee and price limits, missing confirmations, balance owing and minimum tax.
@@ -2388,7 +2389,28 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rebuilt the last working file first. Added the farm structure choice and live farm and rental sale questions. Reviewed all 95 scope questions, amended the picker for the changed capitalGainsDeduction exception and documented the required checks in CONTRIBUTING.md.
 - Tested: The three type checks, all 6,598 tests including 625 round trips, Chrome on the rebuilt local file and 33 plus eight isolated mistakes passed. With the #272 engine wording in a temporary copy, 734 app tests and Chrome passed too.
 - Left or unclear: Only T4 slips can be entered. The new picker wording requires fresh confirmation. The coordinator handles the join with #272 and review.
+
 ### 2026-12-26 15:57 - #272 - Codex gpt-6.2-sol high - reviewer
 - Did: Approved the farm-sale wording at f73968a9 against T4002, T4036 and Folio S3-F4-C1, with five seller scenarios.
 - Tested: 625 hand-worked returns, 469 controls, the class-price and adjusted land-loss boundaries, farm and rental prompt comparisons, both type checks and all 5,865 tests.
 - Left or unclear: Browser rendering was outside this review. The first-year purchase wording is tracked in #274.
+
+### 2026-12-26 15:08 CST - #262 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed App 1 at 4fc1038459a6e42d1f7996a4856ed68c5602868d and requested changes for input completeness, hidden answers, confirmation provenance, draft preservation and coverage.
+- Tested: 82 section probes, 612 independent round trips, changing farm/rental/dependant/benefit wording, build and file-origin CSP in Chrome, npm failure propagation and 12 isolated app mutations.
+- Left or unclear: Fix and re-review the seven findings. App 2 entry and save screens were outside scope. Browser verification covered Chrome only.
+
+### 2026-12-26 15:38 CST - #263 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed the combined App 1 and App 2 commit 54e4243197cbb83e117de54bc84405deaa037f41 and checked all 95 scope rows against the live engine and picker.
+- Tested: Seven App 1 regression groups, 6,521 tests, 12 isolated mutations, five invented employee routes and 760 lines in Chrome, file CSP, history and device storage.
+- Left or unclear: Fix and re-review the scope coverage, T4 code routing, result disclosure, concurrent writes, outside navigation and required-check gaps. Browser verification covered Chrome only.
+
+### 2026-12-26 16:02 CST - #263 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the six App 1 and App 2 findings at 9f863f0359f3121dbd5cbc274cd96505e3b8f59e and approved the pinned fixes.
+- Tested: All 95 scope rows, the full picker, the T4 labels and Box 29 stop, Box 85, concurrent saving, government links and CSP, 6,534 tests, five Chrome routes and 760 displayed lines, all eight prior mutations, and required-job failure propagation.
+- Left or unclear: Main alignment and a green hosted required check for the merge head. Local browser verification covered Chrome.
+
+### 2026-12-26 16:06 CST - #263 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed the UI and CONTRIBUTING.md changes from 9f863f03 to 4c2329c92feaee02dbc6962fb3b0ba815b7a7b18 and approved the main-aligned commit.
+- Tested: 657 focused tests, three independent probes for old saved answers and farm and rental confirmations, and the successful hosted test job on draft PR #275.
+- Left or unclear: No blockers within the requested scope. Farm and rental entry screens remain outside this T4 release.
