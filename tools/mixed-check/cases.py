@@ -26,7 +26,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
-         "joint investments")
+         "joint investments", "home from spouse")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -547,12 +547,48 @@ def home_sale(year, proceeds, designated=(), *, basis=None, costs=None, held=Non
     return entry
 
 
+def transferred_home(year, transferred, proceeds, prior=(), later=(), *, kind="death", joint=False,
+                     carried=None, basis=None, costs=None, held=None, events=(), gain_is_mine=None):
+    sale = home_sale(year, proceeds, later, basis=basis, costs=costs, held=held, events=events)
+    transfer = {"kind": kind, "yearTransferred": transferred, "joint": joint, "principalYears": list(prior),
+                "rolloverConfirmed": True}
+    if prior:
+        sale["designationConfirmed"] = True
+    if carried is not None:
+        transfer.update(amounts(adjustedCostBase=carried))
+    if gain_is_mine is not None:
+        transfer["gainIsMine"] = gain_is_mine
+    return sale | {"spouseTransfer": transfer}
+
+
+def sampled_spouse_home(index, proceeds):
+    mode = index // 3 % 6
+    if mode == 0:
+        return [transferred_home(2020, 2022, proceeds, (2020, 2021), range(2022, 2026), joint=True)]
+    if mode == 1:
+        return [transferred_home(2018, 2024, proceeds, range(2018, 2024), (2024,), held=False, events=(1,))]
+    if mode == 2:
+        return [transferred_home(2018, 2024, proceeds, (2020, 2021), (2024,), kind="living",
+                                 carried=625001, basis=75000, costs=14999, held=True, gain_is_mine=True)]
+    if mode == 3:
+        return [transferred_home(2020, 2022, proceeds, (2020,), (2024, 2025), kind="living", joint=True,
+                                 carried=400001, basis=330003, costs=3201, gain_is_mine=True),
+                home_sale(2022, 910021, (2022, 2023), basis=760001, costs=3307)]
+    if mode == 4:
+        return [transferred_home(2020, 2023, proceeds, (2020, 2022), joint=True,
+                                 carried=350001, basis=400003, costs=3201)]
+    return [transferred_home(2019, 2023, proceeds, carried=98321, basis=1891, costs=301)]
+
+
 def sample_home_sales(inputs, parts, index):
     if index % 7 == 6:
         return
     profile = index // 3 % 8
     proceeds = (850001, 940003, 35000001, 52000000)[index // 7 % 4]
-    if profile == 0:
+    if index % 3 != 2 and inputs["birthYear"] <= 2001:
+        sales = sampled_spouse_home(index, proceeds)
+        parts.append("home from spouse")
+    elif profile == 0:
         sales = [home_sale(2022, proceeds, range(2022, 2026))]
     elif profile == 1:
         sales = [home_sale(2023, proceeds, (2023, 2024))]
@@ -4168,6 +4204,108 @@ def home_sale_boundaries():
         raise ValueError(f"Incomplete home-sale minimum tax boundary: {found}")
 
 
+def spouse_home_boundaries():
+    base = {"birthYear": 1955, "birthMonth": 6, "t4Slips": [t4(4600000)], "t4aOas": oas(810001),
+            "maritalStatus": "widowed", "statusChangedIn2025": False}
+    parts = ["home sale", "home from spouse"]
+    for joint in (False, True):
+        for kind in ("death", "living"):
+            for gap in (0, 1, 2, 3):
+                earlier = tuple(range(2014 + gap, 2022))
+                after = tuple(range(2022, 2026))
+                paid = {"carried": 9000001, "basis": (1400003, 10400003)[joint], "costs": 1800005} if gap >= 2 else {}
+                sale = transferred_home(2014, 2022, 40500007, earlier, after, kind=kind, joint=joint,
+                                        gain_is_mine=True if kind == "living" and gap >= 2 else None, **paid)
+                inputs = base | {"homeSales": [sale], "maritalStatus": "widowed" if kind == "death" else "divorced"}
+                yield f"Home rollover {kind}, joint {joint}, omitted years {gap}", inputs, parts
+    for joint in (False, True):
+        for holding in (None, False, True):
+            if joint and holding is not None:
+                continue
+            recent = transferred_home(2018, 2024, 19750001, range(2018, 2024), (2024,), joint=joint,
+                                      held=holding, events=(1,) if holding is False else ())
+            yield f"Rollover 17905 with joint purchase {joint}, held {holding}", base | {"homeSales": [recent]}, parts
+    joint_recent = transferred_home(2024, 2024, 21000101, (), (2024, 2025), joint=True, held=True)
+    yield "Bought and inherited a joint home in 2024, held 365 days", base | {"homeSales": [joint_recent]}, parts
+    late = transferred_home(2018, 2025, 22000001, range(2018, 2025), (2025,), kind="living", held=False, events=(3,))
+    yield "Living transfer in 2025 with a short hold and a life event", base | {
+        "homeSales": [late], "maritalStatus": "separated"}, parts
+    yield "Living transfer in 2025 without a short-hold event", base | {
+        "homeSales": [late | {"lifeEvents": []}], "maritalStatus": "separated"}, parts
+    for changed in (True, False):
+        died = late | {"spouseTransfer": late["spouseTransfer"] | {"kind": "death"}, "lifeEvents": [1]}
+        yield f"Death in 2025 with status change answered {changed}", base | {
+            "homeSales": [died], "statusChangedIn2025": changed}, parts
+
+    former = base | {"maritalStatus": "divorced"}
+    for profit in (-1, 0, 1, 2, 3, 115003):
+        for confirm in ((None, False, True) if profit >= 3 else (None,)):
+            sale = transferred_home(2022, 2024, 11000000 + profit, (2022,), (2024,), kind="living",
+                                    carried=9400000, basis=800000, costs=800000, held=True, gain_is_mine=confirm)
+            yield f"Home attribution before exemption {profit:+d} cents, confirmed {confirm}", former | {
+                "homeSales": [sale]}, parts
+    sale = transferred_home(2018, 2022, 11000003, (), (), kind="living", carried=9400000, basis=800000, costs=800000)
+    losses = {"meetsConditions": True, "dispositions": [{"type": "shares", **amounts(
+        proceeds=100, adjustedCostBase=50000, outlaysAndExpenses=0)}]}
+    yield "Home attribution remains unresolved beside a larger share loss", former | {
+        "homeSales": [sale], "capitalGains": losses}, [*parts, "gains"]
+    for proceeds in (99999, 100000, 100001, 100002, 100003):
+        small = transferred_home(2018, 2021, proceeds, carried=40001, basis=60000, costs=0)
+        yield f"Undesignated cottage proceeds {proceeds} cents beside combined cost 100001", base | {
+            "homeSales": [small]}, parts
+
+    former_home = transferred_home(2014, 2022, 23000001, (2014, 2015, 2016), (2023, 2024),
+                                   carried=8000000, basis=1000000, costs=850001)
+    cottage = home_sale(2017, 12000002, (2018, 2019, 2025), basis=8400000, costs=450001)
+    for sequence in ([former_home, cottage], [cottage, former_home]):
+        label = "transferred home first" if sequence[0] is former_home else "other home first"
+        yield f"Spouse transfer and another designation, {label}", base | {"homeSales": sequence}, parts
+    overlap = cottage | {"yearAcquired": 2016, "designatedYears": [2016]}
+    yield "Two homes claim a pre-transfer designation year", base | {"homeSales": [overlap, former_home]}, parts
+
+    for label, changes in (
+        ("unconfirmed rollover", {"rolloverConfirmed": False}),
+        ("transfer year before purchase", {"yearTransferred": 2013}),
+        ("transfer year entered in earlier years", {"principalYears": [2016, 2022]}),
+        ("missing carried cost in box 2", {"adjustedCostBase": None}),
+    ):
+        yield f"Home rollover stops for {label}", base | {"homeSales": [former_home | {
+            "spouseTransfer": former_home["spouseTransfer"] | changes}]}, parts
+    yield "Home rollover cannot designate the seller before transfer", base | {"homeSales": [
+        former_home | {"designatedYears": [2018, 2023]}]}, parts
+    yield "Earlier qualifying years alone still need confirmation", base | {"homeSales": [
+        former_home | {"designatedYears": [], "designationConfirmed": False}]}, parts
+    for birth, joint, confirmed in ((1986, False, True), (1986, False, False), (1986, True, True), (1984, False, True)):
+        older = transferred_home(1984, 2020, 22600001, range(1984, 2020), range(2020, 2026), joint=joint)
+        older["spouseTransfer"]["rolloverConfirmed"] = confirmed
+        yield f"Rollover purchased 1984, born {birth}, joint {joint}, confirmed {confirmed}", base | {
+            "birthYear": birth, "t4aOas": None, "homeSales": [older]}, parts
+
+    inputs, _ = minimum_tax_profile(13)
+    inputs["homeSales"] = [transferred_home(2021, 2023, 18000001, (2021,), (2023,), joint=True,
+                                            carried=4650001, basis=6150002, costs=150004)]
+    found = set()
+    for expense in minimum_tax_sweep(inputs, 13):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        delta = minimum_tax_delta(inputs)
+        if abs(delta) <= 1 and delta not in found:
+            found.add(delta)
+            yield f"T691 after spouse rollover, minimum tax {delta:+d} cents", deepcopy(inputs), parts
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Incomplete spouse-home minimum tax boundary: {found}")
+
+
+def spouse_home_variant():
+    base = {"birthYear": 1985, "birthMonth": 6, "t4Slips": [t4(4500000)],
+            "maritalStatus": "widowed", "statusChangedIn2025": False}
+    prior, later = (2020,), (2022, 2024)
+    transferred = transferred_home(2020, 2022, 24500003, prior, later, joint=True,
+                                   carried=9100001, basis=9500003, costs=950005)
+    ordinary = home_sale(2020, 24500003, prior + later, basis=18600004, costs=950005)
+    return ("Rollover with the same combined years and basis as ordinary ownership", base | {"homeSales": [transferred]},
+            ["home sale", "home from spouse"], {"ordinary home with equivalent years and basis": base | {"homeSales": [ordinary]}})
+
+
 def home_sale_variants():
     base = {"birthYear": 1985, "birthMonth": 6, "t4Slips": [t4(4500000)]}
     no_sale = base | {"homeSales": []}
@@ -4994,7 +5132,10 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         if index % 5 in (0, 1):
             data["homeSales"] = [shared_home_sale(index, i)]
         elif index % 5 == 2:
-            sample_home_sales(data, [], index * 2 + i)
+            if i == index % 2:
+                data["homeSales"] = sampled_spouse_home(index, 12500001)
+            else:
+                data["homeSales"] = [land_sale("investmentLand", 2019, 150001, 130007, 403)]
         if claim := data.get("netCapitalLosses"):
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)

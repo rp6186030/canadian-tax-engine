@@ -1,5 +1,74 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #230 Homes received from a spouse or partner
+
+The oracle uses the printed 2025 T2091(IND) and Schedule 3 and
+Folio S1-F3-C2 paragraphs 2.69–2.72, checked December 25, 2026.
+The Folio carries the transferor's ownership years to the recipient.
+For a rollover on death, it counts years the transferor could have
+designated. During life it counts the years they designated. Both
+depend on the recipient meeting the residence requirement. The
+project puts the original year in 9955 and uses one T2091 for the
+shares with a common history. The form gives no layout for a rollover.
+[Folio S1-F3-C2](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html) · [T2091(IND) (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf)
+
+- The joint purchase control uses 2014–2021 before a 2022
+  transfer and 2022–2025 after it. That gives 12 years, including
+  2022 once. The all-years and all-but-one cases use box 1 and
+  accept an omitted cost for either share. For a partial exemption,
+  fixture 05 combines $104,000.00 and $90,000.00 at T2091 line 10,
+  then takes $160,833.33 off the $193,000.00 gain. Its $32,166.67
+  on line 54 gives $16,083.34 of taxable capital gains. The
+  undesignated control combines $600.00 and $400.01 before applying
+  the $1,000.00 basis floor once.
+- Joint and sole purchases with the same original year and transfer
+  year use the same start year at 9955. When the seller first took
+  ownership in 2024 and held it less than 365 days, Schedule 3 17905
+  is Yes and a qualifying event enters 17906. A joint purchase in
+  2018 uses the earlier actual ownership and has 17905 No. T2091
+  uses deemed ownership for the exemption. The actual date for a
+  mix of old and new shares follows the project's common-history rule.
+  [Schedule 3 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+- An original sole purchase in 1984 for a seller born in 1986
+  stops under the project scope, for either rollover confirmation
+  answer. Paragraph 2.71 still requires the individual to meet the
+  residence condition for the earlier years. A joint 1984 purchase
+  is an entry error for that seller. The control with a seller born
+  in 1984 reaches an estimate.
+- The living-transfer controls include a $0.02 gain rounded entirely
+  into the exemption and a $0.03 gain leaving $0.01. A missing or
+  negative attribution answer stops the latter, including when
+  a separate share loss would offset the gain. A second home with
+  different years checks box 3 and both property numbers. Reusing
+  an earlier designation year for the second home is rejected.
+  [Guide T4037, transfers to a spouse or common-law partner](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html)
+
+### Comparison
+
+Both seeds exited 0 against `82ab39c` using Node 26.10.0 and five
+workers. Each checked all 557 hand-worked returns and 63,616 values.
+There were no differences in amounts, stops, benefits or coupled
+returns. The control with the same combined basis and ownership and
+designation years produced the same amounts without a rollover.
+The random rollovers paired with every other reported part in both
+seeds. Both type checks and all 5,303 tests passed.
+
+| Check | Seed 777477 | Seed 777478 |
+| --- | ---: | ---: |
+| Base returns | 20,149 | 20,150 |
+| Random / directed returns | 12,000 / 5,502 | 12,000 / 5,502 |
+| Shared tax rows / benefit rows | 6,787,892 / 519,753 | 6,817,216 / 522,242 |
+| Random returns with a home rollover | 6,176 | 6,160 |
+| Rollover after death / during life | 3,102 / 1,478 | 3,112 / 1,474 |
+| Originally joint / sole purchase | 2,157 / 2,423 | 2,179 / 2,407 |
+| Rollover designation boxes 1 / 2 / 3 | 1,555 / 1,549 / 673 | 1,558 / 1,543 / 682 |
+| Rollover with both costs / short ownership | 3,025 / 809 | 3,028 / 806 |
+| Rollover with benefit request / OAS repayment | 819 / 829 | 822 / 782 |
+| Rollover within one cent of minimum tax | 3 | 3 |
+| Couples reconciled / couples with a transferred home | 1,200 / 253 | 1,200 / 254 |
+| Couple setup stops checked and redrawn | 67 | 68 |
+| Elapsed time | 54.58 s | 66.49 s |
+
 ## December 25, 2026 · #227 Joint investments
 
 The oracle uses the 2025 T5, T3, federal worksheet, Schedule 3,
