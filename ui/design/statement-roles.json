@@ -1,4 +1,6 @@
 {
+  "deductionQuestions.meetsConditions": "SSSS",
+  "farmLandConditions": "SSSSSSSSSSSS---SSSSS",
   "ADOPTION_CONDITIONS_QUESTION": "SS-SS",
   "ADULT_CARE_QUESTIONS.eligibleDependantConditions": "SS-SSSS-S----SSS----------SSS-",
   "ADULT_CARE_QUESTIONS.meetsConditions": "-SSSSSS--S--S---S--SS--S---S--SS-S-SSSSS---S--S-SSS---SSS-SS--",
@@ -49,6 +51,7 @@
   "EMPLOYMENT_EXPENSE_GROUPS.Commission method": "S-SS-SS-S",
   "FOREIGN_INCOME_QUESTION": "S-S--S",
   "FOREIGN_TAX_QUESTION": "SS-SSS--S--S--",
+  "FOREIGN_PENSION_QUESTIONS.meetsConditions": "SS-S--SS-",
   "HOME_ACCESSIBILITY_CONDITIONS_QUESTION": "S-S----SSSSSS-",
   "HOME_BUYERS_FEDERAL_CONDITIONS_QUESTION": "S---SS---S--",
   "HOME_BUYERS_SK_CONDITIONS_QUESTION": "SSSSS--",
@@ -82,7 +85,7 @@
   "OTHER_DUES_CONDITIONS_QUESTION": "SSSS----SS-SS-",
   "TIPS_CONDITIONS_QUESTION": "-SSSSSSS",
   "PARTNER_QUESTIONS.meetsConditions": "SS",
-  "PENSION_SPLIT_QUESTIONS.meetsConditions": "SSSSSSSSS",
+  "PENSION_SPLIT_QUESTIONS.meetsConditions": "SSSSSSSSS--",
   "rentalConditionsQuestion": "SSSSSSS-----SSSSSSSSS-SSSSSSS--SSSSSSSS-SSS-SS-SS-S-S--S-S-SSSS-SSSSSSSS",
   "rentalCcaConditionsQuestion": "--S---S-SSSSSS-S--SSSSSS-SSSSSS--SS",
   "rentalCcaConditionsQuestion.opening": "SSSSS---",

@@ -128,7 +128,9 @@ function reset(index) {
     [lastYear]: false,
     ...sample.input,
   });
-  sample.input.homeSales?.forEach(
+  if(sample.input.capitalGainsDeduction)values['capitalGainsDeduction.history']=sample.input.capitalGainsDeduction.history?'yes':'no';
+ sample.input.foreignPensions?.forEach((p,i)=>{for(const k of ['longTerm','sourceExempt'])if(k in p)values['foreignPensions.'+i+'.'+k]=p[k]===null?'unsure':p[k]?'yes':'no'});
+ sample.input.homeSales?.forEach(
     (sale, i) => (values['transfer.homeSales.' + i] = String(!!sale.spouseTransfer)),
   );
   for (const id of entries) if (sample.input[id] && counts[id] !== 0) selected.add(id);
@@ -145,6 +147,7 @@ const steps = {
 };
 const route = () => ['about', 'pick', ...entries.filter((id) => selected.has(id)), 'scope', 'review', 'result'];
 const names = {
+  socialSecurity:'Social security',
   investmentLand: 'Investment land',
   personalLand: 'Personal land',
   home: 'Home or cottage',
@@ -230,11 +233,12 @@ function field(path, label, type, text = '') {
   const v = values[path] ?? '',
     err = errors[path];
   const attr = `name="${path}" id="${path}" ${err ? 'aria-invalid="true" aria-describedby="err-' + path + '"' : ''}`;
-  const [lead, ...items] = points(text || label);
+  const short=['farmLandSales','foreignPensions'].includes(page);
+  const [lead,...items]=short?[...sentences.segment((text||label).split('\n')[0])].map(s=>s.segment.trim()).concat((text||label).split('\n').slice(1)):points(text||label);
   const title = escapeText(lead);
   const notes = guidance(path, items);
   const help =
-    (page === 'homeSales' || path === 'scope.minimumTaxExceptions') &&
+    (short||page === 'homeSales' || path === 'scope.minimumTaxExceptions') &&
     items.length > 1 &&
     (Array.isArray(type) || type === 'boolean')
       ? detail('Read the details', notes)
@@ -933,7 +937,7 @@ function review() {
                         lastYear,
                         'residentOfSaskatchewanAllYear',
                       ].includes(key)
-                    : key.startsWith(id + '.') || key === id),
+                    : key.startsWith(id + '.') || key === id || (id==='farmLandSales'&&key.startsWith('capitalGainsDeduction.'))),
               );
         return `<section><div class="row"><h2>${steps[id]}</h2>${btn('Edit', 'edit:' + id)}</div>${
           id === 'pick'
@@ -1068,11 +1072,13 @@ function draw(focus) {
       ? body
       : `<div class="layout"><aside><div class="kicker">2025 estimate</div>${index < 0 ? '' : path.map((id, i) => `<div class="step" ${id === page ? 'aria-current="step"' : ''}><span>${i + 1}</span>${steps[id]}</div>`).join('')}</aside><form autocomplete="off" novalidate>${index < 0 ? '' : `<div class="mobile">Step ${index + 1} of ${path.length} · ${steps[page]}</div>`}${sample && !end && index >= 0 ? `<p class="notice">Fixed example · ${sample.title}</p>` : ''}${summary}${body}${index < 0 ? btn('← Home', '0') : nav}</form></div>`;
   syncConfirmations();
+  prepareParts();
   if (page === 'pick') updatePicker();
   document.title = app.querySelector('h1').textContent + ' · BrightTax';
   if (focus) {
     const target = document.getElementById(focus) || document.getElementById(focus + 'true');
     if (target) {
+      revealPart(target);
       for (let p = target.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
       target.focus({ preventScroll: true });
       return;
@@ -1082,7 +1088,7 @@ function draw(focus) {
   (app.querySelector('.mistakes') || app.querySelector('h1')).focus({ preventScroll: true });
 }
 function validate() {
-  const reason = claimStop();
+  const reason = stepStop()||(currentPart>=parts.length-1&&claimStop());
   if (reason) return reason;
   if (claimScreens[page]) {
     for (const input of app.querySelectorAll('input[type=radio][value=true],select')) {
@@ -1177,7 +1183,8 @@ function validate() {
       return preview.slipStops[page];
   }
 }
-function go(id) {
+function go(id,last=false) {
+ currentPart=last?Infinity:0;
   page = id;
   errors = {};
   stop = '';
@@ -1196,6 +1203,7 @@ document.addEventListener('click', (event) => {
     app.querySelector('[data-confirm="' + id + '"],[data-go="resume:' + id + '"]')?.focus();
     return;
   }
+  if(op==='pensionHelp'){stop=preview.entryStops.FOREIGN_PENSION_EXEMPTION;draw();return;}
   if (op === 'programHelp') {
     stop = preview.programStop;
     draw();
@@ -1204,6 +1212,7 @@ document.addEventListener('click', (event) => {
   if (op === 'focus') {
     const el = document.getElementById(id) || document.getElementById(id + 'true');
     if (el) {
+      revealPart(el);
       for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
       el.focus();
     }
@@ -1250,6 +1259,7 @@ document.addEventListener('click', (event) => {
     const first = app.querySelector('[name^="' + id + '.' + (op === 'add' ? n : n - 2) + '."]');
     if (!first) app.querySelector('[data-go="add:' + id + '"]')?.focus();
     if (first) {
+      revealPart(first);
       for (let p = first.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
       first.focus();
     }
@@ -1270,17 +1280,19 @@ document.addEventListener('click', (event) => {
   }
   if (op === 'retry' || (op === 'back' && stop)) return go(page);
   if (op === 'back') {
+    if(parts.length&&currentPart>0)return showPart(currentPart-1,true);
     editing = false;
     if ((page === 'result' && direct) || (page === 'about' && sample)) {
       reset();
       return go('samples');
     }
-    return go(path[i - 1] || '0');
+    return go(path[i - 1] || '0',true);
   }
   if (op === 'next') {
     errors = {};
     stop = validate() || '';
     if (stop || Object.keys(errors).length) return draw();
+    if(currentPart<parts.length-1)return showPart(currentPart+1,true);
     if (editing) {
       editing = false;
       return go('review');
@@ -1313,10 +1325,10 @@ app.addEventListener('input', ({ target: t }) => {
   if (t.dataset.confirm || conditions.length) syncConfirmations();
 });
 app.addEventListener('change', ({ target: t }) => {
-  if (t.dataset.confirm && page === 'benefits') return draw(t.id);
+  if (t.dataset.confirm && ['benefits','foreignPensions'].includes(page)) return draw(t.id);
   if (
     t.name &&
-    (t.name.startsWith('transfer.') ||
+    ((page==='foreignPensions'&&/\.(amount|country|exemptAmount)$/.test(t.name))||t.name.startsWith('transfer.') ||
       (claimScreens[page] && (t.type === 'select-one' || t.type === 'radio')) ||
       (page === 't5Slips' && /\.box1[56]$/.test(t.name)) ||
       /\.(earlierOnly|ownershipPercent|coOwnerExpenses|spousal|type|housingUnit|held365Days|yearAcquired|yearTransferred|joint|hasPropertyAtYearEnd|partMonths|method|commissionMethod|stable|ccb|cgeb|cgebPartner|claimPartnerAmount|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(

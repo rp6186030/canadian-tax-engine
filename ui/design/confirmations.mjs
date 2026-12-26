@@ -2,6 +2,9 @@
 // engine lines (zero is the question), or sentences for single-paragraph prompts.
 // Examples, alternative ways to qualify and any-of questions are plain text.
 const reviewed = {
+ 'FOREIGN_PENSION_QUESTIONS.meetsConditions':'1-4',
+ 'deductionQuestions.meetsConditions':'1 2',
+ farmLandConditions:'1-8',
   WAGE_LOSS_QUESTION: '1-4',
   JOINT_INVESTMENT_QUESTION: '1-5 8',
   'BUSINESS_INVESTMENT_LOSS_QUESTIONS.meetsConditions': '1 2 5 7-11 15',
@@ -98,6 +101,9 @@ const businessHelp =
 // Additional statements within mixed lines, indexed as line.sentence.
 // The other sentences in these lines are explanations or instructions.
 const additional = {
+ 'FOREIGN_PENSION_QUESTIONS.meetsConditions':'1.1',
+ 'deductionQuestions.meetsConditions':'1.1 2.1',
+ farmLandConditions:'1.1 2.1 2.2 3.1 4.1 5.1 6.4 7.1 8.1',
   'ADULT_CARE_QUESTIONS.eligibleDependantConditions': '1.1 3.1 9.1',
   'ADULT_CARE_QUESTIONS.meetsConditions': '2.1 2.2 3.1 14.1 24.1 24.2 33.1 37.1',
   'OTHER_DEPENDANT_QUESTIONS.otherDependantsConditions': '3.1 4.1 5.1 13.1 14.1 14.2 16.1',

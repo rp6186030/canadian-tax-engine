@@ -79,6 +79,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `t4aP` | T4A(P) · CPP benefits | Government benefits selection |
 | `cppElection` | CPP election | Savings and investments selection |
 | `t4rifSlips` | T4RIF · Retirement income | Savings and investments selection |
+| `foreignPensions` | Foreign pensions and U.S. Social Security | Savings and investments selection |
 | `pensionFromSpouseDeath` | T4A, T4RIF or T4RSP | First selected pension slip |
 | `businessCca` | Equipment depreciation and sales | Business and rental selection |
 | `farmCca` | Farm machinery and equipment sales | Business and rental selection |
@@ -133,6 +134,8 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `employmentExpenses` | Employment expenses · T777 | Work selection |
 | `capitalGains` | Capital gains and losses | Savings and investments selection |
 | `homeSales` | Home, cottage and land sales · T2091 | Home selection |
+| `farmLandSales` | Farm land sales and capital gains deduction | Business and rental selection |
+| `capitalGainsDeduction` | Farm land · The claim | Qualified farm land |
 | `businessInvestmentLoss` | Business investment loss | Savings and investments selection |
 | `nonCapitalLosses` | Non-capital losses of other years | Past years selection |
 | `restrictedFarmLosses` | Restricted farm losses | Past years selection |
@@ -144,6 +147,25 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `maritalStatus` | About you | Before the picker |
 | `hasDependants` | About you | Before the picker |
 | `residentOfSaskatchewanAllYear` | About you | Before the picker |
+| `farmLandQuestions.sales` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandQuestions.yearAcquired` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandQuestions.proceeds` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandQuestions.adjustedCostBase` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandQuestions.outlaysAndExpenses` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandQuestions.use` | Farm land · How the land was used | Each parcel sold |
+| `farmLandQuestions.qualified` | Farm land · How the land was used | Each parcel sold |
+| `deductionQuestions.claimed` | Farm land · The claim | Qualified farm land |
+| `deductionQuestions.history` | Farm land · Earlier deductions | Qualified farm land |
+| `deductionQuestions.amounts` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `deductionQuestions.investment` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `deductionQuestions.gains` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `deductionQuestions.loss1985` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `deductionQuestions.businessInvestmentLosses` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `deductionQuestions.netCapitalLosses` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `deductionQuestions.deductions` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `deductionQuestions.meetsConditions` | Farm land · The claim | Qualified farm land |
+| `farmLandConditions` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandLoss` | Farm land sales and capital gains deduction | When a parcel was sold at a loss |
 | `ADOPTION_EXPENSES_QUESTION` | Adoption expenses | Family selection |
 | `ADOPTION_REIMBURSED_QUESTION` | Adoption expenses | Family selection |
 | `ADOPTION_CLAIMED_BY_OTHER_PARENT_QUESTION` | Adoption expenses | Family selection |
@@ -304,6 +326,13 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `FOREIGN_INCOME_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `FOREIGN_TAX_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `TREATY_EXEMPT_QUESTION` | Foreign income and tax | Savings and investments selection |
+| `FOREIGN_PENSION_QUESTIONS.country` | Foreign pensions and U.S. Social Security | Each foreign pension |
+| `FOREIGN_PENSION_QUESTIONS.kind` | Foreign pensions and U.S. Social Security | Each foreign pension |
+| `FOREIGN_PENSION_QUESTIONS.amount` | Foreign pensions and U.S. Social Security | Each foreign pension |
+| `FOREIGN_PENSION_QUESTIONS.meetsConditions` | Foreign pensions and U.S. Social Security | Each foreign pension |
+| `FOREIGN_PENSION_QUESTIONS.longTerm` | Foreign pensions and U.S. Social Security | U.S. Social Security only |
+| `FOREIGN_PENSION_QUESTIONS.exemptAmount` | Foreign pensions and U.S. Social Security | Pensions other than U.S. Social Security |
+| `FOREIGN_PENSION_QUESTIONS.sourceExempt` | Foreign pensions and U.S. Social Security | Other pension with a taxable part and foreign tax on income from the same country |
 | `HOME_ACCESSIBILITY_EXPENSES_QUESTION` | Home accessibility | Home selection |
 | `HOME_ACCESSIBILITY_CLAIMED_BY_OTHERS_QUESTION` | Home accessibility | Home selection |
 | `HOME_ACCESSIBILITY_CONDITIONS_QUESTION` | Home accessibility | Home selection |
@@ -712,6 +741,22 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `T1163.expenses.9937` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
 | `T1163.expenses.9938` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
 | `T1163.expenses.9896` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `capitalGainsDeduction.claimed` | Farm land · The claim | Qualified farm land |
+| `capitalGainsDeduction.history.businessInvestmentLosses` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.deductions` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.gains1985To1991` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.gains1992To1993` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.gains1994` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.gains1995` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.gains1996To1999` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.gains2000` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.gains2001` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.gains2002To2024` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.investmentExpenses` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.investmentIncome` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.loss1985` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.history.netCapitalLosses` | Farm land · Earlier deductions | Yes to earlier amounts |
+| `capitalGainsDeduction.meetsConditions` | Farm land · The claim | Qualified farm land |
 | `t4Slips.repeat.box17` | T4 · Employment income | Work selection |
 | `t4Slips.repeat.box17A` | T4 · Employment income | Work selection |
 | `t4Slips.repeat.box30` | T4 · Employment income | Work selection |
@@ -917,6 +962,13 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `dividendsWithoutSlip.joint` | Dividends without a slip | Joint investments and the corresponding slip or amount |
 | `dividendsWithoutSlip.eligible` | Dividends without a slip | Savings and investments selection |
 | `dividendsWithoutSlip.other` | Dividends without a slip | Savings and investments selection |
+| `foreignPensions.repeat.country` | Foreign pensions and U.S. Social Security | Each foreign pension |
+| `foreignPensions.repeat.kind` | Foreign pensions and U.S. Social Security | Each foreign pension |
+| `foreignPensions.repeat.amount` | Foreign pensions and U.S. Social Security | Each foreign pension |
+| `foreignPensions.repeat.meetsConditions` | Foreign pensions and U.S. Social Security | Each foreign pension |
+| `foreignPensions.repeat.longTerm` | Foreign pensions and U.S. Social Security | U.S. Social Security only |
+| `foreignPensions.repeat.exemptAmount` | Foreign pensions and U.S. Social Security | Pensions other than U.S. Social Security |
+| `foreignPensions.repeat.sourceExempt` | Foreign pensions and U.S. Social Security | Other pension with a taxable part and foreign tax on income from the same country |
 | `foreignIncome.repeat.joint` | Foreign income and tax | Joint investments and the corresponding slip or amount |
 | `foreignIncome.repeat.country` | Foreign income and tax | Savings and investments selection |
 | `foreignIncome.repeat.interest` | Foreign income and tax | Savings and investments selection |
@@ -1005,6 +1057,13 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `cppElection.status` | CPP election | Savings and investments selection |
 | `cppElection.receivedRetirementPensionAllYear` | CPP election | Savings and investments selection |
 | `cppElection.month` | CPP election | Savings and investments selection |
+| `farmLandSales.repeat.yearAcquired` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandSales.repeat.proceeds` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandSales.repeat.adjustedCostBase` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandSales.repeat.outlaysAndExpenses` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandSales.repeat.use` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandSales.repeat.qualified` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandSales.repeat.meetsConditions` | Farm land sales and capital gains deduction | Each parcel sold |
 | `farming.lossType` | Farming · T2042 | Farm loss classification |
 | `farming.agriPrograms` | Farming · T2042 | Before farm entry |
 | `farming.method` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
@@ -1481,7 +1540,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.rentalExceptions` | Remaining questions · Rental income | Rental income, co-ownership and sales · T776 |
 | `questions.oldAgeSecurity` | Remaining questions · Old age security | T4A(OAS) · Old age security or Other pensions, retirement plans, transfers or withdrawals |
 | `questions.cppBenefits` | Remaining questions · Canada Pension Plan | T4A(P) · CPP benefits or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.pensionIncome` | Remaining questions · Pension payments | T4A · Pension, awards and other income or T4RIF · Retirement income or Pension splitting · T1032 or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.pensionIncome` | Remaining questions · Pension payments | T4A · Pension, awards and other income or T4RIF · Retirement income or Pension splitting · T1032 or Foreign pensions and U.S. Social Security or Other pensions, retirement plans, transfers or withdrawals |
 | `questions.rrifExceptions` | Remaining questions · Retirement funds | T4RIF · Retirement income or Other pensions, retirement plans, transfers or withdrawals |
 | `questions.cppPensionStarted` | Remaining questions · CPP and work | work income and T4A(P) · CPP benefits or work income and Other pensions, retirement plans, transfers or withdrawals |
 | `questions.cppDisabilityPension` | Remaining questions · CPP and work | work income and T4A(P) · CPP benefits or work income and Other pensions, retirement plans, transfers or withdrawals |
@@ -1498,17 +1557,17 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.interestFromPrivateDebtor` | Remaining questions · Investment income | investments |
 | `questions.familyTransferInterest` | Remaining questions · Investment income | investments |
 | `questions.limitedPartnership` | Remaining questions · Partnerships | Other investments, partnerships, foreign income or property |
-| `questions.foreignIncomeTax` | Remaining questions · Foreign amounts | Foreign income and tax or foreign investment boxes or Other investments, partnerships, foreign income or property |
-| `questions.foreignPropertyReporting` | Remaining questions · Foreign amounts | Foreign income and tax or foreign investment boxes or Other investments, partnerships, foreign income or property |
+| `questions.foreignIncomeTax` | Remaining questions · Foreign amounts | Foreign income and tax or Foreign pensions and U.S. Social Security or foreign investment boxes or Other investments, partnerships, foreign income or property |
+| `questions.foreignPropertyReporting` | Remaining questions · Foreign amounts | Foreign income and tax or Foreign pensions and U.S. Social Security or foreign investment boxes or Other investments, partnerships, foreign income or property |
 | `questions.dividends` | Remaining questions · Dividends | dividends or Other investments, partnerships, foreign income or property |
 | `questions.dividendType` | Remaining questions · Dividends | dividends or Other investments, partnerships, foreign income or property |
 | `questions.sharedDividends` | Remaining questions · Dividends | dividends or Other investments, partnerships, foreign income or property |
 | `questions.familyDividendTransfers` | Remaining questions · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
 | `questions.relatedBusinessDividends` | Remaining questions · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
 | `questions.minorT5Dividends` | Remaining questions · Dividends for a minor | under 18 and T5 dividends |
-| `questions.capitalGains` | Remaining questions · Sales of investments | Capital gains and losses or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
-| `questions.capitalGainsSplitIncome` | Remaining questions · Sales of investments | Capital gains and losses or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
-| `questions.capitalGainsDeduction` | Remaining questions · Sales of investments | Capital gains and losses or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGains` | Remaining questions · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGainsSplitIncome` | Remaining questions · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGainsDeduction` | Remaining questions · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
 | `questions.lossesOfOtherYears` | Remaining questions · Losses from other years | Net capital losses of other years or Non-capital losses of other years or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.explorationExpenses` | Remaining questions · Investment deductions | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.investmentTaxCredit` | Remaining questions · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
@@ -1517,7 +1576,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.partXii2Credit` | Remaining questions · Trust credits | T3 · Trust income or Special taxes, prior minimum tax or split income |
 | `questions.splitIncome` | Remaining questions · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
 | `questions.splitIncomeReserve` | Remaining questions · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
-| `questions.minimumTaxExceptions` | Remaining questions · Minimum tax | Special taxes, prior minimum tax or split income or Home, cottage and land sales · T2091 or Capital gains and losses or Rental income, co-ownership and sales · T776 or Equipment depreciation and sales or Minimum tax from previous years · T691 or Business investment loss or Donations and gifts |
+| `questions.minimumTaxExceptions` | Remaining questions · Minimum tax | Special taxes, prior minimum tax or split income or Home, cottage and land sales · T2091 or Farm land sales and capital gains deduction or Capital gains and losses or Rental income, co-ownership and sales · T776 or Equipment depreciation and sales or Minimum tax from previous years · T691 or Business investment loss or Donations and gifts |
 | `questions.specialTaxes` | Remaining questions · Other taxes | Special taxes, prior minimum tax or split income |
 | `questions.journalismLabour` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.farmersFuelCharge` | Remaining questions · Farm fuel charges | Farming · T2042 or Other deductions, losses or credits, including Saskatchewan credits |

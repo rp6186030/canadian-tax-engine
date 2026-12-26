@@ -27,7 +27,7 @@ const rules = [
   ['Rental income', 'rentalIncome', 'rentalExceptions'],
   ['Old age security', 't4aOas extraPlans', 'oldAgeSecurity'],
   ['Canada Pension Plan', 't4aP extraPlans', 'cppBenefits'],
-  ['Pension payments', 't4aSlips t4rifSlips pensionSplit extraPlans', 'pensionIncome'],
+  ['Pension payments', 't4aSlips t4rifSlips pensionSplit foreignPensions extraPlans', 'pensionIncome'],
   ['Retirement funds', 't4rifSlips extraPlans', 'rrifExceptions'],
   ['CPP and work', 'work+t4aP work+extraPlans', 'cppPensionStarted cppDisabilityPension'],
   ['CPP choices', 'cppElection work+extraPlans', 'cpt30ElectionOrRevocation cpt20Election'],
@@ -38,7 +38,7 @@ const rules = [
   ['Plan repayments', 'rrspRepayments', 'hbpLlpRepaymentDetails'],
   ['Investment income', 'investments', 'otherInvestmentIncome interestFromPrivateDebtor familyTransferInterest'],
   ['Partnerships', 'extraSavings', 'limitedPartnership'],
-  ['Foreign amounts', 'foreignIncome foreignBoxes extraSavings', 'foreignIncomeTax foreignPropertyReporting'],
+  ['Foreign amounts', 'foreignIncome foreignPensions foreignBoxes extraSavings', 'foreignIncomeTax foreignPropertyReporting'],
   ['Dividends', 'dividendIncome extraSavings', 'dividends dividendType sharedDividends'],
   [
     'Dividends from family or business',
@@ -48,7 +48,7 @@ const rules = [
   ['Dividends for a minor', 'minor+t5Dividends', 'minorT5Dividends'],
   [
     'Sales of investments',
-    'capitalGains t3Slips t5Gain extraSavings',
+    'capitalGains farmLandSales t3Slips t5Gain extraSavings',
     'capitalGains capitalGainsSplitIncome capitalGainsDeduction',
   ],
   ['Losses from other years', 'netCapitalLosses nonCapitalLosses extraClaims', 'lossesOfOtherYears'],
@@ -62,7 +62,7 @@ const rules = [
   ['Split income', 'extraTax dividendIncome capitalGains', 'splitIncome splitIncomeReserve'],
   [
     'Minimum tax',
-    'extraTax homeSales capitalGains rentalIncome businessCca minimumTaxCarryover businessInvestmentLoss donations',
+    'extraTax homeSales farmLandSales capitalGains rentalIncome businessCca minimumTaxCarryover businessInvestmentLoss donations',
     'minimumTaxExceptions',
   ],
   ['Other taxes', 'extraTax', 'specialTaxes'],

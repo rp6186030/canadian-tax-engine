@@ -331,6 +331,7 @@ function supportsEntry() {
   return body;
 }
 const claimScreens = {
+ foreignPensions:pensionEntry,farmLandSales:parcelEntry,
   homeSales: homeEntry,
   northernResidents: northernEntry,
   farming: farmEntry,
