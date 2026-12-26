@@ -1855,3 +1855,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent rental-sale calculations for T776, Calculation A, Schedule 3 and T691 note 3. Reconciled capped proceeds and capital gains, including both shares of a sale by co-owners.
 - Tested: Seeds 777479 and 777480 against a860efa passed with zero differences in 58.52 and 56.19 seconds. Each checked 563 hand-worked returns, 12,000 random returns, 5,582 directed returns and 1,200 couples. Both type checks and all 5,357 tests passed.
 - Left or unclear: Form T691 rows were worked in the oracle and checked through the minimum-tax decision. Calculation A cases with both reallocated proceeds and building selling costs still go to CRA review under the issue contract.
+
+### 2026-12-25 20:13 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for rental sales (#231).
+- Tested: My own seed 777521 gave no differences on 563 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5357 tests passed.
+- Left or unclear: Nothing.
