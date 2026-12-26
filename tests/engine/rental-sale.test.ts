@@ -381,7 +381,8 @@ test('each applicable rental statement needs confirmation, even without a CCA cl
     // Extra loss 15 - 20 = -5 cancels the apparent gain, hiding a required 5 transfer.
     [split, { ...yard, land: { ...land, proceeds: '40000.00', adjustedCostBase: '40000.00' } }, {}],
     [separate, yard, {}],
-    // 1.94. Necessary driveway kept. The yard alone would give 75, leaving an unverified 15 loss.
+    // 1.94. If only excess land sold, main could use 70 + 25 - 20 = 75 and deduct 15.
+    // T4036 B gives 70 + (90 - 70)/2 = 80, loss 10. A retained necessary driveway also needs review.
     [necessary, yard, {}],
     [earlier, { ...yard, land: flat }, {}],
   ];

@@ -2276,3 +2276,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Looked at the new farm building screens and merged the approved design. Raj approved the design on 2026-12-26.
 - Tested: Type checks and all 5,816 tests passed after joining main. The preview matches the engine's current questions exactly (82 sections, 95 scope checks).
 - Left or unclear: Fences and similar structures get their screens with #259. The preview does no tax math. The app is #262.
+
+### 2026-12-26 15:02 - #258 - Codex GPT-6.3 Astra - builder
+- Did: Applied rental selling costs once after Calculation A sets the building price. Shared the farm price checks and wording. Added checks for connected land sales, limited costs on sold or retained buildings, extra land and necessary land kept. Updated both guides and the README.
+- Tested: Read T4036, T4037 and Folio S3-F4-C1 and visually checked the 2025 forms. Reproduced the four examples on c8db8491. All 4,885 unaffected comparisons matched. Both type checks and all 5,822 tests passed, including fee and price limits, missing confirmations, balance owing and minimum tax.
+- Left or unclear: Keeping part of the necessary land needs CRA guidance. Independent returns, the join with #259 and review remain. The separate mixed check still expects the old refusal.
