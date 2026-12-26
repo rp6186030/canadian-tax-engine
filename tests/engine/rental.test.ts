@@ -358,7 +358,7 @@ describe('entries, limits and privacy', () => {
     }] });
   });
   test('an excluded rental is refused even without an amount', () => {
-    expect(QUESTIONS.rentalExceptions.ask).toBe(`Did any of these apply to your rentals in 2025? Answer yes if you are unsure.
+    expect(QUESTIONS.rentalExceptions.ask).toBe(`Did any of these apply to your rentals in 2025? Answer yes if you are unsure. Leave out rentals fully reported on the T5013 slips you entered.
 - You rented through a trust or a partnership, even without a T5013 slip. A partnership can exist if you run a business together for profit, even without a written agreement.
   Answer no for simply owning a rental together as an investment, including with your spouse or common-law partner.
 - An owner was added or removed, or anyone’s ownership percentage changed in 2025. Answer no if you, or you and your co-owners together, bought the whole property in 2025 and have kept the same shares since. Also answer no if the whole property was sold in 2025, everyone’s share stayed the same until the sale and you entered your share under rental sales, farm land sales or in the home and land section.

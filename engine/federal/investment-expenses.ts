@@ -3,18 +3,25 @@
 // Checked 2026-12-23. No rate or cap is printed for this addition.
 import type { LineCalculation } from '../draft';
 import type { SupportedTaxInput } from '../input/types';
-import { ZERO } from '../money';
-import { addLines, worksheet } from './worksheet';
+import { partnershipBoxes } from '../input/sections/t5013';
+import { add, ZERO } from '../money';
+import { addLines, show, worksheet } from './worksheet';
 
 export function investmentExpenseDeduction(input: SupportedTaxInput): LineCalculation {
   return draft => {
     const value = input.investmentExpenses;
-    if (value === null || (value.carryingCharges === ZERO && value.interestExpenses === ZERO && value.otherExpenses === ZERO)) return null;
+    const charges = partnershipBoxes(input, 'box210');
+    if (!value?.carryingCharges && !value?.interestExpenses && !value?.otherExpenses && !charges.some(x => x.amount)) return null;
     const sheet = worksheet(draft.taxYear, '5000-D1', 'Line 22100 worksheet', draft.lines);
+    if (charges.length && value) charges.unshift({ input: 'investmentExpenses.carryingCharges', amount: value.carryingCharges });
+    const own = (row: string, label: string, key: 'carryingCharges' | 'interestExpenses' | 'otherExpenses') =>
+      sheet.money(row, label, value?.[key] ?? ZERO, value ? 'The amount entered' : 'No separate expenses entered',
+        [{ input: value ? 'investmentExpenses.' + key : 'investmentExpenses' }]);
     const rows = [
-      sheet.money('1', 'Total carrying charges', value.carryingCharges, 'The amount entered', [{ input: 'investmentExpenses.carryingCharges' }]),
-      sheet.money('2', 'Total interest expenses', value.interestExpenses, 'The amount entered', [{ input: 'investmentExpenses.interestExpenses' }]),
-      sheet.money('3', 'Total other expenses', value.otherExpenses, 'The amount entered', [{ input: 'investmentExpenses.otherExpenses' }]),
+      charges.length ? sheet.money('1', 'Total carrying charges', add(...charges.map(x => x.amount)),
+        charges.map(x => show(x.amount)).join(' + '), charges) : own('1', 'Total carrying charges', 'carryingCharges'),
+      own('2', 'Total interest expenses', 'interestExpenses'),
+      own('3', 'Total other expenses', 'otherExpenses'),
     ];
     const total = addLines(sheet, '4', 'Add lines 1 to 3. Enter this amount on line 22100 of your return.', rows);
     return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('22100',

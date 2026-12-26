@@ -51,7 +51,7 @@ import { clergyDeduction } from './federal/clergy-residence';
 import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
 import { farmingNet } from './federal/farming';
-import { businessNet } from './federal/self-employment';
+import { businessNet, partnershipNet } from './federal/self-employment';
 import { selfCpp, skSelfCpp } from './federal/self-cpp';
 import { rentalNet } from './federal/rental';
 import { tipsIncome } from './federal/tips';
@@ -167,6 +167,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58340': skHomeRenovationExpenses,
   'SK428 58440': skDisabilityAmount,
   'T1 12100': interestLine,
+  'T1 12200': partnershipNet,
   'T1 40427': carryover40427,
   'SK428 61540': skCarryover,
   'SK428 68': skAdditionalTax,

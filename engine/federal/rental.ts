@@ -1,5 +1,6 @@
 // T776 E (25) pages 1–2, 5000-R E (25) page 3, T1A E (25) Part 2.
 // Sources and scope checked 2026-12-23, docs/rental-2025.md.
+import { partnershipBoxes } from '../input/sections/t5013';
 import type { LineCalculation } from '../draft';
 import { checkedRental as checked, rentalAdjustment, rentalDisposals, type Disposals } from './rental-sale';
 import { applyRate } from '../rate';
@@ -79,7 +80,7 @@ function rentalSet(form: Worksheet, entry: RentalSet, path: string, rows: Dispos
 }
 
 // Use the same net amount in the total-income check and on T1 line 12600.
-export function rentalForm(entry: Rental, file: RateFile, lines: ResultLine[] = [], parcels: SupportedTaxInput['farmLandSales'] = []) {
+export function rentalForm(entry: Rental, file: RateFile, lines: ResultLine[] = [], parcels: SupportedTaxInput['farmLandSales'] = [], shares: LineAmount[] = []) {
   const form = worksheet(file.year, 'T776', undefined, lines);
   const multiple = entry.additionalProperties.length > 0;
   const disposals = rentalDisposals(entry.cca, file, lines, parcels);
@@ -94,24 +95,47 @@ export function rentalForm(entry: Rental, file: RateFile, lines: ResultLine[] = 
   }
   const gross = combined('8299', 'Total gross rental income', groups.map(group => group.gross));
   const afterLoss = combined('5', 'Subtotal', groups.map(group => group.afterLoss));
-  const cca = entry.cca && rental9936(form, file, entry.cca, afterLoss, disposals);
-  const amount6 = cca ? form.money('6', 'Net income (loss)', subtract(afterLoss.amount, cca.amount),
+  const cca = entry.cca && rental9936(form, file, entry.cca, afterLoss, disposals, shares);
+  const amount6 = cca ? form.money('6', 'Net income (loss)', checked(BigInt(afterLoss.amount) - BigInt(cca.amount), 'rentalIncome.cca'),
     `${show(afterLoss.amount)} minus ${show(cca.amount)}`, [afterLoss, cca])
     : form.money('6', 'Net income (loss)', afterLoss.amount, 'Amount 5. No capital cost allowance claimed on line 9936',
       [afterLoss, { input: 'questions.rentalExceptions' }]);
   const working = multiple ? 'Amount 6 for all rental groups' : entry.ownershipPercent ? 'Amount 6 for a co-owner' : 'Amount 6 for a sole owner';
   const result = form.money('9946', 'Your net income (loss)', amount6.amount, working, [amount6]);
-  return { gross, result };
+  return { gross, result, cca };
+}
+
+export function rentalTotals(input: SupportedTaxInput, file: RateFile, lines: ResultLine[] = []) {
+  const shares: LineAmount[] = [];
+  input.t5013Slips.forEach((s, i) => {
+    const path = `t5013Slips[${i}].`;
+    const boxes = (['box107', 'box110'] as const).flatMap(key => s[key] === null ? [] : [{ input: path + key, amount: s[key] }]);
+    if (!boxes.length && s.box117 === null) return;
+    const form = worksheet(file.year, 'T776', 'Partnership ' + (shares.length + 1), lines);
+    const seven = form.money('7', 'Partners: your share of amount 6, or the amount from your T5013 slip, Statement of Partnership Income',
+      s.box107 || s.box110 || ZERO, boxes.length ? 'Net rent from the slip' : 'Gross rent only. No net rent reported',
+      boxes.length ? boxes : [{ input: path + 'box117' }]);
+    shares.push(form.money('9946', 'Your net income (loss)', seven.amount, 'Amount 7. Lines 9974 and 9943 are blank', [seven]));
+  });
+  const own = input.rentalIncome && rentalForm(input.rentalIncome, file, lines, input.farmLandSales, shares);
+  if (!own && !shares.length) return null;
+  const gross = [...(own ? [own.gross] : []), ...partnershipBoxes(input, 'box117')];
+  const net = [...(own ? [own.result] : []), ...shares];
+  const total = (parts: typeof gross) => checked(parts.reduce((n, x) => n + BigInt(x.amount), 0n), 't5013Slips');
+  const t1 = worksheet(file.year, 'T1', undefined, lines);
+  if (gross.length) t1.money('12599', 'Rental income (complete Form T776) Gross', total(gross),
+    own && gross.length === 1 ? 'Form T776, line 8299' : gross.map(x => show(x.amount)).join(' + '), gross);
+  const amount = total(net);
+  if (own?.cca?.amount && BigInt(amount) < partnershipBoxes(input, 'box212').reduce((n, x) => n + BigInt(x.amount), 0n)) {
+    throw new UnsupportedError({ field: 'rentalIncome.cca', code: 'T5013_RENTAL_CCA', cra: 'T4036 Chapter 4 and T5013 box 212',
+      message: 'Your CCA claim fits only before subtracting box 212 from net rent. Ask the CRA how to allow for those charges, or choose a smaller claim.' });
+  }
+  return t1.money('12600', 'Rental income (complete Form T776) Net', amount,
+    shares.length ? net.map(x => show(x.amount)).join(' + ').replaceAll(' + -', ' - ') : 'Form T776, line 9946', net);
 }
 
 export function rentalNet(input: SupportedTaxInput, files: RateFiles): LineCalculation {
-  return draft => {
-    if (!input.rentalIncome) return null;
-    const { gross, result } = rentalForm(input.rentalIncome, files.federal, draft.lines, input.farmLandSales);
-    const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
-    t1.money('12599', 'Rental income (complete Form T776) Gross', gross.amount, 'Form T776, line 8299', [gross]);
-    return t1.money('12600', 'Rental income (complete Form T776) Net', result.amount, 'Form T776, line 9946', [result]);
-  };
+  return draft => rentalTotals(input, files.federal, draft.lines);
 }
 
 // With a rental loss, T1A Part 2 C is positive. A concurrent farm loss is checked first.

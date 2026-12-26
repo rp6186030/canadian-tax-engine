@@ -80,7 +80,8 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
 export function checkLossClaims(input: SupportedTaxInput, draft: Draft, rental: Cents, business: Cents, excess: bigint) {
   if (excess <= 0n) return;
   const land = draft.find('T1', '25400')?.amount ?? ZERO;
-  const loss = rental < ZERO || business < ZERO || draft.find('T1', '21700')?.amount;
+  const partnershipLoss = (draft.find('T1', '12200')?.amount ?? ZERO) < ZERO;
+  const loss = rental < ZERO || business < ZERO || partnershipLoss || draft.find('T1', '21700')?.amount;
   if (loss && excess <= BigInt(land)) throw new UnsupportedError({
     code: 'FARM_LAND_LOSS_CARRY', field: 'capitalGainsDeduction.claimed', cra: 'Form T1A Part 2, amounts B and G',
     message: 'Your capital gains deduction and other losses may leave a loss to carry to another year. Check Form T1A. Try a smaller deduction or zero if the loss came from this claim.',
@@ -91,7 +92,7 @@ export function checkLossClaims(input: SupportedTaxInput, draft: Draft, rental: 
   const advice = 'Check Form T1A. You can claim less on line 25300 so your deductions on lines 24400, 24900, 25000, 25300 and 25600 together do not exceed your net income.';
   if (input.farming && business < ZERO) throw farmCarry(input.farming, treaty ? ' ' + advice :
     ' You can claim less on line 25300 to keep your deductions on lines 24400, 24900, 25000 and 25300 within your net income.', field);
-  if (rental < ZERO || business < ZERO) throw new UnsupportedError({
+  if (rental < ZERO || business < ZERO || partnershipLoss) throw new UnsupportedError({
     code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
     message: treaty ? 'This claim and your rental or business loss may leave a loss to carry over. ' + advice : employment
       ? 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. You can claim less on line 25300 so lines 24400, 24900, 25000 and 25300 together do not exceed line 23600.'

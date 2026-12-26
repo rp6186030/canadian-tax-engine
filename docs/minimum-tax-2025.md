@@ -2,6 +2,8 @@
 
 BrightTax shows [Form T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) when minimum tax is due or there is a balance from an earlier year. Keep it and attach a copy to a paper return. All sources below were checked on December 25, 2026. The printed forms are E (25).
 
+For [T5013 slips](t5013-slips-2025.md), see the rental and partnership rules for Part 1 rows 5–11 and 64–68. If missing slip details cannot cause minimum tax and no carryover is claimed, BrightTax leaves the form out and flags any unused balance.
+
 ## Earlier balances
 
 Use your latest assessment or reassessment. Enter the unused 2018 to 2024 balance, its 2018 portion and the amount you choose to claim. Confirm both balances. Leave this section blank if you did not pay alternative minimum tax for any of those years or have none left. If you paid it and cannot confirm the balance, answer yes to the minimum tax exceptions question. [CRA line 40427](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40427-minimum-tax-carryover.html) also mentions 2016. BrightTax follows the years on Part 8 line 1 and the seven-year period.

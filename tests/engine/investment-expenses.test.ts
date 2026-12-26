@@ -111,7 +111,7 @@ describe('entry validation and no private values in messages', () => {
     const result = calculateReturn(entries(claim({ interestExpenses: '0.00', [field]: '9876.54', meetsConditions: false })), files);
     expect(result).toEqual({ status: 'unsupported', reasons: [{
       code: 'INVESTMENT_EXPENSES_CONDITIONS_NOT_MET', field: 'investmentExpenses.meetsConditions', cra: 'T1 line 22100; Form T691 rows 64 to 68',
-      message: 'The investment expense claim needs the conditions and categories in the question. Uncertain or unlisted fees, policy loans, financing expenses, collateral life insurance, support legal fees, resource expenses, costs of earning foreign income, tax shelters and T5013 amounts are not covered. Check with the CRA. No estimate is shown.',
+      message: 'The investment expense claim needs the conditions and categories in the question. Uncertain or unlisted fees, policy loans, financing expenses, collateral life insurance, support legal fees, resource expenses, costs of earning foreign income, tax shelters and separately paid partnership costs are not covered. Check with the CRA. No estimate is shown.',
     }] });
     expect(JSON.stringify(result)).not.toContain('9876.54');
   });
@@ -215,7 +215,7 @@ test('every full question sentence matches the documented CRA comparison', () =>
   expect(INVESTMENT_EXPENSES_QUESTION.split('\n')).toEqual([
     'Does your claim meet these conditions? Answer yes only if every applicable condition is met. If an expense fits none of these categories, or you are unsure, answer no and check with the CRA.',
     '- Enter zero for a category with no claim. You paid each expense in 2025. Claim it only once and exclude reimbursed amounts.',
-    '- Claim only expenses for taxable interest, dividends or other taxable fund income from Canadian sources. Answer no if any claimed expense relates to foreign income. Having foreign income alone is fine. A T3 slip is fine. Exclude tax shelters, resource expenses, carrying charges on flow-through shares and T5013 amounts.',
+    '- Claim only expenses for taxable interest, dividends or other taxable fund income from Canadian sources. Answer no if any claimed expense relates to foreign income. Having foreign income alone is fine. A T3 slip is fine. Exclude tax shelters, resource expenses, carrying charges on flow-through shares, amounts from a T5013 and costs you paid separately to buy partnership units. Enter slip amounts on the T5013 only.',
     '- In carrying charges, enter reasonable investment counsel fees for advice on buying or selling your specific shares or securities, or for administering or managing them.',
     '- The provider’s main business must be advice on buying or selling specific shares, or include administering or managing shares or securities. Include record-keeping that qualifies as this investment administration here, not in other expenses.',
     '- In interest expenses, enter only interest you were legally required to pay. Claim the lesser of the actual interest paid and a reasonable amount.',
