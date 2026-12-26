@@ -168,7 +168,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "48500.00",
       "working": "Use the T4 box 26 pensionable earnings at row 1."
     },
@@ -217,7 +217,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "2677.50",
       "working": "Enter the actual T4 box 16 contributions at row 8."
     },
@@ -308,7 +308,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Enter the actual T4 box 16A contributions at row 21."
     },
