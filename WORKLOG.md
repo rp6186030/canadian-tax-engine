@@ -2008,6 +2008,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777551 gave no differences on 587 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5614 tests passed.
 - Left or unclear: Nothing.
 
+
 ### 2026-12-26 13:08 - #250 - Codex (gpt-6.3-astra, high) - builder
 - Did: Added farm land sales, the deduction on line 25400, Forms T936 and T657 and row 87 of Form T691. Added reminders for earlier amounts, unused claims and the Saskatchewan credit.
 - Tested: Both type checks and 5,658 tests passed. The 45 new tests cover the questions, amounts, sources, cent limits, losses, benefits and minimum tax. Only the expected coverage check for line 25400 failed.
@@ -2038,6 +2039,25 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Seeds 777561 and 777562 exited zero against 1861346. Each checked 593 hand-worked returns, 12,000 random returns and 1,200 paired elections. Both type checks and all 5,651 tests passed.
 - Left or unclear: The supported cases agree. Pensions with foreign tax paid on the pension itself and other unsupported treaty situations remain outside the calculation.
 
+### 2026-12-26 13:08 - #250 - Codex (gpt-6.3-astra, high) - builder
+- Did: Added farm land sales, the deduction on line 25400, Forms T936 and T657 and row 87 of Form T691. Added reminders for earlier amounts, unused claims and the Saskatchewan credit.
+- Tested: Both type checks and 5,658 tests passed. The 45 new tests cover the questions, amounts, sources, cent limits, losses, benefits and minimum tax. Only the expected coverage check for line 25400 failed.
+- Left or unclear: Add the independent returns and review the work. When joining #251, include both 25400 and the treaty part of 25600 in the T1A check. The Saskatchewan credit still needs Form T1237.
+### 2026-12-26 12:56 - #250 - Codex (gpt-6.2-sol) - independent returns
+- Did: Worked six Saskatchewan farm land returns from the 2025 CRA forms. Wrote out the parcel sales, the three deduction limits, the Saskatchewan credit note, and the two minimum tax calculations through federal and Saskatchewan tax.
+- Tested: npm ci, both type checks and all 29 format tests passed. The format test checks the top-level returns. A separate integer-cent script checked the six new files directly, including 1,605 amounts and six CPP month counts.
+- Left or unclear: The returns are ready for the builder's engine comparison. The Saskatchewan farm and small business credit is outside the calculation scope.
+
+### 2026-12-26 13:16 - #250 - Codex - reviewer checkpoint
+- Did: Joined round 36 and the farm-land branch, retained both work logs, and drafted the independent Schedule 3, T657, T936, T1 and T691 checks.
+- Tested: The oracle agrees with 599 hand-worked returns and 73,501 values. Both type checks and all 5,702 npm tests passed on the join. The mixed smoke run found a one-cent T1A carryover when the engine still gives an estimate.
+- Left or unclear: The loss check needs both 25400 and the treaty part of 25600. Paused for the coordinator before the two full seeds and the rest of the mixed-run triage.
+
+### 2026-12-26 13:20 - #250 - Codex - reviewer checkpoint
+- Did: Worked seven exact T936, T657 and T691 cases, including a Social Security pension beside a full farm-land deduction. Refined optional rows and the concurrent land and equipment checks from the printed forms.
+- Tested: Checked 181 worked values and all 599 hand-worked fixtures. A focused run against 0f39f1e compared 60 returns and 13,965 shared rows, including 706 T691 rows. Only the reported one-cent T1A integration case differed.
+- Left or unclear: Both full seeds await the corrected engine ref. The box 024 amount alone cannot establish a taxable annuity component for T936.
+
 ### 2026-12-26 13:10 - #251 - Codex (gpt-6.3-astra) - builder
 - Did: Clarified which war service payments to leave out, how to enter the amount tax-free in Canada and how to distinguish U.S. Social Security from employer pensions. Updated the exact wording test, the README and the pension and foreign income guides.
 - Tested: Both type checks and all 5,651 tests passed, including the six hand-worked returns. The diff showed no changes to calculations or expected amounts.
@@ -2061,6 +2081,17 @@ Work before this log is recorded in the GitHub issues and pull requests.
 ### 2026-12-26 13:20 - #250 and #251 - Codex (gpt-6.3-astra, high) - builder
 - Did: Merged main and kept both sides of the only conflict, in WORKLOG.md. Checked line 25400 and the treaty part of 25600 together for T1A, line 25700 and loss reminders. Clarified why regular foreign pensions stay off T936.
 - Tested: Both type checks and all 5,706 tests passed. With a $100 farm gain and $100 of U.S. Social Security, an $85 rental loss passes and $85.01 stops. Checked the excess reminders and the last safe cent on 25700.
+- Left or unclear: Review is in progress. No existing expected amounts changed.
+
+### 2026-12-26 13:26 - #250 and #251 - Codex - reviewer
+- Did: Joined the corrected engine at 95951960, kept both work logs, and verified the combined T1A loss boundary. Updated the paired Schedule 3 check for separate non-qualified land parcels.
+- Tested: Seeds 777571 and 777572 exited zero in 55.40 and 52.16 seconds. Each checked 599 hand-worked returns, 12,000 random returns and 1,200 reconciled couples. They included 4,308 and 4,287 random returns with both a farm land sale and a foreign pension. Both type checks and all 5,706 tests passed.
+- Left or unclear: The engine matches the supported cases. The Saskatchewan credit on T1237 remains outside the calculation.
+
+### 2026-12-26 13:30 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farm land sales (#250).
+- Tested: My own seed 777581 gave no differences on 599 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5706 tests passed.
+- Left or unclear: Nothing.
 - Did at 13:25: Applied the three requested wording fixes to the farming years, the general test and the cost of gifted or inherited land. Updated the matching test and guide.
 - Tested: Compared the wording directly with the review. Both type checks and all 5,706 tests passed again.
 - Left or unclear: The wording needs a recheck. No amounts or minimum tax rules changed.
