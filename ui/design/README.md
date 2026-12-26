@@ -1,10 +1,10 @@
 # BrightTax · Canadian design preview
 
-Open [index.html](index.html) directly. Choose **View samples → Land sale with minimum tax owing → See estimate**. Compare the federal and Saskatchewan amounts, then open the working lines. Choose **Home and cottage sales → Walk through** to review the principal residence questions. **Get started** opens a blank walkthrough. Use invented data only. Reload to clear it.
+Open [index.html](index.html) directly. Choose **View samples → Senior farmer who sold two parcels → Walk through**. Then try **Retiree with U.S. Social Security, OAS and CPP**. **Get started** opens a blank walkthrough. Use invented data only. Reload to clear it.
 
 The browser reads only the local snapshot. Changes demonstrate the screens and never alter a fixed result. The picker follows the 2025 Saskatchewan coverage on main. Other provinces stop before entry. Engine integration awaits #12.
 
-See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The fifteen examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
+See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The nineteen examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
 
 ## Sales and minimum tax
 
@@ -22,7 +22,25 @@ The hand-worked examples cover a home sale and minimum tax owing on investment l
 | Prior-year T4A fees and child care during studies | `earlierFees.png`, `childCare.png` |
 | Spousal plans and RDSP repayments | `spousalPlan.png`, `rdspRepayment.png` |
 
-Foreign pensions (#251) and farm land (#250) remain outside this snapshot.
+## Farm land, foreign pensions and shorter steps
+
+- The senior farmer sold two parcels and still had crop income in 2025. The example preserves the hand-worked facts. For each parcel, review the sale, conditions and use. **Add the check for a sale at a loss** shows the loss rules without calculating a gain in the browser. A qualified parcel with a gain opens earlier deductions and the claim. Choose **Farmer with earlier deductions** to see the T936 and T657 amounts. Changing the history answer to No removes three steps.
+- **Retiree with U.S. Social Security, OAS and CPP** shows the long-term treaty question. Another pension uses the Canadian treaty exemption instead. The source-country question appears for a taxable portion and foreign tax on other income from the same country.
+- **Co-owner with separate rental expenses** demonstrates ownership and personal costs. **Landlord who sold a shared rental** has two ownership groups, a building sale with land and a second rental. **Home received from a spouse** adds transfer and residence questions. Try Back after editing a tick. The step count follows the applicable questions.
+- The main order stays the same. A local step counter appears on longer entries. All applicable ticks for a question count together across its steps. The one-T4 example skips property, business and pension steps. The minimum tax carryover entry already fits on a short page.
+
+| Screen | Captures in screenshots/ |
+| --- | --- |
+| Farm land sale, conditions and use | `farmLandSale.png`, `farmLandConditions.png`, `farmLandUse.png` |
+| Earlier deductions, investments, gains and losses | `farmLandHistory.png`, `farmLandInvestments.png`, `farmLandGains.png`, `farmLandLosses.png` |
+| Farm land claim and estimate | `farmLandClaim.png`, `farmLandResult.png` |
+| Foreign pension, conditions and treaty choices | `foreignPensions.png`, `foreignPensionConditions.png`, `usSocialSecurity.png`, `foreignTreaty.png`, `foreignPensionResult.png` |
+| Rent, co-ownership, costs and confirmations | `rentalIncome.png`, `rentalCoOwner.png`, `rentalExpenses.png`, `rentalOtherCosts.png`, `rentalConditions.png` |
+| Rental depreciation and sale | `rentalDepreciation.png`, `rentalClass.png`, `rentalSale.png`, `rentalLand.png`, `rentalSaleConditions.png`, `rentalYearEnd.png`, `rentalCcaConditions.png` |
+| Home and partner transfer | `homeSales.png`, `homeTransfer.png`, `homeTransferDate.png`, `homeTransferConditions.png`, `homeEarlierYears.png`, `homePrice.png`, `homeYears.png`, `homeDesignation.png`, `homeConditions.png` |
+| Business, vehicle and equipment | `selfEmployment.png`, `businessExpenses.png`, `businessConditions.png`, `businessVehicle.png`, `businessCca.png`, `equipmentSale.png`, `equipmentConditions.png` |
+| Farm entries and review | `farming.png`, `farmIncome.png`, `farmCrops.png`, `farmExpenses.png`, `farmReview.png` |
+| Other conditional steps | `scope.png`, `minimumTaxQuestions.png`, `benefitChild.png`, `northernDays.png`, `investmentExpenses.png`, `t4aP.png`, `t5Slips.png` |
 
 ## Other walkthroughs
 
@@ -51,7 +69,7 @@ Run `npm ci` and `npm test` at the repository root. [The design test](../../test
 
 During generation only, the engine runs once per example. A mismatch stops generation before either file is written. The line checks follow [the return tests](../../tests/returns/engine.test.ts), including their rules for listed lines, omitted zero amounts and hand-only worksheet ratios. The amounts and workings on screen come from the hand-worked files. The checklist and refusal reason come directly from the engine’s answer. The browser runs no tax calculations.
 
-The table includes sections, personal details, exported wording and aliases. The preview uses form labels and box numbers where the engine exports no question. For a list of required statements, checking every statement answers Yes. Any unchecked statement answers No. The fixed samples start with the ticks for their answers. In the farming walkthrough, uncheck a statement and follow its link above Continue to return to it. Questions asking whether *any* item applies keep their Yes and No choices. Instructions and examples appear as text. Use the child buttons to check each child individually. An empty **More** group starts closed and opens automatically on a return visit if populated, including a printed zero.
+The table includes sections, personal details, exported wording and aliases. The preview uses form labels and box numbers where the engine exports no question. For a list of required statements, checking every statement answers Yes. Any unchecked statement answers No. The fixed samples start with the ticks for their answers. In the farming walkthrough, uncheck a statement and follow its link above Continue to return to it. Questions asking whether *any* item applies keep their Yes and No choices. Instructions and examples appear as text. Review each child separately in the benefits steps. An empty **More** group starts closed and opens automatically on a return visit if populated, including a printed zero.
 
 [The generator’s rules](confirmations.mjs) mark the statements in each question. [The reviewed test cases](statement-roles.json) use `S` for a statement and `-` for help, in reading order after the question. Review any changed roles against the engine wording. Other prompts and scope questions have no statement ticks.
 
@@ -147,11 +165,11 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `maritalStatus` | About you | Before the picker |
 | `hasDependants` | About you | Before the picker |
 | `residentOfSaskatchewanAllYear` | About you | Before the picker |
-| `farmLandQuestions.sales` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandQuestions.yearAcquired` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandQuestions.proceeds` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandQuestions.adjustedCostBase` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandQuestions.outlaysAndExpenses` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandQuestions.sales` | Farm land · The sale | Each parcel sold |
+| `farmLandQuestions.yearAcquired` | Farm land · The sale | Each parcel sold |
+| `farmLandQuestions.proceeds` | Farm land · The sale | Each parcel sold |
+| `farmLandQuestions.adjustedCostBase` | Farm land · The sale | Each parcel sold |
+| `farmLandQuestions.outlaysAndExpenses` | Farm land · The sale | Each parcel sold |
 | `farmLandQuestions.use` | Farm land · How the land was used | Each parcel sold |
 | `farmLandQuestions.qualified` | Farm land · How the land was used | Each parcel sold |
 | `deductionQuestions.claimed` | Farm land · The claim | Qualified farm land |
@@ -164,8 +182,8 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `deductionQuestions.netCapitalLosses` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `deductionQuestions.deductions` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `deductionQuestions.meetsConditions` | Farm land · The claim | Qualified farm land |
-| `farmLandConditions` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandLoss` | Farm land sales and capital gains deduction | When a parcel was sold at a loss |
+| `farmLandConditions` | Farm land · Sale conditions | Each parcel sold |
+| `farmLandLoss` | Farm land · Sale conditions | When a parcel was sold at a loss |
 | `ADOPTION_EXPENSES_QUESTION` | Adoption expenses | Family selection |
 | `ADOPTION_REIMBURSED_QUESTION` | Adoption expenses | Family selection |
 | `ADOPTION_CLAIMED_BY_OTHER_PARENT_QUESTION` | Adoption expenses | Family selection |
@@ -326,13 +344,13 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `FOREIGN_INCOME_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `FOREIGN_TAX_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `TREATY_EXEMPT_QUESTION` | Foreign income and tax | Savings and investments selection |
-| `FOREIGN_PENSION_QUESTIONS.country` | Foreign pensions and U.S. Social Security | Each foreign pension |
-| `FOREIGN_PENSION_QUESTIONS.kind` | Foreign pensions and U.S. Social Security | Each foreign pension |
-| `FOREIGN_PENSION_QUESTIONS.amount` | Foreign pensions and U.S. Social Security | Each foreign pension |
-| `FOREIGN_PENSION_QUESTIONS.meetsConditions` | Foreign pensions and U.S. Social Security | Each foreign pension |
-| `FOREIGN_PENSION_QUESTIONS.longTerm` | Foreign pensions and U.S. Social Security | U.S. Social Security only |
-| `FOREIGN_PENSION_QUESTIONS.exemptAmount` | Foreign pensions and U.S. Social Security | Pensions other than U.S. Social Security |
-| `FOREIGN_PENSION_QUESTIONS.sourceExempt` | Foreign pensions and U.S. Social Security | Other pension with a taxable part and foreign tax on income from the same country |
+| `FOREIGN_PENSION_QUESTIONS.country` | Foreign pension · Country and payments | Each foreign pension |
+| `FOREIGN_PENSION_QUESTIONS.kind` | Foreign pension · Country and payments | Each foreign pension |
+| `FOREIGN_PENSION_QUESTIONS.amount` | Foreign pension · Country and payments | Each foreign pension |
+| `FOREIGN_PENSION_QUESTIONS.meetsConditions` | Foreign pension · Payment conditions | Each foreign pension |
+| `FOREIGN_PENSION_QUESTIONS.longTerm` | Foreign pension · U.S. Social Security | U.S. Social Security only |
+| `FOREIGN_PENSION_QUESTIONS.exemptAmount` | Foreign pension · Tax treaty | Pensions other than U.S. Social Security |
+| `FOREIGN_PENSION_QUESTIONS.sourceExempt` | Foreign pension · Tax treaty | Other pension with a taxable part and foreign tax on income from the same country |
 | `HOME_ACCESSIBILITY_EXPENSES_QUESTION` | Home accessibility | Home selection |
 | `HOME_ACCESSIBILITY_CLAIMED_BY_OTHERS_QUESTION` | Home accessibility | Home selection |
 | `HOME_ACCESSIBILITY_CONDITIONS_QUESTION` | Home accessibility | Home selection |
@@ -340,20 +358,20 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `HOME_BUYERS_SK_AMOUNT_QUESTION` | Home buyers’ amounts | Home selection |
 | `HOME_BUYERS_FEDERAL_CONDITIONS_QUESTION` | Home buyers’ amounts | Home selection |
 | `HOME_BUYERS_SK_CONDITIONS_QUESTION` | Home buyers’ amounts | Home selection |
-| `HOME_SALE_QUESTIONS.type` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.yearAcquired` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.proceeds` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.adjustedCostBase` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.outlaysAndExpenses` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.meetsConditions` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.home` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.personalLand` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.investmentLand` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.earlierPartners` | Home, cottage and land sales · T2091 | One card per property sold |
-| `HOME_SALE_QUESTIONS.held365Days` | Home, cottage and land sales · T2091 | Home first owned in 2024 or 2025 · events after No |
-| `HOME_SALE_QUESTIONS.lifeEvents` | Home, cottage and land sales · T2091 | Home first owned in 2024 or 2025 · events after No |
-| `HOME_SALE_QUESTIONS.designatedYears` | Home, cottage and land sales · T2091 | Principal residence years for a home or cottage |
-| `HOME_SALE_QUESTIONS.designationConfirmed` | Home, cottage and land sales · T2091 | Principal residence years for a home or cottage |
+| `HOME_SALE_QUESTIONS.type` | Home sale · Ownership | One card per property sold |
+| `HOME_SALE_QUESTIONS.yearAcquired` | Home sale · Ownership | One card per property sold |
+| `HOME_SALE_QUESTIONS.proceeds` | Home sale · Price and costs | One card per property sold |
+| `HOME_SALE_QUESTIONS.adjustedCostBase` | Home sale · Price and costs | One card per property sold |
+| `HOME_SALE_QUESTIONS.outlaysAndExpenses` | Home sale · Price and costs | One card per property sold |
+| `HOME_SALE_QUESTIONS.meetsConditions` | Home sale · Sale conditions | One card per property sold |
+| `HOME_SALE_QUESTIONS.home` | Home sale · Price and costs | One card per property sold |
+| `HOME_SALE_QUESTIONS.personalLand` | Home sale · Price and costs | One card per property sold |
+| `HOME_SALE_QUESTIONS.investmentLand` | Home sale · Price and costs | One card per property sold |
+| `HOME_SALE_QUESTIONS.earlierPartners` | Home sale · Price and costs | One card per property sold |
+| `HOME_SALE_QUESTIONS.held365Days` | Home sale · Time owned | Home first owned in 2024 or 2025 · events after No |
+| `HOME_SALE_QUESTIONS.lifeEvents` | Home sale · Time owned | Home first owned in 2024 or 2025 · events after No |
+| `HOME_SALE_QUESTIONS.designatedYears` | Home sale · Principal residence | Principal residence years for a home or cottage |
+| `HOME_SALE_QUESTIONS.designationConfirmed` | Home sale · Residence conditions | Principal residence years for a home or cottage |
 | `saleConditions.home` | Home, cottage and land sales · T2091 | Property type · home |
 | `saleConditions.investmentLand` | Home, cottage and land sales · T2091 | Property type · investmentLand |
 | `saleConditions.personalLand` | Home, cottage and land sales · T2091 | Property type · personalLand |
@@ -968,13 +986,13 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `foreignIncome.repeat.dividends` | Foreign income and tax | Savings and investments selection |
 | `foreignIncome.repeat.taxPaid` | Foreign income and tax | Savings and investments selection |
 | `foreignIncome.repeat.treatyExempt` | Foreign income and tax | Savings and investments selection |
-| `foreignPensions.repeat.country` | Foreign pensions and U.S. Social Security | Each foreign pension |
-| `foreignPensions.repeat.kind` | Foreign pensions and U.S. Social Security | Each foreign pension |
-| `foreignPensions.repeat.amount` | Foreign pensions and U.S. Social Security | Each foreign pension |
-| `foreignPensions.repeat.meetsConditions` | Foreign pensions and U.S. Social Security | Each foreign pension |
-| `foreignPensions.repeat.longTerm` | Foreign pensions and U.S. Social Security | U.S. Social Security only |
-| `foreignPensions.repeat.exemptAmount` | Foreign pensions and U.S. Social Security | Pensions other than U.S. Social Security |
-| `foreignPensions.repeat.sourceExempt` | Foreign pensions and U.S. Social Security | Other pension with a taxable part and foreign tax on income from the same country |
+| `foreignPensions.repeat.country` | Foreign pension · Country and payments | Each foreign pension |
+| `foreignPensions.repeat.kind` | Foreign pension · Country and payments | Each foreign pension |
+| `foreignPensions.repeat.amount` | Foreign pension · Country and payments | Each foreign pension |
+| `foreignPensions.repeat.meetsConditions` | Foreign pension · Payment conditions | Each foreign pension |
+| `foreignPensions.repeat.longTerm` | Foreign pension · U.S. Social Security | U.S. Social Security only |
+| `foreignPensions.repeat.exemptAmount` | Foreign pension · Tax treaty | Pensions other than U.S. Social Security |
+| `foreignPensions.repeat.sourceExempt` | Foreign pension · Tax treaty | Other pension with a taxable part and foreign tax on income from the same country |
 | `investmentExpenses.carryingCharges` | Investment expenses | Savings and investments selection |
 | `investmentExpenses.interestExpenses` | Investment expenses | Savings and investments selection |
 | `investmentExpenses.otherExpenses` | Investment expenses | Savings and investments selection |
@@ -1057,13 +1075,13 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `cppElection.status` | CPP election | Savings and investments selection |
 | `cppElection.receivedRetirementPensionAllYear` | CPP election | Savings and investments selection |
 | `cppElection.month` | CPP election | Savings and investments selection |
-| `farmLandSales.repeat.yearAcquired` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandSales.repeat.proceeds` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandSales.repeat.adjustedCostBase` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandSales.repeat.outlaysAndExpenses` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandSales.repeat.use` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandSales.repeat.qualified` | Farm land sales and capital gains deduction | Each parcel sold |
-| `farmLandSales.repeat.meetsConditions` | Farm land sales and capital gains deduction | Each parcel sold |
+| `farmLandSales.repeat.yearAcquired` | Farm land · The sale | Each parcel sold |
+| `farmLandSales.repeat.proceeds` | Farm land · The sale | Each parcel sold |
+| `farmLandSales.repeat.adjustedCostBase` | Farm land · The sale | Each parcel sold |
+| `farmLandSales.repeat.outlaysAndExpenses` | Farm land · The sale | Each parcel sold |
+| `farmLandSales.repeat.use` | Farm land · How the land was used | Each parcel sold |
+| `farmLandSales.repeat.qualified` | Farm land · How the land was used | Each parcel sold |
+| `farmLandSales.repeat.meetsConditions` | Farm land · Sale conditions | Each parcel sold |
 | `farming.lossType` | Farming · T2042 | Farm loss classification |
 | `farming.agriPrograms` | Farming · T2042 | Before farm entry |
 | `farming.method` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
@@ -1227,63 +1245,63 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `businessCca.classes.hasPropertyAtYearEnd` | Equipment depreciation and sales | Business and rental selection |
 | `businessCca.classes.claim` | Equipment depreciation and sales | Business and rental selection |
 | `businessCca.meetsConditions` | Equipment depreciation and sales | Business and rental selection |
-| `rentalIncome.grossRents` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.otherIncome` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.personalPortion` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.advertising` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.insurance` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.interestAndBankCharges` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.management` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.office` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.other` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.professionalFees` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.propertyTaxes` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.repairs` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.salaries` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.travel` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.expenses.utilities` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.meetsConditions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.ownershipPercent` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.coOwnerExpenses` | Rental income, co-ownership and sales · T776 | Rental ownership below 100% |
-| `rentalIncome.minimumTaxCarryingCharges` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.additionalProperties.grossRents` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.otherIncome` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.personalPortion` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.advertising` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.insurance` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.interestAndBankCharges` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.management` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.office` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.other` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.professionalFees` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.propertyTaxes` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.repairs` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.salaries` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.travel` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.expenses.utilities` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.meetsConditions` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.ownershipPercent` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.additionalProperties.coOwnerExpenses` | Rental income, co-ownership and sales · T776 | Additional rental group |
-| `rentalIncome.cca.classes.class` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.cca.classes.openingUcc` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.cca.classes.additions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.cca.classes.claim` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.cca.classes.dispositions.yearAcquired` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.capitalCost` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.proceeds` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.sellingExpenses` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.meetsConditions` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.land.adjustedCostBase` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.land.proceeds` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.land.sellingExpenses` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.housingUnit` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.held365Days` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.dispositions.lifeEvents` | Rental income, co-ownership and sales · T776 | Sale in this class · land and housing questions for buildings |
-| `rentalIncome.cca.classes.hasPropertyAtYearEnd` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.cca.classes.rentalGroup` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.cca.classes.classCapitalCost` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.cca.landAdditions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
-| `rentalIncome.cca.meetsConditions` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalIncome.grossRents` | Rental · Rent and ownership | Business and rental selection |
+| `rentalIncome.otherIncome` | Rental · Rent and ownership | Business and rental selection |
+| `rentalIncome.personalPortion` | Rental · Rent and ownership | Business and rental selection |
+| `rentalIncome.expenses.advertising` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.insurance` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.interestAndBankCharges` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.management` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.office` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.other` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.professionalFees` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.propertyTaxes` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.repairs` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.salaries` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.travel` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.expenses.utilities` | Rental · Operating or other rental expenses | Business and rental selection |
+| `rentalIncome.meetsConditions` | Rental · Rental conditions | Business and rental selection |
+| `rentalIncome.ownershipPercent` | Rental · Rent and ownership | Business and rental selection |
+| `rentalIncome.coOwnerExpenses` | Rental · Rent and ownership | Rental ownership below 100% |
+| `rentalIncome.minimumTaxCarryingCharges` | Rental · Rental sales and depreciation | Business and rental selection |
+| `rentalIncome.additionalProperties.grossRents` | Rental · Rent and ownership | Additional rental group |
+| `rentalIncome.additionalProperties.otherIncome` | Rental · Rent and ownership | Additional rental group |
+| `rentalIncome.additionalProperties.personalPortion` | Rental · Rent and ownership | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.advertising` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.insurance` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.interestAndBankCharges` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.management` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.office` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.other` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.professionalFees` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.propertyTaxes` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.repairs` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.salaries` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.travel` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.expenses.utilities` | Rental · Operating or other rental expenses | Additional rental group |
+| `rentalIncome.additionalProperties.meetsConditions` | Rental · Rental conditions | Additional rental group |
+| `rentalIncome.additionalProperties.ownershipPercent` | Rental · Rent and ownership | Additional rental group |
+| `rentalIncome.additionalProperties.coOwnerExpenses` | Rental · Rent and ownership | Additional rental group |
+| `rentalIncome.cca.classes.class` | Rental · Rental property class | Business and rental selection |
+| `rentalIncome.cca.classes.openingUcc` | Rental · Rental property class | Business and rental selection |
+| `rentalIncome.cca.classes.additions` | Rental · Rental property class | Business and rental selection |
+| `rentalIncome.cca.classes.claim` | Rental · Year-end amounts | Business and rental selection |
+| `rentalIncome.cca.classes.dispositions.yearAcquired` | Rental · Price and costs | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.capitalCost` | Rental · Price and costs | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.proceeds` | Rental · Price and costs | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.sellingExpenses` | Rental · Price and costs | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.meetsConditions` | Rental · Sale conditions | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.land.adjustedCostBase` | Rental · Land and housing | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.land.proceeds` | Rental · Land and housing | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.land.sellingExpenses` | Rental · Land and housing | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.housingUnit` | Rental · Land and housing | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.held365Days` | Rental · Land and housing | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.dispositions.lifeEvents` | Rental · Land and housing | Sale in this class · land and housing questions for buildings |
+| `rentalIncome.cca.classes.hasPropertyAtYearEnd` | Rental · Year-end amounts | Business and rental selection |
+| `rentalIncome.cca.classes.rentalGroup` | Rental · Year-end amounts | Business and rental selection |
+| `rentalIncome.cca.classes.classCapitalCost` | Rental · Year-end amounts | Business and rental selection |
+| `rentalIncome.cca.landAdditions` | Rental · Year-end amounts | Business and rental selection |
+| `rentalIncome.cca.meetsConditions` | Rental · Depreciation conditions | Business and rental selection |
 | `partner.rdspIncome` | Spouse or common-law partner | Married or common-law |
 | `partner.rdspRepayment` | Spouse or common-law partner | Married or common-law |
 | `partner.netIncome` | Spouse or common-law partner | Married or common-law |
@@ -1397,23 +1415,23 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `northernResidents.travelEligible` | Northern residents · T2222 | Trips claimed |
 | `northernResidents.benefitsEligible` | Northern residents · T2222 | Taxable travel benefits |
 | `northernResidents.noMedicalOverlap` | Northern residents · T2222 | Medical trips |
-| `homeSales.repeat.type` | Home, cottage and land sales · T2091 | One card per property sold |
-| `homeSales.repeat.yearAcquired` | Home, cottage and land sales · T2091 | One card per property sold |
-| `homeSales.repeat.proceeds` | Home, cottage and land sales · T2091 | One card per property sold |
-| `homeSales.repeat.adjustedCostBase` | Home, cottage and land sales · T2091 | One card per property sold |
-| `homeSales.repeat.outlaysAndExpenses` | Home, cottage and land sales · T2091 | One card per property sold |
-| `homeSales.repeat.meetsConditions` | Home, cottage and land sales · T2091 | One card per property sold |
-| `homeSales.repeat.designatedYears` | Home, cottage and land sales · T2091 | Principal residence years for a home or cottage |
-| `homeSales.repeat.designationConfirmed` | Home, cottage and land sales · T2091 | Principal residence years for a home or cottage |
-| `homeSales.repeat.held365Days` | Home, cottage and land sales · T2091 | Home first owned in 2024 or 2025 · events after No |
-| `homeSales.repeat.lifeEvents` | Home, cottage and land sales · T2091 | Home first owned in 2024 or 2025 · events after No |
-| `homeSales.repeat.spouseTransfer.kind` | Home, cottage and land sales · T2091 | Home or share transferred by a partner |
-| `homeSales.repeat.spouseTransfer.yearTransferred` | Home, cottage and land sales · T2091 | Home or share transferred by a partner |
-| `homeSales.repeat.spouseTransfer.joint` | Home, cottage and land sales · T2091 | Home or share transferred by a partner |
-| `homeSales.repeat.spouseTransfer.principalYears` | Home, cottage and land sales · T2091 | Home or share transferred by a partner |
-| `homeSales.repeat.spouseTransfer.rolloverConfirmed` | Home, cottage and land sales · T2091 | Home or share transferred by a partner |
-| `homeSales.repeat.spouseTransfer.adjustedCostBase` | Home, cottage and land sales · T2091 | Home or share transferred by a partner |
-| `homeSales.repeat.spouseTransfer.gainIsMine` | Home, cottage and land sales · T2091 | Transfer during the partner’s lifetime |
+| `homeSales.repeat.type` | Home sale · Ownership | One card per property sold |
+| `homeSales.repeat.yearAcquired` | Home sale · Ownership | One card per property sold |
+| `homeSales.repeat.proceeds` | Home sale · Price and costs | One card per property sold |
+| `homeSales.repeat.adjustedCostBase` | Home sale · Price and costs | One card per property sold |
+| `homeSales.repeat.outlaysAndExpenses` | Home sale · Price and costs | One card per property sold |
+| `homeSales.repeat.meetsConditions` | Home sale · Sale conditions | One card per property sold |
+| `homeSales.repeat.designatedYears` | Home sale · Principal residence | Principal residence years for a home or cottage |
+| `homeSales.repeat.designationConfirmed` | Home sale · Residence conditions | Principal residence years for a home or cottage |
+| `homeSales.repeat.held365Days` | Home sale · Time owned | Home first owned in 2024 or 2025 · events after No |
+| `homeSales.repeat.lifeEvents` | Home sale · Time owned | Home first owned in 2024 or 2025 · events after No |
+| `homeSales.repeat.spouseTransfer.kind` | Home sale · Ownership | Home or share transferred by a partner |
+| `homeSales.repeat.spouseTransfer.yearTransferred` | Home sale · Transfer date | Home or share transferred by a partner |
+| `homeSales.repeat.spouseTransfer.joint` | Home sale · Ownership | Home or share transferred by a partner |
+| `homeSales.repeat.spouseTransfer.principalYears` | Home sale · Earlier residence years | Home or share transferred by a partner |
+| `homeSales.repeat.spouseTransfer.rolloverConfirmed` | Home sale · Transfer conditions | Home or share transferred by a partner |
+| `homeSales.repeat.spouseTransfer.adjustedCostBase` | Home sale · Price and costs | Home or share transferred by a partner |
+| `homeSales.repeat.spouseTransfer.gainIsMine` | Home sale · Transfer date | Transfer during the partner’s lifetime |
 | `homeBuyers.federal` | Home buyers’ amounts | Home selection |
 | `homeBuyers.saskatchewan` | Home buyers’ amounts | Home selection |
 | `homeBuyers.meetsFederalConditions` | Home buyers’ amounts | Home selection |

@@ -250,3 +250,63 @@ test('sample routes, conditional deductions, rental checks and pension treaty br
     !run("counts['rentalIncome.cca.classes.0.dispositions']=0;entry()").includes('dispositions.0.land.proceeds'),
   );
 });
+
+test('each split property and pension input has a reachable labelled control', () => {
+  const run = renderContext();
+  for (const [page, title, variants] of [
+    ['farmLandSales', 'Farmer with earlier', []],
+    [
+      'foreignPensions',
+      'Retiree with U.S.',
+      [
+        "values['foreignPensions.0.kind']='other';values['foreignPensions.0.exemptAmount']='0.00';selected.add('foreignIncome');values['foreignIncome.0.country']='USA';values['foreignIncome.0.taxPaid']='1'",
+      ],
+    ],
+    [
+      'homeSales',
+      'Home received',
+      [
+        "values['homeSales.0.spouseTransfer.kind']='living';values['homeSales.0.spouseTransfer.yearTransferred']='2024';values['homeSales.0.held365Days']='false'",
+      ],
+    ],
+    [
+      'rentalIncome',
+      'Landlord who sold',
+      [
+        "values['rentalIncome.expenses.interestAndBankCharges']='50';values['rentalIncome.additionalProperties.0.ownershipPercent']='40';values['rentalIncome.cca.classes.0.hasPropertyAtYearEnd']='true';values['rentalIncome.cca.classes.0.dispositions.0.yearAcquired']='2024';values['rentalIncome.cca.classes.0.dispositions.0.held365Days']='false'",
+      ],
+    ],
+    ['businessCca', 'Carpenter', []],
+    [
+      'farmCca',
+      'Grain farmer',
+      ["counts['farmCca.classes.0.dispositions']=1;values['farmCca.classes.0.class']='8'"],
+    ],
+    [
+      'selfEmployment',
+      'Carpenter',
+      [
+        "selected.add('t4aSlips');values['t4aSlips.0.box020']='1';values['selfEmployment.kind']='commission';values['selfEmployment.commissionMethod']='accrual'",
+      ],
+    ],
+  ]) {
+    run(`reset(examples.findIndex(e=>e.title.startsWith('${title}')));page='${page}';selected.add(page)`);
+    const html = [run('entry()'), ...variants.map((v) => run(v + ';entry()'))].join('');
+    function verify(schema, path) {
+      if (schema && typeof schema === 'object' && !Array.isArray(schema)) {
+        if (schema.repeat && typeof schema.repeat === 'string') return verify(schema.repeat, path);
+        for (const [key, child] of Object.entries(schema))
+          verify(child, path + '.' + (key === 'repeat' ? '0' : key));
+      } else {
+        assert(
+          html.includes('data-confirm="' + path + '"') ||
+            (html.includes('name="' + path + '"') &&
+              (html.includes('for="' + path + '"') || html.includes('id="' + path + 'true"'))),
+          path,
+        );
+      }
+    }
+    verify(run('fields[page]'), page);
+    if (page === 'farmLandSales') verify(run('fields.capitalGainsDeduction'), 'capitalGainsDeduction');
+  }
+});

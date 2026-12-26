@@ -1373,7 +1373,10 @@ document.addEventListener('click', (event) => {
     reset();
     return go('about');
   }
-  if (op === 'retry' || (op === 'back' && stop)) {stop='';return draw();}
+  if (op === 'retry' || (op === 'back' && stop)) {
+    stop = '';
+    return draw();
+  }
   if (op === 'back') {
     if (parts.length && currentPart > 0) return showPart(currentPart - 1, true);
     editing = false;

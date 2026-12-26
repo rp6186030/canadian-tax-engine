@@ -205,8 +205,8 @@ export function confirmation(key, text, rental, agri, businessRules, classRules)
     // A note after a statement stays next to it, outside its label.
     const clauses = split(clean);
     if (key === 'FOREIGN_PENSION_QUESTIONS.meetsConditions') {
-      const end=clauses.findIndex(text=>text.endsWith('U.S.'));
-      if(end>=0&&end+1<clauses.length)clauses.splice(end,2,clauses.slice(end,end+2).join(' '));
+      const end = clauses.findIndex((text) => text.endsWith('U.S.'));
+      if (end >= 0 && end + 1 < clauses.length) clauses.splice(end, 2, clauses.slice(end, end + 2).join(' '));
     }
     clauses.forEach((sentence, j) => {
       const more = business

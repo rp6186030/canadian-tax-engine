@@ -697,8 +697,66 @@ const row = (id, screen, when) => {
       when = 'Qualified farm land';
     }
   }
-  if (/^(farmLandQuestions|farmLandSales)\.(use|qualified)$/.test(id))
+  if (/^farmLand(Questions|Sales)\./.test(id)) screen = 'Farm land · The sale';
+  if (/^farmLand(Conditions|Loss|Sales\.repeat\.meetsConditions)/.test(id)) screen = 'Farm land · Sale conditions';
+  if (/^(farmLandQuestions|farmLandSales)\.(repeat\.)?(use|qualified)$/.test(id))
     screen = 'Farm land · How the land was used';
+  if (/^(foreignPensions\.repeat|FOREIGN_PENSION_QUESTIONS)\./.test(id)) {
+    const key = id.split('.').at(-1);
+    screen =
+      'Foreign pension · ' +
+      ({
+        longTerm: 'U.S. Social Security',
+        exemptAmount: 'Tax treaty',
+        sourceExempt: 'Tax treaty',
+        meetsConditions: 'Payment conditions',
+      }[key] || 'Country and payments');
+  }
+  if (id.startsWith('homeSales.repeat.') || id.startsWith('HOME_SALE_QUESTIONS.')) {
+    const key = id.split('.').at(-1);
+    screen =
+      'Home sale · ' +
+      ({
+        yearTransferred: 'Transfer date',
+        rolloverConfirmed: 'Transfer conditions',
+        principalYears: 'Earlier residence years',
+        designatedYears: 'Principal residence',
+        designationConfirmed: 'Residence conditions',
+        meetsConditions: 'Sale conditions',
+        yearAcquired: 'Ownership',
+        type: 'Ownership',
+        kind: 'Ownership',
+        joint: 'Ownership',
+        gainIsMine: 'Transfer date',
+        held365Days: 'Time owned',
+        lifeEvents: 'Time owned',
+      }[key] || 'Price and costs');
+  }
+  if (id.startsWith('rentalIncome.') && !id.includes('cca.')) {
+    screen =
+      'Rental · ' +
+      (id.endsWith('meetsConditions')
+        ? 'Rental conditions'
+        : id.includes('.expenses.')
+          ? 'Operating or other rental expenses'
+          : id.endsWith('.minimumTaxCarryingCharges')
+            ? 'Rental sales and depreciation'
+            : 'Rent and ownership');
+  }
+  if (id.startsWith('rentalIncome.cca.'))
+    screen =
+      'Rental · ' +
+      (id.includes('.dispositions.')
+        ? id.endsWith('.meetsConditions')
+          ? 'Sale conditions'
+          : id.includes('.land.') || /housingUnit|held365Days|lifeEvents/.test(id)
+            ? 'Land and housing'
+            : 'Price and costs'
+        : id.endsWith('meetsConditions')
+          ? 'Depreciation conditions'
+          : /claim|landAdditions|hasPropertyAtYearEnd|rentalGroup|classCapitalCost/.test(id)
+            ? 'Year-end amounts'
+            : 'Rental property class');
   rows.push('| `' + id + '` | ' + screen + ' | ' + when + ' |');
 };
 const when = (id) =>

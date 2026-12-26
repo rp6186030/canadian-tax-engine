@@ -119,7 +119,7 @@ function parcelEntry() {
         ask('qualified', tri) +
         (i === count - 1 ? btn('+ Add parcel', 'add:farmLandSales', 'outline') : ''),
     );
-    qualified ||= values[path + 'qualified'] === 'yes' && values[path + 'loss']!=='true';
+    qualified ||= values[path + 'qualified'] === 'yes' && values[path + 'loss'] !== 'true';
   }
   if (!qualified) return body;
   const q = (k) => p['deductionQuestions.' + k],
