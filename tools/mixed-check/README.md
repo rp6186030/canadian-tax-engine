@@ -21,7 +21,8 @@ and specified T1 and provincial credits. The default parts are moving,
 EI, T5007 workers' compensation and social
 assistance, tips, gains, student T4As, employment expenses, RRSP withdrawals and
 retiring allowances, rental income, OAS, self-employment, private pensions and
-annuities, the employee GST/HST rebate, partner amounts, couple CWB,
+annuities, spousal-plan withdrawals, RDSP income and repayments,
+the employee GST/HST rebate, partner amounts, couple CWB,
 partner transfers, pension splitting and dependent children. The report lists the two pension
 split roles separately. CPP retirement benefits can appear
 independently of OAS. Each random return has at least three parts. The default
@@ -389,11 +390,31 @@ The random and couple cases mix depreciation with equipment, income
 and losses, prior losses, support, the workers benefit and OAS.
 [T691 (25), Part 1 rows 5 to 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
+### Spousal-plan withdrawals and disability savings plans
+
+T2205 Part 1 assigns the lesser of eligible RRSP withdrawals and
+unused contributions to the contributor. Earlier attribution uses
+contributions oldest first within each year's window. Part 2 uses
+the room left after Part 1, limits the assignment to the RRIF excess,
+and carries the remaining whole payment to line 11500 at age 65 or
+line 13000 below age 65. Linked couples reconcile the copied amounts,
+the two shares of each slip and total withholding through T1032.
+[T2205 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2205/t2205-25e.pdf) · [T1032 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf)
+
+RDSP box 131 enters T1 12500 and an eligible repayment enters 23200.
+The checker removes the income and adds back the repayment on the
+social benefits worksheets, Schedule 6 and the medical supplement
+worksheet. It checks both tests for opening the 23500 worksheet and
+adjusts each person's income for the two family benefits. Partner
+amounts and the regular medical expense floor still use the full
+reported net income.
+[Federal Worksheet (25), pages 2, 3 and 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Schedule 6 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [CRA line 23500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23500-social-benefits-repayment.html)
+
 ### Federal benefits after filing
 
 The #171 check runs by default. Use `--no-benefits` when comparing a
 revision before #171. The separate July 2026 to June 2027 calculator
-uses the two 2025 line 23600 amounts. Its rates and payment dates
+starts with the two 2025 line 23600 amounts. Its rates and payment dates
 are in [2026-27-benefits.json](2026-27-benefits.json).
 
 For CCB and its disability amount, the checker determines age and DTC

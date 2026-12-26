@@ -1,5 +1,92 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #234 Spousal plans and #237 RDSP
+
+The oracle was worked from the printed 2025 forms and the CRA
+instructions checked December 25, 2026. It keeps each person's
+ordinary net income and recalculates adjusted income only for the
+programs that use it.
+
+- In spousal-plan fixture 05, the earlier $4,500.00 uses $2,600.00
+  from 2022 and $1,900.00 from 2023. Only $1,900.00 enters T2205
+  row 7 for 2025. The form's example refers to line 5, while the
+  printed rows and the “Lines 7 and 18” heading identify the prior
+  amount as line 7. In fixture 03, row 10 uses $2,700.00 of the
+  $4,450.00 contribution. Row 18 removes that use from Part 2.
+  Row 21 assigns $1,750.00 to the contributor and row 22 carries
+  $12,250.00 to the slip holder's T1 11500, including the RRIF
+  minimum. The holder claims the slip withholding.
+  [T2205 (25), both pages](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2205/t2205-25e.pdf)
+- A transferor aged 64 can split eligible employer pension income
+  while also receiving an attributed RRIF. The RRIF amount goes to
+  13000 at that age, outside T1032 row 17 and its tax calculation.
+  At age 65 the RRIF enters 11500 and the project stops if the
+  spousal RRIF is partly attributed and has withholding. T1032
+  provides no allocation for withholding retained by a slip holder
+  after T2205. The linked returns test both persons and reconcile
+  their combined RRSP and RRIF income to the source slips.
+  [Federal Worksheet (25), page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T1032 (25), pages 2 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf)
+- RDSP fixture 02 opens the 23500 worksheet with $96,000.00 on
+  23400. Its $8,100.00 receipt and $100.00 repayment bring row 15
+  to $88,000.00. Row 19 is zero and the same adjustment preserves
+  the full line 25000 deduction. Fixture 06 has $81,614.00 on
+  23400. After removing $400.00 and adding $1,500.00, the T4E
+  chart uses $82,714.00. It gives $176.70 of EI repayment and
+  passes $82,537.30 to worksheet row 15. The printed worksheet
+  opens on unadjusted income. The CRA instructions test adjusted
+  income. The project opens it if either test passes.
+  [Federal Worksheet (25), pages 2 and 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [CRA line 23500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/completing-a-tax-return/deductions-credits-expenses/line-23500-social-benefits-repayment.html)
+- Schedule 6 and the medical supplement start with signed income
+  and floor each column after adding the repayment and removing
+  RDSP income. A partner's reported zero may conceal a signed loss.
+  If the income is at least the repayment, the adjusted column
+  must be zero, with the unknown signed income and subtotal left
+  blank. One cent more in repayments can require a review. CCB
+  and CGEB start with reported 23600 and apply both persons'
+  RDSP adjustments. T691 takes the receipt and eligible repayment
+  through signed taxable income with no separate adjustment.
+  [Schedule 6 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [Federal Worksheet (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [CCB](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) · [CGEB](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/canada-groceries-essentials-benefit.html)
+- The initial mixed run found carryover refusals in the oracle
+  because its older T1A calculation omitted line 12500. T1A Part 2
+  expressly includes 12500 in “Income from other sources”, which
+  feeds A and D. The RDSP repayment on 23200 belongs in E. The
+  new cent-boundary control uses a $2.00 business investment loss,
+  or $1.00 on T1 21700. With no other income or deductions,
+  $0.99 on line 12500 leaves a $0.01 loss at T1A L. At $1.00,
+  amount L is $0.00 and the estimate can proceed. The engine's
+  treatment was correct.
+  [T1A (25), Part 2, pages 1 and 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+Before the T1A correction, the oracle refused the following inputs
+that the engine estimated. They shared the same missing source row.
+
+| Seed | Random return indices | Couple setup index |
+| --- | --- | --- |
+| 777482 | 954, 2506, 2949, 6699, 7140, 7469, 8120, 8652, 9604, 10258, 11034, 11144, 11489 | 1244 |
+| 777483 | 422, 674, 730, 2387, 2849, 3474, 3978, 5544, 7534, 8092, 8680, 9289, 9954, 11123, 11676 | — |
+
+Both final seeds exited 0 against `dab65e1` with Node 26.10.0 and
+five workers. Each checked 575 hand-worked returns and 67,416
+values, including all 12 new fixtures, and ran 12,000 random and
+5,692 directed returns. Each compared 1,200 couples, with 1,198
+pairs reconciling to two estimates and two pairs containing an
+expected stop. All 5,504 tests and both type checks passed.
+
+| Check | Seed 777482 | Seed 777483 |
+| --- | ---: | ---: |
+| Shared tax rows / benefit rows | 6,828,202 / 509,893 | 6,894,008 / 506,791 |
+| Random returns with spousal plans / RDSP | 8,400 / 8,572 | 8,400 / 8,572 |
+| Random returns with both | 6,168 | 6,168 |
+| Spousal plans with home sale / rental sale | 7,200 / 4,451 | 7,200 / 4,465 |
+| RDSP with home sale / rental sale | 8,572 / 3,568 | 8,572 / 3,552 |
+| T2205 Part 1 only / Part 2 only / both | 910 / 743 / 726 | 908 / 769 / 718 |
+| T2205 with prior amount at row 7 / a copied amount | 541 / 2,378 | 532 / 2,414 |
+| RDSP meets only the printed / adjusted 23500 test | 133 / 97 | 140 / 86 |
+| RDSP with positive CWB / medical supplement | 571 / 755 | 579 / 748 |
+| Couples with reconciled spousal plans / RDSP amounts | 949 / 857 | 949 / 857 |
+| Couple setup stops checked and redrawn | 68 | 69 |
+| Elapsed time | 55.42 s | 58.16 s |
+
 ## December 25, 2026 · #231 Selling a rental property
 
 The oracle follows the printed 2025 T776 Areas A, D, E and F,

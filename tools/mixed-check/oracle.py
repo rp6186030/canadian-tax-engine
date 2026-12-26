@@ -45,6 +45,10 @@ def boxes(slips, *fields):
     return sum(money(slip, *fields) for slip in slips)
 
 
+def partner_rdsp(partner):
+    return money(partner, "rdspIncome"), money(partner, "rdspRepayment")
+
+
 class Refusal(ValueError):
     def __init__(self, reason, *alternatives):
         super().__init__(reason)
@@ -1044,6 +1048,66 @@ def rrsp_withdrawals(slips, out):
     return boxes(slips, "box16", "box22", "box26", "box28"), boxes(slips, "box30")
 
 
+def t2205(data, out):
+    """Relevant slip amounts become rows 1 and 13, never the tax withheld."""
+    rsps = [slip for slip in data.get("t4rspSlips") or () if slip.get("spousal")]
+    rifs = [slip for slip in data.get("t4rifSlips") or () if slip.get("spousal")]
+    if any(money(slip, "box20", "box26") for slip in rsps) or any(money(slip, "box20") for slip in rifs):
+        raise Refusal("spousal plan income")
+    for slip in rifs:
+        if "box24" not in slip:
+            raise Refusal("spousal RRIF missing excess")
+        if not 0 <= money(slip, "box24") <= money(slip, "box16"):
+            raise Refusal("spousal RRIF excess")
+    rrsp, excess = boxes(rsps, "box22"), boxes(rifs, "box24")
+    entry = data.get("spousalPlan") or {}
+    copied = (money(entry, "line10"), money(entry, "line21"))
+    received = entry.get("received")
+    partnered = data.get("partner") is not None
+    needs_received = partnered and bool(rrsp or excess)
+    if not partnered and any(copied):
+        raise Refusal("spousal plan without partner")
+    if needs_received and received is None:
+        raise Refusal("spousal contributions needed")
+    years = {year: money(received, f"contributions{year}") for year in (2023, 2024, 2025)}
+    contributed = sum(years.values())
+    if (needs_received and contributed or any(copied)) and not entry.get("meetsConditions"):
+        raise Refusal("spousal plan conditions")
+    if not needs_received or not contributed:
+        return (0, 0), copied
+    prior = received.get("prior")
+    used = 0
+    if prior is not None:
+        balances = years | {year: money(prior, f"available{year}") for year in (2021, 2022)}
+        for year in (2023, 2024):
+            assigned = money(prior, f"attributed{year}")
+            for source in range(year - 2, year + 1):
+                consumed = min(balances[source], assigned)
+                balances[source] -= consumed
+                assigned -= consumed
+                if source >= 2023:
+                    used += consumed
+            if assigned:
+                raise Refusal(f"spousal prior attribution {year}")
+    room = contributed - used
+    moved_rrsp = min(rrsp, room)
+    moved_rrif = min(excess, room - moved_rrsp)
+    if rrsp:
+        out.rows("T2205", {1: rrsp, 3: rrsp, 5: rrsp, 6: contributed, 8: room, 9: rrsp,
+                          10: moved_rrsp, 11: rrsp - moved_rrsp, **({7: used} if prior is not None else {})})
+    if excess:
+        full_rrif = boxes(rifs, "box16")
+        remaining = room - moved_rrsp
+        out.rows("T2205", {13: excess, 15: excess, 16: excess, 17: contributed, 19: remaining, 20: full_rrif,
+                          21: moved_rrif, 22: full_rrif - moved_rrif,
+                          **({18: used + moved_rrsp} if rrsp or prior is not None else {})})
+    split = data.get("pensionSplit") or {}
+    if (moved_rrif and data.get("birthYear", 1990) <= 1960 and split.get("role") == "transferring"
+            and money(split, "splitAmount") and any(money(slip, "box24") and money(slip, "box28") for slip in rifs)):
+        raise Refusal("spousal RRIF split withholding")
+    return (moved_rrsp, moved_rrif), copied
+
+
 RENTAL_BUILDINGS = {"1", "3", "6"}
 
 
@@ -1297,7 +1361,8 @@ def noncapital_loss(t1):
     sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900] - t1[23100],
                t1[12000] + t1[12100] - t1[22100], t1[12600], t1[12700], t1[14700],
                *(t1[line] for line in (13500, 13700, 13900, 14100)),
-               sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12800, 12900, 12905, 12906, 13000, 13010)))
+               sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12500, 12800, 12900, 12905,
+                                         12906, 13000, 13010)))
     income = sum(map(positive, sources))
     losses = (sum(positive(-source) for source in sources) + sum(t1[line] for line in (24400, 24900, 25000))
               + sum(t1.get(line, 0) for line in (21700, 25300)))
@@ -1584,13 +1649,19 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True, e
         main_max, main_threshold, dtc_threshold, exemption_cap = LIMITS["cwb_family"]
         basic_cutoff, disability_cutoff, both_cutoff = LIMITS["cwb_family_cutoffs"]
     family_working = working
-    adjusted = positive(net + exempt)
+    rdsp_income = boxes(data.get("t4aSlips") or (), "box131")
+    rdsp_repaid = money(data.get("rdspRepayment"), "amount")
+    after_repayment = net + exempt + rdsp_repaid
+    adjusted = own_adjusted = positive(after_repayment - rdsp_income)
     exemption = 0
     disability_rate = 150
     if (basic or disability) and eligible_spouse:
         partner_working = money(partner_cwb, "workingIncome")
         partner_net = money(partner, "netIncome")
-        partner_adjusted = positive(partner_net)
+        partner_income, partner_repaid = partner_rdsp(partner)
+        if not partner_net and partner_repaid > partner_income:
+            raise Refusal("partner RDSP workers benefit")
+        partner_adjusted = positive(partner_net + partner_repaid - partner_income)
         if partner_cwb.get("hasDisabilityTaxCredit"):
             disability_rate = 75
             disability_cutoff = both_cutoff
@@ -1599,7 +1670,11 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True, e
             exemption_cap, partner_working, partner_adjusted)
         column = {"38108": partner_working, "38110": partner_adjusted}
         if partner_net:
-            column.update({7: partner_net, 10: partner_net})
+            column.update({7: partner_net, 10: partner_net + partner_repaid})
+        if partner_repaid:
+            column[9] = partner_repaid
+        if partner_income:
+            column[11] = partner_income
         out.rows("Schedule 6", column, "Column 2")
         adjusted += partner_adjusted
         rows[14] = exemption
@@ -1612,7 +1687,11 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True, e
         if family_cwb and "hasEligibleDependant" in entry:
             rows["38100"] = 1 if eligible_dependant else 2
         rows.update({1: pay, 2: scholarship, 3: positive(business), 5: working, 6: family_working,
-                     7: net, 10: net + exempt, 12: positive(net + exempt), 13: adjusted, 15: family_net})
+                     7: net, 10: after_repayment, 12: own_adjusted, 13: adjusted, 15: family_net})
+        if rdsp_repaid:
+            rows[9] = rdsp_repaid
+        if rdsp_income:
+            rows[11] = rdsp_income
     if basic and working > 0 and family_working > main_base and family_net < basic_cutoff:
         phase_in = times(family_working - main_base, 27)
         phase_out = times(positive(family_net - main_threshold), 15)
@@ -1880,11 +1959,13 @@ def public_pension_lines(data, t1):
     t1[43700] += money(oas, "box22") + money(cpp, "box22")
 
 
-def social_benefits_repayment(t1, t4e, out):
+def social_benefits_repayment(t1, t4e, out, *, rdsp_repaid, oas_recovered):
     """T4E repayment chart, then Federal Worksheet line 23500."""
     ei_threshold, ei_rate = LIMITS["ei_repayment"]
     oas_threshold, oas_rate = LIMITS["oas_repayment"]
-    adjusted = t1[23400]
+    before = t1[23400]
+    rdsp_income = t1[12500]
+    adjusted = before - rdsp_income + rdsp_repaid
     ei_repayment = 0
     if adjusted > ei_threshold:
         repayment_slips = [slip for slip in t4e if slip.get("box7") == "30%"]
@@ -1898,29 +1979,33 @@ def social_benefits_repayment(t1, t4e, out):
             out.rows("T4E", {0: regular, 1: adjusted, 2: excess, 3: base, 4: ei_repayment},
                      "Repayment chart")
 
-    oas, supplement, recovered = (t1[line] for line in (11300, 14600, 23200))
-    if not ((t1[11900] and adjusted > ei_threshold) or
-            ((oas or supplement) and adjusted > oas_threshold)):
+    oas, supplement = t1[11300], t1[14600]
+    trigger_income = max(before, adjusted)
+    if not ((t1[11900] and trigger_income > ei_threshold) or
+            ((oas or supplement) and trigger_income > oas_threshold)):
         return 0
     # Only the RDSP portion of 23200 belongs on row 13. OAS recovery is
     # already deducted in 23400 and separately reduces the row 5 ceiling.
-    ceiling = positive(oas + supplement - recovered)
+    ceiling = positive(oas + supplement - oas_recovered)
+    removed = ei_repayment + rdsp_income
     net_of_ei = adjusted - ei_repayment
     excess = positive(net_of_ei - oas_threshold)
     tentative = times(excess, oas_rate)
     repayment = min(ceiling, tentative)
-    out.worksheet("23500", {1: oas, 2: supplement, 3: oas + supplement, 4: recovered, 5: ceiling,
-                            6: adjusted, 7: ei_repayment, 8: 0, 9: 0, 10: ei_repayment,
-                            11: net_of_ei, 12: 0, 13: 0, 14: 0, 15: net_of_ei,
+    out.worksheet("23500", {1: oas, 2: supplement, 3: oas + supplement, 4: oas_recovered, 5: ceiling,
+                            6: before, 7: ei_repayment, 8: 0, 9: rdsp_income, 10: removed,
+                            11: before - removed, 12: 0, 13: rdsp_repaid, 14: rdsp_repaid, 15: net_of_ei,
                             16: oas_threshold, 17: excess, 18: tentative, 19: repayment,
                             20: ei_repayment, 21: repayment + ei_repayment})
     return repayment + ei_repayment
 
 
-def other_payments_deduction(t1, out):
+def other_payments_deduction(t1, out, rdsp_repaid):
     if t1[14600]:
-        adjusted = positive(t1[23400])
-        out.worksheet("25000", dict.fromkeys(range(1, 10), 0) | {1: adjusted, 5: adjusted, 9: adjusted})
+        start, income = positive(t1[23400]), t1[12500]
+        adjusted = start - income + rdsp_repaid
+        out.worksheet("25000", {1: start, 2: 0, 3: income, 4: income, 5: start - income,
+                                6: 0, 7: rdsp_repaid, 8: rdsp_repaid, 9: adjusted})
         if adjusted > LIMITS["oas_repayment"][0]:
             # BrightTax defers the additional CRA line 25000 chart.
             raise Refusal("high-income federal supplements")
@@ -2434,7 +2519,7 @@ def t2042(entry, t1, out, *, vehicle=0, cca=0, recapture=0, terminal_loss=0, mac
     return deductible
 
 
-def private_pension(data, t4a, senior, t1, out):
+def private_pension(data, t4a, senior, t1, out, rrif_adjustment):
     rrifs, rsps = (data.get(field) or [] for field in ("t4rifSlips", "t4rspSlips"))
     if data.get("pensionFromSpouseDeath"):
         raise Refusal("pension after death")
@@ -2452,7 +2537,7 @@ def private_pension(data, t4a, senior, t1, out):
                 lump_to_pension += lump
     if senior and boxes(rrifs, "box22"):
         raise Refusal("RRIF box 22 at 65")
-    annuity_income = boxes(t4a, "box024") + boxes(rrifs, "box16")
+    annuity_income = boxes(t4a, "box024") + boxes(rrifs, "box16") + rrif_adjustment
     t1[11500] = boxes(t4a, "box016") + lump_to_pension
     t1[13000] += boxes(t4a, "box018") - lump_to_pension + boxes(rrifs, "box22")
     t1[11500 if senior else 13000] += annuity_income
@@ -2475,7 +2560,7 @@ def eligible_pension_withholding(data, senior):
     """T1032 row 35 rounds each eligible share before adding the slips."""
     total = 0
     groups = (("t4aSlips", "box022", ("box016", "box018", "box024"), ("box020", "box028", "box042",
-                                                                  "box048", "box105", "box130")),
+                                                                  "box048", "box105", "box130", "box131")),
               ("t4rifSlips", "box28", ("box16", "box22"), ()),
               ("t4rspSlips", "box30", ("box16", "box22", "box26", "box28"), ("box22", "box26", "box28")))
     for field, tax_box, pension_boxes, other_boxes in groups:
@@ -3075,18 +3160,25 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         raise Refusal("retiring allowance transfer")
     if questions.get("otherLine10400Income"):
         raise Refusal("other line 10400 income")
+    if questions.get("rdspIncome"):
+        raise Refusal("RDSP income")
+    rdsp_repaid = money(data.get("rdspRepayment"), "amount")
+    if rdsp_repaid and not data["rdspRepayment"].get("meetsConditions"):
+        raise Refusal("RDSP repayment conditions")
 
     released, deferred_options, listed_options, private_options, mission_deduction = security_options(data, t4, out)
     t4_pay = boxes(t4, "box14")
     information, volunteer_pay, wage_loss_offset, taxable_plan = t4_other_amounts(data, t4, t4_pay)
     exempt = information.get(10105, 0)
     t1 = {10100: t4_pay + released + volunteer_pay - wage_loss_offset,
-          11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
+          11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"), 12500: boxes(t4a, "box131"),
           14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
           13000: boxes(t4a, "box042", "box130") + fund2,
           43700: boxes(t4, "box22") + boxes(t4e, "box22", "box23") + boxes(t4a, "box022")}
     t1.update(support | information)
     public_pension_lines(data, t1)
+    oas_recovered = t1[23200]
+    t1[23200] += rdsp_repaid
     birth_year, birth_month = data.get("birthYear", 1990), data.get("birthMonth", 6)
     senior = birth_year <= 1960
     election = data.get("cppElection") or {}
@@ -3097,7 +3189,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                        or election.get("receivedRetirementPensionAllYear") is False
                        or questions.get("cppPensionStarted"))
     employment_pension_start = birth_year >= 1955 and pensionable_pay and pension_started
-    own_eligible = private_pension(data, t4a, senior, t1, out)
+    (moved_rrsp, moved_rrif), (copied_rrsp, copied_rrif) = t2205(data, out)
+    own_eligible = private_pension(data, t4a, senior, t1, out, copied_rrif - moved_rrif)
     tip_entry = data.get("otherEmploymentIncome")
     off_slip_pay = money(tip_entry, "tips", "occasionalEarnings")
     if off_slip_pay and not tip_entry.get("meetsConditions"):
@@ -3135,7 +3228,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3, business_loss_reduction=reduction, rental_sales=rental_sales)
     t1[20800], t1[12900] = net_rrsp(data, out)
     withdrawals, rsp_withholding = rrsp_withdrawals(data.get("t4rspSlips") or [], out)
-    t1[12900] += withdrawals
+    t1[12900] += withdrawals - moved_rrsp + copied_rrsp
     t1[43700] += rsp_withholding
     t1[12905], t1[12906], fhsa_withholding = fhsa_withdrawals(data, out)
     t1[43700] += fhsa_withholding
@@ -3200,7 +3293,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     business = t1[27] = business_profit + farm_profit
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
-        10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12800, 12900, 12905, 12906, 13000, 13010))
+        10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12500, 12600, 12700, 12800,
+        12900, 12905, 12906, 13000, 13010))
     t1[28] = t1[21] + business
     t1[34] = t1[15000] = t1[28] + t1[14700]
     cpp_retirement_start = (birth_year >= 1955 and (pensionable_pay or (business > 0 and birth_year <= 2007))
@@ -3295,7 +3389,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         income_rows[21400] = care
         income_rows[23300] += care
         income_rows[23400] = income_rows[15000] - income_rows[23300]
-        income_rows[23500] = social_benefits_repayment(income_rows, t4e, rows)
+        income_rows[23500] = social_benefits_repayment(income_rows, t4e, rows,
+                                                      rdsp_repaid=rdsp_repaid, oas_recovered=oas_recovered)
 
     disability = data.get("disabilitySupports")
     net_before_disability = 0
@@ -3312,7 +3407,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[57] = t1[23600] = positive(signed_net)
     t1[24400] = mission_deduction
     t1[24900] = listed_options + private_options + deferred_options
-    t1[25000] = other_payments_deduction(t1, out)
+    t1[25000] = other_payments_deduction(t1, out, rdsp_repaid)
     loss_claim = capital_loss_deduction(data.get("netCapitalLosses"), t1[12700], net_capital_losses)
     if loss_claim:
         t1[25300] = loss_claim
@@ -3486,13 +3581,19 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[143] = t1[42000] = t1[41700] + t1[41500]
     t1[149] = t1[43500] = t1[42000] + t1[42100] + t1[42200] + t1[42800]
     earned = positive(pay - taxable_plan - t1[20700] - t1[21200] - t1[22900] - t1[23100]) + positive(business)
-    family_net = net + (partner_net or 0)
+    spouse_income, spouse_repaid = partner_rdsp(data.get("partner"))
+    own_med_net = positive(signed_net + rdsp_repaid - t1[12500])
+    spouse_med_net = positive((partner_net or 0) + spouse_repaid - spouse_income)
+    family_net = own_med_net + spouse_med_net
     t1[45200] = 0
     supplement_costs = t1[21500] + t1[33200]
-    if (partner_net is not None and questions.get("partnerMedicalAdjustments") and net < med_income_limit
-            and supplement_costs and earned >= earned_minimum and birth_year <= 2007):
+    eligible_medical = bool(supplement_costs and earned >= earned_minimum and birth_year <= 2007)
+    if (partner_net is not None and questions.get("partnerMedicalAdjustments") and own_med_net < med_income_limit
+            and eligible_medical):
         raise Refusal("partner medical adjustments")
-    if supplement_costs and earned >= earned_minimum and family_net < med_income_limit and data["birthYear"] <= 2007:
+    if partner_net == 0 and spouse_repaid > spouse_income and own_med_net < med_income_limit and eligible_medical:
+        raise Refusal("partner RDSP medical supplement")
+    if eligible_medical and family_net < med_income_limit:
         phase_income = positive(family_net - phase_start)
         preliminary = times(supplement_costs, 25)
         capped = min(preliminary, med_max)
@@ -3504,13 +3605,17 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                 raise Refusal("medical wage-loss income")
             if "wageLossPlanIncome" not in medical:
                 raise Refusal("medical wage-loss entry")
-        out.worksheet("45200", {1: signed_net, 3: signed_net, 5: net, 6: family_net, 7: phase_start,
+        adjustments = ({2: rdsp_repaid} if rdsp_repaid else {}) | ({4: t1[12500]} if t1[12500] else {})
+        out.worksheet("45200", {1: signed_net, 3: signed_net + rdsp_repaid, 5: own_med_net, 6: family_net, 7: phase_start,
                                 8: phase_income, **({9: t1[21500]} if t1[21500] else {}), **({10: t1[33200]} if t1[33200] else {}),
                                 11: supplement_costs, 13: preliminary,
-                                14: capped, 15: phase_out, 16: t1[45200]})
+                                14: capped, 15: phase_out, 16: t1[45200]} | adjustments)
         if partner_net is not None:
-            known_rows = {1: partner_net, 3: partner_net} if partner_net > 0 else {}
-            out.rows("5000-D1", known_rows | {5: partner_net}, "Line 45200 worksheet, column 2")
+            # A reported zero does not reveal the signed amount from row 1
+            # or its subtotal. The final floor is still known in this case.
+            known_rows = {1: partner_net, 3: partner_net + spouse_repaid} if partner_net > 0 else {}
+            adjustments = ({2: spouse_repaid} if spouse_repaid else {}) | ({4: spouse_income} if spouse_income else {})
+            out.rows("5000-D1", known_rows | adjustments | {5: spouse_med_net}, "Line 45200 worksheet, column 2")
     split_income_claim = False
     federal_split_income_claim = False
     if infirm_adults and questions.get("otherPersonSplitIncome"):
