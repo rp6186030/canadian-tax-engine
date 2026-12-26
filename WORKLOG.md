@@ -1914,3 +1914,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent T2205 and RDSP checks with linked couples, both 23500 tests and family benefit adjustments. Fixed the oracle's omission of line 12500 from T1A Part 2 income.
 - Tested: Seeds 777482 and 777483 against dab65e1 passed with zero differences in 55.42 and 58.16 seconds. Each checked 575 hand-worked returns, 12,000 random returns, 5,692 directed returns and 1,200 couples. Both type checks and all 5,504 tests passed.
 - Left or unclear: The public comparison verifies T691 through the minimum-tax decision. At age 65 or older, a pension split involving withholding on an attributed RRIF still requires review under the issue contract.
+
+### 2026-12-25 20:27 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for spousal plans and RDSP income (#234 and #237).
+- Tested: My own seed 777531 gave no differences on 575 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5504 tests passed.
+- Left or unclear: Nothing.
