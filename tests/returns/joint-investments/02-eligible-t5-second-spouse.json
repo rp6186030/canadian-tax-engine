@@ -919,23 +919,9 @@
     },
     {
       "form": "5008-D",
-      "line": "B",
-      "amount": "0.00",
-      "working": "Copy T1 line 12010. Use zero for the other-than-eligible portion when none was received.",
-      "part": "Line 61520 worksheet"
-    },
-    {
-      "form": "5008-D",
       "line": "C",
       "amount": "1618.51",
       "working": "Subtract B from A to find the taxable eligible dividends.",
-      "part": "Line 61520 worksheet"
-    },
-    {
-      "form": "5008-D",
-      "line": "1",
-      "amount": "0.00",
-      "working": "Multiply B by the printed 2.519% rate.",
       "part": "Line 61520 worksheet"
     },
     {
