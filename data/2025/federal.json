@@ -1278,6 +1278,17 @@
         "dateChecked": "2026-12-25"
       }
     },
+    "equipmentSaleFirstYear": {
+      "kind": "multiplier",
+      "description": "First acquisition year without the special pre-1972 capital gain calculation",
+      "multiplier": "1972",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 6, If you sold in 2025 capital property that you owned before 1972",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "businessCcaHalfYear": {
       "kind": "rate",
       "description": "T2125 half-year adjustment on eligible net additions",

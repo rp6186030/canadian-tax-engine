@@ -177,10 +177,13 @@ test('each machine is checked before pooling, even with no depreciation claim', 
     const a = estimate(group([item('8', { dispositions: [sale(price, '200.00', '1.00')], claim: z })]));
     expect(a.amount('9600')).toBe(price === '200.99' ? 9999 : 10000);
   }
+  // One cent over cost still caps 9600 at $100 and adds a cent on Schedule 3.
+  const above = estimate(group([item('10', { dispositions: [sale('201.01', '200.00', '1.00')], claim: z })]));
+  expect(above.amount('9600')).toBe(10000);
+  expect(moneyAt(above.result, { form: 'Schedule 3', line: '13800' })).toBe(1);
   // Costs equal to proceeds are allowed.
   expect(estimate(group([item('8', { dispositions: [sale('1.00', '2.00', '1.00')] })])).amount('9926', 'Area D')).toBe(0);
   for (const [number, s, ok, code, message] of [
-    ['10', sale('201.01', '200.00', '1.00'), true, 'FARM_CAPITAL_GAIN', 'After selling costs, you received more than the machine cost. Check the capital gain on Schedule 3 and any depreciation to add back on Form T2042, line 9600. Ask the CRA or a tax preparer about both before filing.'],
     ['8', sale('0.99', '2.00', '1.00'), true, 'FARM_SALE_COSTS', 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form T2042.'],
     ['6', sale('10.00'), true, 'FARM_BUILDING_SALE', 'BrightTax cannot handle Class 6 disposals, including fences and dugouts. A farm building sale can change the proceeds for both the building and the land. Check Chapter 4 of Guide T4002 or ask the CRA how to report the disposal.'],
     ['16', sale(z), false, 'FARM_CCA_CONDITIONS', 'Check the class, costs and sales with the CRA. You can leave out a class if you disposed of nothing in it. A sale or trade-in still needs to be reported even if you claim no depreciation.'],
@@ -262,7 +265,7 @@ test('use one year and one claim per class, including Class 10 vehicles', () => 
   expect(a.note('FARM_OMISSIONS')).toBe('Check for vehicle costs or depreciation you left out, including any whole classes you skipped. Eligible claims may reduce tax or CPP. Check the Saskatchewan farm and small business capital gains tax credit and the final return of fuel charge proceeds to farmers credit on line 47556. This estimate leaves both out. A fuel charge credit you claim also counts as income.');
   const carry = 'Keep column 22 for next year. Claiming less depreciation than allowed may mean paying more tax or CPP now and leaves more to claim later.';
   expect(a.note('FARM_CCA_BALANCES')).toBe(carry);
-  const sold = carry + ' List the dispositions on Schedule 3.';
+  const sold = carry + ' List each item on Schedule 3 with its description and the year you acquired it. If part of the price is still unpaid, check whether a reserve could defer tax on a gain.';
   // Area A column 7: $100 less net proceeds. Ordinary 9600 income cannot trigger the recapture note.
   for (const [proceeds, hasPropertyAtYearEnd] of [[z, true], ['99.99', false], ['100.00', false]] as const) {
     const entry = group([item('8', { dispositions: [sale(proceeds)], hasPropertyAtYearEnd })]);
@@ -386,6 +389,7 @@ If you owned something in the class before 2025 but never claimed depreciation o
 When deciding whether anything was left at year-end, count everything you still owned in the class. Include fully depreciated items and any truck or pickup in that class that you entered only for running costs.
 For cost, include delivery, installation and sales taxes paid, including PST. Subtract GST/HST claimed back and any grants, subsidies or rebates for the purchase. If you built something, leave out the value of your own labour.
 For a trade-in, enter the full cost of the new machine before the trade-in. Enter the allowance for the old machine as sale proceeds. Enter selling costs separately.
+Use the full selling price before fees or loan payments, including any amount due later. A sale above cost after fees can give both a capital gain and recapture. Enter the sale only here.
 For a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.
 Leave recapture and terminal losses out of your entries. BrightTax adds them on lines 9600 and 9790 of T2042 or lines 9575 and 9896 of T1163.
 Leave out land, quota and property under the old Part XVII rules for purchases before 1972.
@@ -410,8 +414,13 @@ test('always confirm the opening balance and check empty classes only when marke
   const purchases = `- I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.
 - For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.`;
   const sales = `- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.
-- Any sales or trades were with unrelated buyers. For any trade-in, the allowance was about what the old machine was worth.
-- None of these disposals were gifts or insurance settlements. I am not deferring any gain or recapture.`;
+- I acquired these items in 1972 or later. Their capital cost before depreciation is also their adjusted cost base for the gain.
+- For any sale to a relative or connected business, the actual price was market value.
+- I entered the full price before selling costs or paying off a loan, including any amount due after 2025. I counted selling costs only once.
+- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.
+- I sold no land or buildings with these items. None of these disposals involved a gift, insurance payment, foreclosure or repossession.
+- I used no special transfer or replacement property rules. I am not postponing tax on a gain or recapture, including by claiming a reserve.
+- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.`;
   expect(ask([item()])).toBe([common, full, opening, credit].join('\n'));
   expect(ask([item('6', { openingUcc: z, additions: '50.00' })], 1)).toBe([common, short, opening, purchases].join('\n'));
   expect(ask([item('10', { dispositions: [sale(z)] })])).toBe([common, full, opening, credit, sales].join('\n'));

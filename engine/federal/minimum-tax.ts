@@ -81,6 +81,8 @@ export const T691_T1_LINES = {
   // through ordinary tax and credits. Neither 43700 nor Schedule 6 enters T691.
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
+  // #241: Equipment enters 19700 and 12700 (rows 15 and 21), never rental row 6.
+  // Recapture and terminal losses change signed row 1 and CPP rows 57–58.
   // #231: 9947 less 9948 changes 12600. Note 3 adds net taxable rental gains
   // on row 6. Schedule 3 line 13800 also feeds 19700 and 12700 at rows 15 and 21.
   // T776 #225: the owner's share after 9945 and 9936 enters rows 5–7 via 12600.

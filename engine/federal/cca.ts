@@ -85,6 +85,11 @@ export function dispositionAmount(capitalCost: Cents, proceeds: Cents, sellingEx
   return minCents(capitalCost, subtract(proceeds, sellingExpenses));
 }
 
+// Schedule 3 Part 3, line 5. Depreciable property cannot give a capital loss.
+export function depreciableGain(capitalCost: Cents, proceeds: Cents, sellingExpenses: Cents) {
+  return floorAtZero(subtract(floorAtZero(subtract(proceeds, sellingExpenses)), capitalCost));
+}
+
 export function dispositionBalance(sheet: Worksheet, parts: LineAmount[], field: string, sale: LineAmount | null,
   hasPropertyAtYearEnd: boolean, claim: Cents | null) {
   const balance = sheet.money('7', 'UCC after additions and dispositions', subtract(ccaTotal(parts, field), sale?.amount ?? ZERO),

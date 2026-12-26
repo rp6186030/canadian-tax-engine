@@ -21,3 +21,12 @@ test('T4002 chart, Area A note 8 and Schedule 3 line 23', () => {
     v.businessCcaFactor50Numerator.multiplier, v.businessCcaFactor50Denominator.multiplier,
     v.farmCcaHalfYear.rate, v.capitalGainsInclusionRate.rate]).toEqual(['50%', '50%', '0%', '9', '11', '50%', '50%']);
 });
+
+test('T4002 chapter 6 sends earlier purchases to Form T1105', () => {
+  expect(parseRateFile(federal).values['equipmentSaleFirstYear']).toMatchObject({
+    kind: 'multiplier', multiplier: { numerator: 1972, denominator: 1 },
+    source: { form: 'T4002 (2025)', dateChecked: '2026-12-25',
+      url: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html',
+      location: 'Chapter 6, If you sold in 2025 capital property that you owned before 1972' },
+  });
+});

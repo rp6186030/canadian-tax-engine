@@ -7,7 +7,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import { farmNet14100 } from './farm-loss';
-import { farmAdjustment, farmAreas } from './farm-cca';
+import { equipmentAdjustment, equipmentAreas } from './farm-cca';
 import { equipment9936 } from './business-cca';
 import { motorVehicleExpenses } from './business-vehicle';
 import { businessRows } from './self-employment';
@@ -17,11 +17,11 @@ export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput
   cca: SupportedTaxInput['businessCca'], farmCca: SupportedTaxInput['farmCca'], form = worksheet(file.year, entry.agriPrograms ? 'T1163' : 'T2042')) {
   if (entry.agriPrograms) return agriForm(form, file, entry, vehicle, cca, farmCca);
   const { input, entered, total, minus, copy, netIncome } = businessRows(form);
-  const areas = farmCca ? farmAreas(form, file, farmCca) : undefined;
+  const areas = farmCca ? equipmentAreas(form, file, farmCca) : undefined;
   const amount = (group: 'income' | 'expenses', row: readonly [string, string]) => {
     const value = entry[group][row[0]];
     const adjustments = row[0] === '9600' ? areas?.recapture : row[0] === '9790' ? areas?.terminal : undefined;
-    if (adjustments?.length) return [farmAdjustment(form, row, value ?? ZERO, input(group + '.' + row[0]), adjustments)];
+    if (adjustments?.length) return [equipmentAdjustment(form, row, value ?? ZERO, input(group + '.' + row[0]), adjustments)];
     return value ? [entered(row, value, group + '.' + row[0])] : [];
   };
   const gross = total('9659', 'Gross income', incomeRows.flatMap(row => amount('income', row)), 'income');
