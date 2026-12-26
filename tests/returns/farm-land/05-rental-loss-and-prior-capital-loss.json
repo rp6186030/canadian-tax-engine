@@ -77,9 +77,6 @@
       "claimed": null,
       "history": null,
       "meetsConditions": true
-    },
-    "questions": {
-      "capitalGainsDeduction": false
     }
   },
   "lines": [

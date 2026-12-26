@@ -38,9 +38,6 @@
         }
       ],
       "meetsConditions": true
-    },
-    "questions": {
-      "capitalGainsDeduction": false
     }
   },
   "lines": [

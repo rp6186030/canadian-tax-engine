@@ -58,9 +58,6 @@
       "claimed": "6000.00",
       "history": null,
       "meetsConditions": true
-    },
-    "questions": {
-      "capitalGainsDeduction": false
     }
   },
   "lines": [

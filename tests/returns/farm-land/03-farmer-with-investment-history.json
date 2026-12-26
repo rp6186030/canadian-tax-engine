@@ -64,9 +64,6 @@
         "deductions": "75000.00"
       },
       "meetsConditions": true
-    },
-    "questions": {
-      "capitalGainsDeduction": false
     }
   },
   "lines": [
