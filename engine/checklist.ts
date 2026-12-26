@@ -24,7 +24,7 @@ type ChecklistInputs = {
   readonly businessCarryforward?: Cents; // T2125 or T2042 amount 7O, or T1163 line 9934
   readonly homeOfficeCarryforward: Cents | null; // T777 line 55
   readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
-  readonly hasFarmRecapture?: boolean;
+  readonly hasEquipmentRecapture?: boolean;
   readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
   readonly unusedForeignTax?: boolean;
   readonly owes: boolean;
@@ -32,10 +32,11 @@ type ChecklistInputs = {
 };
 
 export function buildChecklist({
-  input, warnings, hasFarmRecapture, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, childCareStudyApplied, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, hasEquipmentRecapture, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, childCareStudyApplied, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
+  const equipmentNote = input.farming ? 'FARM_CCA_BALANCES' : 'BUSINESS_CCA_BALANCES';
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({
-    code, message: code === 'FARM_CCA_BALANCES' && hasFarmRecapture
+    code, message: code === equipmentNote && hasEquipmentRecapture
       ? message + ' Check whether you can defer any recapture for replacement property.' : message,
     field, cra: null,
   }));

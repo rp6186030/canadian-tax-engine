@@ -57,11 +57,11 @@ function column17(sheet: Worksheet, file: RateFile, factorId: string, riip: Line
 }
 
 export function ccaOpening(sheet: Worksheet, file: RateFile, row: VehicleCca | { openingUcc: Cents; additions: Cents },
-  field: string, costWorking: string) {
+  field: string, costWorking: string, showZeroOpening = false) {
   const source = (key: string) => ({ input: field + '.' + key });
   const parts: LineAmount[] = [];
   const printed = (value: Cents, key: string) => sheet.form === 'T1175' ? farmDollars(value, field + '.' + key) : value;
-  if (row.openingUcc) parts.push(sheet.money('2', 'Undepreciated capital cost (UCC) at the start of the year',
+  if (row.openingUcc || showZeroOpening) parts.push(sheet.money('2', 'Undepreciated capital cost (UCC) at the start of the year',
     printed(row.openingUcc, 'openingUcc'), 'Adjusted closing balance from 2024', [source('class'), source('openingUcc')]));
   const label = 'Cost of additions in the year (see Areas B and C below)';
   const car = 'passenger' in row;
@@ -83,6 +83,11 @@ export function ccaBase(sheet: Worksheet, file: RateFile, row: VehicleCca | { op
 // T4036 and T4002, column 5. Apply the ceiling separately before pooling.
 export function dispositionAmount(capitalCost: Cents, proceeds: Cents, sellingExpenses: Cents) {
   return minCents(capitalCost, subtract(proceeds, sellingExpenses));
+}
+
+// Schedule 3 Part 3, line 5. Depreciable property cannot give a capital loss.
+export function depreciableGain(capitalCost: Cents, proceeds: Cents, sellingExpenses: Cents) {
+  return floorAtZero(subtract(floorAtZero(subtract(proceeds, sellingExpenses)), capitalCost));
 }
 
 export function dispositionBalance(sheet: Worksheet, parts: LineAmount[], field: string, sale: LineAmount | null,
@@ -127,7 +132,8 @@ export function ccaAdjusted(sheet: Worksheet, file: RateFile, balance: LineAmoun
     }
     adjusted.push(column17(sheet, file, factorId, riip, proceeds));
     if (sale !== undefined) {
-      const half = federalRates(file, file.year).rate(sheet.form === 'T776' ? 'rentalCcaHalfYear' : 'farmCcaHalfYear');
+      const half = federalRates(file, file.year).rate(sheet.form === 'T776' ? 'rentalCcaHalfYear'
+        : sheet.form === 'T2125' ? 'businessCcaHalfYear' : 'farmCcaHalfYear');
       const net = floorAtZero(subtract(subtract(remaining.amount, riip.amount), sale?.amount ?? ZERO));
       reduction = sheet.money('18', 'Adjustment for current-year additions subject to the half-year rule', applyRate(net, half.rate),
         `Column 10 minus columns 11, 12 and 5, not below zero, then multiply by ${half.rate.text}. All additions qualify as RIIPs`,
