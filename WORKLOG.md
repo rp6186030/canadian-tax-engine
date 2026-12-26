@@ -2118,6 +2118,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Left or unclear: One coverage test awaits the hand-worked returns. Independent review is pending. Sales with fences or other unsupported structures and a price shift on land shared by several buildings need separate checks.
 - Did at 14:28: Fixed the five review points on timing, transfers, inherited costs, structures and empty Class 6 rows. Clarified the stop messages and selling costs. Restored the original worksheet order for Class 6 additions without a sale.
 - Tested: Both type checks and all 5,811 tests passed. All seven farm building returns matched bf4dc1ec with no new entries. The other 605 returns and 2,000 generated cases matched main exactly. New tests caught all three deliberate breaks in T936 and the income check.
+- Did at 14:36: Added the necessary-land check from Folio S3-F4-C1 paragraph 1.93 when a building price moves. Named the class share in the special cost check.
+- Tested: Both type checks and all 5,812 tests passed. A shop needed only the yard. The split left the other land gain on Schedule 3 and counted both parcels on line 9924.
 - Left or unclear: The fixes need a recheck. Land sold alone is unchanged for #259.
 
 ### 2026-12-26 13:55 - #30 - Opus 5.6 (coordinator)
