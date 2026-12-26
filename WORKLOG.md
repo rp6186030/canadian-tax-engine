@@ -1668,3 +1668,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for T4A fees reported in an earlier year (#217).
 - Tested: My own seed 777461 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5173 tests passed.
 - Left or unclear: Nothing.
+### 2026-12-25 18:48 - #224 - Codex gpt-6.2-sol - returns
+- Did: Added six hand-worked 2025 Saskatchewan home and land sales through the refund or balance owing. Documented the T691 proof for each and the sale's effect on three benefits for the parent.
+- Tested: An exact-arithmetic check rebuilt 1,226 money rows and 45 count rows from the inputs and checked all six T691 proofs. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the saved rows against the engine when the home-sale implementation is ready.
