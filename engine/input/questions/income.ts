@@ -172,8 +172,8 @@ export const INCOME_QUESTIONS = {
     ask: [
       'Does any of this apply to your investments outside registered plans? Answer yes if any point applies or you are unsure.',
       '- For a joint investment, you cannot work out what each owner contributed or what share to report.',
-      '- You left a joint investment unmarked, even if you had no slip or the joint code was missing. Check interest, dividends, other income and sales.',
-      '- You held an investment for someone else, or an estate or trust was a co-owner. A fund issuing a T3 is not a co-owner just because it issued the slip.',
+      '- You left a joint investment unmarked or entered more or less than your share. Check income and sales even if you had no slip or the joint code was missing.',
+      '- You held an investment for someone else, or an estate or trust was a co-owner. A fund that issued your T3 does not count as a co-owner just for issuing the slip.',
       '- You owned private company shares jointly, even if you got them through employee options.',
       '- You have dividends to share with someone else outside the joint amounts entered here.',
       'Answer no if none apply. For joint interest, generally report your share based on how much you contributed. If only one person funded the account, do not split the interest.',

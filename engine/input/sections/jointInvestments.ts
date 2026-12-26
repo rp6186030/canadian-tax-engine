@@ -17,8 +17,8 @@ export const JOINT_INVESTMENT_QUESTION = [
   'Can you confirm each point that applies to your joint investments? Answer no if a point is false or you are unsure.',
   '- I know how much each owner contributed. I entered my share only, in Canadian dollars.',
   '- If we both put our pay into one account, I used our contributions to work out my share. Having two names on the account does not mean we each report half.',
-  '- If one person earned and put in all the money, we did not split the income just because the account is joint. Answer no if you split it that way.',
-  '- No gift, loan or transfer between family members could change who reports the income, gain or loss. Check both directions, including transfers through a trust and anything bought with the money.',
+  '- If one person earned and put in all the money, I checked who reports the income. Answer no if you split it just because the account is joint.',
+  '- No family gift, loan or transfer could change who reports the income, gain or loss. Check both directions. Include transfers through a trust and anything bought with the money.',
   '  Check transfers to a spouse or common-law partner. For interest and dividends, also check transfers to a relative under 18 at the end of 2025, including a niece or nephew.',
   '  Interest on Canada child benefit payments deposited in a child’s name belongs to the child.',
   '- If there was a slip, all owners’ shares add up to the full amount in each box. If rounding leaves a cent, count it once between you.',
@@ -53,9 +53,13 @@ export function needsJointAnswer(input: TaxInput): boolean {
     || !!input.capitalGains?.dispositions.some(s => hasShare(s));
 }
 
+export function hasJointAmounts(input: TaxInput): boolean {
+  return input.t5Slips.some(s => s.joint && s.box13) || hasShare(input.otherInterest, 'onTaxRefund')
+    || needsJointAnswer(input);
+}
+
 export function jointReasons(input: TaxInput) {
-  const interest = input.t5Slips.some(s => s.joint && s.box13) || hasShare(input.otherInterest, 'onTaxRefund');
-  return input.jointInvestmentConditions === false && (interest || needsJointAnswer(input))
+  return input.jointInvestmentConditions === false && hasJointAmounts(input)
     ? [reasonAt('jointInvestmentConditions', {
       code: 'JOINT_INVESTMENT_CONDITIONS', cra: 'T1 lines 12000, 12100, 12700 and 13000',
       message: 'Check each owner’s contributions and share. A family gift, loan or transfer can change who reports the income, gain or loss. Ask the CRA if unsure.',

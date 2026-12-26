@@ -18,7 +18,7 @@ import { supportAmount } from './sections/supportPayments';
 import { withdrawalFeeds } from './sections/t4fhsa';
 import { INCOME_BOXES } from './sections/t4rsp';
 import { INTEREST_FIELDS } from './sections/other-interest';
-import { needsJointAnswer } from './sections/jointInvestments';
+import { hasJointAmounts } from './sections/jointInvestments';
 import { INTEREST_BOXES } from './sections/t5';
 import type { Problem, SupportedTaxInput } from './types';
 
@@ -174,7 +174,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   if (foreignProblem) return foreignProblem;
   // Shares already occupy the ordinary boxes. Include joint interest and sales
   // even when no dividend or foreign amount triggers the combined check.
-  const joint = needsJointAnswer(input) || input.otherInterest?.joint || input.t5Slips.some(s => s.joint);
+  const joint = hasJointAmounts(input);
   const hasT3 = input.t3Slips.some(slip => slip.box21 || slip.box25 || slip.box26 || slip.box32 || slip.box50);
   const hasForeign = foreign.some(entry => entry.amount > 0n) || input.t5Slips.some(slip => slip.box15);
   const received = input.supportPayments?.received;

@@ -93,7 +93,7 @@ export const PARTNER_SCOPE = {
     code: 'PARTNER_INVESTMENTS', cra: '5000-G, transfers and loans of property and line 12000', lines: [],
     ask: [
       'Does any of this apply to your investments? Answer yes if you are unsure.',
-        '- A loan, gift or transfer between you could change who reports investment income, losses or capital gains. Include replacement property and transfers through a trust. Skip amounts already checked in the joint investment question. Include joint Canadian interest if you skipped that question.',
+      '- A loan, gift or transfer between you could change who reports investment income, losses or capital gains. Include anything bought with the money and transfers through a trust. Skip only amounts you already checked in the joint investment question.',
       '- You want to report your partner’s taxable Canadian dividends, or they want to report yours, to increase the spouse or common-law partner amount.',
       'Putting both paycheques in one account does not by itself mean either of you gave the other money. Answer no if neither point applies.',
     ].join('\n'),
