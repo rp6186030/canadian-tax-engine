@@ -37,7 +37,7 @@ const rules = [
   ['Home or education plans', 'rrspRepayments t4rspSlips extraPlans', 'hbpOrLlpActivity'],
   ['Plan repayments', 'rrspRepayments', 'hbpLlpRepaymentDetails'],
   ['Investment income', 'investments', 'otherInvestmentIncome interestFromPrivateDebtor familyTransferInterest'],
-  ['Partnerships', 'extraSavings', 'limitedPartnership'],
+  ['Partnerships', 't5013Slips extraSavings', 'limitedPartnership'],
   [
     'Foreign amounts',
     'foreignIncome foreignPensions foreignBoxes extraSavings',
@@ -52,7 +52,7 @@ const rules = [
   ['Dividends for a minor', 'minor+t5Dividends', 'minorT5Dividends'],
   [
     'Sales of investments',
-    'capitalGains farmLandSales t3Slips t5Gain extraSavings',
+    'capitalGains farmLandSales t3Slips t5Gain partnershipGain extraSavings',
     'capitalGains capitalGainsSplitIncome capitalGainsDeduction',
   ],
   ['Losses from other years', 'netCapitalLosses nonCapitalLosses extraClaims', 'lossesOfOtherYears'],

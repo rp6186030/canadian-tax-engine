@@ -82,6 +82,7 @@ const reviewed = {
   SK_FERTILITY_CONDITIONS_QUESTION: '1-10',
   SK_HOME_RENOVATION_CONDITIONS_QUESTION: '1-3 5-10',
   supportConditionsQuestion: '1-8',
+  t5013ConditionsQuestion: '1-13',
   t3ConditionsQuestion: '1-3 5 6 9',
   AWARD_CONDITIONS: '2-11',
   WITHDRAWAL_CONDITIONS: '1-5',
@@ -170,11 +171,13 @@ export function rentalTriggers(rental) {
   }
   return result;
 }
-export function confirmation(key, text, rental, agri, businessRules, classRules) {
+export function confirmation(key, text, rental, agri, businessRules, classRules, buildingRules) {
   key = key
     .replace('OTHER_DEPENDANT_QUESTIONS.care.', 'ADULT_CARE_QUESTIONS.')
     .replace('CHILD_QUESTIONS.disability.', 'CHILD_DISABILITY_QUESTIONS.');
   const business =
+    !!buildingRules ||
+    key.startsWith('farmLinked.') ||
     key.startsWith('agriConditions.') ||
     /^(lateT4a|selfEmployment|businessVehicle|businessCca|farmCca|rental|rentalCca)ConditionsQuestion/.test(key);
   const group = key.startsWith('EMPLOYMENT_EXPENSE_GROUPS.') || key.startsWith('farmingConditionsQuestion.');
@@ -187,6 +190,7 @@ export function confirmation(key, text, rental, agri, businessRules, classRules)
   let section;
   lines.forEach((line, i) => {
     if (Object.hasOwn(sections[key] ?? {}, i)) section = sections[key][i];
+    if (buildingRules) section = buildingRules.has(line) ? 'building:' + buildingRules.get(line) : undefined;
     if (classRules) section = classRules.has(line) ? 'class:' + classRules.get(line) : undefined;
     if (key === 'PENSION_SPLIT_QUESTIONS.meetsConditions')
       section = i === 6 ? 'foreignSplit' : i === 7 ? 'foreignReceived' : undefined;
@@ -199,7 +203,7 @@ export function confirmation(key, text, rental, agri, businessRules, classRules)
     const clean = line.trim().replace(/^- /, '');
     const statement = group || (business ? !businessHelp.test(clean) : matches(reviewed[key], i));
     if (key.startsWith('farmingConditionsQuestion.') || /^\s+/.test(line)) {
-      push(clean, statement);
+      push(clean, key.startsWith('farmLinked.') ? false : statement);
       return;
     }
     // A note after a statement stays next to it, outside its label.
@@ -226,7 +230,35 @@ export function confirmation(key, text, rental, agri, businessRules, classRules)
             sentence,
           ) &&
           !/^I can /.test(sentence));
-      push(sentence, j === 0 ? !!statement : more || assertion);
+      if (key.startsWith('farmLinked.')) {
+        push(
+          sentence,
+          !/^(For a gift|For an inheritance|If the land was transferred without tax,|Check Guide|Affiliated people)/.test(
+            sentence,
+          ),
+        );
+        return;
+      }
+      if (buildingRules) {
+        const timing = /^building:timing/.test(section);
+        const tag = section;
+        if (timing && j > 0) section += '.' + j;
+        push(
+          sentence,
+          !/^(Class [136]\.|For equipment sales only|Count changes of use|Check Guide|Affiliated people)/.test(
+            sentence,
+          ) &&
+            (timing ||
+              /^building:limited/.test(section) ||
+              j === 0 ||
+              more ||
+              assertion ||
+              /^(Each building|None included|Its cost and starting|There was no|No special)/.test(sentence)),
+        );
+        section = tag;
+        return;
+      }
+      push(sentence, key === 't5013ConditionsQuestion' || (j === 0 ? !!statement : more || assertion));
     });
   });
   return { lead, parts };

@@ -32,11 +32,11 @@ function homeCosts(sheet: Worksheet, office: NonNullable<Farm['homeOffice']>) {
 }
 
 export function agriForm(form: Worksheet, file: RateFile, entry: Farm, vehicle: SupportedTaxInput['businessVehicle'],
-  cca: SupportedTaxInput['businessCca'], farmCca: SupportedTaxInput['farmCca']) {
+  cca: SupportedTaxInput['businessCca'], farmCca: SupportedTaxInput['farmCca'], prices: ReadonlyMap<string, LineAmount>) {
   const { input, entered, total, minus, copy } = businessRows(form);
   const sheet = worksheet(file.year, 'T1175', undefined, form.lines);
   const home = entry.homeOffice && homeCosts(sheet, entry.homeOffice);
-  const areas = farmCca ? equipmentAreas(sheet, file, farmCca) : undefined;
+  const areas = farmCca ? equipmentAreas(sheet, file, farmCca, prices) : undefined;
   const amount = (group: 'income' | 'expenses', row: readonly [string, string]) => {
     const code = row[0];
     const path = group + '.' + code;

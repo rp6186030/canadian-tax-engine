@@ -11,6 +11,9 @@ const seenAnswers = new Set();
 const answerHint = 'Tick every statement for Yes. Leave any unticked for No.';
 function sectionApplies(path, section) {
   const prefix = path.slice(0, path.lastIndexOf('.') + 1);
+  if (typeof section === 'string' && section.startsWith('partnership:'))
+    return partnershipChecks().has(section.slice(12));
+  if (typeof section === 'string' && section.startsWith('building:')) return buildingApplies(section.slice(9));
   if (section === 'foreignReceived')
     return (
       values['pensionSplit.role'] === 'receiving' &&

@@ -154,6 +154,19 @@ describe('every printed line has an owner', () => {
     expect(['T2125 9926', 'T2125 8230', 'T2125 9270', 'Schedule 3 13599',
       'Schedule 3 13800', 'Schedule 3 19700', 'T1 12700'].filter(line => !used.has(line))).toEqual([]);
   });
+  test('the hand-worked farm building sales cover both farm forms, Schedule 3 and minimum tax', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('farm-building/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['T2042 9928', 'T2042 9924', 'T1175 9928', 'T1175 9924',
+      'T2042 9600', 'T2042 9790', 'T1163 9575', 'T1163 9896', 'Schedule 3 10999', 'Schedule 3 11000',
+      'Schedule 3 13599', 'Schedule 3 13800', 'T1 12700', 'T1 25400', 'T1 14100', 'T691 87']
+      .filter(line => !used.has(line))).toEqual([]);
+  });
   test('the hand-worked rental sales cover both adjustments, proceeds and Schedule 3', () => {
     const folder = new URL('../../returns/', import.meta.url);
     const used = new Set<string>();

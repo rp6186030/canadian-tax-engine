@@ -1,4 +1,5 @@
 // T776 E (25), Schedule 3 Parts 1 and 3, T4036 Chapter 4. See docs/rental-sale-2025.md.
+import { earlierLandGains } from './buildingSaleQuestions';
 import federal from '../../../data/2025/federal.json';
 import type { Cents } from '../../money';
 import type { Obj, Reader } from '../reader';
@@ -138,7 +139,7 @@ export function rentalSaleConditions(building: boolean) {
       '- I split the price using the market value of each part. I made any additions in this class before the sale.',
       '- I counted repairs made only to sell the property once, in selling costs. I left them out of improvements and rental expenses. Repairs I would have made anyway can still qualify as rental expenses.',
       '- I left any penalty for paying off the mortgage early because of this sale out of both selling costs and rental expenses.',
-      '- In the ' + federal.values.rentalLandGainYears.multiplier + ' years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4036, Calculation A, line 5 if unsure.',
+      '- ' + earlierLandGains('T4036'),
       '- Only for a land loss, check whether you or an affiliated person bought or had the right to buy the same or identical land from ' + window + ' calendar days before through ' + window + ' calendar days after the sale.',
       '- If that happened and any of you still owned it or had that right ' + window + ' days after the sale, answer no unless you confirmed an exception in Guide T4037. Affiliated people include your spouse or common-law partner and a company you control.',
     ] : []),

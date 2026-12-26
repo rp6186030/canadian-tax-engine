@@ -110,6 +110,7 @@ const yearPages = [
       selfEmployment: 'Run your own business?',
       farming: 'Farm crops or raise livestock?',
       rentalIncome: 'Rent out or sell a rental property?',
+      t5013Slips: 'Receive a partnership slip (T5013)?',
       t5Slips: 'Earn interest or dividends on savings or investments?',
       t4aSlips: 'Receive a pension from work?',
       foreignPensions: 'Receive a foreign pension or U.S. Social Security?',
@@ -127,7 +128,7 @@ const yearPages = [
       farmLandSales: 'Sell farm land?',
       capitalGains: 'Sell shares or other investments?',
       businessCca: 'Sell business equipment?',
-      farmCca: 'Sell farm machinery?',
+      farmCca: 'Sell farm machinery or a farm building with land?',
       tuition: 'Go to college or university?',
       studentLoanInterest: 'Pay interest on a student loan?',
       childCare: 'Pay for child care?',
@@ -161,6 +162,7 @@ function yearPage() {
     '</fieldset>';
   return (
     heading('Your year') +
+    coverageNotice() +
     yearPages
       .map(([title, questions, categories], i) => {
         const more = categories
@@ -189,23 +191,14 @@ function yearPage() {
                   .map(([key, label]) => tick(key, label, 'topic'))
                   .join(''),
             ) +
-            (!i
-              ? '<p>Only rent out farm land? Choose rental property.</p><p><b>T5013</b> · ' +
-                escapeText(checks.limitedPartnership.message) +
-                '</p>' +
-                detail(
-                  'Check partnership income or losses',
-                  field('yearPartnership', '', 'boolean', checks.limitedPartnership.ask),
-                  !!values.yearPartnership,
-                )
-              : ''),
+            (!i ? '<p>Only rent out farm land? Choose rental property.</p>' : ''),
         );
       })
       .join('')
   );
 }
 function orderedTopics() {
-  const sales = ['capitalGains', 'homeSales', 'farmLandSales', 'businessCca', 'farmCca'];
+  const sales = ['capitalGains', 'homeSales', 'businessCca', 'farmCca', 'farmLandSales'];
   const order = [
     ...Object.keys(groups.Work),
     ...Object.keys(groups['Savings and investments']),
@@ -218,6 +211,7 @@ function orderedTopics() {
 }
 function locked(id) {
   return (
+    (id === 'farmLandSales' && soldBuildings().length > 0) ||
     id === 'partner' ||
     (id === 'farming' && selected.has('farmCca')) ||
     (id === 'selfEmployment' && (selected.has('businessVehicle') || selected.has('businessCca'))) ||
@@ -232,7 +226,10 @@ function proposed(id, checked) {
     for (const key of ['selfEmployment', 'businessCca', 'businessVehicle']) next.delete(key);
   if (checked && ['selfEmployment', 'businessCca', 'businessVehicle'].includes(id))
     for (const key of ['farming', 'farmCca']) next.delete(key);
-  if (next.has('farmCca')) next.add('farming');
+  if (next.has('farmCca')) {
+    next.add('farming');
+    if (farmRows().some((at) => buildingClass(at) && salesIn(at).length)) next.add('farmLandSales');
+  }
   if (next.has('businessVehicle') || next.has('businessCca')) next.add('selfEmployment');
   if (next.has('scholarships')) next.add('t4aSlips');
   return next;
@@ -328,4 +325,13 @@ function nextSteps() {
     '<p>If you or your spouse or common-law partner ran a business, the usual filing deadline was <b>June 15, 2026</b>. It was April 30 if business expenses related mostly to a tax shelter investment. Payment was still due April 30.</p>' +
     '<p><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals/filing-dates-tax-return.html" rel="noreferrer" target="_blank">CRA · Filing and payment dates for 2025 (opens a new tab)</a></p>'
   );
+}
+
+function coverageNotice() {
+  const names = Object.values(preview.noScreenYet);
+  return names.length
+    ? '<div class="notice"><b>Not covered yet</b><ul>' +
+        names.map((name) => '<li>' + escapeText(name) + '</li>').join('') +
+        '</ul><p>If any apply, this preview cannot estimate your return.</p></div>'
+    : '';
 }

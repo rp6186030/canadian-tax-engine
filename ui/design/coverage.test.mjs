@@ -1,4 +1,5 @@
 import { createContext, runInContext } from 'node:vm';
+import { noScreenYet } from './catalog.mjs';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -80,6 +81,7 @@ function renderContext() {
   for (const file of [
     'preview.js',
     'answers.js',
+    'buildings.js',
     'steps.js',
     'sales.js',
     'claims.js',
@@ -183,7 +185,7 @@ test('the split keeps every reviewed statement and note exactly once, with stabl
   for (const [screen, set] of Object.entries(run('preview.confirmations'))) {
     for (const [key] of Object.entries(set)) {
       if (
-        !/^(farmLand|rental|saleConditions|death\.|living\.|designationConditions|HOME_SALE|business|selfEmployment|farmCca|agriConditions|lateT4a|PENSION_SPLIT|INVESTMENT_EXPENSES)/.test(
+        !/^(t5013|farmLinked|farmBuilding|farmLand|rental|saleConditions|death\.|living\.|designationConditions|HOME_SALE|business|selfEmployment|farmCca|agriConditions|lateT4a|PENSION_SPLIT|INVESTMENT_EXPENSES)/.test(
           key,
         )
       )
@@ -289,7 +291,10 @@ test('each split property and pension input has a reachable labelled control', (
     [
       'farmCca',
       'Grain farmer',
-      ["counts['farmCca.classes.0.dispositions']=1;values['farmCca.classes.0.class']='8'"],
+      [
+        "counts['farmCca.classes.0.dispositions']=1;values['farmCca.classes.0.class']='8'",
+        "counts.farmLandSales=2;values['farmCca.classes.0.class']='1'",
+      ],
     ],
     [
       'selfEmployment',
@@ -349,8 +354,9 @@ test('Your year and About you reach every picker topic in the approved order', (
     'about,year,pick,t4Slips,partner,dependentChildren,benefits,scope,review,result,nextSteps',
   );
   assert(run("values.extraSavings='true'; visibleGroups().some(g=>g.ids.includes('limitedPartnership'))"));
-  assert(!run("values.yearPartnership='false';visibleGroups().some(g=>g.ids.includes('limitedPartnership'))"));
-  assert(run("page='year';values.yearPartnership='true';validate()===checks.limitedPartnership.message"));
+  run("reset();selected.add('t5013Slips')");
+  assert(!run('yearPage().includes(checks.limitedPartnership.message)'));
+  assert(run('scopePage().includes(points(checks.limitedPartnership.ask)[0])'));
   assert(run("reset(0);progress.t4Slips='In progress';unfinished().includes('t4Slips')"));
   assert(!run("progress.t4Slips='Done';unfinished().includes('t4Slips')"));
 });
@@ -377,4 +383,121 @@ test('names come first and common claims stay visible on the two year pages', ()
     assert(pages[1].includes('id="year-' + key + '"'), key);
   assert.equal(run('steps.review'), 'Review');
   assert.match(run('review()'), />Review for Priya Shah</);
+});
+
+test('deferred sections must be flagged on Welcome and Your year and absent from the picker', () => {
+  const run = renderContext();
+  assert.deepEqual(JSON.parse(run('JSON.stringify(preview.noScreenYet)')), noScreenYet);
+  // Exercise the warning even when every section has a screen.
+  run("preview.noScreenYet.futureClaim='Future claim & credit'");
+  for (const [id, label] of Object.entries({ ...noScreenYet, futureClaim: 'Future claim & credit' })) {
+    const escaped = run('escapeText(' + JSON.stringify(label) + ')');
+    for (const screen of ['start()', 'yearPage()']) {
+      const html = run(screen);
+      assert(html.includes('Not covered yet') && html.includes('<li>' + escaped + '</li>'), id);
+    }
+    assert(!run('picker()').includes('id="' + id + '"'), id);
+    assert(!run('yearPage()').includes('id="year-' + id + '"'), id);
+  }
+});
+
+test('T5013 covers every input and only the applicable partnership statements', () => {
+  const run = renderContext();
+  run(
+    "reset();page='t5013Slips';selected.add(page);selected.add('jointInvestmentConditions');counts['t5013Slips.0.foreign']=1",
+  );
+  const slip = (entries) =>
+    run(
+      'values=' +
+        JSON.stringify(Object.fromEntries(Object.entries(entries).map(([k, v]) => ['t5013Slips.0.' + k, v]))) +
+        ';entry()',
+    );
+  const base = { box002: '0', hasOtherBoxesOrCodes: 'false' };
+  for (const extra of [
+    {},
+    { box104: '0.00' },
+    { box104: '1', box002: '2' },
+    { box104: '1', hasOtherBoxesOrCodes: 'true' },
+  ])
+    assert(!slip({ ...base, ...extra }).includes('data-answer="t5013Conditions"'));
+  const limited = slip({
+    ...base,
+    box104: '-3',
+    box210: '25',
+    box215: '25',
+    box107: '1',
+    box151: '1',
+    'foreign.0.box135': '5',
+    'foreign.0.box171': '1',
+  });
+  const inactive = slip({ ...base, box002: '1', box116: '1' });
+  assert(!limited.includes('.box116"') && !inactive.includes('.box104"'));
+  const schema = run('fields.t5013Slips.repeat');
+  for (const key of [
+    ...Object.keys(schema).filter((k) => k !== 'foreign'),
+    ...Object.keys(schema.foreign.repeat).map((k) => 'foreign.0.' + k),
+  ])
+    assert((limited + inactive).includes('name="t5013Slips.0.' + key + '"'), key);
+  for (const [text, , tag] of run('preview.confirmations.t5013Slips.t5013ConditionsQuestion.parts')) {
+    const label = run('escapeText(' + JSON.stringify(text) + ')');
+    assert.equal(limited.includes(label), tag !== 'partnership:nonActive', text);
+    assert.equal(
+      inactive.includes(label),
+      !tag || ['partnership:nonActive', 'partnership:business'].includes(tag),
+      text,
+    );
+  }
+  const sample = run("reset(examples.findIndex(e=>e.path.startsWith('partnership-slip/')));entry()");
+  assert(sample.includes('value="-4300.00"'));
+  assert(sample.includes('data-confirm="t5013Conditions"'));
+});
+
+test('farm buildings link parcels and ask only the applicable class and acquisition questions', () => {
+  const run = renderContext();
+  run(`reset(examples.findIndex(e=>e.path.startsWith('farm-building/02-')));page='farmCca';
+ const at='farmCca.classes.0', sale=at+'.dispositions.0';`);
+  const html = run('entry()');
+  assert(!html.includes('name="farmCca.classes.0.dispositions.0.landSale"'));
+  assert.equal(run("values[sale+'.landSale']"), '1');
+  assert(html.includes('Add extra land as parcel 2'));
+  assert(html.includes('You only need to do this if part of the land price moves'));
+  assert(
+    html.indexOf('name="farmCca.specialAcquisition"') < html.indexOf('data-answer="farmCca.meetsConditions"'),
+  );
+  assert(run('counts.farmLandSales=2;entry()').includes('name="farmCca.classes.0.dispositions.0.landSale"'));
+  assert(run("buildingApplies('earlier') && movedPrice(0) && !movedPrice(1)"));
+  assert(
+    run(
+      "!buildingApplies('special') && !buildingApplies('limited1') && !buildingApplies('timing1') && !needsClassCost(at)",
+    ),
+  );
+  assert(
+    run(
+      "values[at+'.hasPropertyAtYearEnd']='true';needsClassCost(at)&&buildingApplies('limited1')&&!buildingApplies('limited3')",
+    ),
+  );
+  assert(
+    run(
+      "values[at+'.hasPropertyAtYearEnd']='false';counts[at+'.dispositions']=2;buildingApplies('timing1.2')&&!buildingApplies('timing1.1')&&!buildingApplies('limited1')",
+    ),
+  );
+  assert(run("values['farmCca.specialAcquisition']='true';buildingApplies('limited1')"));
+  assert(run("values[at+'.additions']='50';buildingApplies('timing1.1')"));
+  assert(
+    run(
+      "values[sale+'.proceeds']='70000';!buildingApplies('timing1')&&!buildingApplies('limited1')&&!buildingApplies('earlier')",
+    ),
+  );
+  assert(
+    run(
+      "reset(examples.findIndex(e=>e.path.startsWith('farm-building/01-'))); !buildingApplies('earlier')&&!movedPrice(0)",
+    ),
+  );
+  const parts = run("preview.confirmations.farmCca['farmBuildingChecks.full'].parts");
+  for (const [prefix, rule] of [
+    ['No one connected to me sold', 'earlier'],
+    ['No building in this class', 'limited1'],
+    ['In the 3 years', 'earlier'],
+  ])
+    assert(parts.some(([text, tick, tag]) => text.startsWith(prefix) && tick && tag === 'building:' + rule));
 });

@@ -243,7 +243,8 @@ export function checkInput(raw: unknown): InputCheck {
   if (reasons.length > 0 || !isCoveredYear(input)) {
     return deepFreeze({ status: 'unsupported', unsupportedInput: input, reasons });
   }
-  checkFarmLand(reader, input);
+  const sale = checkFarmLand(reader, input);
+  if (sale) return deepFreeze({ status: 'unsupported', unsupportedInput: input, reasons: [sale] });
   if (reader.problems.length) return deepFreeze({ status: 'invalid', problems: reader.problems });
   return deepFreeze({ status: 'supported', input, warnings: findWarnings(input) });
 }
