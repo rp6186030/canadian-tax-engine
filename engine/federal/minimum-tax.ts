@@ -99,6 +99,8 @@ export const T691_T1_LINES = {
   '23200': 'used', // Part 1 row 2 and Part 9 row 1: only the OAS recovery is excluded
   '22400': 'stops', // Part 9, row 14
   '25600': 'stops', // row 17
+  // #224: 13800 and 15800 enter 19700 before rows 15 and 21. No separate
+  // add-back for the principal residence exemption. See docs/home-sale-2025.md.
   // T1436 row 17 reduces 19700 and 12700 before rows 15 and 21. T1 21699 is
   // information only. Line 21700 enters signed row 1 via 23400, with no add-back.
   '12700': 'used', // row 21, paired with Schedule 3 line 19700 on row 15

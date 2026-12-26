@@ -1938,6 +1938,105 @@
         "dateChecked": "2026-12-23"
       }
     },
+    "residencePriorYear": {
+      "kind": "multiplier",
+      "description": "Last year before the separate post-1981 designation and ownership counts",
+      "multiplier": "1981",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf",
+        "form": "T2091(IND) E (25)",
+        "location": "Pages 2 and 3, lines 1 and 5",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "residenceExtraYear": {
+      "kind": "multiplier",
+      "description": "Extra year in the exemption for a resident in the year of acquisition",
+      "multiplier": "1",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf",
+        "form": "T2091(IND) E (25)",
+        "location": "Page 3, line 20 and page 4, Note",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "residenceFamilyAge": {
+      "kind": "multiplier",
+      "description": "Age limit for children and the additional family confirmation",
+      "multiplier": "18",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf",
+        "form": "T2091(IND) E (25)",
+        "location": "Page 2, Section 1, Designation",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "residenceLandHectares": {
+      "kind": "multiplier",
+      "description": "Usual limit on land included with a principal residence, in hectares",
+      "multiplier": "0.5",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 6, What is a principal residence",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "homeHoldingDays": {
+      "kind": "multiplier",
+      "description": "Consecutive days to rule out a flipped property under Part 1",
+      "multiplier": "365",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf",
+        "form": "5000-S3 E (25)",
+        "location": "Page 1, Part 1, line 17905",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "homeSeparationDays": {
+      "kind": "multiplier",
+      "description": "Minimum days apart before the sale for the relationship breakdown exception",
+      "multiplier": "90",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf",
+        "form": "5000-S3 E (25)",
+        "location": "Page 2, line 17906, box 3",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "homeRelocationKm": {
+      "kind": "multiplier",
+      "description": "Minimum distance closer in kilometres for the eligible relocation exception",
+      "multiplier": "40",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf",
+        "form": "5000-S3 E (25)",
+        "location": "Page 2, line 17906, box 6",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "residencePartnerYear": {
+      "kind": "multiplier",
+      "description": "First year of the current common-law partner definition for designations",
+      "multiplier": "2001",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf",
+        "form": "T2091(IND) E (25)",
+        "location": "Page 1, Definitions and Note",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "propertyLossWindowDays": {
+      "kind": "multiplier",
+      "description": "Calendar days before and after a sale for the superficial loss test",
+      "multiplier": "30",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 5, Superficial loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "personalUsePropertyFloor": {
       "kind": "amount",
       "description": "Minimum proceeds and adjusted cost base for ordinary personal-use property in the Schedule 3 screening question",

@@ -82,6 +82,9 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   }
   // Each value was just read by the section of the same name, and none is undefined.
   const values = Object.fromEntries(sections) as SectionValues;
+  if (!otherYear) for (const sale of values.homeSales) {
+    if (sale.yearAcquired < birthYear) reader.fail(`homeSales[${sale.index}].yearAcquired`, 'Check the year you acquired the property. It is before your year of birth.');
+  }
   // Empty groups cannot turn one active statement into two. If the shared
   // costs are all we have, require an unambiguous choice of business.
   const selfEmployment = businessEntry(reader, values);
