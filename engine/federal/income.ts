@@ -7,7 +7,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
-import { beforeLossClaims } from './security-options';
+import { lossColumnDeductions } from './security-options';
 import { farmCarry } from './farm-loss';
 import { checkBusinessLoss } from './self-employment';
 import { checkRentalLoss } from './rental';
@@ -126,7 +126,7 @@ export function calculateIncome(
       `${show(row57.amount)} minus ${show(l25700.amount)}, not below zero`, [row57, l25700]);
   }
 
-  checkLosses(l23400.amount, l23500.amount, beforeLossClaims(draft));
+  checkLosses(l23400.amount, l23500.amount, lossColumnDeductions(draft));
   return {
     lines,
     employmentIncome: l10100,

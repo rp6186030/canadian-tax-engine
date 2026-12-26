@@ -106,13 +106,13 @@ export const INCOME_QUESTIONS = {
     ask: [
       'Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.',
       'Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.',
-      '- You received a foreign pension, income from a U.S. individual retirement account (IRA) or a payment from a retirement compensation arrangement (T4A-RCA).',
+      '- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).',
       '- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).',
-      '- You received a payment because someone other than your spouse or common-law partner died.',
+      '- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.',
       '- You want to deduct past-service pension contributions on your 2025 return.',
       '- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.',
     ].join('\n'),
-    message: 'Foreign pensions, U.S. IRAs, retirement compensation arrangements, transfers, death payments, past-service contributions and other unentered pension details need a separate review.',
+    message: 'U.S. IRAs and 401(k) plans, retirement compensation arrangements, transfers, death payments, past-service contributions and other unentered pension details need a separate review.',
   },
   rrifExceptions: {
     code: 'RRIF_EXCEPTIONS', cra: 'T4RIF, page 2 and Form T2205', lines: [],
@@ -193,8 +193,8 @@ export const INCOME_QUESTIONS = {
     ask: [
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.',
       '- You received a T5013 or T4PS slip, royalties or investment income outside the T3, interest, dividend and Schedule 3 amounts entered here.',
-      '- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
-      '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, support payments and Schedule 3 amounts entered here.',
+      '- You had foreign employment, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
+      '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, pensions, support payments and Schedule 3 amounts entered here.',
       '- You already reported an amount you are entering on an earlier return. ' + earlierT4a,
     ].join('\n'),
     message: 'Check for unsupported slips, foreign income outside the entries covered here or income reported in an earlier year. BrightTax cannot include these amounts. ' + earlierT4a,

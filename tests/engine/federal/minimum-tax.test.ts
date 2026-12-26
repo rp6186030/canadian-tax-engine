@@ -142,9 +142,18 @@ describe('the list of T1 lines that Form T691 names', () => {
     expect(() => check({ '23200': amount })).toThrow('T1 line 23200 outside T4A(OAS) box 20');
   });
 
+  test('25600 for pensions reaches signed row 1 through 25700 only, never capital gains on row 17', () => {
+    // T691 pp1–2: 100 less 15 of treaty-exempt pension. No Schedule 3 gain.
+    const lines = { '23400': '100.00', '25700': '15.00' };
+    const pension = check({ ...lines, '25600': '15.00' });
+    expect(pension).toEqual(check(lines));
+    expect(pension.part1[1]).toBe($('85.00'));
+    expect(pension.part1[17] ?? 0).toBe(0);
+  });
+
   // Line 23200 is restricted to repayments already taken off at 23400, with no add-back.
   // Lines 23600 and 26000 are rebuilt by row 1 without their floors, so they are not read.
-  test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '23200' && line !== '23600' && line !== '26000').map(([line]) => line))(
+  test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '23200' && line !== '25600' && line !== '23600' && line !== '26000').map(([line]) => line))(
     'line %s is used', line => {
       const lines = { '23400': '300000.00', '40400': '9000.00' };
       expect(check({ ...lines, [line]: '1234.00' })).not.toEqual(check(lines));

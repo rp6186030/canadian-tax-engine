@@ -5,6 +5,7 @@ import { rentalPrices } from '../federal/rental-sale';
 import { homeSaleRows } from '../federal/home-sale';
 import { farmForm } from '../federal/farming';
 import { businessForm } from '../federal/self-employment';
+import { foreignPayments, treatyDeduction } from '../federal/foreign-pension';
 import { pensionAmounts } from '../federal/pensions';
 import { rentalForm } from '../federal/rental';
 import { awardAmounts } from '../federal/scholarships';
@@ -148,8 +149,12 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const business = input.selfEmployment || input.farming;
   const { eligible, other, annuities } = pensionAmounts(input, file, shares.rrif);
   const entry = ({ input, amount }: { input: string; amount: number }) => ({ field: input, amount: BigInt(amount) });
+  const gross = [...eligible, ...foreignPayments(input)].map(entry);
+  const overflow = sumProblem(gross);
+  if (overflow) return overflow;
+  const credit = [...gross, { field: 'foreignPensions', amount: -BigInt(treatyDeduction(input, file)?.amount ?? ZERO) }, ...annuities.map(entry)];
   const pensions: Entry[] = [
-    ...eligible.map(entry),
+    ...gross,
     { field: 't4aOas.box18', amount: BigInt(input.t4aOas?.box18 ?? ZERO) },
     { field: 't4aP.box20', amount: BigInt(input.t4aP?.box20 ?? ZERO) },
   ];
@@ -157,7 +162,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   if (split?.role === 'receiving' && split.splitAmount) {
     pensions.push({ field: 'pensionSplit.splitAmount', amount: BigInt(split.splitAmount) });
     // A loss could hide an oversized T1032 line 34 even when total income fits.
-    const problem = sumProblem([...eligible, ...annuities].map(entry).concat({
+    const problem = sumProblem(credit.concat({
       field: 'pensionSplit.pensionAmountFromSplit', amount: BigInt(split.pensionAmountFromSplit),
     }));
     if (problem) return problem;
@@ -244,7 +249,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   if (fund2) t4aIncome.push({ field: 'agriInvest.fund2', amount: BigInt(fund2) });
   // A rental loss can hide overflow in 13000, D1 line 31400 row 8 or Schedule 6 line 5.
   if (rental) {
-    const otherProblem = sumProblem([...allowances, ...t4aIncome]) ?? sumProblem([...eligible, ...annuities].map(entry));
+    const otherProblem = sumProblem([...allowances, ...t4aIncome]) ?? sumProblem(credit);
     if (otherProblem) return otherProblem;
   }
   if (input.t4aSlips.some(slip => slip.box105)) {

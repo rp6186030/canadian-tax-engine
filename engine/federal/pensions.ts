@@ -5,6 +5,7 @@ import { eligibleT4a, T4A_PENSION_BOXES } from '../input/sections/pensions';
 import type { SupportedTaxInput } from '../input/types';
 import { add, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
+import { foreignPayments, treatyDeduction } from './foreign-pension';
 import { FED_LINES } from './fed-lines';
 import { paymentSources, paymentSum, planPayments, spousalForm, writtenShare, type Payment } from './spousal-plan';
 import { addLines, ratesFor, show, worksheet, type LineAmount } from './worksheet';
@@ -48,16 +49,18 @@ export const pensionIncome = (line: '11500' | '13000'): AddedLine => (input, fil
   const share = line === '11500' ? spousalForm(input, draft.lines).rrif : writtenShare(draft, '22');
   const { eligible, other } = pensionAmounts(input, files.federal, share);
   const pensions = line === '11500' ? eligible : other;
-  const entries = line === '11500' ? eligible : [...draft.fed('13000'), ...other];
+  const foreign = line === '11500' ? foreignPayments(input) : [];
+  const entries = line === '11500' ? [...eligible, ...foreign] : [...draft.fed('13000'), ...other];
   if (!entries.length) return null;
   const sources = paymentSources(entries);
+  for (const item of foreign) sources.push({ input: item.conditions });
   if (pensions.length) {
     sources.push(...ageSources, { input: 'pensionFromSpouseDeath' });
     for (const payment of pensions) if (payment.plan) sources.push({ input: payment.plan });
   }
   const label = line === '11500' ? 'Other pensions and superannuation' : FED_LINES['13000'];
   return worksheet(input.taxYear, 'T1', undefined, draft.lines).money(line, label, add(...entries.map(e => e.amount)),
-    paymentSum(entries, 'Sum of slips: '), sources);
+    paymentSum(entries, foreign.length ? 'Pension income before treaty deductions: ' : 'Sum of slips: '), sources);
 };
 
 export function pensionWorksheet(input: SupportedTaxInput, federal: RateFile, draft: Draft) {
@@ -68,8 +71,9 @@ export function pensionWorksheet(input: SupportedTaxInput, federal: RateFile, dr
   const one = w.money('1', 'Amount from line 11500 of your return', pension?.amount ?? ZERO,
     pension ? 'T1 line 11500' : 'Line 11500 is blank', pension ? [pension] : [{ input: 't4aSlips' }, { input: 't4rifSlips' }]);
   const exclusions = [{ input: 'questions.pensionIncome' }];
+  const treaty = treatyDeduction(input, federal);
   const two = w.money('2', 'Foreign pension income included in the amount on line 11500 of your return and deducted on line 25600 of your return',
-    ZERO, 'No foreign pension income', exclusions);
+    treaty?.amount ?? ZERO, treaty?.working ?? 'No foreign pension income', treaty?.sources ?? exclusions);
   const three = w.money('3', 'Income from a U.S. individual retirement account (IRA) included in the amount on line 11500 of your return',
     ZERO, 'No U.S. IRA income', exclusions);
   const four = w.money('4', 'Amounts from a registered retirement income fund (RRIF) or a pooled registered pension plan (PRPP) included in the amount on line 11500 of your return and transferred to a registered retirement savings plan (RRSP), a RRIF, a PRPP, or an annuity',
