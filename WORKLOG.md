@@ -1677,3 +1677,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Corrected return 06's CCB Annual row to $13,513.03. The annual estimate averages the 12 annualized row 20 amounts.
 - Tested: Checked the CRA's three-child example and recalculated the amount in exact cents. Confirmed that the other fixture rows were unchanged.
 - Left or unclear: The README's $13,512.96 is the sum of the 12 dated payments. This recheck covered only the CCB Annual fixture row.
+
+### 2026-12-25 19:05 - #224 - Codex gpt-6.3-astra - builder
+- Did: Revised the sale, moving, rental and business questions after review. Clarified transfers, acquisition dates, selling costs, minor income use, acreage and December 31 purchases. Limited the 1994 question to owners at the time and added a reminder for families designating every year.
+- Tested: Both type checks and all 5,214 tests passed. Compared 539 returns with 10cdac7. All 79,851 tax lines, 2,536 benefit lines and outcomes matched. Only the checklist for home sale 01 changed.
+- Left or unclear: Ready for recheck. The CRA guidance did not settle when the holding period starts for a self-built home. The limit for widowed co-owners stays for a separate issue.

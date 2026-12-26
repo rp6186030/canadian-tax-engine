@@ -117,7 +117,7 @@ export const homeSales: Section<readonly HomeSale[]> = {
       }));
       if (s.designatedYears.length && !s.designationConfirmed) reasons.push(reasonAt(at + 'designationConfirmed', {
         code: 'RESIDENCE_DESIGNATION', cra: 'T2091(IND), Section 1',
-        message: 'Check which years qualify and whether your family designated another home. BrightTax needs a confirmed designation.',
+        message: 'BrightTax needs every point about the chosen years confirmed. Check which years qualify, whether your family designated another home, whether you acquired the property on December 31 and whether the lot is over 0.5 hectare. If the date or lot size is the problem, BrightTax cannot estimate this sale, but you may still qualify for the exemption. Do not remove the years just to get a number, because that taxes the whole gain. Check Guide T4037, chapter 6.',
       }));
       if (!s.held365Days && !s.lifeEvents.length) reasons.push(reasonAt(at + 'lifeEvents', {
         code: 'FLIPPED_PROPERTY', cra: 'Schedule 3, lines 17905 and 17906',
@@ -128,11 +128,15 @@ export const homeSales: Section<readonly HomeSale[]> = {
   },
   warnings(sales, field) {
     const notes: Warning[] = [];
-    if (designationBox(sales)) notes.push({ code: 'REPORT_RESIDENCE', field,
+    const hasDesignation = sales.some(s => s.designatedYears.length);
+    if (hasDesignation) notes.push({ code: 'REPORT_RESIDENCE', field,
       message: 'Report the sale on Schedule 3 even if the entire gain is exempt. Complete a separate Form T2091(IND) for each home you designate. Keep it if you file online. Sign it and attach it if you file on paper. If you missed or misstated a designation, ask the CRA about correcting it promptly. A late designation may carry a penalty.' });
     if (sales.some(s => s.type === 'home' && s.designatedYears.length < year - s.yearAcquired + 1)) notes.push({
       code: 'CHECK_RESIDENCE_YEARS', field,
       message: 'Check your choice of years before filing. Designating more eligible years may reduce a gain, but your family cannot use those years for another home. The extra year may already cover the whole gain.' });
+    else if (hasDesignation) notes.push({
+      code: 'CHECK_RESIDENCE_YEARS', field,
+      message: 'Your family cannot designate another home for any year you designated this home, even if you sell the other home later.' });
     return notes;
   },
   feeds: () => [],

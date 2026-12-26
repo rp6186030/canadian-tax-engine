@@ -7,10 +7,10 @@ test('T4037 definitions, chapter 2 lines 5 and 9, folio 2.29 and T2091 Section 1
 - Choose personal land for vacant land used mainly by you or your family for enjoyment.
 - Choose investment land for vacant land you held for growth in value, even if you sold it at a loss.
 - For other sales, including a house held only as an investment, or if unsure, leave the sale out here and answer yes to the capital gains question about other property.`);
-  expect(q.yearAcquired).toBe('In what year did you acquire the property? If you built a home on land you already owned, use the year you acquired the land.');
+  expect(q.yearAcquired).toBe('In what year did you become the owner of the property? If you built a home on land you already owned, use the year you became the owner of the land. If you agreed to buy a home before it was built, use the year ownership passed to you, not the year you signed the agreement.');
   expect(q.proceeds).toBe('What was the sale price before expenses? Enter only your share of every amount in Canadian dollars, even if you owned the property with someone else.');
   expect(q.adjustedCostBase).toBe('What was your adjusted cost base? Usually this is the purchase price plus buying costs and capital improvements. Leave out maintenance and repairs.');
-  expect(q.outlaysAndExpenses).toBe('What did you spend to sell the property? Include selling commissions and legal fees. Enter 0.00 if you had no selling costs.');
+  expect(q.outlaysAndExpenses).toBe('What did you spend to sell the property? Include selling commissions and legal fees. Leave out any selling costs you claim as moving expenses on line 21900, because you can count each cost only once. Enter 0.00 if you have none to enter.');
 });
 
 test('common limits, T4037 chapter 6 incidental use and chapter 5 superficial loss only where relevant', () => {
@@ -18,14 +18,15 @@ test('common limits, T4037 chapter 6 incidental use and chapter 5 superficial lo
 - The property was in Canada. You owned it directly, alone or with others. You were a Canadian tax resident the whole time you owned it.
 - You sold your entire interest at fair market value in 2025. You did not buy it for quick resale or sell it as a business.
 - This was not farm property or property held through a trust or partnership.
-- You did not inherit the property or receive it as a gift or a transfer from a spouse or common-law partner.
-- You did not transfer it to a spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.
+- You did not inherit any part of the property or receive any part of it as a gift or a transfer from a current or former spouse or common-law partner.
+- You did not transfer any part of it to a current or former spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.
 - While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.
 - There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.
-- You do not need a 1971 valuation (V-Day). Neither you nor your spouse or common-law partner made a 1994 capital gains election for this property on Form T664 or T664(Seniors).
+- If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).
 `;
   expect(saleConditions('home')).toBe(common + `For a home or cottage, also confirm these points.
 - You or your family used it mainly as a home or vacation home. It was never mainly a rental or business property.
+- If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.
 - If you earned income from it, that use was minor and you made no structural changes for it. With no CCA claim, this minor use does not count as a change of use or a sale of rental or business property.`);
   expect(saleConditions('personalLand')).toBe(common + 'For personal land, confirm it was mainly for personal use and never rented or used for business. Include land sold with a home in the home sale only.');
   expect(saleConditions('investmentLand')).toBe(common + `For investment land, confirm it was never rented or used for business or personal enjoyment.

@@ -363,7 +363,7 @@ describe('entries, limits and privacy', () => {
 - You rented property outside Canada or used a tax shelter.
 - You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.
 - Did you start renting a home you used to live in, move into a former rental, or otherwise change its use in 2025? Include changes affecting only part of a home. For a small rental use of your own home, answer no for this point if you made no structural changes to rent it out and you claim no CCA on the building. An actual change of use may have to be reported even with no CCA claim.
-- Did you sell, trade in or give away rental property, or receive compensation you must report as proceeds on Form T776, such as for destroyed or stolen property? Answer yes even if you claim no CCA.
+- Did you sell, trade in or give away rental property, or receive compensation you must report as proceeds on Form T776, such as for destroyed or stolen property? Answer yes even if you claim no CCA. Leave out a home you entered in the home and land section if its rental or business use was minor, you made no structural changes for that use and nobody claimed CCA on it.
 - You have to add past CCA back to income or deduct a terminal loss. Check this if you no longer own anything in a class that still has a balance.
 - You want to claim motor vehicle expenses for your rentals. Answer no for costs you leave out.
 - You rented part of your home and have yet to split shared costs between rental and personal use.
