@@ -13,7 +13,7 @@ from oracle import (AGRI_ALLOWABLE_LINES, AGRI_INCOME_LINES, AGRI_OTHER_LINES,
                     calculate, cents, clergy_residence, cpp_months,
                     cca_columns, dividend_box_error, eligible_pension_withholding, equipment_cca_columns,
                     joint_investment_activity, joint_slip, money, pension_split_limit, positive,
-                    RENTAL_BUILDINGS, rental_groups, rental_ownership, rental_property_rows, rounded, schedule_3, t777, times)
+                    RENTAL_BUILDINGS, rental_groups, rental_ownership, rental_property_rows, rounded, schedule_3, t2205, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
@@ -27,7 +27,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
-         "joint investments", "home from spouse", "rental sale")
+         "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -521,6 +521,67 @@ def cpp_election(status="none", month=None, all_year=True):
 def t4rsp(meets_conditions=True, **values):
     return {**dict.fromkeys(RRSP_BOXES, "0.00"), **amounts(**values),
             "hasOtherAmounts": False, "meetsConditions": meets_conditions}
+
+
+def spousal_plan(contributions=None, *, prior=None, rrsp=0, rrif=0, confirmed=True):
+    received = None if contributions is None else amounts(**{
+        f"contributions{year}": amount for year, amount in zip((2023, 2024, 2025), contributions, strict=True)
+    }) | {"prior": prior}
+    return amounts(line10=rrsp, line21=rrif) | {"received": received, "meetsConditions": confirmed}
+
+
+def spousal_rrif(income, excess, withheld=0):
+    return rif(income, withheld=withheld) | {"spousal": True, "box24": None if excess is None else dollars(excess)}
+
+
+def rdsp_amounts(inputs, income=0, repaid=0, withheld=0):
+    if income or withheld:
+        inputs.setdefault("t4aSlips", []).append(t4a(withholding=withheld, **amounts(box131=income)))
+    if repaid:
+        inputs["rdspRepayment"] = confirmation(amount=repaid)
+
+
+def sample_rdsp(inputs, parts, index, *, partner_fields=True):
+    profile, mode = divmod(index, 7)
+    if mode < 4:
+        income, repaid = ((450007, 0), (0, 65103), (1600007, 47003), (47003, 1200007))[mode]
+        rdsp_amounts(inputs, income, repaid, withheld=income // 10)
+        parts.append("RDSP")
+    if partner_fields and (other := inputs.get("partner")) and (mode in (0, 2, 4, 5)):
+        income, repaid = ((900013, 0), (750007, 111007), (0, 45001))[profile % 3]
+        other.update(amounts(rdspIncome=income, rdspRepayment=repaid))
+        if "RDSP" not in parts:
+            parts.append("RDSP")
+
+
+def add_spousal_withdrawals(inputs, profile, *, for_couple=False):
+    mode = profile % 3
+    if mode != 1:
+        inputs.setdefault("t4rspSlips", []).append(t4rsp(box22=250003, box30=50001) | {"spousal": True})
+    if mode != 0:
+        # Include the whole box 16 while using the excess for attribution.
+        taxed = 0 if for_couple and inputs.get("pensionSplit", {}).get("role") == "transferring" else 75003
+        inputs.setdefault("t4rifSlips", []).append(spousal_rrif(880007, 350003, taxed))
+    if inputs.get("partner") is None:
+        return
+    used_before = profile % 4 == 0
+    prior = amounts(available2021=50001, available2022=130001, attributed2023=110003, attributed2024=190009) if used_before else None
+    contributions = ((170003, 240001, 120001), (0, 0, 350003), (1, 0, 0), (0, 0, 0))[profile // 3 % 4]
+    if used_before:
+        contributions = (290003, 240001, 120001)
+    inputs["spousalPlan"] = spousal_plan(contributions, prior=prior)
+
+
+def sample_spousal_plan(inputs, parts, index):
+    profile, mode = divmod(index, 5)
+    if mode in (0, 1, 2):
+        add_spousal_withdrawals(inputs, profile)
+        parts.append("spousal plan")
+    if mode in (1, 3) and inputs.get("partner"):
+        plan = inputs.setdefault("spousalPlan", spousal_plan())
+        plan.update(amounts(line10=101003 if profile % 3 != 1 else 0, line21=181007 if profile % 3 != 0 else 0))
+        if "spousal plan" not in parts:
+            parts.append("spousal plan")
 
 
 def rental(rents=0, other_income=0, personal=0, meets_conditions=True, **expenses):
@@ -2528,6 +2589,8 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
     inputs.update(maritalStatus=status, statusChangedIn2025=False, partner=None)
     if status not in ("married", "commonLaw"):
+        sample_spousal_plan(inputs, parts, index)
+        sample_rdsp(inputs, parts, index)
         if children and index % 3 == 0:
             child_income = (0, 194899, 194900, 194901, 1612899, 1612900, 1612901,
                             2143999, 2144000, 2144001)[index // 16 % 10]
@@ -2563,6 +2626,8 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
             parts.append("private pensions")
     inputs["partner"] = partner(net, claim=index % 7 != 0)
     parts.append("partner")
+    sample_spousal_plan(inputs, parts, index)
+    sample_rdsp(inputs, parts, index)
     if caregiver:
         inputs["partner"]["caregiver"] = True
         parts.append("infirm adults")
@@ -3015,6 +3080,100 @@ def minimum_tax_seed(profile):
         {"type": "shares", **amounts(proceeds=5413211 + profile, adjustedCostBase=120001, outlaysAndExpenses=321)}]}
     inputs["employmentExpenses"] = employment(legalFees=dollars(profile * 100003))
     return inputs
+
+
+def spousal_plan_boundaries():
+    base = {"birthYear": 1960, "birthMonth": 6, "maritalStatus": "married",
+            "partner": partner(3000000, claim=False)}
+    part1 = {"t4rspSlips": [t4rsp(box22=300001, box30=49101) | {"spousal": True}]}
+    part2 = {"t4rifSlips": [spousal_rrif(700007, 350003, 70001), spousal_rrif(250015, None)]}
+    parts = ["spousal plan"]
+    for year in (1960, 1961):
+        for role, slips in (("RRSP", part1), ("RRIF", part2), ("both", part1 | part2)):
+            limit = (300001 if role != "RRIF" else 0) + (350003 if role != "RRSP" else 0)
+            for delta in (-1, 0, 1):
+                for copied in (False, True):
+                    plan = spousal_plan((0, limit + delta, 0), rrsp=300007 if copied else 0,
+                                        rrif=190003 if copied else 0)
+                    yield f"T2205 {role} age {2025-year}, room delta {delta:+d}, copies {copied}", (
+                        base | {"birthYear": year, "spousalPlan": plan} | deepcopy(slips)), parts
+    for attributed in (170000, 170001, 170002):
+        prior = amounts(available2021=90000, available2022=80000, attributed2023=170001, attributed2024=attributed)
+        inputs = base | part1 | part2 | {"spousalPlan": spousal_plan((270001, 110002, 140001), prior=prior)}
+        yield f"T2205 earlier payments with 2024 attribution {attributed}", inputs, parts
+    for status in ("single", "widowed", "divorced", "separated"):
+        yield f"Former partner or no current partner, {status}", (
+            base | part1 | part2 | {"maritalStatus": status, "partner": None}), parts
+    yield "Spousal annuity and minimum do not need T2205", base | {
+        "t4rspSlips": [t4rsp(box16=160001, box27=310005, box30=10003) | {"spousal": True}],
+        "t4rifSlips": [spousal_rrif(503001, 0, 91103)]}, parts
+    yield "Recent contributions all zero", base | part1 | part2 | {"spousalPlan": spousal_plan((0, 0, 0))}, parts
+    yield "T2205 missing contributions", base | part1, parts
+    yield "T2205 conditions not confirmed", base | part1 | {"spousalPlan": spousal_plan((1, 0, 0), confirmed=False)}, parts
+    for year in (1960, 1961):
+        for withheld in (0, 70001):
+            inputs = base | part1 | {"birthYear": year, "pensionSplit": split_transferring(300001, 12),
+                "t4aSlips": [t4a(withholding=205001, **amounts(box016=1200001))],
+                "t4rifSlips": [spousal_rrif(600001, 300001, withheld)],
+                "spousalPlan": spousal_plan((0, 450001, 0))}
+            yield f"T1032 and T2205 age {2025-year}, RRIF withholding {withheld}", inputs, [*parts, "pension split transferring"]
+
+
+def rdsp_boundaries():
+    senior = {"birthYear": 1955, "birthMonth": 6, "t4aOas": oas(800003, recovered=7001)}
+    for program, threshold in (("EI", 8212500), ("OAS", 9345400), ("25000", 9345400)):
+        for trigger in ("printed", "adjusted"):
+            for delta in (-1, 0, 1, 4):
+                inputs = deepcopy(senior) if program != "EI" else {
+                    "birthYear": 1984, "birthMonth": 6, "t4eSlips": [ei(410003, 410003, rate="30%")]}
+                if program == "25000":
+                    inputs["t4aOas"]["box21"] = "125.00"
+                # Each trigger is beyond the other by $200.01 at the boundary.
+                gap = 20001 if trigger == "printed" else -20001
+                income, repaid = 70000 + gap, 70000
+                rdsp_amounts(inputs, income, repaid, withheld=6503)
+                baseline, _ = calculate(inputs)
+                target = threshold + delta + (gap if trigger == "adjusted" else 0)
+                inputs["otherInterest"] = amounts(noSlip=target - baseline["T1", "", "23400"],
+                                                  creditedNotReceived=0, onTaxRefund=0)
+                yield f"RDSP {program} {trigger} income test {delta:+d} cents", inputs, ["RDSP", program]
+    base = {"birthYear": 1984, "birthMonth": 6, "maritalStatus": "married",
+            "t4Slips": [t4(3000001)], "medicalExpenses": medical_claim(800007),
+            "canadaWorkersBenefit": worker(disability=True) | {"partner": cwb_partner(1300000)},
+            "disabilityAmount": {"meetsConditions": True}, "dependentChildren": [dependent_child(claim="none")]}
+    base["canadaWorkersBenefit"]["hasEligibleDependant"] = True
+    for own in ((0, 0), (2000001, 0), (0, 3500000), (800000, 1600007)):
+        for other in ((0, 0), (850007, 0), (0, 500003), (680001, 125003)):
+            inputs = deepcopy(base)
+            inputs["partner"] = partner(1700000, claim=False) | amounts(rdspIncome=other[0], rdspRepayment=other[1])
+            rdsp_amounts(inputs, *own)
+            inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 5, approval="all")])
+            yield f"RDSP family receipts and repayments {own}, {other}", inputs, ["RDSP", "benefits"]
+    for delta in (-1, 0, 1):
+        for claim in ("credit", "supplement", "benefits"):
+            inputs = deepcopy(base)
+            inputs["partner"] = partner(0, claim=False) | amounts(rdspIncome=90001, rdspRepayment=90001 + delta)
+            if claim != "credit":
+                del inputs["canadaWorkersBenefit"]
+            if claim != "supplement":
+                del inputs["medicalExpenses"]
+            inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 5)])
+            yield f"Partner RDSP net signed test {delta:+d} cents for {claim}", inputs, ["RDSP", "benefits"]
+    yield "Positive RDSP repayment needs confirmation", {
+        "birthYear": 1980, "birthMonth": 6, "rdspRepayment": {"amount": "0.01", "meetsConditions": False}}, ["RDSP"]
+    yield "RDSP repayment zero needs no confirmation", {
+        "birthYear": 1980, "birthMonth": 6, "rdspRepayment": {"amount": "0.00", "meetsConditions": False}}, ["RDSP"]
+    for split_tax in (0, 50007):
+        inputs = senior | {"maritalStatus": "married", "partner": partner(800001, claim=False),
+                           "t4aSlips": [t4a(withholding=split_tax, **amounts(box016=1200001, box131=2200001))],
+                           "pensionSplit": split_transferring(300001, 12)}
+        yield f"RDSP and lifetime pension on one slip, withholding {split_tax}", inputs, ["RDSP", "pension split transferring"]
+    for repaid in (0, 7):
+        for delta in (-1, 0, 1):
+            inputs = {"birthYear": 1980, "birthMonth": 6, "businessInvestmentLoss": investment_loss(200)}
+            rdsp_amounts(inputs, 100 + repaid + delta, repaid)
+            yield f"T1A Part 2 RDSP after repayment {repaid} cents, carry delta {delta:+d}", inputs, [
+                "RDSP", "business investment loss"]
 
 
 def aim_with_interest(inputs, target, row, form="T1", part="", **features):
@@ -5209,6 +5368,34 @@ def cwb_work(rows):
     return sum(rows["T1", "", row] for row in ("10100", "10400", "13010")) + max(0, rows["T1", "", "27"])
 
 
+def paired_spousal_plan(people, index, pension, eligible_tax, amount, months, lifetime):
+    if index % 5 == 4:
+        return
+    recipient_index = index % 2
+    recipient, contributor = people[recipient_index], people[1 - recipient_index]
+    add_spousal_withdrawals(recipient, index, for_couple=True)
+    (rrsp, rrif_share), _ = t2205(recipient, Ledger())
+    contributor["spousalPlan"] = spousal_plan(rrsp=rrsp, rrif=rrif_share)
+    giver, receiver = people
+    if giver["birthYear"] > 1960:
+        return
+    if recipient_index == 0:
+        rrif_added = boxes([giver["t4rifSlips"][-1]], "box16") - rrif_share if index % 3 else 0
+    else:
+        rrif_added = rrif_share
+    if not rrif_added:
+        return
+    tax = times(eligible_tax, amount, pension + rrif_added)
+    receiver["pensionSplit"]["taxDeducted"] = dollars(tax)
+    eligible = money(receiver["pensionSplit"], "pensionAmountFromSplit")
+    own = boxes(receiver["t4aSlips"], "box016")
+    if receiver["birthYear"] > 1960 and own < LIMITS["pension_amount_caps"][0] and (
+            lifetime < LIMITS["pension_split_note_1_threshold"]):
+        _, cap = pension_split_limit(lifetime, months)
+        eligible = min(eligible, cap)
+    receiver["pensionSplit"]["pensionAmountFromSplit"] = dollars(eligible)
+
+
 def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb,
                            business_vehicle=False, child_disability=False, other_dependants=True,
                            adult_dependants=True, infirm_adults=True, net_capital_losses=True, foreign_income=True,
@@ -5332,6 +5519,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
         sample_non_capital_loss(data, index * 2 + i, non_capital_losses, paired=True)
         sample_clergy_residence(data, [], index * 2 + i)
+        sample_rdsp(data, [], index * 2 + i, partner_fields=False)
+    paired_spousal_plan((giver, receiver), index, raw_eligible, tax_eligible, amount, month, lifetime)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
     with_adult_claims = adult_dependants and (with_children or index % 3 == 1)
     if with_other_claims or with_adult_claims:
@@ -5358,6 +5547,11 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
     # Schedule 5 page 2 permits only one claim per couple for the year.
     giver["partner"] = partner(receiver_net, claim=index % 3 == 0 and giver_net >= receiver_net)
     receiver["partner"] = partner(giver_net, claim=index % 3 == 0 and giver_net < receiver_net)
+    for person, spouse in ((giver, receiver), (receiver, giver)):
+        income = boxes(spouse.get("t4aSlips") or (), "box131")
+        repaid = money(spouse.get("rdspRepayment"), "amount")
+        if income or repaid:
+            person["partner"].update(amounts(rdspIncome=income, rdspRepayment=repaid))
     if infirm_adults and index % 2 == 0:
         for data in (giver, receiver):
             if data["partner"]["claimPartnerAmount"]:
@@ -5631,6 +5825,16 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     if not inputs.get("pensionSplit"):
         empty["pensionSplit"] = None
         zero["pensionSplit"] = split_receiving(0, confirmed=False)
+    if not inputs.get("rdspRepayment"):
+        empty["rdspRepayment"] = None
+        zero["rdspRepayment"] = {"amount": "0.00", "meetsConditions": False}
+    if not inputs.get("spousalPlan"):
+        empty["spousalPlan"] = None
+        marked_withdrawal = any(slip.get("spousal") and money(slip, field)
+                                for key, field in (("t4rspSlips", "box22"), ("t4rifSlips", "box24"))
+                                for slip in inputs.get(key, ()))
+        if not marked_withdrawal:
+            zero["spousalPlan"] = spousal_plan(confirmed=False)
     if foreign_income:
         if not inputs.get("foreignIncome"):
             empty["foreignIncome"] = []
@@ -5733,9 +5937,12 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     if inputs.get("t4rifSlips"):
         split_rif = deepcopy(inputs)
         slip, *rest = split_rif["t4rifSlips"]
-        split_rif["t4rifSlips"] = [{field: dollars(cents(value) // 2) for field, value in slip.items()},
-                                   {field: dollars(cents(value) - cents(value) // 2) for field, value in slip.items()},
-                                   *rest]
+        left, right = slip.copy(), slip.copy()
+        for field in ("box16", "box22", "box24", "box28"):
+            if slip.get(field) is not None:
+                amount = cents(slip[field])
+                left[field], right[field] = dollars(amount // 2), dollars(amount - amount // 2)
+        split_rif["t4rifSlips"] = [left, right, *rest]
         result["split RRIF slips"] = split_rif
     return result
 
