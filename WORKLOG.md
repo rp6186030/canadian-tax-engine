@@ -1971,3 +1971,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Clarified who needs to confirm an earlier minimum tax balance or report a business outside Saskatchewan. Used the T691 special credit in the unused foreign tax reminder. Explained why the carrying charge split leaves tax unchanged when rentals made a profit. Updated the notes on when the engine stops.
 - Tested: Both type checks and all 5,613 tests passed. The reminder stays off when credits cover all $1,165.85 paid and appears when $25.89 is unused. Checked the rental message at break-even and verified that both ends of the charge range give zero on T691 Part 1 line 7 for a profit. No expected amounts changed.
 - Left or unclear: The mixed check still compares against the earlier refusal. Only its documentation changed.
+
+### 2026-12-25 21:05 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Clarified that rental carrying charges include the deductible part of a mortgage processing fee and exclude routine bank account fees. Updated the question, message, tests and notes.
+- Tested: Both type checks and all 5,614 tests passed. With a $600,000 share gain and a $7,500 rental loss, $2,500 of interest plus a $500 deductible fee gave $3,000, $0 and $3,000 on T691 Part 1 lines 5 to 7 and a balance owing of $128,483.09.
+- Left or unclear: No open wording questions. The calculation and all existing expected amounts are unchanged.

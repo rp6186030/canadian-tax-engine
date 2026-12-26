@@ -80,7 +80,7 @@ function calculate(draft: Draft, input: SupportedTaxInput, file: RateFile, credi
     message: 'Enter your share of rental carrying charges for Form T691. '
       + (draft.get('T1', '12600').amount > ZERO
         ? 'Your rentals made a profit overall. This breakdown changes only lines 5 and 6 on Form T691. Your tax stays the same. ' : '')
-      + 'Include qualifying interest, leave out bank fees and depreciation, and enter 0.00 if none apply. If unsure, check with the CRA.',
+      + 'Include the qualifying interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee. Leave out routine bank account fees and depreciation. Enter 0.00 if none apply. If unsure, check with the CRA.',
   });
   if (adjustment) throw new UnsupportedError({
     field: (restricted ? 'restrictedFarmLosses' : 'nonCapitalLosses') + '.rentalOrResource',

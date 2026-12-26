@@ -168,7 +168,7 @@ describe('T1A Part 2 and T691 Part 1', () => {
   }] };
   const possibleTax = { status: 'unsupported', reasons: [{
     code: 'RENTAL_MINIMUM_TAX', field: 'rentalIncome.minimumTaxCarryingCharges', cra: 'Form T691 Part 1, lines 5 to 7',
-    message: 'Enter your share of rental carrying charges for Form T691. Include qualifying interest, leave out bank fees and depreciation, and enter 0.00 if none apply. If unsure, check with the CRA.',
+    message: 'Enter your share of rental carrying charges for Form T691. Include the qualifying interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee. Leave out routine bank account fees and depreciation. Enter 0.00 if none apply. If unsure, check with the CRA.',
   }] };
   test.each([['99.99', -1, 1, 0], ['100.00', 0, 0, 0], ['100.01', 1, 0, 1]])(
     'rent %s against 100 in interest, including a one-cent loss and profit', (gross, net, adjustment, before) => {

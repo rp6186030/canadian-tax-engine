@@ -211,7 +211,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // row 7 = min(C, max(0, -N - G)). T4036 also lists interest under 9270 (phone
   // equipment, vacant land). Neither 8710 nor the combined personal share
   // identifies C. Use the whole loss as the upper bound (#99). Rows 5/6
-  // without an exact entry are a bound only. Do not print them. Bank fees and
+  // without an exact entry are a bound only. Do not print them. Routine bank account fees and
   // personal use can only reduce the true adjustment. Nothing downstream
   // decreases with row 7, and regular tax is independent of it.
   const rental = amount('12600');

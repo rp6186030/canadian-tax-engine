@@ -23,7 +23,8 @@ export const minimumTaxQuestions = {
     'How much of your rental expenses was interest or other carrying charges for Form T691?',
     '- Enter only your share for all your rentals after taking out personal use.',
     '- Include qualifying charges in lines 8710, 9270 and 9945 of Form T776. Count each charge once.',
-    '- Leave out bank service fees, loan principal and depreciation (CCA).',
+    '- Include interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee.',
+    '- Leave out routine bank account fees, loan principal and depreciation (CCA).',
     '- Enter 0.00 if none apply. If unsure, leave this blank and check Part 1, line 5 with the CRA.',
   ].join('\n'),
 };
