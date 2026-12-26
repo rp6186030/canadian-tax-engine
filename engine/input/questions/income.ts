@@ -283,10 +283,10 @@ export const INCOME_QUESTIONS = {
       '- You had gains or losses on a T5013 or T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.',
       '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
-      '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
+      '- You want to claim the Saskatchewan farm and small business capital gains tax credit. Count this even for a sale you entered under farm land sales.',
       '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from sales entered under rental sales, farm land sales or in the home and land section and items reported under farm or business equipment depreciation or business investment losses, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
     ].join('\n'),
-    message: 'These dispositions, gains or losses need calculations outside the supported Schedule 3 entries.',
+    message: 'BrightTax cannot calculate the Saskatchewan credit on Form T1237 or cover dispositions, gains or losses outside the supported Schedule 3 entries.',
   },
   capitalGainsSplitIncome: {
     code: 'CAPITAL_GAINS_SPLIT_INCOME', cra: 'Form T1206, pages 1, 2 and 6', lines: [],

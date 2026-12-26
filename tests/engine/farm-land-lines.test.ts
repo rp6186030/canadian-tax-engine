@@ -176,6 +176,10 @@ test('Chart A has separate instructions for a zero total, a loss and no T3 gain'
   expect(loss.lines('T1')).not.toContain('12700');
   expect(loss.lines('T1')).not.toContain('25400');
   expect(extra('60000.00').lines('T936', 'Chart A')).toEqual([]);
+  // Two non-qualified parcels at +10000 and -10000 still involve other gains and losses.
+  const offset = estimate({ farmLandSales: [parcel, other, { ...other, proceeds: '41000.00' }] });
+  expect(offset.amount('13800', 'Schedule 3')).toBe(0);
+  expect(offset.amount('14', 'T936', 'Chart A')).toBe(0);
   const more = extra('50000.00');
   more.check('T936', 'Chart A')('19', 0, 'Line 17 multiplied by the percentage on line 18', 'No T3 gain in line 14', chart('14'), input('t3Slips'));
   more.check('T936', 'Part 1')('7', 0, additionalExpense, 'Lesser of Chart A line 20 and line 25300, counting a blank as zero', chart('20'), input('netCapitalLosses'));

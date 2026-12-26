@@ -39,9 +39,16 @@ export function included(s: Worksheet, line: string, label: string, row: LineAmo
 
 // Chart A separates non-eligible gains (14, for the annual limit) from
 // additional investment income (20, after removing taxable trust gains).
-function chartA(draft: Draft, rates: Rates, gain: LineAmount, total: LineAmount, trust: LineAmount | null) {
+function chartA(draft: Draft, input: SupportedTaxInput, rates: Rates, gain: LineAmount, total: LineAmount, trust: LineAmount | null) {
   const other = ['13200', '13800', '15300', '15301', '15800', '17400', '17600', '17800'];
-  if (!draft.lines.some(({ ref, value }) => ref.form === 'Schedule 3' && other.includes(ref.line) && value.kind === 'money' && value.amount)) return null;
+  // Two sales can cancel on the same Schedule 3 row.
+  const changed = (s: { proceeds: number; adjustedCostBase: number; outlaysAndExpenses: number }) =>
+    BigInt(s.proceeds) !== BigInt(s.adjustedCostBase) + BigInt(s.outlaysAndExpenses);
+  const activity = draft.lines.some(({ ref, value }) =>
+    ref.form === 'Schedule 3' && other.includes(ref.line) && value.kind === 'money' && value.amount);
+  if (!activity && !input.farmLandSales.some(s => s.qualified === 'no' && s.gain)
+    && !input.capitalGains?.dispositions.some(changed)
+    && !input.homeSales.some(s => s.type === 'investmentLand' && changed(s))) return null;
   const s = worksheet(draft.taxYear, 'T936', 'Chart A', draft.lines);
   const one = copy(s, '1', 'Enter the amount from line 19900 of Schedule 3, Capital Gains or Losses (if negative, show the amount in brackets). If the amount is "0", do not complete lines 2 to 17, and enter "0" on line 20.', total);
   const zero = (row: LineAmount) => s.money('20', 'Additional investment income', ZERO, 'Line ' + row.ref.line + ' is zero', [row]);
@@ -66,9 +73,9 @@ function chartA(draft: Draft, rates: Rates, gain: LineAmount, total: LineAmount,
   return { other: fourteen, income: less(s, '20', 'Additional investment income', fourteen, nineteen) };
 }
 
-export function investmentLoss(draft: Draft, rates: Rates, history: History, gain: LineAmount, total: LineAmount,
+export function investmentLoss(draft: Draft, input: SupportedTaxInput, rates: Rates, history: History, gain: LineAmount, total: LineAmount,
   trust: LineAmount | null, capitalLoss: LineAmount | null) {
-  const chart = chartA(draft, rates, gain, total, trust);
+  const chart = chartA(draft, input, rates, gain, total, trust);
   const part = (n: number) => worksheet(draft.taxYear, 'T936', 'Part ' + n, draft.lines);
   const p = part(1);
   const charges = draft.find('T1', '22100');

@@ -128,7 +128,7 @@ export const farmLandDeduction: AddedLine = (input: SupportedTaxInput, files) =>
   const total = draft.get('Schedule 3', '19900');
   const trust = input.t3Slips.some(s => s.box21) ? draft.get('Schedule 3', '17600') : null;
   const capital = draft.find('T1', '25300');
-  const { cnil, other } = investmentLoss(draft, rates, claim.history, gain, total, trust, capital);
+  const { cnil, other } = investmentLoss(draft, input, rates, claim.history, gain, total, trust, capital);
   const year = annual(draft, rates, gain, total, trust, capital, other);
   const step = year && cumulative(draft, rates, claim.history, year, cnil);
   const limit = year && step?.limit.amount ? maximum(draft, rates, gain, year.limit, step) : null;
