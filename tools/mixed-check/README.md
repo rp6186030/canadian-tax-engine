@@ -354,6 +354,19 @@ and net rental income just below, at and above zero. The T776 amount
 6 after CCA supplies T1 line 12600.
 [T776 (25), Part 4, Areas A to C and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
 
+The co-ownership check keeps the whole-property figures through 9369.
+It rounds the signed share at amount 2 and deducts each owner's costs
+once at 9945. With several groups, it combines gross 8299 for T1 12599
+and signed amount 5 for the owner's CCA limit. Area A already holds
+the owner's share. The checker also compares explicit 100% ownership
+with the sole-owner entry.
+
+Linked returns for two owners reconcile the whole gross and net figures
+for each group and the signed shares within one cent per group. They
+then reconcile the combined T1 12600 after both owners' expenses and
+chosen CCA. The benefit checks use each owner's resulting net income.
+[T776 (25), pages 1, 2 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, chapters 2 and 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+
 The oracle works T691 Part 1 rows 5 to 7 with rental CCA included.
 A permitted positive rental CCA claim leaves row 7 at zero because
 post-CCA net rent is nonnegative. The public comparison checks the

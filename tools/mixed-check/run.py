@@ -20,7 +20,7 @@ from benefits import estimate_benefits
 from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries, allocation_cases, benefit_boundaries,
                    business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
-                   child_care_study_boundaries, clergy_boundaries, couple_boundaries, earlier_t4a_boundaries,
+                   child_care_study_boundaries, clergy_boundaries, co_owned_rental_boundaries, couple_boundaries, earlier_t4a_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
                    fhsa_support_boundaries,
@@ -28,12 +28,13 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    non_capital_loss_boundaries,
                    northern_boundaries, other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
-                   rental_depreciation_boundaries,
+                   rental_depreciation_boundaries, sole_rental_variant,
                    sample_benefits, sample_northern_residents, sampled_return, security_options_boundaries,
                    split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
                    t4_amount_boundaries, targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
-from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts, whole_dollars
+from oracle import (LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, rental_groups,
+                    rental_ownership, transferred_amounts, whole_dollars)
 
 
 BATCH_RUNNER = Path(__file__).with_name("engine-batch.mjs")
@@ -90,6 +91,7 @@ REFUSALS = {
     "T4A self-employment": {"SELF_EMPLOYMENT"},
     "retiring allowance transfer": {"RRSP_TRANSFER"},
     "rental conditions": {"RENTAL_CONDITIONS"},
+    "rental exceptions": {"RENTAL_EXCEPTIONS"},
     "rental negative total income": {"RENTAL_LOSS_CARRY"},
     "rental non-capital loss": {"RENTAL_LOSS_CARRY"},
     "moving conditions": {"MOVING_CONDITIONS"},
@@ -402,6 +404,21 @@ def prepare(case, invariant_stride, **features):
         lease = vehicle.get("lease")
         rental_cca = (inputs.get("rentalIncome") or {}).get("cca")
         rental_claim = ledger.get(("T776", "Area A", "ii"), 0)
+        shared_rentals = [part for form, part, row in ledger if form == "T776" and row == "2"
+                          and (not part or part.startswith("Rental "))]
+        if shared_rentals:
+            group_nets = [value for (form, part, row), value in ledger.items()
+                          if form == "T776" and part.startswith("Rental ") and row == "5"]
+            threshold_signals.update({
+                "shared rental with own expenses": any(ledger["T776", part, "9945"] > 0 for part in shared_rentals),
+                "shared rental with profit reversed by own expenses": any(
+                    ledger["T776", part, "2"] > 0 > ledger["T776", part, "5"] for part in shared_rentals),
+                "shared rental with both profitable and loss groups": min(group_nets, default=0) < 0 < max(group_nets, default=0),
+                "shared rental CCA reaches combined amount 5": rental_claim > 0 and not ledger["T1", "", "12600"],
+                "shared rental with benefits requested": bool(inputs.get("benefits")),
+                "shared rental minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+                "shared rental positive T691 row 7 bound": ledger["T691", "Part 1", "7"] > 0,
+            })
         vehicle_claim = ledger.get(("T2125", f"Area A, Class {(vehicle_cca or {}).get('class')}", "21"), 0)
         lease_claim = ledger.get(("T2125", "Chart C", "28"), 0)
         for feature_name, active in (("vehicle CCA", vehicle_claim), ("vehicle lease", lease_claim),
@@ -1022,6 +1039,8 @@ INVALID_FIELDS = {
     "home office income": {"employmentExpenses.homeOffice.relatedIncome"},
     "home office deductions": {"employmentExpenses.homeOffice.relatedDeductions"},
     "rental personal portion": {"rentalIncome.personalPortion"},
+    "rental ownership percentage": {"rentalIncome.ownershipPercent"},
+    "rental co-owner expenses": {"rentalIncome.coOwnerExpenses"},
     "HBP withdrawal limit": {"t4rspSlips[1].box27"},
     "LLP withdrawal limit": {"t4rspSlips[1].box25"},
 }
@@ -1059,6 +1078,25 @@ def couple_differences(giver, receiver):
     reconcile("T1032 rows 38 and 41", give.get("T1032||38"), receive.get("T1032||41"))
     reconcile("T1 43700 before and after the split", give_case["original_tax"],
               give["T1||43700"] + receive["T1||43700"])
+    if "co-owned rental" in give_case["parts"] and "co-owned rental" in receive_case["parts"]:
+        groups = [rental_groups(case["input"]["rentalIncome"]) for case in (give_case, receive_case)]
+        reconcile("shared rental group count", len(groups[0]), len(groups[1]))
+        reconcile("whole T1 12599 on both returns", give.get("T1||12599"), receive.get("T1||12599"))
+        combined_net = 0
+        for index, (left, right) in enumerate(zip(*groups), 1):
+            part = f"Rental {index}" if len(groups[0]) > 1 else ""
+            prefix = f"T776|{part}|"
+            whole_net = give.get(prefix + "9369", 0)
+            reconcile(f"shared rental {index} whole gross", give.get(prefix + "8299"), receive.get(prefix + "8299"))
+            reconcile(f"shared rental {index} whole net", give.get(prefix + "9369"), receive.get(prefix + "9369"))
+            reconcile(f"shared rental {index} ownership totals 100%", rental_ownership(left) + rental_ownership(right), 1)
+            shares = give.get(prefix + "2", 0) + receive.get(prefix + "2", 0)
+            if abs(shares - whole_net) > 1:
+                differences.append((f"shared rental {index} rounded shares", shares, whole_net))
+            combined_net += shares - give.get(prefix + "9945", 0) - receive.get(prefix + "9945", 0)
+        combined_net -= give.get("T776||9936", 0) + receive.get("T776||9936", 0)
+        reconcile("shared rentals after each owner's expenses and CCA",
+                  combined_net, give.get("T1||12600", 0) + receive.get("T1||12600", 0))
     care_total = give.get("T1||21400", 0) + receive.get("T1||21400", 0)
     disability_care = [value for rows in (give, receive) for row, value in rows.items()
                        if row.startswith("5000-D1|Child ") and row.endswith("|3")]
@@ -1146,8 +1184,11 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in agri_boundaries())
     yield from (("targeted", *case) for case in earlier_t4a_boundaries())
     yield from (("targeted", *case) for case in t4_amount_boundaries())
+    yield from (("targeted", *case) for case in co_owned_rental_boundaries())
+    yield ("property", *sole_rental_variant())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
-                      "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study"):
+                      "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
+                      "co-owned-rental"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1241,6 +1282,8 @@ def generated_cases(args, features):
                 parts.append("vehicle lease")
             if (inputs.get("rentalIncome") or {}).get("cca"):
                 parts.append("rental CCA")
+            if any(rental_ownership(group) < 1 for group in rental_groups(inputs.get("rentalIncome"))):
+                parts.append("co-owned rental")
             if args.benefits:
                 sample_benefits(inputs, parts, index)
             if (inputs.get("fhsa") or {}).get("withdrawals"):
@@ -1464,6 +1507,10 @@ def main():
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
                             pair_rows = (previous_half[1], half[1])
+                            if all("co-owned rental" in person[0]["parts"] for person in (previous_half, half)):
+                                pair_checks["couples with a shared rental"] += 1
+                                if "T776|Rental 2|2" in half[1]:
+                                    pair_checks["couples with several shared rental groups"] += 1
                             if any("T778||25" in rows for rows in pair_rows):
                                 pair_checks["couples compared with Part C and Part D"] += 1
                                 if any(rows.get("T778||23", 0) > 0 for rows in pair_rows):

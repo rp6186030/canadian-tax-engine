@@ -1,5 +1,71 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #225 Co-owned rental property
+
+The oracle uses the saved T776 E (25) and Guide T4036 Rev. 25,
+checked December 25, 2026. Line 8299 and T1 line 12599 carry the
+whole gross rent. Whole expenses after personal use and whole net
+rent stay on amounts 1 and 9369. Multiply signed 9369 by the entered
+ownership share and round once at amount 2. Subtract only the owner's
+separate costs at 9945 before amounts 3 through 5.
+[T776 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, chapter 2](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+
+- At 37.5%, whole net rent of −$1,000.04 gives an exact share of
+  −$375.015 and amount 2 of −$375.02. At 50%, a $0.01 whole loss
+  gives −$0.01 on each return, within one cent of the whole after
+  adding them together. The controls also cover one-third shares
+  and the smallest and largest percentages below 100% in the entry.
+- $10.01 of whole profit gives $5.01 at 50%. A $5.02 own expense
+  on 9945 produces a $0.01 loss. CCA cannot increase that loss.
+- A loss of $8.01 in one group and profit of $100.02 in another
+  leave $92.01 at combined amount 5. Adding a third loss of $0.02
+  lowers the cap to $91.99. The directed controls check both exact
+  caps and claims one cent either side. The entry already limits Area A
+  to the owner's share. Endnote 10 carries that share to 9936.
+  T1 line 12600 takes the combined amount 5 less that CCA.
+  [T776 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf#page=7) · [Guide T4036, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+- A separate directed case reaches a one-cent rental loss through
+  interest on 9945. T691 Part 1 row 5 includes the owner's qualifying
+  interest, row 6 floors net rent plus row 5 at zero, and row 7 adds
+  back the loss where the interest covers it. The live comparison
+  checks the minimum-tax decision under the existing full-loss bound.
+  [T691 (25), Part 1 rows 5–7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- The checker expects a stop when the person marks the rental
+  exceptions question, including before they enter amounts. T776 page 1
+  asks owners to resolve whether a partnership exists before Part 1.
+
+The first two runs found five diagnostic differences per seed and no
+amount differences. At 0.000001% ownership, Class 6 opening UCC and
+additions each rounded to $0.00 in seed 777471 return 1207, but the
+generator still chose a $13.01 claim. Area A columns 2 and 3 give a
+zero base, so the correct class maximum is $0.00. The engine was right
+to reject the claim. The generator now uses the owner's rounded basis
+and the class maximum when choosing a claim.
+
+### Comparison
+
+Both seeds exited 0 against `76d7764` using Node 26.10.0 and five
+workers. Each checked all 539 hand-worked returns and 59,785 values,
+with no differences in amounts, stops, benefits or linked returns.
+Both type checks and all 5,193 tests passed. The random cases paired
+shared rentals with every other reported part in each seed.
+
+| Check | Seed 777471 | Seed 777472 |
+| --- | ---: | ---: |
+| Base returns | 19,770 | 19,774 |
+| Random / directed returns | 12,000 / 5,201 | 12,000 / 5,201 |
+| Shared tax rows / benefit rows | 7,027,322 / 553,250 | 6,985,193 / 554,049 |
+| Random returns with co-owned rent | 6,167 | 6,099 |
+| Shared rent with profit and loss groups | 2,627 | 2,594 |
+| Profit share turned into loss by own costs | 212 | 205 |
+| Shared rent with CCA at the combined limit | 12 | 10 |
+| Shared rent with a benefit request | 1,341 | 1,357 |
+| Shared rent within one cent of minimum tax | 3 | 3 |
+| Couples reconciled / sharing a rental | 1,200 / 481 | 1,200 / 482 |
+| Couples with several shared rental groups | 320 | 322 |
+| Couple setup stops checked and redrawn | 10 | 14 |
+| Elapsed time | 35.96 s | 37.28 s |
+
 ## December 25, 2026 · #217 T4A fees reported in an earlier year
 
 The oracle uses the saved 2025 T4A, T2125, T2042 and T1163 and the

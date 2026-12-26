@@ -10,7 +10,7 @@ from oracle import (AGRI_ALLOWABLE_LINES, AGRI_INCOME_LINES, AGRI_OTHER_LINES,
                     RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, business_investment_loss,
                     calculate, cents, clergy_residence, cpp_months,
                     cca_columns, eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit, positive,
-                    schedule_3, t777, times)
+                    rental_groups, rental_ownership, rental_property_rows, rounded, schedule_3, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
@@ -23,7 +23,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "farm machinery", "T4 commissions", "commission expenses", "workers compensation repayment",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
-         "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees")
+         "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -525,6 +525,35 @@ def rental(rents=0, other_income=0, personal=0, meets_conditions=True, **expense
             "meetsConditions": meets_conditions}
 
 
+def co_owned(entry, share, separate=0):
+    return entry | {"ownershipPercent": share, **amounts(coOwnerExpenses=separate)}
+
+
+def sample_co_owned_rental(inputs, parts, index):
+    if not (entry := inputs.get("rentalIncome")) or index % 7 == 6:
+        return
+    share = ("50", "37.5", "33.333333", "0.000001", "99.999999", "67.000001")[index // 2 % 6]
+    inputs["rentalIncome"] = co_owned(entry, share, (0, 1, 85005, 225001)[index // 5 % 4])
+    if index % 3:
+        extra = co_owned(rental(260009, other_income=2003, personal=70001, repairs=110003), "37.5", 15003)
+        inputs["rentalIncome"]["additionalProperties"] = [extra]
+        if index % 3 == 2:
+            inputs["rentalIncome"]["additionalProperties"].append(rental(46001, insurance=110003))
+    parts.append("co-owned rental")
+
+
+def couple_rental(index, owner):
+    shares = (("50", "50"), ("37.5", "62.5"), ("33.333333", "66.666667"),
+              ("0.000001", "99.999999"))
+    share = shares[index % len(shares)][owner]
+    shared = rental(450003, other_income=201, personal=45000, repairs=75003, interestAndBankCharges=60000)
+    main = co_owned(shared, share, 54001 if owner else 8500)
+    if index % 3:
+        loss = rental(79501, insurance=87502)
+        main["additionalProperties"] = [co_owned(loss, shares[(index + 1) % len(shares)][owner])]
+    return main
+
+
 def dividends(eligible, other, interest=0, gain=0):
     eligible_taxable, other_taxable = times(eligible, 138), times(other, 115)
     return {**amounts(box13=interest, box18=gain, box24=eligible, box25=eligible_taxable,
@@ -943,15 +972,18 @@ def sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_deprecia
 
     rental_entry = inputs.get("rentalIncome")
     if rental_depreciation and rental_entry and index % 5 != 4:
-        net = money(rental_entry, "grossRents", "otherIncome", "personalPortion") - sum(
-            money(rental_entry.get("expenses"), name) for name in RENTAL_EXPENSES)
+        net = sum(rental_property_rows(group)[5] for group in rental_groups(rental_entry))
         numbers = tuple(LIMITS["rental_cca"])
-        number, other = numbers[index % 5], numbers[(index + 2) % 5]
-        claim = min(1301, max(net, 0)) if index % 3 == 1 else None
+        share = rental_ownership(rental_entry)
+        class_index = index // 2 if paired and share < 1 else index
+        number, other = numbers[class_index % 5], numbers[(class_index + 2) % 5]
+        opening, additions = rounded(260003 * share), rounded(10007 * share)
+        maximum = cca_columns(opening, additions, 365, LIMITS["rental_cca"][number])[3]
+        claim = min(1301, positive(net), maximum) if index % 3 == 1 else None
         rental_entry["cca"] = rental_cca_entry(
-            cca_class(number, opening=260003, additions=10007, claim=claim),
-            cca_class(other, additions=23001, claim=0 if index % 3 == 2 else None),
-            land=170001 if index % 11 == 0 else 0)
+            cca_class(number, opening=opening, additions=additions, claim=claim),
+            cca_class(other, additions=rounded(23001 * share), claim=0 if index % 3 == 2 else None),
+            land=rounded(170001 * share) if index % 11 == 0 else 0)
         parts.append("rental CCA")
 
 
@@ -1208,6 +1240,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
                 fuel=110005, insurance=65007, maintenance=21001,
                 interest={"amount": "1400.01", "days": 105, "vehicle": "passengerAfter2023"})
         parts.append("business vehicle")
+    sample_co_owned_rental(inputs, parts, index)
     sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_depreciation)
     sample_farm_machinery(inputs, parts, index)
     sample_t4_other_amounts(inputs, parts, index)
@@ -3838,6 +3871,57 @@ def vehicle_cca_lease_boundaries():
         yield f"Vehicle CCA with business income at CPP exemption {delta:+d}", data, ["vehicle CCA"]
 
 
+def co_owned_rental_boundaries():
+    parts = ["rental", "co-owned rental"]
+    base = {"birthYear": 1985, "birthMonth": 6, "t4Slips": [t4(3100000)]}
+    for share in ("50", "37.5", "33.333333", "0.000001", "99.999999", "100"):
+        for net in (-150000000, -100002, -100004, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 100002, 150000000):
+            # The negative extreme still produces a small deductible share.
+            if net == -150000000 and share != "0.000001":
+                continue
+            entry = co_owned(rental(20001, other_income=4003, personal=18001, repairs=42005 - net), share)
+            if net > 42005:
+                entry = co_owned(rental(net), share)
+            yield f"T776 {share}% of signed {net} cents", base | {"rentalIncome": entry}, parts
+    for owner_cost in (0, 500, 501, 502, 2700):
+        entry = co_owned(rental(10001, interestAndBankCharges=9000), "50", owner_cost)
+        inputs = base | {"rentalIncome": entry, "dependentChildren": [dependent_child(claim="none")]}
+        inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 4)])
+        yield f"T776 own expenses of {owner_cost} against a 501-cent share", inputs, [*parts, "benefits"]
+    for group_count in (2, 3):
+        entry = co_owned(rental(11301, personal=301, repairs=13003), "50", 100)
+        # Rental 1 is −$8.01 and Rental 2 is $100.02 after rounding.
+        entry["additionalProperties"] = [co_owned(rental(26672), "37.5")]
+        if group_count == 3:
+            entry["additionalProperties"].append(co_owned(rental(3001, insurance=3004), "50"))
+        limit = 9201 if group_count == 2 else 9199
+        for claim in (None, 0, limit - 1, limit, limit + 1):
+            with_cca = entry | {"cca": rental_cca_entry(cca_class("1", 250001, 100001, claim),
+                                                       cca_class("8", additions=3001, claim=0), land=140003)}
+            yield f"T776 {group_count} groups, combined 5 {limit} and own CCA {claim}", (
+                base | {"rentalIncome": with_cca}), [*parts, "rental CCA"]
+    for share in ("0", "-0.000001", "100.000001", "33.3333333"):
+        yield f"T776 invalid ownership {share}", base | {"rentalIncome": co_owned(rental(1), share)}, parts
+    for entry, label in ((rental(1) | {"ownershipPercent": "50"}, "no separate costs answer"),
+                         (co_owned(rental(1), "100", 1), "sole owner with separate costs"),
+                         (co_owned(rental(1), "50", -1), "negative separate costs")):
+        yield f"T776 {label}", base | {"rentalIncome": entry}, parts
+    for adjustment in (-1, 0, 1):
+        _, inputs, _ = rental_carrying_case()
+        inputs["rentalIncome"] = co_owned(rental(1200000, repairs=1199998), "50", 1 + adjustment)
+        yield f"T776 own interest leaves {adjustment} cents of rental loss", inputs, parts
+    for label, entry in (("with shared amounts", co_owned(rental(1), "50")), ("before amounts are entered", None)):
+        yield f"T776 rental ownership or attribution requires review {label}", base | {
+            "rentalIncome": entry, "questions": {"rentalExceptions": True}}, parts
+
+
+def sole_rental_variant():
+    entry = rental(770011, 1503, 60001, repairs=100003) | {
+        "cca": rental_cca_entry(cca_class("1", 5333001, 151003), land=202001)}
+    inputs = {"birthYear": 1985, "birthMonth": 6, "rentalIncome": co_owned(entry, "100")}
+    return "explicit 100% has sole-owner rows", inputs, ["rental"], {"explicit 100%": inputs | {"rentalIncome": entry}}
+
+
 def rental_depreciation_boundaries(*, vehicle_cca_lease=True):
     for number, rates in LIMITS["rental_cca"].items():
         opening, additions = 20001, 30001
@@ -4607,6 +4691,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 "workKm": "4500", "totalKm": "18000", "reimbursements": "0.00", **amounts(**costs)})
         if rental_depreciation and (index % 8 == i or index % 12 == 4):
             data["rentalIncome"] = rental(320003, repairs=185001 + 33000 * i)
+        if index % 5 in (0, 1):
+            data["rentalIncome"] = couple_rental(index, i)
         if pay:
             data["t4Slips"] = [t4(pay, withholding=times(pay, 12), cpp_month_count=cpp_months(year, 6, {}))]
         if year <= 1960 and index % 4 == i:
