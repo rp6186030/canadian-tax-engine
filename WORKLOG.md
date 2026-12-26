@@ -1850,3 +1850,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Approved rental sales at f713cc9. The three text fixes and four optional items are in, and the joins with homes received from a partner kept both sides.
 - Tested: 1,200 returns with a rental sale and a home from a partner matched my own calculator, including lines 17905, 13599, 13800 and 15800. 1,100 earlier rental sale returns kept every amount and status since 206eba6. 1,457 returns without a rental sale were identical to main. npm ci, both type checks and 5,357 tests passed.
 - Left or unclear: How the CRA treats a mortgage penalty paid because of a sale. The estimate leaves it out and tells people to ask the CRA. Calculation A with building selling costs still stops because the guide does not explain it.
+
+### 2026-12-25 20:20 - #241 - Codex - hand-worked returns
+- Did: Added six Saskatchewan equipment sale returns from the 2025 CRA forms. They cover two tools sold from one class, a terminal loss with employment income, recapture with the workers benefit, a farm truck sale and purchase, AgriStability and a parent with a share loss. The README lists each sale and shows why none owes minimum tax.
+- Tested: A separate integer-cent calculation matched 979 tax amounts, six CPP month counts, 330 benefit amounts and 133 T691 amounts. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison remains for integration. The designer's Schedule 8 Part 3 entries use the printed codes 50339, 50340 and 50341. Existing fixtures use the printed row numbers 1, 8 and 21 for those entries.
