@@ -1,5 +1,6 @@
 // Schedule 3, T936, T657 and T1237 E (25), Step 1. See docs/farm-land-2025.md.
 import type { Draft } from '../draft';
+import { isBuilding, isLinked } from '../input/sections/farmBuildings';
 import { earlierGains } from '../input/sections/farmLandSales';
 import type { SupportedTaxInput, Warning } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
@@ -12,7 +13,8 @@ export function farmLandNotes(input: SupportedTaxInput, draft: Draft, files: Rat
   if (!sales.length) return [];
   const notes: Warning[] = [];
   const note = (code: string, message: string, field = 'capitalGainsDeduction') => notes.push({ code, message, field });
-  const buildings = input.farmCca?.classes.flatMap(c => 'classCapitalCost' in c ? c.dispositions : []) ?? [];
+  const linked = input.farmCca?.classes.flatMap(c => 'classCapitalCost' in c ? c.dispositions.filter(isLinked) : []) ?? [];
+  const buildings = linked.filter(isBuilding);
   if (buildings.length) note('FARM_BUILDING_RECORDS',
     'List each building separately on Schedule 3. Keep the acquisition year, class records, market values and price and cost split. If you replace a building, ask the CRA about deferring a gain or recapture. Check any mortgage penalty separately.', 'farmCca');
   if (input.farmCca?.classes.some(c => c.class === '1' && c.additions && c.hasPropertyAtYearEnd)) note('FARM_BUILDING_ELECTION',

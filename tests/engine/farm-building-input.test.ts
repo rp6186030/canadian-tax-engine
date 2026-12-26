@@ -86,7 +86,7 @@ test('zero rows, an explicit waiver and a real zero-price disposal', () => {
 });
 
 test('unsupported buildings and sales return a reason with no number', () => {
-  const structures = 'BrightTax does not yet cover a sale that includes fences, dugouts, dikes, lagoons or Class 8 structures. For a building in Class 1, 3 or 6, enter the building details and link the land sale. Check other sales with the CRA.';
+  const structures = 'Enter each building or structure separately with its class, year, farm land sale and qualification. For Class 8, say which kind of structure you sold. If unsure, check the class and costs with the CRA.';
   stop(change({}, { class: '8', hasPropertyAtYearEnd: true }), items, 'FARM_BUILDING_SALE', structures);
   stop({ ...entries(), farmCca: { ...entries().farmCca, meetsConditions: false } }, 'farmCca.meetsConditions', 'FARM_BUILDING_CONDITIONS',
     'Check the price split, ownership, class and sale conditions with the CRA before estimating tax.');

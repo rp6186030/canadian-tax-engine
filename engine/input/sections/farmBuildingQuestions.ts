@@ -3,7 +3,7 @@ import federal from '../../../data/2025/federal.json';
 import { farmSales } from '../../federal/farm-building';
 import type { TaxInput } from '../types';
 import { earlierLandGains } from './buildingSaleQuestions';
-import { buildingsPerParcel, costAmount, needsPool, type BuildingClass } from './farmBuildings';
+import { salesPerParcel, costAmount, isBuilding, isLinked, needsPool, type BuildingClass } from './farmBuildings';
 import { farmLandConditions, farmLandQuestions } from './farmLandQuestions';
 
 const test = farmLandQuestions.qualified.slice(farmLandQuestions.qualified.indexOf('Who counts'));
@@ -43,7 +43,7 @@ export function buildingPrompts(parcels: readonly number[],
 // Selling expenses can turn the adjusted land price into a loss.
 export function linkedLandConditions(input: TaxInput, specialAcquisition = true) {
   const { land } = farmSales(input);
-  const links = buildingsPerParcel(input.farmCca);
+  const links = salesPerParcel(input.farmCca);
   return land.map((s, i) => farmLandConditions(s.gain < 0, {
     building: links.has(s.path), specialAcquisition, split: s.proceeds < input.farmLandSales[i]!.proceeds,
   }));
@@ -52,7 +52,7 @@ export function linkedLandConditions(input: TaxInput, specialAcquisition = true)
 // Display choices only. Keep the existing single confirmation for farm depreciation.
 export type Acquisition = 'ordinary' | 'special' | 'inheritedThisYear';
 export function buildingStatements(rows: BuildingClass[], acquisition: Acquisition) {
-  const sameYear = rows.some(c => !c.hasPropertyAtYearEnd && c.dispositions.some(s => s.yearAcquired === federal.year));
+  const sameYear = rows.some(c => !c.hasPropertyAtYearEnd && c.dispositions.some(s => isLinked(s) && s.yearAcquired === federal.year));
   const statements = [
     'I sold each building with the land it stands on and any adjoining land needed to use it. I owned them directly and sold my entire share at market value.',
     'Each building was Canadian real estate used only for my farm. None included a home or changed use. I was a Canadian tax resident throughout my ownership.',
@@ -70,7 +70,7 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
   ];
   for (const row of rows) {
     const balance = BigInt(row.openingUcc) + BigInt(row.additions);
-    const matters = row.dispositions.some(s => s.proceeds < s.capitalCost && BigInt(s.proceeds) < balance);
+    const matters = row.dispositions.some(s => isBuilding(s) && s.proceeds < s.capitalCost && BigInt(s.proceeds) < balance);
     if (!matters || (!row.additions && row.dispositions.length === 1)) continue;
     const timing = [
       ...row.additions ? ['I made all additions to this class before the sale.'] : [],

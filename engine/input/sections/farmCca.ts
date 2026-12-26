@@ -54,10 +54,11 @@ export const farmCca: Section<FarmCca | null> = {
       if ('classCapitalCost' in row) {
         const problem = buildingReason(row, list);
         if (problem) return [problem];
-        continue;
       }
       for (const [j, sale] of row.dispositions.entries()) {
-        if (sale.sellingExpenses > sale.proceeds) return [reasonAt(`${list}[${j}].sellingExpenses`, { code: 'FARM_SALE_COSTS', cra,
+        if ('landSale' in sale) continue;
+        const at = 'path' in sale ? sale.path : `${list}[${j}]`;
+        if (sale.sellingExpenses > sale.proceeds) return [reasonAt(at + '.sellingExpenses', { code: 'FARM_SALE_COSTS', cra,
           message: 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form ' + (agri ? 'T1175.' : 'T2042.') })];
       }
     }
