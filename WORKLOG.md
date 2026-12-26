@@ -2276,3 +2276,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Looked at the new farm building screens and merged the approved design. Raj approved the design on 2026-12-26.
 - Tested: Type checks and all 5,816 tests passed after joining main. The preview matches the engine's current questions exactly (82 sections, 95 scope checks).
 - Left or unclear: Fences and similar structures get their screens with #259. The preview does no tax math. The app is #262.
+
+### 2026-12-26 15:06 - #258 - Codex - independent returns
+- Did: Worked six Saskatchewan rental sale returns from the 2025 CRA forms through settlement. Documented why selling costs come off once after the deemed price, the yard-only calculation and the minimum-tax carryover.
+- Tested: npm ci, both type checks and all 29 format tests passed. Separate exact arithmetic checked 874 listed amounts, six Schedule 3 answers and 190 T691 amounts. Cases 01–05 owe no minimum tax and case 06 has $9,539.96 of additional federal tax and $4,769.98 of Saskatchewan minimum tax.
+- Left or unclear: Engine comparison remains for integration.
