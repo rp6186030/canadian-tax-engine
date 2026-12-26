@@ -10,7 +10,7 @@ from oracle import (AGRI_ALLOWABLE_LINES, AGRI_INCOME_LINES, AGRI_OTHER_LINES,
                     GST_FIELDS, LIMITS,
                     DIVIDEND_BOXES, JOINT_SLIP_CODES, RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, T5_AMOUNTS,
                     Ledger, Refusal, boxes, business_investment_loss,
-                    calculate, cents, clergy_residence, cpp_months,
+                    calculate, cents, clergy_residence, cpp_months, foreign_pension_income,
                     cca_columns, dividend_box_error, eligible_pension_withholding, equipment_cca_columns,
                     joint_investment_activity, joint_slip, money, pension_split_limit, positive,
                     RENTAL_BUILDINGS, rental_groups, rental_ownership, rental_property_rows, rounded, schedule_3, t2205, t777, times)
@@ -28,7 +28,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
          "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP",
-         "equipment sale", "minimum tax", "minimum tax carryover")
+         "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -1044,6 +1044,34 @@ def foreign_position(country, *, income, tax=0, slip=False, interest=False, exem
     if exempt is not None:
         entry["treatyExempt"] = exempt
     return entry
+
+
+def social_security(amount, long_term=False):
+    return {"country": "USA", "kind": "socialSecurity", "longTerm": long_term, **confirmation(amount=amount)}
+
+
+def overseas_pension(country, amount, exemption=0, *, source_exempt=False):
+    return {"country": country, "kind": "other", "sourceExempt": source_exempt,
+            **confirmation(amount=amount), "exemptAmount": None if exemption is None else dollars(exemption)}
+
+
+def sample_foreign_pensions(inputs, parts, index):
+    """Leave the original return parts in place and add a treaty scenario."""
+    profile = index % 11
+    if profile >= 7:
+        return
+    gross = (120003, 2800511, 6528901, 11500003)[index // 11 % 4]
+    if profile < 3:
+        pensions = [social_security(gross, profile == 1), social_security(17, profile == 1)]
+        if profile == 2:
+            pensions.append(overseas_pension("DEU", 219999, 39907) | {"kind": "socialSecurity"})
+    else:
+        deduction = (0, gross // 3, gross - 1, gross)[profile - 3]
+        giver = (inputs.get("pensionSplit") or {}).get("role") == "transferring"
+        pensions = [overseas_pension("USA" if profile % 2 else "GBR", gross, deduction,
+                                    source_exempt=giver or index // 11 % 3 == 0)]
+    inputs["foreignPensions"] = pensions
+    parts.append("foreign pension")
 
 
 def sample_foreign_income(inputs, index, enabled):
@@ -2637,6 +2665,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
     inputs.update(maritalStatus=status, statusChangedIn2025=False, partner=None)
     if status not in ("married", "commonLaw"):
+        sample_foreign_pensions(inputs, parts, index)
         sample_spousal_plan(inputs, parts, index)
         sample_rdsp(inputs, parts, index)
         if children and index % 3 == 0:
@@ -2674,6 +2703,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
             parts.append("private pensions")
     inputs["partner"] = partner(net, claim=index % 7 != 0)
     parts.append("partner")
+    sample_foreign_pensions(inputs, parts, index)
     sample_spousal_plan(inputs, parts, index)
     sample_rdsp(inputs, parts, index)
     if caregiver:
@@ -5177,6 +5207,92 @@ def zero_capital_loss_variants():
         }
 
 
+def foreign_pension_boundaries():
+    parts = ["foreign pension"]
+    base = {"birthYear": 1961, "birthMonth": 6}
+    for long_term, payments in ((False, (3,)), (False, (1, 9)), (True, (1,)), (True, (1, 1))):
+        yield f"Annual Social Security {long_term}, payments {payments}", base | {
+            "foreignPensions": [social_security(amount, long_term) for amount in payments]}, parts
+
+    for birth_year in (1960, 1961):
+        for taxable in (0, 1, 99999, 100000, 100001, 199999, 200000, 200001):
+            yield f"D1 pension amount born {birth_year}, taxable {taxable}", base | {
+                "birthYear": birth_year, "foreignPensions": [overseas_pension("DEU", 350000, 350000 - taxable)]}, parts
+    yield "Foreign pension deduction exceeds net income", base | {
+        "foreignPensions": [overseas_pension("GBR", 100000, 100000)],
+        "rrsp": {"unusedContributions": "1.00", "deductionLimit": "1.00",
+                 "contributionsMar4ToDec31of2025": "0.00", "contributionsJan1ToMar2of2026": "0.00"},
+        "minimumTaxCarryover": amt_carryover(100)}, parts
+
+    foreign = base | {"foreignIncomeConditions": True, "foreignTaxConditions": True,
+                      "t5Slips": [foreign_position("USA", income=200003, tax=10000, slip=True)]}
+    for tax in (10000, 10001):
+        mixed = foreign | {"foreignIncome": [foreign_position("GBR", income=500003, tax=tax, interest=True)]}
+        for source_exempt in (False, True, None):
+            pensions = [social_security(450005), overseas_pension("GBR", 1450000, 299999,
+                                                                 source_exempt=source_exempt),
+                        overseas_pension("FRA", 1500005, 0, source_exempt=None)]
+            yield f"Pension T2209 income, tax {10000 + tax}, source-exempt {source_exempt}", mixed | {
+                "foreignPensions": pensions}, parts + ["foreign income"]
+            if source_exempt is not None:
+                yield f"Pension T691 Part 4, tax {10000 + tax}, source-exempt {source_exempt}", mixed | {
+                    "foreignPensions": pensions, "capitalGains": share_sale(85000003)}, parts + ["foreign income", "minimum tax"]
+    missing = overseas_pension("GBR", 100000)
+    del missing["sourceExempt"]
+    taxed = foreign | {"foreignIncome": [foreign_position("GBR", income=200001, tax=15001)]}
+    yield "Missing pension source answer with matching investment tax", taxed | {"foreignPensions": [missing]}, parts
+    yield "Tax-credit pension being split needs an allocation", taxed | {
+        "foreignPensions": [overseas_pension("GBR", 100000)], "maritalStatus": "married",
+        "partner": partner(450000), "pensionSplit": split_transferring(1, 12)}, parts
+    yield "Tax-credit pension while receiving a domestic split", taxed | {
+        "foreignPensions": [overseas_pension("GBR", 100000)], "maritalStatus": "married",
+        "partner": partner(450000), "pensionSplit": split_receiving(20100, 100)}, parts
+
+    for title, payments in (
+        ("uncertain U.S. history", [social_security(200001, None)]),
+        ("inconsistent U.S. history", [social_security(50), social_security(50, True)]),
+        ("unknown Canadian exemption", [overseas_pension("GBR", 103, None)]),
+        ("exemption one cent above gross", [overseas_pension("GBR", 103, 104)]),
+        ("conditions unconfirmed", [social_security(50) | {"meetsConditions": False}]),
+    ):
+        yield title, base | {"foreignPensions": payments}, parts
+    for claim in (False, True):
+        yield f"Pension with partner RDSP repayment, spouse claim {claim}", edge_seed(1000000) | {
+            "foreignPensions": [social_security(10000)], "maritalStatus": "married",
+            "partner": partner(0, claim=claim) | amounts(rdspRepayment=1),
+            "questions": {"otherPersonSplitIncome": True},
+            "canadaWorkersBenefit": worker() | {"partner": cwb_partner(0)},
+        }, parts + ["partner", "RDSP", "couple CWB"]
+    yield "Pension with no own work and a T1206 Saskatchewan spouse claim", base | {
+        "foreignPensions": [social_security(10000)], "maritalStatus": "married",
+        "partner": partner(1612901), "questions": {"otherPersonSplitIncome": True},
+        "canadaWorkersBenefit": worker() | {"partner": cwb_partner(10000)},
+    }, parts + ["partner", "couple CWB"]
+    yield "Pension with partner RDSP repayment and unresolved T691 row 41", edge_seed(1500000) | {
+        "foreignPensions": [social_security(10000)], "maritalStatus": "married",
+        "partner": partner(0, claim=False) | amounts(rdspRepayment=1), "medicalExpenses": medical_claim(500000),
+        "nonCapitalLosses": non_capital_loss(10000, 10000, rental_or_resource=None),
+        "minimumTaxCarryover": amt_carryover(100),
+    }, parts + ["partner", "RDSP", "minimum tax carryover"]
+    for loss in (8499, 8500, 8501):
+        yield f"T1A Part 2 pension treaty relief and rental loss {loss}", base | {
+            "foreignPensions": [social_security(10000)], "rentalIncome": rental(0, repairs=loss)}, parts + ["rental"]
+    yield "T1A prior capital loss with current rental loss and treaty relief", base | {
+        "foreignPensions": [social_security(10000)], "rentalIncome": rental(0, repairs=8501),
+        "t5Slips": [dividends(0, 0, 0, gain=2000)], "netCapitalLosses": net_capital_loss(1000, 1000),
+    }, parts + ["rental", "net capital losses"]
+
+
+def foreign_pension_variants():
+    base = {"birthYear": 1959, "birthMonth": 6, "foreignPensions": [social_security(45000005)],
+            "t4aOas": oas(800001), "capitalGains": share_sale(52500001)}
+    yield "Pension entries preserve the annual treaty base", base, {
+        "split Social Security": base | {"foreignPensions": [social_security(2), social_security(45000003)]},
+        "zero foreign pension": base | {"foreignPensions": [*base["foreignPensions"],
+            overseas_pension("GBR", 0, None) | {"meetsConditions": False}]},
+    }
+
+
 def foreign_income_boundaries():
     base = {"birthYear": 1988, "birthMonth": 6, "foreignIncomeConditions": True, "foreignTaxConditions": True}
     parts = ["foreign income"]
@@ -5436,7 +5552,8 @@ def paired_spousal_plan(people, index, pension, eligible_tax, amount, months, li
     tax = times(eligible_tax, amount, pension + rrif_added)
     receiver["pensionSplit"]["taxDeducted"] = dollars(tax)
     eligible = money(receiver["pensionSplit"], "pensionAmountFromSplit")
-    own = boxes(receiver["t4aSlips"], "box016")
+    gross, exempt, *_ = foreign_pension_income(receiver)
+    own = boxes(receiver["t4aSlips"], "box016") + gross - exempt
     if receiver["birthYear"] > 1960 and own < LIMITS["pension_amount_caps"][0] and (
             lifetime < LIMITS["pension_split_note_1_threshold"]):
         _, cap = pension_split_limit(lifetime, months)
@@ -5457,7 +5574,16 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
     rr_income = random.randrange(40000, 9600001) if from_year <= 1960 else 0
     if not (lifetime or rr_income):
         lifetime = 800000
-    raw_eligible = lifetime + rr_income
+    giver_pensions, receiver_pensions = {}, {}
+    sample_foreign_pensions(giver_pensions, [], 2 * index)
+    sample_foreign_pensions(receiver_pensions, [], 2 * index + 1)
+    for entry in giver_pensions.get("foreignPensions", ()):
+        if "sourceExempt" in entry:
+            entry["sourceExempt"] = True
+    give_gross, give_exempt, *_ = foreign_pension_income(giver_pensions)
+    receive_gross, receive_exempt, *_ = foreign_pension_income(receiver_pensions)
+    any_age_eligible = lifetime + give_gross - give_exempt
+    raw_eligible = any_age_eligible + rr_income
     _, limit = pension_split_limit(raw_eligible, month)
     amount = random.choice((1, max(1, limit // 2), limit))
     mixed_lump = random.randrange(850000) if lifetime else 0
@@ -5465,18 +5591,18 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
     tax_rif = times(rr_income, 13)
     tax_eligible = (times(tax_life, lifetime, lifetime + mixed_lump) if lifetime else 0) + tax_rif
     allocated_tax = times(tax_eligible, amount, raw_eligible)
-    giver = {"birthYear": from_year, "birthMonth": 6,
+    giver = {**giver_pensions, "birthYear": from_year, "birthMonth": 6,
              "t4aSlips": [t4a(withholding=tax_life, **amounts(box016=lifetime, box018=mixed_lump),
                               box018Plan="no")], "t4rifSlips": [rif(rr_income, withheld=tax_rif)],
              "pensionSplit": split_transferring(amount, month)}
     own = random.choice((0, 199999, 200000, 200001))
     receiver_pension = amount
-    if rr_income and to_year > 1960 and own < LIMITS["pension_amount_caps"][0] and (
-            lifetime < LIMITS["pension_split_note_1_threshold"]):
+    if rr_income and to_year > 1960 and own + receive_gross - receive_exempt < LIMITS["pension_amount_caps"][0] and (
+            any_age_eligible < LIMITS["pension_split_note_1_threshold"]):
         # T1032 note 1. Rework row 21 without the specified RRIF payments.
-        _, limited = pension_split_limit(lifetime, month)
+        _, limited = pension_split_limit(any_age_eligible, month)
         receiver_pension = min(amount, limited)
-    receiver = {"birthYear": to_year, "birthMonth": 6,
+    receiver = {**receiver_pensions, "birthYear": to_year, "birthMonth": 6,
                 "t4aSlips": [t4a(withholding=times(own, 8), **amounts(box016=own))],
                 "pensionSplit": split_receiving(amount, allocated_tax, receiver_pension)}
     status = "married" if index % 2 else "commonLaw"
@@ -5570,7 +5696,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_rdsp(data, [], index * 2 + i, partner_fields=False)
         sample_equipment_sales(data, [], index * 2 + i)
         sample_minimum_tax(data, [], index * 2 + i, boost=index % 10 == 0 and i == 1, paired=True)
-    paired_spousal_plan((giver, receiver), index, raw_eligible, tax_eligible, amount, month, lifetime)
+    paired_spousal_plan((giver, receiver), index, raw_eligible, tax_eligible, amount, month, any_age_eligible)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
     with_adult_claims = adult_dependants and (with_children or index % 3 == 1)
     if with_other_claims or with_adult_claims:

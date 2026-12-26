@@ -22,6 +22,7 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
                    child_care_study_boundaries, clergy_boundaries, co_owned_rental_boundaries, couple_boundaries, earlier_t4a_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
+                   foreign_pension_boundaries, foreign_pension_variants,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
                    fhsa_support_boundaries,
                    net_capital_loss_boundaries,
@@ -163,6 +164,11 @@ REFUSALS = {
     "partner caregiver": {"PARTNER_INFIRMITY"},
     "other person split income": {"OTHER_PERSON_SPLIT_INCOME"},
     "net capital loss conditions": {"NET_CAPITAL_LOSS_CONDITIONS"},
+    "foreign pension conditions": {"FOREIGN_PENSION_CONDITIONS"},
+    "foreign pension exemption unknown": {"FOREIGN_PENSION_EXEMPTION"},
+    "foreign pension source unknown": {"FOREIGN_PENSION_SOURCE"},
+    "foreign pension split with credit": {"FOREIGN_PENSION_SPLIT"},
+    "U.S. Social Security history": {"US_SOCIAL_SECURITY_HISTORY"},
     "foreign income conditions": {"FOREIGN_INCOME_CONDITIONS"},
     "foreign country breakdown": {"FOREIGN_COUNTRY_SPLIT"},
     "T3 conditions": {"T3_CONDITIONS"},
@@ -662,6 +668,29 @@ def prepare(case, invariant_stride, **features):
             })
         foreign_slip_tax = boxes(inputs.get("t5Slips", []), "box16") + t3_tax
         foreign_direct_tax = boxes(inputs.get("foreignIncome", []), "taxPaid")
+        pensions = [entry for entry in inputs.get("foreignPensions", ()) if money(entry, "amount")]
+        if pensions:
+            treaty = ledger.get(("T1", "", "25600"), 0)
+            tax_countries = {entry["country"] for entry in inputs.get("foreignIncome", ()) if money(entry, "taxPaid")}
+            tax_countries.update(slip["foreignCountry"] for slips, field in ((inputs.get("t5Slips", ()), "box16"),
+                (trusts, "box34")) for slip in slips if money(slip, field))
+            pension_countries = {entry["country"] for entry in pensions}
+            threshold_signals.update({
+                "foreign pension with OAS repayment": oas_chart > 0,
+                "foreign pension with age amount": ledger["T1", "", "30100"] > 0,
+                "foreign pension with pension amount": pension_credit > 0,
+                "foreign pension with medical expenses": bool(inputs.get("medicalExpenses")),
+                "foreign pension with same-country investment tax": bool(tax_countries & pension_countries),
+                "foreign pension with another country's investment tax": bool(tax_countries - pension_countries),
+                "foreign pension with positive regular foreign tax credit": ledger.get(("T1", "", "40500"), 0) > 0,
+                "foreign pension with tax owed on T691": threshold_signals["minimum tax owed and calculated"],
+                "foreign pension with carryover used": ledger.get(("T1", "", "40427"), 0) > 0,
+                "foreign pension with treaty deduction exceeding net income": treaty > net,
+                "foreign pension with benefits": inputs.get("benefits") is not None,
+                "foreign pension with positive workers benefit": ledger.get(("T1", "", "45300"), 0) > 0,
+                "foreign pension with giving split": ledger["T1", "", "21000"] > 0,
+                "foreign pension with receiving split": ledger["T1", "", "11600"] > 0,
+            })
         if foreign_slip_tax or foreign_direct_tax or boxes(inputs.get("t5Slips", []), "box15") or boxes(
                 trusts, "box25", "foreignCapitalGains") or any(
                 money(entry, "interest", "dividends") for entry in inputs.get("foreignIncome", [])):
@@ -1151,6 +1180,9 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "foreign pension missing exemption": {"foreignPensions[0].exemptAmount"},
+    "foreign pension exemption exceeds payment": {"foreignPensions[0].exemptAmount"},
+    "foreign pension missing source answer": {"foreignPensions[0].sourceExempt"},
     "minimum tax 2018 balance": {"minimumTaxCarryover.from2018"},
     "minimum tax carryover balance": {"minimumTaxCarryover.claimed"},
     "minimum tax carryover above limit": {"minimumTaxCarryover.claimed"},
@@ -1337,6 +1369,7 @@ def couple_differences(giver, receiver):
                               + boxes(person.get("t4aSlips", ()), "box016", "box018", "box024", "box028", "box042", "box130")
                               + boxes(person.get("t4Slips", ()), "box66", "box67")
                               + boxes(person.get("t3Slips", ()), "box26") + money(person.get("agriInvest"), "fund2")
+                              + boxes(person.get("foreignPensions", ()), "amount")
                               for person in people)
         reconcile("shared RRIF and other slips on T1 11500 and 13000", private_receipts,
                   sum(rows.get(f"T1||{row}", 0) for rows in (give, receive) for row in ("11500", "13000")))
@@ -1472,6 +1505,9 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in rdsp_boundaries())
     yield from (("targeted", *case) for case in minimum_tax_payment_boundaries())
     yield from (("targeted", *case) for case in equipment_sale_boundaries())
+    yield from (("targeted", *case) for case in foreign_pension_boundaries())
+    yield from (("property", name, inputs, ["foreign pension"], transformed)
+                for name, inputs, transformed in foreign_pension_variants())
     yield ("property", *spouse_home_variant())
     yield from (("targeted", *case) for case in joint_investment_boundaries())
     yield from (("property", *case) for case in home_sale_variants())
@@ -1479,7 +1515,7 @@ def generated_cases(args, features):
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
                       "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse", "rental-sale",
-                      "spousal-plan", "rdsp-income", "minimum-tax-owed", "equipment-sale"):
+                      "spousal-plan", "rdsp-income", "minimum-tax-owed", "equipment-sale", "foreign-pension"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1545,6 +1581,8 @@ def generated_cases(args, features):
         prepared += 1
         for role, inputs in (("transferring", give), ("receiving", receive)):
             parts = ["partner", f"pension split {role}"]
+            if inputs.get("foreignPensions"):
+                parts.append("foreign pension")
             if inputs.get("spousalPlan"):
                 parts.append("spousal plan")
             if boxes(inputs.get("t4aSlips", ()), "box131") or inputs.get("rdspRepayment") or any(partner_rdsp(inputs["partner"])):
@@ -1826,6 +1864,11 @@ def main():
                                     pair_checks["couples with several shared rental groups"] += 1
                             if all("spousal plan" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with reconciled spousal plan"] += 1
+                            pension_filers = sum("foreign pension" in person[0]["parts"] for person in (previous_half, half))
+                            if pension_filers:
+                                pair_checks["couples with a foreign pension"] += 1
+                                if pension_filers == 2:
+                                    pair_checks["couples with two foreign pensions"] += 1
                             if all("RDSP" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with RDSP"] += 1
                             if any("T778||25" in rows for rows in pair_rows):

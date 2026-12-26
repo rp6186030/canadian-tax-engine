@@ -2018,6 +2018,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: A separate exact-arithmetic script checked all 694 monetary entries, the Schedule 8 month count and the README tables. All six T691 row 95 amounts were zero. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Comparison with the foreign pension engine is pending integration.
 
+### 2026-12-26 13:06 - #251 - Codex - reviewer
+- Did: Added the independent foreign-pension oracle and coverage for T1, D1, T1032, T2209, T2036, T1A and T691. Restored the mixed-check README lost in the previous merge and recorded the three overlapping refusal reasons.
+- Tested: Seeds 777561 and 777562 exited zero against 1861346. Each checked 593 hand-worked returns, 12,000 random returns and 1,200 paired elections. Both type checks and all 5,651 tests passed.
+- Left or unclear: The supported cases agree. Pensions with foreign tax paid on the pension itself and other unsupported treaty situations remain outside the calculation.
 ### 2026-12-26 13:10 - #251 - Codex (gpt-6.3-astra) - builder
 - Did: Clarified which war service payments to leave out, how to enter the amount tax-free in Canada and how to distinguish U.S. Social Security from employer pensions. Updated the exact wording test, the README and the pension and foreign income guides.
 - Tested: Both type checks and all 5,651 tests passed, including the six hand-worked returns. The diff showed no changes to calculations or expected amounts.
@@ -2032,3 +2036,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the three wording fixes and the corrected guides at 2513a92 and approved them.
 - Tested: Read every change since 1861346. No calculation or expected amount changed. Both type checks and all 5,651 tests passed.
 - Left or unclear: I did not read the treaties with India, the Philippines, Italy or the UK, or Form T1A. I did not test two taxed countries while minimum tax is owed.
+
+### 2026-12-26 13:13 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for foreign pensions (#251).
+- Tested: My own seed 777565 gave no differences on 593 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5651 tests passed.
+- Left or unclear: Nothing.

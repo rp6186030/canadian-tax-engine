@@ -62,6 +62,7 @@
   "medical": [283400, 268100, 439000, 6337400, 3329400, 150400],
   "federal_tuition_transfer_cap": 500000,
   "amt": [17788200, 205],
+  "us_social_security_exemption": [15, 50],
   "foreign_tax": [20000, 15, 205, 666666],
   "cwb": [300000, 163300, 2685500, 115000, 84300, 3774000],
   "cwb_income_cutoffs": [3774200, 4336000],

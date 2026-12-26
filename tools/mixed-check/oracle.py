@@ -468,6 +468,58 @@ def read_foreign_income(data, t5, t3, enabled):
     return entries
 
 
+def foreign_pension_income(data):
+    """T1 11500 and 25600: work each pension except the annual U.S. total."""
+    gross = exempt = us_total = 0
+    us_histories, other = set(), []
+    for entry in data.get("foreignPensions") or ():
+        amount = money(entry, "amount")
+        if not amount:
+            continue
+        if not entry.get("meetsConditions"):
+            raise Refusal("foreign pension conditions")
+        gross += amount
+        if entry["country"] == "USA" and entry["kind"] == "socialSecurity":
+            us_histories.add(entry.get("longTerm"))
+            us_total += amount
+        else:
+            if "exemptAmount" not in entry:
+                raise Refusal("foreign pension missing exemption")
+            if entry["exemptAmount"] is None:
+                raise Refusal("foreign pension exemption unknown")
+            deduction = money(entry, "exemptAmount")
+            if deduction > amount:
+                raise Refusal("foreign pension exemption exceeds payment")
+            exempt += deduction
+            if amount > deduction:
+                other.append((entry, amount - deduction))
+    if None in us_histories or len(us_histories) > 1:
+        raise Refusal("U.S. Social Security history")
+    if us_total:
+        standard, long_term = LIMITS["us_social_security_exemption"]
+        exempt += times(us_total, long_term if True in us_histories else standard)
+    return gross, exempt, bool(us_total), other
+
+
+def foreign_pension_positions(other, investments, split):
+    """T2209 note 2: keep only income taxable in both countries."""
+    taxed_countries = {entry.country for entry in investments if entry.tax}
+    positions = []
+    for entry, taxable in other:
+        country = entry["country"]
+        if country not in taxed_countries:
+            continue
+        if "sourceExempt" not in entry:
+            raise Refusal("foreign pension missing source answer")
+        if entry["sourceExempt"] is None:
+            raise Refusal("foreign pension source unknown")
+        if not entry["sourceExempt"]:
+            if split.get("role") == "transferring" and money(split, "splitAmount"):
+                raise Refusal("foreign pension split with credit")
+            positions.append(ForeignPosition(country, taxable, 0, False, "foreign pension", 0))
+    return positions
+
+
 def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out, *, special=None):
     """T2209 notes 1–4 and T2036 rows 1–5, in the supported non-business case."""
     separate_threshold, property_rate, _, _ = LIMITS["foreign_tax"]
@@ -491,7 +543,7 @@ def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out, *, speci
         if tax:
             taxed_income += income + taxable_gain
         foreign_gains += taxable_gain
-    worldwide = positive(signed_net - sum(t1.get(line, 0) for line in (24400, 24900, 25000, 25300, 25395, 25400)))
+    worldwide = positive(signed_net - sum(t1.get(line, 0) for line in (24400, 24900, 25000, 25300, 25395, 25400, 25600)))
     fed_cap = t1[42900]
     basic_fed = fed_cap + t1[40425]
     federal = provincial = 0
@@ -1373,7 +1425,7 @@ def noncapital_loss(t1):
                                          12906, 13000, 13010)))
     income = sum(map(positive, sources))
     losses = (sum(positive(-source) for source in sources) + sum(t1[line] for line in (24400, 24900, 25000))
-              + sum(t1.get(line, 0) for line in (21700, 25300)))
+              + sum(t1.get(line, 0) for line in (21700, 25300, 25600)))
     deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21500, 21900, 22000, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
@@ -2677,7 +2729,7 @@ def t2042(entry, t1, out, *, vehicle=0, cca=0, recapture=0, terminal_loss=0, mac
     return deductible
 
 
-def private_pension(data, t4a, senior, t1, out, rrif_adjustment):
+def private_pension(data, t4a, senior, t1, out, rrif_adjustment, foreign_gross, treaty):
     rrifs, rsps = (data.get(field) or [] for field in ("t4rifSlips", "t4rspSlips"))
     if data.get("pensionFromSpouseDeath"):
         raise Refusal("pension after death")
@@ -2696,16 +2748,17 @@ def private_pension(data, t4a, senior, t1, out, rrif_adjustment):
     if senior and boxes(rrifs, "box22"):
         raise Refusal("RRIF box 22 at 65")
     annuity_income = boxes(t4a, "box024") + boxes(rrifs, "box16") + rrif_adjustment
-    t1[11500] = boxes(t4a, "box016") + lump_to_pension
+    t1[11500] = boxes(t4a, "box016") + lump_to_pension + foreign_gross
     t1[13000] += boxes(t4a, "box018") - lump_to_pension + boxes(rrifs, "box22")
     t1[11500 if senior else 13000] += annuity_income
     t1[43700] += boxes(rrifs, "box28")
     eligible_rsp = boxes(rsps, "box16") if senior else 0
     pension = t1[11500]
-    eligible = pension + eligible_rsp
-    if eligible:
-        out.worksheet("31400", {1: pension, 2: 0, 3: 0, 4: 0, 5: 0,
-                               6: pension, 7: eligible_rsp, 8: eligible})
+    taxable = pension - treaty
+    eligible = taxable + eligible_rsp
+    if eligible or foreign_gross:
+        out.worksheet("31400", {1: pension, 2: treaty, 3: 0, 4: 0, 5: treaty,
+                               6: taxable, 7: eligible_rsp, 8: eligible})
     return eligible
 
 
@@ -3350,7 +3403,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                        or questions.get("cppPensionStarted"))
     employment_pension_start = birth_year >= 1955 and pensionable_pay and pension_started
     (moved_rrsp, moved_rrif), (copied_rrsp, copied_rrif) = t2205(data, out)
-    own_eligible = private_pension(data, t4a, senior, t1, out, copied_rrif - moved_rrif)
+    foreign_gross, treaty, us_pension, other_foreign_pensions = foreign_pension_income(data)
+    if treaty or us_pension:
+        t1[25600] = treaty
+    own_eligible = private_pension(data, t4a, senior, t1, out, copied_rrif - moved_rrif, foreign_gross, treaty)
     tip_entry = data.get("otherEmploymentIncome")
     off_slip_pay = money(tip_entry, "tips", "occasionalEarnings")
     if off_slip_pay and not tip_entry.get("meetsConditions"):
@@ -3392,6 +3448,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[43700] += rsp_withholding
     t1[12905], t1[12906], fhsa_withholding = fhsa_withdrawals(data, out)
     t1[43700] += fhsa_withholding
+    other_positions = foreign_pension_positions(other_foreign_pensions, foreign_entries, data.get("pensionSplit") or {})
+    foreign_entries = [*foreign_entries, *other_positions]
     t1[31400] = pension_split(data, own_eligible, senior, t1, out)
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028") + boxes(t3, "box26")
@@ -3606,7 +3664,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         t1[25500] = northern
     payment_deductions = sum(t1[line] for line in (24400, 24900, 25000))
     out.step4_payments_excess = payment_deductions > t1[23600] and bool(t1[24400] or t1[24900])
-    t1[25700] = payment_deductions + loss_claim + prior_loss + northern
+    t1[25700] = payment_deductions + loss_claim + prior_loss + northern + treaty
     if carry_reasons:
         raise Refusal(*carry_reasons)
     t1[26000] = positive(t1[23600] - t1[25700])
@@ -3827,12 +3885,22 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[42800] = sk[82]
     t1[130] = t1[132] = t1[40600] = t1[42900] - fed_foreign
     t1[41700] = out["T691", "Part 6", "14"] if owed and not amt_reason else positive(t1[40600] - t1[41000])
+    check_split_income = infirm_adults and questions.get("otherPersonSplitIncome")
+    federal_split_income_claim = check_split_income and any(
+        t1[row] for row in (30300, 30400, 30425, 30450, 31800, 32600))
+    sk_split_income_claim = check_split_income and any(
+        sk.get(row) for row in ("58120", "58160", "58200", "58400", "58480", "58640"))
     try:
         t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out,
                                          family_cwb=family_cwb, exempt=exempt)
     except Refusal as error:
-        if amt_reason:
-            raise Refusal(str(error), amt_reason) from None
+        alternatives = (amt_reason,) if amt_reason else ()
+        # A positive spouse or dependant claim can already require
+        # T1206 even if Schedule 6 needs other information.
+        if federal_split_income_claim or sk_split_income_claim:
+            alternatives += ("other person split income",)
+        if alternatives:
+            raise Refusal(str(error), *alternatives) from None
         raise
     t1[143] = t1[42000] = t1[41700] + t1[41500]
     t1[149] = t1[43500] = t1[42000] + t1[42100] + t1[42200] + t1[42800]
@@ -3848,7 +3916,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             and eligible_medical):
         raise Refusal("partner medical adjustments")
     if partner_net == 0 and spouse_repaid > spouse_income and own_med_net < med_income_limit and eligible_medical:
-        raise Refusal("partner RDSP medical supplement")
+        alternatives = (amt_reason,) if amt_reason and not federal_split_income_claim else ()
+        raise Refusal("partner RDSP medical supplement", *alternatives)
     if eligible_medical and family_net < med_income_limit:
         phase_income = positive(family_net - phase_start)
         preliminary = times(supplement_costs, 25)
@@ -3872,17 +3941,13 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             known_rows = {1: partner_net, 3: partner_net + spouse_repaid} if partner_net > 0 else {}
             adjustments = ({2: spouse_repaid} if spouse_repaid else {}) | ({4: spouse_income} if spouse_income else {})
             out.rows("5000-D1", known_rows | adjustments | {5: spouse_med_net}, "Line 45200 worksheet, column 2")
-    split_income_claim = False
-    federal_split_income_claim = False
-    if infirm_adults and questions.get("otherPersonSplitIncome"):
-        # T1206 charts A and B require the adjustment on the other return
-        # only when it can affect an amount being claimed on this one.
+    split_income_claim = federal_split_income_claim or sk_split_income_claim
+    if check_split_income:
+        # Charts A and B also require the adjusted income for a positive
+        # refundable claim that depends on the other person's income.
         eligible_spouse = ((data.get("canadaWorkersBenefit") or {}).get("partner") or {}).get("isEligibleSpouse")
-        federal_split_income_claim = any(t1[row] for row in (30300, 30400, 30425, 30450, 31800, 32600))
-        split_income_claim = bool(
-            federal_split_income_claim
-            or any(sk.get(row) for row in ("58120", "58160", "58200", "58400", "58480", "58640"))
-            or (partner_net is not None and t1[45200]) or (eligible_spouse and t1[45300]))
+        split_income_claim = split_income_claim or (
+            (partner_net is not None and t1[45200]) or (eligible_spouse and t1[45300]))
     renovation_total = 0
     for index, claim in enumerate(data.get("multigenerationalRenovations") or [], 1):
         expenses, reimbursed, other = (money(claim, field) for field in ("expenses", "reimbursed", "claimedByOthers"))
