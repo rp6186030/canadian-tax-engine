@@ -8,6 +8,22 @@ The browser reads only the local snapshot. Changes demonstrate the screens and n
 
 See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The nineteen examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
 
+## Walkthrough
+
+| Page | What to try | Captures |
+| --- | --- | --- |
+| Welcome | Choose a fixed example, start a new draft or resume the saved one. | `start.png`, `samples.png` |
+| About you | Choose the province before entering details. Only Saskatchewan continues. Make a separate estimate for each partner. | `saveHere.png`, `province.png`, `about.png` |
+| Your year | Tick what happened on two short pages. Open More for less common topics. The optional T5013 check uses the full engine question. | `year.png`, `yearClaims.png` |
+| Your slips | Review the suggested list. Search under **Add something else**. Leaving out a topic with entries asks first and keeps those entries available if you add it back. | `pick.png`, `changeSelection.png` |
+| Enter amounts | Follow work, pensions and savings, business, farm and rental, sales, family, then claims. The sidebar shows Not started, In progress or Done. Try **Skip for now**. | `t4Slips.png`, `twoRentals.png`, `childCare.png` |
+| Last checks | Answer the remaining engine questions. A broad topic selection cannot replace a precise eligibility check. An explicit No to the full partnership question skips its repeat here. | `scope.png` |
+| Review | Edit returns to review. A skipped topic stays unfinished and blocks the estimate. Personal drafts can only open the sample list. | `unfinished.png`, `review.png` |
+| Your estimate | See the fixed outcome, checklist, workings and print controls. A refusal gives the engine reason without an amount. | `result.png`, `workings.png`, `refusal.png` |
+| What to do next | Read how to use the printed lines and check the [CRA filing and payment dates for 2025](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals/filing-dates-tax-return.html) (checked December 26, 2026). The link opens only on request. | `nextSteps.png` |
+
+The personal draft is stored in this browser’s local storage. Other people with access to the same browser profile may be able to read it. Local file storage depends on the browser, profile and location of the preview. An unavailable store gives a warning. A draft with an incompatible format offers a fresh start. **Clear my answers** asks once before removing the draft and current answers. See `olderDraft.png` and `clearAnswers.png`.
+
 ## Sales and minimum tax
 
 The hand-worked examples cover a home sale and minimum tax owing on investment land separately. No hand-worked home sale in this snapshot has minimum tax owing. The preview keeps each return intact. The minimum-tax example shows the $5,203.73 federal addition and $2,601.87 Saskatchewan addition already included in the balance. See Form T691 Part 5 line 11, SK428 line 68 and T1 lines 41700, 42000, 42800 and 43500.
@@ -21,7 +37,7 @@ The hand-worked examples cover a home sale and minimum tax owing on investment l
 | Wage-loss plan, commission expenses, clergy housing | `wageLossReplacement.png`, `employmentExpenses.png`, `clergyResidence.png` |
 | Joint investments and business investment loss | `jointSlip.png`, `jointInvestmentConditions.png`, `businessInvestmentLoss.png` |
 | Farm programs, Fund 2, farm equipment, losses | `agriPrograms.png`, `agriInvest.png`, `farmCca.png`, `restrictedFarmLosses.png` |
-| Prior-year T4A fees and child care during studies | `earlierFees.png`, `childCare.png` |
+| Prior-year T4A fees and child care | `earlierFees.png`, `childCare.png` |
 | Spousal plans and RDSP repayments | `spousalPlan.png`, `rdspRepayment.png` |
 
 ## Farm land, foreign pensions and shorter steps
@@ -29,7 +45,7 @@ The hand-worked examples cover a home sale and minimum tax owing on investment l
 - The senior farmer sold two parcels and still had crop income in 2025. The example preserves the hand-worked facts. For each parcel, review the sale, conditions and use. **Add the check for a sale at a loss** shows the loss rules without calculating a gain in the browser. A qualified parcel with a gain opens earlier deductions and the claim. Choose **Farmer with earlier deductions** to see the T936 and T657 amounts. Changing the history answer to No removes three steps.
 - **Retiree with U.S. Social Security, OAS and CPP** shows the long-term treaty question. Another pension uses the Canadian treaty exemption instead. The source-country question appears for a taxable portion and foreign tax on other income from the same country.
 - **Co-owner with separate rental expenses** demonstrates ownership and personal costs. **Landlord who sold a shared rental** has two ownership groups, a building sale with land and a second rental. **Home received from a spouse** adds transfer and residence questions. Try Back after editing a tick. The step count follows the applicable questions.
-- The main order stays the same. A local step counter appears on longer entries. All applicable ticks for a question count together across its steps. The one-T4 example skips property, business and pension steps. The minimum tax carryover entry already fits on a short page.
+- A local step counter restarts for each property, parcel or group. All applicable ticks for a question count together across its steps. The one-T4 example skips property, business and pension steps. The minimum tax carryover entry already fits on a short page.
 
 | Screen | Captures in screenshots/ |
 | --- | --- |
@@ -53,7 +69,9 @@ The hand-worked examples cover a home sale and minimum tax owing on investment l
 
 ## One T4
 
-Choose **View samples → One T4 → Walk through**. Confirm your selection in the picker. The single adult in this example has one T4, no dependants, no other topics selected and no payroll gifts. **Remaining questions** shows **10 questions in five groups**.
+From prefilled **About you** through the estimate, the old sample took nine screens and 14 taps. The new sample takes eleven screens and 16 taps. The two extra Continue taps are the two **Your year** pages. The count includes the slip confirmation, four group answers and one separate No. It excludes scrolling, the sample chooser and optional details. **What to do next** adds one screen and one tap after the estimate.
+
+Choose **View samples → One T4 → Walk through**. Confirm your selection in the picker. The single adult in this example has one T4, no dependants, no other topics selected and no payroll gifts. **Last checks** shows **10 questions in five groups**.
 
 | Group | What the person checks | Engine questions |
 | --- | --- | --- |
@@ -342,7 +360,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `FHSA_WITHDRAWAL_QUESTIONS.contributionsBeforeFirstQualifying2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
 | `FHSA_WITHDRAWAL_QUESTIONS.participationRoom2025` | FHSA opening, contributions and withdrawals · T4FHSA | Prior taxable withdrawal and contributions |
 | `FHSA_WITHDRAWAL_QUESTIONS.unsure` | FHSA opening, contributions and withdrawals · T4FHSA | Withdrawal guidance |
-| `FHSA_ACTIVITY_QUESTION` | FHSA opening, contributions and withdrawals · T4FHSA | Remaining questions after FHSA or other plan selection |
+| `FHSA_ACTIVITY_QUESTION` | FHSA opening, contributions and withdrawals · T4FHSA | Last checks after FHSA or other plan selection |
 | `FOREIGN_INCOME_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `FOREIGN_TAX_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `TREATY_EXEMPT_QUESTION` | Foreign income and tax | Savings and investments selection |
@@ -1541,97 +1559,97 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `medicalExpenses.wageLossPlanIncome` | Disability supports · T929 | T4 pay without a separate medical expenses screen |
 | `medicalExpenses.expenses` | Disability supports · T929 | T4 pay without a separate medical expenses screen |
 | `questions.livedOutsideSaskatchewanAtEndOf2024` | About you | Before the picker |
-| `questions.employmentIncomeNotOnT4` | Remaining questions · Pay missing from slips | Everyone |
-| `questions.otherIncome` | Remaining questions · Other income | Everyone |
-| `questions.indianActExemptIncome` | Remaining questions · Other income | Everyone |
-| `questions.otherDeductions` | Remaining questions · Other claims | Everyone |
-| `questions.otherFederalCredits` | Remaining questions · Other claims | Everyone |
-| `questions.saskatchewanCredits` | Remaining questions · Other claims | Everyone |
-| `questions.bankruptcy` | Remaining questions · Changes during the year | Everyone |
-| `questions.diedIn2025` | Remaining questions · Changes during the year | Everyone |
-| `questions.employerPrpp` | Remaining questions · Your employer | T4 · Employment income or Other work payments, wage replacement or special deductions |
-| `questions.pensionContributionsNotInBox20` | Remaining questions · Your employer | T4 · Employment income or Other work payments, wage replacement or special deductions |
-| `questions.wageLossReplacement` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings or Wage-loss replacement plan |
-| `questions.otherLine10400Income` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings or Wage-loss replacement plan |
-| `questions.securityOptions` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits or Deferred stock options · T1212 or T4 stock option boxes |
-| `questions.employmentExpenses` | Remaining questions · Expenses for your job | Employment expenses · T777 |
-| `questions.gstHstRebate` | Remaining questions · GST/HST rebate | Employee GST/HST rebate |
-| `questions.selfEmployment` | Remaining questions · Business income | Sole owner · T2125 or Farming · T2042 |
-| `questions.rentalExceptions` | Remaining questions · Rental income | Rental income, co-ownership and sales · T776 |
-| `questions.oldAgeSecurity` | Remaining questions · Old age security | T4A(OAS) · Old age security or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.cppBenefits` | Remaining questions · Canada Pension Plan | T4A(P) · CPP benefits or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.pensionIncome` | Remaining questions · Pension payments | T4A · Pension, awards and other income or T4RIF · Retirement income or Pension splitting · T1032 or Foreign pensions and U.S. Social Security or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.rrifExceptions` | Remaining questions · Retirement funds | T4RIF · Retirement income or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.cppPensionStarted` | Remaining questions · CPP and work | work income and T4A(P) · CPP benefits or work income and Other pensions, retirement plans, transfers or withdrawals |
-| `questions.cppDisabilityPension` | Remaining questions · CPP and work | work income and T4A(P) · CPP benefits or work income and Other pensions, retirement plans, transfers or withdrawals |
-| `questions.cpt30ElectionOrRevocation` | Remaining questions · CPP choices | CPP election or work income and Other pensions, retirement plans, transfers or withdrawals |
-| `questions.cpt20Election` | Remaining questions · CPP choices | CPP election or work income and Other pensions, retirement plans, transfers or withdrawals |
-| `questions.fhsaActivity` | Remaining questions · First home savings account | FHSA opening, contributions and withdrawals · T4FHSA or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.rrspTransfer` | Remaining questions · Retirement savings | RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.excessRrspContributions` | Remaining questions · Retirement savings | RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.rrspWithdrawals` | Remaining questions · RRSP withdrawals | T4RSP · RRSP income or RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.rrspContributionsBeforeWithdrawal` | Remaining questions · RRSP withdrawals | T4RSP · RRSP income or RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.hbpOrLlpActivity` | Remaining questions · Home or education plans | HBP and LLP repayments or T4RSP · RRSP income or Other pensions, retirement plans, transfers or withdrawals |
-| `questions.hbpLlpRepaymentDetails` | Remaining questions · Plan repayments | HBP and LLP repayments |
-| `questions.otherInvestmentIncome` | Remaining questions · Investment income | investments |
-| `questions.interestFromPrivateDebtor` | Remaining questions · Investment income | investments |
-| `questions.familyTransferInterest` | Remaining questions · Investment income | investments |
-| `questions.limitedPartnership` | Remaining questions · Partnerships | Other investments, partnerships, foreign income or property |
-| `questions.foreignIncomeTax` | Remaining questions · Foreign amounts | Foreign income and tax or Foreign pensions and U.S. Social Security or foreign investment boxes or Other investments, partnerships, foreign income or property |
-| `questions.foreignPropertyReporting` | Remaining questions · Foreign amounts | Foreign income and tax or Foreign pensions and U.S. Social Security or foreign investment boxes or Other investments, partnerships, foreign income or property |
-| `questions.dividends` | Remaining questions · Dividends | dividends or Other investments, partnerships, foreign income or property |
-| `questions.dividendType` | Remaining questions · Dividends | dividends or Other investments, partnerships, foreign income or property |
-| `questions.sharedDividends` | Remaining questions · Dividends | dividends or Other investments, partnerships, foreign income or property |
-| `questions.familyDividendTransfers` | Remaining questions · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
-| `questions.relatedBusinessDividends` | Remaining questions · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
-| `questions.minorT5Dividends` | Remaining questions · Dividends for a minor | under 18 and T5 dividends |
-| `questions.capitalGains` | Remaining questions · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
-| `questions.capitalGainsSplitIncome` | Remaining questions · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
-| `questions.capitalGainsDeduction` | Remaining questions · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
-| `questions.lossesOfOtherYears` | Remaining questions · Losses from other years | Net capital losses of other years or Non-capital losses of other years or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.explorationExpenses` | Remaining questions · Investment deductions | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.investmentTaxCredit` | Remaining questions · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.labourSponsoredFunds` | Remaining questions · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.skMineralExploration` | Remaining questions · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.partXii2Credit` | Remaining questions · Trust credits | T3 · Trust income or Special taxes, prior minimum tax or split income |
-| `questions.splitIncome` | Remaining questions · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
-| `questions.splitIncomeReserve` | Remaining questions · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
-| `questions.minimumTaxExceptions` | Remaining questions · Minimum tax | Special taxes, prior minimum tax or split income or Home, cottage and land sales · T2091 or Farm land sales and capital gains deduction or Capital gains and losses or Rental income, co-ownership and sales · T776 or Equipment depreciation and sales or Minimum tax from previous years · T691 or Business investment loss or Donations and gifts |
-| `questions.specialTaxes` | Remaining questions · Other taxes | Special taxes, prior minimum tax or split income |
-| `questions.journalismLabour` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.farmersFuelCharge` | Remaining questions · Farm fuel charges | Farming · T2042 or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.benefitsOutsideSlips` | Remaining questions · Other benefit income | Other government payments or repayments or T4E · Employment insurance or T5007 · Workers’ compensation and social assistance |
-| `questions.rdspIncome` | Remaining questions · Disability savings | Other government payments or repayments or Other investments, partnerships, foreign income or property or Disability savings plan repayments or T4A box 131 |
-| `questions.universalChildCareBenefit` | Remaining questions · Child payments | Dependent children |
-| `questions.childInfirmity` | Remaining questions · Child disability and age | eligible dependant claim for a child or child disability claim |
-| `questions.sharedCustodyDisagreement` | Remaining questions · Child claims | Saskatchewan child claim or eligible dependant claim for a child or eligible dependant for the workers benefit |
-| `questions.childSupportPayable` | Remaining questions · Support for a child | eligible dependant claim for a child |
-| `questions.childAmountExceptions` | Remaining questions · Saskatchewan child amount | Saskatchewan child claim |
-| `questions.childCareOvernight` | Remaining questions · Child care | Child care expenses |
-| `questions.childCareDisability` | Remaining questions · Child care | Child care expenses |
-| `questions.childCareAbroad` | Remaining questions · Child care | Child care expenses |
-| `questions.childCareStudy` | Remaining questions · Child care and school | Child care expenses |
-| `questions.supportPaid` | Remaining questions · Support payments | Support paid or received |
-| `questions.supportReceived` | Remaining questions · Support payments | Support paid or received |
-| `questions.disabilityAmount` | Remaining questions · Claims for dependants | Other dependants or Dependent children |
-| `questions.medicalExpensesForOthers` | Remaining questions · Claims for dependants | Other dependants or Dependent children |
-| `questions.tuitionTransferredToYou` | Remaining questions · Tuition from a dependant | Other dependants |
-| `questions.tuitionEligibilityUncertain` | Remaining questions · School fees | Tuition and Canada training credit · T2202 |
-| `questions.skGraduateRetention` | Remaining questions · Saskatchewan graduates | Tuition and Canada training credit · T2202 or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.scholarships` | Remaining questions · Student awards | Scholarships and bursaries · T4A box 105 or T4A box 105 or Other work payments, wage replacement or special deductions |
-| `questions.donations` | Remaining questions · Gifts | Donations and gifts or T4 box 46 |
-| `questions.partnerApart` | Remaining questions · Your relationship | Spouse or common-law partner |
-| `questions.partnerNonResident` | Remaining questions · Your relationship | Spouse or common-law partner |
-| `questions.partnerInfirmity` | Remaining questions · Care for your partner | partner caregiver claim |
-| `questions.partnerTransferProvince` | Remaining questions · Transfers from your partner | Transfers from your partner |
-| `questions.partnerTransferChildren` | Remaining questions · Children and transfers | Transfers from your partner and Dependent children |
-| `questions.otherPersonSplitIncome` | Remaining questions · Income of someone you support | partner claim or Dependent children or Other dependants |
-| `questions.partnerMedicalAdjustments` | Remaining questions · Your partner’s income | Spouse or common-law partner and Medical expenses or Spouse or common-law partner and Child and groceries benefits |
-| `questions.partnerSocialAssistance` | Remaining questions · Social assistance | Spouse or common-law partner and T5007 · Workers’ compensation and social assistance or Spouse or common-law partner and Other government payments or repayments |
-| `questions.partnerPlanContributions` | Remaining questions · Your partner’s plans | Spouse or common-law partner and RRSP contributions or Spouse or common-law partner and Other pensions, retirement plans, transfers or withdrawals |
-| `questions.spousalPlanIncome` | Remaining questions · Spousal plans | Spouse or common-law partner and T4RSP · RRSP income or Spouse or common-law partner and T4RIF · Retirement income or Spouse or common-law partner and Other pensions, retirement plans, transfers or withdrawals |
-| `questions.partnerInvestments` | Remaining questions · Your partner’s investments | Spouse or common-law partner and investments |
-| `questions.partnerReceipts` | Remaining questions · Shared receipts | Spouse or common-law partner and Donations and gifts or Spouse or common-law partner and T4 box 46 or Spouse or common-law partner and Political contributions |
-| `questions.cwbPartnerDied` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
-| `questions.cwbPartnerExemptIncome` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
-| `questions.cwbBox10Choice` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
+| `questions.employmentIncomeNotOnT4` | Last checks · Pay missing from slips | Everyone |
+| `questions.otherIncome` | Last checks · Other income | Everyone |
+| `questions.indianActExemptIncome` | Last checks · Other income | Everyone |
+| `questions.otherDeductions` | Last checks · Other claims | Everyone |
+| `questions.otherFederalCredits` | Last checks · Other claims | Everyone |
+| `questions.saskatchewanCredits` | Last checks · Other claims | Everyone |
+| `questions.bankruptcy` | Last checks · Changes during the year | Everyone |
+| `questions.diedIn2025` | Last checks · Changes during the year | Everyone |
+| `questions.employerPrpp` | Last checks · Your employer | T4 · Employment income or Other work payments, wage replacement or special deductions |
+| `questions.pensionContributionsNotInBox20` | Last checks · Your employer | T4 · Employment income or Other work payments, wage replacement or special deductions |
+| `questions.wageLossReplacement` | Last checks · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings or Wage-loss replacement plan |
+| `questions.otherLine10400Income` | Last checks · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings or Wage-loss replacement plan |
+| `questions.securityOptions` | Last checks · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits or Deferred stock options · T1212 or T4 stock option boxes |
+| `questions.employmentExpenses` | Last checks · Expenses for your job | Employment expenses · T777 |
+| `questions.gstHstRebate` | Last checks · GST/HST rebate | Employee GST/HST rebate |
+| `questions.selfEmployment` | Last checks · Business income | Sole owner · T2125 or Farming · T2042 |
+| `questions.rentalExceptions` | Last checks · Rental income | Rental income, co-ownership and sales · T776 |
+| `questions.oldAgeSecurity` | Last checks · Old age security | T4A(OAS) · Old age security or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cppBenefits` | Last checks · Canada Pension Plan | T4A(P) · CPP benefits or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.pensionIncome` | Last checks · Pension payments | T4A · Pension, awards and other income or T4RIF · Retirement income or Pension splitting · T1032 or Foreign pensions and U.S. Social Security or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.rrifExceptions` | Last checks · Retirement funds | T4RIF · Retirement income or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cppPensionStarted` | Last checks · CPP and work | work income and T4A(P) · CPP benefits or work income and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cppDisabilityPension` | Last checks · CPP and work | work income and T4A(P) · CPP benefits or work income and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cpt30ElectionOrRevocation` | Last checks · CPP choices | CPP election or work income and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cpt20Election` | Last checks · CPP choices | CPP election or work income and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.fhsaActivity` | Last checks · First home savings account | FHSA opening, contributions and withdrawals · T4FHSA or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.rrspTransfer` | Last checks · Retirement savings | RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.excessRrspContributions` | Last checks · Retirement savings | RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.rrspWithdrawals` | Last checks · RRSP withdrawals | T4RSP · RRSP income or RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.rrspContributionsBeforeWithdrawal` | Last checks · RRSP withdrawals | T4RSP · RRSP income or RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.hbpOrLlpActivity` | Last checks · Home or education plans | HBP and LLP repayments or T4RSP · RRSP income or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.hbpLlpRepaymentDetails` | Last checks · Plan repayments | HBP and LLP repayments |
+| `questions.otherInvestmentIncome` | Last checks · Investment income | investments |
+| `questions.interestFromPrivateDebtor` | Last checks · Investment income | investments |
+| `questions.familyTransferInterest` | Last checks · Investment income | investments |
+| `questions.limitedPartnership` | Your year or Last checks · Partnerships | Open the T5013 check, or Other investments, partnerships, foreign income or property if unanswered |
+| `questions.foreignIncomeTax` | Last checks · Foreign amounts | Foreign income and tax or Foreign pensions and U.S. Social Security or foreign investment boxes or Other investments, partnerships, foreign income or property |
+| `questions.foreignPropertyReporting` | Last checks · Foreign amounts | Foreign income and tax or Foreign pensions and U.S. Social Security or foreign investment boxes or Other investments, partnerships, foreign income or property |
+| `questions.dividends` | Last checks · Dividends | dividends or Other investments, partnerships, foreign income or property |
+| `questions.dividendType` | Last checks · Dividends | dividends or Other investments, partnerships, foreign income or property |
+| `questions.sharedDividends` | Last checks · Dividends | dividends or Other investments, partnerships, foreign income or property |
+| `questions.familyDividendTransfers` | Last checks · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
+| `questions.relatedBusinessDividends` | Last checks · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
+| `questions.minorT5Dividends` | Last checks · Dividends for a minor | under 18 and T5 dividends |
+| `questions.capitalGains` | Last checks · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGainsSplitIncome` | Last checks · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGainsDeduction` | Last checks · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.lossesOfOtherYears` | Last checks · Losses from other years | Net capital losses of other years or Non-capital losses of other years or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.explorationExpenses` | Last checks · Investment deductions | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.investmentTaxCredit` | Last checks · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.labourSponsoredFunds` | Last checks · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.skMineralExploration` | Last checks · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.partXii2Credit` | Last checks · Trust credits | T3 · Trust income or Special taxes, prior minimum tax or split income |
+| `questions.splitIncome` | Last checks · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
+| `questions.splitIncomeReserve` | Last checks · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
+| `questions.minimumTaxExceptions` | Last checks · Minimum tax | Special taxes, prior minimum tax or split income or Home, cottage and land sales · T2091 or Farm land sales and capital gains deduction or Capital gains and losses or Rental income, co-ownership and sales · T776 or Equipment depreciation and sales or Minimum tax from previous years · T691 or Business investment loss or Donations and gifts |
+| `questions.specialTaxes` | Last checks · Other taxes | Special taxes, prior minimum tax or split income |
+| `questions.journalismLabour` | Last checks · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.farmersFuelCharge` | Last checks · Farm fuel charges | Farming · T2042 or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.benefitsOutsideSlips` | Last checks · Other benefit income | Other government payments or repayments or T4E · Employment insurance or T5007 · Workers’ compensation and social assistance |
+| `questions.rdspIncome` | Last checks · Disability savings | Other government payments or repayments or Other investments, partnerships, foreign income or property or Disability savings plan repayments or T4A box 131 |
+| `questions.universalChildCareBenefit` | Last checks · Child payments | Dependent children |
+| `questions.childInfirmity` | Last checks · Child disability and age | eligible dependant claim for a child or child disability claim |
+| `questions.sharedCustodyDisagreement` | Last checks · Child claims | Saskatchewan child claim or eligible dependant claim for a child or eligible dependant for the workers benefit |
+| `questions.childSupportPayable` | Last checks · Support for a child | eligible dependant claim for a child |
+| `questions.childAmountExceptions` | Last checks · Saskatchewan child amount | Saskatchewan child claim |
+| `questions.childCareOvernight` | Last checks · Child care | Child care expenses |
+| `questions.childCareDisability` | Last checks · Child care | Child care expenses |
+| `questions.childCareAbroad` | Last checks · Child care | Child care expenses |
+| `questions.childCareStudy` | Last checks · Child care and school | Child care expenses |
+| `questions.supportPaid` | Last checks · Support payments | Support paid or received |
+| `questions.supportReceived` | Last checks · Support payments | Support paid or received |
+| `questions.disabilityAmount` | Last checks · Claims for dependants | Other dependants or Dependent children |
+| `questions.medicalExpensesForOthers` | Last checks · Claims for dependants | Other dependants or Dependent children |
+| `questions.tuitionTransferredToYou` | Last checks · Tuition from a dependant | Other dependants |
+| `questions.tuitionEligibilityUncertain` | Last checks · School fees | Tuition and Canada training credit · T2202 |
+| `questions.skGraduateRetention` | Last checks · Saskatchewan graduates | Tuition and Canada training credit · T2202 or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.scholarships` | Last checks · Student awards | Scholarships and bursaries · T4A box 105 or T4A box 105 or Other work payments, wage replacement or special deductions |
+| `questions.donations` | Last checks · Gifts | Donations and gifts or T4 box 46 |
+| `questions.partnerApart` | Last checks · Your relationship | Spouse or common-law partner |
+| `questions.partnerNonResident` | Last checks · Your relationship | Spouse or common-law partner |
+| `questions.partnerInfirmity` | Last checks · Care for your partner | partner caregiver claim |
+| `questions.partnerTransferProvince` | Last checks · Transfers from your partner | Transfers from your partner |
+| `questions.partnerTransferChildren` | Last checks · Children and transfers | Transfers from your partner and Dependent children |
+| `questions.otherPersonSplitIncome` | Last checks · Income of someone you support | partner claim or Dependent children or Other dependants |
+| `questions.partnerMedicalAdjustments` | Last checks · Your partner’s income | Spouse or common-law partner and Medical expenses or Spouse or common-law partner and Child and groceries benefits |
+| `questions.partnerSocialAssistance` | Last checks · Social assistance | Spouse or common-law partner and T5007 · Workers’ compensation and social assistance or Spouse or common-law partner and Other government payments or repayments |
+| `questions.partnerPlanContributions` | Last checks · Your partner’s plans | Spouse or common-law partner and RRSP contributions or Spouse or common-law partner and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.spousalPlanIncome` | Last checks · Spousal plans | Spouse or common-law partner and T4RSP · RRSP income or Spouse or common-law partner and T4RIF · Retirement income or Spouse or common-law partner and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.partnerInvestments` | Last checks · Your partner’s investments | Spouse or common-law partner and investments |
+| `questions.partnerReceipts` | Last checks · Shared receipts | Spouse or common-law partner and Donations and gifts or Spouse or common-law partner and T4 box 46 or Spouse or common-law partner and Political contributions |
+| `questions.cwbPartnerDied` | Last checks · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
+| `questions.cwbPartnerExemptIncome` | Last checks · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
+| `questions.cwbBox10Choice` | Last checks · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |

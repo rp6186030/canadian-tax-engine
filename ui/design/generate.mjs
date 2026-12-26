@@ -875,7 +875,7 @@ function trigger(page, key, path = key) {
         noMedicalOverlap: 'Medical trips',
       }[part] || when(page)
     );
-  if (key === 'FHSA_ACTIVITY_QUESTION') return 'Remaining questions after FHSA or other plan selection';
+  if (key === 'FHSA_ACTIVITY_QUESTION') return 'Last checks after FHSA or other plan selection';
   if (page === 'fhsa')
     return (
       {
@@ -1015,7 +1015,11 @@ for (const { title, when, ids } of sections) {
         .join(' and '),
     )
     .join(' or ');
-  for (const id of ids) row('questions.' + id, 'Remaining questions · ' + title, label);
+  for (const id of ids) {
+    if (id === 'limitedPartnership')
+      row('questions.' + id, 'Your year or Last checks · ' + title, 'Open the T5013 check, or ' + label + ' if unanswered');
+    else row('questions.' + id, 'Last checks · ' + title, label);
+  }
 }
 
 const marker = '<!-- coverage -->';

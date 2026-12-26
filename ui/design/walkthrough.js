@@ -261,7 +261,8 @@ function chooseTopic(control) {
   changeSelection(next, control, () => {
     if (page === 'year') suggestions = [...selected];
     if (id === 'dependentChildren') values.childrenAtHome = String(selected.has(id));
-    refreshChoices();
+    if (page === 'pick') updatePicker();
+    else refreshChoices();
   });
 }
 function refreshChoices() {
@@ -287,9 +288,9 @@ function statusLabel(id) {
 }
 function unfinished() {
   const todo = orderedTopics().filter((id) => progress[id] !== 'Done');
-  if (progress.about !== 'Done') todo.unshift('about');
-  if (progress.year !== 'Done') todo.unshift('year');
   if (values.pickedAll !== 'true') todo.unshift('pick');
+  if (progress.year !== 'Done') todo.unshift('year');
+  if (progress.about !== 'Done') todo.unshift('about');
   if (visibleGroups().some(({ ids }) => ids.some((id) => !values['scope.' + id])) || progress.scope !== 'Done')
     todo.push('scope');
   return todo;

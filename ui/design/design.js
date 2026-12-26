@@ -1496,6 +1496,7 @@ document.addEventListener('click', (event) => {
   if (op === 'try' || op === 'open') {
     reset(id);
     direct = op === 'open';
+    if (direct) for (const key of selected) progress[key] = 'Done';
     return go(direct ? 'result' : 'about');
   }
   if (op === 'samples' || op === '0') {
@@ -1636,7 +1637,7 @@ window.addEventListener('afterprint', () => {
   document.body.classList.remove('full');
 });
 reset();
-if (typeof localStorage !== 'undefined') readDraft();
+if ('localStorage' in window) readDraft();
 try {
   draw();
 } catch (error) {
