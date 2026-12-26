@@ -2353,3 +2353,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the four fixes from e2b407ce to a703d994 and approved. Confirmed both callers use the same Calculation A arithmetic.
 - Tested: 74 directed cases, the original 3,000 returns and 1,770 controls including farm prompts, both type checks and all 5,864 tests.
 - Left or unclear: Browser rendering was outside this recheck. The farm class wording is the separate follow-up recorded above.
+
+### 2026-12-26 15:49 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for rental price changes (#258).
+- Tested: My own seed 777625 gave no differences on 625 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5864 tests passed.
+- Left or unclear: Nothing.
