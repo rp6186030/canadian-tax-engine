@@ -2280,3 +2280,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Looked at the new farm building screens and merged the approved design. Raj approved the design on 2026-12-26.
 - Tested: Type checks and all 5,816 tests passed after joining main. The preview matches the engine's current questions exactly (82 sections, 95 scope checks).
 - Left or unclear: Fences and similar structures get their screens with #259. The preview does no tax math. The app is #262.
+### 2026-12-26 14:40 - #259 - Codex - independent returns
+- Did: Worked six Saskatchewan farm structure sale returns from the 2025 CRA forms through settlement. Documented the yard split, the T1175 equipment and structure proceeds, and the T691 exemption in the README.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic calculation checked 1,026 listed amounts, six CPP month counts and 138 T691 amounts. T691 row 95 was zero in all six cases.
+- Left or unclear: Engine comparison remains for integration.

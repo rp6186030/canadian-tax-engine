@@ -1,0 +1,1131 @@
+{
+  "description": "A Saskatchewan farmer sells a quarter with its fixed Class 6 grain bin, fence and dugout. The pool is emptied and has a terminal loss. The bin price exceeds its share of the class balance.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1983,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "farming": {
+      "agriPrograms": false,
+      "method": "cash",
+      "income": {
+        "9371": "45250.00",
+        "9376": "26500.00"
+      },
+      "expenses": {
+        "9662": "14250.00",
+        "9664": "8900.00",
+        "9764": "14100.00"
+      },
+      "inventory": null,
+      "homeOffice": null,
+      "meetsConditions": true
+    },
+    "farmLandSales": [
+      {
+        "yearAcquired": 2007,
+        "proceeds": "224000.40",
+        "adjustedCostBase": "221000.00",
+        "outlaysAndExpenses": "400.40",
+        "use": "farm",
+        "qualified": "no",
+        "meetsConditions": true
+      }
+    ],
+    "farmCca": {
+      "days": 365,
+      "meetsConditions": true,
+      "classes": [
+        {
+          "class": "6",
+          "openingUcc": "39000.00",
+          "additions": "0.00",
+          "hasPropertyAtYearEnd": false,
+          "claim": null,
+          "dispositions": [
+            {
+              "capitalCost": "36000.00",
+              "proceeds": "24900.20",
+              "sellingExpenses": "500.20",
+              "yearAcquired": 2013,
+              "landSale": 1,
+              "qualified": "no"
+            },
+            {
+              "capitalCost": "10500.00",
+              "proceeds": "7000.30",
+              "sellingExpenses": "250.30",
+              "yearAcquired": 2010,
+              "landSale": 1,
+              "qualified": "no",
+              "structure": "fence"
+            },
+            {
+              "capitalCost": "13500.00",
+              "proceeds": "6400.40",
+              "sellingExpenses": "150.40",
+              "yearAcquired": 2015,
+              "landSale": 1,
+              "qualified": "no",
+              "structure": "dugout"
+            }
+          ]
+        }
+      ]
+    },
+    "canadaWorkersBenefit": {
+      "claimBasic": true,
+      "claimDisabilitySupplement": false,
+      "meetsConditions": true,
+      "advancedBasic": "0.00",
+      "advancedDisability": "0.00"
+    }
+  },
+  "lines": [
+    {
+      "form": "T2042",
+      "part": "Area E, Class 6",
+      "line": "3",
+      "amount": "37400.00",
+      "working": "For the grain bin, take the lesser of 36000.00 cost and 24900.20 proceeds less 500.20 selling costs, giving 24400.00. For the fence, take the lesser of 10500.00 cost and 7000.30 proceeds less 250.30 selling costs, giving 6750.00. For the dugout, take the lesser of 13500.00 cost and 6400.40 proceeds less 150.40 selling costs, giving 6250.00. Add the capped amounts."
+    },
+    {
+      "form": "T2042",
+      "part": "Area E, Class 6",
+      "line": "5",
+      "amount": "37400.00",
+      "working": "Carry column 3. The sold property was used wholly for the farm."
+    },
+    {
+      "form": "T2042",
+      "part": "Area A, Class 6",
+      "line": "2",
+      "amount": "39000.00",
+      "working": "Enter the opening pool UCC of 39000.00."
+    },
+    {
+      "form": "T2042",
+      "part": "Area A, Class 6",
+      "line": "5",
+      "amount": "37400.00",
+      "working": "Add the applicable business proceeds from Areas D and E column 5 once."
+    },
+    {
+      "form": "T2042",
+      "part": "Area A, Class 6",
+      "line": "7",
+      "amount": "1600.00",
+      "working": "Subtract dispositions on column 5 from opening UCC on column 2. No additions were made."
+    },
+    {
+      "form": "T2042",
+      "part": "Area A, Class 6",
+      "line": "21",
+      "amount": "0.00",
+      "working": "The empty class has a terminal loss and no CCA applies."
+    },
+    {
+      "form": "T2042",
+      "part": "Area A, Class 6",
+      "line": "22",
+      "amount": "0.00",
+      "working": "Clear the balance after deducting the terminal loss."
+    },
+    {
+      "form": "T2042",
+      "part": "Area E",
+      "line": "9928",
+      "amount": "37400.00",
+      "working": "Add the business proceeds in Area E column 5."
+    },
+    {
+      "form": "T2042",
+      "part": "Area F",
+      "line": "9924",
+      "amount": "224000.40",
+      "working": "Add the gross proceeds of the land parcels after any price adjustment, giving 224000.40 before selling costs."
+    },
+    {
+      "form": "T2042",
+      "part": "Area A",
+      "line": "ii",
+      "amount": "0.00",
+      "working": "Add all CCA claims in Area A column 21."
+    },
+    {
+      "form": "T2042",
+      "line": "9371",
+      "amount": "45250.00",
+      "working": "Wheat receipts from the farm records."
+    },
+    {
+      "form": "T2042",
+      "line": "9376",
+      "amount": "26500.00",
+      "working": "Canola receipts from the farm records."
+    },
+    {
+      "form": "T2042",
+      "line": "9659",
+      "amount": "71750.00",
+      "working": "Add operating receipts and any recapture."
+    },
+    {
+      "form": "T2042",
+      "line": "4A",
+      "amount": "71750.00",
+      "working": "Carry gross farm income on line 9659."
+    },
+    {
+      "form": "T2042",
+      "line": "9662",
+      "amount": "14250.00",
+      "working": "Fertilizer and lime from the farm records."
+    },
+    {
+      "form": "T2042",
+      "line": "9664",
+      "amount": "8900.00",
+      "working": "Seeds and plants from the farm records."
+    },
+    {
+      "form": "T2042",
+      "line": "9764",
+      "amount": "14100.00",
+      "working": "Machinery fuel and oil from the farm records."
+    },
+    {
+      "form": "T2042",
+      "line": "9790",
+      "amount": "1600.00",
+      "working": "Deduct the positive Area A column 7 for the empty class as a terminal loss."
+    },
+    {
+      "form": "T2042",
+      "line": "4B",
+      "amount": "38850.00",
+      "working": "Add operating expenses and any terminal loss on line 9790."
+    },
+    {
+      "form": "T2042",
+      "line": "9936",
+      "amount": "0.00",
+      "working": "Carry Area A amount ii. All CCA relates to the farm."
+    },
+    {
+      "form": "T2042",
+      "line": "9898",
+      "amount": "38850.00",
+      "working": "Add amount 4B and line 9936."
+    },
+    {
+      "form": "T2042",
+      "line": "9899",
+      "amount": "32900.00",
+      "working": "Subtract line 9898 from amount 4A."
+    },
+    {
+      "form": "T2042",
+      "line": "4C",
+      "amount": "32900.00",
+      "working": "Carry line 9899. No inventory adjustment applies."
+    },
+    {
+      "form": "T2042",
+      "line": "5A",
+      "amount": "32900.00",
+      "working": "The sole owner takes all of amount 4C."
+    },
+    {
+      "form": "T2042",
+      "line": "5B",
+      "amount": "32900.00",
+      "working": "Carry amount 5A. No partnership credit or rebate applies."
+    },
+    {
+      "form": "T2042",
+      "line": "5C",
+      "amount": "32900.00",
+      "working": "Carry amount 5B. No partnership expense applies."
+    },
+    {
+      "form": "T2042",
+      "line": "9946",
+      "amount": "32900.00",
+      "working": "Carry amount 5C. No business-use-of-home expense applies."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "13599",
+      "amount": "262301.30",
+      "working": "Add gross proceeds before selling costs for land 224000.40, grain bin 24900.20, fence 7000.30, dugout 6400.40."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "13800",
+      "amount": "2600.00",
+      "working": "Add the gains for the listed properties. For the land, subtract 221000.00 cost and 400.40 selling costs from 224000.40 proceeds, giving 2600.00. For the grain bin, subtract 36000.00 cost and 500.20 selling costs from 24900.20 proceeds, giving 0.00 after flooring at zero. For the fence, subtract 10500.00 cost and 250.30 selling costs from 7000.30 proceeds, giving 0.00 after flooring at zero. For the dugout, subtract 13500.00 cost and 150.40 selling costs from 6400.40 proceeds, giving 0.00 after flooring at zero."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "11",
+      "amount": "2600.00",
+      "working": "Add the Schedule 3 qualified and other real property gains where present."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "12",
+      "amount": "2600.00",
+      "working": "Carry row 11 to Part 4. No gain deferral, slip gain, business loss reduction or reserve applies."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "14",
+      "amount": "2600.00",
+      "working": "Carry row 12."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17",
+      "amount": "2600.00",
+      "working": "Carry row 14."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19100",
+      "amount": "2600.00",
+      "working": "Carry row 17."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19700",
+      "amount": "2600.00",
+      "working": "Carry row 19100."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "22",
+      "amount": "2600.00",
+      "working": "Carry row 19700."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "24",
+      "amount": "1300.00",
+      "working": "Multiply row 22 by the 50% inclusion rate."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19900",
+      "amount": "1300.00",
+      "working": "Copy row 24. No amount is subject to the separate 100% partnership inclusion rate."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "A",
+      "count": 12,
+      "working": "The owner was subject to CPP for all 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "B",
+      "amount": "71300.00",
+      "working": "Use the 12-month maximum pensionable earnings."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "C",
+      "amount": "9900.00",
+      "working": "Use the 12-month earnings band for CPP2."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "D",
+      "amount": "81200.00",
+      "working": "Use the 12-month additional pensionable earnings maximum."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "E",
+      "amount": "3500.00",
+      "working": "Use the 12-month basic exemption."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "1",
+      "amount": "32900.00",
+      "working": "Copy the net self-employment income on T1 row 27. Capital gains are excluded."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "3",
+      "amount": "32900.00",
+      "working": "Carry row 1. There are no earnings from an election."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "4",
+      "amount": "32900.00",
+      "working": "Take the lesser of row 3 and Part 2 row D."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "5",
+      "amount": "71300.00",
+      "working": "Copy Part 2 row B."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "6",
+      "amount": "0.00",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "7",
+      "amount": "32900.00",
+      "working": "Subtract row 6 from row 4."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "8",
+      "amount": "3500.00",
+      "working": "Copy Part 2 row E."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "9",
+      "amount": "29400.00",
+      "working": "Subtract row 8 from row 7 and floor at zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "10",
+      "amount": "2910.60",
+      "working": "Apply the 9.9% self-employed base rate to row 9."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "11",
+      "amount": "588.00",
+      "working": "Apply the 2% first additional rate to row 9."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Apply the 8% second additional rate to row 6."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "13",
+      "amount": "588.00",
+      "working": "Add the first and second additional contributions."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "14",
+      "amount": "3498.60",
+      "working": "Add rows 10 and 13. Carry the contribution payable to T1 line 42100."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "15",
+      "amount": "1455.30",
+      "working": "Take half of the base contribution on row 10 for T1 line 31000."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "16",
+      "amount": "588.00",
+      "working": "Copy the enhanced contributions from row 13."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "17",
+      "amount": "2043.30",
+      "working": "Add rows 15 and 16 for the T1 line 22200 deduction."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "3",
+      "amount": "32900.00",
+      "working": "Copy positive net farm income from T1 line 14100."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "5",
+      "amount": "32900.00",
+      "working": "Carry farm income as the only working income."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "6",
+      "amount": "32900.00",
+      "working": "Carry row 5."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "7",
+      "amount": "32156.70",
+      "working": "Copy T1 net income after the CPP deduction."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "10",
+      "amount": "32156.70",
+      "working": "Carry row 7. There is no addition to adjusted net income."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "12",
+      "amount": "32156.70",
+      "working": "Carry row 10."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "13",
+      "amount": "32156.70",
+      "working": "Carry row 12."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "15",
+      "amount": "32156.70",
+      "working": "Carry row 13."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "16",
+      "amount": "32900.00",
+      "working": "Copy family working income from row 6."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "17",
+      "amount": "3000.00",
+      "working": "Use the printed working-income base."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "18",
+      "amount": "29900.00",
+      "working": "Subtract row 17 from row 16 and floor at zero."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "20",
+      "amount": "8073.00",
+      "working": "Apply 27% to row 18."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "21",
+      "amount": "1633.00",
+      "working": "Use the printed basic maximum for a single person without dependants."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "22",
+      "amount": "1633.00",
+      "working": "Use the lesser of rows 20 and 21."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "23",
+      "amount": "32156.70",
+      "working": "Copy adjusted family net income from row 15."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "24",
+      "amount": "26855.00",
+      "working": "Use the printed single-person reduction threshold."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "25",
+      "amount": "5301.70",
+      "working": "Subtract row 24 from row 23 and floor at zero."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "27",
+      "amount": "795.26",
+      "working": "Apply 15% to row 25."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "28",
+      "amount": "837.74",
+      "working": "Subtract row 27 from row 22 and floor at zero. Carry to T1 line 45300."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "49",
+      "amount": "0.00",
+      "working": "Enter zero because the owner did not receive an RC210 slip."
+    },
+    {
+      "form": "T1",
+      "line": "12700",
+      "amount": "1300.00",
+      "working": "Copy the positive taxable capital gains on Schedule 3 line 19900."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "1300.00",
+      "working": "Line 12700 is the only income in this subtotal."
+    },
+    {
+      "form": "T1",
+      "line": "14099",
+      "amount": "71750.00",
+      "working": "Copy gross farm income from the applicable farming statement, including any recapture."
+    },
+    {
+      "form": "T1",
+      "line": "14100",
+      "amount": "32900.00",
+      "working": "Copy the sole owner’s net farm income on farming statement line 9946."
+    },
+    {
+      "form": "T1",
+      "line": "27",
+      "amount": "32900.00",
+      "working": "Line 14100 is the only self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "34200.00",
+      "working": "Add the applicable income subtotal from row 21 and net farm income on row 27."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "34200.00",
+      "working": "Carry row 28."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "34200.00",
+      "working": "Carry row 15000."
+    },
+    {
+      "form": "T1",
+      "line": "22200",
+      "amount": "2043.30",
+      "working": "Copy Schedule 8 Part 4 row 17."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "2043.30",
+      "working": "Line 22200 is the only deduction in this subtotal."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "32156.70",
+      "working": "Subtract total deductions on line 23300 from row 34."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as directed when no social benefits repayment conditions apply."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "32156.70",
+      "working": "Subtract line 23500 from line 23400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "32156.70",
+      "working": "Carry net income from line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "32156.70",
+      "working": "Subtract any taxable-income deduction on line 25700 from row 57 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "32156.70",
+      "working": "Copy line 26000 in the applicable federal bracket column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Enter the printed lower bound for the selected column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "32156.70",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "4662.72",
+      "working": "Multiply row 72 by the printed 14.5% rate."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Enter the printed tax constant for the selected column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "4662.72",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Net income is at most 177882.00. Enter the printed maximum basic personal amount."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Add the applicable personal amounts on lines 30000 and 30400."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry row 84."
+    },
+    {
+      "form": "T1",
+      "line": "31000",
+      "amount": "1455.30",
+      "working": "Copy the base CPP credit from Schedule 8 Part 4 row 15."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "1455.30",
+      "working": "Line 31000 is the only eligible amount in this subtotal."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "17584.30",
+      "working": "Add the personal amounts on row 85 and CPP on row 96."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "17584.30",
+      "working": "Carry row 98."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "17584.30",
+      "working": "Carry row 101."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "17584.30",
+      "working": "Carry row 106."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2549.72",
+      "working": "Multiply line 33500 by 14.5%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy the calculated zero on Federal Worksheet line 34990 row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2549.72",
+      "working": "Add lines 33800 and 34990. There is no donation credit."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "4662.72",
+      "working": "Carry federal tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "4662.72",
+      "working": "Carry row 119."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2549.72",
+      "working": "Carry the federal non-refundable credit from line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2549.72",
+      "working": "Carry row 122."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "2113.00",
+      "working": "Subtract row 125 from line 40400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "2113.00",
+      "working": "Carry basic federal tax. No federal surtax applies."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "2113.00",
+      "working": "Carry row 128."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "2113.00",
+      "working": "Carry row 130."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "2113.00",
+      "working": "Carry row 132."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "2113.00",
+      "working": "Carry row 40600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "2113.00",
+      "working": "Carry row 41700."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "2113.00",
+      "working": "Carry row 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42100",
+      "amount": "3498.60",
+      "working": "Copy self-employed CPP payable from Schedule 8 Part 4 row 14."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2549.72",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2549.72",
+      "working": "Carry row 1."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Enter the printed top-up threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by 3.45%."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "32156.70",
+      "working": "Copy T1 taxable income on line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "32156.70",
+      "working": "Enter row 1 in the applicable Saskatchewan bracket column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Enter the printed lower bound for the selected column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "32156.70",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "3376.45",
+      "working": "Multiply row 4 by the printed 10.5% rate."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Enter the printed tax constant for the selected column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "3376.45",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Enter the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Add the applicable Saskatchewan personal amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "58280",
+      "amount": "1455.30",
+      "working": "Copy the base CPP credit from T1 line 31000."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "1455.30",
+      "working": "Line 58280 is the only eligible amount in this subtotal."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "20946.30",
+      "working": "Add the personal amounts on row 21 and CPP on row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "20946.30",
+      "working": "Carry row 32."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "20946.30",
+      "working": "Carry row 35."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "20946.30",
+      "working": "Carry row 38."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "20946.30",
+      "working": "Carry row 42."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2199.36",
+      "working": "Multiply line 58800 by the 10.5% credit rate."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2199.36",
+      "working": "Carry line 58840. There is no donation credit."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "3376.45",
+      "working": "Copy Saskatchewan tax from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "3376.45",
+      "working": "Carry row 58."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "3376.45",
+      "working": "Carry row 60."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2199.36",
+      "working": "Copy the non-refundable credit from line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2199.36",
+      "working": "Carry row 63."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "1177.09",
+      "working": "Subtract row 66 from row 62 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "1177.09",
+      "working": "Carry row 67. No minimum tax adjustment applies."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "1177.09",
+      "working": "Carry row 69."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "1177.09",
+      "working": "Carry row 71."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "1177.09",
+      "working": "Carry row 74."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "1177.09",
+      "working": "Carry row 78."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "1177.09",
+      "working": "Carry row 80."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "1177.09",
+      "working": "Copy Saskatchewan tax from SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "6788.69",
+      "working": "Add net federal tax, CPP payable and Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "6788.69",
+      "working": "Carry total payable from line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "45300",
+      "amount": "837.74",
+      "working": "Copy the basic Canada workers benefit from Schedule 6 row 28."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "837.74",
+      "working": "Add the applicable refundable amounts and instalments on rows 150 to 165."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "5950.95",
+      "working": "Subtract applicable refundable amounts and payments from total payable on row 149."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "5950.95",
+      "working": "Carry the positive balance from row 167."
+    }
+  ]
+}
