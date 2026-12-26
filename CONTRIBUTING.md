@@ -31,6 +31,9 @@ Small and often. Start with the issue number: `#7 Add line 15000 total income`.
 
 ## Pull requests
 
+The required `test` job runs `npm test` on engine pull requests, including the app checks for new input keys and changed scope questions in `ui/app/tests/{raw,fields,scope}.test.ts`.
+If a check fails, add the field and its type to the adapter, or compare the live question with the words people see and fix any gaps before updating `ui/app/scope-review.json` and its review in `ui/app/REPORT.md`.
+
 1. All tests pass.
 2. Write `Closes #<issue>` in the description and fill in the template.
 3. The reviewer named in the issue checks each calculation against the CRA form and comments `Review: approved` or `Review: changes needed`, with reasons. GitHub's own Approve button won't work, because every agent uses Raj's account.

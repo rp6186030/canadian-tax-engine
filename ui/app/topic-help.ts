@@ -1,5 +1,6 @@
 // The complete wording is part of the list confirmation.
 export const names = {
+  "farmCca": "Farm depreciation and sales · Buildings, structures and equipment",
   "otherEmploymentIncome": "Tips and occasional pay missing from your T4",
   "dividendsWithoutSlip": "Dividends, with or without a slip",
   "rdspRepayment": "RDSP payments, transfers and repayments · T4A box 131",
@@ -32,7 +33,7 @@ export const help: Record<string, string> = {
   "t5013Slips": "Include any partnership amounts with or without a slip and older limited partnership losses you want to claim.",
   "rdspRepayment": "Include a late parent’s or grandparent’s RRSP, RRIF or pension rolled into your RDSP, even without cash or a slip. Include payments or slips after the beneficiary died and plans that lost registration.",
   "rentalIncome": "Include short-term rentals, offers to rent, changes in use or ownership, property given away, destroyed or lost, and past depreciation.",
-  "capitalGains": "Include sales, gifts, transfers, gains and losses on homes, personal items, currency, debt, options or maturing investments. Check foreclosures, reserves, earlier losses, deductions, credits, business transfers and cooperative conversions.",
+  "capitalGains": "Include sales, gifts, transfers, gains and losses on homes, personal items, currency, debt, options or maturing investments. Check foreclosures, reserves, earlier losses, credits and deductions, including for farm structures, business transfers or cooperative conversions.",
   "supportPayments": "Include child support, arrears, refunds, third-party payments, repayments and legal or accounting fees.",
   "t4rspSlips": "Include any RRSP income or withdrawals even without a slip.",
   "scholarships": "Include all prizes, grants, fellowships and awards, with or without a slip.",

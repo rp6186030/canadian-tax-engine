@@ -42,7 +42,7 @@ export const yearPages: [string, Record<string,string>, string[]][] = [
       farmLandSales: 'Sell farm land?',
       capitalGains: 'Sell shares or other investments?',
       businessCca: 'Sell business equipment?',
-      farmCca: 'Sell farm machinery or a farm building with land?',
+      farmCca: 'Sell farm machinery, or sell a building or fence with farm land?',
       tuition: 'Go to college or university?',
       studentLoanInterest: 'Pay interest on a student loan?',
       childCare: 'Pay for child care?',

@@ -6,13 +6,26 @@ import { confirmList, lastChecks, listSignature, reviewed, scopeValues, topicTex
 import report from '../scope-review.json';
 
 test('every live question and its covering topic match the line-by-line review', () => {
-  expect(reviewed()).toBe(true);
   expect(Object.keys(report).sort()).toEqual([...ids].sort());
   for (const id of ids) {
     const row = report[id];
     expect(row.ask, id).toBe(QUESTIONS[id].ask);
     if ('id' in row) expect(row.topic, id).toBe(topicText(row.id));
   }
+  expect(reviewed()).toBe(true);
+});
+
+test('a changed scope question about farm deductions blocks even a confirmed T4 list', () => {
+  const chosen = ['t4Slips'];
+  const signature = listSignature(chosen);
+  const row = report.capitalGainsDeduction;
+  expect(row.topic).toContain('farm structures');
+  expect(topicText('farmCca')).toContain('structures');
+  const current = row.ask;
+  try {
+    row.ask = current.replace('land, buildings or structures', 'land or buildings');
+    expect(scopeValues(newDraft(), chosen, signature)).toBeUndefined();
+  } finally { row.ask = current; }
 });
 
 test('only the exact confirmed list covers inapplicable questions, without changing the draft', () => {
