@@ -2110,3 +2110,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Recorded Raj's approval of the engine report and his choice to split the long screens. Moved PLAN.md to step 3.
 - Tested: No code changed.
 - Left or unclear: The report describes main at 79a4aa5. Later parts have their own checks and need adding to the report.
+
+### 2026-12-26 13:52 - #257 - Codex (gpt-6.2-sol, high) - independent returns
+- Did: Worked six Saskatchewan farm building sale returns from the 2025 CRA forms. Added the sale calculations, settlements and T691 exemption workings for every case.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 1,040 tax amounts, six CPP month counts, 265 child benefit amounts and 137 minimum-tax amounts.
+- Left or unclear: Engine comparison remains for integration.
