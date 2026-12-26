@@ -6,7 +6,7 @@ import { UnsupportedError } from '../unsupported-error';
 import { QUESTIONS } from '../input/scope';
 import { reasonAt } from '../input/section';
 import { canElectCpp, hasPay, selfCppReason, turningSeventy } from '../input/sections/seniors';
-import { hasEmploymentCpp } from './employment';
+import { hasEmploymentCpp, hasBusinessNet, type PensionableNet } from './employment';
 import type { InputCheck, TaxInput } from '../input/types';
 import { add, floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
@@ -53,10 +53,10 @@ const lesser = (a: LineAmount, b: LineAmount): string => `Lesser of ${show(a.amo
 const minus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} minus ${show(b.amount)}`;
 const plus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} plus ${show(b.amount)}`;
 
-export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAmount): CppResult {
+export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: PensionableNet): CppResult {
   const input = inputForContributions(check);
   const rates = federalRates(rateFile, input.taxYear);
-  if ((input.selfEmployment || input.farming) && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
+  if (hasBusinessNet(input) && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
   if (!net && !hasEmploymentCpp(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
   if (net) {
     const reason = selfCppReason(input, net.amount);

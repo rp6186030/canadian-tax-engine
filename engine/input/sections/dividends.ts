@@ -37,7 +37,7 @@ export const dividendsWithoutSlip: Section<DividendsWithoutSlip | null> = {
 };
 
 export function checkDividendGroups<K extends string>(
-  reader: Reader, obj: Obj, path: string, kind: 'T3' | 'T5',
+  reader: Reader, obj: Obj, path: string, kind: 'T3' | 'T5' | 'T5013',
   dividends: Readonly<Record<K, Cents | null>>, groups: readonly (readonly [K, K, K])[], joint = false,
 ): void {
   // #227: each owner's share of each box rounds separately. Allow one cent

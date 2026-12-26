@@ -2,6 +2,7 @@
 // Step 6: 5000-R E (25) pages 7 and 8.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf
 // Lines the form leaves blank are left out, such as line 48500 when there is a refund.
+import { hasBusinessNet, type PensionableNet } from './federal/employment';
 import { addedLinesFor } from './added-lines';
 import { buildChecklist, type ChecklistItem } from './checklist';
 import { createDraft, type Draft } from './draft';
@@ -152,13 +153,13 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   writePartnerDetails(input, draft);
   let ei: EiResult | undefined;
   let cpp: CppResult | undefined;
-  const contributionsFor = (net?: LineAmount) => {
+  const contributionsFor = (net?: PensionableNet) => {
     cpp = calculateCpp(check, rateFiles.federal, net);
     ei = calculateEi(check, rateFiles.federal, net);
     draft.lines.push(...cpp.lines, ...ei.lines);
     return cpp.enhancedDeduction;
   };
-  const income = calculateIncome(input, input.selfEmployment || input.farming ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
+  const income = calculateIncome(input, hasBusinessNet(input) ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
   if (input.businessInvestmentLoss) checkBusinessInvestmentCarry(draft);
   if (!cpp || !ei) throw new Error('CPP and EI contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;

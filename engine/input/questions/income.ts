@@ -10,7 +10,7 @@ export const INCOME_QUESTIONS = {
     code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; T2125; T2042; T1163; Schedules 8 and 13; T691',
     lines: ['T1 14299', 'T1 14300', 'T1 31217', 'T1 42120', 'SK428 58305'],
     ask: [
-      'Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.',
+      'Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure. Leave out investments entered on T5013 slips when counting businesses. Still answer yes for an agreement for EI special benefits.',
       '- You had fishing income or losses, more than one farm, a farm and a separate business, or two or more other businesses.',
       '- You ran the business through a corporation, partnership or joint venture, or co-owned it, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.',
       '- You left out income you must report or costs you want to claim on Form T2125, T2042 or T1163.',
@@ -148,12 +148,12 @@ export const INCOME_QUESTIONS = {
   dividends: {
     code: 'DIVIDENDS', cra: 'T1 lines 12000, 12010 and 40425',
     lines: [],
-    ask: 'Did you receive dividends on a T4PS or T5013 slip? Did you receive capital gains dividends outside T5 box 18? Leave out gains in T3 box 21. Answer yes if either applies or you are unsure.',
+    ask: 'Did you receive dividends on a T4PS slip or capital gains dividends outside T5 box 18, T3 box 21 and T5013 box 151? Answer yes if either applies or you are unsure.',
     message: 'These dividends need rules that are not covered yet. Enter capital gains dividends from T5 box 18 on the slip.',
   },
   dividendType: {
     code: 'DIVIDEND_TYPE', cra: 'T1 lines 12000, 12010 and 40425', lines: [],
-    ask: 'Leave out T3 slips, T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
+    ask: 'Leave out T3 and T5013 slips, T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
     message: 'The dividend type or the corporation needs to be checked before these dividends can be calculated. Ask the payer.',
   },
   familyDividendTransfers: {
@@ -192,7 +192,7 @@ export const INCOME_QUESTIONS = {
     lines: [],
     ask: [
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.',
-      '- You received a T5013 or T4PS slip, royalties or investment income outside the T3, interest, dividend and Schedule 3 amounts entered here.',
+      '- You received a T4PS slip, royalties or investment income outside the T3, T5013, interest, dividend and Schedule 3 amounts entered here.',
       '- You had foreign employment, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
       '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, pensions, support payments and Schedule 3 amounts entered here.',
       '- You already reported an amount you are entering on an earlier return. ' + earlierT4a,
@@ -222,9 +222,9 @@ export const INCOME_QUESTIONS = {
   },
   limitedPartnership: {
     code: 'LIMITED_PARTNERSHIP', cra: 'T1 lines 12200 and 25100',
-    lines: ['T1 12200', 'T1 25100'],
-    ask: 'Were you a limited or non-active partner in a partnership (such as on a T5013 slip), or do you have limited partnership losses from other years?',
-    message: 'Limited or non-active partnership income and losses are not covered yet.',
+    lines: ['T1 25100'],
+    ask: 'Did you leave out a T5013 or any partnership amount you must report for 2025? Do you want to deduct a limited partnership loss from an earlier year on line 25100? Answer yes if either applies or you are unsure. Leave out losses you are keeping for later.',
+    message: 'Check for a missing T5013 or partnership amount. BrightTax cannot deduct earlier limited partnership losses on line 25100 yet.',
   },
   rdspIncome: {
     code: 'RDSP_INCOME', cra: 'T1 line 12500',
@@ -244,7 +244,7 @@ export const INCOME_QUESTIONS = {
     code: 'RENTAL_EXCEPTIONS', cra: 'Forms T776 and T691; Guide T4036',
     lines: [],
     ask: [
-      'Did any of these apply to your rentals in 2025? Answer yes if you are unsure.',
+      'Did any of these apply to your rentals in 2025? Answer yes if you are unsure. Leave out rentals fully reported on the T5013 slips you entered.',
       '- You rented through a trust or a partnership, even without a T5013 slip. A partnership can exist if you run a business together for profit, even without a written agreement.',
       '  Answer no for simply owning a rental together as an investment, including with your spouse or common-law partner.',
       '- An owner was added or removed, or anyone’s ownership percentage changed in 2025. Answer no if you, or you and your co-owners together, bought the whole property in 2025 and have kept the same shares since. Also answer no if the whole property was sold in 2025, everyone’s share stayed the same until the sale and you entered your share under rental sales, farm land sales or in the home and land section.',
@@ -280,11 +280,11 @@ export const INCOME_QUESTIONS = {
       '- You had a business investment loss that you did not enter in the business investment loss section.',
       '- You donated securities.',
       '- You gave or sold an investment to a family member, or sold one you received from a family member.',
-      '- You had gains or losses on a T5013 or T4PS slip or a negative amount in T5008 box 21.',
+      '- You had gains or losses on a T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.',
       '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit. Count this even for a sale you entered under farm land sales.',
-      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from sales entered under rental sales, farm land sales or in the home and land section and items reported under farm or business equipment depreciation or business investment losses, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
+      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from sales entered under rental sales, farm land sales or in the home and land section and items reported under farm or business equipment depreciation or business investment losses, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21, T5 box 18 and T5013 box 151 amounts are covered.',
     ].join('\n'),
     message: 'BrightTax cannot calculate the Saskatchewan credit on Form T1237 or cover dispositions, gains or losses outside the supported Schedule 3 entries.',
   },

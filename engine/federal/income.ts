@@ -4,17 +4,17 @@
 import { createDraft, type Draft } from '../draft';
 import { feedsOf } from '../input/sections/index';
 import type { SupportedTaxInput } from '../input/types';
-import { floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
+import { add, floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { checkLossClaims } from './other-year-losses';
 import { lossColumnDeductions } from './security-options';
 import { farmCarry } from './farm-loss';
-import { checkBusinessLoss } from './self-employment';
+import { businessGross, checkBusinessLoss } from './self-employment';
 import { checkRentalLoss } from './rental';
 import { calculateRrsp } from './rrsp';
 import { checkDeductionTotal } from './deduction-total';
-import { employmentLine, employmentTotal, hasEmployment, hasEmploymentCpp, zeroEmploymentCpp } from './employment';
+import { type PensionableNet, employmentLine, employmentTotal, hasEmployment, hasEmploymentCpp, zeroEmploymentCpp } from './employment';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 export type IncomeResult = {
@@ -31,7 +31,7 @@ export type IncomeResult = {
 
 // A sole owner's employment deduction must wait for Schedule 8 Part 5 after row 27.
 export function calculateIncome(
-  input: SupportedTaxInput, enhancedCpp: LineAmount | null | ((net: LineAmount) => LineAmount | null), rateFile: RateFile,
+  input: SupportedTaxInput, enhancedCpp: LineAmount | null | ((net: PensionableNet) => LineAmount | null), rateFile: RateFile,
   draft: Draft = createDraft(input.taxYear, feedsOf(input)),
 ): IncomeResult {
   const rates = federalRates(rateFile, input.taxYear);
@@ -50,6 +50,8 @@ export function calculateIncome(
     '10400', '11300', '11400', '11500', '11600', '11700', '11900', '12000', '12100', '12200', '12500', '12600',
     '12700', '12800', '12900', '12905', '12906', '13000', '13010',
   ])]);
+  const partnership = draft.find('T1', '12200');
+  if (input.selfEmployment?.kind !== 'business') businessGross(t1, input);
   const selfEmployment = draft.askEach('T1', ['13500', '13700', '13900', '14100', '14300']);
   const row27 = selfEmployment.length === 0 ? [] : [addLines(t1, '27', 'Net self-employment income', selfEmployment)];
   const row28 = addLines(t1, '28', 'Line 21 plus line 27', [row21, ...row27]);
@@ -69,9 +71,14 @@ export function calculateIncome(
     if (input.farming && business < ZERO && excess > 0n) throw farmCarry(input.farming, claimNote);
     checkRentalLoss(rental, income, repayment, payments, claimNote);
     checkBusinessLoss(business, income, repayment, payments, claimNote);
+    if (partnership) checkBusinessLoss(partnership.amount, income, repayment, payments, claimNote, 't5013Slips');
   };
   checkLosses(l15000.amount);
-  const employmentCpp = typeof enhancedCpp === 'function' ? enhancedCpp(draft.get('T1', '27')) : enhancedCpp;
+  // Schedule 8 prorates the signed sum once. Neither amount changes T1 row 27.
+  const net = (): PensionableNet => partnership && row27[0]
+    ? { ref: row27[0].ref, amount: add(row27[0].amount, partnership.amount), partnership }
+    : partnership ?? draft.get('T1', '27');
+  const employmentCpp = typeof enhancedCpp === 'function' ? enhancedCpp(net()) : enhancedCpp;
 
   // --- Step 3: net income ---
   const row34 = t1.money('34', 'Enter the amount from line 33 of the previous page.', l15000.amount, 'Line 15000', [l15000]);

@@ -1,4 +1,5 @@
 // T929 E (24), both pages. CRA's 2025 edition checked 2026-12-25.
+import { hasBusinessNet, type PensionableNet } from './employment';
 import type { addedLinesFor, AddedLine } from '../added-lines';
 import { createDraft, type LineCalculation } from '../draft';
 import { feedsOf } from '../input/sections';
@@ -30,12 +31,12 @@ function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor
   const added = Object.fromEntries(Object.entries(linesFor(input, files)).filter(([line]) => !STEP_4.has(line)));
   const draft = createDraft(input.taxYear, feedsOf(input), { ...added, 'T1 25000': payments });
   writePartnerDetails(input, draft);
-  const contributions = (net?: LineAmount) => {
+  const contributions = (net?: PensionableNet) => {
     const cpp = calculateCpp({ status: 'supported', input, warnings: [] }, files.federal, net);
     draft.lines.push(...cpp.lines);
     return cpp.enhancedDeduction;
   };
-  const income = calculateIncome(input, input.selfEmployment || input.farming ? contributions : contributions(), files.federal, draft);
+  const income = calculateIncome(input, hasBusinessNet(input) ? contributions : contributions(), files.federal, draft);
 
   // Cite the shared earlier lines. Trace later rows back to their entries and
   // rates, since they may have different amounts in the real return.

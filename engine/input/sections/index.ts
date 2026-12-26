@@ -62,6 +62,7 @@ import { pensionFromSpouseDeath, t4rifSlips } from './pensions';
 import { spousalPlan } from './spousalPlan';
 import { t4rspSlips } from './t4rsp';
 import { t4Slips } from './t4';
+import { t5013Slips, t5013Conditions } from './t5013';
 import { t3Slips, t3Conditions } from './t3';
 import { t5Slips } from './t5';
 import { taxInstalments } from './taxInstalments';
@@ -75,7 +76,7 @@ export const SECTIONS = {
   otherDependantsConditions, eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips, foreignPensions,
   pensionFromSpouseDeath, businessCca, farmCca, selfEmployment, farming, agriInvest, businessVehicle, rentalIncome,
   rrspRepayments, t4Slips, t4aSlips, scholarships, rdspRepayment, t4rspSlips, spousalPlan, t4eSlips, t5007Slips, rrsp, t3Slips,
-  t3Conditions, t5Slips, jointInvestmentConditions, foreignIncome, foreignIncomeConditions, foreignTaxConditions, otherInterest,
+  t3Conditions, t5013Slips, t5013Conditions, t5Slips, jointInvestmentConditions, foreignIncome, foreignIncomeConditions, foreignTaxConditions, otherInterest,
   dividendsWithoutSlip, politicalContributions, volunteer, fhsa, tuition, studentLoanInterest,
   educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers, homeAccessibility, adoptions,
   skHomeRenovation, skFertility, disabilityAmount, disabilitySupports, donations,

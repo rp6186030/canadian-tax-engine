@@ -5,6 +5,7 @@ import type { TaxInput, Warning } from '../types';
 
 // Show the matching hint beside each marked entry, before asking for money.
 export const JOINT_ENTRY_HELP = {
+  t5013Slips: 'Joint T5013. Enter your share only of each box, including income, tax and expenses.',
   t5Slips: 'Joint T5 (box 23 is 2). Enter your share only of each box, even if both owners received a copy of the full slip. Mark it as joint if the code is missing.',
   t3Slips: 'Joint T3 (box 18 is 2). Enter your share only of each box and footnote, including any cost adjustment. Mark it as joint if the code is missing.',
   dividendsWithoutSlip: 'For joint dividends without a slip, include your share only of the actual dividends in each total.',
@@ -50,6 +51,7 @@ function hasShare(item: Joint | null, skip?: string): boolean {
 
 export function needsJointAnswer(input: TaxInput): boolean {
   return input.t5Slips.some(s => hasShare(s, 'box13')) || input.t3Slips.some(s => hasShare(s))
+    || input.t5013Slips.some(s => hasShare(s) || s.joint && s.foreign.some(f => f.box135 || f.box171))
     || hasShare(input.dividendsWithoutSlip) || input.foreignIncome.some(s => hasShare(s))
     || !!input.capitalGains?.dispositions.some(s => hasShare(s));
 }

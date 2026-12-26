@@ -86,7 +86,7 @@ export const T691_T1_LINES = {
   // T776 #225: the owner's share after 9945 and 9936 enters rows 5–7 via 12600.
   // The loss bound covers interest in 9945 too. No gross 12599 or partnership row 8.
   '12600': 'used',
-  '12200': 'stops',
+  '12200': 'used', // T5013 enters row 1. Only tax shelters would enter rows 8 and 9.
   // #211: T1163 uses the same 14100. Fund 2 on 13000 enters signed row 1.
   // Neither T1175 nor 14099 is added back. See docs/agri-programs-2025.md.
   // #204: use the deductible loss on 14100. T1A Part 4 P is for other years only.

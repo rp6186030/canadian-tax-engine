@@ -1,7 +1,7 @@
 // Form T2204 (T2204 E (25)): EI overpayment and the credit for EI premiums, residents of
 // other than Quebec without a Schedule 13 agreement.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf
-import { hasEmployment } from './employment';
+import { hasEmployment, netSources, type PensionableNet } from './employment';
 import type { InputCheck } from '../input/types';
 import { add, floorAtZero, maxCents, minCents, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
@@ -16,7 +16,7 @@ export type EiResult = {
   readonly overpayment: LineAmount | null;
 };
 
-export function calculateEi(check: InputCheck, rateFile: RateFile, net?: LineAmount): EiResult {
+export function calculateEi(check: InputCheck, rateFile: RateFile, net?: PensionableNet): EiResult {
   const input = inputForContributions(check);
   const rates = federalRates(rateFile, input.taxYear);
   if (!hasEmployment(input)) return { lines: [], premiumCredit: null, overpayment: null };
@@ -28,7 +28,7 @@ export function calculateEi(check: InputCheck, rateFile: RateFile, net?: LineAmo
   const tooLow = insurable < threshold.amount && (net?.amount ?? ZERO) <= ZERO; // footnote (1)
   const l1 = form.money('1', 'Total EI insurable earnings', tooLow ? ZERO : insurable,
     `Sum of slips: ${slips.map(slip => show(slip.box24 ?? slip.box14) + (slip.box24 === null ? ' (box 24 blank, box 14 used)' : '')).join(' + ')}${tooLow ? `. Less than ${show(threshold.amount)}, so zero (footnote 1)` : ''}`,
-    [...slips.map((slip, index) => ({ input: `t4Slips[${index}].${slip.box24 === null ? 'box14' : 'box24'}` })), threshold, ...(net ? [net] : [])]);
+    [...slips.map((slip, index) => ({ input: `t4Slips[${index}].${slip.box24 === null ? 'box14' : 'box24'}` })), threshold, ...(net ? netSources(net) : [])]);
   const none = 'No agreement for EI special benefits under Schedule 13';
   const l2 = form.money('2', 'Self-employment and other earnings eligible for EI special benefits', ZERO, none, [{ input: 'questions.selfEmployment' }]);
   const maxEarnings = rates.amount('eiMaxInsurableEarnings');
