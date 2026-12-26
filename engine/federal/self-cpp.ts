@@ -280,7 +280,10 @@ export const selfCpp = (line: keyof typeof targets) => (input: SupportedTaxInput
   if (!hasBusinessNet(input)) return null;
   const [label, alone, mixed] = targets[line];
   const employed = hasEmploymentCpp(input);
-  if (employed && !draft.lines.some(({ ref }) => ref.form === 'S8' && ref.part === 'Part 5')) return null;
+  if (employed) {
+    const net = input.selfEmployment || input.farming ? draft.get('T1', '27').amount : ZERO;
+    if (add(net, draft.find('T1', '12200')?.amount ?? ZERO) <= ZERO) return null;
+  }
   if (employed && !draft.get('S8', '30', 'Part 5').amount && !draft.get('S8', '42', 'Part 5').amount) return null;
   const from = draft.get('S8', employed ? mixed : alone, employed ? 'Part 5' : 'Part 4');
   if (line === '42100' && employed && from.amount <= ZERO) return null;

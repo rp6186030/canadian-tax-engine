@@ -51,7 +51,7 @@ function hasShare(item: Joint | null, skip?: string): boolean {
 
 export function needsJointAnswer(input: TaxInput): boolean {
   return input.t5Slips.some(s => hasShare(s, 'box13')) || input.t3Slips.some(s => hasShare(s))
-    || input.t5013Slips.some(s => hasShare(s) || s.joint && s.foreign.some(f => f.box135 || f.box171))
+    || input.t5013Slips.some(s => !s.hasOtherBoxesOrCodes && (hasShare(s) || s.joint && s.foreign.some(f => f.box135 || f.box171)))
     || hasShare(input.dividendsWithoutSlip) || input.foreignIncome.some(s => hasShare(s))
     || !!input.capitalGains?.dispositions.some(s => hasShare(s));
 }

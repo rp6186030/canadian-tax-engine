@@ -1,4 +1,5 @@
 // T5013-INST (Rev. 25), T4068 and T691 notes 1–6 and 11. See docs/t5013-slips-2025.md.
+import federal from '../../../data/2025/federal.json';
 import { hasAmounts, type T5013Slip } from './t5013';
 
 export const T5013_QUESTIONS = {
@@ -37,6 +38,6 @@ export function t5013ConditionsQuestion(slips: readonly T5013Slip[]) {
   if (active.some(s => s.foreign.some(f => f.box135))) points.push(
     '- I entered foreign interest and dividends before tax, by country. I am not claiming expenses for them.');
   if (active.some(s => s.foreign.some(f => f.box171))) points.push(
-    '- I entered only tax charged by the source country on this income. Nobody can recover that tax from the country. I left out any tax above a treaty limit. I separated taxed and untaxed income and each investment taxed above 15%. For any sale in a country that charged this tax, I checked that any gain was exempt there under a treaty.');
+    `- I entered only tax charged by the source country on this income. Nobody can recover that tax from the country. I left out any tax above a treaty limit. I separated taxed and untaxed income and each investment taxed above ${federal.values.foreignPropertyTaxRate.rate}. For any sale in a country that charged this tax, I checked that any gain was exempt there under a treaty.`);
   return points.join('\n');
 }

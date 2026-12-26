@@ -220,7 +220,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   // T691 balances and charges are not new income. Check all income (including
   // Schedule 3) before reconstructing signed taxable income for a carryover.
-  const hasLoss = rental || partnership.amount < 0n || input.t5013Slips.some(s => (s.box107 ?? 0) < 0 || (s.box110 ?? 0) < 0);
+  const hasLoss = !!rental || partnership.amount < 0n || input.t5013Slips.some(s => (s.box107 ?? 0) < 0 || (s.box110 ?? 0) < 0);
   const checkSlips = !!input.t5013Slips.length || !!input.minimumTaxCarryover || input.clergyResidence !== null || input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
   const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
   const unused = planReduction(input.wageLossReplacement);
@@ -289,8 +289,8 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     // A loss must not hide an oversized withdrawal total or benefit subtotal.
     const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
     if (problem) return problem;
-    // T776 checks the whole gross and each signed share before combining all groups for CCA.
   }
+  // T776 checks the whole gross and each signed share before combining all groups for CCA.
   const rent = rentalTotals(input, file);
   if (rent) combined.push({ field: rental ? 'rentalIncome' : 't5013Slips', amount: BigInt(rent.amount) });
   // A business or rental loss can hide overflow on D1 line 23500 row 3.
@@ -342,6 +342,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // Farm losses enter the total only to the extent deductible on 14100.
   const statement = farm && 'method' in farm ? farmForm(farm, file, input.businessVehicle, input.businessCca, input.farmCca)
     : input.selfEmployment ? businessForm(input.selfEmployment, file, input.businessVehicle, input.businessCca).result : null;
+  if (statement || input.t5013Slips.length) {
+    const cpp = input.t4Slips.flatMap((slip, i) => (['box16', 'box16A'] as const).map(box => ({
+      field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]),
+    })));
+    const problem = sumProblem(cpp);
+    if (problem) return problem;
+  }
   if (statement) {
     // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.
     const net = BigInt(statement.amount);
@@ -349,12 +356,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     const isT4e = (entry: Entry) => entry.field.startsWith('t4eSlips[');
     const t4e = benefits.filter(isT4e);
     const late = benefits.filter(entry => !isT4e(entry));
-    const cpp = input.t4Slips.flatMap((slip, i) => (['box16', 'box16A'] as const).map(box => ({
-      field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]),
-    })));
     // A rental loss can mask an oversized earned-income test, including Schedule 6 row 5.
     if (net > 0n) working.push(self);
-    return sumProblem([partnership, self]) ?? sumProblem(cpp) ?? familyWorking() ?? sumProblem(late)
+    return sumProblem([partnership, self]) ?? familyWorking() ?? sumProblem(late)
       ?? sumProblem([...combined, ...t4e, ...withdrawals, ...allowances, ...t4aIncome, self, ...late]);
   }
   if (supports || spouse || include || input.childCare?.expenses) {
