@@ -31,7 +31,7 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    spouse_home_boundaries, spouse_home_variant,
                    paired_pension_returns, pension_split_boundaries,
                    refusal_probes, rental_carrying_case,
-                   rental_depreciation_boundaries, sole_rental_variant,
+                   COUPLE_RENTAL_SALE, rental_depreciation_boundaries, rental_sale_boundaries, sole_rental_variant,
                    sample_benefits, sample_northern_residents, sampled_return, security_options_boundaries,
                    split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
                    t4_amount_boundaries, targeted_variants, variants, vehicle_cca_lease_boundaries,
@@ -106,6 +106,11 @@ REFUSALS = {
     "retiring allowance transfer": {"RRSP_TRANSFER"},
     "rental conditions": {"RENTAL_CONDITIONS"},
     "rental exceptions": {"RENTAL_EXCEPTIONS"},
+    "rental sale conditions": {"RENTAL_SALE_CONDITIONS"},
+    "rental sale selling costs": {"RENTAL_SALE_COSTS"},
+    "rental sale Calculation A selling costs": {"RENTAL_DEEMED_COSTS"},
+    "rental sale multiple pooled buildings": {"RENTAL_BUILDING_POOL"},
+    "rental sale flipped property": {"FLIPPED_PROPERTY"},
     "rental negative total income": {"RENTAL_LOSS_CARRY"},
     "rental non-capital loss": {"RENTAL_LOSS_CARRY"},
     "moving conditions": {"MOVING_CONDITIONS"},
@@ -240,6 +245,20 @@ def sole_owner_investment_variant(inputs, ledger, **features):
     if refusal or ledger != other:
         raise ValueError("The same investment amounts changed the oracle return when the joint markers were removed")
     return {"joint investments as sole-owner shares": variant}
+
+
+def rental_sale_check(inputs):
+    rental = inputs.get("rentalIncome") or {}
+    classes = (rental.get("cca") or {}).get("classes", ())
+    sales = [sale for row in classes for sale in row.get("dispositions", ())]
+    if not sales:
+        return None
+    net = sum(money(sale, "proceeds") - money(sale, "sellingExpenses")
+              + money(sale.get("land"), "proceeds") - money(sale.get("land"), "adjustedCostBase", "sellingExpenses")
+              for sale in sales)
+    other_land = sum(money(sale, "proceeds") - money(sale, "adjustedCostBase", "outlaysAndExpenses")
+                     for sale in inputs.get("homeSales", ()) if sale["type"] == "investmentLand")
+    return {"netProceedsMinusLandBasis": net, "otherLandGain": other_land}
 
 
 def prepare(case, invariant_stride, **features):
@@ -543,6 +562,25 @@ def prepare(case, invariant_stride, **features):
                 "rental CCA on T691 row 5 with zero row 7": rental_claim > 0
                     and ledger["T691", "Part 1", "5"] >= rental_claim and not ledger["T691", "Part 1", "7"],
             })
+            sold_classes = [row for row in rental_cca["classes"] if row.get("dispositions")]
+            for row in sold_classes:
+                threshold_signals[f"rental sale Class {row['class']}"] = True
+            if sold_classes:
+                rental_lines = [(row, amount) for (form, _, row), amount in ledger.items() if form == "T776"]
+                threshold_signals.update({
+                    "rental sale has recapture": any(row == "9947" and amount > 0 for row, amount in rental_lines),
+                    "rental sale has terminal loss": any(row == "9948" and amount > 0 for row, amount in rental_lines),
+                    "rental sale leaves property": any(row["hasPropertyAtYearEnd"] for row in sold_classes),
+                    "rental sale has additions": any(money(row, "additions") for row in sold_classes),
+                    "rental sale with another rental kept": len(rental_groups(inputs["rentalIncome"])) > 1,
+                    "rental sale with home or land sale": bool(inputs.get("homeSales")),
+                    "rental sale with OAS repayment": oas_chart,
+                    "rental sale with benefits": inputs.get("benefits") is not None,
+                })
+                for form, part, row in ledger:
+                    if form == "T776" and part.startswith("Calculation A,") and row == "13":
+                        label = "changes" if ledger[form, part, row] != ledger[form, part, "1"] else "leaves"
+                        threshold_signals[f"rental Calculation A {label} building proceeds"] = True
         trusts = inputs.get("t3Slips") or []
         t3_tax = boxes(trusts, "box34")
         if trusts:
@@ -1026,8 +1064,9 @@ def prepare(case, invariant_stride, **features):
     counts += tuple("|".join(key) for key in ledger if
                     (key[0] == "Schedule 3" and key[2] in {"17900", "17905", "17906"}) or
                     (key[0] == "T2091(IND)" and key[2] in {"1", "4", "5", "7", "20", "22", "9955", "9956"}))
+    sale_check = (rental_sale_check(inputs) if not refusal and features.get("rental_depreciation", True) else None)
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
-                      "joint": kind == "couple", "expectedBenefits": expected_benefits}
+                      "joint": kind == "couple", "expectedBenefits": expected_benefits, "rentalSaleCheck": sale_check}
 
 
 def build_batch_runner(directory, engine_node="node"):
@@ -1052,6 +1091,11 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "rental sale group": {"rentalIncome.cca.classes[0].rentalGroup"},
+    "rental sale property left": {"rentalIncome.cca.classes[0].hasPropertyAtYearEnd"},
+    "rental sale holding period": {"rentalIncome.cca.classes[0].dispositions[0].held365Days"},
+    "rental sale pooled cost": {"rentalIncome.cca.classes[0].classCapitalCost"},
+    "rental sale land": {"rentalIncome.cca.classes[0].dispositions[0].land"},
     "joint investment conditions": {"jointInvestmentConditions"},
     "home sale acquisition year": {"homeSales[0].yearAcquired"},
     "home sale holding period": {"homeSales[0].held365Days"},
@@ -1227,9 +1271,16 @@ def couple_differences(giver, receiver):
             if abs(shares - whole_net) > 1:
                 differences.append((f"shared rental {index} rounded shares", shares, whole_net))
             combined_net += shares - give.get(prefix + "9945", 0) - receive.get(prefix + "9945", 0)
+            combined_net += give.get(prefix + "9947", 0) + receive.get(prefix + "9947", 0)
+            combined_net -= give.get(prefix + "9948", 0) + receive.get(prefix + "9948", 0)
         combined_net -= give.get("T776||9936", 0) + receive.get("T776||9936", 0)
         reconcile("shared rentals after each owner's expenses and CCA",
                   combined_net, give.get("T1||12600", 0) + receive.get("T1||12600", 0))
+        if all("rental sale" in case["parts"] for case in (give_case, receive_case)):
+            other_gross = sum(money(sale, "proceeds") for case in (give_case, receive_case)
+                              for sale in case["input"].get("homeSales", ()) if sale["type"] == "investmentLand")
+            reconcile("shared rental-sale proceeds on Schedule 3", COUPLE_RENTAL_SALE[1] + COUPLE_RENTAL_SALE[4] + other_gross,
+                      give.get("Schedule 3||13599", 0) + receive.get("Schedule 3||13599", 0))
     care_total = give.get("T1||21400", 0) + receive.get("T1||21400", 0)
     disability_care = [value for rows in (give, receive) for row, value in rows.items()
                        if row.startswith("5000-D1|Child ") and row.endswith("|3")]
@@ -1326,7 +1377,7 @@ def generated_cases(args, features):
     yield ("property", *sole_rental_variant())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
-                      "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse"):
+                      "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse", "rental-sale"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1374,6 +1425,7 @@ def generated_cases(args, features):
     if args.rental_depreciation:
         yield from (("targeted", *case) for case in rental_depreciation_boundaries(
             vehicle_cca_lease=args.vehicle_cca_lease))
+        yield from (("targeted", *case) for case in rental_sale_boundaries())
     yield from (("probe", *case) for case in refusal_probes())
     yield from (("allocation", *case) for case in allocation_cases())
     yield from (("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
@@ -1426,6 +1478,8 @@ def generated_cases(args, features):
                 parts.append("vehicle lease")
             if (inputs.get("rentalIncome") or {}).get("cca"):
                 parts.append("rental CCA")
+                if any(row.get("dispositions") for row in inputs["rentalIncome"]["cca"]["classes"]):
+                    parts.append("rental sale")
             if any(rental_ownership(group) < 1 for group in rental_groups(inputs.get("rentalIncome"))):
                 parts.append("co-owned rental")
             if args.benefits:
@@ -1658,6 +1712,8 @@ def main():
                                 pair_checks["couples with a transferred home"] += 1
                             if all("co-owned rental" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with a shared rental"] += 1
+                                if all("rental sale" in person[0]["parts"] for person in (previous_half, half)):
+                                    pair_checks["couples with a shared rental sale"] += 1
                                 if "T776|Rental 2|2" in half[1]:
                                     pair_checks["couples with several shared rental groups"] += 1
                             if any("T778||25" in rows for rows in pair_rows):

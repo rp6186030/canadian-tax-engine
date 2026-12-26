@@ -653,13 +653,22 @@ def home_sales(sales, out, data):
     return amounts
 
 
-def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0):
+def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=None):
     entry = data.get("capitalGains") or {}
     dispositions = [item for item in entry.get("dispositions", [])
                     if money(item, "proceeds", "adjustedCostBase", "outlaysAndExpenses")]
     if dispositions and not entry.get("meetsConditions"):
         raise Refusal("capital gains conditions")
     amounts = home_sales(data.get("homeSales") or (), out, data)
+    if rental_sales is None:
+        rental_sales = rental_dispositions(data.get("rentalIncome"))
+    if rental_sales.classes:
+        amounts["13599"] = amounts.get("13599", 0) + rental_sales.proceeds
+        amounts["13800"] = amounts.get("13800", 0) + rental_sales.gain
+        if rental_sales.short_housing is not None:
+            amounts["17905"] = max(amounts.get("17905", 0), int(rental_sales.short_housing))
+        for event in sorted(rental_sales.events):
+            out.rows("Schedule 3", {17906: 1}, f"Box {event}")
     subtotal = amounts.get("13800", 0) + amounts.get("15800", 0)
     for category, gross_field, net_field in (("shares", "13199", "13200"),
                                              ("bonds", "15199", "15300"),
@@ -1035,41 +1044,161 @@ def rrsp_withdrawals(slips, out):
     return boxes(slips, "box16", "box22", "box26", "box28"), boxes(slips, "box30")
 
 
-def rental_cca(entry, net_rent, out):
+RENTAL_BUILDINGS = {"1", "3", "6"}
+
+
+class RentalClassSale(NamedTuple):
+    group: int
+    capped: int
+    land_proceeds: int
+    recapture: int
+    terminal: int
+    calculation_a: dict
+
+
+class RentalSales(NamedTuple):
+    classes: dict
+    proceeds: int
+    gain: int
+    short_housing: bool | None
+    events: set
+
+
+def rental_calculation_a(price, land_price, land_basis, attributed_ucc, capital_cost):
+    """T4036 Calculation A, with no earlier related land gains."""
+    combined_price = price + land_price
+    land_retained = min(land_price, land_basis)
+    against_building = positive(combined_price - land_retained)
+    recoverable_ucc = min(attributed_ucc, capital_cost)
+    candidate = max(price, recoverable_ucc)
+    deemed_building = min(against_building, candidate)
+    return {1: price, 2: land_price, 3: combined_price, 4: land_basis, 5: 0, 6: land_basis,
+            7: land_retained, 8: against_building, 9: attributed_ucc, 10: capital_cost, 11: recoverable_ucc,
+            12: candidate, 13: deemed_building, 14: combined_price, 15: deemed_building,
+            16: combined_price - deemed_building}
+
+
+def rental_dispositions(entry):
+    """Allocate each sale to Schedule 3 and to the seller's UCC pool."""
+    handled = {}
+    proceeds, gains, short_housing, events = 0, 0, None, set()
+    if not entry or not entry.get("cca"):
+        return RentalSales(handled, proceeds, gains, short_housing, events)
+    groups = len(rental_groups(entry))
+    for index, row in enumerate(entry["cca"].get("classes", [])):
+        if not (sales := row.get("dispositions")):
+            continue
+        supplied_group = row.get("rentalGroup")
+        group = 1 if supplied_group is None else supplied_group
+        if (groups > 1) != (supplied_group is not None) or not 1 <= group <= groups:
+            raise Refusal("rental sale group")
+        retained = row.get("hasPropertyAtYearEnd")
+        if retained is None:
+            raise Refusal("rental sale property left")
+        building = row["class"] in RENTAL_BUILDINGS
+        if building and len(sales) != 1:
+            raise Refusal("rental sale multiple pooled buildings")
+        balance_before = money(row, "openingUcc", "additions")
+        class_cost = money(row, "classCapitalCost")
+        capped, land_proceeds, calculation = 0, 0, {}
+        for sale in sales:
+            if not sale.get("meetsConditions"):
+                raise Refusal("rental sale conditions")
+            capital_cost, price, fees = (money(sale, key) for key in ("capitalCost", "proceeds", "sellingExpenses"))
+            if fees > price:
+                raise Refusal("rental sale selling costs")
+            if building:
+                land = sale.get("land")
+                if land is None:
+                    raise Refusal("rental sale land")
+                land_basis, land_price, land_fees = (money(land, key) for key in ("adjustedCostBase", "proceeds", "sellingExpenses"))
+                if retained and not class_cost:
+                    raise Refusal("rental sale pooled cost")
+                attributed_ucc = times(balance_before, capital_cost, class_cost) if retained else balance_before
+                if price < min(capital_cost, attributed_ucc):
+                    calculation = rental_calculation_a(price, land_price, land_basis, attributed_ucc, capital_cost)
+                    if calculation[13] != price and fees:
+                        raise Refusal("rental sale Calculation A selling costs")
+                    price, land_price = calculation[13], calculation[16]
+                land_proceeds += land_price
+                gains += land_price - land_fees - land_basis
+            if sale.get("housingUnit"):
+                short_housing = bool(short_housing)
+                if sale["yearAcquired"] >= 2024:
+                    held = sale.get("held365Days")
+                    if held is None or held and sale["yearAcquired"] == 2025:
+                        raise Refusal("rental sale holding period")
+                    if not held:
+                        if not sale.get("lifeEvents"):
+                            raise Refusal("rental sale flipped property")
+                        short_housing = True
+                        events.update(sale["lifeEvents"])
+            net_price = price - fees
+            capped += min(capital_cost, net_price)
+            gains += positive(net_price - capital_cost)
+            proceeds += price
+        proceeds += land_proceeds
+        balance = balance_before - capped
+        handled[index] = RentalClassSale(group, capped, land_proceeds, positive(-balance),
+                                         positive(balance) if not retained else 0, calculation)
+    return RentalSales(handled, proceeds, gains, short_housing, events)
+
+
+def rental_cca(entry, net_rent, out, rental_sales):
     """Reserve chosen T776 column 21 claims before sharing the rental limit."""
     classes = []
     land = money(entry, "landAdditions")
-    for row in (entry or {}).get("classes", []):
+    for index, row in enumerate((entry or {}).get("classes", [])):
         opening, additions = (money(row, key) for key in ("openingUcc", "additions"))
-        if opening or additions or money(row, "claim"):
-            classes.append((row, opening, additions))
+        sale = rental_sales.classes.get(index)
+        if opening or additions or money(row, "claim") or sale:
+            classes.append((row, opening, additions, sale))
     if not (classes or land):
         return 0
     if not entry.get("meetsConditions"):
-        if not land and all(row.get("claim") is not None and not money(row, "claim") for row, _, _ in classes):
+        if not land and all(row.get("claim") is not None and not money(row, "claim") and not sale
+                            for row, _, _, sale in classes):
             return 0
         raise Refusal("rental CCA conditions")
     limit = positive(net_rent)
-    available = limit - sum(money(row, "claim") for row, _, _ in classes)
+    available = limit - sum(money(row, "claim") for row, _, _, _ in classes)
     if available < 0:
         raise Refusal("rental CCA exceeds net rent")
     buildings, equipment, total_claim = 0, 0, 0
+    sale_totals = {}
     class_counts = {}
-    for row, opening, additions in classes:
+    for row, opening, additions, sale in classes:
         number = row["class"]
-        columns = cca_columns(opening, additions, 365, LIMITS["rental_cca"][number])
+        capped = sale.capped if sale else 0
+        closed_with_adjustment = sale and (sale.recapture or sale.terminal)
+        columns = cca_columns(opening, additions, 365, LIMITS["rental_cca"][number], dispositions=capped)
+        maximum = 0 if closed_with_adjustment else columns[3]
         if row.get("claim") is None:
-            claimed = min(columns[3], available)
+            claimed = min(maximum, available)
             available -= claimed
         else:
             claimed = money(row, "claim")
-            if claimed > columns[3]:
+            if claimed > maximum:
                 raise Refusal("rental CCA exceeds class maximum")
         ordinal = class_counts.get(number, 0) + 1
         class_counts[number] = ordinal
-        part = f"Area A, Class {number}" + (f", building {ordinal}" if ordinal > 1 else "")
-        write_cca_class("T776", part, opening, additions, columns, claimed, out)
-        if number in ("1", "3", "6"):
+        suffix = f"Class {number}" + (f", building {ordinal}" if ordinal > 1 else "")
+        part = f"Area A, {suffix}"
+        if closed_with_adjustment:
+            out.rows("T776", {2: opening, **({3: additions} if additions else {}), 5: capped, 7: columns[0], 21: 0, 23: 0, 24: 0}, part)
+        else:
+            write_cca_class("T776", part, opening, additions, columns, claimed, out)
+            if sale:
+                out.rows("T776", {5: capped, **({14: capped, 16: capped, 18: 0} if additions else {})}, part)
+        if sale:
+            area, line = ("Area E", 9928) if number in RENTAL_BUILDINGS else ("Area D", 9926)
+            out.rows("T776", {3: capped, 5: capped}, f"{area}, {suffix}")
+            sale_totals[area, line] = sale_totals.get((area, line), 0) + capped
+            if number in RENTAL_BUILDINGS:
+                sale_totals["Area F", 9924] = sale_totals.get(("Area F", 9924), 0) + sale.land_proceeds
+            if sale.calculation_a:
+                out.rows("T776", sale.calculation_a, f"Calculation A, {suffix}")
+        if number in RENTAL_BUILDINGS:
             buildings += additions
         else:
             equipment += additions
@@ -1077,6 +1206,8 @@ def rental_cca(entry, net_rent, out):
     for part, line, amount in (("Area B", 9925, equipment), ("Area C", 9927, buildings), ("Area F", 9923, land)):
         if amount:
             out.rows("T776", {line: amount}, part)
+    for (part, line), amount in sale_totals.items():
+        out.rows("T776", {line: amount}, part)
     if classes:
         out.rows("T776", {"ii": total_claim}, "Area A")
     return total_claim
@@ -1123,7 +1254,7 @@ def rental_property_rows(entry):
     return rows
 
 
-def t776(entry, out, cca_enabled, exceptions):
+def t776(entry, out, cca_enabled, exceptions, rental_sales):
     if exceptions:
         raise Refusal("rental exceptions")
     groups = rental_groups(entry)
@@ -1131,12 +1262,20 @@ def t776(entry, out, cca_enabled, exceptions):
         return 0, 0, 0
     properties = [rental_property_rows(group) for group in groups]
     cca_entry = (entry or {}).get("cca") if cca_enabled else None
-    if not (any(rows[8299] or rows["A"] or rows.get(9945) for rows in properties)
+    if not (rental_sales.classes or any(rows[8299] or rows["A"] or rows.get(9945) for rows in properties)
             or money(cca_entry, "landAdditions") or any(
             money(row, "openingUcc", "additions", "claim") for row in (cca_entry or {}).get("classes", []))):
         return 0, 0, 0
     if not all(group.get("meetsConditions") for group in groups):
         raise Refusal("rental conditions")
+    for sale in rental_sales.classes.values():
+        rows = properties[sale.group - 1]
+        if sale.recapture:
+            rows[9947] = rows.get(9947, 0) + sale.recapture
+            rows[4] += sale.recapture
+        if sale.terminal:
+            rows[9948] = rows.get(9948, 0) + sale.terminal
+        rows[5] = rows[4] - rows.get(9948, 0)
     gross = sum(rows[8299] for rows in properties)
     net = sum(rows[5] for rows in properties)
     if len(properties) > 1:
@@ -1144,9 +1283,9 @@ def t776(entry, out, cca_enabled, exceptions):
             out.rows("T776", rows, f"Rental {index}")
     # The CCA section already holds the owner's portion. The total of
     # the amounts 5 is the cap, with each group's income or loss signed.
-    cca = rental_cca(cca_entry, net, out) if cca_entry else 0
+    cca = rental_cca(cca_entry, net, out, rental_sales) if cca_entry else 0
     rows = (properties[0] if len(properties) == 1 else {8299: gross, 5: net}) | {6: net - cca, 9946: net - cca}
-    if cca:
+    if cca or rental_sales.classes:
         rows[9936] = cca
     out.rows("T776", rows)
     return gross, net - cca, cca
@@ -1633,13 +1772,15 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                 child_care=0, disability_deduction=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
                 prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0,
                 listed_option_deduction=0, deferred_option_deduction=0, private_option_deduction=0, mission_deduction=0,
-                commission_expenses=0, clergy_deduction=0):
+                commission_expenses=0, clergy_deduction=0, rental_sale_gain=0):
     # T691 row 5 names rental CCA and carrying charges. Positive CCA
     # requires nonnegative net rent, so the unknown charges then leave
     # row 7 at zero. With a loss, CCA is zero and the loss bounds row 7.
     carrying = positive(-net_rent) if rental_carrying is None else rental_carrying
     charges = rental_depreciation + carrying
-    before_charges = positive(net_rent + charges)
+    # T691 note 3 includes net taxable capital gains from the rental
+    # dispositions themselves before flooring the rental result.
+    before_charges = positive(net_rent + charges + times(positive(rental_sale_gain), LIMITS["capital_inclusion"]))
     rent_adjustment = positive(charges - before_charges)
     after_property = unfloored_taxable + rent_adjustment
     # Part 1 restores the taxable-gain difference and one half of row 78.
@@ -1885,11 +2026,11 @@ def business_vehicle_cost(data, out, enabled, capital_enabled, form):
     return deduction, Fraction(on_9829 * business_km, total_km) if on_9829 and total_km else 0
 
 
-def cca_columns(opening, additions, days, rates, *, unit=1):
+def cca_columns(opening, additions, days, rates, *, unit=1, dispositions=0):
     """Area A balance, first-year adjustment, basis and claim ceiling."""
     rate, factor_numerator, factor_denominator = rates
-    balance = opening + additions
-    incentive = unit * times(additions, factor_numerator, unit * factor_denominator)
+    balance = opening + additions - dispositions
+    incentive = unit * times(positive(additions - dispositions), factor_numerator, unit * factor_denominator)
     base = balance + incentive
     maximum = min(balance, unit * times(base, rate * days, unit * 100 * 365))
     return balance, incentive, base, maximum
@@ -2990,7 +3131,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     abil_lines, reduction = business_investment_loss(data.get("businessInvestmentLoss"), out)
     t1.update(abil_lines)
     allowable_loss = abil_lines.get(21700, 0)
-    gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3, business_loss_reduction=reduction)
+    rental_sales = rental_dispositions(data.get("rentalIncome") if rental_depreciation else None)
+    gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3, business_loss_reduction=reduction, rental_sales=rental_sales)
     t1[20800], t1[12900] = net_rrsp(data, out)
     withdrawals, rsp_withholding = rrsp_withdrawals(data.get("t4rspSlips") or [], out)
     t1[12900] += withdrawals
@@ -3001,7 +3143,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028") + boxes(t3, "box26")
     t1[12599], t1[12600], rental_claim = t776(data.get("rentalIncome"), out, rental_depreciation,
-                                             (data.get("questions") or {}).get("rentalExceptions"))
+                                             (data.get("questions") or {}).get("rentalExceptions"), rental_sales)
     for field, commission in (("box020", True), ("box048", False)):
         fees = boxes(t4a, field)
         if fees and farm and field == "box048":
@@ -3416,7 +3558,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400], disability_deduction=t1[21500],
             fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
             foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
-            rental_depreciation=rental_claim, northern_deduction=northern, listed_option_deduction=listed_options,
+            rental_depreciation=rental_claim, rental_sale_gain=rental_sales.gain, northern_deduction=northern,
+            listed_option_deduction=listed_options,
             deferred_option_deduction=deferred_options, private_option_deduction=private_options,
             mission_deduction=mission_deduction, commission_expenses=commission_expenses, clergy_deduction=t1[23100])
 
