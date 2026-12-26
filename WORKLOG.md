@@ -2114,4 +2114,6 @@ Work before this log is recorded in the GitHub issues and pull requests.
 ### 2026-12-26 13:52 - #257 - Codex (gpt-6.2-sol, high) - independent returns
 - Did: Worked six Saskatchewan farm building sale returns from the 2025 CRA forms. Added the sale calculations, settlements and T691 exemption workings for every case.
 - Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 1,040 tax amounts, six CPP month counts, 265 child benefit amounts and 137 minimum-tax amounts.
-- Left or unclear: Engine comparison remains for integration.
+- Added 2026-12-26 14:05: Worked return 07 through T691 Part 8. The full deduction leads to $1,519.16 in additional federal tax and $759.58 in Saskatchewan minimum tax.
+- Tested return 07: Both type checks and all 29 format tests passed. A second exact-arithmetic calculation matched the 279 listed amounts and the CPP month count. It also checked the published T691 workings and the same sale with a zero deduction.
+- Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
