@@ -95,7 +95,7 @@ export const PARTNER_SCOPE = {
       'Does any of this apply to your investments? Answer yes if you are unsure.',
       '- A loan, gift or transfer between you could change who reports investment income, losses or capital gains. Include anything bought with the money and transfers through a trust. Skip only amounts you already checked in the joint investment question.',
       '- You want to report your partner’s taxable Canadian dividends, or they want to report yours, to increase the spouse or common-law partner amount.',
-      'Putting both paycheques in one account does not by itself mean either of you gave the other money. Answer no if neither point applies.',
+      'Putting both paycheques in one account does not by itself mean either of you gave the other money. If one of you put in all the money and reports all of its income, gains and losses, answer no to the first point for that account. Answer no if neither point applies.',
     ].join('\n'),
     message: 'BrightTax cannot allocate a partner’s investment income, gains or losses after a transfer or move dividends to the other return.',
   },

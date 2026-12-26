@@ -275,7 +275,8 @@ test('each field says whose amount to enter, with one attribution check for all 
   // covers contributions and the exception for CCB deposits in a child's name.
   expect(JOINT_INVESTMENT_QUESTION.split('\n')).toEqual([
     'Can you confirm each point that applies to your joint investments? Answer no if a point is false or you are unsure.',
-    '- I know how much each owner contributed. I entered my share only, in Canadian dollars.',
+    '- I know what share of each joint investment to report. I worked it out from what each owner contributed or, if that does not fit, such as after inheriting it together, from records of what each of us owned.',
+    '- I entered my share only, in Canadian dollars. My share can be the full amount, such as when I put in all the money or nobody else owned any of it in 2025.',
     '- If we both put our pay into one account, I used our contributions to work out my share. Having two names on the account does not mean we each report half.',
     '- If one person earned and put in all the money, I checked who reports the income. Answer no if you split it just because the account is joint.',
     '- No family gift, loan or transfer could change who reports the income, gain or loss. Check both directions. Include transfers through a trust and anything bought with the money.',

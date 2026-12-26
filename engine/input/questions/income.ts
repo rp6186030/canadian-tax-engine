@@ -171,9 +171,9 @@ export const INCOME_QUESTIONS = {
     code: 'SHARED_DIVIDENDS', cra: 'T1 lines 12000, 12100, 12700 and 13000; T5 box 23 and T3 box 18', lines: [],
     ask: [
       'Does any of this apply to your investments outside registered plans? Answer yes if any point applies or you are unsure.',
-      '- For a joint investment, you cannot work out what each owner contributed or what share to report.',
-      '- You left a joint investment unmarked or entered more or less than your share. Check income and sales even if you had no slip or the joint code was missing.',
-      '- You held an investment for someone else, or an estate or trust was a co-owner. A fund that issued your T3 does not count as a co-owner just for issuing the slip.',
+      '- For a joint investment, you cannot work out what share to report.',
+      '- You entered a joint investment without marking it as joint, entered more or less than your share or left out a share you must report. Check income and sales even if you had no slip or the joint code was missing.',
+      '- You entered an amount from an investment you held for someone else, or an estate or trust was a co-owner. If your name is on an account only to help its owner and none of the money is yours, leave its income out, check that the owner reports it and answer no for this point. A fund that issued your T3 does not count as a co-owner just for issuing the slip.',
       '- You owned private company shares jointly, even if you got them through employee options.',
       '- You have dividends to share with someone else outside the joint amounts entered here.',
       'Answer no if none apply. For joint interest, generally report your share based on how much you contributed. If only one person funded the account, do not split the interest.',
