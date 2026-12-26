@@ -4,7 +4,7 @@ import { join, type Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput, Warning } from '../types';
 import { checkDividendGroups, dividendAgeReasons } from './dividends';
-import { foreignIncomeConditions, readCountry } from './foreignIncome';
+import { foreignIncomeConditions } from './foreignIncome';
 import { readJoint } from './jointInvestments';
 
 const signed = ['box010', 'box020', 'box030', 'box104', 'box105', 'box106', 'box107', 'box108', 'box109', 'box110', 'box116'] as const;
@@ -29,13 +29,16 @@ function readForeign(reader: Reader, raw: unknown, path: string): readonly Forei
     const at = path + '[' + i + ']';
     const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, at, ['country', 'box135', 'box171', 'treatyExempt']);
     if (!obj) continue;
-    const country = readCountry(reader, reader.get(obj, 'country'), at + '.country');
-    if (country === 'VARIOUS') reader.fail(at + '.country', 'Enter the country shown beside box 135 or 171. Ask the issuer for the amounts by country.');
+    const country = reader.get(obj, 'country');
+    if (typeof country !== 'string' || !/^[A-Z]{3}$/.test(country) || country === 'CAN') {
+      reader.fail(at + '.country', 'Enter the three letters for the foreign country beside box 135 or 171. Ask the issuer for the amounts by country.');
+      continue;
+    }
     const box135 = reader.optionalMoney(obj, 'box135', at) ?? null;
     const box171 = reader.optionalMoney(obj, 'box171', at) ?? null;
     if (box171 && !box135) reader.fail(at + '.box171', 'Check the income in box 135 for this tax.');
     const treatyExempt = reader.get(obj, 'treatyExempt') == null ? null : reader.boolean(obj, 'treatyExempt', at) ?? null;
-    if (country) entries.push({ country, box135, box171, treatyExempt });
+    entries.push({ country, box135, box171, treatyExempt });
   }
   return entries;
 }

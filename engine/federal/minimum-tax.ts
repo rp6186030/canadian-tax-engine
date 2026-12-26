@@ -1,6 +1,7 @@
 // Form T691 E (25), Part 1, Parts 2 to 5: is minimum tax owed? Checked 2026-12-22.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf
 // See minimum-tax-return.ts for the printed rows, Parts 6–8 and transfers to T1 and SK428.
+import { partnershipAdjustments } from './partnership-minimum-tax';
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import { add, floorAtZero, maxCents, minCents, subtract, ZERO, type Cents } from '../money';
@@ -162,7 +163,8 @@ export type MinimumTaxCheck = {
 
 // Run after the federal tax lines are written.
 export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO, nonTaxableForeignGains = ZERO,
-  priorLossAdjustment: 'none' | 'full' | Cents = 'none', rentalCapitalGain = ZERO, carryingCharges?: Cents | null): MinimumTaxCheck {
+  priorLossAdjustment: 'none' | 'full' | Cents = 'none', rentalCapitalGain = ZERO, carryingCharges?: Cents | null,
+  partners = partnershipAdjustments()): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -220,14 +222,16 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const cca = draft.lines.some(({ ref }) => ref.form === 'T776' && ref.line === '9936')
     ? draft.get('T776', '9936').amount : ZERO;
   const charges = carryingCharges ?? floorAtZero(subtract(ZERO, rental));
-  if (BigInt(cca) + BigInt(charges) > limit) throw new EntryError('rentalIncome.minimumTaxCarryingCharges',
+  if (BigInt(cca) + BigInt(charges) + BigInt(partners.cca) + BigInt(partners.charges) > limit) throw new EntryError('rentalIncome.minimumTaxCarryingCharges',
     'The carrying charges and rental depreciation are too large together. Check both amounts.');
-  const row5 = add(cca, charges);
+  const row5 = add(cca, charges, partners.cca, partners.charges);
+  // Box 212 was deducted on 22100, outside net rent. Do not add it back to 12600.
+  const before = subtract(row5, partners.charges);
   const taxableRentalGain = rentalCapitalGain > ZERO ? applyRate(rentalCapitalGain, rates.rate('capitalGainsInclusionRate').rate) : ZERO;
-  if (BigInt(rental) + BigInt(row5) + BigInt(taxableRentalGain) > limit) {
+  if (BigInt(rental) + BigInt(before) + BigInt(taxableRentalGain) > limit) {
     throw new EntryError('rentalIncome', 'Rental income and gains make the minimum tax total too large. Check your entries.');
   }
-  const row6 = floorAtZero(add(rental, row5, taxableRentalGain));
+  const row6 = partners.unknownGain ? ZERO : floorAtZero(add(rental, before, taxableRentalGain));
   const row7 = floorAtZero(subtract(row5, row6));
   if (BigInt(row1) + BigInt(row7) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('rentalIncome', 'The rental loss and other income make the minimum tax total too large. Check the entries.');
@@ -235,8 +239,10 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // Note 4 names 14100 only for losses from tax shelter partnerships.
   // A covered farm has neither a partnership loss nor other shelter costs.
   const farming = written('14100');
-  const shelter = farming ? { 8: ZERO, 11: ZERO } : undefined;
-  const row12 = add(row1, row7, shelter?.[11] ?? ZERO); // row 4 blank
+  const shelter = partners.details.length ? { 10: partners.excess, 11: partners.excess } : farming ? { 8: ZERO, 11: ZERO } : undefined;
+  if (BigInt(row1) + BigInt(row7) + BigInt(partners.excess) > limit) throw new EntryError('t5013Slips',
+    'Partnership charges and income make line 12 of Form T691 too large. Check the amounts.');
+  const row12 = add(row1, row7, partners.excess); // row 4 blank
   // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty-exempt gains and
   // graduated rate estates are refused, so rows 16–19 are zero and row 20 equals row 15.
   const row21 = amount('12700');
@@ -296,9 +302,10 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // Other expenses (record-keeping, return preparation, refund-interest repayments) are not
   // in T691 rows 64-67. Preserve the existing check when no expense worksheet was written.
   const hasExpenseWorksheet = draft.lines.some(({ ref }) => ref.form === '5000-D1' && ref.part === 'Line 22100 worksheet');
-  const row68 = hasExpenseWorksheet
+  const propertyCosts = hasExpenseWorksheet
     ? add(draft.get('5000-D1', '1', 'Line 22100 worksheet').amount, draft.get('5000-D1', '2', 'Line 22100 worksheet').amount)
     : amount('22100');
+  const row68 = subtract(propertyCosts, partners.excluded);
   // T691 p4. T777 row 2 exists only under the commission method. Never exclude
   // fees twice. Keep T4 box 77 in row 77 as a conservative bound (row 72 blank).
   const row69 = amount('22900');

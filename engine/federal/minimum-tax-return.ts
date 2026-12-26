@@ -9,6 +9,7 @@ import type { RateFile } from '../rate-file';
 import { UnsupportedError } from '../unsupported-error';
 import { hasEmployment } from './employment';
 import { foreignTotals } from './foreign-income';
+import { partnershipAdjustments } from './partnership-minimum-tax';
 import { checkMinimumTax } from './minimum-tax';
 import { copy, line, minimumAmount, minus, part, plus } from './minimum-tax-lines';
 import { additionalTax } from './minimum-tax-payable';
@@ -61,10 +62,11 @@ function part8(draft: Draft, input: SupportedTaxInput, before: LineAmount, minim
 function calculate(draft: Draft, input: SupportedTaxInput, file: RateFile, credits: LineAmount | null, early: boolean) {
   const balance = input.minimumTaxCarryover;
   const rental = input.rentalIncome;
-  const gain = rentalGain(rentalPrices(rental?.cca, file), input.farmLandSales);
+  const partners = partnershipAdjustments(input.t5013Slips, !!rental || input.farmLandSales.some(s => s.use === 'rental'),
+    rentalGain(rentalPrices(rental?.cca, file), input.farmLandSales));
   const foreign = foreignTotals(input);
   const check = (adjustment: Cents) => checkMinimumTax(draft, file, hasEmployment(input),
-    foreign.income, foreign.nonTaxableGains, adjustment, gain, rental?.minimumTaxCarryingCharges);
+    foreign.income, foreign.nonTaxableGains, adjustment, partners.gain, rental ? rental.minimumTaxCarryingCharges : ZERO, partners);
   const result = check(ZERO);
   if (early && result.owed) return null;
   const loss = input.nonCapitalLosses;
@@ -72,7 +74,13 @@ function calculate(draft: Draft, input: SupportedTaxInput, file: RateFile, credi
   const ordinary = loss?.rentalOrResource === false ? ZERO : loss?.claimed ?? ZERO;
   const restricted = farm?.rentalOrResource === false ? ZERO : farm?.claimed ?? ZERO;
   const adjustment = add(ordinary, restricted);
-  if (!balance && !result.owed && !(adjustment && check(adjustment).owed)) return null;
+  const possible = result.owed || (adjustment && check(adjustment).owed);
+  if (!possible && (!balance || (!balance.claimed && partners.missing.length))) return null;
+  const missing = partners.missing[0];
+  if (missing) throw new UnsupportedError({
+    field: missing.field, code: 'T5013_MINIMUM_TAX', cra: 'Form T691 Part 1, notes 1 to 6 and 11',
+    message: 'Ask the issuer to confirm T5013 box ' + missing.box + ' before completing Form T691. This can affect minimum tax or a claim for earlier years.',
+  });
   const split = otherPersonSplitIncomeReason(input, draft, 'beforeMinimumTax');
   if (split) throw new UnsupportedError(split);
   if (rental && rental.minimumTaxCarryingCharges == null) throw new UnsupportedError({
@@ -96,7 +104,7 @@ function calculate(draft: Draft, input: SupportedTaxInput, file: RateFile, credi
     message: 'You owe minimum tax for 2025. Enter 0.00 for the earlier minimum tax you want to use this year.',
   });
 
-  const minimum = minimumAmount(draft, input, file, result, gain);
+  const minimum = minimumAmount(draft, input, file, result, partners);
   const s = part(draft, 2);
   const one = copy(s, 1, 'Enter the amount from line 40400 of your return', draft.get('T1', '40400'));
   const two = copy(s, 2, 'Total non-refundable tax credits (line 35000 of your return)', draft.get('T1', '35000'));
@@ -108,7 +116,7 @@ function calculate(draft: Draft, input: SupportedTaxInput, file: RateFile, credi
   const six = used ? copy(s, 6, 'Minimum tax carryover applied in 2025 from line 12 of Part 8', used) : null;
   minus(s, 7, 'Basic federal tax', before, six, false);
   if (used) return used;
-  const extra = additionalTax(draft, file, result, credits);
+  const extra = additionalTax(draft, file, result, credits, input.t5013Slips.some(s => s.foreign.some(f => f.box171)));
   part8(draft, input, before, minimum, credits, extra);
   return line(draft, 6, 14);
 }
