@@ -177,3 +177,130 @@ test('age 64, both copied shares and both retained shares, no pension credit', (
   expect(result.lines.filter(l => ['11500', '31400', '58360'].includes(l.ref.line))).toEqual([]);
   expect(moneyAt(result, t1('23600'))).toBe(47500);
 });
+
+test.each([
+  ['0.01', 1, 9999, 0, 30000], ['99.99', 9999, 1, 0, 30000],
+  ['100.00', 10000, 0, 0, 30000], ['100.01', 10000, 0, 1, 29999],
+  ['299.99', 10000, 0, 19999, 10001], ['300.00', 10000, 0, 20000, 10000], ['300.01', 10000, 0, 20000, 10000],
+] as const)('the first $100 goes to the RRSP, next $200 to the RRIF, never the $100 minimum (%s)', (amount, ten, eleven, moved, own) => {
+  const { result } = estimate({ spousalPlan: plan(paid(amount)), t4rspSlips: [rsp('100.00')], t4rifSlips: [rif('300.00', '200.00')] });
+  expect(['10', '11', '21', '22'].map(id => moneyAt(result, form(id)))).toEqual([ten, eleven, moved, own]);
+  expect(moneyAt(result, t1('15000'))).toBe(eleven + own);
+  expect(moneyAt(result, t1('31400'))).toBe(own);
+});
+
+test.each([
+  // 2021 and 2022 have $1 and $2. An unused 2021 balance expires after 2023.
+  ['0.50', '2.01', 1], ['1.00', '2.00', 0], ['1.01', '2.00', 1],
+  ['3.00', '0.01', 1], ['3.01', '0.01', 2], ['4.00', '1.00', 200],
+] as const)('earlier years %s and %s use eligible balances only', (attributed2023, attributed2024, used) => {
+  const history = { available2021: '1.00', available2022: '2.00', attributed2023, attributed2024 };
+  const entry = paid(zero, { contributions2023: '1.00', contributions2024: '1.00', prior: history });
+  const { result } = estimate({ t4rifSlips: [rif('2.00', '2.00')], spousalPlan: plan(entry) });
+  expect(moneyAt(result, form('18'))).toBe(used);
+  expect(moneyAt(result, form('21'))).toBe(200 - used);
+  expect(moneyAt(result, form('22'))).toBe(used);
+  expect(result.lines.some(l => l.ref.line === '11500')).toBe(used > 0);
+});
+
+test.each(['separated', 'divorced', 'widowed', 'single'])('no current partner (%s) uses the whole slips without T2205', maritalStatus => {
+  const fields = { maritalStatus, partner: null };
+  const slips = (spousal: boolean) => ({ t4rspSlips: [rsp('45.00', { spousal })], t4rifSlips: [rif('55.00', '25.00', { spousal })] });
+  expect(estimate({ ...fields, ...slips(true) })).toEqual(estimate({ ...fields, ...slips(false) }));
+});
+
+test('blank and zero forms, zero contributions, minimum, regular annuity and registered plan withdrawals', () => {
+  const empty = plan(paid(zero), { meetsConditions: false });
+  expect(estimate({ spousalPlan: empty, t4rspSlips: [rsp(zero, { meetsConditions: false })], t4rifSlips: [rif(null, null)] })).toEqual(estimate({}));
+  const slips = { t4rspSlips: [rsp('350.00')], t4rifSlips: [rif('100.00', '50.00')] };
+  const unchanged = estimate({ ...slips, spousalPlan: empty });
+  expect(moneyAt(unchanged.result, t1('15000'))).toBe(45000);
+  expect(unchanged.result.lines.some(l => l.ref.form === 'T2205')).toBe(false);
+  expect(unchanged.checklist.some(l => l.code.startsWith('SPOUSAL_PLAN'))).toBe(false);
+  // Annuity 200 + minimum 100. Boxes 25 and 27 go only to Schedule 7.
+  const exempt = estimate({ t4rspSlips: [rsp(null, { box16: '200.00', box25: '10.00', box27: '20.00' })],
+    t4rifSlips: [rif('100.00', zero)] });
+  expect(moneyAt(exempt.result, t1('15000'))).toBe(30000);
+  expect(moneyAt(exempt.result, credit)).toBe(30000);
+  expect(exempt.result.lines.some(l => l.ref.form === 'T2205')).toBe(false);
+  expect(moneyAt(estimate({ t4rspSlips: [rsp(null, { spousal: false, box26: '15.00' })] }).result, t1('12900'))).toBe(1500);
+});
+
+test('both returns, the slip holder keeps all withholding and the contributor receives none', () => {
+  // $55,000 - $30,000 = $25,000. T1 p5–6: 14.5% of each income less
+  // $2,338.71. SK428: 10.5% of each less $2,046.56. Round credits separately.
+  const holder = estimate({ birthYear: 1961, partner: { ...partner, netIncome: '30000.00' },
+    t4rspSlips: [rsp('55000.00', { box30: '5000.00' })], spousalPlan: plan(paid('30000.00')) });
+  expect(moneyAt(holder.result, t1('23600'))).toBe(2500000);
+  expect(holder.outcome).toEqual({ kind: 'refund', amount: 313527 });
+  const contributor = estimate({ birthYear: 1961, partner: { ...partner, netIncome: '25000.00' },
+    spousalPlan: plan(null, { line10: '30000.00' }) });
+  expect(moneyAt(contributor.result, t1('23600'))).toBe(3000000);
+  expect(contributor.result.lines.some(l => l.ref.form === 'T2205' || l.ref.line === '43700')).toBe(false);
+  expect(contributor.outcome).toEqual({ kind: 'balanceOwing', amount: 311473 });
+  for (const answer of [holder, contributor]) {
+    expect(answer.checklist.filter(l => l.code.startsWith('SPOUSAL_PLAN'))).toEqual([
+      { code: 'SPOUSAL_PLAN_INCOME_CHECK', field: 'partner.netIncome', cra: null,
+        message: 'On each return, use the other person’s line 23600 after Form T2205 and any pension split. Check any credits you transfer using those updated returns.' },
+      { code: 'SPOUSAL_PLAN_COPY', field: 'spousalPlan', cra: null,
+        message: 'Both of you must keep a copy of Form T2205 if filing electronically. Attach a copy to each paper return.' },
+      { code: 'SPOUSAL_PLAN_REFUND', field: 'spousalPlan', cra: null,
+        message: 'If the contributor reports money they paid in and never deducted, check Form T746 for a possible deduction on line 23200. This estimate leaves it out.' },
+    ]);
+  }
+});
+
+test('Schedule 5 and Schedule 6 use net incomes after T2205 and leave the RRIF out of working income', () => {
+  // $10,000 RRIF, $2,000 goes to this contributor. Schedule 5: 16,129 - 8,000.
+  // SK428: 21,440 - 8,000. S6 row 15: 25,000 work + 2,000 + 8,000.
+  // Basic CWB = 2,813 less 15% of (35,000 - 30,639) = 2,158.85.
+  const { result } = estimate({ birthYear: 1961, partner: { ...partner, claimPartnerAmount: true, meetsConditions: true },
+    spousalPlan: plan(null, { line21: '2000.00' }),
+    otherEmploymentIncome: { tips: '25000.00', occasionalEarnings: zero, meetsConditions: true },
+    canadaWorkersBenefit: { claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true,
+      partner: { isEligibleSpouse: true, workingIncome: zero, hasDisabilityTaxCredit: false, advancedBasic: zero } } });
+  expect(moneyAt(result, t1('30300'))).toBe(812900);
+  expect(moneyAt(result, { form: 'SK428', line: '58120' })).toBe(1344000);
+  expect(moneyAt(result, { form: 'Schedule 6', line: '6' })).toBe(2500000);
+  expect(moneyAt(result, { form: 'Schedule 6', line: '15' })).toBe(3500000);
+  expect(moneyAt(result, t1('45300'))).toBe(215885);
+});
+
+test.each([['84454.03', 0], ['84454.04', 1]] as const)('D1 p2 OAS recovery with copied line 21 of %s', (line21, cents) => {
+  // $9,000 + line 21 exceeds $93,454 by 3 or 4 cents. 15% rounds to 0 or 1 cent.
+  const { result } = estimate({ birthYear: 1953, spousalPlan: plan(null, { line21 }),
+    t4aOas: { box18: '9000.00', box20: null, box21: null, box22: null } });
+  expect(moneyAt(result, t1('23500'))).toBe(cents);
+  expect(moneyAt(result, t1('23600'))).toBe(9345403);
+});
+
+const giving = { role: 'transferring', monthsTogether: 12, splitAmount: '500.00', meetsConditions: true };
+test('T1032 starts with the retained or copied share and includes only the tax on eligible slips', () => {
+  // Eligible $1,000 each time. T1032 gives half. Receiving another $200
+  // instead adds it to the holder’s pension and adds $20 to their withholding.
+  const slips = { t4rifSlips: [rif('1400.00', '400.00')], spousalPlan: plan(paid('400.00')) };
+  for (const entry of [slips, { spousalPlan: plan(null, { line21: '1000.00' }) }]) {
+    const { result } = estimate({ ...entry, pensionSplit: giving });
+    expect(['1', '17', '21', '35', '36'].map(line => moneyAt(result, { form: 'T1032', line }))).toEqual([100000, 100000, 50000, 0, 0]);
+    expect(result.lines).toContainEqual({ ref: { form: 'T1032', line: '35' }, value: { kind: 'money', amount: 0 },
+      label: "Enter the total tax deducted from the transferring spouse's or common-law partner's pension income entered on line 17.",
+      working: entry === slips ? 'Round once per slip, then add. No tax deducted on this spousal RRIF slip'
+        : 'Round once per slip, then add. No tax comes from your partner’s T2205 line 21',
+      basis: [{ kind: 'line', ref: { form: 'T1032', line: '17' } }, source(entry === slips ? 't4rifSlips[0].box28' : 'spousalPlan.line21')] });
+    expect(moneyAt(result, t1('31400'))).toBe(50000);
+    expect(moneyAt(result, t1('23600'))).toBe(50000);
+  }
+  const withheld = { ...slips, t4rifSlips: [rif('1400.00', '400.00', { box28: '40.00' })] };
+  expect(run({ ...withheld, pensionSplit: giving })).toEqual({ status: 'unsupported', reasons: [{
+    code: 'SPOUSAL_RRIF_SPLIT', field: 'pensionSplit', cra: 'Form T1032, line 35',
+    message: 'Part of your RRIF income goes to your partner on Form T2205. Form T1032 does not say how to divide the tax deducted on that slip for pension splitting. Check with the CRA.',
+  }] });
+  const { result } = estimate({ ...withheld, pensionSplit: { role: 'receiving', splitAmount: '200.00',
+    pensionAmountFromSplit: '200.00', taxDeducted: '20.00', meetsConditions: true } });
+  expect(moneyAt(result, t1('31400'))).toBe(120000);
+  expect(moneyAt(result, t1('43700'))).toBe(6000);
+  // A minimum-only slip has no income moved. Line 35 takes all $40 from it.
+  const separate = estimate({ ...slips, t4rifSlips: [...slips.t4rifSlips, rif('100.00', null, { box28: '40.00' })], pensionSplit: giving });
+  expect(moneyAt(separate.result, { form: 'T1032', line: '35' })).toBe(4000);
+  expect(estimate({ ...withheld, pensionSplit: { ...giving, splitAmount: zero, meetsConditions: false } })).toEqual(estimate(withheld));
+});
