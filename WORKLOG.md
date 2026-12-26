@@ -1705,3 +1705,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent T776 checks for signed co-owner shares, separate expenses, combined CCA and matching rental groups on both partners’ returns.
 - Tested: Seeds 777471 and 777472 passed against 76d7764 in 35.96 and 37.28 seconds. Each checked 539 hand-worked returns, 12,000 random returns, 5,201 directed returns and 1,200 couples. Both type checks and all 5,193 tests passed.
 - Left or unclear: No differences remain. The first runs correctly rejected generated CCA claims against a zero basis. The generator now caps chosen claims at the owner’s calculated maximum.
+
+### 2026-12-25 19:17 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for co-owned rentals (#225).
+- Tested: My own seed 777481 gave no differences on 539 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5193 tests passed.
+- Left or unclear: Nothing.
