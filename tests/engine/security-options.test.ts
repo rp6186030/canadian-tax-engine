@@ -1,4 +1,5 @@
 // Invented entries. Expected amounts follow the printed 2025 forms, not return fixtures.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -146,7 +147,7 @@ test('each code set uses the printed deductions without pricing the benefit a se
   }
 });
 
-test('Part 5 row 11 of T691 stops the return at one cent for either deduction and T1212', () => {
+test('Part 5 row 11 of T691 adds one cent for either deduction and T1212', () => {
   // 340,685.48 or .49 less 170,342.74 or .75 = 170,342.74. T1 40400 = 20,081.25
   // + 26% × (170,342.74 - 114,750) = 34,535.36. 33800 = (14,538 + 1,471) × 14.5% = 2,321.31.
   // Regular tax 32,214.05. Restore the whole deduction. (340,685.48 or .49 - 177,882)
@@ -154,10 +155,7 @@ test('Part 5 row 11 of T691 stops the return at one cent for either deduction an
   for (const code of [39, 41, 91, 92, null]) {
     const data = (pay: string, claim: string) => code ? t4({ box14: pay, [code < 90 ? 'box38' : 'box90']: pay, ['box' + code]: claim }) : deferred(pay);
     expect(estimate(data('340685.48', '170342.74')).amount('41700')).toBe(3221405);
-    expect(run(data('340685.49', '170342.75'))).toEqual({ status: 'unsupported', reasons: [{
-      code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-      message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-    }] });
+    expectMinimumTax(run(data('340685.49', '170342.75')), 1);
   }
 });
 

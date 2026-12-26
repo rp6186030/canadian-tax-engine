@@ -1,4 +1,5 @@
 // Invented entries. T2222, T1, SK428, T1A and T691 E (25). See docs/northern-residents-2025.md.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -150,10 +151,7 @@ test('T691 rows 1 and 62 make a one-cent difference at the minimum tax boundary'
   expect(minimum.part3[15]).toBe(3164858);
   expect(minimum.part5[11]).toBe(0);
   expect(run(null, gain('338469.54')).status).toBe('estimate');
-  expect(run(claim, gain('338469.54'))).toEqual({ status: 'unsupported', reasons: [{
-    field: 'input', code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(claim, gain('338469.54')), 1);
 });
 
 // A positive trip takes its own minimum even if another trip could absorb more.

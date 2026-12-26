@@ -1,4 +1,5 @@
 // Invented amounts in cents from Schedule 5 pp. 2–4, SK428 and Worksheet SK428 (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -271,7 +272,7 @@ test.each([adult('12000.00'), couple('12000.00')])('T691 Part 5 row 11 crosses z
     expect(check.part3[15]).toBe(regular - 358585);
     expect(check.part5[11]).toBe(0);
   }
-  expect(run(gain('332255.25'))).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  expectMinimumTax(run(gain('332255.25')), 1);
 });
 
 test('missing optional keys equal false or null, including no claims with zero amounts', () => {

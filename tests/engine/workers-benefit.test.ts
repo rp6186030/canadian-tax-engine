@@ -1,4 +1,5 @@
 // Expected answers follow Schedule 6 E (25), column 1. No hand-worked return fixtures are read here.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -479,7 +480,7 @@ describe('minimum tax is still refused', () => {
     const answer = calculateReturn(entries(cwb({ claimDisabilitySupplement: true, advancedBasic }), {
       box14: '1000000.00', box44: '1100000.00',
     }), rateFiles);
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    expectNegativeBasic(answer);
   });
 });
 

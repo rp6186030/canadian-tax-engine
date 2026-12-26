@@ -1,4 +1,5 @@
 // Invented entries. Expected amounts follow the printed 2025 forms, not return fixtures.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -273,8 +274,8 @@ test('salaried method allows travel meals and can exceed commissions', () => {
   // T691: 500,000 less 500,000 leaves no ordinary tax. Half added back
   // leaves 250,000, above the 177,882 exemption, even after ordinary credits.
   const high = t4({ box14: '500000.00', box42: '1.00' });
-  blocked({ ...high, ...expenses({ lodging: '500000.00' }) }, 'MINIMUM_TAX_OWED');
-  blocked(t4({ box14: '500000.00', box77: '500000.00' }), 'MINIMUM_TAX_OWED');
+  expectNegativeBasic(run({ ...high, ...expenses({ lodging: '500000.00' }) }));
+  blocked(t4({ box14: '500000.00', box77: '500000.00' }), 'MINIMUM_TAX_REPAYMENT');
   expect(estimate({ ...t4({ box14: '500000.00', box42: '500000.00' }), ...commission({ lodging: '500000.00' }) }).amount('26000')).toBe(0);
 });
 

@@ -1,4 +1,5 @@
 // Invented entries. Expectations from T1, SK428, T691 and T1A E (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -153,12 +154,9 @@ test.each([
   expect(minimum.part5[11]).toBe(0);
 });
 
-test('a penny more on 25200 makes minimum tax payable and stops the estimate', () => {
+test('a penny more on 25200 makes minimum tax payable', () => {
   // At .81 regular falls to 12,510.85. Rounded half goes up a cent, so minimum stays 12,510.86.
-  expect(run(claim('311895.81'), income('400000.00'))).toEqual({ status: 'unsupported', reasons: [{
-    field: 'input', code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run({ ...claim('311895.81'), rentalOrResource: false }, income('400000.00')), 1);
 });
 
 const note = (code: string, message: string, cra = 'T1 line 25200') => ({ field, code, message, cra });
@@ -411,11 +409,11 @@ test('T691 tests the full claim only when adjustment is possible and the first c
   for (const answer of [{}, { rentalOrResource: true }, { rentalOrResource: null }]) {
     expect(run({ ...loss, ...answer }, changes)).toEqual({ status: 'unsupported', reasons: [{
       field: 'nonCapitalLosses.rentalOrResource', code: 'NON_CAPITAL_LOSS_MINIMUM_TAX', cra: 'Form T691 row 41; T1 line 41700',
-      message: 'Alternative minimum tax may apply. BrightTax tested your whole claim because losses from rental or leasing property, certified films, resource expenditures or depletion allowances can need an adjustment on Form T691. If none of your loss came from these, answer no to that question. Otherwise, check Form T691 or enter 0.00 on line 25200 to leave out this claim.',
+      message: 'Check whether any losses you claimed on line 25200 came from rental or leasing property, certified films, resource expenditures or depletion allowances. Answer no for each claim where none did. If unsure, check Form T691 or leave out the affected claim.',
     }] });
-    // At 311,895.81 even the first check is one cent over, so no follow-up question.
+    // At 311,895.81 even the low estimate is one cent over. The exact amount still needs line 41.
     expect(run({ ...claim('311895.81'), ...answer }, changes)).toMatchObject({
-      status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }],
+      status: 'unsupported', reasons: [{ code: 'NON_CAPITAL_LOSS_MINIMUM_TAX' }],
     });
   }
 });

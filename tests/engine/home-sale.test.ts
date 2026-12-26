@@ -1,4 +1,5 @@
 // Invented shares in Canadian dollars. Schedule 3 and T2091(IND) E (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -108,7 +109,7 @@ test('box 2, every printed calculation and source, with refund and balance', () 
   expect(estimate([partial], { taxInstalments: '4000.00' }).outcome).toEqual({ kind: 'refund', amount: dollars('885.27') });
 });
 
-test('a one-cent AMT obligation stops the return and an exact tie does not', () => {
+test('a one-cent AMT obligation changes the return and an exact tie does not', () => {
   // T1: round(20081.25 + 26% x (170284.77 - 114750)) - 2338.71 = 32181.58.
   // T691: round(20.5% x (340569.53 - 177882)) - 1169.36 = 32181.58.
   // Another cent raises the minimum to 32181.59 without changing the taxable half.
@@ -120,10 +121,7 @@ test('a one-cent AMT obligation stops the return and an exact tie does not', () 
     23: 17028476, 27: 34056953, 44: 34056953, 81: 34056953, 82: 34056953, 103: 3218158 });
   expect(check.part3[15]).toBe(3218158);
   expect(check.part5[11]).toBe(0);
-  expect(run([{ ...sale, proceeds: '445569.54' }])).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run([{ ...sale, proceeds: '445569.54' }]), 1);
 });
 
 test('a home gain changes Schedule 6 adjusted income but leaves working income alone', () => {

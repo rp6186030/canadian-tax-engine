@@ -1,4 +1,5 @@
 // T1163 and T1175 E (25), AGR-1 (25) and RC4060. Invented entries.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
@@ -167,7 +168,7 @@ test.each([
   const f = farm('4500.00');
   if (gross > 117294) {
     const answer = run(f, extra);
-    expect(answer).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+    expectNegativeBasic(answer);
     expect(answer).not.toHaveProperty('outcome');
     expect(answer).not.toHaveProperty('result');
     return;

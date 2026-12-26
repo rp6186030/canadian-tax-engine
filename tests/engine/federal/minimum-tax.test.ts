@@ -1,4 +1,5 @@
 // Form T691 E (25). Expected amounts are worked from the form in the comments, never from the engine.
+import { expectMinimumTax, expectNegativeBasic } from '../minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
@@ -162,21 +163,14 @@ function withDues(box14: string, box44: string) {
     }],
   }, { federal, saskatchewan });
 }
-const refused = {
-  status: 'unsupported',
-  reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }],
-};
 
 describe('whole returns', () => {
   // Line 30000 is $16,129.00 and line 31260 $1,471.00, so line 33800 = 14.5% of 17,600.00 = 2,552.00.
   // $600,000 with $500,000 dues: row 82 = 100,000 + 250,000. Row 103 = 20.5% of 172,118.00 - 1,276.00 = 34,008.19.
   // $1,000,000 with $900,000: row 82 = 550,000. Row 103 = 20.5% of 372,118.00 - 1,276.00 = 75,008.19.
   // Both have line 42000 = 8,319.38 + 20.5% of (100,000 - 57,375) - 2,552.00 = 14,505.51.
-  test.each([['600000.00', '500000.00'], ['1000000.00', '900000.00']])('the issue example %s with dues %s is refused', (pay, dues) => {
-    expect(withDues(pay, dues)).toEqual(refused);
+  test.each([['600000.00', '500000.00'], ['1000000.00', '900000.00']])('the issue example %s with dues %s owes minimum tax', (pay, dues) => {
+    expectMinimumTax(withDues(pay, dues), (pay === '600000.00' ? 3400819 : 7500819) - 1450551);
   });
 
   // $400,000 with $250,000: row 103 = 20.5% of 97,118.00 - 1,276.00 = 18,633.19. Line 42000 =
@@ -198,7 +192,7 @@ describe('whole returns', () => {
   // d = 593,751.17: T = 406,248.83, row 82 = 703,124.42, row 103 = 106,514.04, line 42000 = 106,514.03.
   // d = 593,751.16: row 103 = 106,514.04, line 42000 = 106,514.04.
   test('both sides of the starting point', () => {
-    expect(withDues('1000000.00', '593751.17')).toEqual(refused);
+    expectMinimumTax(withDues('1000000.00', '593751.17'), 1);
     expect(withDues('1000000.00', '593751.16').status).toBe('estimate');
   });
 
@@ -210,7 +204,7 @@ describe('whole returns', () => {
 
   // $1,000,000 with $1,100,000: row 82 = -100,000 + 550,000 = 450,000. Row 103 is above zero, tax is zero.
   test('minimum tax can be owed on negative income', () => {
-    expect(withDues('1000000.00', '1100000.00')).toEqual(refused);
+    expectNegativeBasic(withDues('1000000.00', '1100000.00'));
   });
 });
 

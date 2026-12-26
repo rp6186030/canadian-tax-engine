@@ -1,4 +1,5 @@
 // Invented examples from T1223, T1, SK428 and T691 E (25). All amounts below are cents.
+import { expectMinimumTax, expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -133,7 +134,7 @@ test('line 7 and C boundaries, including an unsafe uncapped sum', () => {
   if (checked.status !== 'supported' || !checked.input.clergyResidence) throw new Error('Expected valid T1223 inputs');
   expect(clergyForm(checked.input.clergyResidence, checked.input, createDraft(2025), files.federal).amount).toBe(Number.MAX_SAFE_INTEGER);
   // The full return has zero ordinary tax but half of MAX enters T691 row 80.
-  expect(run(large, extra)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+  expectNegativeBasic(run(large, extra));
 });
 
 test('part months can affect row 4 without affecting row 10', () => {
@@ -188,7 +189,7 @@ test('line 10 can change without changing (C)', () => {
   expect(run({ ...both, providedBenefit: '6999.99' })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CLERGY_PART_MONTHS' }] });
 });
 
-test('T691 Part 1 row 60 tips a one-cent boundary. Owing minimum tax leaves no estimate', () => {
+test('T691 Part 1 row 60 tips a one-cent boundary', () => {
   // T4 and A both 1,000. S3 rounds both half gains to 169,118.09.
   // Regular = 20,081.25 + 26% × (169,118.09 − 114,750) − 14.5% × (16,129 + 1,000)
   // = 31,733.24. T691 restores the remaining gain and half of A. Minimum =
@@ -200,10 +201,7 @@ test('T691 Part 1 row 60 tips a one-cent boundary. Owing minimum tax leaves no e
   expect(minimum.part1).toMatchObject({ 1: 16911809, 60: 100000, 63: 100000, 78: 100000, 80: 50000, 82: 33873617, 103: 3173324 });
   expect(minimum.part3[15]).toBe(3173324);
   expect(minimum.part5[11]).toBe(0);
-  expect(run(claim, gain('338236.18'))).toEqual({ status: 'unsupported', reasons: [{
-    field: 'input', code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(claim, gain('338236.18')), 1);
 });
 
 test('Part B questions 1 and 3 are alternatives within each group. Part C and notes 1–4 apply only where relevant', () => {

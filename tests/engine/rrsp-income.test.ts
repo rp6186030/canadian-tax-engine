@@ -1,4 +1,5 @@
 // Invented examples from the 2025 forms listed in docs/rrsp-income-2025.md.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -264,11 +265,8 @@ test.each([['341302.75', 3253690, 3253689], ['341302.85', 3253691, 3253691]] as 
     expect(check.part3[15]).toBe(regular);
     expect(check.part5[11]).toBe(0);
   });
-test('T691 Part 5 row 11 of one cent refuses the return', () => {
-  expect(run(minimumCase('341302.86'))).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+test('T691 Part 5 row 11 of one cent is payable', () => {
+  expectMinimumTax(run(minimumCase('341302.86')), 1);
 });
 
 test('T4040 Chart 8 allows an ordinary contribution from box 67 within RRSP room', () => {

@@ -1,4 +1,5 @@
 // Invented amounts, 2025 T1, Schedule 5, SK428, 5000-D1 and T691. All expectations in cents.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -148,7 +149,7 @@ test('T691 Part 5 line 11 on both sides of zero and at equality', () => {
     expect(check.part5[11]).toBe(0);
   }
   // .18 gives 30154.72 - 2338.71 = 27816.01, a cent more than regular tax.
-  blocked(gain('324978.18'), 'MINIMUM_TAX_OWED');
+  expectMinimumTax(run(gain('324978.18')), 1);
   expect(estimate({ ...gain('324978.18'), partner: partner('0.00', false) }).status).toBe('estimate');
 });
 

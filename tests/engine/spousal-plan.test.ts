@@ -1,4 +1,5 @@
 // Invented examples from T2205, T4RSP, T4RIF, 5000-D1, T1032, T1 and SK428 (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -82,7 +83,7 @@ test('T2205 page 2 example uses only the 2023 part of the previous withdrawal on
   expect(moneyAt(result, t1('15000'))).toBe(0);
 });
 
-test('T691 refuses even one cent of minimum tax with a shared RRSP and RRIF', () => {
+test('T691 includes even one cent of minimum tax with a shared RRSP and RRIF', () => {
   // Before 65: $600 employer pension, $400 RRSP fully attributed and $400 RRIF
   // retained. Add half the gain rounded up. T1 20,081.25 + 26% above 114,750
   // less 14.5% of (16,129 + 600). T691 20.5% of (full gain + 1,000 - 177,882)
@@ -97,10 +98,7 @@ test('T691 refuses even one cent of minimum tax with a shared RRSP and RRIF', ()
   expect(check.part2).toMatchObject({ 1: 3480022, 2: 242571 });
   expect(check.part3[15]).toBe(3237451);
   expect(check.part5[11]).toBe(0);
-  expect(run(sample('340722.86'))).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(sample('340722.86')), 1);
 });
 
 const paidLabel = "Enter the total amount that your spouse or common-law partner contributed to your RRSPs and SPP in the year you indicated above and the two preceding years.";

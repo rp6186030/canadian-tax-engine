@@ -1,4 +1,5 @@
 // Invented amounts in cents. Schedule 5, SK428, SK(S2), T1 and T691 E (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -175,7 +176,7 @@ test('T691 Part 5 row 11 changes from zero to one cent with an eligible dependan
     expect(check.part3[15]).toBe(2781600);
     expect(check.part5[11]).toBe(0);
   }
-  blocked(gain('324978.18'), 'MINIMUM_TAX_OWED'); // 30154.72 - 2338.71 = 27816.01
+  expectMinimumTax(run(gain('324978.18')), 1); // 30154.72 - 2338.71 = 27816.01
   expect(estimate({ ...gain('324978.18'), dependentChildren: [counted] }).status).toBe('estimate');
 });
 

@@ -167,8 +167,8 @@ describe('T1A Part 2 and T691 Part 1', () => {
     message: 'Your rental loss leaves total income below zero or may create a non-capital loss to carry to another year. BrightTax cannot calculate this. Check Form T1A.',
   }] };
   const possibleTax = { status: 'unsupported', reasons: [{
-    code: 'RENTAL_MINIMUM_TAX', field: 'rentalIncome', cra: 'Form T691 line 67830; T1 line 41700',
-    message: 'Alternative minimum tax may apply. BrightTax checked the full rental loss because the exact carrying charges are unknown. Check Form T691 before relying on an estimate.',
+    code: 'RENTAL_MINIMUM_TAX', field: 'rentalIncome.minimumTaxCarryingCharges', cra: 'Form T691 Part 1, lines 5 to 7',
+    message: 'Enter your share of rental carrying charges for Form T691. Include qualifying interest, leave out bank fees and depreciation, and enter 0.00 if none apply. If unsure, check with the CRA.',
   }] };
   test.each([['99.99', -1, 1, 0], ['100.00', 0, 0, 0], ['100.01', 1, 0, 1]])(
     'rent %s against 100 in interest, including a one-cent loss and profit', (gross, net, adjustment, before) => {
@@ -311,7 +311,7 @@ describe('entries, limits and privacy', () => {
     expect(estimate(rental(maximum, { insurance: maximum }), interest('0.01')).amount('15000')).toBe(1);
     expect(estimate(rental(maximum)).amount('15000')).toBe(Number.MAX_SAFE_INTEGER);
     // T1 15000 remains safe, but T691 row 12 adds the loss back.
-    invalid(rental(zero, { insurance: '0.01' }), 'rentalIncome', {
+    invalid(rental(zero, { interestAndBankCharges: '0.01' }), 'rentalIncome', {
       ...interest(maximum), t4aSlips: [{ box042: '0.01', hasOtherBoxes: false }],
     });
   });

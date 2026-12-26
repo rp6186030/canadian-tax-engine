@@ -1,4 +1,5 @@
 // Invented entries. Expected cents worked from the 2025 forms in docs/t3-slips-2025.md.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -285,11 +286,11 @@ test('T3 gains alone or with dividends and foreign tax can put minimum tax one c
     const check = estimate(near(gain)).minimum();
     expect(check.part5).toMatchObject({ 2: 17500, 3: minimum, 4: 3235007, 11: 0 });
   }
-  blocked(near('341145.10'), 'MINIMUM_TAX_OWED');
+  expectMinimumTax(run(near('341145.10')), 1);
   // Without dividends or foreign income the same columns give 32,181.58 vs
   // 32,181.58 at 340,569.53 and 32,181.58 vs 32,181.59 at 340,569.54.
   expect(estimate(one({ box21: '340569.53' })).minimum().part5).toMatchObject({ 3: 3218158, 4: 3218158, 11: 0 });
-  blocked(one({ box21: '340569.54' }), 'MINIMUM_TAX_OWED');
+  expectMinimumTax(run(one({ box21: '340569.54' })), 1);
 });
 
 test('taxable dividends reach OAS repayment and the age amount', () => {
@@ -459,6 +460,6 @@ test('T691 row 67940 only includes non-exempt gains from countries that charged 
   // Two cents less in box 21 lowers AMT by a cent and leaves regular tax unchanged.
   expect(estimate(pair('341508.30', '170754.15', 'GBR')).minimum().part5)
     .toMatchObject({ 3: 3237403, 4: 3237403, 11: 0 });
-  blocked(pair('341508.32', '170754.16', 'GBR'), 'MINIMUM_TAX_OWED');
-  blocked(pair('341508.32', '170754.16', 'USA', true), 'MINIMUM_TAX_OWED');
+  expectMinimumTax(run(pair('341508.32', '170754.16', 'GBR')), 1);
+  expectMinimumTax(run(pair('341508.32', '170754.16', 'USA', true)), 1);
 });

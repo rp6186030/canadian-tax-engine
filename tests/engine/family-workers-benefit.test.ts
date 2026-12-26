@@ -1,4 +1,5 @@
 // 5000-S6 E (25). With tips alone, lines 5 and 15 equal pay for a single parent.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -324,8 +325,7 @@ test('oversized family, advance and credit totals are field errors', () => {
 // × 14.5% leaves 54,508.19. Part 3 regular tax is zero, so Part 5 line 11
 // stays positive even with a 3,656 benefit and a 500 advance.
 test.each([zero, '500.00'])('minimum tax still stops a family claim with %s advances', advancedBasic => {
-  expect(run('1000000.00', { ...both, advancedBasic }, { otherDues: { amount: '1100000.00', meetsConditions: true } }))
-    .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  expectNegativeBasic(run('1000000.00', { ...both, advancedBasic }, { otherDues: { amount: '1100000.00', meetsConditions: true } }));
 });
 
 test('without children the conditions refusal still precedes the age refusal', () => {

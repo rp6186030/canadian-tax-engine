@@ -1,4 +1,5 @@
 // Invented cases worked from Schedule 3, T1, SK428 and T691 E (25). No return fixtures.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -154,7 +155,7 @@ describe('Form T691 E (25)', () => {
   // T1 p5 column 3: $20,081.25 + 26% of (12700 - $114,750). Less $16,129 x 14.5%
   // = $2,338.71. T691: 20.5% of (19700 - $177,882) less $1,169.36 (half the credit).
   // Regular vs minimum: .39 gives 32,181.56 vs 32,181.55, .53 gives 32,181.58 each,
-  // .54 gives 32,181.58 vs 32,181.59. Part 5 line 11 must refuse even one cent.
+  // .54 gives 32,181.58 vs 32,181.59. Part 5 line 11 includes even one cent.
   test.each([
     ['340569.39', '170284.70', '32181.56', '32181.55'],
     ['340569.53', '170284.77', '32181.58', '32181.58'],
@@ -166,12 +167,9 @@ describe('Form T691 E (25)', () => {
     expect(check.part3[15]).toBe(dollars(regular));
     expect(check.part5[11]).toBe(0);
   });
-  test('one cent owed gives only the refusal, including for T5 alone', () => {
+  test('one cent owed is included in the balance, including for T5 alone', () => {
     for (const answer of [run(claim(sale('340569.54'))), run(null, { t5Slips: [t5('340569.54')] })]) {
-      expect(answer).toEqual({ status: 'unsupported', reasons: [{
-        code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-        message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-      }] });
+      expectMinimumTax(answer, 1);
     }
   });
 });

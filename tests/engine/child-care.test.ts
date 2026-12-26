@@ -1,4 +1,5 @@
 // Invented examples worked in cents from T778, T1, SK428 and T691 E (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -259,8 +260,8 @@ test('T691 Part 1 row 52 and the first cent of minimum tax', () => {
     expect(check.part3[15]).toBe(tax - 255200);
     expect(check.part5[11]).toBe(0);
   }
-  // 31783.44 − 31783.43 = one cent, so no estimate.
-  blocked(claim, gain('338147.54'), 'MINIMUM_TAX_OWED');
+  // 31783.44 − 31783.43 = one cent of minimum tax.
+  expectMinimumTax(run(claim, gain('338147.54')), 1);
 });
 
 test('oversized deductions or row 6 give field errors even if a rental loss hides the total', () => {
@@ -659,7 +660,7 @@ test('Schedule 6, medical supplement and both benefit estimates use income after
   }
 });
 
-test('T691 refuses the first cent owing with Part D on 21400', () => {
+test('T691 includes the first cent owing with Part D on 21400', () => {
   // S3: half the gain rounds to 167,708.77 in both cases. Add 1,500 and deduct 2,300.
   // T1: 20,081.25 + 26% × (166,908.77 − 114,750) − 14.5% × (16,129 + 1,471) = 31,090.53.
   // T691: (gain + 1,500 − 2,300 + 1,150 − 177,882) × 20.5% − 1,276 = 31,090.53 then 31,090.54.
@@ -671,5 +672,5 @@ test('T691 refuses the first cent owing with Part D on 21400', () => {
   expect(check.part2).toMatchObject({ 1: 3364253, 2: 255200 });
   expect(check.part3[15]).toBe(3109053);
   expect(check.part5[11]).toBe(0);
-  blocked(schoolCare, gain('335417.54'), 'MINIMUM_TAX_OWED');
+  expectMinimumTax(run(schoolCare, gain('335417.54')), 1);
 });

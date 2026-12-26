@@ -1,4 +1,5 @@
 // Invented amounts. Schedule 2, Schedule SK(S2), T1 and SK428 (25). Expected money is in cents.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -171,7 +172,7 @@ test('tuition used on row 10 can be from an earlier year, with a full current-ye
   expect(moneyAt(result, sk428('58640'))).toBe(0);
 });
 
-test('T691 is level at one gain and refuses a cent of minimum tax at the next cent', () => {
+test('T691 is level at one gain and adds a cent of minimum tax at the next cent', () => {
   // Taxable gain 162005.77: 20081.25 + 26% × 47255.77 = 32367.75.
   // (16129 + 16129 + 1000) × 14.5% = 4822.41. Regular tax 27545.34.
   // (324011.53 - 177882) × 20.5% = 29956.55, less 50% × 4822.41 = 27545.34.
@@ -185,7 +186,7 @@ test('T691 is level at one gain and refuses a cent of minimum tax at the next ce
   expect(check.part3[15]).toBe(2754534);
   expect(check.part5[11]).toBe(0);
   // .54 changes only gross minimum tax to 29956.56. Without the transfer regular tax still covers it.
-  expect(run(c, gain('324011.54'))).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  expectMinimumTax(run(c, gain('324011.54')), 1);
   expect(estimate(null, gain('324011.54')).status).toBe('estimate');
 });
 

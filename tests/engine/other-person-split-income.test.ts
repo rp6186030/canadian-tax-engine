@@ -1,4 +1,5 @@
 // T1206 E (25), pages 1 and 4–5. Invented amounts in cents.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -106,7 +107,7 @@ test('the adjusted 30425 claim must be known before saying minimum tax is owed',
     employmentExpenses: { legalFees: '13000.39', lodging: z, parking: z, officeSupplies: z, otherExpenses: '414538.51',
       vehicle: null, homeOffice: null, meetsConditions: true },
   };
-  expect(run(input, false)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  expectMinimumTax(run(input, false), 1);
   expect(run(input, true)).toEqual(blocked(net));
   check({ ...input, ...adult('29000.00', { eligibleDependant }) }, { 30425: null });
 });

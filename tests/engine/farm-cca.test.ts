@@ -1,4 +1,5 @@
 // Invented amounts, T2042 E (25) pp. 2, 3, 5, 6, 8 and 9. T4002 chapter 4 and rate chart.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -109,7 +110,7 @@ test('T691 only sees net farm profit, and one cent of minimum tax still stops th
   draft.lines.push(...estimate(entry, changes('362707.36', '367137.86')).result.lines);
   expect(checkMinimumTax(draft, rates, false).part1).toMatchObject({ 1: 0, 5: 0, 7: 0, 8: 0, 41: 0, 57: 6950, 97: 117294, 98: 117294, 103: 0 });
   const stop = run(entry, changes('362707.38', '367137.88'));
-  expect(stop).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+  expectNegativeBasic(stop);
   expect(stop).not.toHaveProperty('outcome');
 });
 

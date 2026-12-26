@@ -1,4 +1,5 @@
 // Invented sales. T776 E (25) pp. 2–4 and 7, T4036 Ch. 4, Schedule 3 Parts 1, 3–5.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -405,7 +406,7 @@ test('T691 note 3 adds only rental taxable gains, even with other gains and a te
     15: 2600001, 21: 1300001, 23: 1300000, 27: 2300000 });
 });
 
-test('T691 Part 5 line 11, one cent payable still refuses the return', () => {
+test('T691 Part 5 line 11, one cent payable', () => {
   // At zero net rent and no earlier CCA, building gain 340569.53. 50% rounds to 170284.77.
   // Regular tax = 20081.25 + round(55534.77 x .26) - 2338.71 = 32181.58.
   // AMT = round((340569.53 - 177882) x .205) - round(2338.71 / 2) = 32181.58.
@@ -415,10 +416,7 @@ test('T691 Part 5 line 11, one cent payable still refuses the return', () => {
   const check = minimum(a.result, '340569.53');
   expect(check.part1).toMatchObject({ 1: 17028477, 5: 0, 6: 17028477, 7: 0, 15: 34056953, 21: 17028477, 23: 17028476, 103: 3218158 });
   expect(check.part5[11]).toBe(0);
-  expect(run([sale('440569.54')], { grossRents: z })).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run([sale('440569.54')], { grossRents: z }), 1);
 });
 
 test('recapture raises OAS repayment and reduces the workers benefit without adding working income', () => {
@@ -446,8 +444,9 @@ test('the minimum tax decision uses note 3 in the actual return', () => {
   const loss = soldAt('70000.00');
   const earned = { otherInterest: { noSlip: '10000.00', onTaxRefund: z, creditedNotReceived: z } };
   const gain = { ...sold, class: '8', openingUcc: '1000.00', dispositions: [{ ...machine, proceeds: '341569.53' }] };
-  expect(estimate([loss, gain], {}, earned).t1('12600')).toBe(-1000000);
-  expect(run([loss], {}, { ...earned, capitalGains: { meetsConditions: true,
+  const rent = { grossRents: '20000.00', expenses: { ...expenses, interestAndBankCharges: '10000.00' } };
+  expect(estimate([loss, gain], rent, earned).t1('12600')).toBe(-1000000);
+  expect(run([loss], rent, { ...earned, capitalGains: { meetsConditions: true,
     dispositions: [{ type: 'shares', proceeds: '341569.53', adjustedCostBase: '1000.00', outlaysAndExpenses: z }] } }))
     .toMatchObject({ status: 'unsupported', reasons: [{ code: 'RENTAL_MINIMUM_TAX' }] });
 });
