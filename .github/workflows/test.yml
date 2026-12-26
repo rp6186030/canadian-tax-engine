@@ -19,4 +19,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Check the engine and the offline file in Chrome
+        shell: bash
+        run: |
+          npm test &
+          suite=$!
+          (npm run app:build && node ui/app/tests/browser.mjs) &
+          browser=$!
+          failed=0
+          wait "$suite" || failed=1
+          wait "$browser" || failed=1
+          exit "$failed"

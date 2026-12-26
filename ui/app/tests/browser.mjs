@@ -1,30 +1,19 @@
-// Run after npm run app:build. Use an existing Playwright install and isolated
-// browser profiles. All tax entries come from typing and clicking controls.
+// Run after npm run app:build. Drive the installed Chrome through the visible controls.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { readdirSync, readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { launch } from './chrome.mjs';
 
-const require = createRequire(import.meta.url);
-const cache = join(homedir(), '.npm', '_npx');
-const cached = existsSync(cache) && readdirSync(cache).map(dir => join(cache, dir, 'node_modules/playwright')).find(p => existsSync(p));
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || cached || 'playwright');
 const url = new URL('../dist/BrightTax.html', import.meta.url).href;
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const errors = [];
+const temporary = () => mkdtempSync(join(tmpdir(), 'brighttax-'));
+const folder = temporary();
+const browser = launch(folder, url, errors);
 const read = file => JSON.parse(readFileSync('tests/returns/' + file + '.json', 'utf8'));
 const clean = text => text.replace(/[$,]/g, '');
 
-async function open(width) {
-  const page = await browser.newPage({ viewport: { width, height: 880 } });
-  page.setDefaultTimeout(5000);
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('request', r => { if (r.url() !== url) errors.push(r.url()); });
-  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
-  await page.goto(url);
-  return page;
-}
+const open = width => browser.newPage(width);
 
 function controls(page, keyboard = false) {
   const tabTo = async target => {
@@ -32,23 +21,24 @@ function controls(page, keyboard = false) {
       const state = await target.evaluate(n => n === document.activeElement ? 'here' :
         n.type === 'radio' && n.name === document.activeElement?.name ? 'group' : 'tab');
       if (state === 'here') return;
-      await page.keyboard.press(state === 'group' ? 'ArrowRight' : 'Tab');
+      await page.key(state === 'group' ? 'ArrowRight' : 'Tab');
     }
     throw Error('Tab could not reach ' + target);
   };
   const activate = async target => {
     if (!keyboard) return target.click();
     await tabTo(target);
-    await page.keyboard.press('Space');
+    await page.key('Space');
   };
   const field = name => page.locator('[name="' + name + '"]');
   const radio = (name, yes = false) => activate(page.locator('[name="' + name + '"][value="' + yes + '"]'));
-  const go = action => activate(page.locator('[data-go="' + action + '"]').first());
+  const go = action => activate(page.locator('[data-go="' + action + '"]'));
   const next = () => go('next');
   const type = async (name, text) => {
     if (keyboard) await tabTo(field(name));
     else await field(name).click();
-    await field(name).pressSequentially(String(text));
+    await page.type(String(text));
+    assert.ok((await field(name).inputValue()).includes(String(text)), 'Typed text missing from ' + name);
   };
   const fit = async () => {
     if (keyboard) await page.evaluate(() => {
@@ -68,9 +58,9 @@ function controls(page, keyboard = false) {
   };
   const select = async (name, value) => {
     if (!keyboard) return field(name).selectOption(value);
-    const option = await field(name).locator('option[value="' + value + '"]').innerText();
+    const option = await page.locator('[name="' + name + '"] option[value="' + value + '"]').textContent();
     await tabTo(field(name));
-    await page.keyboard.type(option);
+    await page.type(option);
     assert.equal(await field(name).inputValue(), value);
   };
   return { field, radio, go, next, type, fit, select, activate };
@@ -99,7 +89,7 @@ async function run(file, width, stop = false) {
     await fit();
     await next();
     assert.ok(await field('listReviewed').isDisabled());
-    await activate(page.locator('summary').first());
+    await activate(page.locator('summary'));
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await fit();
     await activate(field('listReviewed'));
@@ -120,7 +110,8 @@ async function run(file, width, stop = false) {
     await fit();
     await next();
     await radio('questions.employmentIncomeNotOnT4');
-    while (await page.locator('.scope-group').count()) {
+    for (let step = 0; await page.locator('.scope-group').count(); step++) {
+      assert.ok(step < 32, 'Last checks did not advance');
       await fit();
       if (await field('questions.foreignPropertyReporting').count()) await radio('questions.foreignPropertyReporting');
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
@@ -133,8 +124,11 @@ async function run(file, width, stop = false) {
     if (stop) {
       assert.match(await page.locator('main').innerText(), /Employment in Quebec/);
       assert.equal(await page.locator('output, [data-line]').count(), 0);
-      await page.getByText('Check my entry').first().click();
+      await page.locator('button[data-go^="edit:"]').click();
       assert.equal(await page.locator(':focus').getAttribute('name'), 't4Slips.0.box10');
+      await go('skip');
+      assert.match(await page.locator('main').innerText(), /Still to finish/);
+      assert.equal(await page.locator('output, [data-line]').count(), 0);
       console.log(file, 'with Quebec employment stopped without an amount');
       return;
     }
@@ -142,9 +136,9 @@ async function run(file, width, stop = false) {
     const heading = outcome === '0.00' ? 'No refund or balance owing' : outcome.startsWith('-') ? 'Estimated refund' : 'Estimated balance owing';
     assert.equal(await page.locator('h1').innerText(), heading);
     if (outcome !== '0.00') assert.equal(clean(await page.locator('output').innerText()), outcome.replace('-', ''));
-    assert.equal(await page.locator('.result-list li').first().evaluate(n => getComputedStyle(n, '::before').content), '"•"');
+    assert.equal(await page.locator('.result-list li').evaluate(n => getComputedStyle(n, '::before').content), '"•"');
     assert.match(await page.locator('main').innerText(), /the former GST\/HST credit/);
-    const summaries = await page.locator('.workings .form > summary').allTextContents();
+    const summaries = await page.locator('.workings .form > summary').evaluateAll(nodes => nodes.map(n => n.textContent));
     assert.ok(summaries.every(text => text.includes(' · ')));
     assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
     const actual = await page.locator('.workings [data-line]').evaluateAll(rows => rows.map(row =>
@@ -166,32 +160,33 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
-    await page.goBack();
+    await go('back');
     await go('edit:t4Slips');
-    if (keyboard) await page.keyboard.press('End');
+    if (keyboard) await page.key('End');
     await type('t4Slips.0.box14', '0');
     assert.equal(await field('slip-0').isChecked(), false);
     await page.goBack();
     assert.match(await page.locator('main').innerText(), /Still to finish/);
-    assert.equal(await page.locator('output').count(), 0);
+    await page.goBack();
+    assert.equal(await page.locator('output, [data-line]').count(), 0);
+    assert.match(await page.locator('main').innerText(), /Still to finish/);
+    await go('edit:t4Slips');
+    assert.equal(await field('slip-0').isChecked(), false);
     console.log(file, width, heading, outcome, shared, 'shared lines');
   } catch (error) {
-    console.error(file, (await page.locator('main').innerText()).slice(-540));
+    console.error(file, error, (await page.locator('main').innerText()).slice(-540));
     throw error;
   } finally { await page.close(); }
 }
 
 async function device() {
-  const profile = mkdtempSync(join(tmpdir(), 'brighttax-'));
-  const launch = () => chromium.launchPersistentContext(profile, { channel: 'chrome', headless: true });
+  const profile = temporary();
   const saved = page => page.evaluate(() => localStorage.getItem('brighttax.app.2025.v1'));
   const label = '<b>Example</b>';
-  let context = await launch();
+  let context = launch(profile, url, errors);
   try {
     const openFile = async () => {
       const page = await context.newPage();
-      page.setDefaultTimeout(5000);
-      await page.goto(url);
       await controls(page).go('start');
       return page;
     };
@@ -204,25 +199,39 @@ async function device() {
     assert.equal(await controls(first).field('first').inputValue(), label);
     await settled(first);
     await context.close();
-    context = await launch();
+    context = launch(profile, url, errors);
     const page = await openFile();
     const { field, type, go } = controls(page);
     assert.equal(await field('first').inputValue(), label);
     assert.match(await page.locator('aside').textContent(), /<b>Example<\/b>/);
     const other = await openFile();
+    await settled(other);
+    // Hold the same Web Lock in a second tab. No keystroke can be saved
+    // until it is released, then all the waiting edits must be written.
+    const initial = await saved(page);
+    await other.evaluate(() => new Promise((ready, reject) => {
+      navigator.locks.request('brighttax.app.2025.v1', () => new Promise(release => {
+        window.releaseTestLock = release;
+        ready(true);
+      })).catch(reject);
+    }));
     await type('last', 'Two');
+    assert.equal(await saved(page), initial);
+    assert.equal(await page.locator('main').getAttribute('aria-busy'), 'true');
+    await other.evaluate(() => window.releaseTestLock());
     await settled(page);
     const before = await saved(page);
+    assert.equal(JSON.parse(before).draft.displayNames.last, 'Two');
     await controls(other).type('last', 'Three');
     await settled(other);
-    assert.match(await other.locator('[role=alert]').first().innerText(), /another tab/);
+    assert.match(await other.locator('[role=alert]').innerText(), /another tab/);
     assert.equal(await saved(other), before);
     await go('clear');
     await go('keep');
     assert.equal(await saved(page), before);
     await go('clear');
     await go('erase');
-    await page.getByText('Get started', { exact: false }).waitFor();
+    await page.locator('[data-go=start]').waitFor();
     await page.goBack();
     assert.equal(await saved(page), null);
     assert.match(await page.locator('main').innerText(), /Get started/);
@@ -232,10 +241,14 @@ async function device() {
     assert.equal(await saved(page), 'damaged');
     await go('clear');
     await go('erase');
-    await page.getByText('Get started', { exact: false }).waitFor();
+    await page.locator('[data-go=start]').waitFor();
+    await page.addInitScript(() => Object.defineProperty(navigator, 'locks', { value: undefined }));
+    await page.reload();
+    assert.match(await page.locator('[role=alert]').innerText(), /Keep just one copy open/);
     await page.addInitScript(() => { Storage.prototype.setItem = () => { throw Error(); }; });
     await page.reload();
     await go('start');
+    await settled(page);
     await type('first', 'Example');
     await settled(page);
     assert.match(await page.locator('[role=alert]').innerText(), /could not be saved/);
@@ -270,24 +283,28 @@ async function corrections() {
     await invalid('maritalStatus');
     await field('maritalStatus').selectOption('single');
     await next();
-    await field('year-t4Slips').check();
+    await field('year-t4Slips').click();
     await next();
     await next();
-    await page.locator('summary').first().click();
+    await page.locator('summary').click();
+    await page.locator('[name=listReviewed]:enabled').waitFor();
     const search = page.locator('input[type=search]');
     await search.fill('rrsp');
-    await field('topic-rrsp').check();
+    await field('topic-rrsp').click();
     assert.ok(await field('listReviewed').isDisabled());
     await search.fill('');
-    await field('listReviewed').check();
+    assert.equal(await search.inputValue(), '');
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await field('listReviewed').click();
     await invalid('topic-rrsp');
-    await field('topic-rrsp').uncheck();
+    await field('topic-rrsp').click();
     assert.ok(!await field('listReviewed').isChecked());
-    await field('listReviewed').check();
+    await field('listReviewed').click();
     await next();
     await go('skip');
     await radio('questions.employmentIncomeNotOnT4');
-    while (await page.locator('.scope-group').count()) {
+    for (let step = 0; await page.locator('.scope-group').count(); step++) {
+      assert.ok(step < 32, 'Last checks did not advance');
       if (await field('questions.foreignPropertyReporting').count()) await radio('questions.foreignPropertyReporting');
       for (const button of await page.locator('button[data-go^="none:"]').all()) await button.click();
       await next();
@@ -316,20 +333,20 @@ async function corrections() {
     await go('edit:pick');
     await field('suggest-t4Slips').click();
     await go('confirm-removal');
-    await field('topic-t4Slips').check();
-    await field('listReviewed').check();
+    await field('topic-t4Slips').click();
+    await field('listReviewed').click();
     await next();
     await go('edit:t4Slips');
     assert.equal(await field('t4Slips.0.box14').inputValue(), '$1,234.50');
     await radio('t4Slips.0.hasOtherBoxesOrCodes');
-    await page.getByText('More · boxes and codes').click();
+    await page.locator('section details summary').click();
     await type('t4Slips.0.box85', '1300');
-    await field('slip-0').check();
+    await field('slip-0').click();
     await invalid('t4Slips.0.claim85');
     await radio('t4Slips.0.claim85', true);
     await invalid('t4Slips.0.claim85');
     await radio('t4Slips.0.claim85');
-    await field('slip-0').check();
+    await field('slip-0').click();
     await next();
     await next();
     assert.match(await page.locator('main').innerText(), /refundable medical expense supplement on line 45200/);
@@ -347,4 +364,4 @@ try {
   const results = await Promise.allSettled([...cases.map(args => run(...args)), device(), corrections()]);
   assert.deepEqual(errors, []);
   for (const result of results) if (result.status === 'rejected') { console.error(result.reason); process.exitCode = 1; }
-} finally { await browser.close(); }
+} finally { await browser.close(); rmSync(folder, { recursive: true, force: true }); }
