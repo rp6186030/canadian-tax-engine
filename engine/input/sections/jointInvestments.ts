@@ -14,12 +14,13 @@ export const JOINT_ENTRY_HELP = {
 } as const;
 
 export const JOINT_INVESTMENT_QUESTION = [
-  'Can you confirm each point that applies to your joint investments? Answer no if any answer is no or you are unsure.',
+  'Can you confirm each point that applies to your joint investments? Answer no if a point is false or you are unsure.',
   '- I know how much each owner contributed. I entered my share only, in Canadian dollars.',
   '- If we both put our pay into one account, I used our contributions to work out my share. Having two names on the account does not mean we each report half.',
-  '- If one person earned and put in all the money, do not split the income just because the account is joint. Answer no if you did.',
-  '- No family gift, loan or transfer could change who reports the income, gain or loss. Include transfers through a trust and anything bought with the money.',
-  '- Check transfers to a spouse or common-law partner. For interest and dividends, also check transfers to a relative under 18 at the end of 2025, including a niece or nephew.',
+  '- If one person earned and put in all the money, we did not split the income just because the account is joint. Answer no if you split it that way.',
+  '- No gift, loan or transfer between family members could change who reports the income, gain or loss. Check both directions, including transfers through a trust and anything bought with the money.',
+  '  Check transfers to a spouse or common-law partner. For interest and dividends, also check transfers to a relative under 18 at the end of 2025, including a niece or nephew.',
+  '  Interest on Canada child benefit payments deposited in a child’s name belongs to the child.',
   '- If there was a slip, all owners’ shares add up to the full amount in each box. If rounding leaves a cent, count it once between you.',
 ].join('\n');
 

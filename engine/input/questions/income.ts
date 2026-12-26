@@ -214,10 +214,10 @@ export const INCOME_QUESTIONS = {
     code: 'FAMILY_TRANSFER_INTEREST', cra: 'T1 line 12100',
     lines: [],
     ask: [
-      'Could either of these apply to interest outside the joint investment question? Answer yes if unsure. Include joint Canadian interest if you skipped that question.',
-      '- You lent or gave money or property that earned interest to a relative under 18 at the end of 2025.',
+      'Does either point apply to interest you have not already checked in the joint investment question? Include joint Canadian interest if you skipped that question. Answer yes if unsure.',
+      '- A relative under 18 at the end of 2025 earned interest on money or property you lent or gave them.',
       '- You were under 18 at the end of 2025 and earned interest on money or property a relative lent or gave you.',
-      'Include transfers through a trust and anything bought with the money. Leave out Canada child benefit payments. Answer no if neither applies.',
+      'Include transfers through a trust and anything bought with the money. Leave out interest on Canada child benefit payments deposited in the child’s name. Answer no if neither applies.',
     ].join('\n'),
     message: 'Interest from money lent or given within a family may belong on another person\'s return, which is not covered yet.',
   },
