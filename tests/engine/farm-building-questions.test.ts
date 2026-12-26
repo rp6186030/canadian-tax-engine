@@ -18,7 +18,7 @@ test('T4037 sale split, RC4060 pp.84–85, 95–96 and 107, T4002 Chapters 4 and
   expect(farmBuildingQuestions).toEqual({
     sales: 'Enter the land once under farm land sales. Enter each building separately under farm depreciation. Split the full price and the selling costs between the land and each building. Use their market values at sale for shared amounts. Keep the records you used. If unsure, check with the CRA before answering.',
     landSale: 'Which parcel did you sell this building with? The first farm land sale is 1.',
-    parcelHelp: 'You only need to do this if part of the land price moves to the building. If you sell a quarter with a shop and need only the yard to use it, link just the yard and enter the rest separately (see Folio S3-F4-C1, paragraph 1.93, https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plans-folio-4-capital-cost-allowance/income-tax-folio-s3-f4-c1-general-discussion-capital-cost-allowance.html).',
+    parcelHelp: 'If the building price is below both its cost and its share of the class balance, check which land it needs even if the whole parcel shows no gain. If you sell a quarter with a shop and need only the yard to use it, link just the yard and enter the rest separately (see Folio S3-F4-C1, paragraph 1.93, https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plans-folio-4-capital-cost-allowance/income-tax-folio-s3-f4-c1-general-discussion-capital-cost-allowance.html).',
     yearAcquired: 'In what year did you acquire this building? If you built it and are unsure which year to use, check with the CRA.',
     capitalCost: 'What was the building’s capital cost before depreciation? Include its share of buying costs and improvements. Leave out land and your own labour.',
     proceeds: 'What was your share of the full building price before selling costs or mortgage payments? Leave out sales taxes charged to the buyer.',
@@ -26,7 +26,7 @@ test('T4037 sale split, RC4060 pp.84–85, 95–96 and 107, T4002 Chapters 4 and
     hasPropertyAtYearEnd: 'Did you still own anything in this class at year-end? Count fully depreciated items, including fences in Class 6. If unsure, check your records before answering.',
     classCapitalCost: 'What was the total capital cost of everything in this class just before the sale? Include the buildings sold, improvements and anything you kept. Leave out land. Use costs before depreciation.',
     help: 'Leave land out of the opening balance even if you never claimed depreciation. Class 1 covers most buildings bought after 1987 unless another class applies. For Class 3, check the dates and improvement limits in Guide T4002. Wood or galvanized steel grain storage buildings are Class 6. Other grain storage buildings are Class 1. If unsure whether a bin counts as a building or real estate, answer no and check with the CRA.',
-    specialAcquisition: 'Did you inherit any of this land or these buildings, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
+    specialAcquisition: 'Did you inherit any of this land or anything in these classes, receive any of it as a gift, or get any of it from a relative or connected business? Count items you sold and items you kept. Answer yes if unsure.',
     inheritedThisYear: 'Did you inherit any of these buildings in 2025 and sell it in 2025 with nothing left in its class?',
     qualified: `Does this building qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes if it meets the test, No if you know it does not, or Unsure if you need to check.
 Who counts
@@ -81,7 +81,7 @@ const ordinary = `Are these statements true for the farm classes you entered? An
 - This sale did not involve a gift to the buyer, insurance payment, expropriation, foreclosure, repossession, replacement property, reserve or tax deferral. There was no 1994 capital gains election on a building. No special transfer, attribution or loss restriction applies to this sale.`;
 const linked = `Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.
 - I sold Canadian farm land I owned directly as capital property. I did not hold it mainly for personal use or for resale.
-- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota, fences, dugouts, dikes, lagoons, silos, movable bins or other property. No part was my principal residence.
+- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota, fences, dugouts, dikes, lagoons, silos, well equipment, movable bins or other property. No part was my principal residence.
 - I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.
 - I received the full price by the end of 2025. I have no reserve to claim or report.
 - I did not sell this land to a current or former spouse or common-law partner. I did not get it from one during their lifetime.
@@ -99,7 +99,7 @@ test('ordinary sale at UCC omits Calculation A and asks only the applicable ques
     'My farm ran from January 1 to December 31, 2025.', 'My farm started or stopped in 2025. I counted every day it ran, including the first and last.'));
   expect(questions([row()]).conditions).toBe(ordinary + '\n' + prior + '\n' + connected);
   expect(questions([row()]).sales).toEqual([split]);
-  expect(questions([row()], 'ordinary', 365, [{ ...land, proceeds: land.adjustedCostBase }]).sales).toEqual([linked]);
+  expect(questions([row()], 'ordinary', 365, [{ ...land, proceeds: land.adjustedCostBase }]).sales).toEqual([split]);
   // Market proceeds cover the fees. After Calculation A the $1 fee produces a land loss.
   expect(questions([row()], 'ordinary', 365, [{ ...land, outlaysAndExpenses: '1.00' }, land]).sales)
     .toEqual([split + '\n' + farmLandConditions(true).split('\n').slice(-4).join('\n'), farmLandConditions(false)]);
@@ -141,11 +141,11 @@ test('only a price below both cost and the whole pre-sale balance can make timin
 });
 
 test('special costs, inherited additions in a closed pool, and timing when relevant', () => {
-  const special = '- If I inherited a building, received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer.';
+  const special = '- If I inherited anything in these classes, received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer. I checked items I sold and items I kept.';
   const inherited = '- If I inherited a building in 2025 and sold it in 2025 with nothing left in its class, the purchase conditions above do not apply to it. I included its confirmed cost in additions. Its cost and starting depreciation balance were equal and no tax was deferred on the transfer.';
   const older = questions([row()], 'special');
   expect(older.conditions).toBe(ordinary.replace('- I received', special + '\n- I received') + '\n' + prior + '\n' + connected);
-  expect(older.sales).toEqual([farmLandConditions(false).replace(/- The price was for land alone\..+/, '- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota, fences, dugouts, dikes, lagoons, silos, movable bins or other property. No part was my principal residence.') + '\n- The linked parcel is only the land needed to use the building. I entered any extra land as a separate farm land sale and split the price, cost and selling costs reasonably between them.']);
+  expect(older.sales).toEqual([farmLandConditions(false).replace(/- The price was for land alone\..+/, '- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota, fences, dugouts, dikes, lagoons, silos, well equipment, movable bins or other property. No part was my principal residence.') + '\n- The linked parcel is only the land needed to use the building. I entered any extra land as a separate farm land sale and split the price, cost and selling costs reasonably between them.']);
   const current = questions([row({ yearAcquired: 2025 }, { openingUcc: z, additions: '100000.00' })], 'inheritedThisYear');
   expect(current.conditions.split('\n')).toEqual(expect.arrayContaining([special, inherited, '- Class 6. I made all additions to this class before the sale.', prior, connected]));
   const both = { dispositions: [building, { ...building, landSale: 2 }], openingUcc: '180000.00' };
@@ -189,7 +189,7 @@ test('Folio 1.88 uses the lesser of cost and the pool share, even if the entered
       const result = questions([row({ proceeds }, { openingUcc })], 'special', 365, [{ ...land, proceeds: land.adjustedCostBase }]);
       expect(result.conditions.includes(connected)).toBe(i === 0);
       expect(result.conditions).not.toContain(limited);
-      expect(result.sales[0]).not.toContain('The linked parcel');
+      expect(result.sales[0]?.includes('The linked parcel')).toBe(i === 0);
     }
   }
 });
@@ -201,8 +201,7 @@ test('Folio 1.90 checks a possible limited cost before using the recorded share'
   const shop = { ...building, capitalCost: '60000.00', proceeds: '32000.00', sellingExpenses: z };
   const one = row(shop, pool);
   expect(questions([one], 'special').conditions.split('\n').at(-1)).toBe(limited);
-  // The acquisition question covers only the sold buildings, so a building kept in
-  // the class still needs the check after a no.
+  // A retained item still triggers the class cost check after an ordinary purchase.
   expect(questions([one], 'ordinary').conditions).toBe(ordinary.replace(/- I owned nothing else.*\n/, '') + '\n' + limited);
   expect(questions([row({}, { openingUcc: pool.openingUcc })], 'ordinary').conditions).not.toContain(limited);
   // A $60,000 bin sold for $25,000 with a kept shed entered at a limited $40,000:
@@ -244,6 +243,27 @@ test('a no or missing answer to the farm confirmation stops both connected-sale 
     expect(run({ ...value, farmCca: { classes, days, meetsConditions: false } })).toMatchObject({
       status: 'unsupported', reasons: [{ field, code: 'FARM_BUILDING_CONDITIONS',
         message: 'Check the price split, ownership, class and sale conditions with the CRA before estimating tax.' }],
+    });
+  }
+});
+
+test('Folio 1.93 asks about the yard even when extra land hides the entire gain', () => {
+  // Combined $40,000 on $40,000 hides a $5,000 gain on the yard. With separate
+  // parcels, the shop takes that gain and the extra land keeps its $5,000 loss.
+  const whole = { ...land, proceeds: '40000.00', adjustedCostBase: '40000.00' };
+  const extra = { ...land, proceeds: '15000.00' };
+  expect(questions([row()], 'ordinary', 365, [whole]).sales).toEqual([split]);
+  expect(questions([row()], 'ordinary', 365, [land, extra]).sales).toEqual([split, farmLandConditions(true)]);
+  for (const [parcels, moved] of [[[whole], 0], [[land, extra], 500000]] as const) {
+    const a = estimate(entries([row()], [...parcels]));
+    expect(a.amount('13', 'T2042', 'Calculation A, Class 6')).toBe(8000000 + moved);
+    expect(a.amount('9924', 'T2042', 'Area F')).toBe(4000000 - moved);
+    expect(a.amount('9790', 'T2042')).toBe(1100000 - moved);
+    expect(a.amount('10999', 'Schedule 3')).toBe(12000000);
+    expect(a.amount('11000', 'Schedule 3')).toBe(0 - moved);
+    expect(run(entries([row()], parcels.map((p, i) => ({ ...p, meetsConditions: i !== 0 }))))).toMatchObject({
+      status: 'unsupported', reasons: [{ field: 'farmLandSales[0].meetsConditions', code: 'FARM_LAND_CONDITIONS',
+        message: expect.stringContaining('Link that land to the building and enter any extra land as a second farm land sale.') }],
     });
   }
 });

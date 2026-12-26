@@ -65,12 +65,12 @@ test('no estimate for an expensed or uncertain cost, classification, ownership o
   blocked({ ...example, farmCca: { ...example.farmCca, meetsConditions: false } }, 'farmCca.meetsConditions', 'FARM_STRUCTURE_CONDITIONS',
     'Check the class, cost, price split and sale conditions with the CRA. If the cost was already deducted as an expense, is unknown or was left out of a class, ask how to report it. Do not guess or use zero for a missing amount.');
   blocked(change({ qualified: 'unsure' }), field + '.qualified', 'FARM_BUILDING_QUALIFICATION',
-    'Check with the CRA whether this property is real estate and meets the ownership and farming tests in Guide T4002, Chapter 6. Check it separately from the land.');
+    'Check with the CRA whether this property is real estate and meets the ownership and farming tests in Guide T4002, Chapter 6. Check it separately from the land. Choose No for an estimate without treating it as qualified. Your tax may be lower if it qualifies.');
   blocked(change({ yearAcquired: 1971 }), field + '.yearAcquired', 'FARM_BUILDING_EARLY',
     'A structure owned before 1972 needs a separate calculation. Check Form T1105 with the CRA.');
   expect(estimate(change({ yearAcquired: 1972 })).amount('14100')).toBe(-1100000);
   blocked(entries([row()], [land, { ...land, meetsConditions: false }]), 'farmLandSales[1].meetsConditions', 'FARM_LAND_CONDITIONS',
-    'This entry is for land alone. Enter buildings and structures such as fences separately under farm depreciation. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA.');
+    'This entry is for land alone. Enter buildings and structures such as fences separately under farm depreciation. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA. A home, quota or movable bin needs a separate check.');
   blocked(change({ sellingExpenses: '80000.01' }), field + '.sellingExpenses', 'FARM_BUILDING_COSTS',
     'Selling costs exceed the structure price. Ask the CRA how to report these costs.');
   expect(estimate({ ...change({ sellingExpenses: '80000.00' }), ...interest('100000.00') }).amount('9790', 'T2042')).toBe(9000000);
@@ -106,4 +106,29 @@ test('unsafe sale totals, mixed pools, recapture and taxable gains return field 
     farmLandSales: [{ ...land, qualified: 'no' }], ...interest(max) }, 'farmLandSales');
   invalid({ ...change(cent, { openingUcc: z }), farmLandSales: [{ ...land, proceeds: land.adjustedCostBase }],
     ...interest(max) }, 'farming');
+});
+
+test('a landlord or other owner is not sent to farm depreciation', () => {
+  for (const use of ['rental', 'other']) {
+    const parcel = { ...land, use };
+    blocked(entries([], [{ ...parcel, meetsConditions: false }]), 'farmLandSales[0].meetsConditions', 'FARM_LAND_CONDITIONS',
+      'This entry is for land alone. BrightTax covers buildings and structures such as fences only when you sell them with land from your own farm. If you rented the land out or held it for another use, check with the CRA how to report them. Check the sale conditions, ownership, cost and any special gain or loss rules too.');
+    for (const [sale, kind] of [[building, 'building'], [fence, 'structure']] as const) {
+      expect(run(entries([row(sale)], [parcel]))).toEqual({ status: 'invalid', problems: [{
+        field: field + '.landSale',
+        message: 'Choose the farm land sale for this ' + kind + '. The parcel must be used for your own farm. If you rented the land out or held it for another use, check with the CRA how to report this sale.',
+      }] });
+    }
+  }
+});
+
+test('an unsure fence seller can choose No and estimate without a qualified gain', () => {
+  // A $5,000 fence sold for $2,000 gives a $3,000 terminal loss but no capital loss.
+  const sale = { capitalCost: '5000.00', proceeds: '2000.00', sellingExpenses: z };
+  const pool = { openingUcc: '5000.00' };
+  const no = estimate(change({ ...sale, qualified: 'no' }, pool));
+  expect(no.amount('9790', 'T2042')).toBe(300000);
+  expect(no.amount('13800', 'Schedule 3')).toBe(0);
+  expect(no.outcome).toEqual(estimate(change(sale, pool)).outcome);
+  expect(no.checklist.map(n => n.code)).toContain('FARM_STRUCTURE_QUALIFICATION');
 });

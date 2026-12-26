@@ -10,7 +10,7 @@ const years = v.farmLandYears.multiplier;
 const days = v.propertyLossWindowDays.multiplier;
 
 export const farmLandQuestions = {
-  structures: 'Did the sale include fences, dugouts, dikes, lagoons, silos or other structures? Count old ones even if you never claimed depreciation. If unsure, check with the CRA.',
+  structures: 'Did the sale include fences, dugouts, dikes, lagoons, silos, well equipment such as pumps and casing, or other structures? Count old ones even if you never claimed depreciation. If unsure, check with the CRA.',
   sales: 'Enter each parcel of farm land you sold in 2025 once. Use only your share in Canadian dollars. Leave the sale out of farm income, rent and other sales.',
   yearAcquired: 'When did you become an owner? Enter the year.',
   proceeds: 'What was your share of the full price before selling costs or mortgage payments? Leave out sales taxes charged to the buyer.',
@@ -44,8 +44,8 @@ export function farmLandConditions(loss: boolean, { building = false, structure 
     'Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.',
     '- I sold Canadian farm land I owned directly as capital property. I did not hold it mainly for personal use or for resale.',
     structure ? '- I entered only the land price and land costs here. I entered each structure and any building separately under farm depreciation. The sale included no home, quota, movable bins or other unreported property. No part was my principal residence.'
-      : building ? '- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota, fences, dugouts, dikes, lagoons, silos, movable bins or other property. No part was my principal residence.'
-      : '- The price was for land alone. It included no home, building, fences, dugouts, dikes, lagoons, silos, bins, quota or other property. No part was my principal residence.',
+      : building ? '- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota, fences, dugouts, dikes, lagoons, silos, well equipment, movable bins or other property. No part was my principal residence.'
+      : '- The price was for land alone. It included no home, building, fences, dugouts, dikes, lagoons, silos, well equipment, bins, quota or other property. No part was my principal residence.',
     '- I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.',
     '- I received the full price by the end of 2025. I have no reserve to claim or report.',
     (building || structure) && !specialAcquisition

@@ -1,5 +1,5 @@
 // Schedule 3, T657 and T936 E (25). See docs/farm-land-2025.md.
-import { salesPerParcel, costAmount, isLinked } from './farmBuildings';
+import { salesPerParcel } from './farmBuildings';
 import { farmSales } from '../../federal/farm-building';
 import { EntryError } from '../../entry-error';
 import { UnsupportedError } from '../../unsupported-error';
@@ -68,14 +68,13 @@ export const farmLandSales: Section<readonly Parcel[]> = {
       }));
       if (!s.meetsConditions) reasons.push(reasonAt(s.path + '.meetsConditions', {
         code: 'FARM_LAND_CONDITIONS', cra,
-        // Folio S3-F4-C1 ¶1.93. Calculation A line 5 is zero for supported sales.
-        message: s.proceeds > s.adjustedCostBase && person.farmCca?.classes.some(row =>
-          'classCapitalCost' in row && row.dispositions.some(b =>
-            isLinked(b) && 'farmLandSales[' + (b.landSale - 1) + ']' === s.path && typeof costAmount(row, b) === 'number'))
+        message: linked.get(s.path)?.split
           ? 'Only land needed to use the building counts when part of the land price moves to it. Link that land to the building and enter any extra land as a second farm land sale. Split the price, cost and selling costs reasonably between the two entries. Check any other unmet sale conditions with the CRA. This estimate does not cover a home, quota, movable bins or a structure whose class or cost is unclear.'
-          : linked.has(s.path)
-          ? 'Enter each building, fence, dugout, dike, lagoon, silo or other supported structure separately under farm depreciation. Check the price split, ownership and sale conditions with the CRA. A home, quota or movable bin in the sale needs a separate check.'
-          : 'This entry is for land alone. Enter buildings and structures such as fences separately under farm depreciation. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA.',
+          : linked.has(s.path) && s.use === 'farm'
+          ? 'Enter each building, fence, dugout, dike, lagoon, silo, well equipment or other supported structure separately under farm depreciation. Check the price split, ownership and sale conditions with the CRA. A home, quota or movable bin in the sale needs a separate check.'
+          : s.use !== 'farm'
+          ? 'This entry is for land alone. BrightTax covers buildings and structures such as fences only when you sell them with land from your own farm. If you rented the land out or held it for another use, check with the CRA how to report them. Check the sale conditions, ownership, cost and any special gain or loss rules too.'
+          : 'This entry is for land alone. Enter buildings and structures such as fences separately under farm depreciation. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA. A home, quota or movable bin needs a separate check.',
       }));
     }
     return reasons;
