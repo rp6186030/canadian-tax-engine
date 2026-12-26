@@ -2012,6 +2012,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added foreign pensions on 11500 and treaty deductions on 25600. Included the taxable part in pension credits and splitting. Updated foreign tax credits, loss checks and minimum tax.
 - Tested: Both type checks and 5,644 tests passed. I checked rounding, both partners, OAS, age amounts, benefits, loss limits, refunds, balances and returns with and without minimum tax.
 - Left or unclear: The only failing test awaits the independent 25600 return. Other pensions need a confirmed treaty amount. Foreign tax on pensions, mixed U.S. histories and other 25600 deductions still need review. Combine the T1A checks with #250 at integration.
+
 ### 2026-12-26 12:50 - #251 - Codex - independent returns
 - Did: Worked six 2025 Saskatchewan returns from the CRA forms. They cover the two U.S. Social Security deduction rates, OAS repayment, pension splitting, a fully taxable UK pension, German social security with medical expenses, and both foreign tax credits on U.S. dividends. Recorded each treaty deduction and the T691 calculation in the README.
 - Tested: A separate exact-arithmetic script checked all 694 monetary entries, the Schedule 8 month count and the README tables. All six T691 row 95 amounts were zero. npm ci, both type checks and all 29 format tests passed.
@@ -2021,3 +2022,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Clarified which war service payments to leave out, how to enter the amount tax-free in Canada and how to distinguish U.S. Social Security from employer pensions. Updated the exact wording test, the README and the pension and foreign income guides.
 - Tested: Both type checks and all 5,651 tests passed, including the six hand-worked returns. The diff showed no changes to calculations or expected amounts.
 - Left or unclear: The wording changes are ready for review.
+
+### 2026-12-26 13:07 - #251 - Claude Opus 5.6 - reviewer
+- Did: Reviewed foreign pensions on 11500 and the treaty deduction on 25600 at 1861346. Asked for three wording changes: leave out war service payments that are not reported, make clear the tax-free part is about Canadian tax, and keep U.S. government and military pensions apart from Social Security.
+- Tested: My own calculator matched 3,030 returns through T1 row 167. 1,700 returns without a foreign pension matched main. 17 of 17 deliberate breaks were caught. All 5,651 tests passed.
+- Left or unclear: The three wording changes. I did not read the treaties with India, the Philippines, Italy or the UK, or Form T1A.
+
+### 2026-12-26 13:10 - #251 - Claude Opus 5.6 - reviewer
+- Did: Checked the three wording fixes and the corrected guides at 2513a92 and approved them.
+- Tested: Read every change since 1861346. No calculation or expected amount changed. Both type checks and all 5,651 tests passed.
+- Left or unclear: I did not read the treaties with India, the Philippines, Italy or the UK, or Form T1A. I did not test two taxed countries while minimum tax is owed.
