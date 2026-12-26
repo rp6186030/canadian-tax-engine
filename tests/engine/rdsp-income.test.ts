@@ -66,6 +66,19 @@ test('T4A pages 1–2, both slips included once, and T1 pages 3–8', () => {
   expect(estimate({ t4aSlips: [slip('20000.00', '400.00')] }).outcome).toEqual({ kind: 'balanceOwing', amount: 21473 });
 });
 
+test('T1032 page 4 counts separate RDSP tax only on line 37', () => {
+  // $1,000 of $4,000 transferred. 1/4 of $400 pension tax moves to the partner.
+  // $200 on the separate RDSP slip stays with this person. $600 - $100 = $500.
+  const data = { ...couple('35000.00'), pensionSplit: { role: 'transferring', splitAmount: '1000.00', monthsTogether: 12, meetsConditions: true } };
+  const { result } = estimate({ ...data, t4aSlips: [{ ...slip(z, '400.00'), box016: '4000.00' }, slip('2000.00', '200.00')] });
+  expect(['35', '36', '37', '39'].map(line => moneyAt(result, { form: 'T1032', line }))).toEqual([40000, 10000, 60000, 50000]);
+  expect(moneyAt(result, t('43700'))).toBe(50000);
+  for (const tax of [null, z]) {
+    const mixed = estimate({ ...data, t4aSlips: [{ ...slip('2000.00', tax), box016: '4000.00' }] });
+    expect(moneyAt(mixed.result, { form: 'T1032', line: '35' })).toBe(0);
+  }
+});
+
 test('blank, omitted and zero, including a repayment from an earlier year without a current slip', () => {
   expect(estimate({ t4aSlips: [slip(null)], rdspRepayment: claim(z, false) })).toEqual(estimate({ t4aSlips: [{ hasOtherBoxes: false }] }));
   check(estimate({ t4aSlips: [slip(z)] }).result, t('12500'), 0, label, 'Sum of slips: $0.00', input('t4aSlips[0].box131'));

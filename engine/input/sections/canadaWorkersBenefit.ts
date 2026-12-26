@@ -210,7 +210,7 @@ export function checkCwbFamily(reader: Reader, input: TaxInput) {
 export function cwbPartnerReasons(input: TaxInput) {
   const cwb = input.canadaWorkersBenefit;
   if (!cwb?.partner || !claimsCwb(cwb)) return [];
-  if (cwb.partner.isEligibleSpouse && input.questions.partnerMedicalAdjustments) return [reasonAt('questions.partnerMedicalAdjustments', {
+  if (input.questions.partnerMedicalAdjustments) return [reasonAt('questions.partnerMedicalAdjustments', {
     code: 'CWB_PARTNER_ADJUSTMENTS', cra: 'Schedule 6 lines 9 and 11',
     message: 'Your partner’s universal child care benefit or registered disability savings plan amounts or repayments need a separate calculation on Schedule 6.',
   })];

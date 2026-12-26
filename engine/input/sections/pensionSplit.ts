@@ -89,7 +89,7 @@ export function splitReasons(input: TaxInput) {
   });
   const reasons = [];
   for (const [i, s] of input.t4aSlips.entries()) {
-    if (s.box022 && (s.box020 || s.box028 || s.box042 || s.box048 || s.box105 || s.box130)
+    if (s.box022 && (s.box020 || s.box028 || s.box042 || s.box048 || s.box105 || s.box130 || s.box131)
       && T4A_PENSION_BOXES.some(box => s[box] && eligibleT4a(s, box, senior))) {
       reasons.push(mixed(`t4aSlips[${i}].box022`));
     }

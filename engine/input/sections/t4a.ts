@@ -1,4 +1,4 @@
-// T4A (25), pages 1 and 2 and CRA Folio S1-F2-C3. See docs/t4a-students-2025.md and docs/pensions-2025.md.
+// T4A (25), pages 1 and 2 and CRA Folio S1-F2-C3. See docs/t4a-students-2025.md, docs/pensions-2025.md and docs/rdsp-income-2025.md.
 import { ZERO, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
