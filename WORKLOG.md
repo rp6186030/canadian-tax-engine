@@ -2112,9 +2112,9 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Left or unclear: The report describes main at 79a4aa5. Later parts have their own checks and need adding to the report.
 
 ### 2026-12-26 13:49 - #254 - Codex gpt-6.3-astra - builder
-- Did: Added T5013 slips for limited and non-active partners, including line 12200, rent, investment income, taxes and CPP. Used the shared loss check and Forms T936, T657 and T691. Checked the CRA forms and guides with 10 ordinary lookups. No new rates.
-- Tested: Both type checks and 5,757 tests passed. A $100 partnership loss tipped the example into minimum tax by one cent. A $99 loss did not. I tried 1,176 pairs of large entries without a crash.
-- Left or unclear: Only the expected line 12200 coverage test failed. Independent returns and review are pending. Earlier partnership loss claims still stop. If a CCA claim fits only before subtracting box 212, check with the CRA.
+- Did: Added T5013 slips for limited and non-active partners, including line 12200, rent, investment income, taxes and CPP. Used the shared loss check and Forms T936, T657 and T691. Checked the CRA forms and guides with 10 ordinary lookups. No new rates. After review, extended the missing box 220 check to gross rent and rental charges. Clarified which province codes are fine and why box 212 goes on T691 row 5.
+- Tested: Both type checks and all 5,766 tests passed with the independent returns and review fixes. A $100 partnership loss tipped the example into minimum tax by one cent. A $99 loss did not. I tried 1,176 pairs of large entries without a crash. The new tests cover a $9,214.64 difference, a $4,271.93 claim on line 40427 and an unsure rental loss beside a known gain.
+- Left or unclear: The fixes await review. The CRA wording also allows a reading that puts box 212 on T691 row 64 or 66. Earlier partnership loss claims still stop. If a CCA claim fits only before subtracting box 212, check with the CRA.
 ### 2026-12-26 13:38 - #254 - Codex (gpt-6.2-sol) - independent returns
 - Did: Worked six 2025 Saskatchewan T5013 returns from the CRA forms through the refund or balance owing. Recorded the T691 exemption checks, both box 212 treatments and current-year T936 amounts in the README.
 - Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 803 monetary rows, four CPP month counts and the README totals. T691 row 95 was zero in all six returns.
