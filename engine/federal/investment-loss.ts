@@ -87,7 +87,10 @@ export function investmentLoss(draft: Draft, rates: Rates, history: History, gai
   const interest = draft.find('T1', '12100');
   const eight = dividends?.amount || interest?.amount ? sum(q, '8', 'Investment income (lines 12000 and 12100)', dividends, interest) : null;
   const nine = rent && rent.amount > ZERO ? copy(q, '9', 'Net rental income, including recaptured capital cost allowance (line 12600)', rent) : null;
-  const income = draft.fed('13000').filter(f => f.amount && (f.input === 'agriInvest.fund2' || /^t3Slips\[\d+\]\.box26$/.test(f.input)));
+  // Follow the order of the property income list on T936 page 2.
+  const property = draft.fed('13000').filter(f => f.amount);
+  const income = [...property.filter(f => f.input.startsWith('t3Slips[') && f.input.endsWith('.box26')),
+    ...property.filter(f => f.input === 'agriInvest.fund2')];
   const eleven = income.length ? q.money('68100', 'Any other property income reported in 2025 (see the list "Other property income" on the next page) including annuity payments taxable under paragraph 56(1)(d) minus the capital portion deducted under paragraph 60(a)',
     checked(income.reduce((n, f) => n + BigInt(f.amount), 0n)), income.map(f => show(f.amount)).join(' + '), income) : null;
   const thirteen = q.money('13', 'Additional investment income: if you did not complete Chart A on page 4 of this form, enter "0". Otherwise, enter the amount from line 20 in Chart A.',
