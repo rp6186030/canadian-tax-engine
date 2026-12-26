@@ -69,7 +69,7 @@ export const farmLandSales: Section<readonly Parcel[]> = {
       if (!s.meetsConditions) reasons.push(reasonAt(s.path + '.meetsConditions', {
         code: 'FARM_LAND_CONDITIONS', cra,
         message: linked.has(s.path)
-          ? 'Check the split between land and buildings, ownership and sale conditions with the CRA before estimating tax.'
+          ? 'BrightTax does not yet cover a sale that includes a home, quota, fences, dugouts, dikes, lagoons, silos or movable bins. Check these and the other sale conditions, including ownership and the split between land and buildings, with the CRA before estimating tax.'
           : 'BrightTax covers a sale of land alone at market value, paid in full in 2025. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA.',
       }));
     }

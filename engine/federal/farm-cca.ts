@@ -47,6 +47,8 @@ export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca, 
   const purchases: LineAmount[] = [];
   const sales: LineAmount[] = [];
   const additions: LineAmount[] = [];
+  const hasBuildingSale = entry.classes.some(c => 'classCapitalCost' in c && c.dispositions.length);
+  const totalAdditions = () => total('Area C', '9927', 'Total building additions in the year: Total of column 5', additions);
   const buildings: LineAmount[] = [];
   const claims: LineAmount[] = [];
   const recapture: Adjustment[] = [];
@@ -58,7 +60,11 @@ export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca, 
     const sheet = area('Area A, Class ' + row.class);
     const building = 'classCapitalCost' in row;
     const { parts, cost } = ccaOpening(sheet, file, row, field, `Business part from Area ${building ? 'C' : 'B'}, column 5`, row.dispositions.length > 0);
-    if (cost) (building ? additions : purchases).push(cost);
+    if (cost && building) {
+      additions.push(cost);
+      // Without a sale only Class 6 is possible. Keep 9927 beside its cost.
+      if (!hasBuildingSale) totalAdditions();
+    } else if (cost) purchases.push(cost);
     let sale: LineAmount | null = null;
     if (row.dispositions.length) {
       const letter = building ? 'E' : 'D';
@@ -86,7 +92,7 @@ export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca, 
   function total(part: string, line: string, label: string, parts: LineAmount[]) {
     if (parts.length) area(part).money(line, label, ccaTotal(parts, section + '.classes'), parts.map(p => show(p.amount)).join(' + '), parts);
   }
-  total('Area C', '9927', 'Total building additions in the year: Total of column 5', additions);
+  if (hasBuildingSale) totalAdditions();
   total('Area D', '9926', 'Total equipment dispositions in the year: Total of column 5', sales);
   total('Area E', '9928', 'Total building dispositions in the year: Total of column 5', buildings);
   return { purchases, claims, recapture, terminal };

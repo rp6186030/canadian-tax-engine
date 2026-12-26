@@ -141,7 +141,7 @@ export const DEDUCTION_QUESTIONS = {
     code: 'CAPITAL_GAINS_DEDUCTION', cra: 'T1 lines 25395 and 25400; Forms T2048 and T657',
     lines: ['T1 25395'],
     ask: 'Do you want a deduction for a qualifying business transfer or cooperative conversion on line 25395, or a capital gains deduction other than one for land or buildings you entered under farm land sales or farm depreciation? Answer yes if unsure.',
-    message: 'BrightTax covers only the capital gains deduction for qualified farm land. Check Form T2048 for a transfer or conversion and Form T657 for other qualified property.',
+    message: 'BrightTax covers only the capital gains deduction for qualified farm land and farm buildings sold with it. Check Form T2048 for a transfer or conversion and Form T657 for other qualified property.',
   },
   otherDeductions: {
     code: 'OTHER_DEDUCTIONS', cra: 'T1 lines 23200 and 25600',

@@ -334,6 +334,9 @@ test('Area C is separate from equipment. Check the maximum, no sale and the 9/11
   const a = estimate(group([item('6', { openingUcc: z, additions: '100.00' }),
     item('50', { additions: '110.00', dispositions: [sale('11.00')] }), item('12', { additions: '10.00' })]));
   expect(a.amount('9925', 'Area B')).toBe(12000);
+  // Keep the no-sale worksheet in its original order, with 9927 immediately after the Class 6 cost.
+  const cost = a.result.lines.findIndex(({ ref }) => ref.part === building && ref.line === '3');
+  expect(a.result.lines[cost + 1]?.ref).toEqual({ form: 'T2042', part: 'Area C', line: '9927' });
   expect(a.result.lines).toEqual(expect.arrayContaining([
     row(building, '3', 10000, costLabel, 'Business part from Area C, column 5', source('class'), source('additions')),
     row('Area C', '9927', 10000, 'Total building additions in the year: Total of column 5', '$100.00', from(building, '3')),

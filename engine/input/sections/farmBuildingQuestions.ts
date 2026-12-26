@@ -16,23 +16,31 @@ export const farmBuildingQuestions = {
   sellingExpenses: 'What did you spend to sell this building? Include its share of commissions and legal fees and any repairs made only to sell it. Count each cost once. Enter zero if none.',
   hasPropertyAtYearEnd: 'Did you still own anything in this class at year-end? Count fully depreciated items, including fences in Class 6. If unsure, check your records before answering.',
   classCapitalCost: 'What was the total capital cost of everything in this class just before the sale? Include the buildings sold, improvements and anything you kept. Leave out land. Use costs before depreciation.',
-  qualified: 'Does this building qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes if it meets the test, No if you know it does not, or Unsure if you need to check.\n' + test.replaceAll(/\bland\b/g, 'building'),
+  specialAcquisition: 'Did you inherit any of this land or these buildings, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
+  inheritedThisYear: 'Did you inherit any of these buildings in 2025 and sell it in 2025 with nothing left in its class?',
+  qualified: 'Does this building qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes if it meets the test, No if you know it does not, or Unsure if you need to check.\n' + test.replace('for land you got', 'for a building you got').replaceAll(/\bland\b/g, 'building'),
   help: `Leave land out of the opening balance even if you never claimed depreciation. Class 1 covers most buildings bought after ${federal.values.farmClass1AfterYear.multiplier} unless another class applies. For Class 3, check the dates and improvement limits in Guide T4002. Wood or galvanized steel grain storage buildings are Class 6. Other grain storage buildings are Class 1. If unsure whether a bin counts as a building or real estate, answer no and check with the CRA.`,
 };
 
 // Pass original, one-based farm parcel numbers, including any gaps from unused rows.
 export function buildingPrompts(parcels: readonly number[],
-  row: Pick<BuildingClass, 'hasPropertyAtYearEnd' | 'openingUcc' | 'additions' | 'dispositions'>) {
-  const { landSale, classCapitalCost, ...common } = farmBuildingQuestions;
+  row: Pick<BuildingClass, 'hasPropertyAtYearEnd' | 'openingUcc' | 'additions' | 'dispositions'>,
+  answers: { specialAcquisition?: boolean; inheritedThisYear?: boolean } = {}) {
+  const { landSale, classCapitalCost, inheritedThisYear, ...common } = farmBuildingQuestions;
+  const specialAcquisition = answers.specialAcquisition !== false;
+  const followUp = answers.specialAcquisition === true;
+  const acquisition: Acquisition = !specialAcquisition ? 'ordinary'
+    : followUp && answers.inheritedThisYear ? 'inheritedThisYear' : 'special';
   return {
+    acquisition, specialAcquisition,
     preselectedParcel: parcels.length === 1 ? parcels[0] : undefined,
-    questions: { ...common, ...parcels.length === 1 ? {} : { landSale },
+    questions: { ...common, ...followUp ? { inheritedThisYear } : {}, ...parcels.length === 1 ? {} : { landSale },
       ...row.hasPropertyAtYearEnd && needsPool(row) ? { classCapitalCost } : {} },
   };
 }
 
 // Selling expenses can turn the adjusted land price into a loss.
-export function linkedLandConditions(input: TaxInput, specialAcquisition = false) {
+export function linkedLandConditions(input: TaxInput, specialAcquisition = true) {
   const { land } = farmSales(input);
   const links = buildingsPerParcel(input.farmCca);
   return land.map(s => farmLandConditions(s.gain < 0, { building: links.has(s.path), specialAcquisition }));
@@ -55,10 +63,12 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
     ] : [],
     'I received the full price by the end of 2025. I split the price at market value and counted each selling cost once. I kept the sale, selling costs, recapture and terminal loss out of my other income and expense entries.',
     'I did not sell to a current or former spouse or common-law partner, a trust for either of us or a business either of us controls. I did not get a building from a partner during their lifetime.',
-    'There was no gift to the buyer, insurance payment, expropriation, foreclosure, repossession, replacement property, reserve, tax deferral or 1994 capital gains election. No special transfer, attribution or loss restriction applies.',
+    'This sale did not involve a gift to the buyer, insurance payment, expropriation, foreclosure, repossession, replacement property, reserve or tax deferral. There was no 1994 capital gains election on a building. No special transfer, attribution or loss restriction applies to this sale.',
   ];
   for (const row of rows) {
-    if (!needsPool(row) || (!row.additions && row.dispositions.length === 1)) continue;
+    const balance = BigInt(row.openingUcc) + BigInt(row.additions);
+    const matters = row.dispositions.some(s => s.proceeds < s.capitalCost && BigInt(s.proceeds) < balance);
+    if (!matters || (!row.additions && row.dispositions.length === 1)) continue;
     const timing = [
       ...row.additions ? ['I made all additions to this class before the sale.'] : [],
       ...row.dispositions.length > 1 ? ['If I sold several buildings in this class, I sold them at the same time.'] : [],
