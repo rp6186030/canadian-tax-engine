@@ -34,6 +34,7 @@ import {
 } from './scope';
 import { reasonAt, type Section } from './section';
 import { eachSection, SECTION_IDS, SECTIONS, type SectionValues } from './sections/index';
+import { checkFarmLand } from './sections/farmLandSales';
 import { checkDonationTotals } from './sections/donations';
 import {
   MARITAL_STATUSES,
@@ -199,6 +200,7 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkFarmLand(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkVolunteer(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPlan(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkClergy(reader, input);
