@@ -77,7 +77,10 @@ function calculate(draft: Draft, input: SupportedTaxInput, file: RateFile, credi
   if (split) throw new UnsupportedError(split);
   if (rental && rental.minimumTaxCarryingCharges == null) throw new UnsupportedError({
     code: 'RENTAL_MINIMUM_TAX', field: 'rentalIncome.minimumTaxCarryingCharges', cra: 'Form T691 Part 1, lines 5 to 7',
-    message: 'Enter your share of rental carrying charges for Form T691. Include qualifying interest, leave out bank fees and depreciation, and enter 0.00 if none apply. If unsure, check with the CRA.',
+    message: 'Enter your share of rental carrying charges for Form T691. '
+      + (draft.get('T1', '12600').amount > ZERO
+        ? 'Your rentals made a profit overall. This breakdown changes only lines 5 and 6 on Form T691. Your tax stays the same. ' : '')
+      + 'Include qualifying interest, leave out bank fees and depreciation, and enter 0.00 if none apply. If unsure, check with the CRA.',
   });
   if (adjustment) throw new UnsupportedError({
     field: (restricted ? 'restrictedFarmLosses' : 'nonCapitalLosses') + '.rentalOrResource',

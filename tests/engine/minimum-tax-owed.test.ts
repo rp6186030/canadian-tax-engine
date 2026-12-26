@@ -43,10 +43,10 @@ function blocked(fields: Fields, code: string, field: string) {
 test('T691 Part 8, notes 2 and 3, and the exceptions left out of the form', () => {
   expect(QUESTIONS.minimumTaxExceptions.ask.split('\n')).toEqual([
     'Do any of these apply to you for 2025? Answer yes if unsure.',
-    '- You may have unused minimum tax from 2018 to 2024 and cannot confirm the balance or how much is from 2018.',
+    '- You paid alternative minimum tax for any year from 2018 to 2024 and cannot confirm how much is still unused or how much is from 2018.',
     '- You need the section 119 credit for a former resident of Canada.',
     '- You have resource property or flow-through shares to report in Part 9 of Form T691.',
-    '- You earned business income outside Saskatchewan or have to pay income tax to more than one province or territory.',
+    '- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business, or you have to pay income tax to more than one province or territory. Customers or online sales elsewhere do not count by themselves.',
     '- You need the federal surtax on income earned outside Canada or the federal logging tax credit.',
     '- You have a certified film property or tax shelter adjustment on Form T691.',
   ]);
@@ -54,7 +54,7 @@ test('T691 Part 8, notes 2 and 3, and the exceptions left out of the form', () =
     available: [
       'How much unused alternative minimum tax do you have from 2018 to 2024?',
       '- Check your latest CRA notice of assessment or reassessment.',
-      '- Leave this section blank if you have none. If you are unsure, answer yes to the minimum tax exceptions question.',
+      '- Leave this section blank if you did not pay alternative minimum tax for any of those years or have none left. If you paid it and cannot confirm the balance, answer yes to the minimum tax exceptions question.',
     ].join('\n'),
     from2018: [
       'How much of that balance is from 2018?',
@@ -170,6 +170,32 @@ const foreign = (two = false) => ({
 });
 const fees = (interestExpenses: string) => ({ investmentExpenses: { interestExpenses, carryingCharges: z, otherExpenses: z, meetsConditions: true } });
 const abroad = { ...foreign(), ...interest('354195.27'), ...fees('330195.27') };
+
+test('no unused foreign tax reminder when the special and Saskatchewan credits cover the tax paid', () => {
+  // T691 Part 4 line 7 = $1,165.85 × 66.6666% = $777.23. This is below
+  // the income limit and above the ordinary credit. T2036 covers the remaining $388.62.
+  const a = estimate({
+    ...interest('321.66'), ...fees('117615.12'), foreignIncomeConditions: true, foreignTaxConditions: true,
+    foreignIncome: [{ country: 'USA', interest: '9571.74', dividends: z, taxPaid: '1165.85' }],
+    capitalGains: { meetsConditions: true, dispositions: [
+      { type: 'shares', proceeds: '250994.48', adjustedCostBase: z, outlaysAndExpenses: z },
+    ] },
+  });
+  expect(a.row(5, 11)).toBeGreaterThan(0);
+  expect(a.row(4, 11)).toBe(77723);
+  expect(a.amount('70', 'SK428')).toBe(38862);
+  expect(a.checklist.map(item => item.code)).not.toContain('FOREIGN_TAX_UNUSED');
+});
+
+test('the reminder stays when minimum tax is due and some foreign tax is still unused', () => {
+  // The T2036 limit below leaves $150 − $100 − $24.11 = $25.89 unused.
+  const a = estimate(abroad);
+  expect(a.row(5, 11)).toBe(1);
+  expect(a.row(4, 11)).toBe(10000);
+  expect(a.amount('70', 'SK428')).toBe(2411);
+  expect(a.checklist.map(item => item.code)).toContain('FOREIGN_TAX_UNUSED');
+});
+
 test('T2209 starts after the carryover and T2036 uses the ordinary credit without minimum tax', () => {
   // $30,000, of which $1,000 foreign. ($2,011.29 − $1,000) / 30 = $33.71.
   const a = estimate({ ...foreign(), ...interest('29000.00'), ...carry('1000.00') });
@@ -206,6 +232,29 @@ const expenses = { advertising: z, insurance: z, interestAndBankCharges: '100.00
   management: z, repairs: z, salaries: z, propertyTaxes: z, travel: z, utilities: z, other: '10.00' };
 const rental = { grossRents: '100.00', expenses, personalPortion: '30.00', otherIncome: z, meetsConditions: true,
   ownershipPercent: '50', coOwnerExpenses: '20.00' };
+
+test('a rental profit makes the carrying charge split matter only on T691 lines 5 and 6', () => {
+  // ($140 − $80) / 2 − $20 = $10 profit. Note 3 adds line 5 back on line 6,
+  // so line 7 is zero at both ends of the $0 to $60 range.
+  const fields = (minimumTaxCarryingCharges?: string) => ({ ...interest(), ...carry(),
+    rentalIncome: { ...rental, grossRents: '140.00', minimumTaxCarryingCharges } });
+  expect(run(fields())).toEqual({ status: 'unsupported', reasons: [{
+    code: 'RENTAL_MINIMUM_TAX', field: 'rentalIncome.minimumTaxCarryingCharges', cra: 'Form T691 Part 1, lines 5 to 7',
+    message: 'Enter your share of rental carrying charges for Form T691. Your rentals made a profit overall. This breakdown changes only lines 5 and 6 on Form T691. Your tax stays the same. Include qualifying interest, leave out bank fees and depreciation, and enter 0.00 if none apply. If unsure, check with the CRA.',
+  }] });
+  // ($120 − $80) / 2 − $20 = $0. Do not describe breaking even as a profit.
+  expect(run({ ...fields(), rentalIncome: { ...rental, grossRents: '120.00' } })).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'RENTAL_MINIMUM_TAX',
+      message: 'Enter your share of rental carrying charges for Form T691. Include qualifying interest, leave out bank fees and depreciation, and enter 0.00 if none apply. If unsure, check with the CRA.',
+    }],
+  });
+  const none = estimate(fields(z));
+  const all = estimate(fields('60.00'));
+  expect([5, 6, 7].map(n => none.row(1, n))).toEqual([0, 1000, 0]);
+  expect([5, 6, 7].map(n => all.row(1, n))).toEqual([6000, 7000, 0]);
+  expect(all.outcome).toEqual(none.outcome);
+});
+
 test('Part 1 needs actual carrying charges only when shown, after personal use and including 9945', () => {
   // (110 − 30) / 2 + 20 = 60 ceiling. Net rent −10. At the ceiling line 6 is 50.
   const fields = { ...interest(), ...carry() };

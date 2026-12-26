@@ -53,4 +53,4 @@ CPP changes deductions 22200/22215, credits 31000/30800 and [SK428](https://www.
 
 [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) Part 1 rows 57 and 58 name 22200 and 22215. They enter 63 and 78, then the 50% adjustment at 80. Net 13500/13700/13900 changes row 1 through 23400, 23500 and 25700 before the floor on 26000. Credits 30800/31000 enter row 98 via 33800. Donations enter row 99 via 34900. Part 2 rows 1 and 2 use 40400 and 35000. Gross income, provincial lines, 42100, 43700 and 44800 have no separate effect. Row 2 excludes claims for carrying charges on certified film property from this estimate. Row 5 concerns line 12600. Renting business premises or leasing equipment does not trigger it. Part 9 row 4 cannot reduce an already zero resource deduction.
 
-The boundary test holds row 98 at $1,172.94. Row 97 of $1,172.93 or $1,172.94 passes. At $1,172.95 the result is `MINIMUM_TAX_OWED` with no estimate.
+The boundary test holds row 98 at $1,172.94. Row 97 of $1,172.93 or $1,172.94 passes. At $1,172.95 one cent of minimum tax is due. Part 2 line 7 is negative, so the engine stops with `MINIMUM_TAX_NEGATIVE_BASIC`.
