@@ -87,7 +87,7 @@ export function label(id: SlipId, key: string) {
 }
 export function confirmation(id: SlipId) {
   const stops = spec(id).stops;
-  return entered + (stops.length ? ' I checked boxes ' + stops.map(key => key.slice(3)).join(', ') + ' too.' : '');
+  return entered + (id === 't3Slips' ? ' I checked the box 21 footnote.' : '') + (stops.length ? ' I checked boxes ' + stops.map(key => key.slice(3)).join(', ') + ' too.' : '');
 }
 export function signature(id: SlipId) {
   return JSON.stringify([id, confirmation(id), fieldsFor(id).map(k => [k, label(id,k), spec(id).choices[k]]),

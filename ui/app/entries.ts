@@ -1,3 +1,4 @@
+import type { Section } from '../../engine/input/section';
 import type { SlipId } from './slips';
 import { applicable } from './forms';
 import { Reader } from '../../engine/input/reader';
@@ -251,8 +252,12 @@ export function checkSlips(draft: Draft, id: SlipId | 'rrsp' = 't4Slips'): Probl
   const { entries, problems } = collect(draft, []);
   const issues = problems.filter(p => p.field.startsWith(id + '.') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();
-  SECTIONS[id].read(reader, entries[id], id, false);
-  for (const problem of reader.problems) {
+  const section = SECTIONS[id] as Section<unknown>;
+  const parsed = section.read(reader, entries[id], id, false);
+  const stops = id !== 't4Slips' && parsed !== undefined && !reader.problems.length
+    ? section.reasons(parsed, id, { taxYear: 2025, birthYear: Number(draft.values.birthYear), birthMonth: Number(draft.values.birthMonth) })
+    : [];
+  for (const problem of [...reader.problems, ...stops]) {
     const field = problem.field.replace(/\[(\d+)\]/g, '.$1');
     if (!issues.some(p => p.field === field)) issues.push({ field, message: problem.message });
   }

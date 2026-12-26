@@ -211,10 +211,15 @@ export function pending(s: Employee) {
   });
 }
 
-export function employeeResult(s: Employee) {
+export function calculationDraft(s: Employee) {
   if (!validEmployee(s) || pending(s).length) return;
   const values = scopeValues(s.draft, s.chosen, s.list);
   if (!values) return;
   values.pickedAll = 'true';
-  return estimate(withBlanks(s, values));
+  return withBlanks(s, values);
+}
+
+export function employeeResult(s: Employee) {
+  const draft = calculationDraft(s);
+  if (draft) return estimate(draft);
 }

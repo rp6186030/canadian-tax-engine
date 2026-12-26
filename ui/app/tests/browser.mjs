@@ -100,13 +100,46 @@ async function run(file, width, stop = false) {
     await activate(field('listReviewed'));
     await next();
     for (const id of topics) {
+      if (id === 't5Slips' && file === 'no-t4/02-interest-under-basic') {
+        // Insert a discarded row before the real T5. Its unsupported amount must disappear.
+        await type('t5Slips.0.box13', '10000.00');
+        await radio('t5Slips.0.joint');
+        await radio('t5Slips.0.hasOtherBoxesOrCodes');
+        await activate(field('slip-0'));
+        await go('add');
+        await type('t5Slips.1.box13', '9999');
+        await go('add');
+        await type('t5Slips.2.box13', '456.78');
+        await radio('t5Slips.2.joint', true);
+        await radio('t5Slips.2.hasOtherBoxesOrCodes');
+        await activate(field('slip-2'));
+        await go('remove:1');
+        await go('confirm-removal');
+        assert.equal(await field('t5Slips.0.box13').inputValue(), '10000.00');
+        assert.equal(await field('t5Slips.1.box13').inputValue(), '456.78');
+        assert.ok(await page.locator('[name="t5Slips.1.joint"][value=true]').isChecked());
+        assert.ok(await field('slip-1').isChecked());
+        assert.equal(await field('t5Slips.2.box13').count(), 0);
+        await go('remove:1');
+        await go('confirm-removal');
+        const stops = page.locator('section > details:nth-of-type(2) > summary');
+        await activate(stops);
+        await type('t5Slips.0.box17', '1');
+        await activate(field('slip-0'));
+        await next();
+        assert.equal(await page.locator(':focus').getAttribute('name'), 't5Slips.0.box17');
+        assert.match(await page.locator('.error').innerText(), /Royalties/);
+        assert.equal(await page.locator('[data-line],output').count(), 0);
+        await field('t5Slips.0.box17').fill('');
+        await field('t5Slips.0.box13').fill('');
+      }
       for (const [i, slip] of input[id].entries()) {
         if (i) await go('add');
         const at = id + '.' + i + '.';
         if (id === 't5Slips' || id === 't3Slips') await radio(at + 'joint', slip.joint ?? (slip[id === 't3Slips' ? 'box18':'box23'] === '2'));
         if (id !== 't4Slips') {
           const groups = await page.locator('section > details:first-of-type > summary').all();
-          await activate(groups[i]);
+          if (!await groups[i].evaluate(n => n.parentNode.open)) await activate(groups[i]);
         }
         for (const [key, value] of Object.entries(slip)) {
           if (value == null || ['joint','treatyExempt'].includes(key)) continue;
@@ -237,7 +270,7 @@ async function device() {
     await context.close();
     context = launch(profile, url, errors);
     const page = await openFile();
-    const { field, type, go } = controls(page);
+    const { field, type, go, next } = controls(page);
     assert.equal(await field('first').inputValue(), label);
     assert.match(await page.locator('aside').textContent(), /<b>Example<\/b>/);
     const other = await openFile();
@@ -270,6 +303,27 @@ async function device() {
     await page.goBack();
     assert.equal(await saved(page), null);
     assert.match(await page.locator('main').innerText(), /Get started/);
+    const legacy = JSON.stringify({
+      version: 2, draft: { version: 1, values: { 't4Slips.0.box14': '$12,345.67', 't4Slips.1.box14': '789.12' },
+        counts: { t4Slips: 2 }, parts: {}, selected: ['t4Slips'], finished: {}, ticks: {}, subjects: {}, displayNames: {} },
+      slips: ['old', ''], chosen: ['t4Slips'], place: 't4Slips', part: 0, province: 'Saskatchewan', children: '', list: '', checked: '',
+    });
+    await page.evaluate(raw => localStorage.setItem('brighttax.app.2025.v1', raw), legacy);
+    await page.reload();
+    await go('start');
+    assert.equal(await saved(page), legacy);
+    await page.locator('summary').click();
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await field('listReviewed').click();
+    await next();
+    await settled(page);
+    assert.equal(JSON.parse(await saved(page)).version, 3);
+    await page.reload();
+    await go('start');
+    assert.equal(await field('t4Slips.0.box14').inputValue(), '$12,345.67');
+    assert.equal(await field('t4Slips.1.box14').inputValue(), '789.12');
+    assert.equal(await field('slip-0').isChecked(), false);
+    await settled(page);
     await page.evaluate(() => localStorage.setItem('brighttax.app.2025.v1', 'damaged'));
     await page.reload();
     assert.match(await page.locator('[role=alert]').innerText(), /unreadable/);

@@ -2,7 +2,7 @@ import { MARITAL_STATUSES } from '../../engine/input/types';
 import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { T4_AMOUNTS_HELP, T4_OPTIONS_HELP } from '../../engine/input/sections/t4';
-import { JOINT_ENTRY_HELP } from '../../engine/input/sections/jointInvestments';
+import { JOINT_ENTRY_HELP, JOINT_INVESTMENT_QUESTION } from '../../engine/input/sections/jointInvestments';
 import { checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
 import { fieldAt } from './fields';
 import { supported } from './forms';
@@ -96,6 +96,7 @@ export function picker(s: Employee, opened: boolean) {
   const confirm = tick('listReviewed', statement, s.list === listSignature(s.chosen));
   confirm.querySelector('input')!.disabled = !opened;
   return [h1('Your slips'), p('Keep only the slips and situations you have. Untick anything that does not apply.', 'lead'),
+    p('If you have nothing to enter, leave the list empty and confirm it after reading all the topics.'),
     p('If your T5, T3 or T4E already covers an amount, select just the slip for it. This includes joint income, dividends, foreign amounts, capital gains and EI. Choose another topic for anything else that applies.'),
     ...selected, list, div('notice', confirm, el('small', { id: 'confirmHelp' }, opened ?
       'Check this only after reading every topic.' : 'Open More and read the whole list first.'))];
@@ -135,6 +136,7 @@ export function slips(s: Employee, id: SlipId) {
       if (id === 't4eSlips') other.querySelector('details')!.open = true;
       return el('section', {}, h2('Slip ' + (i + 1)),
         (id === 't5Slips' || id === 't3Slips') && p(JOINT_ENTRY_HELP[id], 'notice'),
+        id === 't5Slips' && p('Joint interest in box 13 · ' + JOINT_INVESTMENT_QUESTION.split('\n- ')[1]),
         div('grid', ...common.map(box)),
         id === 't4Slips' && el('fieldset', {}, el('legend', {}, boxLabel('box28')), ...exemptions.map((key, j) =>
           tick(prefix + key, ['CPP/QPP', 'EI', 'PPIP'][j]!, value(key) === 'true'))),
