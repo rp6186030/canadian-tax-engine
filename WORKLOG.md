@@ -2271,3 +2271,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Checked and merged the mixed check for T5013 slips and farm buildings (#257).
 - Tested: My own seed 777605 gave no differences on 612 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5815 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-26 14:49 - #30 - Claude Opus 5.6 - coordinator, design merge
+- Did: Looked at the new farm building screens and merged the approved design. Raj approved the design on 2026-12-26.
+- Tested: Type checks and all 5,816 tests passed after joining main. The preview matches the engine's current questions exactly (82 sections, 95 scope checks).
+- Left or unclear: Fences and similar structures get their screens with #259. The preview does no tax math. The app is #262.
