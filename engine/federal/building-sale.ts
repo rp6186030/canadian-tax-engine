@@ -9,6 +9,7 @@ type Land = { proceeds: Cents; adjustedCostBase: Cents };
 // The caller has checked both thresholds and the conditions confirm zero earlier gains.
 export function calculationA(sheet: Worksheet, s: Building, parcel: Land, landPath: string,
   field: string, cost: Cents, pool: Source[]) {
+  const agri = sheet.form === 'T1175';
   const rental = sheet.form === 'T776';
   const input = (key: string) => ({ input: s.path + '.' + key });
   const confirmed = rental ? input('meetsConditions') : { input: 'farmCca.meetsConditions' };
@@ -19,14 +20,15 @@ export function calculationA(sheet: Worksheet, s: Building, parcel: Land, landPa
     'Your share of the land price at market value', [{ input: landPath + '.proceeds' }, ...links, confirmed]);
   const total = sheet.money('3', 'Line 1 plus line 2', ccaTotal([a, b], s.path),
     show(a.amount) + ' + ' + show(b.amount), [a, b]);
-  const acb = sheet.money('4', "Seller's adjusted cost base of the land", parcel.adjustedCostBase,
+  const acb = sheet.money('4', agri ? 'Seller’s adjusted cost base of the land' : "Seller's adjusted cost base of the land", parcel.adjustedCostBase,
     'Your share of the land cost after adjustments', [{ input: landPath + '.adjustedCostBase' }]);
-  const prior = sheet.money('5', 'Total capital gains (without reserves) from any disposition of the land (such as a change in use) by you, or by a person not dealing at arm’s length with you, in the three-year period before you disposed of the building, to you or to another person not dealing at arm’s length with you',
+  const earlier = 'Total capital gains (without reserves) from any disposition of the land (such as a change in use) by you, or by a person not dealing at arm’s length with you, in the three-year period before you disposed of the building, to you or to another person not dealing at arm’s length with you';
+  const prior = sheet.money('5', sheet.form === 'T2042' ? earlier.replaceAll('’', "'") : earlier,
     ZERO, 'No earlier gains covered by this rule', [confirmed, { jurisdiction: 'federal', rateId: rental ? 'rentalLandGainYears' : 'farmLandGainYears' }]);
-  const six = sheet.money('6', 'Line 4 minus line 5 (if negative, enter "0")', acb.amount, 'Line 5 is zero', [acb, prior]);
-  const seven = sheet.money('7', rental ? 'Line 2 or line 6, (whichever amount is less)' : 'Line 2 or line 6, whichever amount is less', minCents(b.amount, six.amount),
+  const six = sheet.money('6', agri ? 'Line 4 minus line 5 (if negative, enter “0”)' : 'Line 4 minus line 5 (if negative, enter "0")', acb.amount, 'Line 5 is zero', [acb, prior]);
+  const seven = sheet.money('7', !agri ? 'Line 2 or line 6, (whichever amount is less)' : 'Line 2 or line 6, whichever amount is less', minCents(b.amount, six.amount),
     'Lesser of the land price and line 6', [b, six]);
-  const eight = sheet.money('8', 'Line 3 minus line 7 (if negative, enter "0")', floorAtZero(subtract(total.amount, seven.amount)),
+  const eight = sheet.money('8', agri ? 'Line 3 minus line 7 (if negative, enter “0”)' : 'Line 3 minus line 7 (if negative, enter "0")', floorAtZero(subtract(total.amount, seven.amount)),
     'Combined price minus line 7, not below zero', [total, seven]);
   const nine = sheet.money('9', 'Cost amount of the building just before you disposed of it', cost,
     pool.length ? 'Opening UCC plus additions, times building cost divided by class cost, rounded to cents' : 'Opening UCC plus additions',
@@ -40,7 +42,7 @@ export function calculationA(sheet: Worksheet, s: Building, parcel: Land, landPa
     'Greater of building price and line 11', [a, eleven]);
   const asset = sheet.money('13', 'Deemed proceeds of disposition of the building', minCents(eight.amount, twelve.amount),
     'Lesser of lines 8 and 12', [eight, twelve]);
-  const combined = sheet.money('14', sheet.form === 'T1175' ? 'Proceeds of disposition of the land and the building' : 'Proceeds of disposition of the land and building', total.amount, 'Combined price at market value', [total]);
+  const combined = sheet.money('14', agri ? 'Proceeds of disposition of the land and the building' : 'Proceeds of disposition of the land and building', total.amount, 'Combined price at market value', [total]);
   const moved = sheet.money('15', 'Amount from line 13', asset.amount, 'Deemed building price', [asset]);
   const land = sheet.money('16', 'Deemed proceeds of disposition of the land', subtract(combined.amount, moved.amount),
     'Line 14 minus line 15', [combined, moved]);

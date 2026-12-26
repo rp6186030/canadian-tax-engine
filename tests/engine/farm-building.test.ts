@@ -23,12 +23,13 @@ test.each(['T2042', 'T1175'] as const)('%s shifts the land gain before subtracti
   check('2', 2500000, 'FMV of the land just before you disposed of it', 'Your share of the land price at market value',
     parcel('proceeds'), at('landSale'), parcel('meetsConditions'), confirmed);
   check('3', 10500000, 'Line 1 plus line 2', '$80,000.00 + $25,000.00', r('1'), r('2'));
-  check('4', 2000000, "Seller's adjusted cost base of the land", 'Your share of the land cost after adjustments', parcel('adjustedCostBase'));
-  check('5', 0, 'Total capital gains (without reserves) from any disposition of the land (such as a change in use) by you, or by a person not dealing at arm’s length with you, in the three-year period before you disposed of the building, to you or to another person not dealing at arm’s length with you',
+  check('4', 2000000, agri ? 'Seller’s adjusted cost base of the land' : "Seller's adjusted cost base of the land", 'Your share of the land cost after adjustments', parcel('adjustedCostBase'));
+  const gains = 'Total capital gains (without reserves) from any disposition of the land (such as a change in use) by you, or by a person not dealing at arm’s length with you, in the three-year period before you disposed of the building, to you or to another person not dealing at arm’s length with you';
+  check('5', 0, agri ? gains : gains.replaceAll('’', "'"),
     'No earlier gains covered by this rule', confirmed, rate('farmLandGainYears'));
-  check('6', 2000000, 'Line 4 minus line 5 (if negative, enter "0")', 'Line 5 is zero', r('4'), r('5'));
-  check('7', 2000000, 'Line 2 or line 6, whichever amount is less', 'Lesser of the land price and line 6', r('2'), r('6'));
-  check('8', 8500000, 'Line 3 minus line 7 (if negative, enter "0")', 'Combined price minus line 7, not below zero', r('3'), r('7'));
+  check('6', 2000000, agri ? 'Line 4 minus line 5 (if negative, enter “0”)' : 'Line 4 minus line 5 (if negative, enter "0")', 'Line 5 is zero', r('4'), r('5'));
+  check('7', 2000000, agri ? 'Line 2 or line 6, whichever amount is less' : 'Line 2 or line 6, (whichever amount is less)', 'Lesser of the land price and line 6', r('2'), r('6'));
+  check('8', 8500000, agri ? 'Line 3 minus line 7 (if negative, enter “0”)' : 'Line 3 minus line 7 (if negative, enter "0")', 'Combined price minus line 7, not below zero', r('3'), r('7'));
   check('9', 9000000, 'Cost amount of the building just before you disposed of it', 'Opening UCC plus additions',
     input(field + 'openingUcc'), input(field + 'additions'), left);
   check('10', 10000000, 'Capital cost of the building just before you disposed of it', 'Building cost before depreciation', at('capitalCost'));
