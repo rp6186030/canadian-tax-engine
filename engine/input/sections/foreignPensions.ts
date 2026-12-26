@@ -8,11 +8,12 @@ import { taxedCountries } from './foreignIncome';
 const year = federal.values.usSocialSecurityContinuityDate.date.slice(0, 4);
 export const FOREIGN_PENSION_QUESTIONS = {
   country: 'Which country paid this pension? Enter its three-letter code, such as USA. If unsure, check with the payer.',
-  kind: 'Is this a government social security pension or another pension? Choose social security for U.S. Social Security. If unsure, check with the payer.',
+  kind: 'Is this a social security pension or another pension? Choose social security for U.S. Social Security. Choose other for a pension from an employer, including a government or military employer. If unsure, check with the payer.',
   amount: [
     'Enter your gross pension for 2025 in Canadian dollars before tax. Enter each amount only once.',
     '- Use the Bank of Canada rate for the day you received it. For payments at different times in the year, use the annual average rate.',
     '- For U.S. Social Security, include Medicare premiums paid on your behalf. Leave out benefits paid to your children, even if you received the money.',
+    '- Leave out amounts an allied country paid for disability or death of a war veteran due to war service if that country does not tax them. You do not report them on your return. If unsure, check with the CRA.',
     '- If unsure, check your statement with the payer.',
   ].join('\n'),
   meetsConditions: [
@@ -31,7 +32,8 @@ export const FOREIGN_PENSION_QUESTIONS = {
     '  - From their death through 2025, you were continuously a Canadian tax resident receiving benefits.',
   ].join('\n'),
   exemptAmount: [
-    'How much of this pension is tax-free in Canada under a tax treaty? Enter the amount in Canadian dollars.',
+    'How much of this pension is tax-free in Canada under a tax treaty? Enter the tax-free amount in Canadian dollars. Do not enter the taxable part or a percentage.',
+    '- This is about Canadian tax only. A pension can be tax-free in the country that pays it and still be fully taxable in Canada.',
     '- Enter 0.00 only if you have checked that all of it is taxable in Canada.',
     '- For a German social security pension, the CRA explains how to work out the amount. Use its instructions.',
     '- If you do not know, choose unsure and contact the CRA.',
