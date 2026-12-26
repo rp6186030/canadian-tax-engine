@@ -2312,3 +2312,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked 5ee4423c to 8990c0c3 and approved it. All six text fixes are in. The well help and the wider "only the land needed" statement are right.
 - Tested: 4,400 random returns, 618 hand-worked returns and 1,600 returns without a structure kept the same amounts, status and stop codes. The statement appeared exactly when it should in 25 cases, including one cent either side of each limit, one and two parcels and lone structures. Type checks and all 5,847 tests passed.
 - Left or unclear: The guides do not say how to report the price of a drilled well. The design preview still has the old building wording and land gain check. T5013 slips with a structure sale were not checked.
+
+### 2026-12-26 15:19 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farm structures (#259).
+- Tested: My own seed 777615 gave no differences on 619 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5847 tests passed.
+- Left or unclear: Nothing.
