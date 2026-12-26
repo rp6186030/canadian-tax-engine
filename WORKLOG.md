@@ -1751,6 +1751,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,048 earlier returns were unchanged and 1,048 new ones matched my own calculator. 500 returns matched main with the same gain entered as shares, 300 of them with a co-owned rental. All 5,234 tests passed.
 - Left or unclear: Add the sentence and its exact-text test. The limit for widowed co-owners stays for a separate issue.
 
+### 2026-12-25 19:29 - #230 - Codex GPT-6.3 Astra - builder
+- Did: Added home sales after one transfer at tax cost from a current, former or deceased partner. A surviving co-owner can report a fully exempt home without looking up costs.
+- Tested: Both type checks and 5,249 tests passed. Checked both sets of years and costs, sale questions, short ownership, who reports the gain, large totals, refunds and a one-cent minimum tax stop.
+- Left or unclear: Only the coverage test awaits the independent returns and review is pending. The form does not show how to combine the years, so the checklist asks people to keep a record of the transfer.
+
 ### 2026-12-25 19:26 - #224 - Codex - reviewer
 - Did: Added the independent T2091 and Schedule 3 sale checks for home, cottage and land sales, all designation boxes and life-event boxes, and linked co-owners.
 - Tested: Seeds 777473 and 777474 passed against d4e5a33 in 35.44 and 37.62 seconds. Each checked 545 hand-worked returns, 12,000 random returns, 5,270 directed returns and 1,200 couples. Both type checks and all 5,234 tests passed.
@@ -1760,6 +1765,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for home, cottage and land sales (#224).
 - Tested: My own seed 777491 gave no differences on 545 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5234 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-25 19:08 - #227 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six Saskatchewan joint investment returns from the printed 2025 CRA forms. Showed the whole amounts, the two owners’ shares and the T691 proof for each return.
 - Tested: A separate integer-cent script checked 955 return amounts, five counts, 330 benefit amounts, 102 T691 table cells and all six ownership reconciliations. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
@@ -1780,6 +1786,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 3,200 joint returns against sole ones, 723 checks with my own calculator (48 at the minimum tax limit), 4,536 dividend box combinations, 754 splits between owners and 2,345 returns against main. No wrong number. 17 of 19 deliberate breaks were caught. All 5,277 tests pass at f06f3e3, which changes no engine file.
 - Left or unclear: The wording fixes. The CRA pages I read give no rule for dividing joint dividends, sales or inherited holdings.
 
+### 2026-12-25 19:29 - #230 - Codex - hand-worked returns
+- Did: Added six 2025 Saskatchewan returns for homes and a cottage received from a spouse. The README shows how the costs and years combine, why the recent sale qualifies for the death exception, and why all six filers owe no minimum tax.
+- Tested: A separate exact-arithmetic script matched 897 tax amounts, 47 counts, 330 benefit amounts and all six T691 workings. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare these returns against the engine when issue #230 is integrated. Schedule 8 uses the printed five-digit codes requested for these returns.
+
+### 2026-12-25 19:44 - #230 - Codex GPT-6.3 Astra - builder
+- Did: Applied the seven review changes. A home a partner bought alone before the seller was born now gets a reason and no estimate. A joint purchase before birth remains invalid. Clarified whose years, costs and gain to report, including the exception for spouses living apart all year under a court order or written separation agreement.
+- Tested: Both type checks and all 5,303 tests passed. The new tests cover both rollover answers, a joint purchase before birth and a purchase in the birth year. No expected amount changed.
+- Left or unclear: The reviewer will recheck the birth-year rule and the separation exception.
+
 ### 2026-12-25 19:36 - #227 - Codex - reviewer
 - Did: Added independent joint-investment entry checks, complete comparisons with the same amounts entered as a sole-owner share, and reconciliation of each couple’s slips to the issuer totals.
 - Tested: Seeds 777475 and 777476 passed against 44c8d35 in 57.05 and 50.73 seconds. Each checked 551 hand-worked returns, 12,000 random returns, 5,445 directed returns and 1,200 couples, including 460 couples whose joint slips reconciled. Both type checks and all 5,277 tests passed.
@@ -1789,3 +1805,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for joint investments (#227).
 - Tested: My own seed 777501 gave no differences on 551 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5277 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 19:39 - #230 - Claude Opus 5.6 - reviewer
+- Did: Reviewed homes received from a partner at a3fb3f0 and asked for changes. The numbers are right. One birth-year check and several questions wrongly stop people or lose exempt years, such as a widow who had her own home before the relationship. The exact changes are on the issue and count as approval once they are in and tests pass.
+- Tested: 3,400 returns with my own calculator, including 100 homes at the minimum tax limit. The only mismatch was the birth-year check, which wrongly refused 43. 1,500 returns without a partner transfer kept the same amounts and status as main. All 14 deliberate breaks were caught and all 5,299 tests passed.
+- Left or unclear: The seven fixes. The form does not show how to enter a partner transfer, and the CRA pages I read do not say how to count 365 days when half was received later. A name added to the title before a death needs its own issue.
+
+### 2026-12-25 19:46 - #230 - Claude Opus 5.6 - reviewer
+- Did: Approved homes received from a partner at 93cc518. The builder was right that earlier years count only if the seller lived in Canada, so a home the partner bought alone before the seller was born now stops with a reason. My earlier full exemption example was wrong. The other wording is in as I wrote it, with one agreed exception for couples living apart.
+- Tested: 1,580 partner transfer returns against a3fb3f0 and my own calculator. Only the 14 birth-year cases moved. 1,500 returns without a partner transfer kept the same amounts and status as main. All 5,303 tests and both type checks passed.
+- Left or unclear: An optional clearer stop message for someone who moved to Canada after the purchase. The form does not show how to enter a partner transfer, and the CRA pages I read do not say how to count 365 days when half was received later.
