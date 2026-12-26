@@ -232,6 +232,8 @@ test('overflow in Area D, Schedule 3, T2125 or total income gives a field error'
   const cent = group([item({ openingUcc: '200.00', dispositions: [sale('200.01')] })]);
   invalid(cent, sales, { otherInterest: { noSlip: max, creditedNotReceived: z, onTaxRefund: z } });
   invalid(cent, 'selfEmployment', { selfEmployment: { ...business, sales: max } });
+  // Taxable income fits, but T691 row 27 includes the other half of the gain plus profit.
+  invalid(group([item({ dispositions: [sale(max)] })]), 'input');
 });
 
 test.each([
@@ -394,3 +396,19 @@ For a trade-in, enter the dealer allowance as the old item’s price. Include th
 Leave these sales out of line 8000. BrightTax adds recapture to 8230, terminal losses to 9270 and gains to Schedule 3. Enter only other amounts on those lines.
 If you are unsure about a sale, answer no to the equipment statements and ask the CRA. You cannot skip a sale by claiming zero depreciation.`);
 });
+
+test.each([['49.99', 1, 10001], ['50.00', 0, 10000], ['50.01', 0, 9999]] as const)(
+  'column 17 stops at zero when proceeds of %s use up the purchases', (price, extra, balance) => {
+    // 7 = 100 + 50 - price. 17 = half of any excess of $50 over price, rounded to a cent.
+    const a = estimate(group([{ ...saleClass, dispositions: [sale(price)] }]));
+    expect(a.col('8', '7', '17', '18', '19')).toEqual([balance, extra, 0, balance + extra]);
+  });
+
+test.each([['200.49', 20000, 51], ['200.50', 20100, 50], ['200.51', 20100, 49]] as const)(
+  'T1175 rounds the capped price at %s but Schedule 3 keeps each cent', (cost, capped, gain) => {
+    // Two sales for $201 each. Round the cost ceiling separately per item for Area D only.
+    const row = item({ class: '10', dispositions: [sale('201.00', cost), sale('201.00', cost)] });
+    const a = estimate(null, farmEntry(group([row]), program));
+    expect([a.amount('9926', 'T1175', 'Area D'), a.amount('9575', 'T1163'), a.s3('13599'), a.s3('13800'), a.t1('12700')])
+      .toEqual([2 * capped, 2 * capped - 10000, 40200, 2 * gain, gain]);
+  });
