@@ -124,6 +124,7 @@ async function compareReturns() {
     key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') ||
     key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' || key.startsWith('T1223|') ||
     key === 'Schedule 3||17800' ||
+    /^Schedule 3\|[^|]*\|(?:13599|13800|15800|17900|17905|17906)$/.test(key) || key.startsWith('T2091(IND)|') ||
     key === 'T1A|Part 4|P' ||
     /^T1163\|\|(?:9950|Total [BDE]|9959|996[089]|[ABC]|994[46])$/.test(key) ||
     /^T1175\|\|(?:9|10|Total)$/.test(key) ||
@@ -181,6 +182,7 @@ async function compareReturns() {
       const requiresCppRoute = (input.selfEmployment != null || input.farming != null) && hasPart4;
       const missingCppMonths = requiresCppRoute && !Object.hasOwn(expected, 'S8|Part 2|A');
       const deferralWithoutSlip = expected['T1212||65210'] > 0 && !input.t4Slips?.length;
+      const shareRow = key => /^T776\|(?:Rental \d+)?\|(?:2|9945)$/.test(key);
       const machineryParts = new Set((input.farmCca?.classes ?? []).map(({ class: number }) => `Area A, Class ${number}`));
       const farmForm = input.farming?.agriPrograms ? 'T1163' : 'T2042';
       const machineryForm = input.farming?.agriPrograms ? 'T1175' : 'T2042';
@@ -199,7 +201,7 @@ async function compareReturns() {
           }
         } else {
           onlyEngine.push([key, amount]);
-          if (requiredRows(key) || (amount !== 0 && (newWorksheet(key) || otherT4Rows(key))) ||
+          if (requiredRows(key) || shareRow(key) || (amount !== 0 && (newWorksheet(key) || otherT4Rows(key))) ||
               (deferralWithoutSlip && (key.startsWith('T2204|') || (!requiresCppRoute && key.startsWith('S8|')))) ||
               (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
             differences.push([key, null, amount]);
@@ -216,7 +218,7 @@ async function compareReturns() {
           const row3 = `T2036|${key.split('|', 2)[1]}|3`;
           if (expected[row3] === 0 && !Object.hasOwn(result.rows, row3)) continue;
         }
-        if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) ||
+        if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) || shareRow(key) ||
             (expected['S8|Part 5|1'] < 0 && (key === 'S8|Part 5|30' || key === 'S8|Part 5|42')) ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
             (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || requiredAmounts.has(key)))) {

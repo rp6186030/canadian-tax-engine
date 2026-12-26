@@ -1676,6 +1676,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777461 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5173 tests passed.
 - Left or unclear: Nothing.
 
+### 2026-12-25 19:05 - #227 - Codex GPT-6.3 Astra - builder
+- Did: Added each owner’s share of joint T5s, T3s, dividends, foreign income and investment sales. Kept the existing interest entries and worksheets. Recorded the CRA sources and limits in docs/joint-investments-2025.md.
+- Tested: Both type checks and 5,209 tests passed. Checked two owners’ rounding, full results against sole ownership, a refund and balance, large entries and a one-cent minimum tax refusal.
+- Left or unclear: Only the joint return coverage test waits for independent returns. Review still needed. The CRA questions on T1135 gave no rule for dividing an ordinary joint account, so the reminder is unchanged.
+
 ### 2026-12-25 18:48 - #224 - Codex gpt-6.2-sol - returns
 - Did: Added six hand-worked 2025 Saskatchewan home and land sales through the refund or balance owing. Documented the T691 proof for each and the sale's effect on three benefits for the parent.
 - Tested: An exact-arithmetic check rebuilt 1,226 money rows and 45 count rows from the inputs and checked all six T691 proofs. npm ci, both type checks and all 29 format tests passed.
@@ -1721,6 +1726,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,600 returns matched a separate calculator and 1,650 with no co-owner entries equalled main. Both type checks and all 5,193 tests passed.
 - Left or unclear: That one sentence and its test. Limits from the first review still apply.
 
+### 2026-12-25 19:15 - #225 - Codex - reviewer
+- Did: Added independent T776 checks for signed co-owner shares, separate expenses, combined CCA and matching rental groups on both partners’ returns.
+- Tested: Seeds 777471 and 777472 passed against 76d7764 in 35.96 and 37.28 seconds. Each checked 539 hand-worked returns, 12,000 random returns, 5,201 directed returns and 1,200 couples. Both type checks and all 5,193 tests passed.
+- Left or unclear: No differences remain. The first runs correctly rejected generated CCA claims against a zero basis. The generator now caps chosen claims at the owner’s calculated maximum.
+
+### 2026-12-25 19:17 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for co-owned rentals (#225).
+- Tested: My own seed 777481 gave no differences on 539 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5193 tests passed.
+- Left or unclear: Nothing.
+
 ### 2026-12-25 19:07 - #224 - Opus 5.6 (coordinator) - builder
 - Did: Added the reviewer's exact sentence to the rental question for a co-owned home sold in 2025.
 - Tested: Both type checks and all tests.
@@ -1740,3 +1755,31 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added home sales after one transfer at tax cost from a current, former or deceased partner. A surviving co-owner can report a fully exempt home without looking up costs.
 - Tested: Both type checks and 5,249 tests passed. Checked both sets of years and costs, sale questions, short ownership, who reports the gain, large totals, refunds and a one-cent minimum tax stop.
 - Left or unclear: Only the coverage test awaits the independent returns and review is pending. The form does not show how to combine the years, so the checklist asks people to keep a record of the transfer.
+### 2026-12-25 19:26 - #224 - Codex - reviewer
+- Did: Added the independent T2091 and Schedule 3 sale checks for home, cottage and land sales, all designation boxes and life-event boxes, and linked co-owners.
+- Tested: Seeds 777473 and 777474 passed against d4e5a33 in 35.44 and 37.62 seconds. Each checked 545 hand-worked returns, 12,000 random returns, 5,270 directed returns and 1,200 couples. Both type checks and all 5,234 tests passed.
+- Left or unclear: No differences remain. The engine correctly used zero for the cottage loss under Folio S1-F3-C2 paragraph 2.31 and rejected five OAS controls with two incomplete interest fields each. The checker corrections are recorded in REVIEW.md.
+
+### 2026-12-25 19:27 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for home, cottage and land sales (#224).
+- Tested: My own seed 777491 gave no differences on 545 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5234 tests passed.
+- Left or unclear: Nothing.
+### 2026-12-25 19:08 - #227 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan joint investment returns from the printed 2025 CRA forms. Showed the whole amounts, the two owners’ shares and the T691 proof for each return.
+- Tested: A separate integer-cent script checked 955 return amounts, five counts, 330 benefit amounts, 102 T691 table cells and all six ownership reconciliations. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
+
+### 2026-12-25 19:10 - #227 - Codex - hand-worked return follow-up
+- Did: Checked each filer’s ownership and entries. All six answer No because they entered their known shares and marked the joint investments. Corrected five answers and brought over the agreed Schedule 8 row names.
+- Tested: Verified every expected amount and working against the original fixtures. The separate arithmetic check and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
+
+### 2026-12-25 19:11 - #227 - Codex - hand-worked return follow-up
+- Did: Removed rows B and 1 of the Saskatchewan dividend credit worksheet in returns 01 and 02. Both filers received only eligible dividends, so T1 line 12010 and its two worksheet entries are blank.
+- Tested: Confirmed only the four blank rows were removed. The separate arithmetic check and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
+
+### 2026-12-25 19:22 - #227 - Claude Opus 5.6 - reviewer
+- Did: Reviewed joint investments at f706bbd and asked for changes. The numbers are right. The joint, shared and partner investment questions wrongly stop people who inherited together, a widow who does not know her late partner's contributions, anyone on an account only to help and a spouse who put no money in. Exact wording is on the issue and counts as approval once it is in.
+- Tested: 3,200 joint returns against sole ones, 723 checks with my own calculator (48 at the minimum tax limit), 4,536 dividend box combinations, 754 splits between owners and 2,345 returns against main. No wrong number. 17 of 19 deliberate breaks were caught. All 5,277 tests pass at f06f3e3, which changes no engine file.
+- Left or unclear: The wording fixes. The CRA pages I read give no rule for dividing joint dividends, sales or inherited holdings.
