@@ -132,7 +132,8 @@ test('living transfer requires attribution clearance on each positive gain, incl
   // Earlier year and later year give the same 3/6 exemption. Without any years, all 120000 remains.
   const former = { maritalStatus: 'divorced' };
   const a = estimate([{ ...sale, spouseTransfer: { ...living, gainIsMine: true } }], former);
-  expect(a.row('15800')?.value).toEqual(money('60000.00'));
+  expect(a.row('15800')).toEqual(row(s3('15800'), 'Total gain only', '60000.00',
+    'T2091(IND) Property 1 line 54: $60,000.00', ref('54'), partner('gainIsMine')));
   expect(a.row('17905')?.basis).toEqual([input('type'), partner('joint'), partner('yearTransferred')]);
   expect(a.checklist.find(i => i.code === 'HOME_TRANSFER_RECORDS')?.message).toBe(records +
     ' Keep your partner’s Form T2091(IND) for any years they designated. Check with the CRA whether you need to submit it with yours.');
@@ -143,7 +144,7 @@ test('living transfer requires attribution clearance on each positive gain, incl
   expect(b.row('15800')).toEqual(row(s3('15800'), 'Total gain only', '120000.00',
     '$230,000.00 minus $100,000.00 minus $10,000.00 = $120,000.00 after the $1,000.00 minimum for proceeds and cost and excluding losses',
     input('type'), input('yearAcquired'), input('proceeds'), input('adjustedCostBase'), partner('adjustedCostBase'),
-    partner('rolloverConfirmed'), input('outlaysAndExpenses'), rate('personalUsePropertyFloor')));
+    partner('rolloverConfirmed'), input('outlaysAndExpenses'), partner('gainIsMine'), rate('personalUsePropertyFloor')));
   expect(b.row('17900')).toBeUndefined();
   for (const gain of [{}, { gainIsMine: false }]) {
     for (const entry of [{ ...sale, spouseTransfer: { ...living, ...gain } }, { ...none, spouseTransfer: { ...noYears, ...gain } }]) {
@@ -160,4 +161,124 @@ test('living transfer requires attribution clearance on each positive gain, incl
   }
   expect(run([{ ...sale, proceeds: '110000.02', spouseTransfer: living }], former)).toMatchObject({
     status: 'unsupported', reasons: [{ code: 'HOME_GAIN_ATTRIBUTION' }] });
+});
+
+const secret = 'InventedPrivateValue';
+function invalid(sales: unknown[], field: string, changes = {}) {
+  const answer = run(sales, changes);
+  if (answer.status !== 'invalid') throw new Error('Expected a field error');
+  expect(answer.problems.map(p => p.field)).toContain(field);
+  expect(JSON.stringify(answer)).not.toContain(secret);
+  expect(JSON.stringify(answer)).not.toContain('90071992547409.91');
+}
+
+test('365 consecutive days use the first actual ownership, not the deemed purchase year', () => {
+  const recent = { ...full, spouseTransfer: { ...death, joint: false } };
+  invalid([recent], 'homeSales[0].held365Days');
+  invalid([{ ...full, held365Days: true }], 'homeSales[0].held365Days');
+  const held = estimate([{ ...recent, held365Days: true }]);
+  expect(held.row('17905')).toEqual(row(s3('17905'), tick, 0, 'No. Each home was held for at least 365 consecutive days',
+    input('type'), partner('joint'), partner('yearTransferred'), input('held365Days')));
+  const short = { ...recent, held365Days: false, lifeEvents: [1] };
+  const a = estimate([short]);
+  expect(a.row('17905')).toEqual(row(s3('17905'), tick, 1, 'Yes. Check the life events on line 17906',
+    input('type'), partner('joint'), partner('yearTransferred'), input('held365Days')));
+  expect(a.row('17906', 'Schedule 3', 'Box 1')).toEqual(row({ ...s3('17906'), part: 'Box 1' },
+    'Was the disposition due to, or in anticipation of, any of the following life events? (Tick the boxes that apply, if any.)',
+    1, 'Box 1 applies', { kind: 'line', ref: s3('17905') }, input('lifeEvents')));
+  expect(a.rows.filter(r => r.ref.form === 'T2091(IND)')).toEqual(section1(4, 2));
+  expect(run([{ ...short, lifeEvents: [] }])).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FLIPPED_PROPERTY' }] });
+  const current = { ...short, designatedYears: [2025], spouseTransfer: { ...short.spouseTransfer, kind: 'living', yearTransferred: 2025 } };
+  invalid([{ ...current, held365Days: true }], 'homeSales[0].held365Days');
+  expect(estimate([{ ...current, lifeEvents: [3] }], { maritalStatus: 'separated' }).row('17900')?.value).toEqual(count(1));
+  const died = { ...current, spouseTransfer: { ...current.spouseTransfer, kind: 'death' } };
+  expect(run([died], { statusChangedIn2025: true })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'PARTNER_STATUS_CHANGED' }] });
+  expect(run([died])).toEqual({ status: 'invalid', problems: [{ field: 'statusChangedIn2025',
+    message: 'Answer yes to the change in status if your spouse or common-law partner died in 2025. Otherwise check the year of death on the home sale.' }] });
+});
+
+test('only earlier years still require confirmation and count towards box 3, once per property', () => {
+  // Four plus one of six years: 120000 x 5/6 exempt, 20000 left. No gain on a second home with zero proceeds.
+  const earlier = { ...sale, spouseTransfer: { ...death, adjustedCostBase: share.adjustedCostBase }, designatedYears: [] };
+  const a = estimate([earlier]);
+  expect(a.rows.filter(r => r.ref.form === 'T2091(IND)').slice(0, 4)).toEqual(section1(4, 0));
+  expect(a.row('17900')?.value).toEqual(count(2));
+  expect(a.row('15800')?.value).toEqual(money('20000.00'));
+  expect(a.checklist.find(i => i.code === 'CHECK_RESIDENCE_YEARS')?.message).toBe('Check your choice of years before filing. Designating more eligible years may reduce a gain, but your family cannot use those years for another home. The extra year may already cover the whole gain.');
+  invalid([{ ...earlier, designationConfirmed: undefined }], 'homeSales[0].designationConfirmed');
+  expect(run([{ ...earlier, designationConfirmed: false }])).toMatchObject({ status: 'unsupported', reasons: [{ code: 'RESIDENCE_DESIGNATION' }] });
+  const second = { type: 'home', yearAcquired: 2020, proceeds: z, adjustedCostBase: z, outlaysAndExpenses: z,
+    meetsConditions: true, designatedYears: [2025], designationConfirmed: true };
+  const b = estimate([second, earlier]);
+  expect(b.row('17900')?.value).toEqual(count(3));
+  expect(b.row('10', 'T2091(IND)', 'Property 2')?.value).toEqual(money('100000.00'));
+  expect(b.row('15800')?.value).toEqual(money('20000.00'));
+  invalid([second, { ...full, designatedYears: [2024] }], 'homeSales[1].spouseTransfer.adjustedCostBase');
+  const overlap = { ...second, designatedYears: [2020] };
+  invalid([overlap, earlier], 'homeSales[1].spouseTransfer.principalYears[0]');
+  invalid([earlier, overlap], 'homeSales[1].designatedYears[0]');
+});
+
+test('the earliest original year, same-year transfer, and applicable costs', () => {
+  // 1982 through 2025 = 44 years. Two earlier years plus 2024 plus one exempt 4/44 of 110000.
+  const old = { ...sale, yearAcquired: 1982, proceeds: '220000.00', spouseTransfer: { ...share, principalYears: [1982, 2023] } };
+  expect(estimate([old], { birthYear: 1961 }).row('15800')?.value).toEqual(money('100000.00'));
+  expect(run([{ ...old, yearAcquired: 1981 }])).toMatchObject({ status: 'unsupported', reasons: [{ code: 'EARLY_PROPERTY' }] });
+  const same = { ...full, yearAcquired: 2024, held365Days: true, spouseTransfer: { ...death, principalYears: [] } };
+  expect(estimate([same]).row('17900')?.value).toEqual(count(1));
+  invalid([{ ...same, spouseTransfer: { ...death, principalYears: [2024] } }], 'homeSales[0].spouseTransfer.principalYears[0]');
+  for (const value of [undefined, null]) {
+    invalid([{ ...sale, spouseTransfer: { ...share, adjustedCostBase: value } }], 'homeSales[0].spouseTransfer.adjustedCostBase');
+    for (const key of ['adjustedCostBase', 'outlaysAndExpenses']) invalid([{ ...sale, [key]: value }], 'homeSales[0].' + key);
+  }
+  // No earlier years: 2024 alone plus one exempts 2/6. The full cost was carried over.
+  const sole = { ...sale, adjustedCostBase: z, held365Days: true,
+    spouseTransfer: { ...share, joint: false, adjustedCostBase: '100000.00', principalYears: [] } };
+  expect(estimate([sole]).row('15800')?.value).toEqual(money('80000.00'));
+});
+
+test('invalid or misplaced fields never repeat the entry', () => {
+  const bad = (spouseTransfer: unknown, suffix = '') => invalid([{ ...sale, spouseTransfer }], 'homeSales[0].spouseTransfer' + suffix);
+  for (const value of [null, [], secret, 1, { ...share, [secret]: secret }]) bad(value);
+  for (const key of Object.keys(share)) {
+    for (const value of [undefined, null, secret]) bad({ ...share, [key]: value }, '.' + key);
+  }
+  for (const yearTransferred of [2019, 2026, 2022.5]) bad({ ...share, yearTransferred }, '.yearTransferred');
+  for (const value of [2019, 2024, 2025, 2020.5, secret]) bad({ ...share, principalYears: [value] }, '.principalYears[0]');
+  bad({ ...share, principalYears: Array(1) }, '.principalYears[0]');
+  bad({ ...share, principalYears: [2021, 2021] }, '.principalYears[1]');
+  invalid([{ ...sale, designatedYears: [2023] }], 'homeSales[0].designatedYears[0]');
+  for (const adjustedCostBase of ['-0.01', '1.001', '', 1]) bad({ ...share, adjustedCostBase }, '.adjustedCostBase');
+  for (const gainIsMine of [secret, null, true, false]) bad({ ...share, gainIsMine }, '.gainIsMine');
+  invalid([{ ...full, spouseTransfer: { ...death, kind: 'living', gainIsMine: true } }], 'homeSales[0].spouseTransfer.gainIsMine');
+  for (const type of ['personalLand', 'investmentLand']) invalid([{ ...sale, type }], 'homeSales[0].spouseTransfer');
+});
+
+test('zero with no years is ignored, but a carried cost alone is a sale', () => {
+  const zero = { type: 'home', yearAcquired: 2020, proceeds: z, adjustedCostBase: z, outlaysAndExpenses: z, designatedYears: [],
+    meetsConditions: false, spouseTransfer: { ...living, principalYears: [], adjustedCostBase: z, rolloverConfirmed: false, gainIsMine: false } };
+  expect(run([zero])).toEqual(run([]));
+  for (const entry of [full, { ...zero, meetsConditions: true, spouseTransfer: { ...zero.spouseTransfer, adjustedCostBase: '0.01' } }]) {
+    expect(run([{ ...entry, spouseTransfer: { ...entry.spouseTransfer, rolloverConfirmed: false } }])).toEqual({
+      status: 'unsupported', reasons: [{ field: 'homeSales[0].spouseTransfer.rolloverConfirmed', code: 'HOME_ROLLOVER',
+        cra: 'Income Tax Folio S1-F3-C2, paragraphs 2.69 to 2.72',
+        message: 'BrightTax needs one direct transfer from a spouse or partner at their tax cost. Check the transfer records and both ownership histories. A different cost or different years for two shares can change the gain.' }] });
+  }
+  expect(run([{ ...full, meetsConditions: false }])).toMatchObject({ status: 'unsupported', reasons: [{ code: 'HOME_SALE_CONDITIONS' }] });
+  // Chapter 2 applies the $1,000 minimum once after combining both costs.
+  const small = { ...zero, meetsConditions: true, adjustedCostBase: '600.00', proceeds: '1000.02',
+    spouseTransfer: { ...share, principalYears: [], adjustedCostBase: '400.01' } };
+  expect(estimate([small]).row('15800')?.value).toEqual(money('0.01'));
+  invalid([{ ...small, spouseTransfer: { ...small.spouseTransfer, adjustedCostBase: null } }], 'homeSales[0].spouseTransfer.adjustedCostBase');
+});
+
+test('oversized combined cost, lines 17 and 21, and total income are field errors', () => {
+  const max = '90071992547409.91';
+  const large = { ...sale, adjustedCostBase: z, spouseTransfer: { ...share, adjustedCostBase: max } };
+  invalid([{ ...large, adjustedCostBase: '0.01' }], 'homeSales[0].adjustedCostBase');
+  invalid([large], 'homeSales[0]');
+  invalid([{ ...sale, proceeds: max }], 'homeSales[0]');
+  invalid([sale], 'homeSales', { t5Slips: [{ box13: max, hasOtherBoxesOrCodes: false }] });
+  invalid([sale], 't5007Slips[0].box10', { t5007Slips: [{ box10: max, box11NeedsReview: false }] });
+  expect(run([{ ...full, adjustedCostBase: max, spouseTransfer: { ...death, adjustedCostBase: max } }])).toEqual(run([full]));
 });

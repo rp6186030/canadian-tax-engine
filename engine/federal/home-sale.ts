@@ -122,10 +122,11 @@ export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet =
   let usesFloor = false;
   for (const s of sales) {
     if (s.type === 'investmentLand') continue;
+    const attribution = s.spouseTransfer?.gainIsMine ? [transfer(s, 'gainIsMine')] : [];
     if (designatedCount(s)) {
       const line = designation(s, box, file, sheet);
       checkAttribution(s, line?.amount ?? ZERO);
-      if (line) personal.push({ amount: line.amount, working: `T2091(IND) Property ${s.index + 1} line 54: ${show(line.amount)}`, sources: [line] });
+      if (line) personal.push({ amount: line.amount, working: `T2091(IND) Property ${s.index + 1} line 54: ${show(line.amount)}`, sources: [line, ...attribution] });
       continue;
     }
     const p = maxCents(s.proceeds, floor.amount);
@@ -135,7 +136,7 @@ export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet =
     usesFloor = true;
     personal.push({ amount, working: `${show(p)} minus ${show(cost)} minus ${show(s.outlaysAndExpenses)} = ${show(amount)} after the ${show(floor.amount)} minimum for proceeds and cost and excluding losses`,
       sources: [field(s, 'type'), field(s, 'yearAcquired'), field(s, 'proceeds'), field(s, 'adjustedCostBase'),
-        ...s.spouseTransfer ? [transfer(s, 'adjustedCostBase'), transfer(s, 'rolloverConfirmed')] : [], field(s, 'outlaysAndExpenses')] });
+        ...s.spouseTransfer ? [transfer(s, 'adjustedCostBase'), transfer(s, 'rolloverConfirmed')] : [], field(s, 'outlaysAndExpenses'), ...attribution] });
   }
   const land = sales.filter(s => s.type === 'investmentLand');
   if (land.length) {
