@@ -1909,3 +1909,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed RDSP income and repayments at 004cc56 and asked for changes. The numbers are right. The RDSP question wrongly stops people with a T1204, a plan the holder closed, an RESP rollover or an inheritance, and does not tell a parent that the income belongs on the beneficiary's return. The exact wording is on the issue and counts as approval once it is in and tests pass.
 - Tested: 3,520 returns with my own calculator, with no differences. 1,600 returns without RDSP amounts and 557 hand-worked returns matched the main it was joined with. Tests caught 14 of 15 deliberate breaks, and all 5,356 tests passed.
 - Left or unclear: The question, its message and the docs. Main has moved on and conflicts in three files. One optional test for a loss with a large repayment. The CRA pages I read do not cover box 131 for a plan that loses its registration.
+
+### 2026-12-25 20:40 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T691, the tax due on T1 and SK428, the claim for earlier years and the balance for 2026. Added checks for rental charges and foreign tax. Recorded the CRA sources and the cases that need review.
+- Tested: Both type checks and 5,517 tests passed. Checked printed rows, rates, questions, one-cent limits, refunds and balances. All 564 earlier estimates matched the starting commit exactly after renaming the old question in memory.
+- Left or unclear: The separate returns work needs to update 11 former refusals and 12 saved question lists in child-care-study and joint-investments. Those 23 tests and the coverage check still fail. Negative basic tax when minimum tax is due, a negative SK428 addition and an unknown country split still need CRA guidance.

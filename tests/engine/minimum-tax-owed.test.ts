@@ -540,3 +540,17 @@ test('actual rental interest can clear the screen or lead to a bill', () => {
   expect(a.row(5, 11)).toBe(720354);
   expect(a.amount('68', 'SK428')).toBe(360177);
 });
+
+test('Part 8 line 11 leaves exactly one cent when the full tax is one cent above the minimum', () => {
+  // $20,081.25 + 26% × ($170,284.70 − $114,750) − $2,338.71 = $32,181.56.
+  // ($340,569.39 − $177,882) × 20.5% − $1,169.36 = $32,181.55.
+  const fields = gain('340569.39');
+  const a = estimate({ ...fields, ...carry('0.01') });
+  expect([a.row(8, 9), a.row(8, 10), a.row(8, 11), a.amount('42900')]).toEqual([3218156, 3218155, 1, 3218155]);
+  invalid({ ...fields, ...carry('0.02') }, 'minimumTaxCarryover.claimed',
+    'You can claim up to $0.01 on line 40427. Check Part 8, lines 1 and 11 of Form T691.');
+  // At a tie there is no claim room. One cent above the tie is the separate
+  // same-year refusal tested earlier.
+  invalid({ ...gain('340569.53'), ...carry('0.01') }, 'minimumTaxCarryover.claimed',
+    'You can claim up to $0.00 on line 40427. Check Part 8, lines 1 and 11 of Form T691.');
+});
