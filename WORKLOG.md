@@ -2007,3 +2007,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for minimum tax and equipment sales (#244 and #241).
 - Tested: My own seed 777551 gave no differences on 587 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5614 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-26 12:53 - #251 - Codex (gpt-6.3-astra) - builder
+- Did: Added foreign pensions on 11500 and treaty deductions on 25600. Included the taxable part in pension credits and splitting. Updated foreign tax credits, loss checks and minimum tax.
+- Tested: Both type checks and 5,644 tests passed. I checked rounding, both partners, OAS, age amounts, benefits, loss limits, refunds, balances and returns with and without minimum tax.
+- Left or unclear: The only failing test awaits the independent 25600 return. Other pensions need a confirmed treaty amount. Foreign tax on pensions, mixed U.S. histories and other 25600 deductions still need review. Combine the T1A checks with #250 at integration.
