@@ -5,6 +5,7 @@ import { DENTAL_CODES, EMPLOYMENT_PROVINCES, OTHER_BOX_QUESTION, T4_AMOUNTS_HELP
 import { checks, common, entered, exemptions, more, pending, provinces, slipSignature, steps, type Employee } from './employee';
 import { help } from './topic-help';
 import { categories, listSignature, residence, statement, titles } from './scope';
+import { askPremiums } from './forms';
 import { boxes, yearPages } from './labels';
 import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
 
@@ -96,10 +97,10 @@ export function picker(s: Employee, opened: boolean) {
 }
 
 export function boxLabel(key: string) {
-  const title = boxes[key] ?? ({ box10: 'Province of employment', box45: 'Dental benefits code',
-    box46: 'Charitable donations', box66: 'Eligible retiring allowances', box67: 'Non-eligible retiring allowances',
-    box85: 'Employee-paid health plan premiums' } as Record<string, string>)[key];
-  return 'Box ' + key.slice(3) + (title ? ' · ' + title : '');
+  if (key === 'claim85') return askPremiums;
+  const code = key.slice(3);
+  const heading = Number(code) >= 30 && !['44','45','46','52','55','56'].includes(code) ? 'Code ' : 'Box ';
+  return heading + code + ' · ' + boxes[key];
 }
 
 export function slips(s: Employee) {
@@ -110,13 +111,15 @@ export function slips(s: Employee) {
       const value = (key: string) => s.draft.values[prefix + key];
       const box = (key: string) => key === 'box10' || key === 'box45'
         ? question(prefix + key, boxLabel(key), value(key), key === 'box10' ? EMPLOYMENT_PROVINCES : DENTAL_CODES)
-        : field(prefix + key, boxLabel(key), value(key));
+        : field(prefix + key, boxLabel(key), value(key), key === 'box29' ? 'numeric' : 'decimal');
       const extra = details('More · boxes and codes', div('grid', ...more.map(box)));
       extra.open = more.some(key => !!value(key));
       return el('section', {}, h2('Slip ' + (i + 1)), div('grid', ...common.map(box)),
-        el('fieldset', {}, el('legend', {}, 'Box 28 · Exempt'), ...exemptions.map((key, j) =>
+        el('fieldset', {}, el('legend', {}, boxLabel('box28')), ...exemptions.map((key, j) =>
           tick(prefix + key, ['CPP/QPP', 'EI', 'PPIP'][j]!, value(key) === 'true'))),
-        extra, question(prefix + 'hasOtherBoxesOrCodes', OTHER_BOX_QUESTION, value('hasOtherBoxesOrCodes')),
+        extra, el('div', { id: prefix + 'medical', hidden: !value('box85') },
+          question(prefix + 'claim85', askPremiums, value('claim85'))),
+        question(prefix + 'hasOtherBoxesOrCodes', OTHER_BOX_QUESTION, value('hasOtherBoxesOrCodes')),
         p('If a code has no matching box here, answer Yes. Leave out personal and account numbers.'),
         div('notice', tick('slip-' + i, entered, signature === slipSignature)),
         i > 0 && i === s.slips.length - 1 && btn('Remove slip ' + (i + 1), 'remove'));

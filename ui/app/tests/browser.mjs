@@ -56,6 +56,11 @@ function controls(page, keyboard = false) {
       const sizes = nodes.map(n => parseFloat(getComputedStyle(n).fontSize));
       nodes.forEach((n, i) => { n.style.fontSize = sizes[i] * 2 + 'px'; });
     });
+    for (const a of await page.locator('a[href]').all()) {
+      assert.match(await a.getAttribute('href'), /^https:\/\/(www\.)?(canada|saskatchewan)\.ca\//);
+      assert.match(await a.innerText(), /opens (canada|saskatchewan)\.ca/);
+      assert.equal(await a.getAttribute('rel'), 'noopener noreferrer');
+    }
     const { width, scroll, title } = await page.evaluate(() =>
       ({ width: innerWidth, scroll: document.documentElement.scrollWidth, title: document.title }));
     assert.ok(scroll <= width, title + ' overflow at ' + width + 'px to ' + scroll);
@@ -137,6 +142,11 @@ async function run(file, width, stop = false) {
     const heading = outcome === '0.00' ? 'No refund or balance owing' : outcome.startsWith('-') ? 'Estimated refund' : 'Estimated balance owing';
     assert.equal(await page.locator('h1').innerText(), heading);
     if (outcome !== '0.00') assert.equal(clean(await page.locator('output').innerText()), outcome.replace('-', ''));
+    assert.equal(await page.locator('.result-list li').first().evaluate(n => getComputedStyle(n, '::before').content), '"•"');
+    assert.match(await page.locator('main').innerText(), /the former GST\/HST credit/);
+    const summaries = await page.locator('.workings .form > summary').allTextContents();
+    assert.ok(summaries.every(text => text.includes(' · ')));
+    assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
     const actual = await page.locator('.workings [data-line]').evaluateAll(rows => rows.map(row =>
       [row.dataset.form, row.dataset.part, row.dataset.line, row.querySelector('strong').textContent.replace(/[$,]/g, '')]));
     // Same convention as tests/returns/engine.test.ts. The handwritten
@@ -278,6 +288,9 @@ async function corrections() {
     await next();
     assert.equal(await page.locator(':focus').getAttribute('name'), 't4Slips.0.box10');
     await field('t4Slips.0.box10').selectOption('SK');
+    await type('t4Slips.0.box29', '14');
+    await invalid('t4Slips.0.box29');
+    await field('t4Slips.0.box29').fill('');
     await type('t4Slips.0.box14', '1,23');
     await radio('t4Slips.0.hasOtherBoxesOrCodes', true);
     await invalid('t4Slips.0.box14');
@@ -300,6 +313,18 @@ async function corrections() {
     await next();
     await go('edit:t4Slips');
     assert.equal(await field('t4Slips.0.box14').inputValue(), '$1,234.50');
+    await radio('t4Slips.0.hasOtherBoxesOrCodes');
+    await page.getByText('More · boxes and codes').click();
+    await type('t4Slips.0.box85', '1300');
+    await field('slip-0').check();
+    await invalid('t4Slips.0.claim85');
+    await radio('t4Slips.0.claim85', true);
+    await invalid('t4Slips.0.claim85');
+    await radio('t4Slips.0.claim85');
+    await field('slip-0').check();
+    await next();
+    await next();
+    assert.match(await page.locator('main').innerText(), /refundable medical expense supplement on line 45200/);
     await fit();
     console.log('Unsupported topics, confirmation, skip, errors, focus and unknown codes passed');
   } finally { await page.close(); }

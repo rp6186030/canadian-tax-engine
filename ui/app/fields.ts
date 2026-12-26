@@ -402,7 +402,7 @@ const sections = {
     ...boxes('money', 'box69 box71 box74 box75 box77 box78 box79 box80 box81 box82 box83 box86 box87 box88 box90'),
     ...boxes('money', 'box91 box92 box94 box95 box14 box16 box16A box18 box20 box22 box24 box26 box44 box46 box52'),
     ...boxes('money', 'box55 box66 box67 box85'),
-    ...boxes('string', 'box10 box45'),
+    ...boxes('string', 'box10 box29 box45'),
     hasOtherBoxesOrCodes: 'boolean',
   }),
   t4aOas: { ...boxes('money', 'box18 box20 box21 box22') },
@@ -478,6 +478,7 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
+  if (/^t4Slips\.(0|[1-9]\d{0,3})\.claim85$/.test(path)) return 'boolean';
   if (path === 'rentalIncome.cca.includesHome' || path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') return 'boolean';
   let field: Field = fields;
   for (const key of path.split('.')) {

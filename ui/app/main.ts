@@ -1,6 +1,6 @@
 import { answerNone, type Page } from './answers';
 import { finish } from './entries';
-import { checks, choose, employeeResult, fresh, issues, order, pending, resize, slipSignature, steps, validEmployee, type Step } from './employee';
+import { checks, choose, employeeResult, fresh, hasPremiums, issues, order, pending, resize, slipSignature, steps, validEmployee, type Step } from './employee';
 import { keys } from './forms';
 import { confirmList, listSignature } from './scope';
 import { localCopy } from './storage';
@@ -91,7 +91,7 @@ function draw(box = '') {
     const body = {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       t4Slips: () => slips(s), scope: () => last(s, part), review: () => reviewPage(s),
-      result: () => resultPage(result!, nameOf(s)), next: nextSteps,
+      result: () => resultPage(result!, nameOf(s), hasPremiums(s)), next: nextSteps,
     }[page]();
     const next = page === 'review' ? pending(s).length ? 'Finish next item' : 'See estimate' :
       page === 'result' ? 'What to do next' : editing && part === parts(page)-1 ? 'Back to review' : 'Continue';
@@ -241,6 +241,12 @@ function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) 
     d.values[name] = input.type === 'checkbox' ? String(checked) : value;
     if (name.startsWith('t4Slips.')) {
       const index = Number(name.split('.')[1]);
+      if (name.endsWith('.box85')) {
+        const prefix = 't4Slips.' + index + '.';
+        delete d.values[prefix + 'claim85'];
+        document.getElementById(prefix + 'medical')!.hidden = !value;
+        for (const radio of document.getElementsByName(prefix + 'claim85')) (radio as HTMLInputElement).checked = false;
+      }
       s.slips[index] = '';
       byName('slip-' + index)!.checked = false;
     }

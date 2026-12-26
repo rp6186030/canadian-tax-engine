@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { answerNone } from '../answers';
 import { finish } from '../entries';
-import { checks, choose, employeeResult, fresh, issues, pending, resize, slipSignature, validEmployee } from '../employee';
+import { checks, choose, employeeResult, fresh, hasPremiums, issues, pending, resize, slipSignature, validEmployee } from '../employee';
 import { listSignature, titles } from '../scope';
 import { fixture } from './fixtures';
 
@@ -47,6 +47,42 @@ test('every other topic blocks the estimate, even if the list was confirmed', ()
     expect(employeeResult(s)).toBeUndefined();
     choose(s, id, false);
   }
+});
+
+test('an employment code stops at box 29 before a missing box 14', () => {
+  const s = complete();
+  const path = 't4Slips.0.box29';
+  s.draft.values[path] = '';
+  expect(employeeResult(s)?.status).toBe('estimate');
+  delete s.draft.values['t4Slips.0.box14'];
+  for (const code of ['11','12','13','14','15','16','17','00','unknown']) {
+    s.draft.values[path] = code;
+    expect(issues(s, 't4Slips')).toEqual([{ field: path, message: expect.stringContaining('employment code') }]);
+    expect(employeeResult(s)).toBeUndefined();
+  }
+});
+
+test('premiums need a decision on each T4 and a medical claim stops', () => {
+  const s = complete();
+  const field = 't4Slips.0.claim85';
+  expect(hasPremiums(s)).toBe(false);
+  for (const amount of ['0.00', '1300']) {
+    s.draft.values['t4Slips.0.box85'] = amount;
+    delete s.draft.values[field];
+    finish(s.draft, 't4Slips');
+    expect(hasPremiums(s)).toBe(true);
+    expect(pending(s)[0]?.box).toBe(field);
+    expect(employeeResult(s)).toBeUndefined();
+    s.draft.values[field] = 'true';
+    expect(issues(s, 't4Slips')[0]?.message).toContain('Medical claims');
+    expect(employeeResult(s)).toBeUndefined();
+    s.draft.values[field] = 'false';
+    expect(employeeResult(s)?.status).toBe('estimate');
+  }
+  s.children = 'true';
+  expect(issues(s, 'about')[0]?.message).toContain('Canada Child Benefit is separate');
+  choose(s, 'benefits', true);
+  expect(issues(s, 'pick')[0]?.message).toContain('Canada Child Benefit is separate');
 });
 
 test('missing and bad boxes stay visible, including on a second slip', () => {

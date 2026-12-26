@@ -1,4 +1,5 @@
 .hero svg { width: 100%; }
+li::before { content: '•'; }
 #confirmHelp { margin-top: 12px; }
 #list h2 { font-size: 1.35em; }
 #list .item small { margin: 0 0 12px 33px; }

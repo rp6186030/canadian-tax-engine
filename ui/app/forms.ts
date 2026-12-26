@@ -3,13 +3,14 @@ import type { Control, Draft, Form } from './answers';
 import { fieldAt } from './fields';
 
 // The first reviewed form. Both the page and the adapter use this definition.
-export const common = ['box10', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box44'];
+export const common = ['box10', 'box29', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box44'];
 export const exemptions = ['box28.cppQpp', 'box28.ei', 'box28.ppip'];
 export const more = Object.keys(fieldAt('t4Slips.0')!).filter(k =>
   k !== 'box28' && k !== 'hasOtherBoxesOrCodes' && !common.includes(k)).sort((a,b) => a.localeCompare(b, 'en', { numeric: true }));
 export const keys = [...common, ...exemptions, ...more, 'hasOtherBoxesOrCodes'];
 export const entered = 'I entered every box on this slip that has an amount, a code or a check mark.';
-export const slipSignature = JSON.stringify([entered, keys, OTHER_BOX_QUESTION]);
+export const askPremiums = 'Do you want to claim the eligible premiums in box 85 as a medical expense?';
+export const slipSignature = JSON.stringify([entered, keys, OTHER_BOX_QUESTION, askPremiums]);
 
 function t4Slips(d: Draft): Control[] {
   const rows = Array.from({ length: d.counts.t4Slips ?? 0 }, (_, i) =>
@@ -17,7 +18,9 @@ function t4Slips(d: Draft): Control[] {
       path: 't4Slips.' + i + '.' + key, nullable: key === 'box45',
       ...(key === 'hasOtherBoxesOrCodes' && { prompt: OTHER_BOX_QUESTION }),
     })));
-  return [{ path: 't4Slips' }, ...rows.flat()];
+  const prompts = rows.flatMap((_, i) => d.values['t4Slips.' + i + '.box85'] && !d.selected.includes('medicalExpenses')
+    ? [{ path: 't4Slips.' + i + '.claim85', prompt: askPremiums }] : []);
+  return [{ path: 't4Slips' }, ...rows.flat(), ...prompts];
 }
 
 const definitions = { t4Slips };

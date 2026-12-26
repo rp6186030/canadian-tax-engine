@@ -17,6 +17,8 @@ export const order = Object.keys(steps) as Step[];
 export const provinces = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador',
   'Northwest Territories', 'Nova Scotia', 'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'];
 const other = 'hasOtherBoxesOrCodes';
+const childBenefit = 'The Canada Child Benefit is separate from the refund and is not available in this app yet.';
+export const hasPremiums = (s: Employee) => s.slips.some((_, i) => !!s.draft.values['t4Slips.' + i + '.box85']);
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
@@ -93,13 +95,14 @@ export function issues(s: Employee, step: Step): Problem[] {
           else if (value === 'married' || value === 'commonLaw') add(key, 'Partner entries are not in the app yet. BrightTax cannot give you an estimate.');
         } else if (value !== 'true' && value !== 'false') add(key, 'Answer yes or no.');
         else if (['children', 'hasDependants'].includes(key) && value === 'true')
-          add(key, 'Dependant entries are not in the app yet. BrightTax cannot give you an estimate.');
+          add(key, 'Dependant entries are not in the app yet. BrightTax cannot give you an estimate. ' + childBenefit);
         else if (key === 'residentOfSaskatchewanAllYear' && value === 'false') add(key, RESIDENCY_REASON.message);
       }
     }
   } else if (step === 'pick') {
     for (const id of s.chosen) if (id !== 't4Slips')
-      add('topic-' + id, titles[id] + ' is not in the app yet. BrightTax cannot estimate a return that includes it.');
+      add('topic-' + id, titles[id] + ' is not in the app yet. BrightTax cannot estimate a return that includes it.' +
+        (id === 'benefits' || id === 'dependentChildren' ? ' ' + childBenefit : ''));
     if (!s.chosen.includes('t4Slips')) add('topic-t4Slips', 'This version needs at least one T4. Without one, BrightTax cannot give an estimate.');
     if (!reviewed()) add('list', 'The questions have changed. This version cannot give an estimate.');
     else if (s.list !== listSignature(s.chosen)) add('list', 'Open the whole list and confirm it before continuing.');
@@ -108,6 +111,8 @@ export function issues(s: Employee, step: Step): Problem[] {
     const problems = checkSlips(withBlanks(s, { ...v }));
     for (const [i, signature] of s.slips.entries()) {
       const prefix = 't4Slips.' + i + '.';
+      const code = problems.find(p => p.field === prefix + 'box29');
+      if (v[prefix + 'box29'] && code) { errors.push(code); continue; }
       for (const key of keys) {
         const path = prefix + key;
         if (key === other && v[path] === 'true') add(path, OTHER_BOX_REASON.message + ' BrightTax cannot give an estimate.');
@@ -119,6 +124,8 @@ export function issues(s: Employee, step: Step): Problem[] {
           if (issue) errors.push(issue);
         }
       }
+      const claim = problems.find(p => p.field === prefix + 'claim85');
+      if (claim) errors.push(claim);
       if (signature !== slipSignature && v[prefix + other] !== 'true')
         add('slip-' + i, 'Check this slip and confirm you copied every entry.');
     }

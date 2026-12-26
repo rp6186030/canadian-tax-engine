@@ -3,9 +3,24 @@ import type { ResultLine } from '../../engine/result';
 import type { ScreenResult } from './estimate';
 import { btn, div, el, h1, h2, p, row, tick } from './elements';
 
+const forms: Record<string, string> = {
+  T1: 'T1 · Personal tax return', SK428: 'SK428 · Saskatchewan tax',
+  S8: 'Schedule 8 · CPP contributions', T2204: 'T2204 · EI overpayment',
+  '5000-D1': '5000-D1 · Federal worksheet', '5008-D': '5008-D · Saskatchewan worksheet',
+  'Schedule 9': 'Schedule 9 · Donations and gifts', T691: 'T691 · Alternative minimum tax',
+  CCB: 'CCB · Canada Child Benefit', CGEB: 'CGEB · Canada Groceries and Essentials Benefit',
+};
+
+export function officialURL(address: string) {
+  const url = new URL(address);
+  if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+      !/^(www\.)?(canada|saskatchewan)\.ca$/.test(url.hostname)) throw Error('Unknown government link.');
+  return url.href;
+}
+
 function workings(lines: readonly ResultLine[]) {
   return [...new Set(lines.map(l => l.ref.form))].map(form =>
-    el('details', { class: 'form' }, el('summary', {}, form),
+    el('details', { class: 'form' }, el('summary', {}, forms[form] ?? form),
       ...lines.filter(l => l.ref.form === form).map(({ ref, value, working, label }) =>
         el('details', { 'data-form': form, 'data-part': ref.part ?? '', 'data-line': ref.line },
           el('summary', {}, el('span', {}, (ref.part ? ref.part + ' · ' : '') + 'Line ' + ref.line + ' · ' + label),
@@ -13,7 +28,7 @@ function workings(lines: readonly ResultLine[]) {
           p(working)))));
 }
 
-export function resultPage(result: ScreenResult, person: string) {
+export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean) {
   if (result.status !== 'estimate') {
     const links = result.status === 'error' ? [p(result.message)] :
       (result.status === 'invalid' ? result.problems : result.reasons).map(({ page, box, message }) =>
@@ -33,6 +48,7 @@ export function resultPage(result: ScreenResult, person: string) {
   return [div('kicker', person ? person + '’s 2025 estimate' : 'Your estimate'),
     h1(outcome.kind === 'zero' ? 'No refund or balance owing' : outcome.kind === 'refund' ? 'Estimated refund' : 'Estimated balance owing'),
     ...(outcome.kind === 'zero' ? [] : [el('output', { class: 'total' }, formatDollars(outcome.amount))]),
+    ...(omittedPremiums ? [p('You left out the box 85 premiums. This estimate excludes the refundable medical expense supplement on line 45200.', 'notice')] : []),
     p(result.notice, 'notice'), h2('How it adds up'),
     ...lines.flatMap(({ ref, value }) => ref.form === 'T1' && breakdown.has(ref.line) && value.kind === 'money'
       ? [row(breakdown.get(ref.line) + ' · ' + ref.line, formatDollars(value.amount))] : []),
@@ -49,6 +65,6 @@ export function nextSteps() {
     h2('2025 deadlines'), p('Most people had to file and pay by April 30, 2026.'),
     p('If you or your spouse or common-law partner ran a business, the usual filing deadline was June 15, 2026. It was April 30 if business expenses related mostly to a tax shelter investment. Payment was still due April 30.'),
     p('If you still need to file, file and pay as soon as you can. The CRA may charge a late-filing penalty and interest on unpaid amounts.'),
-    el('a', { href: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals/filing-dates-tax-return.html',
-      target: '_blank', rel: 'noreferrer' }, 'CRA · Filing and payment dates for 2025 (opens a new tab)')];
+    el('a', { href: officialURL('https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals/filing-dates-tax-return.html'),
+      target: '_blank', rel: 'noopener noreferrer' }, 'CRA · Filing and payment dates for 2025 (opens canada.ca in a new tab)')];
 }

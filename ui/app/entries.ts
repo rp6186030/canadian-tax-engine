@@ -117,6 +117,19 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       if (draft.parts[path] === undefined) { fail(path); continue; }
       if (!draft.parts[path] && control.whenOff === 'omit') continue;
     }
+    // App-only controls. These are never fields on an engine T4.
+    if (path.endsWith('.box29') && path.startsWith('t4Slips.')) {
+      active.add(path);
+      if (draft.values[path] !== '') fail(path, 'BrightTax cannot estimate a T4 with an employment code in box 29.');
+      continue;
+    }
+    if (path.endsWith('.claim85')) {
+      active.add(path);
+      if (draft.values[path] !== 'false') fail(path, draft.values[path] === 'true'
+        ? 'Medical claims are not in the app yet. BrightTax cannot give an estimate with this claim.'
+        : 'Choose whether to claim the premiums in box 85.');
+      continue;
+    }
     if (path === 'rentalIncome.cca.includesHome') {
       active.add(path);
       const answer = draft.values[path];

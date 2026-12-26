@@ -2,6 +2,18 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { expect, test } from 'vitest';
 
+import { officialURL } from '../result';
+
+test('only HTTPS government destinations can be opened on request', () => {
+  for (const host of ['www.canada.ca','canada.ca','www.saskatchewan.ca','saskatchewan.ca']) {
+    const url = 'https://' + host + '/filing';
+    expect(officialURL(url)).toBe(url);
+  }
+  for (const url of ['http://canada.ca','javascript:void(0)','https://saskatchewan.ca.example.com',
+    'https://xcanada.ca', 'https://canada.ca@elsewhere.ca', 'https://other@canada.ca', 'https://canada.ca:8080'])
+    expect(() => officialURL(url)).toThrow();
+});
+
 test('build a standalone classic script with a CSP and no samples', () => {
   const html = execFileSync(process.execPath, ['ui/app/build.mjs', '--stdout'], { encoding: 'utf8', maxBuffer: 4_000_000 });
   expect(html.match(/<script\b/gi)).toHaveLength(1);

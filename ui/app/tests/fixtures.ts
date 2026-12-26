@@ -80,6 +80,9 @@ export function fixture(file: string) {
       form.push({ path, omitBlank: true });
     }
   }
+  // Hand-worked medical claims use their own section. Other returns leave the premiums out.
+  for (const [i, slip] of (input.t4Slips ?? []).entries())
+    if (slip.box85 && !draft.selected.includes('medicalExpenses')) enter('t4Slips.' + i + '.claim85', false);
   if (form.some(c => c.path.startsWith('rentalIncome.cca.'))) draft.values['rentalIncome.cca.includesHome'] = 'false';
   if (form.some(c => c.path.endsWith('.landSale'))) draft.values['farmCca.specialAcquisition'] = 'false';
   for (const c of controls(draft, form)) if (c.statements) {
