@@ -2149,3 +2149,9 @@ Added province-first About you, two Your year screens, suggested slips and the f
 ### 2026-12-26 14:05 CST — #30 approved walkthrough captures
 
 Refreshed 95 captures and added ten for Your year, province and saving choices, old drafts, confirmation, two properties, unfinished review and next steps. Updated the generated map and README. Walked all 19 fixed samples in offline Chromium at 390, 768 and 1280 px (57 outcomes). Checked keyboard navigation, labels, contrast, overflow, sample isolation, special characters, printing, changed selections, two rentals, child care, a skipped topic, reload and clear. From the prefilled About you page through the estimate the one-job sample went from nine screens and 14 taps to eleven screens and 16 taps. What to do next is one additional tap. The final parallel run passed npm test (5,707), tests/design.test.ts and the ten coverage checks. The preview still uses fixed results only. Browser draft persistence depends on local storage access.
+
+### 2026-12-26 14:08 CST — #30 names and common claims
+
+Made optional first and last names the first fields on About you for every province. Your year greets once and shows dues, first-home purchases, student loan interest and the disability tax credit in the main lists. Page two offers separate RRSP and FHSA ticks under one question. Renamed the sidebar and heading to Review, added regression coverage and refreshed 39 captures.
+
+All 19 samples reached their expected outcomes at 390, 768 and 1280 px. Checked names before province selection, reload, Back, the province stop, HTML-like names, printing, family labels, skipping, two rentals, and RRSP alone, FHSA alone and both together. The parallel run passed npm test (5,707), tests/design.test.ts and all 11 coverage checks. A repeat of npm test passed without the parallel run’s port warning. No open items for this correction.

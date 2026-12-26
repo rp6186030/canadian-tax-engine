@@ -13,8 +13,8 @@ See the [screenshots](screenshots/) for one capture per distinct view, using a m
 | Page | What to try | Captures |
 | --- | --- | --- |
 | Welcome | Choose a fixed example, start a new draft or resume the saved one. | `start.png`, `samples.png` |
-| About you | Choose the province before entering details. Only Saskatchewan continues. Make a separate estimate for each partner. | `saveHere.png`, `province.png`, `about.png` |
-| Your year | Tick what happened on two short pages. Open More for less common topics. The optional T5013 check uses the full engine question. | `year.png`, `yearClaims.png` |
+| About you | Enter either optional name before choosing the province. Only Saskatchewan continues. Make a separate estimate for each partner. | `saveHere.png`, `province.png`, `about.png` |
+| Your year | Tick what happened on two pages. Choose RRSP, FHSA or both separately on the second page. Open More for less common topics. The optional T5013 check uses the full engine question. | `year.png`, `yearClaims.png` |
 | Your slips | Review the suggested list. Search under **Add something else**. Leaving out a topic with entries asks first and keeps those entries available if you add it back. | `pick.png`, `changeSelection.png` |
 | Enter amounts | Follow work, pensions and savings, business, farm and rental, sales, family, then claims. The sidebar shows Not started, In progress or Done. Try **Skip for now**. | `t4Slips.png`, `twoRentals.png`, `childCare.png` |
 | Last checks | Answer the remaining engine questions. A broad topic selection cannot replace a precise eligibility check. An explicit No to the full partnership question skips its repeat here. | `scope.png` |

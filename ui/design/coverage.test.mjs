@@ -354,3 +354,27 @@ test('Your year and About you reach every picker topic in the approved order', (
   assert(run("reset(0);progress.t4Slips='In progress';unfinished().includes('t4Slips')"));
   assert(!run("progress.t4Slips='Done';unfinished().includes('t4Slips')"));
 });
+
+test('names come first and common claims stay visible on the two year pages', () => {
+  const run = renderContext();
+  for (const province of ['', 'Ontario', 'Saskatchewan']) {
+    const about = run(`values.province='${province}';about()`);
+    assert.deepEqual(
+      [...about.matchAll(/<(?:input|select) [^>]*?id="([^"]+)"/g)].slice(0, 2).map((m) => m[1]),
+      ['person-first', 'person-last'],
+    );
+    assert.equal(about.includes('id="birthYear"'), province === 'Saskatchewan');
+  }
+  const pages = run('reset(0);yearPage()')
+    .split('<div data-panel=')
+    .slice(1)
+    .map((part) => part.split('<details')[0]);
+  assert.match(pages[0], /Hi, Priya!/);
+  assert.doesNotMatch(pages[1], /Hi,|In 2025, did you/);
+  assert.match(pages[0], /id="year-otherDues"/);
+  assert(pages[1].includes('Put money into an RRSP or first home savings account (FHSA)?'));
+  for (const key of ['rrsp', 'fhsa', 'studentLoanInterest', 'homeBuyers', 'disabilityAmount'])
+    assert(pages[1].includes('id="year-' + key + '"'), key);
+  assert.equal(run('steps.review'), 'Review');
+  assert.match(run('review()'), />Review for Priya Shah</);
+});

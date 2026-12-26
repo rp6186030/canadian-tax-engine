@@ -106,6 +106,7 @@ const yearPages = [
     {
       t4Slips: 'Have a job?',
       otherEmploymentIncome: 'Get tips or occasional pay?',
+      otherDues: 'Pay union or professional dues outside a T4?',
       selfEmployment: 'Run your own business?',
       farming: 'Farm crops or raise livestock?',
       rentalIncome: 'Rent out or sell a rental property?',
@@ -121,14 +122,17 @@ const yearPages = [
   [
     'Sales, family and expenses',
     {
+      homeBuyers: 'Buy your first home?',
       homeSales: 'Sell a home, cottage or land?',
       farmLandSales: 'Sell farm land?',
       capitalGains: 'Sell shares or other investments?',
       businessCca: 'Sell business equipment?',
       farmCca: 'Sell farm machinery?',
       tuition: 'Go to college or university?',
+      studentLoanInterest: 'Pay interest on a student loan?',
       childCare: 'Pay for child care?',
       medicalExpenses: 'Pay for medical care?',
+      disabilityAmount: 'Claim the disability tax credit for yourself?',
       supportPayments: 'Pay or receive support?',
       donations: 'Give to charity?',
       movingExpenses: 'Move for work?',
@@ -141,15 +145,22 @@ const partnerTopics = ['partner', 'partnerTransfers', 'pensionSplit', 'spousalPl
 const canChoose = (id) => couple() || !partnerTopics.includes(id);
 const slipTitle = (id) =>
   titles[id].replace(/^(T\S+) · (.+)$/, '$2 · $1').replace('Sole owner', 'Self-employment');
-const yearKeys = yearPages.flatMap(([, questions]) => Object.keys(questions));
+const savingsAccounts = { rrsp: 'RRSP', fhsa: 'FHSA' };
+const yearKeys = [
+  ...Object.keys(savingsAccounts),
+  ...yearPages.flatMap(([, questions]) => Object.keys(questions)),
+];
 function yearPage() {
   const ask = (id, label) => tick('year-' + id, label, 'year', selected.has(id));
+  const greeting = fullName() ? 'Hi, ' + escapeText(person('first') || person('last')) + '! ' : '';
+  const accounts =
+    '<fieldset><legend>Put money into an RRSP or first home savings account (FHSA)?</legend>' +
+    Object.entries(savingsAccounts)
+      .map(([id, label]) => ask(id, label))
+      .join('') +
+    '</fieldset>';
   return (
-    heading(
-      'Your year',
-      (fullName() ? 'Hi, ' + escapeText(person('first') || person('last')) + '! ' : '') +
-        'In 2025, did you do any of these? Tick all that apply. You can adjust the list next.',
-    ) +
+    heading('Your year') +
     yearPages
       .map(([title, questions, categories], i) => {
         const more = categories
@@ -162,9 +173,14 @@ function yearPage() {
           .join('');
         return panel(
           title,
-          Object.entries(questions)
-            .map(([id, label]) => ask(id, label))
-            .join('') +
+          (i === 0
+            ? '<p class="lead">' +
+              greeting +
+              'In 2025, did you do any of these? Tick all that apply. You can adjust the list next.</p>'
+            : accounts) +
+            Object.entries(questions)
+              .map(([id, label]) => ask(id, label))
+              .join('') +
             detail(
               'More ' + (i ? 'claims and past years' : 'income and benefits'),
               more +

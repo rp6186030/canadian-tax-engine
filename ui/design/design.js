@@ -193,7 +193,7 @@ const steps = {
   year: 'Your year',
   pick: 'Your slips',
   scope: 'Last checks',
-  review: 'Check entries',
+  review: 'Review',
   result: 'Your estimate',
   nextSteps: 'What to do next',
   samples: 'Fixed examples',
@@ -330,6 +330,8 @@ function about() {
   const ask = (k) => field(k, k, fields[k], prompts.about['PARTNER_QUESTIONS.' + k]);
   const intro =
     heading('About you', 'Start with your situation in 2025.') +
+    `<div class="grid">${nameField('first', 'First name')}${nameField('last', 'Last name')}</div>
+    <p>You don't need your SIN here. You'll use it when you file.</p>` +
     saveOption() +
     field('province', 'Where did you live on December 31, 2025?', provinces) +
     '<small>Only Saskatchewan is available today.</small>';
@@ -338,20 +340,18 @@ function about() {
     return intro + '<p role="alert">' + escapeText(stops.RESIDENCY_REASON) + '</p>';
   return (
     intro +
-    (`<div class="grid">${nameField('first', 'First name')}${nameField('last', 'Last name')}</div>
-    <p>You don't need your SIN here. You'll use it when you file.</p>` +
-      `<div class="grid">${field('birthYear', 'Birth year', 'number')}${field(
-        'birthMonth',
-        'Birth month',
-        months.map((_, i) => i + 1),
-      )}</div>` +
-      field('residentOfSaskatchewanAllYear', 'Did you live there all year?', 'boolean') +
-      field(lastYear, '', 'boolean', checks[lastYear].ask) +
-      ask('maritalStatus') +
-      '<small>We show one person’s estimate at a time. For a couple, make a separate estimate for each person.</small>' +
-      ask('statusChangedIn2025') +
-      field('childrenAtHome', 'Do you have dependent children?', 'boolean') +
-      ask('hasDependants'))
+    `<div class="grid">${field('birthYear', 'Birth year', 'number')}${field(
+      'birthMonth',
+      'Birth month',
+      months.map((_, i) => i + 1),
+    )}</div>` +
+    field('residentOfSaskatchewanAllYear', 'Did you live there all year?', 'boolean') +
+    field(lastYear, '', 'boolean', checks[lastYear].ask) +
+    ask('maritalStatus') +
+    '<small>We show one person’s estimate at a time. For a couple, make a separate estimate for each person.</small>' +
+    ask('statusChangedIn2025') +
+    field('childrenAtHome', 'Do you have dependent children?', 'boolean') +
+    ask('hasDependants')
   );
 }
 function picker() {
@@ -1048,7 +1048,7 @@ function scopePage() {
 function review() {
   return (
     heading(
-      fullName() ? 'Check entries for ' + escapeText(fullName()) : 'Check entries',
+      fullName() ? 'Review for ' + escapeText(fullName()) : 'Review',
       sample
         ? 'Your fixed example is unchanged by edits.'
         : 'Choose an example next. Your entries will not be calculated.',
