@@ -1,8 +1,9 @@
 // T691 E (25), pages 1–7. Show the same amounts used by checkMinimumTax.
 // Printed line numbers, including the three dividend amounts, identify the rows.
+import type { PartnershipAdjustments } from './partnership-minimum-tax';
 import type { Draft } from '../draft';
 import type { SupportedTaxInput } from '../input/types';
-import { floorAtZero, subtract, ZERO, type Cents } from '../money';
+import { add, floorAtZero, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { FormId } from '../result';
 import type { MinimumTaxCheck } from './minimum-tax';
@@ -43,7 +44,8 @@ export function minus(sheet: Worksheet, row: number, label: string, a: LineAmoun
     `${show(a.amount)} minus ${b ? show(b.amount) : 'zero (blank)'}${floor ? ', not below zero' : ''}`, b ? [a, b] : [a]);
 }
 
-export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: RateFile, check: MinimumTaxCheck, gain: Cents) {
+export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: RateFile, check: MinimumTaxCheck, partners: PartnershipAdjustments) {
+  const { gain, gains: rentalGains, rentalSources } = partners;
   const s = part(draft, 1);
   const amounts = check.part1;
   const rates = federalRates(file, draft.taxYear);
@@ -65,22 +67,29 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
   const rent = t1('12600');
   let adjustment = null;
   const rented = input.farmLandSales.filter(s => s.use === 'rental');
-  if (rent || rented.length) {
+  if (rent || rented.length || rentalSources.length || rentalGains.length) {
     const cca = optional('T776', '9936');
     const charges = input.rentalIncome?.minimumTaxCarryingCharges ?? ZERO;
     const five = write(5, 'CCA and carrying charges (2) claimed on rental and leasing property (included on line 12600 of your return)',
-      `CCA ${show(cca?.amount ?? ZERO)} plus carrying charges ${show(charges)}`,
-      [...(cca ? [cca] : []), { input: rent ? 'rentalIncome.minimumTaxCarryingCharges' : 'rentalIncome' }]);
+      `CCA ${show(cca?.amount ?? ZERO)} plus carrying charges ${show(charges)}`
+        + rentalSources.map(x => ' plus T5013 box ' + x.input.slice(-3) + ' ' + show(x.amount)).join(''),
+      [...(cca ? [cca] : []), { input: input.rentalIncome ? 'rentalIncome.minimumTaxCarryingCharges' : 'rentalIncome' }, ...rentalSources]);
     const inclusion = rates.rate('capitalGainsInclusionRate');
     const six = write(6, 'Net income from rental and leasing property before CCA and carrying charges (if negative, enter "0") (3)',
-      `${show(rent?.amount ?? ZERO)} plus ${show(five.amount)}` + (gain > ZERO ? ` plus ${show(gain)} times ${inclusion.rate.text} for rental gains` : '') + ', not below zero',
-      [...(rent ? [rent] : []), five, ...(gain > ZERO ? [
-        ...(!rented.length || input.rentalIncome?.cca ? [{ input: 'rentalIncome.cca.classes' }] : []),
+      `${show(rent?.amount ?? ZERO)} plus ${show(five.amount)}` + (partners.charges ? ' minus box 212 ' + show(partners.charges) : '')
+        + (gain > ZERO ? ` plus ${show(gain)} times ${inclusion.rate.text} for rental gains` : '') + ', not below zero',
+      [...(rent ? [rent] : []), five, ...rentalSources.filter(x => x.input.endsWith('.box212')), ...rentalGains, ...(gain > ZERO ? [
+        ...((!rented.length && !rentalGains.length) || input.rentalIncome?.cca ? [{ input: 'rentalIncome.cca.classes' }] : []),
         ...rented.flatMap(s => ['use', 'proceeds', 'adjustedCostBase', 'outlaysAndExpenses'].map(k => ({ input: s.path + '.' + k }))),
         inclusion] : [])]);
     adjustment = minus(s, 7, 'Line 5 minus line 6 (if negative, enter "0")', five, six);
   }
-  plus(s, 12, 'Add lines 1, 4, 7, and 11.', get(1), adjustment);
+  // Notes 4 and 5 require a tax shelter. Both rows stay blank.
+  const ten = partners.details.length ? write(10,
+    'Carrying charges (2) for acquiring an interest in a partnership of which you are a limited or non-active partner, or which owns a rental or leasing property or a film property (included on line 22100 of your return) (6)',
+    partners.working.join(' + '), partners.details) : null;
+  const eleven = ten && plus(s, 11, 'Add lines 8 to 10.', ten);
+  plus(s, 12, 'Add lines 1, 4, 7, and 11.', get(1), adjustment, eleven);
   copy(s, 13, 'Amount from line 12 of the previous page', get(12));
   const gains = optional('Schedule 3', '19700');
   let extraGain = null;
@@ -132,9 +141,18 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
     from(62, 'Northern residents deductions from line 25500 of your return', t1('25500')),
   ];
   plus(s, 63, 'Add lines 54 to 62.', get(54), ...deductions);
-  const interest = from(64, 'Interest expenses on money borrowed to earn income or to purchase an annuity contract (included on line 22100 of your return)', optional('5000-D1', '2', 'Line 22100 worksheet'));
-  const counsel = from(67, 'Investment counsel fees (included on line 22100 of your return)', optional('5000-D1', '1', 'Line 22100 worksheet'));
-  plus(s, 68, 'Add lines 64 to 67 (11)', interest, counsel);
+  function cost(row: number, label: string, kind: keyof PartnershipAdjustments['costs'], own?: 'interestExpenses' | 'carryingCharges') {
+    const boxes = partners.costs[kind];
+    if (!boxes.length && kind === 'interest') return from(row, label, optional('5000-D1', '2', 'Line 22100 worksheet'));
+    if (kind === 'counsel' && !input.t5013Slips.some(s => s.box210)) return from(row, label, optional('5000-D1', '1', 'Line 22100 worksheet'));
+    const parts = own && input.investmentExpenses ? [{ input: 'investmentExpenses.' + own, amount: input.investmentExpenses[own] }, ...boxes] : boxes;
+    return parts.length ? s.money(String(row), label, add(...parts.map(x => x.amount)), parts.map(x => show(x.amount)).join(' + '),
+      [...parts, ...boxes.map(x => ({ input: x.input + 'Type' }))]) : null;
+  }
+  const interest = cost(64, 'Interest expenses on money borrowed to earn income or to purchase an annuity contract (included on line 22100 of your return)', 'interest', 'interestExpenses');
+  const financing = cost(66, 'Financing expenses on money borrowed to earn income from property (included on line 22100 of your return)', 'financing');
+  const counsel = cost(67, 'Investment counsel fees (included on line 22100 of your return)', 'counsel', 'carryingCharges');
+  plus(s, 68, 'Add lines 64 to 67 (11)', interest, financing, counsel);
   const deduction = t1('22900');
   const expenses = from(69, 'Other employment expenses from line 22900 of your return', deduction);
   const fees = optional('T777', '1');

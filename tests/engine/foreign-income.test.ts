@@ -519,7 +519,7 @@ test('every condition and the direction of both answers', () => {
     'Foreign tax on other income, treaty exemptions outside the foreign pension entries, business credits, carryovers and tax deemed paid need a separate review.');
   expect(QUESTIONS.foreignIncomeTax.ask).toBe([
     'Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.',
-    '- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here.',
+    '- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.',
     '- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.',
     '- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.',
   ].join('\n'));

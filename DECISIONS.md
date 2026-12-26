@@ -22,5 +22,9 @@ Newest at the bottom. Add the date, the decision and the reason.
 - **2026-12-23 - All Claude and Codex models may work on this.** Raj's choice, alongside Antigravity. Use a powerful model for work that needs more thinking, and a small one for simple tasks. The builder still never approves its own work.
 - **2026-12-23 - Agents keep a work log.** Raj's choice. Every agent adds what it did to `WORKLOG.md`.
 - **2026-12-23 - Other languages are allowed.** Raj's words: "you are not only restricted to typescript". The engine stays in TypeScript for now; independent checks may use another language.
+- **2026-12-26 - Raj approved the engine report.** Raj's words: "i approve the engine report" (issue #12, `docs/engine-report.md`, which describes `main` at 79a4aa5). Building the app and connecting it to the engine no longer wait for this. Parts merged after 79a4aa5 keep the same checks: CRA sources, returns worked by hand, and approval by an agent that did not build them.
+- **2026-12-26 - Long screens are split into short steps.** Raj's choice. Extra checks show only when an earlier answer makes them apply, and no check the engine needs is dropped.
+- **2026-12-26 - Page plan for the screens.** Raj's approval: "yes, add the page plan to the screens" (issue #30). The order is Welcome, About you, Your year, Your slips, Enter your amounts, Last checks, Review, Your estimate, What to do next. Answers are saved only on the person's own device, with a button to clear them. One person at a time for now. The refund shows only at the end.
+- **2026-12-26 - The screens ask for a name.** Raj's choice. It is optional, labels the estimate and stays on the device. It never goes into the engine. The screens do not ask for a SIN.
 
 Proposed items stand once Raj tells an agent to start step 2, unless he changes them.

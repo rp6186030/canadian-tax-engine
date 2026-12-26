@@ -188,7 +188,7 @@ Mark a spousal plan separately. Boxes 24 and 36 alone do not count here. Never e
 - If box 27 has an amount, my withdrawal met the Home Buyers’ Plan conditions.
 - If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.
 - If box 25 has an amount, my LLP withdrawals across all slips were no more than $10,000.00 in any year and $20,000.00 in total for this participation period. Leave out taxable amounts already in box 22.`);
-  expect(QUESTIONS.selfEmployment.ask).toBe(`Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.
+  expect(QUESTIONS.selfEmployment.ask).toBe(`Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure. Leave out investments entered on T5013 slips when counting businesses. Still answer yes for an agreement for EI special benefits.
 - You had fishing income or losses, more than one farm, a farm and a separate business, or two or more other businesses.
 - You ran the business through a corporation, partnership or joint venture, or co-owned it, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.
 - You left out income you must report or costs you want to claim on Form T2125, T2042 or T1163.

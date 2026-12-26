@@ -5,7 +5,7 @@ import type { Warning } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
-import { rentalAdditionWorking, rentalClasses, type Disposals } from './rental-sale';
+import { checkedRental, rentalAdditionWorking, rentalClasses, type Disposals } from './rental-sale';
 import { ccaAdjusted, ccaBase, ccaMaximum, ccaTotal } from './cca';
 import { federalRates, show, worksheet, type LineAmount, type Source, type Worksheet } from './worksheet';
 
@@ -13,13 +13,14 @@ const path = 'rentalIncome.cca';
 const conditions = { input: path + '.meetsConditions' };
 const classes = path + '.classes';
 
-export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, before: LineAmount, disposals: Disposals) {
+export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, before: LineAmount, disposals: Disposals, shares: LineAmount[]) {
   const area = (part: string) => worksheet(file.year, 'T776', part, form.lines);
   if (cca.landAdditions) area('Area F').money('9923', 'Total cost of all land additions in the year', cca.landAdditions,
     'Land is excluded from CCA', [{ input: path + '.landAdditions' }]);
 
   // Reserve every chosen amount before applying the remaining income to automatic claims.
-  let room = floorAtZero(before.amount);
+  const limitSources = [before, ...shares];
+  let room = floorAtZero(checkedRental(limitSources.reduce((n, x) => n + BigInt(x.amount), 0n), 't5013Slips'));
   for (const [i, row] of cca.classes.entries()) {
     if (!row.claim) continue;
     if (row.claim > room) throw new EntryError(`${classes}[${i}].claim`,
@@ -31,7 +32,7 @@ export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, befo
   const purchases: LineAmount[] = [];
   const claims: LineAmount[] = [];
   const byClass = new Map(disposals.map(d => [d.field, d]));
-  const allocation: Source[] = [before, { input: classes }];
+  const allocation: Source[] = [...limitSources, { input: classes }];
   for (const { row, suffix, field } of rentalClasses(cca)) {
     const sheet = area('Area A' + suffix);
     const isEquipment = equipment(row);
@@ -58,13 +59,13 @@ export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, befo
     const choice = automatic ? `Maximum within ${show(room)} of rental income left after chosen and earlier automatic claims` : 'Chosen claim';
     const available = sheet.money('21', 'Available CCA for the year', row.claim ?? minCents(limit, room),
       `${choice}. Class limit is column 19 times ${rate.rate.text}, rounded to cents, up to column 7 (${show(limit)} maximum)`,
-      [base, rate, balance, ...(disposal ? [disposal.left] : []), { input: field + '.claim' }, conditions, ...(automatic ? allocation : [before])]);
+      [base, rate, balance, ...(disposal ? [disposal.left] : []), { input: field + '.claim' }, conditions, ...(automatic ? allocation : limitSources)]);
     const claim = sheet.money('23', 'CCA claim for the year', available.amount, 'Column 21. Column 22 is blank', [available]);
     claims.push(claim);
     if (automatic) {
       room = subtract(room, claim.amount);
       // The preceding allocation already depends on all earlier ones.
-      allocation[2] = claim;
+      allocation[limitSources.length + 1] = claim;
     }
     sheet.money('24', 'UCC at the end of the year', subtract(balance.amount, claim.amount),
       `${show(balance.amount)} minus ${show(claim.amount)}`, [balance, claim]);

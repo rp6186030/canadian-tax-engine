@@ -8,7 +8,7 @@ import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import type { CppResult } from './cpp';
-import { hasEmploymentCpp } from './employment';
+import { hasBusinessNet, hasEmploymentCpp, netSources, type PensionableNet } from './employment';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Rates, type Source } from './worksheet';
 
 type Part2 = {
@@ -25,13 +25,13 @@ const neg = (v: LineAmount) => subtract(ZERO, v.amount);
 
 // Part 2 A–E and prorated earnings cannot be printed without a month count.
 // Keep only the results that are the same for every row of the monthly table.
-export function cppWithoutMonths(input: TaxInput, net: LineAmount, rates: Rates, missing: string): CppResult | null {
+export function cppWithoutMonths(input: TaxInput, net: PensionableNet, rates: Rates, missing: string): CppResult | null {
   const lines: ResultLine[] = [];
   const exemption = rates.amount('cppBasicExemption');
   let why = 'CPP months are unknown and do not change the result. There is no T4 pay. '
     + 'Net self-employment income does not exceed the annual basic exemption of ' + show(exemption.amount)
     + '. Prorating both by the same months leaves no earnings subject to CPP.';
-  const sources: Source[] = [net, exemption, { input: 't4Slips' }, { input: missing }, { input: 'questions.cppPensionStarted' }];
+  const sources: Source[] = [...netSources(net), exemption, { input: 't4Slips' }, { input: missing }, { input: 'questions.cppPensionStarted' }];
   if (net.amount > exemption.amount) {
     // Part 5 row 30 itself must be known if CPP was deducted. Only Part 4
     // can omit the earnings rows and report the rounded contributions alone.
@@ -69,7 +69,7 @@ export function cppWithoutMonths(input: TaxInput, net: LineAmount, rates: Rates,
   return { lines, baseContributions, enhancedDeduction, overpayment };
 }
 
-function rows(lines: ResultLine[], file: RateFile, p: Part2, net: LineAmount, part: 'Part 4' | 'Part 5') {
+function rows(lines: ResultLine[], file: RateFile, p: Part2, net: PensionableNet, part: 'Part 4' | 'Part 5') {
   const sheet = worksheet(file.year, 'S8', part, lines);
   const rates = federalRates(file, file.year);
   const { money } = sheet;
@@ -100,11 +100,13 @@ function rows(lines: ResultLine[], file: RateFile, p: Part2, net: LineAmount, pa
   };
   const first = money('1', 'Pensionable net self-employment earnings',
     multiplyDivide(net.amount, cents(p.months), cents(12)),
-    `T1 line 27 times ${p.months}/12. Line 12200 is blank`, [net, p.lineA]);
+    net.partnership ? `T1 line 27 plus line 12200, together times ${p.months}/12`
+      : net.ref.line === '12200' ? `T1 line 12200 times ${p.months}/12. Line 27 is blank`
+      : `T1 line 27 times ${p.months}/12. Line 12200 is blank`, [...netSources(net), p.lineA]);
   return { sheet, money, rates, copy, plus, minus, lesser, half, required, first };
 }
 
-export function part4(lines: ResultLine[], file: RateFile, p: Part2, net: LineAmount): CppResult {
+export function part4(lines: ResultLine[], file: RateFile, p: Part2, net: PensionableNet): CppResult {
   const { money, copy, plus, minus, lesser, half, required, first } = rows(lines, file, p, net, 'Part 4');
   const earnings = money('3', 'CPP pensionable earnings', floorAtZero(first.amount),
     'Line 1, not below zero. Line 2 is blank', [first, { input: 'questions.cpt20Election' }]);
@@ -125,7 +127,7 @@ export function part4(lines: ResultLine[], file: RateFile, p: Part2, net: LineAm
   return { lines, baseContributions: null, enhancedDeduction: null, overpayment: null };
 }
 
-export function part5(lines: ResultLine[], file: RateFile, p: Part2, net: LineAmount, t: Part3, farm = false): CppResult | null {
+export function part5(lines: ResultLine[], file: RateFile, p: Part2, net: PensionableNet, t: Part3, farm = false): CppResult | null {
   const { sheet, money, rates, copy, plus, minus, lesser, half, required, first } = rows(lines, file, p, net, 'Part 5');
   const positive = (line: string, a: LineAmount) => money(line, 'Line ' + line, floorAtZero(a.amount),
     `Part 3 line ${a.ref.line}, not below zero`, [a]);
@@ -178,7 +180,7 @@ export function part5(lines: ResultLine[], file: RateFile, p: Part2, net: LineAm
   const l31 = copy('31', l4);
   const l32 = copy('32', t.l2, 'Amount from line 2 of Part 3');
   if (BigInt(l31.amount) + BigInt(l32.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
-    throw new EntryError(farm ? 'farming.income' : 'selfEmployment.sales', 'The combined earnings on Schedule 8 are too large. Check sales and T4 earnings.');
+    throw new EntryError(net.ref.line === '12200' ? 't5013Slips' : farm ? 'farming.income' : 'selfEmployment.sales', 'The combined earnings on Schedule 8 are too large. Check sales and T4 earnings.');
   }
   const l33 = plus('33', l31, l32);
   let l42: LineAmount;
@@ -275,10 +277,13 @@ const targets = {
   '42100': [payable + ' (complete Schedule 8 or Form RC381, whichever applies)', '14', '49'],
 } as const;
 export const selfCpp = (line: keyof typeof targets) => (input: SupportedTaxInput): LineCalculation => draft => {
-  if (!input.selfEmployment && !input.farming) return null;
+  if (!hasBusinessNet(input)) return null;
   const [label, alone, mixed] = targets[line];
   const employed = hasEmploymentCpp(input);
-  if (employed && draft.get('T1', '27').amount <= ZERO) return null;
+  if (employed) {
+    const net = input.selfEmployment || input.farming ? draft.get('T1', '27').amount : ZERO;
+    if (add(net, draft.find('T1', '12200')?.amount ?? ZERO) <= ZERO) return null;
+  }
   if (employed && !draft.get('S8', '30', 'Part 5').amount && !draft.get('S8', '42', 'Part 5').amount) return null;
   const from = draft.get('S8', employed ? mixed : alone, employed ? 'Part 5' : 'Part 4');
   if (line === '42100' && employed && from.amount <= ZERO) return null;

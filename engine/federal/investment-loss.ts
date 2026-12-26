@@ -83,17 +83,23 @@ export function investmentLoss(draft: Draft, input: SupportedTaxInput, rates: Ra
   const one = charges?.amount ? copy(p, '1', 'Carrying charges and interest expenses (line 22100)', charges) : null;
   const two = rent && rent.amount < ZERO ? p.money('2', 'Net rental losses (line 12600)', subtract(ZERO, rent.amount),
     'Loss on line 12600 shown as a positive amount', [rent]) : null;
+  const partnership = draft.find('T1', '12200');
+  const three = partnership && partnership.amount < ZERO ? p.money('3',
+    'Limited or non-active partnership losses (line 12200) other than allowable capital losses', subtract(ZERO, partnership.amount),
+    'Loss on line 12200 shown as a positive amount', [partnership]) : null;
   const seven = p.money('7', 'Additional investment expenses: if you did not complete Chart A on page 4 of this form, enter "0". Otherwise, enter whichever is less: line 20 in Chart A or line 25300 of your return.',
     minCents(chart?.income.amount ?? ZERO, capitalLoss?.amount ?? ZERO),
     chart ? 'Lesser of Chart A line 20 and line 25300, counting a blank as zero' : 'No Chart A, so zero',
     chart ? [chart.income, capitalLoss ?? { input: 'netCapitalLosses' }] : [total, gain]);
-  const a = sum(p, 'A', 'Total investment expenses claimed in 2025', one, two, seven);
+  const a = sum(p, 'A', 'Total investment expenses claimed in 2025', one, two, three, seven);
 
   const q = part(2);
   const dividends = draft.find('T1', '12000');
   const interest = draft.find('T1', '12100');
   const eight = dividends?.amount || interest?.amount ? sum(q, '8', 'Investment income (lines 12000 and 12100)', dividends, interest) : null;
   const nine = rent && rent.amount > ZERO ? copy(q, '9', 'Net rental income, including recaptured capital cost allowance (line 12600)', rent) : null;
+  const ten = partnership && partnership.amount > ZERO ? copy(q, '10',
+    'Net income from limited or non-active partnership (line 12200) other than taxable capital gains', partnership) : null;
   // Follow the order of the property income list on T936 page 2.
   const property = draft.fed('13000').filter(f => f.amount);
   const income = [...property.filter(f => f.input.startsWith('t3Slips[') && f.input.endsWith('.box26')),
@@ -102,7 +108,7 @@ export function investmentLoss(draft: Draft, input: SupportedTaxInput, rates: Ra
     checked(income.reduce((n, f) => n + BigInt(f.amount), 0n)), income.map(f => show(f.amount)).join(' + '), income) : null;
   const thirteen = q.money('13', 'Additional investment income: if you did not complete Chart A on page 4 of this form, enter "0". Otherwise, enter the amount from line 20 in Chart A.',
     chart?.income.amount ?? ZERO, chart ? 'Chart A line 20' : 'No Chart A, so zero', chart ? [chart.income] : [total, gain]);
-  const b = sum(q, 'B', 'Total investment income reported in 2025', eight, nine, eleven, thirteen);
+  const b = sum(q, 'B', 'Total investment income reported in 2025', eight, nine, ten, eleven, thirteen);
 
   const r = part(3);
   const fourteen = copy(r, '14', 'Total investment expenses claimed in 2025 (line A of Part 1)', a);

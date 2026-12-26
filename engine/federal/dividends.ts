@@ -14,7 +14,7 @@ const CREDIT_PART = 'Line 40425 worksheet';
 
 export function slipRow<K extends string>(
   sheet: Worksheet, row: string, label: string, slips: readonly Readonly<Record<K, Cents | null>>[],
-  path: 't3Slips' | 't5Slips', boxes: readonly K[],
+  path: 't3Slips' | 't5Slips' | 't5013Slips', boxes: readonly K[],
 ): LineAmount | null {
   const entered = slips.flatMap((slip, index) => boxes.flatMap(box => {
     const amount = slip[box];
@@ -31,11 +31,13 @@ export const dividendIncome = (input: SupportedTaxInput, rateFiles: RateFiles) =
   const otherSlips = [
     slipRow(sheet, '1', 'Box 32 of all T3 slips', input.t3Slips, 't3Slips', ['box32']),
     slipRow(sheet, '3', 'Box 11 of all T5 slips', input.t5Slips, 't5Slips', ['box11']),
+    slipRow(sheet, '4', 'Box 130 of all T5013 slips', input.t5013Slips, 't5013Slips', ['box130']),
   ].filter(row => row !== null);
   if (otherSlips.length) other.push(addLines(sheet, '5', 'Add lines 1 to 4. Enter this amount on line 12010 of your return.', otherSlips));
   const allSlips = [
     slipRow(sheet, '6', 'Boxes 32 and 50 of all T3 slips', input.t3Slips, 't3Slips', ['box32', 'box50']),
     slipRow(sheet, '8', 'Boxes 11 and 25 of all T5 slips', input.t5Slips, 't5Slips', ['box11', 'box25']),
+    slipRow(sheet, '9', 'Boxes 130 and 133 of all T5013 slips', input.t5013Slips, 't5013Slips', ['box130', 'box133']),
   ].filter(row => row !== null);
   if (allSlips.length) total.push(addLines(sheet, '10', 'Add lines 6 to 9. Enter this amount on line 12000 of your return.', allSlips));
 
@@ -67,6 +69,7 @@ export const federalDividendCredit = (input: SupportedTaxInput, rateFiles: RateF
   const slips = [
     slipRow(sheet, '1', 'Boxes 39 and 51 of all T3 slips', input.t3Slips, 't3Slips', ['box39', 'box51']),
     slipRow(sheet, '3', 'Boxes 12 and 26 of all T5 slips', input.t5Slips, 't5Slips', ['box12', 'box26']),
+    slipRow(sheet, '4', 'Boxes 131 and 134 of all T5013 slips', input.t5013Slips, 't5013Slips', ['box131', 'box134']),
   ].filter(row => row !== null);
   if (slips.length) parts.push(addLines(sheet, '5', 'Add lines 1 to 4.', slips));
 

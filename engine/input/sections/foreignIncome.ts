@@ -85,6 +85,9 @@ function hasDirectTax(input: TaxInput): boolean {
 
 export function taxedCountries(input: TaxInput): Set<string> {
   const countries = new Set<string>();
+  for (const slip of input.t5013Slips) {
+    if (!slip.hasOtherBoxesOrCodes) for (const f of slip.foreign) if (f.box171) countries.add(f.country);
+  }
   for (const slip of input.t3Slips) if (slip.box34 && slip.foreignCountry) countries.add(slip.foreignCountry);
   for (const slip of input.t5Slips) if (slip.box16 && slip.foreignCountry) countries.add(slip.foreignCountry);
   for (const entry of input.foreignIncome) if (entry.taxPaid) countries.add(entry.country);
@@ -106,6 +109,9 @@ export function checkForeignIncome(reader: Reader, input: TaxInput): void {
     if (tax && exempt) reader.fail(join(path, 'treatyExempt'), 'Check the foreign tax entered for income exempt in the source country.');
     if (!tax && countries.has(country) && exempt === null) reader.fail(join(path, 'treatyExempt'), TREATY_EXEMPT_QUESTION);
   }
+  input.t5013Slips.forEach((slip, i) => slip.foreign.forEach((f, j) => {
+    if (!slip.hasOtherBoxesOrCodes && f.box135) check(`t5013Slips[${i}].foreign[${j}]`, f.country, f.box171 ?? ZERO, f.treatyExempt);
+  }));
   input.t3Slips.forEach((slip, i) => {
     if ((slip.box25 || slip.foreignCapitalGains) && slip.foreignCountry) {
       check(`t3Slips[${i}]`, slip.foreignCountry, slip.box34 ?? ZERO, slip.treatyExempt);

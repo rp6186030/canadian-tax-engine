@@ -2066,6 +2066,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added farm land sales, the deduction on line 25400, Forms T936 and T657 and row 87 of Form T691. Added reminders for earlier amounts, unused claims and the Saskatchewan credit.
 - Tested: Both type checks and 5,658 tests passed. The 45 new tests cover the questions, amounts, sources, cent limits, losses, benefits and minimum tax. Only the expected coverage check for line 25400 failed.
 - Left or unclear: Add the independent returns and review the work. When joining #251, include both 25400 and the treaty part of 25600 in the T1A check. The Saskatchewan credit still needs Form T1237.
+
 ### 2026-12-26 12:56 - #250 - Codex (gpt-6.2-sol) - independent returns
 - Did: Worked six Saskatchewan farm land returns from the 2025 CRA forms. Wrote out the parcel sales, the three deduction limits, the Saskatchewan credit note, and the two minimum tax calculations through federal and Saskatchewan tax.
 - Tested: npm ci, both type checks and all 29 format tests passed. The format test checks the top-level returns. A separate integer-cent script checked the six new files directly, including 1,605 amounts and six CPP month counts.
@@ -2155,3 +2156,32 @@ Refreshed 95 captures and added ten for Your year, province and saving choices, 
 Made optional first and last names the first fields on About you for every province. Your year greets once and shows dues, first-home purchases, student loan interest and the disability tax credit in the main lists. Page two offers separate RRSP and FHSA ticks under one question. Renamed the sidebar and heading to Review, added regression coverage and refreshed 39 captures.
 
 All 19 samples reached their expected outcomes at 390, 768 and 1280 px. Checked names before province selection, reload, Back, the province stop, HTML-like names, printing, family labels, skipping, two rentals, and RRSP alone, FHSA alone and both together. The parallel run passed npm test (5,707), tests/design.test.ts and all 11 coverage checks. A repeat of npm test passed without the parallel run’s port warning. No open items for this correction.
+### 2026-12-26 13:34 - #12 - Opus 5.6 (coordinator)
+- Did: Recorded Raj's approval of the engine report and his choice to split the long screens. Moved PLAN.md to step 3.
+- Tested: No code changed.
+- Left or unclear: The report describes main at 79a4aa5. Later parts have their own checks and need adding to the report.
+
+### 2026-12-26 13:49 - #254 - Codex gpt-6.3-astra - builder
+- Did: Added T5013 slips for limited and non-active partners, including line 12200, rent, investment income, taxes and CPP. Used the shared loss check and Forms T936, T657 and T691. Checked the CRA forms and guides with 10 ordinary lookups. No new rates. After review, extended the missing box 220 check to gross rent and rental charges. Clarified which province codes are fine and why box 212 goes on T691 row 5.
+- Tested: Both type checks and all 5,766 tests passed with the independent returns and review fixes. A $100 partnership loss tipped the example into minimum tax by one cent. A $99 loss did not. I tried 1,176 pairs of large entries without a crash. The new tests cover a $9,214.64 difference, a $4,271.93 claim on line 40427 and an unsure rental loss beside a known gain.
+- Left or unclear: The fixes await review. The CRA wording also allows a reading that puts box 212 on T691 row 64 or 66. Earlier partnership loss claims still stop. If a CCA claim fits only before subtracting box 212, check with the CRA.
+
+### 2026-12-26 13:38 - #254 - Codex (gpt-6.2-sol) - independent returns
+- Did: Worked six 2025 Saskatchewan T5013 returns from the CRA forms through the refund or balance owing. Recorded the T691 exemption checks, both box 212 treatments and current-year T936 amounts in the README.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 803 monetary rows, four CPP month counts and the README totals. T691 row 95 was zero in all six returns.
+- Left or unclear: Comparison with the T5013 engine is pending integration.
+
+### 2026-12-26 13:55 - #30 - Opus 5.6 (coordinator)
+- Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
+- Tested: No code changed.
+- Left or unclear: Codex Astra is building the plan into the screens. Raj still gives the final OK on the design.
+
+### 2026-12-26 14:13 - #254 - Claude Opus 5.6 - reviewer
+- Did: reviewed the T5013 engine at e3c66898 against the 2025 forms and asked for two changes. Minimum tax can be missed when a slip shows boxes 117 and 040 but not 107, 110 or 220. The other boxes question refuses people with a province code beside rent. Agreed with box 212 on T691 row 5.
+- Tested: my own calculator matched 5,549 estimates through row 167, after I followed the engine and main in using zero for a negative line 42 on Schedule 8 Part 5. Tried 87,000 possible answers for the highest minimum tax rule. Compared 4,000 returns without a T5013 with main and found no differences. Tests caught 17 of 18 deliberate breaks. npm ci and all 5,764 tests passed.
+- Left or unclear: a test is missing for an unsure rental loss in box 151. Both changes need a builder and a second check. The CRA text allows another reading of box 212, worth up to $3,075 in my example. No CRA example was found.
+
+### 2026-12-26 14:19 - #254 - Claude Opus 5.6 - reviewer re-check
+- Did: checked the review fixes at 414a4e33 and approved them. Only the agreed changes are in. Both texts are right, and the new tests fail when the rules they cover are removed.
+- Tested: 3,000 returns near the minimum tax threshold against 66,925 possible answers, with every mix of boxes 040, 107, 110, 117, 212 and 220. No minimum tax was missed on a slip that shows rent. 1,500 ordinary returns were unchanged and none were stopped. 1,227 estimates matched my calculator through row 167. npm ci and all 5,766 tests passed.
+- Left or unclear: a slip with box 040 but no sign of rent still gets an estimate, which fits T4068. No CRA example confirms where box 212 goes on T691.

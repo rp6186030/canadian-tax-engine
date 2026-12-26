@@ -151,9 +151,18 @@ describe('the list of T1 lines that Form T691 names', () => {
     expect(pension.part1[17] ?? 0).toBe(0);
   });
 
+  test('12200 reaches signed row 1 through 23400 only for a partnership outside a tax shelter', () => {
+    // Notes 4 and 5 exclude an ordinary loss. Income of 100 less 15 is already on 23400.
+    const lines = { '23400': '85.00' };
+    const partner = check({ ...lines, '12200': '-15.00' });
+    expect(partner).toEqual(check(lines));
+    expect(partner.part1[1]).toBe($('85.00'));
+    for (const row of [8, 9, 10, 11]) expect(partner.part1[row]).toBeUndefined();
+  });
+
   // Line 23200 is restricted to repayments already taken off at 23400, with no add-back.
   // Lines 23600 and 26000 are rebuilt by row 1 without their floors, so they are not read.
-  test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '23200' && line !== '25600' && line !== '23600' && line !== '26000').map(([line]) => line))(
+  test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '12200' && line !== '23200' && line !== '25600' && line !== '23600' && line !== '26000').map(([line]) => line))(
     'line %s is used', line => {
       const lines = { '23400': '300000.00', '40400': '9000.00' };
       expect(check({ ...lines, [line]: '1234.00' })).not.toEqual(check(lines));

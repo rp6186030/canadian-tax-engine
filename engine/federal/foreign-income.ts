@@ -28,6 +28,13 @@ function properties(input: SupportedTaxInput) {
       source: path + '.foreignCountry', incomeFields: [path + '.box15'], taxField: path + '.box16',
     }] : [];
   });
+  const partners = input.t5013Slips.flatMap((s, i) => s.foreign.flatMap((f, j) => {
+    const path = `t5013Slips[${i}].foreign[${j}]`;
+    return f.box135 ? [{
+      country: f.country, treatyExempt: f.treatyExempt, income: f.box135, tax: f.box171 ?? ZERO, allocated: false,
+      source: path + '.country', incomeFields: [path + '.box135'], taxField: path + '.box171',
+    }] : [];
+  }));
   const other = input.foreignIncome.flatMap((entry, i) => {
     const path = `foreignIncome[${i}]`;
     return entry.interest || entry.dividends ? [{
@@ -35,7 +42,7 @@ function properties(input: SupportedTaxInput) {
       source: path + '.country', incomeFields: [path + '.interest', path + '.dividends'], taxField: path + '.taxPaid',
     }] : [];
   });
-  return [...trusts, ...slips, ...other];
+  return [...trusts, ...slips, ...partners, ...other];
 }
 
 // T691 Part 4 row 2 needs the income that bore tax, before T2209's net income ceiling.

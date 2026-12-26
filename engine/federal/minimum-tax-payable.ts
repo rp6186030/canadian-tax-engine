@@ -8,7 +8,7 @@ import type { MinimumTaxCheck } from './minimum-tax';
 import { copy, line, minus, part, plus } from './minimum-tax-lines';
 import { federalRates, show, type LineAmount } from './worksheet';
 
-export function additionalTax(draft: Draft, file: RateFile, check: MinimumTaxCheck, credits: LineAmount | null) {
+export function additionalTax(draft: Draft, file: RateFile, check: MinimumTaxCheck, credits: LineAmount | null, partnershipTax: boolean) {
   const basic = line(draft, 2, 7);
   const minimum = line(draft, 1, 103);
   if (basic.amount < ZERO) throw new UnsupportedError({
@@ -48,7 +48,7 @@ export function additionalTax(draft: Draft, file: RateFile, check: MinimumTaxChe
     const rates = federalRates(file, draft.taxYear);
     const income = foreign.money('2', 'Foreign non-business income (on which non-business income tax was paid to a foreign country (12))',
       check.part4[2]!, 'Income on which foreign tax was paid, before the T2209 income ceiling',
-      [{ input: 'foreignIncome' }, { input: 't3Slips' }, { input: 't5Slips' }]);
+      [{ input: 'foreignIncome' }, { input: 't3Slips' }, { input: 't5Slips' }, ...(partnershipTax ? [{ input: 't5013Slips' }] : [])]);
     const gain = check.part4[3] ? foreign.money('3', 'Non-taxable part of foreign capital gains included in adjusted taxable income (cannot be more than line 23 of Part 1)',
       check.part4[3], 'Eligible foreign gains from T3 slips, limited to Part 1 line 23', [{ input: 't3Slips' }, line(draft, 1, 23)]) : null;
     const full = plus(foreign, 4, 'Total foreign income: add lines 1 to 3 (if negative, enter "0")', income, gain);
