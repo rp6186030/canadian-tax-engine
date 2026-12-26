@@ -2,7 +2,7 @@ import { answerNone, type Page } from './answers';
 import { finish } from './entries';
 import { checks, choose, employeeResult, fresh, issues, order, pending, resize, slipSignature, steps, validEmployee, type Step } from './employee';
 import { keys } from './forms';
-import { listSignature } from './scope';
+import { confirmList, listSignature } from './scope';
 import { localCopy } from './storage';
 import { aboutYou, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
 import { btn, div, el, p } from './elements';
@@ -214,7 +214,8 @@ function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) 
   delete d.finished[page as Page];
   if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
-  else if (name === 'listReviewed') s.list = checked && opened ? listSignature(s.chosen) : '';
+  else if (name === 'listReviewed') s.list = confirmList(s.chosen, checked, opened,
+    app.querySelector<HTMLInputElement>('input[type=search]')!.value);
   else if (name.startsWith('slip-')) {
     const index = Number(name.slice(5));
     if (checked && keys.some(key => !byName('t4Slips.' + index + '.' + key))) {

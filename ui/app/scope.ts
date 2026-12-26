@@ -1,14 +1,15 @@
+import { seniorBirthYear, turningSeventy } from '../../engine/input/sections/seniors';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { groups } from '../design/catalog.mjs';
 import { sections, topics } from '../design/scope.mjs';
 import { ids, type Draft } from './answers';
-import { help } from './topic-help';
+import { help, names, split } from './topic-help';
 import review from './scope-review.json';
 
 export const residence = 'livedOutsideSaskatchewanAtEndOf2024';
-export const categories = { ...groups, 'Other income, claims and special taxes': topics };
-export const titles: Record<string, string> = Object.assign({}, ...Object.values(categories));
+export const categories = { ...groups, 'Other income, claims and special taxes': { ...topics, ...split } };
+export const titles: Record<string, string> = Object.assign({}, ...Object.values(categories), names);
 export const topicText = (id: string) => titles[id] + (help[id] ? ' — ' + help[id] : '');
 export const statement = 'I read the whole list. Nothing else on it applied to me in 2025.';
 export const listSignature = (chosen: string[]) => JSON.stringify([statement, chosen,
@@ -23,6 +24,15 @@ export function reviewed() {
     return routed.filter(key => key === id).length === 1 && row?.ask === QUESTIONS[id].ask &&
       (!('id' in row) || (Object.hasOwn(titles, row.id) && row.topic === topicText(row.id)));
   });
+}
+
+// T1135 is always a separate decision, even without foreign income.
+const foreign = 'foreignPropertyReporting';
+const routing = [...sections.map(group => ({ ...group, ids: group.ids.filter(id => id !== foreign) })),
+  { title: 'Foreign property · T1135', when: 'always', ids: [foreign] }];
+
+export function confirmList(chosen: string[], checked: boolean, opened: boolean, search: string) {
+  return checked && opened && !search.trim() ? listSignature(chosen) : '';
 }
 
 export type CheckGroup = { title: string; ids: QuestionId[] };
@@ -41,7 +51,7 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
     active.add('t5Dividends'); // Ask the minor directly, even if no T5 was chosen.
   }
   if (has('t4Slips')) {
-    if (marked('box38', 'box39', 'box41', 'box90', 'box91', 'box92')) active.add('optionBoxes');
+    if (marked('box38', 'box39', 'box41', 'box86', 'box90', 'box91', 'box92')) active.add('optionBoxes');
     if (marked('box46')) active.add('payrollGift');
     if (marked('box20', 'box52', 'box66', 'box67')) active.add('t4aSlips');
     if (marked('box66', 'box67')) active.add('rrsp');
@@ -51,8 +61,13 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
     if (Object.entries(v).some(([key, val]) =>
       key.endsWith('.box28.cppQpp') && val === 'true')) active.add('cppElection');
   }
+  const birth = Number(v.birthYear);
+  if (has('work') && ((birth >= turningSeventy && birth <= seniorBirthYear) || has('t4aP'))) active.add('cppElection');
+  if (has('employmentExpenses', 'otherDues', 't5013Slips', 'extraPay') ||
+      v['questions.employmentExpenses'] === 'true' || v['questions.otherLine10400Income'] === 'true')
+    active.add('employeeGstRebate');
   const pages: CheckGroup[][] = [];
-  for (const group of sections) {
+  for (const group of routing) {
     // A previous direct answer still belongs on the page, even if an edit
     // removed its trigger. A list confirmation can never replace it.
     if (!group.ids.some(id => v['questions.' + id] !== undefined) &&

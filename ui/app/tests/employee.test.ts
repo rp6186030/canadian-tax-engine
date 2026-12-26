@@ -66,6 +66,10 @@ test('reject broken saved copies and never calculate from a stale confirmation',
   const s = complete();
   for (const change of [{ version: 1 }, { draft: {} }, { place: 'constructor' }, { chosen: [] }, { slips: [] },
     { chosen: ['t4Slips', 'unknown'] }, { result: {} }]) expect(validEmployee({ ...s, ...change })).toBe(false);
+  const previous = s.checked;
+  s.checked = '';
+  expect(employeeResult(s)).toBeUndefined();
+  s.checked = previous;
   s.slips[0] = '';
   expect(employeeResult(s)).toBeUndefined();
   s.slips[0] = slipSignature;

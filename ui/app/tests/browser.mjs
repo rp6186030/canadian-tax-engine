@@ -117,6 +117,7 @@ async function run(file, width, stop = false) {
     await radio('questions.employmentIncomeNotOnT4');
     while (await page.locator('.scope-group').count()) {
       await fit();
+      if (await field('questions.foreignPropertyReporting').count()) await radio('questions.foreignPropertyReporting');
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
       await next();
     }
@@ -269,6 +270,7 @@ async function corrections() {
     await go('skip');
     await radio('questions.employmentIncomeNotOnT4');
     while (await page.locator('.scope-group').count()) {
+      if (await field('questions.foreignPropertyReporting').count()) await radio('questions.foreignPropertyReporting');
       for (const button of await page.locator('button[data-go^="none:"]').all()) await button.click();
       await next();
     }

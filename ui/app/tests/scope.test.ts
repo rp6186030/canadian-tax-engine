@@ -1,7 +1,8 @@
 import { test, expect } from 'vitest';
 import { QUESTIONS } from '../../../engine/input/scope';
 import { newDraft, ids } from '../answers';
-import { lastChecks, listSignature, reviewed, scopeValues, topicText } from '../scope';
+import { help } from '../topic-help';
+import { confirmList, lastChecks, listSignature, reviewed, scopeValues, topicText } from '../scope';
 import report from '../scope-review.json';
 
 test('every live question and its covering topic match the line-by-line review', () => {
@@ -23,7 +24,8 @@ test('only the exact confirmed list covers inapplicable questions, without chang
   expect(scopeValues(draft, [...chosen, 'rrsp'], signature)).toBeUndefined();
   const values = scopeValues(draft, chosen, signature)!;
   expect(lastChecks(draft, chosen)).toHaveLength(4);
-  expect(Object.keys(values)).toHaveLength(84);
+  expect(Object.keys(values)).toHaveLength(83);
+  expect(values['questions.foreignPropertyReporting']).toBeUndefined();
   expect(values['questions.otherIncome']).toBeUndefined();
   expect(values['questions.livedOutsideSaskatchewanAtEndOf2024']).toBeUndefined();
   expect(draft.values).toEqual({});
@@ -44,7 +46,38 @@ test('a direct answer survives removal of the box that first triggered its quest
   expect(scopeValues(draft, chosen, listSignature(chosen))!['questions.donations']).toBe('true');
 });
 
+test('the list requires More and an empty search, including after a reviewed wording change', () => {
+  const chosen = ['t4Slips'];
+  const signature = confirmList(chosen, true, true, '');
+  expect(confirmList(chosen, true, false, '')).toBe('');
+  expect(confirmList(chosen, true, true, 'rrsp')).toBe('');
+  const row = report.rdspIncome;
+  const before = help.rdspRepayment!;
+  const old = row.topic;
+  try {
+    help.rdspRepayment = 'New wording';
+    expect(reviewed()).toBe(false);
+    row.topic = topicText(row.id);
+    expect(reviewed()).toBe(true);
+    expect(scopeValues(newDraft(), chosen, signature)).toBeUndefined();
+  } finally { row.topic = old; help.rdspRepayment = before; }
+});
+
+test('age, expenses and rebate answers trigger direct checks', () => {
+  const d = newDraft();
+  const direct = (...chosen: string[]) => lastChecks(d, chosen).flat().flatMap(g => g.ids);
+  for (const year of ['1955', '1958', '1960']) {
+    d.values.birthYear = year;
+    expect(direct('t4Slips')).toContain('cpt30ElectionOrRevocation');
+  }
+  for (const topic of ['otherDues', 'employmentExpenses', 't5013Slips', 'employeeGstRebate'])
+    expect(direct('t4Slips', topic)).toContain('gstHstRebate');
+  d.values['questions.otherLine10400Income'] = 'true';
+  expect(direct('t4Slips')).toContain('gstHstRebate');
+});
+
 test.each([
+  ['box86', 'securityOptions'], ['box42', 'gstHstRebate'], ['box77', 'gstHstRebate'],
   ['box46', 'donations'], ['box52', 'pensionIncome'], ['box38', 'securityOptions'],
   ['box44', 'gstHstRebate'], ['box67', 'rrspTransfer'], ['box77', 'employmentExpenses'],
   ['box28.cppQpp', 'cpt20Election'], ['birthYear', 'minorT5Dividends'], ['maritalStatus', 'partnerApart'],

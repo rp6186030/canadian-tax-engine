@@ -4,6 +4,7 @@
 #list .item small { margin: 0 0 12px 33px; }
 #list .item[hidden], [hidden] { display: none; }
 #list .check { align-items: baseline; }
+#list .item .topic-help { display: block; margin: 4px 0 0; font-weight: normal; }
 #list .check span { flex: 1; min-width: 0; }
 .total { display: block; overflow-wrap: anywhere; }
 [aria-invalid=true] { outline: 2px solid #a32419; }

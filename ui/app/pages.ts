@@ -3,7 +3,8 @@ import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { DENTAL_CODES, EMPLOYMENT_PROVINCES, OTHER_BOX_QUESTION, T4_AMOUNTS_HELP, T4_OPTIONS_HELP } from '../../engine/input/sections/t4';
 import { checks, common, entered, exemptions, more, pending, provinces, slipSignature, steps, type Employee } from './employee';
-import { categories, listSignature, residence, statement, titles, topicText } from './scope';
+import { help } from './topic-help';
+import { categories, listSignature, residence, statement, titles } from './scope';
 import { boxes, yearPages } from './labels';
 import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
 
@@ -74,12 +75,17 @@ export function picker(s: Employee, opened: boolean) {
   const selected = s.chosen.map(id => div('item', tick('suggest-' + id,
     id === 't4Slips' ? 'Employment income · T4' : titles[id]!, true),
     id !== 't4Slips' && el('small', { role: 'alert' }, 'Not in the app yet. BrightTax cannot give an estimate with this topic.')));
+  const topic = (id: string) => {
+    const label = tick('topic-' + id, titles[id]!, s.chosen.includes(id));
+    if (help[id]) label.querySelector('span')!.append(el('small', { class: 'topic-help' }, help[id]!));
+    return label;
+  };
   const list = details('More · Add something else',
     el('label', { class: 'field' }, el('b', {}, 'Find a slip or claim'), el('input', { type: 'search', placeholder: 'Try T4, tuition or rent' })),
     p('Read the whole list. Include anything you are unsure about, even if you received no slip.'),
     el('div', { id: 'list' }, ...Object.entries(categories).map(([group, items]) =>
       el('section', {}, h2(group), ...Object.keys(items).map(id => div('item',
-        tick('topic-' + id, topicText(id), s.chosen.includes(id)),
+        topic(id),
         id !== 't4Slips' && el('small', {}, 'Not in the app yet')))))));
   list.open = opened;
   const confirm = tick('listReviewed', statement, s.list === listSignature(s.chosen));
@@ -123,7 +129,11 @@ export function last(s: Employee, part: number) {
     ...pages[part]!.map(({ title, ids }, i) =>
       el('section', { class: 'scope-group' }, i ? h2(title) : h1(title),
         !i && p('Answer each question or choose “None of these apply to me” for a whole group.', 'lead'),
-        ...ids.map(id => question('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id])),
+        ...ids.flatMap(id => [
+          id === 'foreignPropertyReporting' && p('For Form T1135, count the total cost at any one time, even for property you still own. Include foreign bank accounts and non-registered foreign shares held through a Canadian broker.'),
+          id === 'cpt30ElectionOrRevocation' && p('Include an earlier election still in effect or a midyear stop or restart, even if box 28 is blank.'),
+          question('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]),
+        ]),
         ids.length > 1 && btn('None of these apply to me', 'none:' + i, 'outline')))];
 }
 
