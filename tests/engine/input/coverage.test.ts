@@ -48,7 +48,7 @@ const WORKED_OUT = [
   'T1 11600', 'T1 21000', // T1032
   'T1 11500', 'T1 31400', 'SK428 58360', // private pensions and annuities
   'T1 11300', 'T1 11400', 'T1 11410', 'T1 14600', 'T1 23200', 'T1 30100', 'SK428 58080', 'SK428 58220',
-  'T1 12599', 'T1 12600', // Form T776, sole owner
+  'T1 12599', 'T1 12600', // Form T776, sole owners and co-owners
   'T1 23100', // T1223
   'T1 22900', // T777 and T4 box 77
   'T1 45700', // employee GST370
@@ -125,6 +125,31 @@ describe('every printed line has an owner', () => {
     }));
     expect([...used].filter(line => !WORKED_OUT.includes(line))).toEqual([]);
     expect(WORKED_OUT.filter(line => /\d{5}$/.test(line) && !used.has(line))).toEqual([]);
+  });
+  // Home sales reuse T1 12700, so require the supporting forms too.
+  test('the hand-worked home sales cover the designation, partial exemption and investment land', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('home-sale/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['Schedule 3 17900', 'Schedule 3 13599', 'Schedule 3 13800', 'Schedule 3 15800',
+      'T2091(IND) 9955', 'T2091(IND) 9954', 'T2091(IND) 9956', 'T2091(IND) 54'].filter(line => !used.has(line))).toEqual([]);
+  });
+  // T1 12599 and 12600 are also used by sole owners. Check the shared rental rows separately.
+  test('the hand-worked co-owned rentals cover T776 shares, extra expenses and CCA', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('co-owned-rental/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, part, line } of lines) {
+        if (form === 'T776' && (!part || /^Rental [0-9]+$/.test(part))) used.add(line);
+      }
+    }
+    expect(words('2 9945 3 5 9936 9946').filter(line => !used.has(line))).toEqual([]);
   });
   // Part D reuses T1 21400, so the printed-line check alone cannot see it.
   test('the hand-worked study returns cover T778 Part D with and without Part C', () => {

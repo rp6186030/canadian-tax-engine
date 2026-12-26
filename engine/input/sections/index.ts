@@ -22,6 +22,7 @@ import { multigenerationalRenovations } from './multigenerationalRenovations';
 import { adoptions } from './adoptions';
 import { canadaWorkersBenefit } from './canadaWorkersBenefit';
 import { businessInvestmentLoss } from './businessInvestmentLoss';
+import { homeSales } from './homeSales';
 import { capitalGains } from './capitalGains';
 import { restrictedFarmLosses } from './restrictedFarmLosses';
 import { nonCapitalLosses } from './nonCapitalLosses';
@@ -74,7 +75,7 @@ export const SECTIONS = {
   educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers, homeAccessibility, adoptions,
   skHomeRenovation, skFertility, disabilityAmount, disabilitySupports, donations,
   multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
-  clergyResidence, movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains,
+  clergyResidence, movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, homeSales,
   businessInvestmentLoss, nonCapitalLosses, restrictedFarmLosses, netCapitalLosses, supportPayments,
 } as const;
 export type SectionId = keyof typeof SECTIONS;

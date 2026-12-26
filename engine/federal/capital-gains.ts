@@ -6,6 +6,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { cents, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import type { RateFiles } from '../rate-file';
+import { homeSaleRows } from './home-sale';
 import { businessInvestmentReduction } from './business-investment-loss';
 import { addLines, federalRates, show, worksheet, type LineAmount } from './worksheet';
 
@@ -28,10 +29,10 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   const boxes = input.t5Slips.flatMap(({ box18 }, i) => box18 === null ? [] : [{ input: `t5Slips[${i}].box18`, amount: box18 }]);
   const trusts = input.t3Slips.flatMap(({ box21 }, i) => box21 === null ? [] : [{ input: `t3Slips[${i}].box21`, amount: box21 }]);
   const reduction = businessInvestmentReduction(draft, input.businessInvestmentLoss);
-  if (!entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
-  const field = entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
+  if (!input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
+  const field = input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
   const sheet = worksheet(input.taxYear, 'Schedule 3', undefined, draft.lines);
-  const totals: LineAmount[] = [];
+  const totals = homeSaleRows(input.homeSales, files.federal, sheet);
   for (const [type, proceedsLine, gainLine] of groups) {
     const sales = entries.flatMap((d, i) => {
       if (d.type !== type) return [];
@@ -49,9 +50,13 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
       sales.map(d => `${show(d.proceeds)} minus ${show(d.adjustedCostBase)} minus ${show(d.outlaysAndExpenses)} = ${show(d.gain)}`).join('. '),
       [proceeds, ...sales.flatMap(d => [{ input: d.path + '.adjustedCostBase' }, { input: d.path + '.outlaysAndExpenses' }])]));
   }
+  // Part 3 adds rows 4, 5, 6, 7 and 9 in printed order.
+  totals.sort((a, b) => Number(a.ref.line) - Number(b.ref.line));
   const totalLabel = 'Total gains or losses of qualified properties and other properties';
   checked(totals.reduce((sum, d) => sum + BigInt(d.amount), 0n), field);
   const row11 = totals.length ? addLines(sheet, '11', totalLabel, totals)
+    : input.homeSales.length ? sheet.money('11', totalLabel, ZERO, 'The principal residence designation covers the entire gain',
+      [{ ref: { form: 'Schedule 3', line: '17900' } }])
     : sheet.money('11', totalLabel, ZERO, 'No dispositions entered, so zero', [{ input: 'capitalGains' }]);
 
   // Rows 13, 20 and 25 stay blank. The scope questions refuse those cases.
