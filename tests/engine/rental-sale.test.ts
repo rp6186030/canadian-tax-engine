@@ -221,10 +221,91 @@ test('gross price decides Calculation A, fees reduce CCA proceeds and the separa
   expect(a.amount('9924', 'Area F')).toBe(2000000);
   expect(a.schedule('13800')).toBe(-5000);
   expect(a.schedule('19900')).toBe(-2500);
-  expect(run([one({ proceeds: '89999.99', sellingExpenses: '0.01' })])).toEqual({ status: 'unsupported', reasons: [{
-    field: path + '.sellingExpenses', code: 'RENTAL_DEEMED_COSTS', cra: 'Guide T4036, Calculation A line 13 and Area E',
-    message: 'The CRA calculation moves part of the land price to the building. Ask the CRA how to treat the building selling costs in this case.',
+  // One cent below UCC, shift one cent before deducting one cent. Land keeps 4,999.99.
+  const moved = estimate([one({ proceeds: '89999.99', sellingExpenses: '0.01' })]);
+  expect(moved.amount('13', table)).toBe(9000000);
+  expect(moved.amount('9948')).toBe(1);
+  expect(moved.schedule('13800')).toBe(499999);
+});
+
+test('T4037 UCC uses the deemed price less the commission once, with separate land costs', () => {
+  // T4036 lines 8/12/13: min(80,000 + 25,000 - 20,000, 90,000) = 85,000.
+  // T776: 90,000 - (85,000 - 1,000) = 6,000 loss. S3 land 20,000 - 20,000 - 200 = -200.
+  // Rent 36,000 - 6,000 = 30,000. T1: 4,350 - 2,338.71. SK428: 3,150 - 2,046.56.
+  const a = estimate([one({ proceeds: '80000.00', land: { ...land, sellingExpenses: '200.00' } })], { grossRents: '36000.00' });
+  const e = check(a.result, detail);
+  e('3', 8400000, 'Proceeds of disposition (should not be more than the capital cost)',
+    'Add the lesser of capital cost and proceeds less selling expenses for each item', input(row + '.class'), conditions,
+    at('capitalCost'), from('13', table), at('sellingExpenses'), at('meetsConditions'));
+  e('5', 8400000, 'Rental portion (col. 3 minus col. 4)', 'Column 3. No personal use', from('3', detail), conditions);
+  check(a.result, 'Area E')('9928', 8400000, 'Total building dispositions in the year: Total of column 5', '$84,000.00', from('5', detail));
+  check(a.result, 'Area F')('9924', 2000000, 'Total proceeds from all land dispositions in the year', '$20,000.00', from('16', table));
+  const col = check(a.result, area);
+  col('5', 8400000, 'Proceeds of dispositions in the year (see Areas D and E below)', 'Rental part from Area E, column 5', from('5', detail));
+  col('7', 600000, 'UCC after additions and dispositions', 'Opening balance plus purchases minus proceeds', from('2', area), from('5', area));
+  const main = check(a.result);
+  main('9948', 600000, 'Terminal loss (co-owners: enter your share of the amount)',
+    'Terminal losses from positive amounts in Area A column 7 with no property left', from('7', area), left);
+  main('5', 3000000, 'Subtotal', '$36,000.00 minus $6,000.00', from('4'), from('9948'));
+  main('6', 3000000, 'Net income (loss)', '$30,000.00 minus $0.00', from('5'), from('9936'));
+  main('9946', 3000000, 'Your net income (loss)', 'Amount 6 for a sole owner', from('6'));
+  const s3 = check(a.result, undefined, 'Schedule 3');
+  s3('13599', 10500000, 'Total proceeds of disposition', '$85,000.00 + $20,000.00',
+    at('yearAcquired'), from('13', table), at('meetsConditions'), from('16', table));
+  s3('13800', -20000, 'Total gain or loss', '$85,000.00 minus $100,000.00 minus $1,000.00, not below zero = $0.00. $20,000.00 minus $20,000.00 minus $200.00 = -$200.00',
+    from('13599', undefined, 'Schedule 3'), at('capitalCost'), at('sellingExpenses'), at('land.adjustedCostBase'), at('land.sellingExpenses'));
+  expect(a.schedule('19900')).toBe(-10000);
+  absent(a.result, '12700', 'T1');
+  expect(a.t1('12600')).toBe(3000000);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 311473 });
+});
+
+test('selling costs can exceed the original price by up to the land gain transferred', () => {
+  // Calculation A: 80,000 + 5,000 = 85,000. Costs up to 85,000 leave at least zero in Area E.
+  const sale = (sellingExpenses: string) => one({ proceeds: '80000.00', sellingExpenses });
+  const rent = { grossRents: '90000.00' };
+  for (const [cost, net] of [['79999.99', 500001], ['80000.00', 500000], ['80000.01', 499999],
+    ['84999.99', 1], ['85000.00', 0]] as const) {
+    const a = estimate([sale(cost)], rent);
+    expect(a.amount('9928', 'Area E')).toBe(net);
+    expect(a.amount('9948')).toBe(9000000 - net);
+    expect(a.t1('12600')).toBe(net);
+  }
+  expect(run([sale('85000.01')], rent)).toEqual({ status: 'unsupported', reasons: [{
+    field: path + '.sellingExpenses', code: 'RENTAL_SALE_COSTS', cra: 'Guide T4036, Calculation A line 13 and Area E',
+    message: 'Selling costs exceed the building proceeds after any land adjustment. Ask the CRA how to report these costs.',
   }] });
+  expect(run([soldAt('80000.00', { sellingExpenses: '80000.01' })])).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'RENTAL_SALE_COSTS' }],
+  });
+});
+
+test('a deemed building price with selling costs leaves the land gain that triggers minimum tax', () => {
+  // Building 80,000 + 10,000 moved - 1,000 fees leaves 1,000 loss, covered by rent.
+  // Land 370,769.53 - 10,000 moved - 20,000 ACB - 200 fees = 340,569.53. Half = 170,284.77.
+  // T1: 20,081.25 + 55,534.77 × 26% - 2,338.71 = 32,181.58 after rounding.
+  // T691: (340,569.53 - 177,882) × 20.5% - 1,169.36 = 32,181.58. Next cent gives 32,181.59.
+  // SK428: 18,024.49 + 17,534.77 × 14.5% - 2,046.56 = 18,520.47. Row 68 adds half the excess, rounded.
+  const sale = (proceeds: string) => estimate([one({ proceeds: '80000.00', land: { ...land, proceeds, sellingExpenses: '200.00' } })],
+    { grossRents: '1000.00' });
+  const tie = sale('370769.53');
+  expect(tie.t1('41700')).toBe(3218158);
+  expect(tie.t1('42800')).toBe(1852047);
+  expect(tie.outcome).toEqual({ kind: 'balanceOwing', amount: 5070205 });
+  expect(minimum(tie.result, '340569.53').part5[11]).toBe(0);
+  const a = sale('370769.54');
+  expectMinimumTax(a, 1);
+  expect(a.amount('9948')).toBe(100000);
+  expect(a.t1('12600')).toBe(0);
+  expect(a.schedule('19700')).toBe(34056954);
+  expect(a.t1('12700')).toBe(17028477);
+  check(a.result, 'Part 1', 'T691')('6', 17028477,
+    'Net income from rental and leasing property before CCA and carrying charges (if negative, enter "0") (3)',
+    '$0.00 plus $0.00 plus $340,569.54 times 50% for rental gains, not below zero',
+    from('12600', undefined, 'T1'), from('5', 'Part 1', 'T691'), input(list), rate('capitalGainsInclusionRate'));
+  expect(a.t1('41700')).toBe(3218159);
+  expect(a.t1('42800')).toBe(1852048);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 5070207 });
 });
 
 test('a pool keeps its balance but a separate class can end', () => {

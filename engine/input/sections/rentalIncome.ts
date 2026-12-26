@@ -207,7 +207,7 @@ export const rentalIncome: Section<Rental | null> = {
     const sold = new Set<number>();
     for (const [i, row] of entry.cca?.classes.entries() ?? []) {
       if (!row.sales) continue;
-      const reasons = saleReasons(row.sales, path + '.cca.classes[' + i + ']');
+      const reasons = saleReasons(row, path + '.cca.classes[' + i + ']');
       if (reasons.length) return reasons;
       sold.add(row.sales.rentalGroup - 1);
     }

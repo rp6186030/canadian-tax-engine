@@ -2,8 +2,8 @@
 import type { Parcel } from '../input/sections/farmLandSales';
 import { EntryError } from '../entry-error';
 import { equipment, type Property, type RentalCca } from '../input/sections/rentalCca';
-import type { RentalSale } from '../input/sections/rentalSales';
-import { cents, multiplyDivide, ZERO, type Cents } from '../money';
+import { excessSellingCosts, rentalCostAmount, type RentalSale } from '../input/sections/rentalSales';
+import { cents, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { UnsupportedError } from '../unsupported-error';
@@ -38,18 +38,14 @@ function prices(s: RentalSale, row: Property, field: string, sheet: Worksheet) {
   const input = (key: string) => ({ input: s.path + '.' + key });
   const ordinary = { asset: { amount: s.proceeds, source: input('proceeds') },
     land: s.land && { amount: s.land.proceeds, source: input('land.proceeds') } };
-  if (!s.land || s.proceeds >= s.capitalCost) return ordinary;
-  const ucc = checkedRental(BigInt(row.openingUcc) + BigInt(row.additions), field);
-  const pool = row.sales?.classCapitalCost;
-  const cost = pool ? multiplyDivide(ucc, s.capitalCost, pool) : ucc;
-  if (s.proceeds >= cost) return ordinary;
+  const cost = rentalCostAmount(row, s);
+  if (!s.land || cost === null) return ordinary;
+  if (cost === 'overflow') throw new EntryError(field, 'A total on Form T776 is too large. Check your rental amounts.');
 
   const { asset, land } = calculationA(sheet, s, s.land, s.path + '.land', field, cost,
-    pool ? [input('capitalCost'), { input: field + '.classCapitalCost' }] : []);
-  if (asset.amount > s.proceeds && s.sellingExpenses) throw new UnsupportedError({
-    code: 'RENTAL_DEEMED_COSTS', field: s.path + '.sellingExpenses', cra: 'Guide T4036, Calculation A line 13 and Area E',
-    message: 'The CRA calculation moves part of the land price to the building. Ask the CRA how to treat the building selling costs in this case.',
-  });
+    row.sales?.classCapitalCost ? [input('capitalCost'), { input: field + '.classCapitalCost' }] : []);
+  // T4037, UCC definition. Area E deducts expenses once from actual or deemed proceeds.
+  if (s.sellingExpenses > asset.amount) throw new UnsupportedError(excessSellingCosts(s, asset.amount));
   return { asset: { amount: asset.amount, source: asset }, land: { amount: land.amount, source: land } };
 }
 

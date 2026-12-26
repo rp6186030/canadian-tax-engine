@@ -117,8 +117,11 @@ export function buildingReason(row: BuildingClass, path: string) {
   }
 }
 
-// T4002 Calculation A line 9. When the class closes, all costs are already known.
-export function costAmount(row: BuildingClass, sale: Building) {
+type SalePrice = Pick<Building, 'proceeds' | 'capitalCost'>;
+type Balance = Pick<BuildingClass, 'openingUcc' | 'additions'>;
+
+// T4002 and T4036 Calculation A line 9. When the class closes, all costs are already known.
+export function costAmount(row: Balance & { classCapitalCost: Cents | null; dispositions: readonly SalePrice[] }, sale: SalePrice) {
   if (sale.proceeds >= sale.capitalCost) return null;
   const ucc = BigInt(row.openingUcc) + BigInt(row.additions);
   if (!ucc) return null;

@@ -1,5 +1,7 @@
 // T776 E (25), Schedule 3 Parts 1 and 3, T4036 Chapter 4. See docs/rental-sale-2025.md.
 import { earlierLandGains } from './buildingSaleQuestions';
+import { costAmount } from './farmBuildings';
+import type { Property } from './rentalCca';
 import federal from '../../../data/2025/federal.json';
 import type { Cents } from '../../money';
 import type { Obj, Reader } from '../reader';
@@ -89,8 +91,22 @@ export function readRentalSales(reader: Reader, obj: Obj, path: string, building
   return { dispositions, hasPropertyAtYearEnd, rentalGroup, classCapitalCost };
 }
 
+export function rentalCostAmount(row: Property, sale: RentalSale) {
+  return sale.land && row.sales ? costAmount({ ...row, ...row.sales }, sale) : null;
+}
+
 const cra = 'Form T776, Guide T4036 Chapter 4 and Schedule 3';
-export function saleReasons(sales: RentalSales, path: string) {
+export function excessSellingCosts(s: RentalSale, price: Cents) {
+  const moved = price > s.proceeds;
+  return reasonAt(s.path + '.sellingExpenses', { code: 'RENTAL_SALE_COSTS',
+    cra: moved ? 'Guide T4036, Calculation A line 13 and Area E' : cra,
+    message: moved ? 'Selling costs exceed the building proceeds after any land adjustment. Ask the CRA how to report these costs.'
+      : 'Selling costs exceed the price of the building or equipment. Ask the CRA how to report these costs on Form T776.' });
+}
+
+export function saleReasons(row: Property, path: string) {
+  const sales = row.sales;
+  if (!sales) return [];
   if (sales.dispositions.length > 1 && sales.dispositions[0]?.land) return [reasonAt(path + '.dispositions', {
     code: 'RENTAL_BUILDING_POOL', cra, message: 'BrightTax covers one building sale per pool. Use separate rows only for buildings in separate classes. Check the sale order and balances with the CRA.',
   })];
@@ -98,8 +114,8 @@ export function saleReasons(sales: RentalSales, path: string) {
     if (!s.meetsConditions) return [reasonAt(s.path + '.meetsConditions', { code: 'RENTAL_SALE_CONDITIONS', cra,
       message: 'Check the sale conditions and your share of the costs and price with the CRA. BrightTax cannot estimate a sale outside these conditions. Keep the sale in your return even if you claimed no depreciation.' })];
     if (!s.held365Days && !s.lifeEvents.length) return [flippedProperty(s.path + '.lifeEvents')];
-    if (s.sellingExpenses > s.proceeds) return [reasonAt(s.path + '.sellingExpenses', { code: 'RENTAL_SALE_COSTS', cra,
-      message: 'Selling costs exceed the price of the building or equipment. Ask the CRA how to report these costs on Form T776.' })];
+    // If the land price can move, check the costs against line 13 instead.
+    if (s.sellingExpenses > s.proceeds && rentalCostAmount(row, s) === null) return [excessSellingCosts(s, s.proceeds)];
   }
   return [];
 }
