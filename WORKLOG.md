@@ -2012,3 +2012,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added farm land sales, the deduction on line 25400, Forms T936 and T657 and row 87 of Form T691. Added reminders for earlier amounts, unused claims and the Saskatchewan credit.
 - Tested: Both type checks and 5,658 tests passed. The 45 new tests cover the questions, amounts, sources, cent limits, losses, benefits and minimum tax. Only the expected coverage check for line 25400 failed.
 - Left or unclear: Add the independent returns and review the work. When joining #251, include both 25400 and the treaty part of 25600 in the T1A check. The Saskatchewan credit still needs Form T1237.
+### 2026-12-26 12:56 - #250 - Codex (gpt-6.2-sol) - independent returns
+- Did: Worked six Saskatchewan farm land returns from the 2025 CRA forms. Wrote out the parcel sales, the three deduction limits, the Saskatchewan credit note, and the two minimum tax calculations through federal and Saskatchewan tax.
+- Tested: npm ci, both type checks and all 29 format tests passed. The format test checks the top-level returns. A separate integer-cent script checked the six new files directly, including 1,605 amounts and six CPP month counts.
+- Left or unclear: The returns are ready for the builder's engine comparison. The Saskatchewan farm and small business credit is outside the calculation scope.
