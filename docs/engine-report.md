@@ -11,16 +11,16 @@ This report describes `main` at commit 79a4aa5. Anything merged later is not cov
 | Returns | What is compared |
 | --- | --- |
 | 32 | All recorded amounts and counts, to the cent. A line only one side wrote down must be zero |
-| 490 | The lines chosen by the agent that worked the return out, always including the final refund or balance, to the cent. A line left out of the return is not checked |
+| 490 | The lines chosen by the agent that worked the return out, always including the final refund or balance, to the cent. Tax lines left out of the saved answers are not checked. Where the return has benefit answers, all benefit lines are compared. |
 | 11 | Only that the engine refuses to give a number, because minimum tax is owed. The hand-worked minimum tax rows are not compared |
 
 **A second calculator agrees.** Codex wrote a separate calculator in Python from the CRA forms (`tools/mixed-check`). It shares no code with the engine. Opus ran it with its own seed (777461) on the latest version of the engine:
 
 | Check | Result |
 | --- | --- |
-| The 533 hand-worked returns, 58,493 values | No differences |
-| 12,000 random returns that mix several parts each | No differences in amounts or refusals |
-| 1,200 couples, with both returns worked together | No differences, and each pair adds up |
+| Python calculator compared with the saved answers for all 533 returns | All 58,493 recorded amounts, counts and ratios matched |
+| 12,000 random returns that mix several parts each | The refund or balance, the lines compared and the checked refusal reasons agreed |
+| 1,200 couples, with both returns worked together | The checks also agreed on amounts that have to match across the partners' returns, such as the pension split |
 
 Each part since December 24 was added to this calculator after it was merged, and the whole check was run again with new random returns.
 
@@ -38,9 +38,9 @@ The first 18 returns did not catch it because none had dues that large. Similar 
 
 ## Mistakes the reviews caught
 
-These were fixed before the part was merged:
+Reviews and mixed checks found these mistakes. The fixes are included in this report's engine version.
 - **Canada workers benefit, disability:** in a test, two answers that contradict each other gave $843 too much. Contradicting answers now get no number.
-- **Canada workers benefit, students:** in a test, a full-time student could be shown up to $2,476 they may not qualify for. The question asks about more than 13 weeks of full-time study, but the tuition slip counts months. So someone who confirms they qualify but enters 4 to 7 full-time months now gets a reminder, and someone with 8 or more months gets no number. This is a project safeguard, not a CRA rule. It also stops the rare person whose short courses total 13 weeks or less.
+- **Canada workers benefit, students:** in a test, a full-time student could be shown up to $2,476 they may not qualify for. The question asks about more than 13 weeks of full-time study, but the tuition slip counts months. When someone claims the benefit without an eligible child for that claim, 4 to 7 reported full-time months prompt a reminder and 8 or more stop the estimate. This is a project safeguard, not a CRA rule. It also stops the rare person whose short courses total 13 weeks or less.
 - **RRSP contributions before a withdrawal:** nothing asked about money put into an RRSP less than 90 days before a home buyer or lifelong learning withdrawal. In a test this showed a $915.54 refund instead of $558.06 owing. There is now a question.
 - **Investment expenses:** the question let someone claim interest on borrowed money they had taken back out and spent on themselves.
 - **Returns without a T4:** some claims stopped the program instead of giving an answer.
@@ -55,11 +55,11 @@ These were fixed before the part was merged:
 - **Child care of a student couple:** a new reminder led the lower earner to a refusal.
 - **Wrong refusals:** several questions turned away ordinary people, such as couples apart only for work or school, parents who receive ordinary child support, and children with a short illness.
 
-Most mistakes in the later parts were in the questions, not the math. A truthful person could read a question the wrong way and enter the wrong thing. This is the most likely place for the next mistake, and it can only be tested fully with real people using the screens.
+Most mistakes in the later parts were in the questions, not the math. A truthful person could read a question the wrong way and enter the wrong thing. Testing the screens with real people can show which questions are still easy to misunderstand.
 
 ## The first 18 returns
 
-Codex worked these out from the CRA forms without opening the engine. Gemini reworked returns 05, 07, 12, 14, 16 and 18 from the entries alone, without seeing Codex's answers. All 922 amounts they both wrote down agree. As the reviewer, Gemini then recalculated the other 12 returns with its own script. All 1,711 amounts agree, so every amount has been worked out by two agents.
+Codex worked these out from the CRA forms without opening the engine. Gemini reworked returns 05, 07, 12, 14, 16 and 18 from the entries alone, without seeing Codex's answers. All 922 amounts they both wrote down agree. As the reviewer, Gemini then recalculated the other 12 returns with its own script. All 1,711 amounts both agents recorded on those 12 returns agree.
 
 | Return | What it tests | Answer | Engine |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ Codex worked these out from the CRA forms without opening the engine. Gemini rew
 | 17 | Extra CPP moved to second CPP | Owing $1,265.82 | Same |
 | 18 | Extra second CPP moved to first CPP | Owing $1,224.56 | Same |
 
-Some lines appear in only one of the two, because one side wrote a zero and the other left the line out. All of them are zero, except one ratio in return 05 (5000-D1, line 30000 worksheet, row 7). The engine uses that ratio inside row 9, which matches.
+Codex and Gemini sometimes listed different zero lines. Gemini left out the ratio on row 7 of the basic personal amount worksheet in return 05.
 
 ## The 515 added returns
 
@@ -155,7 +155,7 @@ These were worked out from the CRA forms by an agent that did not build the part
 | AgriStability and AgriInvest farms (#211) | 6 | All match |
 | Child care costs of a parent in school (#215) | 6 | All match |
 
-T4 health plan premiums (#75) have no returns of their own, because they change no amount. They only add a reminder. T4A fees reported in an earlier year (#217) have none for the same reason.
+T4 health plan premiums (#75) have no returns of their own, because they change no amount. They only add a reminder. There are no separate hand-worked returns for late T4A fees (#217). The new checks can prevent a refusal when some fees were already reported. The tests also check that a late slip can keep its tax withheld without adding income again.
 
 "Correctly refused" means minimum tax is owed, so the engine gives no number.
 
@@ -172,7 +172,7 @@ The agent that wrote a part never approved it.
 | Entries and scope checks (#5) | Sonnet | Codex |
 | CPP and EI (#6) | Opus | Codex |
 | Income, deductions and RRSP (#7) | Sonnet | Codex |
-| Federal tax (#8) | Codex | Opus, with a separate calculation of 20,000 cases |
+| Federal tax (#8) | Codex | Opus, who read the lines against the forms and independently recalculated four federal tax lines on 20,000 cases |
 | Saskatchewan tax (#9) | Sonnet | Codex |
 | Full return and checklist (#10) | Opus | Codex |
 | Test returns (#11) | Codex | Gemini |
@@ -212,7 +212,7 @@ The agent that wrote a part never approved it.
 | Employee GST/HST rebate (#116) | Codex | Opus, 936 returns |
 | Workers benefit with a partner (#120) | Codex | Opus, 1,526 returns |
 | Transferred credits (#122) | Codex | Opus, 1,206 returns |
-| Severance-only T4 with a business (#125) | Codex | Opus read it; the second calculator ran 14,351 returns |
+| Severance-only T4 with a business (#125) | Codex | Opus approved the fix. The separate calculator checked 14,351 returns, including cases for this fix |
 | Pension splitting (#126) | Codex | Opus, 1,490 returns and 666 couples |
 | Children under 18 (#129) | Codex, with wording by Opus | Another Opus worker, 1,654 returns |
 | Child care (#132) | Codex | Opus, 1,477 returns |
@@ -269,19 +269,21 @@ Commercial tax software may round some steps differently, so a difference of a c
 - any tax year except 2025
 - anyone who owes alternative minimum tax, or has some left over from an earlier year
 - employment in Quebec or outside Canada, foreign pensions and foreign business or rental income
-- a death, a new separation or a bankruptcy in 2025
+- a final return for someone who died in 2025, a spouse or partner's death, a new separation or divorce that needs dates and income from before the change, or bankruptcy in 2025. Some claims for a dependant who died in 2025 are covered.
 - a business with partners, more than one business or farm, or fishing
-- a business or rental loss that may carry to another year
-- the sale of a home or other real estate (being built, #224), a rental with a co-owner (being built, #225), and most private shares
-- attendant care and care home costs
+- a business, rental or farm loss that leaves a non-capital loss to carry to another year. The engine can work out the unused part of a restricted farm loss separately.
+- the sale of a home or other real estate (being built, #224), a rental with a co-owner (being built, #225), short-term rentals, and changes between personal and rental use that must be reported, and most private shares
+- medical expense claims for attendant care or care homes. Eligible attendant care can be claimed under the separate disability supports deduction.
 - multigenerational renovation costs from 2023
+- withdrawals from a spousal RRSP, and some cases where someone starts CPP while still working
+- a claim for the Saskatchewan Graduate Retention Program tax credit
 
-**It leaves out** the Saskatchewan active families benefit. The Canada child benefit and the groceries benefit (the new name of the GST/HST credit) are shown as separate estimates, outside the tax result.
+**It leaves out** the Saskatchewan active families benefit. For eligible households, the engine can separately estimate the Canada child benefit, child disability benefit and Canada Groceries and Essentials Benefit for July 2026 to June 2027. A change in the household can stop those estimates. Shared custody can stop the groceries estimate while the tax estimate still goes ahead.
 
 The [coverage table](../README.md) lists what each part covers and refuses. The remaining federal and Saskatchewan lines are in `docs/federal-coverage-2025.md` and `docs/saskatchewan-coverage-2025.md`.
 
 **What the second calculator cannot show:**
-- It checks the math, not the wording of a question or whether someone truly meets a condition.
+- It checks selected amounts, refusals and reminders using the answers entered. It cannot tell whether someone understood a question or qualifies in real life.
 - It was written by an AI from the same CRA forms. If a form can be read two ways, both could have read it the same wrong way.
 - The rows of the minimum tax form are not shown by the engine, so only the result is compared.
 
@@ -293,6 +295,6 @@ The [coverage table](../README.md) lists what each part covers and refuses. The 
 
 1. Approve the engine, or say what must change first. Approval covers the parts in this report. New parts keep getting the same checks.
 2. Keep giving no number to someone who turned 18 in December 2025 with CPP deducted? Opus recommends yes.
-3. Keep giving no number to a full-time student whose only child counts for the other parent's workers benefit? The CRA form does not settle it. Opus recommends yes.
+3. Keep refusing a workers benefit claim when the claimant studied full time for more than 13 weeks and their only qualifying child counts for the other parent? The CRA form does not settle it. Opus recommends yes.
 
 The screen design is waiting for approval in #32. Building the app and connecting it to the engine wait for this approval.
