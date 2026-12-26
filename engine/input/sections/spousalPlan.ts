@@ -14,9 +14,10 @@ export const SPOUSAL_PLAN_QUESTIONS = {
   box24: 'For a spousal T4RIF, enter box 24 or leave it blank if empty. It shows the amount above the minimum. Enter all of box 16 as printed. It already includes box 24. If unsure, ask the issuer.',
   received: [
     'Do you have a current spouse or common-law partner and an amount in box 22 of a spousal T4RSP or box 24 of a spousal T4RIF?',
-    '- If no, skip these contribution questions. Leave out regular RRSP annuity payments, HBP and LLP withdrawals and the RRIF minimum when deciding.',
-    '- If yes, how much did your current partner contribute to all your RRSPs in each calendar year from 2023 to 2025?',
-    '- Count payments even after the withdrawal. Use the year paid, even for a deduction claimed for another year. Leave out your own contributions and those of a former partner.',
+    '- If no, skip these contribution questions. Regular RRSP annuity payments, HBP and LLP withdrawals and the RRIF minimum do not count here.',
+    '- If yes, enter what your current partner paid into all your RRSPs for each calendar year from 2023 to 2025.',
+    '- Include contributions made after the withdrawal. Use the year paid, even if the deduction was for another year.',
+    '- Leave out your own contributions and those of a former partner.',
     '- Enter 0.00 for each year with none. If unsure, check the receipts with your partner.',
   ].join('\n'),
   prior: [
@@ -26,22 +27,22 @@ export const SPOUSAL_PLAN_QUESTIONS = {
     '- Enter 0.00 for zero. If unsure, check the earlier Forms T2205 and receipts with your partner before continuing.',
   ].join('\n'),
   copied: [
-    'Did your partner take money out of a spousal plan in 2025? Check even if you got no slip.',
+    'Did your current partner take money out of a spousal plan in 2025? Check even if you got no slip. Skip this step if you have no current partner.',
     '- If you paid into any of their RRSPs in 2023, 2024 or 2025, check whether they need Form T2205. Regular RRSP annuity payments and the RRIF minimum alone do not need it.',
     '- Copy lines 10 and 21 from their 2025 Form T2205. Enter 0.00 for a blank line or if there is no form. If unsure, check the form together first.',
     '- Enter only your own slips. Leave their tax deducted on their return. You can also have withdrawals of your own.',
   ].join('\n'),
   meetsConditions: [
-    'Can you confirm these points for each Form T2205 you need? Answer no if unsure.',
-    '- We checked who paid into each plan and when. We counted earlier withdrawals against the oldest eligible contributions first.',
+    'Can you confirm both points for each Form T2205 you need? Answer no if unsure. Skip this check if neither of you needs the form.',
+    '- We checked who paid into each plan and when. If there were earlier withdrawals, we used the oldest eligible contributions first.',
     '- I used my partner’s net income from line 23600 after both of us reported our shares and after any pension split.',
   ].join('\n'),
 };
 
-const contributions = ['contributions2023', 'contributions2024', 'contributions2025'] as const;
+export const contributionKeys = ['contributions2023', 'contributions2024', 'contributions2025'] as const;
 const history = ['available2021', 'available2022', 'attributed2023', 'attributed2024'] as const;
 type Prior = Readonly<Record<typeof history[number], Cents>>;
-type Received = Readonly<Record<typeof contributions[number], Cents>> & { readonly prior: Prior | null };
+type Received = Readonly<Record<typeof contributionKeys[number], Cents>> & { readonly prior: Prior | null };
 type Plan = {
   readonly received: Received | null;
   readonly line10: Cents;
@@ -51,9 +52,9 @@ type Plan = {
 
 function readReceived(reader: Reader, raw: unknown, path: string): Received | null | undefined {
   if (raw === null) return null;
-  const obj = reader.object(raw, path, [...contributions, 'prior']);
+  const obj = reader.object(raw, path, [...contributionKeys, 'prior']);
   if (!obj) return undefined;
-  const amount = (key: typeof contributions[number]) => reader.requiredMoney(obj, key, path) ?? ZERO;
+  const amount = (key: typeof contributionKeys[number]) => reader.requiredMoney(obj, key, path) ?? ZERO;
   const priorPath = path + '.prior';
   const previous = reader.get(obj, 'prior');
   const old = previous === null ? null : reader.object(previous, priorPath, history);
@@ -72,7 +73,7 @@ export function priorUse({ available2021, available2022, attributed2023, attribu
   return { used2023, used2024 };
 }
 
-export const hasContributions = (r: Received | null) => !!r && contributions.some(key => r[key]);
+export const hasContributions = (r: Received | null) => !!r && contributionKeys.some(key => r[key]);
 const needsForm = (plan: Plan | null) => !!plan && !!(plan.line10 || plan.line21 || hasContributions(plan.received));
 
 export const spousalPlan: Section<Plan | null> = {

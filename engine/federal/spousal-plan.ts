@@ -1,7 +1,7 @@
 // T2205 E (25), pages 1–2. See docs/spousal-plan-2025.md.
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
-import { hasContributions, priorUse } from '../input/sections/spousalPlan';
+import { contributionKeys, hasContributions, priorUse } from '../input/sections/spousalPlan';
 import { INCOME_BOXES } from '../input/sections/t4rsp';
 import type { SupportedTaxInput } from '../input/types';
 import { add, cents, minCents, subtract, ZERO, type Cents } from '../money';
@@ -31,17 +31,17 @@ export function spousalForm(input: SupportedTaxInput, lines: ResultLine[] = []):
   if (!r || !hasContributions(r)) return {};
   const w = worksheet(input.taxYear, 'T2205', undefined, lines);
   const shares: Shares = {};
-  const contributions = (['contributions2023', 'contributions2024', 'contributions2025'] as const)
-    .map(key => ({ input: path + key, amount: r[key] }));
+  const contributions = contributionKeys.map(key => ({ input: path + key, amount: r[key] }));
   const contributed = total(contributions);
   const sum = (items: Amount[]) => items.map(item => show(item.amount)).join(' + ');
   const box = (line: string, label: string, slip: 't4rspSlips' | 't4rifSlips', key: 'box16' | 'box22' | 'box24') => {
     const items = input[slip].flatMap((s, i) => {
-      const amount = key === 'box24' ? ('box24' in s ? s.box24 : null) : s[key];
-      return s.spousal && amount ? [{ input: `${slip}[${i}].${key}`, amount }] : [];
+      const amount = key === 'box24' ? input.t4rifSlips[i]?.box24 : s[key];
+      const field = `${slip}[${i}]`;
+      return s.spousal && amount ? [{ input: field + '.' + key, amount, flag: { input: field + '.spousal' } }] : [];
     });
     return w.money(line, label, total(items), `Spousal slips, box ${key.slice(3)}: ${sum(items)}`,
-      [...items.flatMap(item => [item, { input: item.input.replace(key, 'spousal') }]), scope, confirmed]);
+      [...items.flatMap(item => [item, item.flag]), scope, confirmed]);
   };
   const minus = (line: string, label: string, a: LineAmount, b?: LineAmount) =>
     w.money(line, label, subtract(a.amount, b?.amount ?? ZERO), `${show(a.amount)} minus ${show(b?.amount ?? ZERO)}`,
@@ -57,7 +57,7 @@ export function spousalForm(input: SupportedTaxInput, lines: ResultLine[] = []):
   };
   const paid = "Enter the total amount that your spouse or common-law partner contributed to your RRSPs and SPP in the year you indicated above and the two preceding years.";
   const used = (line: string) => `Enter the part of the amount from line ${line} that your spouse or common-law partner contributed to your RRSPs and SPP in the two preceding years and included in their income for one of those two preceding years.`;
-  let six, seven, ten;
+  let six: LineAmount | undefined, seven: LineAmount | undefined, ten: LineAmount | undefined;
   if (input.t4rspSlips.some(s => s.spousal && s.box22)) {
     const one = box('1', "Add the amounts from boxes 20, 22 and 26 of all your T4RSP slips and part of the amount from box 18 of your T4A slips that relate to SPP amount you received from spousal or common-law partner's RRSPs or SPP for the year you indicated above. Enter the total.", 't4rspSlips', 'box22');
     const three = w.money('3', 'Line 1 plus line 2', one.amount, 'Line 1. No taxable FHSA transfer', [one, scope]);
@@ -95,26 +95,26 @@ export function writtenShare(draft: Draft, line: '11' | '22') {
   return draft.lines.some(row => row.ref.form === 'T2205' && row.ref.line === line) ? draft.get('T2205', line) : undefined;
 }
 
-export type Payment = Amount & { row?: LineAmount; plan?: string };
+export type Payment = Amount & { row?: LineAmount; plan?: string; copied?: '10' | '21' };
 export function planPayments(input: SupportedTaxInput, own: LineAmount | undefined, key: 'line10' | 'line21'): Payment[] {
   const items: Payment[] = [];
   if (own?.amount) items.push({ input: 'spousalPlan.received', row: own, amount: own.amount });
   const copied = input.spousalPlan?.[key];
-  if (copied) items.push({ input: 'spousalPlan.' + key, amount: copied });
+  if (copied) items.push({ input: 'spousalPlan.' + key, amount: copied, copied: key === 'line10' ? '10' : '21' });
   return items;
 }
 
 export function paymentSources(items: Payment[]): Source[] {
   const sources: Source[] = items.map(item => item.row ?? { input: item.input });
-  if (items.some(item => item.input.startsWith('spousalPlan.line'))) sources.push(confirmed, scope);
+  if (items.some(item => item.copied)) sources.push(confirmed, scope);
   return sources;
 }
 
 export function paymentSum(items: Payment[], prefix: string) {
-  if (!items.some(item => item.input.startsWith('spousalPlan.'))) return prefix + items.map(item => show(item.amount)).join(' + ');
+  if (!items.some(item => item.row || item.copied)) return prefix + items.map(item => show(item.amount)).join(' + ');
   return items.map(item => {
     if (item.row) return `T2205 line ${item.row.ref.line} (${show(item.amount)})`;
-    if (item.input.startsWith('spousalPlan.line')) return `Partner’s T2205 line ${item.input.slice(-2)} (${show(item.amount)})`;
+    if (item.copied) return `Partner’s T2205 line ${item.copied} (${show(item.amount)})`;
     return show(item.amount);
   }).join(' + ');
 }
