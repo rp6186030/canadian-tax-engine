@@ -1682,3 +1682,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Applied the four review fixes for family financing, ownership changes, one-third shares and line 9945. Clarified how to group all rentals, check a building balance and compare rounded CCA claims.
 - Tested: Both type checks and all 5,193 tests passed. Compared the complete results of 539 saved returns with 522d489. Only the line 9945 reminder changed on six returns. All 79,890 tax rows, benefits and outcomes matched.
 - Left or unclear: Wording review remains. The building example assumes rental use only and no other adjustments because T4036 column 2 also covers tax credits.
+
+### 2026-12-25 19:04 - #225 - Opus 5.6 (coordinator) - builder
+- Did: Put in the reviewer's exact sentence on opening balances for co-owned buildings.
+- Tested: Both type checks and all tests.
+- Left or unclear: Nothing.

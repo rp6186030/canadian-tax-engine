@@ -434,7 +434,7 @@ test('class and opening help appears at the relevant field, before the condition
     expect(rentalCcaFieldHelp(n, true)).toEqual({
       ...sole,
       openingUcc: 'Enter your share only. If your old form shows the whole property, confirm your own balance before using it. '
-        + (n === '8' || n === '12' ? '' : 'For a rental-only building with no other adjustments, use your part of the building cost less the CCA you claimed yourself. ')
+        + (n === '8' || n === '12' ? '' : 'If you already rented the building before 2025, used it only as a rental and have no other adjustments, use your part of its cost without land, less the CCA you claimed yourself. ')
         + sole.openingUcc,
       additions: 'Enter your share only. ' + sole.additions,
       claim: 'Enter your share only. Leave the claim blank for the maximum allowed on your share.',
