@@ -2193,6 +2193,10 @@ All 19 samples reached their expected outcomes at 390, 768 and 1280 px. Checked 
 - Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 803 monetary rows, four CPP month counts and the README totals. T691 row 95 was zero in all six returns.
 - Left or unclear: Comparison with the T5013 engine is pending integration.
 
+### 2026-12-26 14:12 - #254 - Codex - reviewer
+- Did: Merged e3c66898 before main and added the independent T5013 calculations, boundary returns and interleaved checks. The initial runs agreed on amounts. Corrected how the checker classifies overlapping stops and recorded the form working in REVIEW.md.
+- Tested: Seeds 777591 and 777592 exited zero in 54.60 and 52.16 seconds. Each checked 605 hand-worked returns, 12,000 random returns including 7,060 with a T5013, and 1,200 reconciled couples. Both type checks and all 5,764 tests passed.
+- Left or unclear: Prior limited partnership loss claims on line 25100, active partners and tax shelters remain outside the amount comparison. No engine discrepancy was found in the covered cases.
 ### 2026-12-26 13:55 - #30 - Opus 5.6 (coordinator)
 - Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
 - Tested: No code changed.
@@ -2214,6 +2218,10 @@ Added T5013 from #254 to Your year, Your slips and Last checks. The employee par
 
 All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, foreign entries, the treaty question, unsupported codes and unticked statements. The parallel run passed 5,767 npm tests, tests/design.test.ts and all 13 coverage checks. Refreshed captures and added the T5013 series. Farm buildings follow when #257 reaches main.
 
+### 2026-12-26 14:38 - #257 and #254 - Codex - reviewer
+- Did: Added the round 39 farm-building calculation, both farm forms and the split-quarter cases. Kept both work logs when joining #257. For the round 38 follow-up, proved that return 1640 independently needs T2209 country details and T1206 credit adjustments, and made the checker accept either valid stop there.
+- Tested: Seeds 777595, 777601 and 777602 exited zero at 11a70454 in 91.48, 92.35 and 89.51 seconds. Each checked 612 hand-worked returns, 12,000 random returns and 1,200 couples. The directed rerun at 2e953a03 compared 965,292 tax rows in 10.24 seconds with zero discrepancies. Both type checks and all 5,812 npm tests passed at 2e953a03.
+- Left or unclear: The Saskatchewan T1237 credit and combined T2125 and farm operations remain outside the estimate. The separate check uses confirmed inputs and does not audit question wording.
 ### 2026-12-26 14:42 - #257 - Codex gpt-6.3-astra high - builder recheck
 - Did: Added the connected land sale and limited class cost checks from Folio S3-F4-C1 paragraphs 1.88 and 1.90. Clarified when to split a parcel. No calculation changed.
 - Tested: Both type checks and all 5,815 tests passed. Covered both review examples, the cent on each side of the limits, a sole building, shared classes, ordinary purchases and missing or negative answers.
@@ -2259,3 +2267,7 @@ All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, fo
 Merged main through 38e179c5 and regenerated the preview. Added the shop and fixed grain bin returns, a parcel link and extra land option, acquisition questions before confirmations, and conditional class, timing, earlier gain, connected sale and necessary land checks. The preview asks for worksheet comparisons where a combined or allocated balance would require tax calculations. Updated captures and the table. Fences and other structures remain outside this change (#259).
 
 All 22 samples reached the expected results offline in Chromium at 390, 768 and 1280 px. Checked keyboard navigation, labels, contrast, overflow, Back, two parcels, property retained and gift or inheritance follow-ups. The parallel checks passed 5,816 tests under npm test, the separate design test and all 14 manual coverage tests. The CI test previously compared the entire snapshot. It now checks missing sections and scope questions. Run node ui/design/generate.mjs --check separately to compare the exact snapshot. The explicit noScreenYet list is empty.
+### 2026-12-26 14:47 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for T5013 slips and farm buildings (#257).
+- Tested: My own seed 777605 gave no differences on 612 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5815 tests passed.
+- Left or unclear: Nothing.
