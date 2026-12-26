@@ -33,8 +33,12 @@ Deduct last year’s cash adjustments from 9942 and 9941 on 9937 and 9938 respec
 
 Enter `inventory` for an optional adjustment or a cash loss on 9899, even with zero stock.
 
-- For `purchasedValue`, include paid stock still held from any year, including animals, feed and supplies. Use the lower of cost and market per item or group. For horses and designated registered cattle, cash cost is allowed even above market. Chapter 3, line 9942 also allows lower values from its charts. Check the special cost and acquisition year rules for related sellers. Line 9942 takes the lesser of the loss and purchased value.
+- For `purchasedValue`, include paid stock still held from any year, including animals, feed and supplies. Use the lower of cost and market per item or group. For horses and designated cattle, use the special rules below. Line 9942 takes the lesser of the loss and purchased value.
 - Enter `fairMarketValue` for all stock held, including crops you grew. Line 9941 takes `optional` up to that value less 9942, with a zero limit if 9942 equals or exceeds market value. Reverse both adjustments next year.
+
+These rules apply to all horses. They also apply to cattle registered under the Animal Pedigree Act if you chose this treatment on your return. If you did not deal at arm’s length with the seller, use the seller’s purchase year and price. Otherwise use your own. Cash cost is allowed even above market. For animals bought in 2025, the charts allow values from 70% to 100% of cash cost. Earlier years use a different calculation. See [T4002 pp. 62–63](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4002/t4002-25e.pdf#page=62) and [RC4060 pp. 57–58](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/rc4060/rc4060-25e.pdf#page=57), checked 2026-12-26.
+
+For example, you paid $10,000 for a horse still held at year-end. The seller did not deal at arm’s length with you and paid $6,000 in 2025. With a $12,000 loss before adjustments, no other stock and no optional adjustment, choosing full cash cost gives $6,000 on 9942 and a $6,000 loss. Using your $10,000 payment would leave only a $2,000 loss.
 
 Add 9941 and 9942 to 9899 for 4C. For a sole owner 5C equals 4C. Limit home expenses to positive income on 7P, carry the excess on 7O and deduct 9945 to get 9946. Keep the actual result on 9946. Transfer 9659 and the profit or [deductible loss](farm-loss-2025.md) to [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) 14099 and 14100. Only net income enters row 27.
 

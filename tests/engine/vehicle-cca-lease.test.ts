@@ -410,7 +410,7 @@ const truck = '\n- My vehicle is outside the passenger vehicle group.';
 const bought = `
 - I bought the vehicle new or used in 2025 to use in my business, even if I also use it personally. It was ready to use before my business year ended. If I first had it only for personal use, I can leave out this claim.
 - I entered the full price before tax and before any trade-in. For the full cost, I added the sales taxes I paid to that price.
-- I bought it from an unrelated seller in an ordinary sale. No one used a special transfer to defer tax. As far as I know, neither I nor a relative or connected business owned it before.
+- I bought the vehicle in an ordinary sale at arm's length. The seller and I were unrelated for tax purposes and each acted independently. No transfer postponed tax. As far as I know, neither I nor anyone I did not deal with at arm's length owned or acquired it before. I counted a relative, business or partnership only if we did not deal at arm's length.
 - I received no government incentive, grant or rebate on the purchase price. GST/HST credits are covered separately.
 - It is not a taxi, a daily rental vehicle or a freight truck rated over 11788 kg.`;
 const netCost = '\n- I took any GST/HST I claimed back on this purchase off the full cost.';

@@ -18,7 +18,7 @@ export const split = {
   "exemptPay": "Canada workers benefit and exempt pay"
 };
 export const help: Record<string, string> = {
-  "selfEmployment": "Self-employment of any kind, farming or fishing. Include partnerships, side jobs, property flips, business assets or losses, earlier reserves, T1139 and an agreement for EI special benefits.",
+  "selfEmployment": "Self-employment of any kind, farming or fishing. Include partnerships, side jobs, property flips, business assets or losses, earlier reserves, T1139 and an agreement for EI special benefits. Include claims for depreciation (CCA) on equipment bought from a relative, a connected business or anyone else you did not deal with at arm’s length.",
   "wageLossReplacement": "Include benefits within or outside a T4 and contributions to any such plan.",
   "extraPay": "Include grants, royalties, clergy housing, foreign work, rebates received for employment expenses or dues, unemployment top-ups, taxable benefits, premiums, wage protection, settlements, veterans’ payments and profit sharing.",
   "t4aOas": "Include supplements, Allowance, repayments and earlier payments, even without a slip.",
