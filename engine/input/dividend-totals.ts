@@ -17,7 +17,7 @@ import { claimsVolunteerCredit } from './sections/volunteer';
 import { claimsCwb } from './sections/canadaWorkersBenefit';
 import { supportAmount } from './sections/supportPayments';
 import { withdrawalFeeds } from './sections/t4fhsa';
-import { INCOME_BOXES } from './sections/t4rsp';
+import { rrspAmounts, spousalForm } from '../federal/spousal-plan';
 import { INTEREST_FIELDS } from './sections/other-interest';
 import { hasJointAmounts } from './sections/jointInvestments';
 import { INTEREST_BOXES } from './sections/t5';
@@ -134,13 +134,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const rental = input.rentalIncome;
   const fhsa = withdrawalFeeds(input.fhsa?.withdrawals?.slips ?? [], 'fhsa')
     .filter(feed => feed.line !== '43700' && feed.amount > ZERO);
-  const withdrawals = input.t4rspSlips.flatMap((slip, i) => INCOME_BOXES.flatMap(box => slip[box]
-    ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  const shares = spousalForm(input);
+  const withdrawals = rrspAmounts(input, shares.rrsp).map(({ input, amount }) => ({ field: input, amount: BigInt(amount) }));
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const priorLoss = input.nonCapitalLosses?.claimed || input.restrictedFarmLosses?.claimed;
   const business = input.selfEmployment || input.farming;
-  const { eligible, other, annuities } = pensionAmounts(input, file);
+  const { eligible, other, annuities } = pensionAmounts(input, file, shares.rrif);
   const entry = ({ input, amount }: { input: string; amount: number }) => ({ field: input, amount: BigInt(amount) });
   const pensions: Entry[] = [
     ...eligible.map(entry),

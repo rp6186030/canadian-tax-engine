@@ -1,7 +1,7 @@
 // 5000-S7 E (25) Parts B and E, T4RSP (25) page 2. See docs/rrsp-income-2025.md.
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
-import { INCOME_BOXES } from '../input/sections/t4rsp';
+import { paymentSources, paymentSum, rrspAmounts, writtenShare } from './spousal-plan';
 import type { SupportedTaxInput } from '../input/types';
 import { add, floorAtZero, subtract, ZERO } from '../money';
 import type { RateFiles } from '../rate-file';
@@ -32,12 +32,11 @@ function partE(input: SupportedTaxInput, files: RateFiles, draft: Draft) {
 
 export const hbpLlpIncome = (input: SupportedTaxInput, files: RateFiles) => (draft: Draft): LineAmount | null => {
   partE(input, files, draft);
-  const boxes = input.t4rspSlips.flatMap((slip, i) => INCOME_BOXES.flatMap(box => slip[box]
-    ? [{ amount: slip[box], input: `t4rspSlips[${i}].${box}` }] : []));
+  const boxes = rrspAmounts(input, writtenShare(draft, '11'));
   const working: string[] = [];
-  const sources = boxes.map(({ input }) => ({ input }));
+  const sources = paymentSources(boxes);
   let amount = add(...boxes.map(box => box.amount));
-  if (boxes.length) working.push(`T4RSP amounts: ${boxes.map(box => show(box.amount)).join(' + ')}`);
+  if (boxes.length) working.push(paymentSum(boxes, 'T4RSP amounts: '));
   const entry = input.rrspRepayments;
   if (entry) {
     const hbp = floorAtZero(subtract(entry.hbpRequired, entry.hbpDesignated));

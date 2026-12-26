@@ -83,11 +83,17 @@ export const PARTNER_SCOPE = {
   spousalPlanIncome: {
     code: 'SPOUSAL_PLAN_INCOME', cra: 'Form T2205 and T4RSP box 24', lines: [],
     ask: [
-      'Could a withdrawal from a spousal or common-law partner RRSP, RRIF or SPP require either of you to report the other’s income on Form T2205? Answer yes if you are unsure.',
-      '- Check withdrawals from either person’s plan, even if you received no slip.',
-      '- Contributions alone do not count.',
+      'Do any of these points apply to a spousal or common-law partner plan for 2025? Answer yes if unsure. Check both people’s withdrawals, even if you got no slip.',
+      '- You missed a spousal slip or left out an amount you must report from your partner’s Form T2205. Check T4RSP boxes 24 and 36 and T4RIF boxes 26 and 32. Never enter a SIN.',
+      '- A specified pension plan (SPP) is involved in the withdrawal or in the contributions for Form T2205.',
+      '- Money went directly from a spousal RRSP to a first home savings account (FHSA).',
+      '- Part of a withdrawal went directly to an RRSP, RRIF, PRPP or SPP or bought an annuity that could not be cashed in for at least three years.',
+      '- A spousal plan was deregistered, or either of you was a non-resident of Canada when the payment was made.',
+      '- You have a current partner and were living apart because of a relationship breakdown when a payment was made. Time apart only for work, school, health or prison does not count.',
+      '- A withdrawal includes contributions never deducted that need Form T746, or you need to combine amounts from different partners’ Forms T2205.',
+      'Answer no if none apply. Contributions alone do not count.',
     ].join('\n'),
-    message: 'Spousal plan income may have to be divided using Form T2205. BrightTax cannot allocate it.',
+    message: 'Check both people’s slips and Form T2205. Missing amounts, different partners, SPPs, transfers, deregistration, non-residence, separation at payment or a Form T746 deduction need separate review.',
   },
   partnerInvestments: {
     code: 'PARTNER_INVESTMENTS', cra: '5000-G, transfers and loans of property and line 12000', lines: [],

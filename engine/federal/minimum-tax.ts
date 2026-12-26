@@ -51,6 +51,8 @@ export const T691_T1_LINES = {
   // T2125 (#104, #136): 9281 reduces profit. Chart B interest is not a 22100
   // property expense. 13500/13700/13900 enter row 1 via taxable income. 22200/22215
   // enter rows 57/58. 30800/31000 feed 33800 and 35000. See docs/self-employment-2025.md.
+  // T2205 (#234): only each person's share enters the same pension and RRSP
+  // lines below. No separate add-back. Donations affect row 99 via 34900.
   // Pensions (#107): 11500, 12900 and 13000 reach row 1 through taxable income.
   // 31400 reaches row 98 via 33800 and Part 2 row 2 via 35000. Neither withholding
   // nor SK428 58360 enters T691. See docs/pensions-2025.md.

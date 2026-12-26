@@ -26,7 +26,7 @@ export const pensionFromSpouseDeath: Section<boolean> = {
 };
 
 const boxes = ['box16', 'box22', 'box28'] as const;
-type Slip = Readonly<Record<typeof boxes[number], Cents | null>>;
+type Slip = Readonly<Record<typeof boxes[number], Cents | null>> & { readonly spousal: boolean; readonly box24: Cents | null };
 
 export const t4rifSlips: Section<readonly Slip[]> = {
   none: [],
@@ -35,9 +35,13 @@ export const t4rifSlips: Section<readonly Slip[]> = {
     const slips: Slip[] = [];
     for (let i = 0; i < raw.length; i++) {
       const field = `${path}[${i}]`;
-      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, boxes);
+      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, [...boxes, 'spousal', 'box24']);
       if (!obj) continue;
-      slips.push({ box16: reader.money(obj, 'box16', field, true) ?? null,
+      const spousal = Object.hasOwn(obj, 'spousal') && reader.boolean(obj, 'spousal', field) === true;
+      const box16 = reader.money(obj, 'box16', field, true) ?? null;
+      const box24 = spousal || Object.hasOwn(obj, 'box24') ? reader.money(obj, 'box24', field) ?? null : null;
+      if (box24 && box24 > (box16 ?? ZERO)) reader.fail(field + '.box24', 'Box 24 is already included in box 16. It cannot be more than box 16.');
+      slips.push({ spousal, box16, box24,
         box22: reader.money(obj, 'box22', field, true) ?? null,
         box28: reader.money(obj, 'box28', field, true) ?? null });
     }
@@ -59,7 +63,7 @@ export const t4rifSlips: Section<readonly Slip[]> = {
     return reasons;
   }),
   warnings(slips, path) {
-    // Box 24 is part of 16 and is never entered separately. Ask once across slips.
+    // Box 24 is part of 16 and never added again. Ask once across slips.
     const i = slips.findIndex(slip => slip.box16);
     return i < 0 ? [] : [{
       code: 'RRIF_UNUSED_REFUND', field: `${path}[${i}].box16`,

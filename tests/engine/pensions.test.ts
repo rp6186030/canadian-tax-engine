@@ -305,8 +305,7 @@ Leave out OAS, federal supplements and CPP benefits. BrightTax checks those sepa
   expect(QUESTIONS.rrifExceptions.ask).toBe(`Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.
 Ignore box 37. The slip says to leave this annuity purchase out of income and deductions.
 - There is an amount in box 18, 20, 35 or 36, or a date in box 30.
-- Box 26 says yes or box 32 is filled in. Never enter a SIN or account number.
-- You may have to report income from a spouse’s or common-law partner’s RRIF, or they may have to report yours.
+Mark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.
 - Box 22 shows a deduction in brackets.`);
   expect(QUESTIONS.rdspIncome.ask).toBe('Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?');
 });
