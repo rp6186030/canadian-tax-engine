@@ -113,7 +113,7 @@ function saleMessage(row: Property) {
       'Only land needed to use the building counts here. BrightTax cannot cover extra land unless another section covers its sale.',
       'Check which land you and anyone connected to you sold in 2025 and any earlier gains.',
     ] : [],
-    ...pool ? ['A limit on the cost of any building in the class, even one you kept, can change the price split.'] : [],
+    ...pool ? ['A limit on the cost of any item in the class, even one you kept, can change the price split.'] : [],
     'Check the sale conditions with the CRA. Keep the sale in your return even if you claimed no depreciation.',
   ].join(' ');
 }
@@ -150,7 +150,7 @@ export const rentalSaleHelp = {
   proceeds: 'Enter your share of the full sale price, before selling costs and before paying off any mortgage. Include any part the buyer will pay after 2025. Enter the building, land and any equipment separately.',
   openingUcc: 'Use your confirmed balance for the whole class. Leave out land. For a building in its own class that you rented before 2025 with no other adjustments, use your share of the building cost before 2025, without land, less the depreciation you claimed. If you never claimed any, use that building cost. Use zero for a fully depreciated class. If unsure, ask the CRA for the balance.',
   claim: 'Enter zero if nothing was left in the class at year-end or the class has recapture. Otherwise, leave the claim blank for the maximum or choose a smaller amount. Keep every sale even if you choose zero.',
-  classCapitalCost: 'Add the costs before depreciation of all buildings in this pool just before the sale. Include the building you sold and any improvements. Leave out land.',
+  classCapitalCost: 'Add the capital costs of all items in this class just before the sale, before depreciation. Include the building you sold, improvements and anything you kept. Leave out land. If you inherited an item or got it as a gift, your capital cost may not be what the earlier owner paid. In that case, confirm it with the CRA or your tax preparer.',
   hasPropertyAtYearEnd: 'Did you still own anything in this class on December 31, 2025? Count fully depreciated items. Leave out buildings in separate classes. If unsure, check your records before answering.',
   rentalGroup: 'Which rental group does this sale belong to? The first group is 1. For equipment from different groups in one class, check which group should report any recapture or terminal loss.',
   housingUnit: 'Did the building include a housing unit? If unsure, check with the CRA before answering.',

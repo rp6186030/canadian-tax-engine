@@ -2330,4 +2330,5 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 ### 2026-12-26 15:23 - #258 - Codex GPT-6.3 Astra - builder, join with #259
 - Did: Joined main at 112837cb, including farm structures. Only a building starts Calculation A. Every item counts in the class share. The farm and rental checks now both say “No item in this class”. Kept both work logs.
 - Tested: npm ci and npm test passed, including both type checks and all 5,859 tests. Compared 622 farm returns with main and 1,186 rental cases with 217d5349, including all six rental price returns. All results matched. The only question change was “building” to “item” for rentals.
-- Left or unclear: Review remains. The sale confirmation covers inherited property sold. The class cost help could be clearer about inherited property kept.
+- Updated 2026-12-26 15:24: Clarified the capital cost of inherited or gifted items kept in a rental class. Updated the refusal and guide. Added a full wording test. Both type checks and all 5,860 tests passed. Repeated both comparisons and found only the approved wording changes.
+- Left or unclear: Independent review remains.

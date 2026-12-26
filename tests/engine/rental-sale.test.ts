@@ -324,7 +324,19 @@ const only = '- I entered only the land needed to use the building.';
 const split = '- I split the price, cost and selling costs reasonably between that land and any extra land.';
 const separate = '- I reported any extra land separately.';
 const limited = '- Class 1. No item in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
+const classCostHelp = 'Add the capital costs of all items in this class just before the sale, before depreciation. Include the building you sold, improvements and anything you kept. Leave out land. If you inherited an item or got it as a gift, your capital cost may not be what the earlier owner paid. In that case, confirm it with the CRA or your tax preparer.';
 const retained = { openingUcc: '30000.00', hasPropertyAtYearEnd: true, classCapitalCost: '50000.00' };
+
+test('the class cost includes a gift or inheritance kept in the pool even when the sale needs no land adjustment', () => {
+  // The $19,000 price covers the recorded share ($30,000 × 30/50 = $18,000).
+  // A limited cost in the pool still needs checking because the price is below the whole balance.
+  expect(rentalSaleHelp.classCapitalCost).toBe(classCostHelp);
+  const sale = soldAt('19000.00', { capitalCost: '30000.00', meetsConditions: false }, retained);
+  expect(run([sale])).toEqual({ status: 'unsupported', reasons: [{
+    field: path + '.meetsConditions', code: 'RENTAL_SALE_CONDITIONS', cra: 'Form T776, Guide T4036 Chapter 4 and Schedule 3',
+    message: 'A limit on the cost of any item in the class, even one you kept, can change the price split. Check the sale conditions with the CRA. Keep the sale in your return even if you claimed no depreciation.',
+  }] });
+});
 
 test('Folio 1.86–1.94 checks use gross price before fees and two different class limits', () => {
   const ordinary = rentalSaleConditions(true).replace(earlier + '\n', '');
@@ -395,7 +407,7 @@ test('each applicable rental statement needs confirmation, even without a CCA cl
         'Only land needed to use the building counts here. BrightTax cannot cover extra land unless another section covers its sale.',
         'Check which land you and anyone connected to you sold in 2025 and any earlier gains.',
       ] : [],
-      ...point === limited ? ['A limit on the cost of any building in the class, even one you kept, can change the price split.'] : [],
+      ...point === limited ? ['A limit on the cost of any item in the class, even one you kept, can change the price split.'] : [],
       'Check the sale conditions with the CRA. Keep the sale in your return even if you claimed no depreciation.',
     ].join(' ');
     const field = path + '.meetsConditions';
@@ -746,7 +758,7 @@ test('the person sees sale costs, rent, pooling and holding instructions separat
     proceeds: 'Enter your share of the full sale price, before selling costs and before paying off any mortgage. Include any part the buyer will pay after 2025. Enter the building, land and any equipment separately.',
     openingUcc: 'Use your confirmed balance for the whole class. Leave out land. For a building in its own class that you rented before 2025 with no other adjustments, use your share of the building cost before 2025, without land, less the depreciation you claimed. If you never claimed any, use that building cost. Use zero for a fully depreciated class. If unsure, ask the CRA for the balance.',
     claim: 'Enter zero if nothing was left in the class at year-end or the class has recapture. Otherwise, leave the claim blank for the maximum or choose a smaller amount. Keep every sale even if you choose zero.',
-    classCapitalCost: 'Add the costs before depreciation of all buildings in this pool just before the sale. Include the building you sold and any improvements. Leave out land.',
+    classCapitalCost: classCostHelp,
     hasPropertyAtYearEnd: 'Did you still own anything in this class on December 31, 2025? Count fully depreciated items. Leave out buildings in separate classes. If unsure, check your records before answering.',
     rentalGroup: 'Which rental group does this sale belong to? The first group is 1. For equipment from different groups in one class, check which group should report any recapture or terminal loss.',
     housingUnit: 'Did the building include a housing unit? If unsure, check with the CRA before answering.',
