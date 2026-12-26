@@ -1260,7 +1260,7 @@ def sample_rental_sale(inputs, parts, index):
     def asset(cost, price, fees, land=None, **answers):
         return rental_asset_sale(own(cost), own(price), own(fees), land=None if land is None else tuple(map(own, land)), **answers)
 
-    profile = index // 3 % 8
+    profile = index // 3 % 12
     kept, total_cost = False, None
     if profile == 0:
         number, opening, additions = "1", 16500001, 0
@@ -1270,22 +1270,34 @@ def sample_rental_sale(inputs, parts, index):
         sales = [asset(4500000, 4100200, 270003, (4800000, 4900001, 1003))]
     elif profile == 2:
         number, opening, additions = "6", 3900000, 100001
-        sales = [asset(4200001, 3500000, 0, (1000000, 1710001, 12547))]
+        sales = [asset(4200001, 3500000, 190003, (1000000, 1710001, 12547))]
     elif profile == 3:
         number, opening, additions = "1", 19000001, 0
         sales = [asset(20000001, 18000000, 300003, (5000001, 4600003, 82019))]
     elif profile == 4:
         number, opening, additions, kept, total_cost = "3", 4400000, 730001, True, 6200002
-        sales = [asset(1750001, 1400000, 0, (936871, 1510001, 35001), housing=False)]
+        sales = [asset(1750001, 1400000, 97003, (936871, 1510001, 35001), housing=False)]
     elif profile == 5:
         number, opening, additions, kept = "8", 450007, 712013, True
         sales = [asset(350001, 170005, 13001), asset(80007, 118001, 16001)]
     elif profile == 6:
         number, opening, additions = "12", (0, 180001)[index % 2], 0
         sales = [asset(85001, 68029, 1203), asset(65000, 98909, 10007)]
-    else:
+    elif profile == 7:
         number, opening, additions = "1", 0, 17000000
         sales = [asset(17000000, 18900000, 300000, (3400000, 3800000, 90000), year=2025, held=False, events=(6,))]
+    elif profile == 8:
+        number, opening, additions = "1", 2500001, 0
+        sales = [asset(3200001, 700001, 920003, (1300001, 2300001, 29003))]
+    elif profile == 9:
+        number, opening, additions = "3", 3400003, 0
+        sales = [asset(4100001, 3000001, 97007, (2000000, 2100000, 10007))]
+    elif profile == 10:
+        number, opening, additions, kept, total_cost = "6", 3900009, 850001, True, 6200001
+        sales = [asset(2400000, 1250001, 75003, (358001, 1200007, 20001), housing=False)]
+    else:
+        number, opening, additions = "1", 12000001, 0
+        sales = [asset(14000001, 8300003, 630003, (4500001, 10300007, 430001))]
     sale_class = rental_class_sale(number, own(opening), own(additions), *sales, retained=kept,
                                   group=group + 1 if len(groups) > 1 else None,
                                   class_cost=own(total_cost) if total_cost is not None else None)
@@ -1296,6 +1308,9 @@ def sample_rental_sale(inputs, parts, index):
 
 
 COUPLE_RENTAL_SALE = (24400002, 25200003, 500003, 4900002, 5500001, 59993, 23800001)
+# Keep the combined gross price identical so both allocations use the same
+# whole-property Schedule 3 proceeds in the linked-return check.
+COUPLE_RENTAL_MOVED_PRICE = (24400002, 19600003, 500003, 4900002, 11100001, 59993, 23800001)
 
 
 def add_couple_rental_sale(inputs, index, owner):
@@ -1307,7 +1322,8 @@ def add_couple_rental_sale(inputs, index, owner):
         first = rounded(value * left_share)
         return value - first if owner else first
 
-    cost, price, fees, land_basis, land_price, land_fees, opening = map(own, COUPLE_RENTAL_SALE)
+    whole = COUPLE_RENTAL_MOVED_PRICE if index % 2 else COUPLE_RENTAL_SALE
+    cost, price, fees, land_basis, land_price, land_fees, opening = map(own, whole)
     sale = rental_asset_sale(cost, price, fees, land=(land_basis, land_price, land_fees), year=2024,
                              held=index % 2 == 0, events=(6,))
     entry = inputs["rentalIncome"]
@@ -4691,8 +4707,29 @@ def rental_sale_boundaries():
         yield f"Calculation A additions {additions}, land price {land_price}, building costs {fees}", selling(row), parts
     for price in (1599999, 1600000, 1600001):
         pooled = rental_class_sale("3", 3600000, 400000, rental_asset_sale(
-            2000000, price, 0, land=(503001, 1000031, 1203), housing=False), retained=True, class_cost=5000000)
+            2000000, price, 15003, land=(503001, 1000031, 1203), housing=False), retained=True, class_cost=5000000)
         yield f"Pooled rental building gross price {price} against 1600000 attributed UCC", selling(pooled), parts
+
+    for opening, additions in ((2100000, 0), (2300000, 50000)):
+        # In each class only one limit can bind. Let the yard gain move
+        # the price to that limit on a one-cent shortfall.
+        limit = min(2200000, opening + additions)
+        for delta in (-1, 0, 1):
+            sale = rental_asset_sale(2200000, limit + delta, 10003,
+                                     land=(600000, 655001, 9701), housing=False)
+            row = rental_class_sale("6", opening, additions, sale)
+            yield f"Rental price against governing limit {limit}, delta {delta:+d}", selling(row), parts
+    raw, deemed = 850000, 2100000
+    for limit in (raw, deemed):
+        for delta in (-1, 0, 1):
+            sale = rental_asset_sale(2800000, raw, limit + delta, land=(1300000, 2850000, 7001))
+            row = rental_class_sale("1", deemed, 0, sale)
+            yield f"Rental selling costs near {limit}, delta {delta:+d}", selling(row), parts
+    for land_delta, confirmed in ((-1, True), (0, True), (1, True), (0, False)):
+        sale = rental_asset_sale(2200000, 1800000, 10003, land=(600000, 650000, 10000 - land_delta))
+        sale["meetsConditions"] = confirmed
+        row = rental_class_sale("3", 1840000, 0, sale)
+        yield f"Rental deemed land gain {land_delta:+d} cents, conditions {confirmed}", selling(row), parts
 
     first = co_owned(rental(870003, interestAndBankCharges=1130001), "50", 380001)
     first["additionalProperties"] = [rental(1800001, repairs=850003)]
@@ -4700,6 +4737,15 @@ def rental_sale_boundaries():
         11200001, 11000001, 200001, land=(3700003, 5300003, 100001)), group=1)
     kept = cca_class("1", 17400003)
     yield "Co-owner sells the loss rental and keeps a separate class", selling(sold, kept, entry=first), [*parts, "co-owned rental"]
+    equipment = rental_class_sale("8", 350003, 120001, rental_asset_sale(180001, 200003, 9001),
+                                  retained=True, group=2)
+    mixed = selling(sold, kept, equipment, entry=first, birthYear=1956, t4aOas=oas(820003),
+                    farming=farm({"9371": 1000001}, {"9662": 250003}),
+                    farmLandSales=[farm_land_parcel(5000001, use="rental", qualified="no")],
+                    dependentChildren=[dependent_child(claim="none")])
+    mixed["benefits"] = benefit_request(mixed, [benefit_child(2021, 4)])
+    yield "Rental yard and extra farm land with co-owner, equipment, farm operations and benefits", mixed, [
+        *parts, "co-owned rental", "farm land sale", "farming", "OAS", "benefits"]
     for housing, held, events in ((False, None, ()), (True, False, (6,)), (True, False, ()), (True, True, ())):
         year = 2025 if held is False else 2024
         row = rental_class_sale("1", 0 if year == 2025 else 19000001, 19000001 if year == 2025 else 0, rental_asset_sale(
@@ -4740,13 +4786,14 @@ def rental_sale_boundaries():
         inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 4)])
         yield f"Rental sale and benefits at OAS threshold {delta:+d} cents", inputs, [*parts, "OAS", "benefits"]
 
-    for land_price in (2000000, 2080000, 3000000):
+    for land_price, building_price in ((2000000, 12001000), (2080000, 12001000),
+                                       (3000000, 12001000), (5300000, 10001000)):
         inputs, _ = minimum_tax_profile(12)
         # Terminal loss with a positive, nil or negative rental-only
         # gain to vary T691 row 6 independently of the large share gain.
         entry = rental(1200000, interestAndBankCharges=1195000)
         row = rental_class_sale("1", 12000000, 0, rental_asset_sale(
-            13500000, 12001000, 21000, land=(2080000, land_price, 0)))
+            13500000, building_price, 21000, land=(2080000, land_price, 0)))
         inputs["rentalIncome"] = entry | {"cca": rental_cca_entry(row)}
         found = set()
         for expense in minimum_tax_sweep(inputs, 12):

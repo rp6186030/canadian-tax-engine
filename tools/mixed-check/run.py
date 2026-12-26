@@ -147,7 +147,6 @@ REFUSALS = {
     "rental exceptions": {"RENTAL_EXCEPTIONS"},
     "rental sale conditions": {"RENTAL_SALE_CONDITIONS"},
     "rental sale selling costs": {"RENTAL_SALE_COSTS"},
-    "rental sale Calculation A selling costs": {"RENTAL_DEEMED_COSTS"},
     "rental sale multiple pooled buildings": {"RENTAL_BUILDING_POOL"},
     "rental sale flipped property": {"FLIPPED_PROPERTY"},
     "rental negative total income": {"RENTAL_LOSS_CARRY"},
@@ -701,6 +700,8 @@ def prepare(case, invariant_stride, **features):
                     "rental sale has additions": any(money(row, "additions") for row in sold_classes),
                     "rental sale with another rental kept": len(rental_groups(inputs["rentalIncome"])) > 1,
                     "rental sale with home or land sale": bool(inputs.get("homeSales")),
+                    "rental sale with separate farm land": bool(inputs.get("farmLandSales")),
+                    "rental sale with operating farm": bool(inputs.get("farming")),
                     "rental sale with OAS repayment": oas_chart,
                     "rental sale with benefits": inputs.get("benefits") is not None,
                 })
@@ -708,6 +709,17 @@ def prepare(case, invariant_stride, **features):
                     if form == "T776" and part.startswith("Calculation A,") and row == "13":
                         label = "changes" if ledger[form, part, row] != ledger[form, part, "1"] else "leaves"
                         threshold_signals[f"rental Calculation A {label} building proceeds"] = True
+                        if label == "changes":
+                            number = part.split("Class ", 1)[1].split(",", 1)[0]
+                            for sale_class in sold_classes:
+                                if sale_class["class"] != number:
+                                    continue
+                                sale = sale_class["dispositions"][0]
+                                fees = money(sale, "sellingExpenses")
+                                if fees:
+                                    threshold_signals["moved rental price with building selling costs"] = True
+                                if fees > money(sale, "proceeds"):
+                                    threshold_signals["accepted rental building costs above raw price"] = True
         trusts = inputs.get("t3Slips") or []
         t3_tax = boxes(trusts, "box34")
         if trusts:
@@ -1677,7 +1689,7 @@ def directed_cases(args):
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
                       "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse", "rental-sale",
                       "spousal-plan", "rdsp-income", "minimum-tax-owed", "equipment-sale", "foreign-pension",
-                      "farm-land", "partnership-slip", "farm-building", "farm-structure"):
+                      "farm-land", "partnership-slip", "farm-building", "farm-structure", "rental-price"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
