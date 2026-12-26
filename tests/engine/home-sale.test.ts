@@ -163,3 +163,117 @@ test('investment land is signed, personal losses are nil, and 25300 only lowers 
   expect(loss.row('12700', 'T1')).toBeUndefined();
   expect(loss.checklist.some(i => i.code === 'NET_CAPITAL_LOSS')).toBe(true);
 });
+
+test('only designated homes count for box 3 and sale numbers survive ignored entries', () => {
+  // 2025 alone gets (1+1)/1 x 150,000, capped at the gain by line 24.
+  // The earlier home has (2+1)/5 exempt, leaving 60,000. An extra land loss is nil.
+  const recent = { ...full, ...costs, yearAcquired: 2025, designatedYears: [2025], held365Days: false, lifeEvents: [9, 1, 4] };
+  const ignored = { ...land, proceeds: z, adjustedCostBase: z, outlaysAndExpenses: z, meetsConditions: false };
+  const a = estimate([ignored, partial, personal, recent]);
+  expect(a.row('17900')).toEqual(row(s3('17900'), designate, 3, 'More than one home designated',
+    input('yearAcquired', 1), input('designatedYears', 1), input('yearAcquired', 3), input('designatedYears', 3)));
+  expect(a.row('17905')).toEqual(row(s3('17905'), held, 1, 'Yes. Check the life events on line 17906',
+    input('type', 1), input('yearAcquired', 1), input('type', 3), input('held365Days', 3)));
+  expect(a.rows.filter(r => r.ref.line === '17906')).toEqual([1, 4, 9].map(box =>
+    row({ ...s3('17906'), part: 'Box ' + box },
+      'Was the disposition due to, or in anticipation of, any of the following life events? (Tick the boxes that apply, if any.)',
+      1, 'Box ' + box + ' applies', from('17905'), input('lifeEvents', 3))));
+  const value = (line: string) => a.row(line, 'T2091(IND)', 'Property 4')?.value;
+  expect(value('7')).toEqual(count(1));
+  expect(value('23')).toEqual(money('300000.00'));
+  expect(value('24')).toEqual(money(z));
+  expect(a.row('15800')?.value).toEqual(money('60000.00'));
+  const loss = estimate([partial, { ...recent, proceeds: '1.00' }]);
+  for (const line of ['18', '21', '23', '24', '54']) expect(loss.row(line, 'T2091(IND)', 'Property 2')?.value).toEqual(money(z));
+  expect(loss.row('15800')?.value).toEqual(money('60000.00'));
+  const noClaim = { ...personal, type: 'home', designatedYears: [], proceeds: '105001.00' };
+  const one = estimate([full, noClaim]);
+  expect(one.row('17900')?.value).toEqual(count(1));
+  expect(one.row('15800')?.value).toEqual(money('1.00'));
+  expect(one.rows.filter(r => r.ref.form === 'T2091(IND)')).toEqual(section1(5));
+});
+
+test('365 days is enough, and each short holding needs its own event', () => {
+  const recent = { ...full, yearAcquired: 2024, designatedYears: [2024], held365Days: true };
+  expect(estimate([recent]).row('17905')).toEqual(row(s3('17905'), held, 0,
+    'No. Each home was held for at least 365 consecutive days', input('type'), input('held365Days')));
+  const short = { ...recent, ...costs, held365Days: false, lifeEvents: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
+  const other = { ...short, designatedYears: [2025], lifeEvents: [6] };
+  const a = estimate([short, other]);
+  expect(a.rows.filter(r => r.ref.line === '17906').map(r => r.ref.part)).toEqual(short.lifeEvents.map(i => 'Box ' + i));
+  expect(a.row('17906', 'Schedule 3', 'Box 6')?.basis).toEqual([from('17905'), input('lifeEvents'), input('lifeEvents', 1)]);
+  expect(run([short, { ...other, lifeEvents: [] }])).toEqual({ status: 'unsupported', reasons: [{
+    field: 'homeSales[1].lifeEvents', code: 'FLIPPED_PROPERTY', cra: 'Schedule 3, lines 17905 and 17906',
+    message: 'Without a qualifying life event, this short ownership period means the flipping rule applies. Check business income on Form T2125.',
+  }] });
+});
+
+test('round the exemption once before subtracting and applying the inclusion rate', () => {
+  // 1 year plus 1, divided by 4: 3 cents x 2/4 = 1.5 cents, so two exempt.
+  // 1 cent left x 50% rounds to 1 cent at 19900.
+  const a = estimate([{ ...partial, yearAcquired: 2022, designatedYears: [2023], proceeds: '105000.03' }]);
+  expect(a.row('23', 'T2091(IND)', 'Property 1')?.value).toEqual(money('0.02'));
+  expect(a.row('15800')?.value).toEqual(money('0.01'));
+  expect(a.row('19900')?.value).toEqual(money('0.01'));
+});
+
+test.each([
+  // T4037 ch2: max(P,1000) - max(ACB,1000) - costs. Line 9 never negative.
+  ['999.99', '999.99', z, z], ['1000.00', '999.99', z, z], ['1000.01', '999.99', z, '0.01'],
+  ['1000.01', '1000.00', '0.01', z], ['1000.02', '1000.01', z, '0.01'],
+])('personal-use floors on %s and %s before expenses %s', (proceeds, adjustedCostBase, outlaysAndExpenses, expected) => {
+  const sale = { ...personal, proceeds, adjustedCostBase, outlaysAndExpenses };
+  for (const s of [sale, { ...sale, type: 'home', designatedYears: [] }]) {
+    const a = estimate([s]);
+    expect(a.row('15800')?.value).toEqual(money(expected));
+    expect(a.row('17900')).toBeUndefined();
+    expect(a.row('13599')).toBeUndefined();
+    expect(a.rows.some(r => r.ref.form === 'T2091(IND)')).toBe(false);
+  }
+});
+
+test('line 11 combines property and ordinary sales before slips and inclusion', () => {
+  // Shares 1, land -15000, bonds 2, crypto 3, home 60000. Add 4 from box 18.
+  const dispositions = ['shares', 'bonds', 'crypto'].map((type, i) =>
+    ({ type, proceeds: (i + 1) + '.00', adjustedCostBase: z, outlaysAndExpenses: z }));
+  const a = estimate([land, partial], { capitalGains: { dispositions, meetsConditions: true },
+    t5Slips: [{ box18: '4.00', hasOtherBoxesOrCodes: false }] });
+  expect(a.row('11')).toEqual(row(s3('11'), 'Total gains or losses of qualified properties and other properties', '45006.00',
+    '$1.00 + -$15,000.00 + $2.00 + $3.00 + $60,000.00. Any other line in this total is blank',
+    ...['13200', '13800', '15300', '15301', '15800'].map(from)));
+  expect(a.row('12700', 'T1')?.value).toEqual(money('22505.00'));
+});
+
+test('the supplied personal floor and extra year reach both the form and totals', () => {
+  // Deliberately changed data: 150,000 x (1 - 4/5) + (2,100 - 2,000) = 30,100.
+  const data = structuredClone(federal);
+  data.values.residenceExtraYear.multiplier = '2';
+  data.values.personalUsePropertyFloor.amount = '2000.00';
+  const answer = calculateReturn({ ...base, homeSales: [partial, { ...personal, proceeds: '2100.00', adjustedCostBase: z, outlaysAndExpenses: z }] },
+    { ...files, federal: parseRateFile(data) });
+  if (answer.status !== 'estimate') throw new Error(answer.status);
+  expect(answer.result.lines.find(r => r.ref.line === '12700')?.value).toEqual(money('15050.00'));
+});
+
+const maximum = '90071992547409.91';
+test('unsafe totals at each stage give field errors without leaking the amount', () => {
+  // A safe input can overflow 13599, 13800, 15800, 11, T2091 17 or 21, or T1 15000.
+  const big = { ...land, proceeds: maximum, adjustedCostBase: z, outlaysAndExpenses: z };
+  const small = { ...big, proceeds: '0.01' };
+  const loss = { ...big, proceeds: z, adjustedCostBase: maximum };
+  const gain = { ...big, type: 'personalLand' };
+  const cases: [unknown[], string, object?][] = [
+    [[big, small], 'homeSales'], [[loss, loss], 'homeSales'], [[{ ...loss, outlaysAndExpenses: '0.01' }], 'homeSales[0]'],
+    [[gain, gain], 'homeSales'], [[big, { ...gain, proceeds: '1000.01' }], 'homeSales'],
+    [[{ ...partial, adjustedCostBase: maximum }], 'homeSales[0]'], [[{ ...partial, proceeds: maximum }], 'homeSales[0]'],
+    [[small], 't5007Slips[0].box10', { t5007Slips: [{ box10: maximum, box11NeedsReview: false }] }],
+    [[partial], 'homeSales', { t5Slips: [{ box13: maximum, hasOtherBoxesOrCodes: false }] }],
+  ];
+  for (const [sales, field, changes] of cases) {
+    const a = run(sales, changes);
+    expect(a).toMatchObject({ status: 'invalid', problems: [{ field }] });
+    expect(JSON.stringify(a)).not.toContain(maximum);
+  }
+  // Box 1 ignores both optional costs even when adding them would overflow.
+  expect(run([{ ...full, adjustedCostBase: maximum, outlaysAndExpenses: maximum }])).toEqual(run([full]));
+});
