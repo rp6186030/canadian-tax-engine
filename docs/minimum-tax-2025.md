@@ -20,5 +20,5 @@ When Part 5 line 11 is positive, Part 6 line 14 goes to [T1 line 41700](https://
 
 - Part 2 line 7 can be negative while T1 42900 floors at zero. When minimum tax is due, that changes Saskatchewan tax and the carryover. A negative SK428 row 68 also needs CRA guidance.
 - Several T2209 worksheets need a country allocation if the special credit differs from the sum of the ordinary credits.
-- A full rental loss can rule out minimum tax. To print Part 1 lines 5 and 6 BrightTax needs your share of carrying charges after personal use, including separate line 9945 charges. Exclude bank fees and CCA. If no charges are possible the amount is zero.
+- A full rental loss can rule out minimum tax. To print Part 1 lines 5 and 6 BrightTax needs your share of carrying charges after personal use, including separate line 9945 charges. Include qualifying interest and financing costs deducted this year under paragraphs 20(1)(c) to (f). Exclude routine bank account fees and CCA. If no charges are possible the amount is zero.
 - A required adjustment for earlier losses on 25200, an unresolved T4 box 77 repayment or an unconfirmed balance needs review. Split income, investment credits, logging, surtax, multiple jurisdictions, the former resident credit, film or tax shelter adjustments and Part 9 resource property or flow-through shares are outside this calculation.

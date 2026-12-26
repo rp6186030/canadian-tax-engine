@@ -71,7 +71,8 @@ test('T691 Part 8, notes 2 and 3, and the exceptions left out of the form', () =
       'How much of your rental expenses was interest or other carrying charges for Form T691?',
       '- Enter only your share for all your rentals after taking out personal use.',
       '- Include qualifying charges in lines 8710, 9270 and 9945 of Form T776. Count each charge once.',
-      '- Leave out bank service fees, loan principal and depreciation (CCA).',
+      '- Include interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee.',
+      '- Leave out routine bank account fees, loan principal and depreciation (CCA).',
       '- Enter 0.00 if none apply. If unsure, leave this blank and check Part 1, line 5 with the CRA.',
     ].join('\n'),
   });
@@ -233,6 +234,25 @@ const expenses = { advertising: z, insurance: z, interestAndBankCharges: '100.00
 const rental = { grossRents: '100.00', expenses, personalPortion: '30.00', otherIncome: z, meetsConditions: true,
   ownershipPercent: '50', coOwnerExpenses: '20.00' };
 
+test('T691 line 5 includes the deductible part of a mortgage processing fee', () => {
+  // T776 line 8710 = $2,500 interest + $500 deductible financing fee.
+  // Net rent = $1,000 − $5,500 − $3,000 = −$7,500. T691 Part 1 line 6
+  // floors −$7,500 + $3,000 at zero, so line 7 adds back all $3,000.
+  const a = estimate({
+    capitalGains: { meetsConditions: true, dispositions: [
+      { type: 'shares', proceeds: '601000.00', adjustedCostBase: '1000.00', outlaysAndExpenses: z },
+    ] },
+    rentalIncome: {
+      grossRents: '1000.00', otherIncome: z, personalPortion: z, meetsConditions: true,
+      expenses: { ...expenses, interestAndBankCharges: '3000.00', repairs: '5500.00', other: z },
+      minimumTaxCarryingCharges: '3000.00',
+    },
+  });
+  expect(a.amount('12600')).toBe(-750000);
+  expect([5, 6, 7].map(n => a.row(1, n))).toEqual([300000, 0, 300000]);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 12848309 });
+});
+
 test('a rental profit makes the carrying charge split matter only on T691 lines 5 and 6', () => {
   // ($140 − $80) / 2 − $20 = $10 profit. Note 3 adds line 5 back on line 6,
   // so line 7 is zero at both ends of the $0 to $60 range.
@@ -240,12 +260,12 @@ test('a rental profit makes the carrying charge split matter only on T691 lines 
     rentalIncome: { ...rental, grossRents: '140.00', minimumTaxCarryingCharges } });
   expect(run(fields())).toEqual({ status: 'unsupported', reasons: [{
     code: 'RENTAL_MINIMUM_TAX', field: 'rentalIncome.minimumTaxCarryingCharges', cra: 'Form T691 Part 1, lines 5 to 7',
-    message: 'Enter your share of rental carrying charges for Form T691. Your rentals made a profit overall. This breakdown changes only lines 5 and 6 on Form T691. Your tax stays the same. Include qualifying interest, leave out bank fees and depreciation, and enter 0.00 if none apply. If unsure, check with the CRA.',
+    message: 'Enter your share of rental carrying charges for Form T691. Your rentals made a profit overall. This breakdown changes only lines 5 and 6 on Form T691. Your tax stays the same. Include the qualifying interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee. Leave out routine bank account fees and depreciation. Enter 0.00 if none apply. If unsure, check with the CRA.',
   }] });
   // ($120 − $80) / 2 − $20 = $0. Do not describe breaking even as a profit.
   expect(run({ ...fields(), rentalIncome: { ...rental, grossRents: '120.00' } })).toMatchObject({
     status: 'unsupported', reasons: [{ code: 'RENTAL_MINIMUM_TAX',
-      message: 'Enter your share of rental carrying charges for Form T691. Include qualifying interest, leave out bank fees and depreciation, and enter 0.00 if none apply. If unsure, check with the CRA.',
+      message: 'Enter your share of rental carrying charges for Form T691. Include the qualifying interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee. Leave out routine bank account fees and depreciation. Enter 0.00 if none apply. If unsure, check with the CRA.',
     }],
   });
   const none = estimate(fields(z));
