@@ -59,7 +59,7 @@ type Rental = RentalSet & {
 };
 
 export const coOwnerHelp = {
-  ownershipPercent: 'Enter your share as a percentage, for example 50 for half. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. If you cannot enter your exact share in six decimal places, check with the CRA before using an estimate.',
+  ownershipPercent: 'Enter the percentage of the property you own, for example 50 for half or 33.333333 for one third. Use your share of ownership, not a different split you agreed on. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. Round to six decimal places if needed.',
   coOwnerExpenses: 'Enter only your own extra deductible expenses on line 9945. Leave out anything already in the expenses for all owners or claimed elsewhere. Enter 0.00 if you have none.',
 };
 
@@ -77,7 +77,7 @@ export function rentalConditionsQuestion(entry: Omit<RentalSet, 'meetsConditions
     'I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.',
     'I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.',
     'I do not run a rental business or offer tenants extra services such as cleaning, security or meals.',
-    'I grouped my 2025 rentals by owners and ownership percentages. I used one of these methods.',
+    'I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.',
     'Accrual counts income when earned and expenses when incurred.',
     'Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.',
     'Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.',
@@ -213,7 +213,7 @@ export const rentalIncome: Section<Rental | null> = {
     });
     if (entry.ownershipPercent || entry.additionalProperties.some(set => set.ownershipPercent)) {
       notes.push({ field, code: 'RENTAL_CO_OWNERS',
-        message: 'Complete Part 2 of Form T776 with the other owners’ details. Compare the whole rental amounts and ownership percentages with them. BrightTax cannot check another return. Rounding two shares can make a cent of difference. Check line 9945 for any eligible costs you paid separately. Leaving them out may increase your tax.',
+        message: 'Complete Part 2 of Form T776 with the other owners’ details. Compare the whole rental amounts and ownership percentages with them. BrightTax cannot check another return. Rounding two shares can make a cent of difference. Use line 9945 only for eligible costs of your own, such as interest on your own loan to buy your share. If a cost is in the shared expenses on any owner’s return, leave it off line 9945, even if you paid the bill yourself. Leaving out an eligible cost may increase your tax.',
       });
       if (classes) notes.push({ field: field + '.cca', code: 'RENTAL_CCA_SHARE',
         message: 'Form T776 page 7, note 10 says to claim only your share of amount ii on line 9936. Area A here already shows your share. Do not split it again.',

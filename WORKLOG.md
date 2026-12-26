@@ -1677,3 +1677,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Corrected return 06's CCB Annual row to $6,082.39. The annual row averages the 12 annualized row 20 amounts. The $6,082.32 in the README is the total of the 12 monthly payment estimates. Checked the [CRA CCB calculation](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) on December 25, 2026.
 - Tested: Recalculated the $800.61 reduction and the annual amount with exact arithmetic. Verified that only the Annual row changed in the fixture.
 - Left or unclear: The engine comparison remains for integration.
+
+### 2026-12-25 19:03 - #225 - Codex GPT-6.3 Astra - builder
+- Did: Applied the four review fixes for family financing, ownership changes, one-third shares and line 9945. Clarified how to group all rentals, check a building balance and compare rounded CCA claims.
+- Tested: Both type checks and all 5,193 tests passed. Compared the complete results of 539 saved returns with 522d489. Only the line 9945 reminder changed on six returns. All 79,890 tax rows, benefits and outcomes matched.
+- Left or unclear: Wording review remains. The building example assumes rental use only and no other adjustments because T4036 column 2 also covers tax credits.
