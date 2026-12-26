@@ -10,7 +10,7 @@ import { federalRates, show, worksheet, type Source } from './worksheet';
 
 export function foreignPayments(input: SupportedTaxInput) {
   return input.foreignPensions.flatMap((p, i) => p.amount
-    ? [{ input: `foreignPensions[${i}].amount`, amount: p.amount }] : []);
+    ? [{ input: `foreignPensions[${i}].amount`, conditions: `foreignPensions[${i}].meetsConditions`, amount: p.amount }] : []);
 }
 
 // T1032 needs D1 row 2 before Step 4. Calculate from the same entries both times.

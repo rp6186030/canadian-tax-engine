@@ -102,6 +102,10 @@ test('missing and malformed entries are field errors and never quoted', () => {
     invalid([{ ...other('1.00'), exemptAmount: value }], 'foreignPensions[0].exemptAmount');
   }
   invalid([{ ...other('1.00'), longTerm: true }], 'foreignPensions[0].longTerm');
+  const { longTerm, ...noHistory } = us('1.00');
+  const { exemptAmount, ...noAmount } = other('1.00');
+  invalid([noHistory], 'foreignPensions[0].longTerm');
+  invalid([noAmount], 'foreignPensions[0].exemptAmount');
   invalid([other('1.00')], 'foreignPensions[0].sourceExempt', tax('GBR'));
 });
 
@@ -344,8 +348,21 @@ test('T1A Part 2 includes treaty amounts in B at the loss boundary', () => {
   expect(estimate(p, abil('170.00')).amount('26000')).toBe(0);
   blocked(p, 'BUSINESS_INVESTMENT_LOSS_CARRY', abil('170.02'));
   // A = 100 plus taxable gain of 10, B = 85.01 + 10 + 15. Neither later deduction alone causes the stop.
-  blocked(p, 'RENTAL_LOSS_CARRY', { ...rent('85.01'), t5Slips: [{ box18: '20.00', hasOtherBoxesOrCodes: false }],
-    netCapitalLosses: { available: '10.00', claimed: '10.00', meetsConditions: true } });
+  const losses = { t5Slips: [{ box18: '20.00', hasOtherBoxesOrCodes: false }],
+    netCapitalLosses: { available: '10.00', claimed: '10.00', meetsConditions: true } };
+  expect(run(p, { ...rent('85.01'), ...losses })).toMatchObject({ status: 'unsupported', reasons: [{
+    field: 'netCapitalLosses.claimed', code: 'RENTAL_LOSS_CARRY',
+    message: 'This claim and your rental or business loss may leave a loss to carry over. Check Form T1A. You can claim less on line 25300 so your deductions on lines 24400, 24900, 25000, 25300 and 25600 together do not exceed your net income.',
+  }] });
+  const farming = { agriPrograms: false, method: 'accrual', income: {}, expenses: { 9811: '85.01' },
+    inventory: null, homeOffice: null, meetsConditions: true, lossType: 'restricted' };
+  expect(run(p, { farming, ...losses })).toMatchObject({ status: 'unsupported', reasons: [{
+    field: 'netCapitalLosses.claimed', code: 'FARM_LOSS_CARRY', message: expect.stringContaining('25300 and 25600'),
+  }] });
+  // A = 110. B without 25300 = 95.01 + 15. Even dropping the claim cannot help.
+  expect(run(p, { ...rent('95.01'), ...losses })).toMatchObject({ status: 'unsupported', reasons: [{
+    field: 'rentalIncome', code: 'RENTAL_LOSS_CARRY',
+  }] });
 });
 
 test('overflow is a field error on gross income, mixed slips and deductions, including when the pension is entirely exempt', () => {

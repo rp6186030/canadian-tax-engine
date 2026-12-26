@@ -10,6 +10,8 @@ import { moneyAt, type Result } from '../result';
 import type { TaxReturn } from '../return';
 import { UnsupportedError } from '../unsupported-error';
 import { farmCarry } from './farm-loss';
+import type { RateFiles } from '../rate-file';
+import { treatyDeduction } from './foreign-pension';
 import { beforeLossClaims } from './security-options';
 import { show, worksheet, type Source } from './worksheet';
 
@@ -51,7 +53,7 @@ export function nonCapitalLosses(input: SupportedTaxInput): LineCalculation {
   };
 }
 
-export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
+export function otherYearLosses(input: SupportedTaxInput, { federal }: RateFiles): LineCalculation {
   return draft => {
     const loss = input.netCapitalLosses;
     if (!loss?.claimed) return null;
@@ -73,14 +75,17 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
     // T1A B includes 25300. If D − E − C was already negative, leave the original
     // rental and business stops in place. Only suggest a smaller claim if it can help.
     const before = BigInt(draft.get('T1', '23400').amount) - BigInt(draft.get('T1', '23500').amount);
-    if (before >= BigInt(payments) && before < total) {
+    // 25600 is written later. Include it now so the advice to reduce 25300 is true.
+    const treaty = BigInt(treatyDeduction(input, federal)?.amount ?? ZERO);
+    if (before >= BigInt(payments) + treaty && before < total + treaty) {
       const rental = draft.find('T1', '12600')?.amount ?? ZERO;
       const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27').amount : ZERO;
-      if (input.farming && business < ZERO) throw farmCarry(input.farming,
+      const advice = 'Check Form T1A. You can claim less on line 25300 so your deductions on lines 24400, 24900, 25000, 25300 and 25600 together do not exceed your net income.';
+      if (input.farming && business < ZERO) throw farmCarry(input.farming, treaty ? ' ' + advice :
         ' You can claim less on line 25300 to keep your deductions on lines 24400, 24900, 25000 and 25300 within your net income.', field);
       if (rental < ZERO || business < ZERO) throw new UnsupportedError({
         code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
-        message: employment
+        message: treaty ? 'This claim and your rental or business loss may leave a loss to carry over. ' + advice : employment
           ? 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. You can claim less on line 25300 so lines 24400, 24900, 25000 and 25300 together do not exceed line 23600.'
           : 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. To get past this check, claim less on line 25300 so lines 25000 and 25300 together do not exceed your net income on line 23600.',
       });

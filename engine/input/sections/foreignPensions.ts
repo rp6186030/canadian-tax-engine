@@ -74,8 +74,10 @@ export const foreignPensions: Section<readonly Pension[]> = {
       const active = amount > ZERO && meetsConditions;
       const answer = (key: 'longTerm' | 'sourceExempt') =>
         reader.get(obj, key) === null ? null : reader.boolean(obj, key, at);
-      const longTerm = (active && us) || Object.hasOwn(obj, 'longTerm') ? answer('longTerm') ?? null : null;
-      const exemptAmount = (active && !us) || Object.hasOwn(obj, 'exemptAmount') ? reader.money(obj, 'exemptAmount', at) ?? null : null;
+      const key = us ? 'longTerm' : 'exemptAmount';
+      if (active && reader.get(obj, key) === undefined) reader.fail(at + '.' + key, FOREIGN_PENSION_QUESTIONS[key]);
+      const longTerm = reader.get(obj, 'longTerm') === undefined ? null : answer('longTerm') ?? null;
+      const exemptAmount = reader.optionalMoney(obj, 'exemptAmount', at) ?? null;
       const sourceExempt = Object.hasOwn(obj, 'sourceExempt') ? answer('sourceExempt') : undefined;
       if (exemptAmount && exemptAmount > amount) reader.fail(at + '.exemptAmount', 'The tax-free part cannot exceed the gross pension.');
       if (us && exemptAmount) reader.fail(at + '.exemptAmount', 'Leave this blank for U.S. Social Security. BrightTax calculates the deduction.');

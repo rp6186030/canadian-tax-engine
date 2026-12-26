@@ -53,7 +53,7 @@ export const pensionIncome = (line: '11500' | '13000'): AddedLine => (input, fil
   const entries = line === '11500' ? [...eligible, ...foreign] : [...draft.fed('13000'), ...other];
   if (!entries.length) return null;
   const sources = paymentSources(entries);
-  for (const item of foreign) sources.push({ input: item.input.replace('.amount', '.meetsConditions') });
+  for (const item of foreign) sources.push({ input: item.conditions });
   if (pensions.length) {
     sources.push(...ageSources, { input: 'pensionFromSpouseDeath' });
     for (const payment of pensions) if (payment.plan) sources.push({ input: payment.plan });
