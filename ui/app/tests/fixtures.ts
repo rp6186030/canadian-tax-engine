@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { NO_ENTRIES, SECTION_IDS } from '../../../engine/input/sections';
 import { QUESTIONS } from '../../../engine/input/scope';
 import { finish, ids, newDraft, pages, type Control } from '../answers';
+import { keys } from '../forms';
 import { fieldAt, personal } from '../fields';
 
 const dir = 'tests/returns/';
@@ -69,6 +70,16 @@ export function fixture(file: string) {
     }
     enter(path, value);
   }
+  // The handwritten JSON omits optional blank T4 boxes. Review every box,
+  // preserving that precise raw encoding for comparison.
+  for (let i = 0; i < (draft.counts.t4Slips ?? 0); i++) for (const key of keys) {
+    const path = 't4Slips.' + i + '.' + key;
+    if (!Object.hasOwn(draft.values, path)) {
+      draft.values[path] = '';
+      form.push({ path, omitBlank: true });
+    }
+  }
+  if (form.some(c => c.path.startsWith('rentalIncome.cca.'))) draft.values['rentalIncome.cca.includesHome'] = 'false';
   if (form.some(c => c.path.endsWith('.landSale'))) draft.values['farmCca.specialAcquisition'] = 'false';
   for (const page of pages(draft)) finish(draft, page, form);
   return { draft, form };

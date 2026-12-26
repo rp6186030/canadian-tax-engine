@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { answerNone, finish } from '../answers';
-import { checks, choose, employeeResult, form, fresh, issues, pending, resize, slipSignature, validEmployee } from '../employee';
+import { checks, choose, employeeResult, fresh, issues, pending, resize, slipSignature, validEmployee } from '../employee';
 import { listSignature, titles } from '../scope';
 import { fixture } from './fixtures';
 
@@ -17,7 +17,7 @@ function complete() {
   s.list = listSignature(s.chosen);
   for (const group of checks(s).flat()) answerNone(s.draft, group.ids);
   s.checked = JSON.stringify(checks(s));
-  for (const page of ['about', 'year', 'pick', 't4Slips', 'scope'] as const) finish(s.draft, page, form(s));
+  for (const page of ['about', 'year', 'pick', 't4Slips', 'scope'] as const) finish(s.draft, page);
   return s;
 }
 
@@ -41,7 +41,7 @@ test('every other topic blocks the estimate, even if the list was confirmed', ()
   for (const id of Object.keys(titles)) if (id !== 't4Slips') {
     choose(s, id, true);
     s.list = listSignature(s.chosen);
-    finish(s.draft, 'pick', form(s));
+    finish(s.draft, 'pick');
     expect(issues(s, 'pick')[0]?.field).toBe('topic-' + id);
     expect(employeeResult(s)).toBeUndefined();
     choose(s, id, false);

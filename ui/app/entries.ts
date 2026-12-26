@@ -1,3 +1,4 @@
+import { applicable } from './forms';
 import { Reader } from '../../engine/input/reader';
 import { wording } from './questions';
 import { parseDollars } from '../../engine/money';
@@ -30,10 +31,12 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     problems.push({ field, message });
     return undefined;
   };
+  let includesHome: boolean | undefined;
   const acquisition: { specialAcquisition?: boolean; inheritedThisYear?: boolean } = {};
   const active = new Set<string>(['pickedAll']);
   for (const control of controls(draft, form)) {
     const { path } = control;
+    if (control.missing) fail(path, 'A box is missing from this form. This version cannot give an estimate.');
     if (!fieldAt(path)) {
       fail('input', 'This page contains an unknown entry.');
       continue;
@@ -42,6 +45,14 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       if (draft.parts[path] === undefined) { fail(path); continue; }
       if (!draft.parts[path] && control.whenOff === 'omit') continue;
     }
+    if (path === 'rentalIncome.cca.includesHome') {
+      active.add(path);
+      const answer = draft.values[path];
+      if (answer === 'true' || answer === 'false') includesHome = answer === 'true';
+      else fail(path, 'Answer the question about a home before reviewing rental depreciation.');
+      continue;
+    }
+    if (control.omitBlank && draft.values[path] === '') { active.add(path); continue; }
     // These two questions select statements. Neither is a tax entry.
     if (path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') {
       const value = draft.values[path];
@@ -119,18 +130,20 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     if (at) entries[key] = read(key, at, fieldAt(key)!);
     else if (Object.hasOwn(SECTIONS, key)) {
       const id = key as keyof typeof SECTIONS;
-      if (draft.selected.includes(id)) fail(id, 'Finish this topic before continuing.');
+      if (draft.selected.includes(id)) {
+        if (applicable(draft, id)) fail(id, 'Not in the app yet. BrightTax cannot give an estimate for this topic.');
+      }
       entries[key] = SECTIONS[id].none;
     }
   }
   const leftOut = [...new Set([...Object.keys(draft.values), ...Object.keys(draft.ticks)])]
     .filter(path => !active.has(path));
-  return { entries, problems, leftOut, acquisition };
+  return { entries, problems, leftOut, acquisition, includesHome };
 }
 
 // Read one page while other pages may be incomplete. No calculation or
 // temporary scope answers are needed to find a mistake on a T4.
-export function checkSlips(draft: Draft, form: Form): Problem[] {
+export function checkSlips(draft: Draft, form: Form = []): Problem[] {
   const { entries, problems } = collect(draft, form);
   const issues = problems.filter(p => p.field.startsWith('t4Slips'));
   const reader = new Reader();
@@ -143,6 +156,11 @@ export function checkSlips(draft: Draft, form: Form): Problem[] {
 }
 
 export function toEntries(draft: Draft, form: Form = []): Ready | Invalid {
+  if (draft?.values && typeof draft.values === 'object') {
+    for (const [field, value] of Object.entries(draft.values))
+      if (typeof value === 'string' && value.length > 100_000 && fieldAt(field))
+        return { kind: 'invalid', leftOut: [], problems: [{ field, message: 'This entry is too long. Check the amount.' }] };
+  }
   if (!validDraft(draft)) return { kind: 'invalid', leftOut: [],
     problems: [{ field: 'input', message: 'These answers do not fit this version.' }] };
   const { entries, problems, leftOut } = collect(draft, form);
@@ -154,7 +172,7 @@ export function toEntries(draft: Draft, form: Form = []): Ready | Invalid {
 }
 
 // Kept separate from Ready. Only the question helpers consume this branch.
-export function forQuestions(draft: Draft, form: Form, pending: readonly string[] = [], includesHome = false) {
-  const { entries, problems, acquisition } = collect(draft, form, new Set(pending));
+export function forQuestions(draft: Draft, form: Form = [], pending: readonly string[] = []) {
+  const { entries, problems, acquisition, includesHome } = collect(draft, form, new Set(pending));
   return wording(entries, problems.filter(p => !p.field.startsWith('questions.')), includesHome, acquisition);
 }

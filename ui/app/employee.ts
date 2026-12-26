@@ -1,8 +1,9 @@
-import { OTHER_BOX_QUESTION, OTHER_BOX_REASON } from '../../engine/input/sections/t4';
+import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { RESIDENCY_REASON } from '../../engine/input/scope';
-import { newDraft, unfinished, validDraft, type Draft, type Form } from './answers';
-import { fieldAt } from './fields';
+import { newDraft, unfinished, validDraft, type Draft } from './answers';
+import { exemptions, keys, slipSignature } from './forms';
+export { common, entered, exemptions, more, slipSignature } from './forms';
 import { checkSlips } from './entries';
 import { estimate } from './estimate';
 import { lastChecks, listSignature, residence, reviewed, scopeValues, titles } from './scope';
@@ -15,14 +16,7 @@ export type Step = keyof typeof steps;
 export const order = Object.keys(steps) as Step[];
 export const provinces = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador',
   'Northwest Territories', 'Nova Scotia', 'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'];
-export const common = ['box10', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box44'];
 const other = 'hasOtherBoxesOrCodes';
-export const exemptions = ['box28.cppQpp', 'box28.ei', 'box28.ppip'];
-export const more = Object.keys(fieldAt('t4Slips.0')!).filter(k =>
-  k !== 'box28' && k !== other && !common.includes(k)).sort((a,b) => a.localeCompare(b, 'en', { numeric: true }));
-const keys = [...common, ...exemptions, ...more, other];
-export const entered = 'I entered every box on this slip that has an amount, a code or a check mark.';
-export const slipSignature = JSON.stringify([entered, keys, OTHER_BOX_QUESTION]);
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
@@ -48,12 +42,7 @@ export function validEmployee(raw: unknown): raw is Employee {
     Object.keys(d.values).every(k => about.includes(k) || k.startsWith('questions.') || k.startsWith('t4Slips.'));
 }
 
-export function form(s: Employee): Form {
-  return [{ path: 't4Slips' }, ...s.slips.flatMap((_, i) => keys.map(key => ({
-    path: 't4Slips.' + i + '.' + key, nullable: key === 'box45',
-    ...(key === other && { prompt: OTHER_BOX_QUESTION }),
-  })))];
-}
+
 export const checks = (s: Employee) => lastChecks(s.draft, s.chosen);
 export function choose(s: Employee, id: string, yes: boolean) {
   s.chosen = yes ? [...new Set([...s.chosen, id])] : s.chosen.filter(k => k !== id);
@@ -117,7 +106,7 @@ export function issues(s: Employee, step: Step): Problem[] {
     else if (s.list !== listSignature(s.chosen)) add('list', 'Open the whole list and confirm it before continuing.');
   } else if (step === 't4Slips') {
     if (!s.slips.length) add('topic-t4Slips', 'Enter a T4 first.');
-    const problems = checkSlips(withBlanks(s, { ...v }), form(s));
+    const problems = checkSlips(withBlanks(s, { ...v }));
     for (const [i, signature] of s.slips.entries()) {
       const prefix = 't4Slips.' + i + '.';
       for (const key of keys) {
@@ -142,7 +131,7 @@ export function issues(s: Employee, step: Step): Problem[] {
 }
 
 export function pending(s: Employee) {
-  const open = unfinished(s.draft, form(s));
+  const open = unfinished(s.draft);
   return (['about', 'year', 'pick', 't4Slips', 'scope'] as const).flatMap(step => {
     const problem = issues(s, step)[0];
     return problem || open.includes(step) || (step === 'scope' && s.checked !== JSON.stringify(checks(s)))
@@ -155,5 +144,5 @@ export function employeeResult(s: Employee) {
   const values = scopeValues(s.draft, s.chosen, s.list);
   if (!values) return;
   values.pickedAll = 'true';
-  return estimate(withBlanks(s, values), form(s));
+  return estimate(withBlanks(s, values));
 }

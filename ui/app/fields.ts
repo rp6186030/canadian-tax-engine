@@ -478,7 +478,7 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
-  if (path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') return 'boolean';
+  if (path === 'rentalIncome.cca.includesHome' || path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') return 'boolean';
   let field: Field = fields;
   for (const key of path.split('.')) {
     if (typeof field === 'string') return;

@@ -1,5 +1,6 @@
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { SECTION_IDS, type SectionId } from '../../engine/input/sections';
+import { formFor } from './forms';
 import { fieldAt, personal } from './fields';
 
 export const storageKey = 'brighttax.app.2025.v1';
@@ -19,8 +20,7 @@ export function newDraft(): Draft {
   return { version: 1, values: {}, counts: {}, parts: {}, selected: [], finished: {}, ticks: {}, displayNames: {} };
 }
 
-// The screens supply the current controls for ALL steps, including other pages.
-// This list is rebuilt from the current answers. Never trust a saved visibility flag.
+// Screens draw the adapter’s controls. Test forms exercise sections still under development.
 export type Control = {
   path: string;
   page?: Page;
@@ -28,6 +28,8 @@ export type Control = {
   statements?: readonly string[];
   // Only a reader accepting a blank choice can use this. Money boxes already accept blank text.
   nullable?: boolean;
+  omitBlank?: boolean;
+  missing?: boolean;
   // Inactive optional groups can require a literal null. An empty open group is {}.
   group?: 'blank' | 'empty' | 'unsure';
   // Require an explicit decision on this nested group and retain hidden answers.
@@ -58,23 +60,9 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
   return attached[key as SectionId] ?? key as SectionId;
 }
 
-export function controls(draft: Draft, form: Form) {
+export function controls(draft: Draft, form: Form = []) {
   const active = new Set<string>(pages(draft));
-  const required = ['t4aSlips', 't4rifSlips', 't4rspSlips'].some(id => active.has(id))
-    ? ['pensionFromSpouseDeath'] : [];
-  if (active.has('otherDependants')) required.push('otherDependantsConditions');
-  if (active.has('dependentChildren') && Object.entries(draft.values).some(([key, value]) =>
-    /^dependentChildren\.\d+\.claim$/.test(key) && value === 'eligibleDependant'))
-    required.push('eligibleDependantConditions');
-  if (active.has('farmCca') && form.some(c => /^farmCca\.classes\.\d+\.dispositions\.\d+\.landSale$/.test(c.path))) {
-    required.push('farmCca.specialAcquisition');
-    if (draft.values['farmCca.specialAcquisition'] === 'true') required.push('farmCca.inheritedThisYear');
-  }
-  const linked = required.filter(path => !form.some(c => c.path === path)).map(path => ({ path }));
-  const closed = form.filter(c => c.whenOff && draft.parts[c.path] !== true);
-  const current: Form = [...core, ...form, ...linked].filter(c =>
-    !closed.some(parent => c.path.startsWith(parent.path + '.')));
-  return current.map(control => ({
+  return [...core, ...formFor(draft, form)].map(control => ({
     ...control, page: control.page ?? pageFor(control.path, draft.selected),
   })).filter(c => active.has(c.page));
 }
@@ -107,11 +95,11 @@ export function finish(draft: Draft, page: Page, form: Form = []) {
   const current = controls(draft, form);
   const unseen = current.some(c => c.page === page && c.statements &&
     (!c.statements.length || c.statements.some(s => !Object.hasOwn(draft.ticks[c.path] ?? {}, s))));
-  if (unseen) delete draft.finished[page];
+  if (unseen || current.some(c => c.page === page && c.missing)) delete draft.finished[page];
   else draft.finished[page] = signature(draft, page, current);
 }
 
-export function unfinished(draft: Draft, form: Form): Page[] {
+export function unfinished(draft: Draft, form: Form = []): Page[] {
   const current = controls(draft, form);
   return pages(draft).filter(page => draft.finished[page] !== signature(draft, page, current));
 }

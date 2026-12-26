@@ -1,5 +1,5 @@
 import { answerNone, finish, type Page } from './answers';
-import { checks, choose, employeeResult, form, fresh, issues, order, pending, resize, slipSignature, steps, validEmployee, type Step } from './employee';
+import { checks, choose, employeeResult, fresh, issues, order, pending, resize, slipSignature, steps, validEmployee, type Step } from './employee';
 import { listSignature } from './scope';
 import { localCopy } from './storage';
 import { aboutYou, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
@@ -160,7 +160,7 @@ function advance() {
   if (part + 1 < parts(page)) return go(page, part + 1);
   if (problems.length) return edit(page, problems[0]!.field);
   if (page === 'scope') s.checked = JSON.stringify(checks(s));
-  finish(s.draft, page, form(s));
+  finish(s.draft, page);
   go(editing ? 'review' : order[order.indexOf(page) + 1]!);
 }
 

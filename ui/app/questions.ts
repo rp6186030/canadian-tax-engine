@@ -51,7 +51,7 @@ export function farmConfirmation(questions: Questions, path: 'farmCca.meetsCondi
 
 const dotted = (path: string) => path.replace(/\[(\d+)\]/g, '.$1');
 
-export function wording(raw: Record<string, unknown>, problems: Problem[], includesHome: boolean,
+export function wording(raw: Record<string, unknown>, problems: Problem[], includesHome: boolean | undefined,
   answers: Parameters<typeof buildingPrompts>[2]): Questions {
   const prompts: Record<string, string> = {};
   const ask = (path: string, text: string | readonly string[] | null | undefined) => {
@@ -187,7 +187,8 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
     [rental, ...rental.additionalProperties].forEach((r, i) => ask(rentalPath(i) + '.meetsConditions', rentalConditionsQuestion(r)));
     const cca = rental.cca;
     if (cca) {
-      ask('rentalIncome.cca.meetsConditions', rentalCcaConditionsQuestion(cca, includesHome));
+      ask('rentalIncome.cca.includesHome', 'Does this rental include all or part of a home you lived in?');
+      if (includesHome !== undefined) ask('rentalIncome.cca.meetsConditions', rentalCcaConditionsQuestion(cca, includesHome));
       cca.classes.forEach((row, i) => {
         for (const [key, text] of Object.entries(rentalCcaFieldHelp(row.class, cca.coOwned)))
           ask('rentalIncome.cca.classes.' + i + '.' + key, text);
