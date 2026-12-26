@@ -122,3 +122,16 @@ test('unsafe cents in the pool, Calculation A, Schedule 3 or combined income giv
   invalid({ ...whole, ...interest('90071992547408.92') }, 'farming');
   invalid({ ...change({ proceeds: '101000.02' }, { openingUcc: '100000.00' }), ...interest(max) }, 'farmLandSales');
 });
+
+test('all eight farm classes can appear once, with buildings and equipment on separate worksheets', () => {
+  // $1000 in each remaining equipment pool. CCA = 200 + 300 + 1000 + 400 + 550.
+  const classes = ['1', '3', '6'].map(number => row({ yearAcquired: number === '3' ? 1980 : 2002,
+    proceeds: '100000.00', sellingExpenses: z }, { class: number, openingUcc: '100000.00' }));
+  const machines = ['8', '10', '12', '16', '50'].map(number => ({ ...row(), class: number,
+    dispositions: [], hasPropertyAtYearEnd: true, openingUcc: '1000.00' }));
+  const a = estimate(entries([...classes, ...machines]));
+  expect(a.amount('9936', 'T2042')).toBe(245000);
+  expect(a.amount('9928', 'T2042', 'Area E')).toBe(30000000);
+  expect(a.amount('9924', 'T2042', 'Area F')).toBe(2500000);
+  expect(a.checklist.map(x => x.code)).not.toContain('FARM_BUILDING_ELECTION');
+});

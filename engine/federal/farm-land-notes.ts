@@ -15,6 +15,8 @@ export function farmLandNotes(input: SupportedTaxInput, draft: Draft, files: Rat
   const buildings = input.farmCca?.classes.flatMap(c => 'classCapitalCost' in c ? c.dispositions : []) ?? [];
   if (buildings.length) note('FARM_BUILDING_RECORDS',
     'List each building separately on Schedule 3. Keep the acquisition year, class records, market values and price and cost split. If you replace a building, ask the CRA about deferring a gain or recapture. Check any mortgage penalty separately.', 'farmCca');
+  if (input.farmCca?.classes.some(c => c.class === '1' && c.additions && c.hasPropertyAtYearEnd)) note('FARM_BUILDING_ELECTION',
+    'This estimate uses ordinary Class 1. For a new building you kept, check Guide T4002, Chapter 4. Electing a separate class in the year you acquired it may allow more depreciation.', 'farmCca');
   if (buildings.some(s => s.qualified === 'no')) note('FARM_BUILDING_QUALIFICATION',
     'You treated a building as unqualified. Check its ownership and farm use separately from the land. If it qualifies, you may be able to deduct part of a gain.', 'farmCca');
   note('FARM_LAND_RECORDS', 'List each parcel separately on Schedule 3. Keep the legal description, province, year you became an owner and proof of your share of the price and costs. If you have unused restricted farm losses, check Guide T4002 before filing. They may reduce the gain.', 'farmLandSales');

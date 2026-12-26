@@ -6,9 +6,9 @@ import { reasonAt, type Person, type Section } from '../section';
 import type { TaxInput } from '../types';
 import { activeClass, readEquipmentClass, saleReminder, saleStatements, type EquipmentClass } from './equipmentSales';
 import { buildingStatements, type Acquisition } from './farmBuildingQuestions';
-import { buildingEntry, buildingReason, structureStop, readBuildingClass, type BuildingClass } from './farmBuildings';
+import { buildingClasses, buildingEntry, buildingReason, structureStop, readBuildingClass, type BuildingClass } from './farmBuildings';
 
-const numbers = ['6', '8', '10', '12', '16', '50'] as const;
+const numbers = [...buildingClasses, '8', '10', '12', '16', '50'] as const;
 const year = Number(federal.values.businessCcaYearDays.multiplier);
 export type FarmClass = EquipmentClass<typeof numbers[number]> | BuildingClass;
 export type FarmCca = {
@@ -28,7 +28,7 @@ export const farmCca: Section<FarmCca | null> = {
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
     const rows = reader.get(obj, 'classes');
     const list = join(path, 'classes');
-    if (!Array.isArray(rows) || rows.length > numbers.length + 2 || (rows.length > numbers.length && !rows.some(buildingEntry))) return reader.fail(list, 'Enter at most one row for each farm class.');
+    if (!Array.isArray(rows) || rows.length > numbers.length) return reader.fail(list, 'Enter at most one row for each farm class.');
     const classes: FarmClass[] = [];
     for (let i = 0; i < rows.length; i++) {
       const at = `${list}[${i}]`;

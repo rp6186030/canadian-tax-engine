@@ -8,7 +8,7 @@ const sold = (key: string) => input(field + 'dispositions[0].' + key);
 const retained = { hasPropertyAtYearEnd: true };
 const atCost = { ...land, proceeds: '20000.00' };
 
-test.each([['1', '4%', 400], ['3', '5%', 500], ['6', '10%', 1000]] as const)('Class %s, additions and a one-day year', (number, percent, cents) => {
+test.each([['1', '4%', 146600], ['3', '5%', 183250], ['6', '10%', 366500]] as const)('Class %s, additions and a one-day year', (number, percent, limit) => {
   // $36500 opening + $200 additions - $100 proceeds = $36600. Note 8 adds
   // half of net additions, for $36650 × rate / 365. Round once to cents.
   const pool = row({ yearAcquired: number === '3' ? 1980 : 2002, proceeds: '100.00', capitalCost: '100.00', sellingExpenses: z },
@@ -25,7 +25,6 @@ test.each([['1', '4%', 400], ['3', '5%', 500], ['6', '10%', 1000]] as const)('Cl
     col('19'), rate('rentalCcaRate' + number), input('farmCca.days'), rate('businessCcaYearDays'), col('7'),
     input(field + 'claim'), input('farmCca.meetsConditions'), input(field + 'hasPropertyAtYearEnd'));
   // $36650 times 4%, 5% or 10% for a full year.
-  const limit = cents * 366.5;
   const choose = (claim: number) => entries([{ ...pool, claim: (claim / 100).toFixed(2) }], [atCost]);
   expect(estimate(choose(limit)).amount('9936', 'T2042')).toBe(limit);
   expect(estimate(choose(limit - 1)).amount('9936', 'T2042')).toBe(limit - 1);
@@ -74,7 +73,14 @@ test('a separate machine sale and two classes of buildings each appear exactly o
     s3('13599'), other('capitalCost'), other('sellingExpenses'), sold('capitalCost'), sold('sellingExpenses'));
   expect(a.amount('20', 'T936', 'Chart A')).toBe(555000);
   expect(a.amount('25400')).toBe(500000);
-  expect(a.checklist.map(x => x.code)).toContain('FARM_BUILDING_QUALIFICATION');
+  expect(a.checklist.filter(x => x.code.startsWith('FARM_BUILDING_'))).toEqual([
+    { code: 'FARM_BUILDING_RECORDS', field: 'farmCca', cra: null,
+      message: 'List each building separately on Schedule 3. Keep the acquisition year, class records, market values and price and cost split. If you replace a building, ask the CRA about deferring a gain or recapture. Check any mortgage penalty separately.' },
+    { code: 'FARM_BUILDING_ELECTION', field: 'farmCca', cra: null,
+      message: 'This estimate uses ordinary Class 1. For a new building you kept, check Guide T4002, Chapter 4. Electing a separate class in the year you acquired it may allow more depreciation.' },
+    { code: 'FARM_BUILDING_QUALIFICATION', field: 'farmCca', cra: null,
+      message: 'You treated a building as unqualified. Check its ownership and farm use separately from the land. If it qualifies, you may be able to deduct part of a gain.' },
+  ]);
 });
 
 test.each([false, true])('recapture alone is earned income, program farm %s', agriPrograms => {

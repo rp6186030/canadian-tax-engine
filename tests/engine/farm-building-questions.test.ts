@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { checkInput } from '../../engine/input/check-input';
-import { farmBuildingQuestions, linkedLandConditions, type Acquisition } from '../../engine/input/sections/farmBuildingQuestions';
+import { buildingPrompts, farmBuildingQuestions, linkedLandConditions, type Acquisition } from '../../engine/input/sections/farmBuildingQuestions';
 import { farmCcaConditionsQuestion } from '../../engine/input/sections/farmCca';
 import { farmLandConditions } from '../../engine/input/sections/farmLandQuestions';
 import { base, claim, z } from './farm-land-helpers';
@@ -44,6 +44,18 @@ The general test
   2. A family farm partnership or corporation used the building for at least 24 months in a Canadian farming business. During that time you, your spouse or common-law partner, your parent or your child took an active part in it on a regular, ongoing basis.
 If you rely on different people or years for the income and farming tests, or you are unsure which test applies or who counts, choose Unsure and check Guide T4002, Chapter 6 with the CRA.`,
   });
+});
+
+test('only ask for a parcel choice or class cost when needed', () => {
+  const checked = checkInput({ ...base, ...entries(), capitalGainsDeduction: claim });
+  if (checked.status !== 'supported') throw new Error('Expected a farm');
+  const pool = checked.input.farmCca?.classes[0];
+  if (!pool || !('classCapitalCost' in pool)) throw new Error('Expected a building');
+  const { classCapitalCost, landSale, ...common } = farmBuildingQuestions;
+  expect(buildingPrompts([2], pool)).toEqual({ preselectedParcel: 2, questions: common });
+  expect(buildingPrompts([1, 2], { ...pool, hasPropertyAtYearEnd: true }).questions).toEqual({ ...common, classCapitalCost, landSale });
+  const atCost = pool.dispositions.map(s => ({ ...s, proceeds: s.capitalCost }));
+  expect(buildingPrompts([1], { ...pool, dispositions: atCost, hasPropertyAtYearEnd: true }).questions).toEqual(common);
 });
 
 const ordinary = `Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.

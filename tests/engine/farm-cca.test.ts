@@ -146,7 +146,7 @@ test('bad shapes, amounts, duplicate classes and answers stay private', () => {
   for (const key of ['openingUcc', 'additions', 'claim']) invalid(group([item('8', { [key]: '-0.01' })]), first + '.' + key);
   invalid(group([item('private-value')]), first + '.class');
   invalid(group([item(), item()]), 'farmCca.classes[1].class');
-  invalid(group(Array(7)), 'farmCca.classes');
+  invalid(group(Array(9)), 'farmCca.classes');
   invalid(group(Array(1)), first);
   invalid(group([item('8', { dispositions: Array(1) })]), first + '.dispositions[0]');
   invalid(group([item('8', { dispositions: [{ ...sale(z), 'private-value': true }] })]), first + '.dispositions[0]');

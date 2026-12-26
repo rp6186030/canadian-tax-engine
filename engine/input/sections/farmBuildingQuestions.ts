@@ -20,6 +20,17 @@ export const farmBuildingQuestions = {
   help: `Leave land out of the opening balance even if you never claimed depreciation. Class 1 covers most buildings bought after ${federal.values.farmClass1AfterYear.multiplier} unless another class applies. For Class 3, check the dates and improvement limits in Guide T4002. Wood or galvanized steel grain storage buildings are Class 6. Other grain storage buildings are Class 1. If unsure whether a bin counts as a building or real estate, answer no and check with the CRA.`,
 };
 
+// Pass original, one-based farm parcel numbers, including any gaps from unused rows.
+export function buildingPrompts(parcels: readonly number[],
+  row: Pick<BuildingClass, 'hasPropertyAtYearEnd' | 'openingUcc' | 'additions' | 'dispositions'>) {
+  const { landSale, classCapitalCost, ...common } = farmBuildingQuestions;
+  return {
+    preselectedParcel: parcels.length === 1 ? parcels[0] : undefined,
+    questions: { ...common, ...parcels.length === 1 ? {} : { landSale },
+      ...row.hasPropertyAtYearEnd && needsPool(row) ? { classCapitalCost } : {} },
+  };
+}
+
 // Selling expenses can turn the adjusted land price into a loss.
 export function linkedLandConditions(input: TaxInput, specialAcquisition = false) {
   const { land } = farmSales(input);

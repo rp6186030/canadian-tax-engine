@@ -7,12 +7,13 @@ import { reasonAt } from '../section';
 import type { EquipmentClass } from './equipmentSales';
 import type { Parcel } from './farmLandSales';
 
+export const buildingClasses = ['1', '3', '6'] as const;
 const costs = ['capitalCost', 'proceeds', 'sellingExpenses'] as const;
 const details = ['landSale', 'yearAcquired', 'qualified'];
 export type Building = Readonly<Record<typeof costs[number], Cents> & {
   path: string; landSale: number; yearAcquired: number; qualified: Parcel['qualified'];
 }>;
-export type BuildingClass = Omit<EquipmentClass<'1' | '3' | '6' | '8'>, 'dispositions'> & {
+export type BuildingClass = Omit<EquipmentClass<typeof buildingClasses[number] | '8'>, 'dispositions'> & {
   readonly dispositions: readonly Building[];
   readonly classCapitalCost: Cents | null;
 };
@@ -31,9 +32,10 @@ export function buildingsPerParcel(entry: TaxInput['farmCca'] = null) {
 export function buildingEntry(raw: unknown) {
   if (!raw || typeof raw !== 'object') return false;
   const obj = raw as Record<string, unknown>;
-  if (['1', '3', '6'].some(n => n === obj['class'])) return true;
+  if (!Object.hasOwn(obj, 'class')) return false;
+  if (buildingClasses.some(n => n === obj['class'])) return true;
   // A Class 8 building cannot be treated as an ordinary piece of equipment.
-  const sales = obj['dispositions'];
+  const sales = Object.hasOwn(obj, 'dispositions') && obj['dispositions'];
   return obj['class'] === '8' && Array.isArray(sales) && sales.some(s => s && details.some(k => Object.hasOwn(s, k)));
 }
 
@@ -44,7 +46,7 @@ export function needsPool(row: Pick<BuildingClass, 'openingUcc' | 'additions' | 
 export function readBuildingClass(reader: Reader, raw: unknown, path: string, otherYear: boolean): BuildingClass | undefined {
   const obj = reader.object(raw, path, ['class', 'openingUcc', 'additions', 'claim', 'dispositions', 'hasPropertyAtYearEnd', 'classCapitalCost']);
   if (!obj) return;
-  const number = reader.choice(obj, 'class', path, ['1', '3', '6', '8'] as const);
+  const number = reader.choice(obj, 'class', path, [...buildingClasses, '8'] as const);
   const openingUcc = reader.requiredMoney(obj, 'openingUcc', path);
   const additions = reader.requiredMoney(obj, 'additions', path);
   const claim = reader.money(obj, 'claim', path);
