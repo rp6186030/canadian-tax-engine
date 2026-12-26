@@ -1,5 +1,7 @@
 // T2209 E (25) pages 1, 3–5. Sources and supported cases in docs/foreign-income-2025.md.
 import type { Draft, LineCalculation } from '../draft';
+import { pensionCreditCountries } from '../input/sections/foreignPensions';
+import { EntryError } from '../entry-error';
 import { taxedCountries } from '../input/sections/foreignIncome';
 import type { SupportedTaxInput } from '../input/types';
 import { add, floorAtZero, minCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
@@ -54,11 +56,11 @@ export function foreignTotals(input: SupportedTaxInput) {
 }
 
 // T2209 note 3. A non-positive signed 23600 stays non-positive after deductions.
-// The ratio then has no tax to allocate. T1206 and deductions on 25600 are excluded.
+// The ratio then has no tax to allocate. Only treaty-exempt pensions reach 25600.
 // Note 3 lists 25300 but leaves out 25200. Both claims still change the tax being allocated.
 export function creditNetIncome(draft: Draft) {
   const net = draft.get('T1', '23600');
-  const less = ['24400', '24900', '25000', '25300', '25395', '25400'].flatMap(line => draft.find('T1', line) ?? []);
+  const less = ['24400', '24900', '25000', '25300', '25395', '25400', '25600'].flatMap(line => draft.find('T1', line) ?? []);
   const amount = floorAtZero(subtract(net.amount, add(...less.map(x => x.amount))));
   return { amount, sources: [net, ...less], working: [net, ...less].map(x => show(x.amount)).join(' minus ') };
 }
@@ -94,6 +96,7 @@ export function federalForeignCredit(input: SupportedTaxInput, files: RateFiles)
       if (group) group.push(item);
       else groups.set(key, [item]);
     }
+    const pensions = pensionCreditCountries(input);
     const claims = [...groups.values()];
     const net = creditNetIncome(draft);
     const basic = draft.get('T1', '42900');
@@ -109,9 +112,21 @@ export function federalForeignCredit(input: SupportedTaxInput, files: RateFiles)
       const tax = sheet.money('43100', 'Non-business income tax paid to a foreign country (1)', add(...allowed),
         group.map(item => item.allocated ? `T3 box 34: ${show(item.tax)}` : `Lesser of ${show(item.tax)} and ${limit.rate.text} of ${show(item.income)}`).join(' + '),
         [...fields, ...group.map(item => ({ input: item.taxField })), ...(group.some(item => !item.allocated) ? [limit] : []), threshold]);
-      const gross = add(...group.map(item => item.income));
+      // Note 2 excludes amounts exempt in either country. Pension tax is outside scope.
+      const same = pensions.filter(p => group.some(item => item.country === p.country));
+      const pensionSources = same.flatMap(p => ['country', 'kind', 'amount', 'exemptAmount', 'sourceExempt']
+        .map(key => ({ input: p.path + '.' + key })));
+      let gross = add(...group.map(item => item.income));
+      for (const p of same) {
+        if (p.sourceExempt) continue;
+        const taxable = subtract(p.amount, p.exemptAmount);
+        if (BigInt(gross) + BigInt(taxable) > BigInt(Number.MAX_SAFE_INTEGER)) {
+          throw new EntryError(p.path + '.amount', 'The foreign income on line 43300 is too large. Check your pension and investment amounts.');
+        }
+        gross = add(gross, taxable);
+      }
       const income = sheet.money('43300', 'Net foreign non-business income (2)', minCents(gross, net.amount),
-        `Lesser of ${show(gross)} and net income after deductions, ${show(net.amount)}`, [...fields, ...net.sources]);
+        `Lesser of ${show(gross)} and net income after deductions, ${show(net.amount)}`, [...fields, ...pensionSources, ...net.sources]);
       const share = taxShare(income, net, base);
       const row2 = sheet.money('2', 'Line 2', share.amount,
         share.working + (dividend ? `. Basic federal tax includes the dividend credit of ${show(dividend.amount)}` : ''),

@@ -74,6 +74,12 @@ export function beforeLossClaims(draft: Draft) {
   return add(...['24400', '24900', '25000'].map(line => draft.find('T1', line)?.amount ?? ZERO));
 }
 
+// After Step 4, T1A Part 2 B also includes 25300 and treaty-exempt income.
+// Line 25700 already fits safe cents and includes each of these non-negative amounts.
+export function lossColumnDeductions(draft: Draft) {
+  return add(beforeLossClaims(draft), draft.find('T1', '25300')?.amount ?? ZERO, draft.find('T1', '25600')?.amount ?? ZERO);
+}
+
 export function optionWarnings(input: SupportedTaxInput, draft: Draft): Warning[] {
   const notes: Warning[] = [];
   const due = input.deferredSecurityOptions?.benefitsNoLongerDeferred;
@@ -91,6 +97,11 @@ export function optionWarnings(input: SupportedTaxInput, draft: Draft): Warning[
     && beforeLossClaims(draft) > draft.get('T1', '23600').amount) notes.push({
     code: 'EMPLOYMENT_DEDUCTION_LOSS', field: due ? 'deferredSecurityOptions' : 't4Slips',
     message: 'Your deductions on lines 24400, 24900 and 25000 together exceed your net income. Check Part 2 of Form T1A for a possible non-capital loss to carry to another year.',
+  });
+  if (draft.find('T1', '25600')?.amount && lossColumnDeductions(draft) > draft.get('T1', '23600').amount
+    && !draft.find('T1', '25300')?.amount && beforeLossClaims(draft) <= draft.get('T1', '23600').amount) notes.push({
+    code: 'TREATY_PENSION_LOSS', field: 'foreignPensions',
+    message: 'Your deductions including the foreign pension treaty amount exceed your net income. Check Part 2 of Form T1A for a possible non-capital loss to carry to another year.',
   });
   return notes;
 }

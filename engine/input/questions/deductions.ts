@@ -145,8 +145,12 @@ export const DEDUCTION_QUESTIONS = {
   },
   otherDeductions: {
     code: 'OTHER_DEDUCTIONS', cra: 'T1 lines 23200 and 25600',
-    lines: ['T1 25600'],
-    ask: 'Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20 and the RDSP income repayment you entered. Answer yes if you are unsure.',
+    lines: [],
+    ask: [
+      'Do you want any other deduction that these questions do not cover? Answer yes if unsure.',
+      '- Include any amount on line 23200 except the recovery in T4A(OAS) box 20 and the RDSP income repayment you entered.',
+      '- Include any amount on line 25600 except the foreign pension treaty deduction calculated here. Examples include a vow of perpetual poverty, pay from a prescribed international organization and adult basic education tuition assistance.',
+    ].join('\n'),
     message: 'That deduction is not covered yet.',
   },
 } as const satisfies Readonly<Record<string, Question>>;
