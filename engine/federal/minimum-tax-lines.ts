@@ -65,7 +65,7 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
   const rent = t1('12600');
   let adjustment = null;
   const rented = input.farmLandSales.filter(s => s.use === 'rental');
-  if (rent || rented.length && gain > ZERO) {
+  if (rent || rented.length) {
     const cca = optional('T776', '9936');
     const charges = input.rentalIncome?.minimumTaxCarryingCharges ?? ZERO;
     const five = write(5, 'CCA and carrying charges (2) claimed on rental and leasing property (included on line 12600 of your return)',
@@ -162,7 +162,7 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
   }
   plus(s, 86, 'Line 84 plus line 85', nonEligible, eligible);
   const claim = t1('25400');
-  const exemptionShare = claim && times(87, 'Lifetime capital gains exemption: Enter the amount from line 25400 of your return × 40%',
+  const exemptionShare = claim && times(87, 'Lifetime capital gains exemption: Enter the amount from line 25400 of your return × ' + rates.rate('minimumTaxCapitalGainsDeductionRate').rate.text,
     claim, 'minimumTaxCapitalGainsDeductionRate');
   plus(s, 88, 'Line 86 plus line 87', get(86), exemptionShare);
   plus(s, 92, 'Line 88 plus line 91', get(88));

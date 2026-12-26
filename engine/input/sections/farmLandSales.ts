@@ -122,14 +122,12 @@ export const capitalGainsDeduction: Section<Claim | null> = {
 };
 
 export function checkFarmLand(reader: Reader, input: TaxInput) {
-  if (input.taxYear !== federal.year) return;
   const { farmLandSales: sales, capitalGainsDeduction: claim, businessInvestmentLoss: loss } = input;
   for (const s of sales) {
     if (s.yearAcquired < input.birthYear && s.yearAcquired >= firstYear) {
       reader.fail(s.path + '.yearAcquired', 'Enter the year you became an owner. It cannot be before your year of birth.');
     }
   }
-  if (sales.some(s => s.yearAcquired < firstYear || !s.meetsConditions || s.qualified === 'unsure' || s.use === 'unsure')) return;
   const parcels = sales.filter(s => s.qualified === 'yes');
   const gain = parcels.reduce((n, s) => n + BigInt(s.gain), 0n);
   if (gain > 0n && !claim) reader.fail('capitalGainsDeduction', 'Choose the maximum, a smaller amount or zero for your qualified farm land gain.');

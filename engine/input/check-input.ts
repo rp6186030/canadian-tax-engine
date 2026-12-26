@@ -200,7 +200,6 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
-  if (input !== undefined && reader.problems.length === 0) checkFarmLand(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkVolunteer(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPlan(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkClergy(reader, input);
@@ -230,5 +229,7 @@ export function checkInput(raw: unknown): InputCheck {
   if (reasons.length > 0 || !isCoveredYear(input)) {
     return deepFreeze({ status: 'unsupported', unsupportedInput: input, reasons });
   }
+  checkFarmLand(reader, input);
+  if (reader.problems.length) return deepFreeze({ status: 'invalid', problems: reader.problems });
   return deepFreeze({ status: 'supported', input, warnings: findWarnings(input) });
 }
