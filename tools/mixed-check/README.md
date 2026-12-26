@@ -482,16 +482,18 @@ then reconcile the combined T1 12600 after both owners' expenses and
 chosen CCA. The benefit checks use each owner's resulting net income.
 [T776 (25), pages 1, 2 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, chapters 2 and 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
 
-The rental-sale check sends capped net proceeds from Areas D and E to
-Area A column 5. Column 7 determines recapture at 9947 or a terminal
-loss at 9948 when the class is empty. Calculation A reallocates eligible
-gross land proceeds to a building with a loss. Area F carries the
-resulting gross land proceeds, and Schedule 3 combines the resulting
-capital gain or loss with other real-estate sales. For every estimate
-with a sale, the checker reconciles capped CCA proceeds and the
-rental-only capital result to total net sale proceeds less land basis.
+The default rental-sale check includes #258. Calculation A reallocates
+gross proceeds between the building and the land needed to use it.
+Area E subtracts building selling costs from the adjusted price before
+applying the capital-cost cap. Costs can exceed the actual building
+price up to and including the adjusted price. Area A column 5 takes
+the capped proceeds, and column 7 determines recapture on 9947 or
+a terminal loss on 9948 for an empty class. Area F carries the gross
+adjusted land proceeds. Schedule 3 deducts each property's selling
+costs from its own proceeds. The checker reconciles the CCA proceeds
+and Schedule 3 result to net sale proceeds less the land basis.
 Linked co-owners also reconcile their shares of the sale and T1 12600.
-[T776 (25), Areas A, D, E and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Calculation A](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+[T776 (25), Areas A, D, E and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Calculation A](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) · [Guide T4037, UCC definition](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
 
 The oracle works T691 Part 1 rows 5 to 7 with rental CCA and the
 rental-only taxable capital gain included.

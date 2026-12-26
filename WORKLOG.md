@@ -2335,6 +2335,10 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Updated 2026-12-26 15:24: Clarified the capital cost of inherited or gifted items kept in a rental class. Updated the refusal and guide. Added a full wording test. Both type checks and all 5,860 tests passed. Repeated both comparisons and found only the approved wording changes.
 - Left or unclear: Independent review remains.
 
+### 2026-12-26 15:31 - #258 - Codex - mixed check
+- Did: Updated the independent rental-sale checker to deduct selling costs after Calculation A. Added cent boundaries, pooled and empty classes, co-owner sales, split land, equipment, farming, benefits and minimum tax.
+- Tested: Seeds 777621 and 777622 at e2b407ce ran in 32.53 and 36.18 seconds with zero differences. Each checked 625 hand-worked returns, 12,000 random returns, 6,080 directed cases and 1,200 couples. Both type checks and all 5,860 npm tests passed.
+- Left or unclear: The checker tests calculation and refusal codes. The wording and display of the sale statements are part of the separate #258 review.
 ### 2026-12-26 15:43 - #258 - Codex GPT-6.3 Astra - builder, review fixes
 - Did: Used the same Calculation A prices for validation and the worksheet. An unchanged price keeps the original selling-cost message. For Calculation A, the land loss check appears only for a loss after the adjustment and selling costs. Clarified the owner’s share, costs of items kept and sold, separate structures and extra land.
 - Tested: Reproduced all four review cases and checked the full wording. npm ci, both type checks and all 5,864 tests passed. Compared 625 hand-worked returns, 576 additional farm cases and 1,152 additional rental cases with e2b407ce. All amounts and farm questions matched.
@@ -2359,3 +2363,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Updated the shared acquisition question and confirmation for farm buildings and structures. Both now include anyone the farmer did not deal with at arm’s length. Updated both guides and tests for the full wording.
 - Tested: Both type checks and all 5,865 tests passed. All 625 hand-worked results matched 9c9c2b88 and baccf1e4, including 97,132 lines and one stop. Compared with 9c9c2b88, only the two approved texts changed across 222 farm prompts. All 72 rental prompts matched.
 - Left or unclear: Independent recheck remains. Other wording is in a separate issue.
+### 2026-12-26 15:49 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for rental price changes (#258).
+- Tested: My own seed 777625 gave no differences on 625 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5864 tests passed.
+- Left or unclear: Nothing.
