@@ -2281,3 +2281,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Applied rental selling costs once after Calculation A sets the building price. Shared the farm price checks and wording. Added checks for connected land sales, limited costs on sold or retained buildings, extra land and necessary land kept. Updated both guides and the README.
 - Tested: Read T4036, T4037 and Folio S3-F4-C1 and visually checked the 2025 forms. Reproduced the four examples on c8db8491. All 4,885 unaffected comparisons matched. Both type checks and all 5,822 tests passed, including fee and price limits, missing confirmations, balance owing and minimum tax.
 - Left or unclear: Keeping part of the necessary land needs CRA guidance. Independent returns, the join with #259 and review remain. The separate mixed check still expects the old refusal.
+### 2026-12-26 15:06 - #258 - Codex - independent returns
+- Did: Worked six Saskatchewan rental sale returns from the 2025 CRA forms through settlement. Documented why selling costs come off once after the deemed price, the yard-only calculation and the minimum-tax carryover.
+- Tested: npm ci, both type checks and all 29 format tests passed. Separate exact arithmetic checked 874 listed amounts, six Schedule 3 answers and 190 T691 amounts. Cases 01–05 owe no minimum tax and case 06 has $9,539.96 of additional federal tax and $4,769.98 of Saskatchewan minimum tax.
+- Left or unclear: Engine comparison remains for integration.
