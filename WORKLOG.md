@@ -1659,3 +1659,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Canadian home, cottage and land sales to Schedule 3 and Form T2091(IND). Used each owner's share, kept personal losses out of gains and added filing reminders. The printed form puts Section 1 on page 2, which resolves the guide's page 1 wording for this estimate.
 - Tested: Both type checks and 5,207 tests passed, including the refund, workers benefit and one cent of minimum tax. A separate calculation matched all five gain lines across 1,500 invented cases. Used six CRA web lookups.
 - Left or unclear: Only the expected home-sale coverage test fails. The independent returns and review are still pending.
+### 2026-12-25 18:42 - #217 - Codex - reviewer
+- Did: Added the independent checks for T4A fees reported in an earlier year, coverage across commission, business and farm entries, and complete comparisons with the entry omitted when both versions give an estimate.
+- Tested: Seeds 777451 and 777452 passed against 611d0f3 in 35.88 and 35.42 seconds with zero differences. Each checked 533 hand-worked returns, 12,000 random returns, 5,083 directed returns and 1,200 reconciled couples. Both type checks and all 5,173 tests passed.
+- Left or unclear: No differences remain. The check verifies when the checklist reminder appears. Preparing the CRA letter is outside the estimate.
+
+### 2026-12-25 18:43 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for T4A fees reported in an earlier year (#217).
+- Tested: My own seed 777461 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5173 tests passed.
+- Left or unclear: Nothing.

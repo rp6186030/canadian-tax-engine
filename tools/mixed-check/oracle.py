@@ -2620,6 +2620,20 @@ def transferred_amounts(data, partner_net, out, enabled, children, *, child_disa
     return tuple(results)
 
 
+def earlier_t4a_fees(entry, slips, box, *, method, agri=False):
+    """Validate the disclosed portion of the slips without changing income."""
+    earlier = money(entry, "t4aReportedEarlier")
+    if not earlier:
+        return 0
+    if agri:
+        raise Refusal("earlier T4A fees on T1163")
+    if method != "accrual":
+        raise Refusal("earlier T4A fees require accrual")
+    if earlier < 0 or earlier > boxes(slips, box):
+        raise Refusal("earlier T4A fees exceed matching slips")
+    return earlier
+
+
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
               children=True, child_care=True, family_cwb=True,
               business_vehicle=False, child_disability=False, other_dependants=True, adult_dependants=True,
@@ -2631,16 +2645,28 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     farm = data.get("farming")
     entry = data.get("selfEmployment") or {}
     agri = bool(farm and farm.get("agriPrograms"))
+    commission = entry.get("kind") == "commission"
+    commission_method = entry.get("commissionMethod")
+    if commission_method is not None and not commission:
+        raise Refusal("commission method outside commission business")
+    business_box = "box020" if commission else "box048"
+    prior_business = earlier_t4a_fees(entry, t4a, business_box,
+                                     method=commission_method if commission else "accrual")
+    prior_farm = earlier_t4a_fees(farm, t4a, "box048", method=(farm or {}).get("method"), agri=agri)
+    if prior_business and not entry.get("meetsConditions"):
+        raise Refusal("self-employment conditions")
+    if prior_farm and not farm.get("meetsConditions"):
+        raise Refusal("farming conditions")
     if agri and not farm.get("method"):
         raise Refusal("farming Agri programs")
     if agri and not farm.get("meetsConditions"):
         raise Refusal("agri conditions")
     if farm and entry:
         machinery = data.get("farmCca")
-        farm_has_amounts = (agri or (machinery or {}).get("meetsConditions") and farm_cca_classes(machinery)
+        farm_has_amounts = (prior_farm or agri or (machinery or {}).get("meetsConditions") and farm_cca_classes(machinery)
                             or money(farm.get("inventory"), "optional")) or any(
             cents(value) for field in ("income", "expenses", "homeOffice") for value in (farm.get(field) or {}).values())
-        business_has_amounts = money(entry, "sales", "otherIncome") or any(
+        business_has_amounts = prior_business or money(entry, "sales", "otherIncome") or any(
             cents(value) for field in ("expenses", "goodsSold", "homeOffice") for value in (entry.get(field) or {}).values())
         if farm_has_amounts and business_has_amounts:
             raise Refusal("farming with another business")
@@ -2751,10 +2777,11 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                     represented += LIMITS["agri_custom_feeding_rounding"]
                 if farm["method"] == "cash" and fees > represented:
                     raise Refusal("farming T4A custom work")
-            elif fees > money(farm_income, "9601"):
+            elif fees - prior_farm > money(farm_income, "9601"):
                 raise Refusal("farming T4A custom work")
             continue
-        if fees and (not entry or (entry["kind"] == "commission") != commission or fees > money(entry, "sales")):
+        if fees and (not entry or (entry["kind"] == "commission") != commission
+                     or fees - prior_business > money(entry, "sales")):
             raise Refusal(f"T4A {field} sales")
     business_form = "T1163" if agri else "T2042" if farm else "T2125"
     cca_form = "T1175" if agri else business_form
