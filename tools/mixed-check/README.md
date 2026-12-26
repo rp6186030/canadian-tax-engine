@@ -326,6 +326,48 @@ loss. The T1175 entries use whole dollars. The proceeds check
 reconciles the combined equipment, rental and investment-land amounts.
 [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
 
+### Farm buildings sold with land
+
+The default #257 check uses Calculation A to divide gross proceeds
+between the building and its land. Schedule 3 takes each adjusted
+price and its own selling expenses. Area E uses the adjusted building
+price after selling costs, capped at capital cost. The checker
+reconciles those amounts with equipment sales and land gains to catch
+any proceeds counted twice. If a quarter includes extra acreage, the
+building is linked only to the land it needs. The extra land remains
+a separate entry on Schedule 3.
+
+The check covers Classes 1, 3 and 6 on T2042 and T1175, empty and
+continuing pools, additions, sales of several buildings and changes
+to recapture, terminal loss and farm CPP. T1175 rounds each capped
+building sale to dollars after Calculation A. T657, T936 and T691
+use the resulting gains and the deduction on line 25400. The mixed
+cases include partnership slips, OAS repayment, benefits and couples.
+[Approved farm building scope and CRA sources](../../docs/farm-building-2025.md)
+
+### T5013 partnership slips
+
+The default #254 check keeps the issuer's signed amounts in Canadian
+dollars. It tests each supplied at-risk cap without netting a profit from
+another box against the loss. Limited and non-active partnership income
+goes to line 12200. The CPP base combines it with row 27, while the
+workers benefit, child-care and medical supplement earnings tests keep
+their existing bases. The T2204 checks include low insurable earnings
+beside both positive and negative combined business income.
+
+Each slip's rental share appears in its own T776 part. Line 12600 combines
+the shares with own rentals and the CCA cap uses that combined result.
+Other boxes feed the dividend and interest worksheets, Schedule 3,
+22100 and the Canadian withholding and foreign tax lines. T936 uses
+line 12200 for the relevant income or loss row, which can change the
+T657 claim. The T691 check covers known carrying charges and the
+highest possible minimum tax when issuer details are missing. The
+directed checks include a one-cent minimum tax bill and a one-cent
+T1A carryover boundary with both the farm land and treaty deductions.
+Pension-split couples also carry their own T5013 amounts through the
+shared rental and investment reconciliations.
+[Approved T5013 scope and CRA sources](../../docs/t5013-slips-2025.md)
+
 ### Farm land sales
 
 The default #250 check routes qualified farm parcels to Schedule 3

@@ -2144,6 +2144,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 803 monetary rows, four CPP month counts and the README totals. T691 row 95 was zero in all six returns.
 - Left or unclear: Comparison with the T5013 engine is pending integration.
 
+### 2026-12-26 14:12 - #254 - Codex - reviewer
+- Did: Merged e3c66898 before main and added the independent T5013 calculations, boundary returns and interleaved checks. The initial runs agreed on amounts. Corrected how the checker classifies overlapping stops and recorded the form working in REVIEW.md.
+- Tested: Seeds 777591 and 777592 exited zero in 54.60 and 52.16 seconds. Each checked 605 hand-worked returns, 12,000 random returns including 7,060 with a T5013, and 1,200 reconciled couples. Both type checks and all 5,764 tests passed.
+- Left or unclear: Prior limited partnership loss claims on line 25100, active partners and tax shelters remain outside the amount comparison. No engine discrepancy was found in the covered cases.
 ### 2026-12-26 13:55 - #30 - Opus 5.6 (coordinator)
 - Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
 - Tested: No code changed.
@@ -2159,6 +2163,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 3,000 returns near the minimum tax threshold against 66,925 possible answers, with every mix of boxes 040, 107, 110, 117, 212 and 220. No minimum tax was missed on a slip that shows rent. 1,500 ordinary returns were unchanged and none were stopped. 1,227 estimates matched my calculator through row 167. npm ci and all 5,766 tests passed.
 - Left or unclear: a slip with box 040 but no sign of rent still gets an estimate, which fits T4068. No CRA example confirms where box 212 goes on T691.
 
+### 2026-12-26 14:38 - #257 and #254 - Codex - reviewer
+- Did: Added the round 39 farm-building calculation, both farm forms and the split-quarter cases. Kept both work logs when joining #257. For the round 38 follow-up, proved that return 1640 independently needs T2209 country details and T1206 credit adjustments, and made the checker accept either valid stop there.
+- Tested: Seeds 777595, 777601 and 777602 exited zero at 11a70454 in 91.48, 92.35 and 89.51 seconds. Each checked 612 hand-worked returns, 12,000 random returns and 1,200 couples. The directed rerun at 2e953a03 compared 965,292 tax rows in 10.24 seconds with zero discrepancies. Both type checks and all 5,812 npm tests passed at 2e953a03.
+- Left or unclear: The Saskatchewan T1237 credit and combined T2125 and farm operations remain outside the estimate. The separate check uses confirmed inputs and does not audit question wording.
 ### 2026-12-26 14:42 - #257 - Codex gpt-6.3-astra high - builder recheck
 - Did: Added the connected land sale and limited class cost checks from Folio S3-F4-C1 paragraphs 1.88 and 1.90. Clarified when to split a parcel. No calculation changed.
 - Tested: Both type checks and all 5,815 tests passed. Covered both review examples, the cent on each side of the limits, a sole building, shared classes, ordinary purchases and missing or negative answers.
@@ -2198,3 +2206,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked 37f1512d. The class cost statement now also shows when a building kept in the class may be limited. Approved.
 - Tested: The new test fails with the old condition. 4,692 earlier returns gave the same answers. Type checks and all 5,815 tests passed.
 - Left or unclear: Fences on extra land stay in #259 and should be in before release. Rental sales may need the connected land check. Screens were not checked.
+
+### 2026-12-26 14:47 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for T5013 slips and farm buildings (#257).
+- Tested: My own seed 777605 gave no differences on 612 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5815 tests passed.
+- Left or unclear: Nothing.
