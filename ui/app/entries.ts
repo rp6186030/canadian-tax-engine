@@ -1,3 +1,4 @@
+import { Reader } from '../../engine/input/reader';
 import { wording } from './questions';
 import { parseDollars } from '../../engine/money';
 import { SECTION_IDS, SECTIONS } from '../../engine/input/sections';
@@ -125,6 +126,20 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   const leftOut = [...new Set([...Object.keys(draft.values), ...Object.keys(draft.ticks)])]
     .filter(path => !active.has(path));
   return { entries, problems, leftOut, acquisition };
+}
+
+// Read one page while other pages may be incomplete. No calculation or
+// temporary scope answers are needed to find a mistake on a T4.
+export function checkSlips(draft: Draft, form: Form): Problem[] {
+  const { entries, problems } = collect(draft, form);
+  const issues = problems.filter(p => p.field.startsWith('t4Slips'));
+  const reader = new Reader();
+  SECTIONS.t4Slips.read(reader, entries.t4Slips, 't4Slips', false);
+  for (const problem of reader.problems) {
+    const field = problem.field.replace(/\[(\d+)\]/g, '.$1');
+    if (!issues.some(p => p.field === field)) issues.push({ field, message: problem.message });
+  }
+  return issues;
 }
 
 export function toEntries(draft: Draft, form: Form = []): Ready | Invalid {
