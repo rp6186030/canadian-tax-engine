@@ -2013,6 +2013,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added farm land sales, the deduction on line 25400, Forms T936 and T657 and row 87 of Form T691. Added reminders for earlier amounts, unused claims and the Saskatchewan credit.
 - Tested: Both type checks and 5,658 tests passed. The 45 new tests cover the questions, amounts, sources, cent limits, losses, benefits and minimum tax. Only the expected coverage check for line 25400 failed.
 - Left or unclear: Add the independent returns and review the work. When joining #251, include both 25400 and the treaty part of 25600 in the T1A check. The Saskatchewan credit still needs Form T1237.
+
 ### 2026-12-26 12:56 - #250 - Codex (gpt-6.2-sol) - independent returns
 - Did: Worked six Saskatchewan farm land returns from the 2025 CRA forms. Wrote out the parcel sales, the three deduction limits, the Saskatchewan credit note, and the two minimum tax calculations through federal and Saskatchewan tax.
 - Tested: npm ci, both type checks and all 29 format tests passed. The format test checks the top-level returns. A separate integer-cent script checked the six new files directly, including 1,605 amounts and six CPP month counts.
@@ -2091,3 +2092,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for farm land sales (#250).
 - Tested: My own seed 777581 gave no differences on 599 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5706 tests passed.
 - Left or unclear: Nothing.
+- Did at 13:25: Applied the three requested wording fixes to the farming years, the general test and the cost of gifted or inherited land. Updated the matching test and guide.
+- Tested: Compared the wording directly with the review. Both type checks and all 5,706 tests passed again.
+- Left or unclear: The wording needs a recheck. No amounts or minimum tax rules changed.
+
+### 2026-12-26 13:23 - #250 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm land sales and the capital gains deduction at ed9997d against the CRA forms and guides. Asked for three wording fixes: the years that count for the two-year test, the later test for land bought before June 18, 1987, and the cost of inherited land. The new sentence about a spouse who died is right.
+- Tested: 3,200 returns against my own calculator through T1 row 167, 1,200 comparisons with unknown history amounts, 587 existing returns with a parcel added, 1,700 returns without a farm land sale against main, and 19 deliberate breaks, all caught. npm ci, type checks and all 5,665 tests passed. The 3,200 returns gave the same results at 95951960.
+- Left or unclear: The three fixes need a short recheck. Many retired farmers with a large gain and little other income still get no number because of the existing negative basic federal tax stop. The Income Tax Act page could not be read.
+
+### 2026-12-26 13:28 - #250 - Claude Opus 5.6 - reviewer re-check
+- Did: Rechecked 462fd200 after the wording fixes and the shared Form T1A check for lines 25400 and 25600. Approved.
+- Tested: Read the three texts in the questions, test and docs. Ran 180 boundary returns one cent either side of the T1A limit, with no misses. Returns with only 25400 match ed9997d and returns with only 25600 match main. Compared 1,040 new returns (28,502 amounts) with a separate calculator, with no wrong amounts. One extra stop is an existing farm loss rule and is right. npm ci and npm test pass (5,706 tests).
+- Left or unclear: Final tax on returns with line 25600 was not checked by the separate calculator. Boundary returns did not use lines 24400, 24900 or 25000. Screens were not checked in a browser.
