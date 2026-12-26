@@ -24,7 +24,7 @@ export function partnershipAdjustments(slips: readonly T5013Slip[] = [], ownRent
     if (s.box220 !== null) {
       cca += BigInt(s.box220);
       rentalSources.push({ input: path + 'box220', amount: s.box220 });
-    } else if (s.box040 && (s.box107 !== null || s.box110 !== null)) {
+    } else if (s.box040 && (s.box107 !== null || s.box110 !== null || s.box117 !== null || s.box212)) {
       cca += BigInt(s.box040);
       need('box220', '220 (the rental part of box 040)');
     }
