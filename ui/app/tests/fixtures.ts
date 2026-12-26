@@ -69,6 +69,7 @@ export function fixture(file: string) {
     }
     enter(path, value);
   }
+  if (form.some(c => c.path.endsWith('.landSale'))) draft.values['farmCca.specialAcquisition'] = 'false';
   for (const page of pages(draft)) finish(draft, page, form);
   return { draft, form };
 }

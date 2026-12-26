@@ -153,9 +153,12 @@ const sections = {
   },
   farmCca: {
     classes: repeat({
-      dispositions: repeat({ ...boxes('money', 'capitalCost proceeds sellingExpenses') }),
+      dispositions: repeat({
+        ...boxes('money', 'capitalCost proceeds sellingExpenses'),
+        ...boxes('number', 'landSale yearAcquired'), qualified: 'string',
+      }),
       class: 'string',
-      ...boxes('money', 'openingUcc additions claim'),
+      ...boxes('money', 'openingUcc additions claim classCapitalCost'),
       hasPropertyAtYearEnd: 'boolean',
     }),
     days: 'number',
@@ -475,6 +478,7 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
+  if (path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') return 'boolean';
   let field: Field = fields;
   for (const key of path.split('.')) {
     if (typeof field === 'string') return;

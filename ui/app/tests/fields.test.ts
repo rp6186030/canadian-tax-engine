@@ -14,7 +14,7 @@ test('a new engine field needs a screen path or a documented conversion', () => 
   const schema = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
     'import { fields } from "./ui/design/fields.mjs"; console.log(JSON.stringify(fields))'], { encoding: 'utf8' }));
   const computed = new Set(['lateT4a', 'taxYear', 'homeSales.0.index', 'farmLandSales.0.gain',
-    'farmLandSales.0.path', 'rentalIncome.cca.coOwned', 'rentalIncome.cca.classes.0.dispositions.0.path',
+    'farmLandSales.0.path', 'farmCca.classes.0.dispositions.0.path', 'rentalIncome.cca.coOwned', 'rentalIncome.cca.classes.0.dispositions.0.path',
     'capitalGainsDeduction.history.0']);
   function visit(path: string, type: unknown) {
     if (computed.has(path)) return;

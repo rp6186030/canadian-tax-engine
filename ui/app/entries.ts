@@ -29,6 +29,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     problems.push({ field, message });
     return undefined;
   };
+  const acquisition: { specialAcquisition?: boolean; inheritedThisYear?: boolean } = {};
   const active = new Set<string>(['pickedAll']);
   for (const control of controls(draft, form)) {
     const { path } = control;
@@ -39,6 +40,14 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     if (control.whenOff) {
       if (draft.parts[path] === undefined) { fail(path); continue; }
       if (!draft.parts[path] && control.whenOff === 'omit') continue;
+    }
+    // These two questions select statements. Neither is a tax entry.
+    if (path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') {
+      const value = draft.values[path];
+      active.add(path);
+      if (value !== 'true' && value !== 'false') fail(path);
+      else acquisition[path === 'farmCca.specialAcquisition' ? 'specialAcquisition' : 'inheritedThisYear'] = value === 'true';
+      continue;
     }
     let at = root;
     for (const key of path.split('.')) {
@@ -115,7 +124,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   }
   const leftOut = [...new Set([...Object.keys(draft.values), ...Object.keys(draft.ticks)])]
     .filter(path => !active.has(path));
-  return { entries, problems, leftOut };
+  return { entries, problems, leftOut, acquisition };
 }
 
 export function toEntries(draft: Draft, form: Form = []): Ready | Invalid {
@@ -131,6 +140,6 @@ export function toEntries(draft: Draft, form: Form = []): Ready | Invalid {
 
 // Kept separate from Ready. Only the question helpers consume this branch.
 export function forQuestions(draft: Draft, form: Form, pending: readonly string[] = [], includesHome = false) {
-  const { entries, problems } = collect(draft, form, new Set(pending));
-  return wording(entries, problems.filter(p => !p.field.startsWith('questions.')), includesHome);
+  const { entries, problems, acquisition } = collect(draft, form, new Set(pending));
+  return wording(entries, problems.filter(p => !p.field.startsWith('questions.')), includesHome, acquisition);
 }

@@ -66,6 +66,10 @@ export function controls(draft: Draft, form: Form) {
   if (active.has('dependentChildren') && Object.entries(draft.values).some(([key, value]) =>
     /^dependentChildren\.\d+\.claim$/.test(key) && value === 'eligibleDependant'))
     required.push('eligibleDependantConditions');
+  if (active.has('farmCca') && form.some(c => /^farmCca\.classes\.\d+\.dispositions\.\d+\.landSale$/.test(c.path))) {
+    required.push('farmCca.specialAcquisition');
+    if (draft.values['farmCca.specialAcquisition'] === 'true') required.push('farmCca.inheritedThisYear');
+  }
   const linked = required.filter(path => !form.some(c => c.path === path)).map(path => ({ path }));
   const closed = form.filter(c => c.whenOff && draft.parts[c.path] !== true);
   const current: Form = [...core, ...form, ...linked].filter(c =>

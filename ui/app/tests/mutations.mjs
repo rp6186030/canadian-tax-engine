@@ -30,7 +30,7 @@ const mistakes = [
   ['estimate', "field.replace(/\\[(\\d+)\\]/g, '.$1')", 'field'],
   ['estimate', "result = undefined;\n      delete draft.finished", "delete draft.finished"],
   ['estimate', 'Your entries are kept.', ''],
-  ['questions', 'parcel.gain < 0', 'false'],
+  ['questions', "acquisition !== 'ordinary'", 'true'],
   ['questions', 't3ConditionsQuestion(s.t3Slips)', 't3ConditionsQuestion([])'],
   ['questions', 't5013ConditionsQuestion(s.t5013Slips)', 't5013ConditionsQuestion([])'],
 ];

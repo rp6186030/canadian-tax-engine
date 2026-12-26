@@ -1,4 +1,8 @@
 import { expect, test } from 'vitest';
+import { farmConfirmation } from '../questions';
+import { earlierLandGains } from '../../../engine/input/sections/buildingSaleQuestions';
+import { linkedLandConditions } from '../../../engine/input/sections/farmBuildingQuestions';
+import { farmCcaConditionsQuestion } from '../../../engine/input/sections/farmCca';
 import { checkInput } from '../../../engine/input/check-input';
 import { farmLandConditions } from '../../../engine/input/sections/farmLandQuestions';
 import { t3ConditionsQuestion } from '../../../engine/input/sections/t3';
@@ -97,4 +101,76 @@ test('unseen, unticked, unfinished and replaced statements differ across steps',
   expect(unfinished(draft, form)).toContain('t3Slips');
   finish(draft, 't3Slips', form);
   expect(read()).toBe('invalid');
+});
+
+test('a lower sale price adds three exact building statements and reopens the linked parcel', () => {
+  const file = 'farm-building/03-agristability-barn-recapture';
+  const { draft, form } = fixture(file);
+  const farm = 'farmCca.meetsConditions';
+  const land = 'farmLandSales.0.meetsConditions';
+  const paths = [farm, land] as const;
+  const read = () => forQuestions(draft, form, paths);
+  const describe = () => {
+    const questions = read();
+    return [...form.filter(c => c.path !== farm && c.path !== land),
+      ...paths.map(path => farmConfirmation(questions, path)!)];
+  };
+  for (const path of paths) delete draft.values[path];
+  const initial = read();
+  const check = checkInput(reference(file));
+  if (check.status !== 'supported' || !check.input.farmCca) throw Error('Expected building sale');
+  expect(initial.prompts[farm]).toBe(farmCcaConditionsQuestion(check.input.farmCca, 'ordinary'));
+  expect(initial.prompts[land]).toBe(linkedLandConditions(check.input, false)[0]);
+  expect(initial.prompts['farmCca.classes.0.classCapitalCost']).toBeTruthy();
+  expect(initial.prompts['farmCca.classes.0.dispositions.0.landSale']).toBeUndefined();
+  for (const path of paths) {
+    for (const sentence of farmConfirmation(initial, path)!.statements) tick(draft, path, sentence, true);
+  }
+  const done = () => {
+    finish(draft, 'farmCca', describe());
+    finish(draft, 'farmLandSales', describe());
+  };
+  done();
+  const app = session(draft, describe);
+  expect(app.run().status).toBe('estimate');
+  app.edit('farmCca', d => { d.values['farmCca.classes.0.dispositions.0.proceeds'] = '$12,000'; });
+  expect(app.result).toBeUndefined();
+  expect(unfinished(draft, describe()).sort()).toEqual(['farmCca', 'farmLandSales']);
+  const extra = (path: typeof paths[number]) =>
+    farmConfirmation(read(), path)!.statements.filter(s => !Object.hasOwn(draft.ticks[path]!, s));
+  const added = extra(farm);
+  expect(added).toEqual([
+    'Class 6. No building in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.',
+    earlierLandGains('T4002'),
+    'No one connected to me sold any of the land needed to use the building in 2025.',
+  ]);
+  expect(extra(land)).toEqual([expect.stringContaining('The linked parcel is only the land needed')]);
+  for (const sentence of extra(land)) tick(draft, land, sentence, true);
+  for (const sentence of added) {
+    done();
+    expect(app.run().status).toBe('invalid');
+    tick(draft, farm, sentence, true);
+  }
+  done();
+  expect(app.run().status).toBe('estimate');
+});
+
+test('the building acquisition choices change both confirmations and stay out of the engine', () => {
+  const file = 'farm-building/02-shop-calculation-a';
+  const { draft, form } = fixture(file);
+  const initial = forQuestions(draft, form).prompts;
+  delete draft.values['farmCca.specialAcquisition'];
+  expect(estimate(draft, form).status).toBe('invalid');
+  draft.values['farmCca.specialAcquisition'] = 'true';
+  const special = forQuestions(draft, form).prompts;
+  for (const path of ['farmCca.meetsConditions', 'farmLandSales.0.meetsConditions'])
+    expect(special[path]).not.toEqual(initial[path]);
+  expect(special['farmCca.inheritedThisYear']).toBeTruthy();
+  finish(draft, 'farmCca', form);
+  expect(estimate(draft, form).status).toBe('invalid');
+  draft.values['farmCca.inheritedThisYear'] = 'false';
+  const ready = toEntries(draft, form);
+  expect(ready.kind === 'ready' && ready.entries).toStrictEqual(reference(file));
+  draft.values['farmCca.specialAcquisition'] = 'false';
+  expect(toEntries(draft, form).leftOut).toContain('farmCca.inheritedThisYear');
 });

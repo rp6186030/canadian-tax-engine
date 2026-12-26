@@ -13,7 +13,7 @@ import { employmentExpenseGroups, EMPLOYMENT_EXPENSES_QUESTION } from '../../eng
 import { farmCcaConditionsQuestion } from '../../engine/input/sections/farmCca';
 import { farmEntry, farmingConditionsQuestion } from '../../engine/input/sections/farming';
 import { checkFarmLand } from '../../engine/input/sections/farmLandSales';
-import { farmLandConditions } from '../../engine/input/sections/farmLandQuestions';
+import { buildingPrompts, linkedLandConditions } from '../../engine/input/sections/farmBuildingQuestions';
 import { checkForeignIncome } from '../../engine/input/sections/foreignIncome';
 import { FOREIGN_PENSION_QUESTIONS, pensionCreditCountries, usSocialSecurity } from '../../engine/input/sections/foreignPensions';
 import { designationConditions, homeTransferQuestions, saleConditions } from '../../engine/input/sections/homeSaleQuestions';
@@ -31,16 +31,28 @@ import { VOLUNTEER_HOURS_QUESTIONS } from '../../engine/input/sections/volunteer
 
 export { QUESTIONS } from '../../engine/input/scope';
 // These also work before the whole benefits entry can be read.
-export { childQuestions, householdQuestions };
+export { buildingPrompts, childQuestions, householdQuestions };
 
 export type Questions = {
   kind: 'questions';
   prompts: Record<string, string>;
   problems: Problem[];
 };
+// For these two engine prompts the checklist uses each bullet verbatim.
+// The heading and the loss guide with its numbered examples are help only.
+export function farmConfirmation(questions: Questions, path: 'farmCca.meetsConditions' | `farmLandSales.${number}.meetsConditions`) {
+  const prompt = questions.prompts[path];
+  if (!prompt) return;
+  const statements = prompt.split('\n')
+    .filter(line => line.startsWith('- ') && line !== '- For equipment sales only' && !line.startsWith('- Check Guide T4037'))
+    .map(line => line.slice(2));
+  return { path, prompt, statements };
+}
+
 const dotted = (path: string) => path.replace(/\[(\d+)\]/g, '.$1');
 
-export function wording(raw: Record<string, unknown>, problems: Problem[], includesHome: boolean): Questions {
+export function wording(raw: Record<string, unknown>, problems: Problem[], includesHome: boolean,
+  answers: Parameters<typeof buildingPrompts>[2]): Questions {
   const prompts: Record<string, string> = {};
   const ask = (path: string, text: string | readonly string[] | null | undefined) => {
     if (text?.length) prompts[dotted(path)] = typeof text === 'string' ? text : text.join('\n');
@@ -95,7 +107,10 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
   const cross = new Reader();
   checkT3(cross, input);
   checkForeignIncome(cross, input);
-  checkFarmLand(cross, input);
+  const land = new Reader();
+  const stop = checkFarmLand(land, input);
+  if (stop) result.problems.push({ field: stop.field, message: stop.message });
+  result.problems.push(...land.problems);
   result.problems.push(...cross.problems);
   if (s.t3Slips.length) ask('t3Conditions', t3ConditionsQuestion(s.t3Slips));
   if (needsT5013Answer(input)) ask('t5013Conditions', t5013ConditionsQuestion(s.t5013Slips));
@@ -127,7 +142,26 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
   const form = !s.farming ? 'T2125' : s.farming.agriPrograms ? 'T1163' : 'T2042';
   if (s.businessVehicle) ask('businessVehicle.meetsConditions', businessVehicleConditionsQuestion(s.businessVehicle, form));
   if (s.businessCca) ask('businessCca.meetsConditions', businessCcaConditionsQuestion(s.businessCca, form));
-  if (s.farmCca) ask('farmCca.meetsConditions', farmCcaConditionsQuestion(s.farmCca));
+  const parcels = s.farmLandSales.filter(p => p.use === 'farm').map(p => Number(p.path.match(/\d+/)![0]) + 1);
+  let acquisition: ReturnType<typeof buildingPrompts>['acquisition'] = 'special';
+  if (s.farmCca) {
+    for (const [i, row] of s.farmCca.classes.entries()) {
+      if (!('classCapitalCost' in row) || !row.dispositions.length) continue;
+      const at = 'farmCca.classes.' + i + '.';
+      const choice = buildingPrompts(parcels, row, answers);
+      acquisition = choice.acquisition;
+      const q = choice.questions;
+      ask('farmCca.specialAcquisition', q.specialAcquisition);
+      ask('farmCca.inheritedThisYear', q.inheritedThisYear);
+      ask(at + 'classCapitalCost', q.classCapitalCost);
+      ask(at + 'hasPropertyAtYearEnd', q.hasPropertyAtYearEnd);
+      for (const sale of row.dispositions) {
+        for (const key of ['landSale', 'yearAcquired', 'capitalCost', 'proceeds', 'sellingExpenses', 'qualified'] as const)
+          ask(sale.path + '.' + key, q[key]);
+      }
+    }
+    ask('farmCca.meetsConditions', farmCcaConditionsQuestion(s.farmCca, acquisition));
+  }
 
   const rental = s.rentalIncome;
   if (rental) {
@@ -142,7 +176,10 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
       });
     }
   }
-  for (const parcel of s.farmLandSales) ask(parcel.path + '.meetsConditions', farmLandConditions(parcel.gain < 0));
+  if (!stop && !land.problems.length) {
+    const conditions = linkedLandConditions(input, acquisition !== 'ordinary');
+    s.farmLandSales.forEach((parcel, i) => ask(parcel.path + '.meetsConditions', conditions[i]));
+  }
   for (const sale of s.homeSales) {
     const at = 'homeSales.' + sale.index + '.';
     const transfer = sale.spouseTransfer;
