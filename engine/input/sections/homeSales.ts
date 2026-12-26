@@ -50,6 +50,11 @@ function numbers(reader: Reader, raw: unknown, field: string, first: number, las
   return values;
 }
 
+export const flippedProperty = (field: string) => reasonAt(field, {
+  code: 'FLIPPED_PROPERTY', cra: 'Schedule 3, lines 17905 and 17906',
+  message: 'Without a qualifying life event, this short ownership period means the flipping rule applies. Check business income on Form T2125.',
+});
+
 // Schedule 3 Part 1 applies to personal homes and rental housing alike.
 export function readHolding(reader: Reader, obj: Readonly<Record<string, unknown>>, at: string, yearAcquired: number,
   housing: boolean, otherYear: boolean) {
@@ -128,10 +133,7 @@ export const homeSales: Section<readonly HomeSale[]> = {
         code: 'RESIDENCE_DESIGNATION', cra: 'T2091(IND), Section 1',
         message: 'BrightTax needs every point about the chosen years confirmed. Check which years qualify, whether your family designated another home, whether you acquired the property on December 31 and whether the lot is over 0.5 hectare. If the date or lot size is the problem, BrightTax cannot estimate this sale, but you may still qualify for the exemption. Do not remove the years just to get a number, because that taxes the whole gain. Check Guide T4037, chapter 6.',
       }));
-      if (!s.held365Days && !s.lifeEvents.length) reasons.push(reasonAt(at + 'lifeEvents', {
-        code: 'FLIPPED_PROPERTY', cra: 'Schedule 3, lines 17905 and 17906',
-        message: 'Without a qualifying life event, this short ownership period means the flipping rule applies. Check business income on Form T2125.',
-      }));
+      if (!s.held365Days && !s.lifeEvents.length) reasons.push(flippedProperty(at + 'lifeEvents'));
     }
     return reasons;
   },

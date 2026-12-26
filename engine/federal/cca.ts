@@ -118,7 +118,9 @@ export function ccaAdjusted(sheet: Worksheet, file: RateFile, balance: LineAmoun
     if (sale) {
       // Column 11 is blank. Subtract 10 - 12 first to avoid overflowing an intermediate sum.
       const available = floorAtZero(subtract(sale.amount, subtract(remaining.amount, riip.amount)));
-      const line14 = sheet.money('14', 'Proceeds of dispositions available to reduce additions of AIIPs, RIIPs and ZEVs',
+      const line14 = sheet.money('14', sheet.form === 'T776'
+        ? 'Proceeds of dispositions available to reduce additions of AIIPs, RIIPs, and ZEVs'
+        : 'Proceeds of dispositions available to reduce additions of AIIPs, RIIPs and ZEVs',
         available, 'Column 5 minus column 10 plus column 12, not below zero. Column 11 is blank', [sale, remaining, riip]);
       proceeds = sheet.money('16', 'Proceeds of dispositions available to reduce additions of RIIPs and ZEVs acquired after 2024',
         line14.amount, 'Column 14 minus blank column 11, not below zero', [line14]);

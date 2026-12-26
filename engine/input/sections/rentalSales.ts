@@ -4,7 +4,7 @@ import type { Cents } from '../../money';
 import type { Obj, Reader } from '../reader';
 import { reasonAt } from '../section';
 import { HOME_SALE_QUESTIONS } from './homeSaleQuestions';
-import { readHolding } from './homeSales';
+import { flippedProperty, readHolding } from './homeSales';
 import { amounts } from './selfEmployment';
 
 const year = federal.year;
@@ -50,7 +50,7 @@ function readSale(reader: Reader, raw: unknown, path: string, building: boolean,
 }
 
 export function readRentalSales(reader: Reader, obj: Obj, path: string, building: boolean, groups: number,
-  additions: Cents, otherYear: boolean): RentalSales | null | undefined {
+  openingUcc: Cents, additions: Cents, otherYear: boolean): RentalSales | null | undefined {
   const raw = Object.hasOwn(obj, 'dispositions') ? obj.dispositions : [];
   const list = path + '.dispositions';
   if (!Array.isArray(raw)) return reader.fail(list, 'List each sale in this class. Use an empty list if there were none.');
@@ -76,6 +76,9 @@ export function readRentalSales(reader: Reader, obj: Obj, path: string, building
     const cost = dispositions.reduce((n, s) => n + BigInt(s.capitalCost), 0n);
     const bought = dispositions.reduce((n, s) => s.yearAcquired === year ? n + BigInt(s.capitalCost) : n, 0n);
     if (bought > BigInt(additions)) return reader.fail(path + '.additions', 'Include the cost of items bought and sold in 2025 in additions.');
+    if (openingUcc && !hasPropertyAtYearEnd && dispositions.every(s => s.yearAcquired === year)) {
+      return reader.fail(path + '.openingUcc', 'If you bought everything in this class in 2025, enter zero for the opening balance. Otherwise include all older items you sold or check what you kept.');
+    }
     if (!hasPropertyAtYearEnd && BigInt(additions) > cost) return reader.fail(path + '.hasPropertyAtYearEnd',
       'If the class is empty, include all purchases and sales. Count anything you kept, even if fully depreciated.');
     if (classCapitalCost !== null && (!classCapitalCost || BigInt(classCapitalCost) < cost || classCapitalCost < additions)) {
@@ -93,10 +96,7 @@ export function saleReasons(sales: RentalSales, path: string) {
   for (const s of sales.dispositions) {
     if (!s.meetsConditions) return [reasonAt(s.path + '.meetsConditions', { code: 'RENTAL_SALE_CONDITIONS', cra,
       message: 'Check the sale conditions and your share of the costs and price with the CRA. BrightTax cannot estimate a sale outside these conditions. Keep the sale in your return even if you claimed no depreciation.' })];
-    if (!s.held365Days && !s.lifeEvents.length) return [reasonAt(s.path + '.lifeEvents', {
-      code: 'FLIPPED_PROPERTY', cra: 'Schedule 3, lines 17905 and 17906',
-      message: 'Without a qualifying life event, this short ownership period means the flipping rule applies. Check business income on Form T2125.',
-    })];
+    if (!s.held365Days && !s.lifeEvents.length) return [flippedProperty(s.path + '.lifeEvents')];
     if (s.sellingExpenses > s.proceeds) return [reasonAt(s.path + '.sellingExpenses', { code: 'RENTAL_SALE_COSTS', cra,
       message: 'Selling costs exceed the price of the building or equipment. Ask the CRA how to report these costs on Form T776.' })];
   }
@@ -104,9 +104,12 @@ export function saleReasons(sales: RentalSales, path: string) {
 }
 
 export const rentalSaleHelp = {
-  amounts: 'Enter only your share in Canadian dollars. Split the price and selling costs reasonably between land, building and any equipment. Keep records supporting the split. Include the land that comes with a condo.',
+  yearAcquired: 'Enter the year you became the owner. For a pre-construction purchase, use the year ownership passed to you. For a building you built on your land, use the year you acquired the land. Check how long you owned the finished building separately.',
+  rent: 'Enter rent and expenses for the time you rented the property in 2025. Use zero if you had none. Keep reporting rent and shared expenses for all owners. Leave out sale proceeds, recapture and terminal losses.',
+  amounts: 'For the sale, enter only your share in Canadian dollars. Split the price and selling costs reasonably between land, building and any equipment. Keep records supporting the split. Include the land that comes with a condo.',
   capitalCost: 'Use the cost before depreciation. Include buying costs and capital improvements. Keep land separate. Enter selling costs such as commissions and legal fees separately.',
-  openingUcc: 'For a building you rented before 2025 with no other adjustments, use your share of its cost before 2025 less the depreciation you claimed. If you never claimed any, use that cost. Use zero for fully depreciated property. If unsure, ask the CRA for the balance.',
+  openingUcc: 'Use your confirmed balance for the whole class. For a building in its own class that you rented before 2025 with no other adjustments, use your share of its cost before 2025 less the depreciation you claimed. If you never claimed any, use that cost. Use zero for a fully depreciated class. If unsure, ask the CRA for the balance.',
+  claim: 'Leave the claim blank for the maximum or choose a smaller amount. Enter zero for a class with recapture or a terminal loss. Keep every sale even if you choose zero.',
   classCapitalCost: 'Add the costs before depreciation of all buildings in this pool just before the sale. Include the building you sold and any improvements. Leave out land.',
   hasPropertyAtYearEnd: 'Did you still own anything in this class on December 31, 2025? Count fully depreciated items. Leave out buildings in separate classes. If unsure, check your records before answering.',
   rentalGroup: 'Which rental group does this sale belong to? The first group is 1. For equipment from different groups in one class, check which group should report any recapture or terminal loss.',
@@ -118,20 +121,23 @@ export const rentalSaleHelp = {
 export function rentalSaleConditions(building: boolean) {
   const window = federal.values.propertyLossWindowDays.multiplier;
   return [
-    'Can you confirm these points for this sale? Answer no if any point is false or you are unsure.',
+    'Can you confirm these points for this sale? Skip points that do not apply. Answer no if any applicable point is false or you are unsure.',
     '- I owned the property directly in Canada, alone or with others. I used it only to earn rent. I was a Canadian tax resident throughout.',
     '- I sold my entire share at market value in 2025. I did not buy for resale or sell as a business.',
-    '- I know my share of the cost and price. I counted each cost once and left selling costs out of rental expenses.',
+    '- I used my share of the price and costs. I counted each cost once and left selling costs out of rental expenses.',
+    '- I used the same cost before depreciation for both the capital gain and the depreciation calculation. No special valuation or earlier capital gains election applies.',
     '- If I inherited the property or received it as a gift, I confirmed my cost and depreciation balance with the CRA or my tax preparer.',
     '- For any family sale I confirmed market value. No special transfer, attribution or loss restriction applies.',
-    '- There was no gift to the buyer, foreclosure, repossession, insurance payment, replacement property, reserve or tax deferral.',
+    '- This sale did not involve a gift to the buyer, foreclosure, repossession, insurance proceeds, replacement property, reserve or tax deferral.',
     '- I included this sale only here, even if I never claimed depreciation.',
     ...(building ? [
       '- The building was never my principal residence. There was no change of use. I sold the land with the building.',
-      '- I split the price using the market value of each part. I included any improvements in this class before the sale.',
-      '- In the previous ' + federal.values.rentalLandGainYears.multiplier + ' years there was no capital gain from a transfer of this land between me and a related person or between people who were not dealing at arm’s length.',
-      '- If the land sold at a loss, I checked whether I or an affiliated person bought or had a right to buy the same or identical land in the ' + window + ' days before or after the sale or on the sale date.',
-      '- If so, none of us still owned it or had that right ' + window + ' days after the sale, or I confirmed an exception in Guide T4037. Affiliated people include my spouse or common-law partner and a company I control.',
+      '- If you built or placed housing on land you already owned and the holding question was skipped, answer no unless you owned the finished unit for at least ' + federal.values.homeHoldingDays.multiplier + ' consecutive days.',
+      '- I split the price using the market value of each part. I made any additions in this class before the sale.',
+      '- I excluded repairs made only to sell the property from rental expenses. Repairs I would have made anyway can still qualify.',
+      '- In the ' + federal.values.rentalLandGainYears.multiplier + ' years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4036, Calculation A, line 5 if unsure.',
+      '- Only for a land loss, check whether you or an affiliated person bought or had the right to buy the same or identical land from ' + window + ' calendar days before through ' + window + ' calendar days after the sale.',
+      '- If that happened and any of you still owned it or had that right ' + window + ' days after the sale, answer no unless you confirmed an exception in Guide T4037. Affiliated people include your spouse or common-law partner and a company you control.',
     ] : []),
   ].join('\n');
 }

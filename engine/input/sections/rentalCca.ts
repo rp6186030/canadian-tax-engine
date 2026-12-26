@@ -45,7 +45,7 @@ export function readRentalCca(reader: Reader, raw: unknown, path: string, groups
       return reader.fail(join(at, 'class'), 'Enter Class 8 only once and Class 12 only once.');
     }
     if (claim && !openingUcc && !additions) return reader.fail(join(at, 'claim'), 'There is no balance or purchase to claim against.');
-    const sales = readRentalSales(reader, row, at, !equipment(property), groups, additions, otherYear);
+    const sales = readRentalSales(reader, row, at, !equipment(property), groups, openingUcc, additions, otherYear);
     if (sales === undefined) return undefined;
     classes.push(sales ? { ...property, sales } : property);
   }
@@ -128,8 +128,9 @@ export function rentalCcaConditionsQuestion(
     'I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.',
   );
   if (sales) statements.push(
-    'I confirmed each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.',
+    'I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.',
     'I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.',
+    ...active.some(c => !c.sales) ? ['I still owned something at year-end in each class I entered without a sale.'] : [],
   );
   if (!sales && active.some(c => c.openingUcc)) statements.push(
     'I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.',
@@ -149,7 +150,8 @@ export function rentalCcaConditionsQuestion(
   if (landAdditions) statements.push('I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.');
   if (buildings.some(c => c.additions)) statements.push(
     `I entered buildings and improvements complete or at least ${rented} rented by the end of 2025. I checked improvements separately.`,
-    `If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than ${rented} rented by the end of 2025.`,
+    sales ? 'If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.'
+      : `If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than ${rented} rented by the end of 2025.`,
     'If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.',
   );
   if (active.some(c => equipment(c) && c.additions)) statements.push('I first used each equipment purchase to earn rent in 2025.');

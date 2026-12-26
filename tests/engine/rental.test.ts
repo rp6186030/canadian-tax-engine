@@ -369,7 +369,7 @@ describe('entries, limits and privacy', () => {
 - You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.
 - Did you start renting a home you used to live in, move into a former rental, or otherwise change its use in 2025? Include changes affecting only part of a home. For a small rental use of your own home, answer no for this point if you made no structural changes to rent it out and you claim no CCA on the building. An actual change of use may have to be reported even with no CCA claim.
 - Did you sell, trade in or give away rental property, or receive compensation you must report as proceeds on Form T776, such as for destroyed or stolen property? Leave out sales entered under rental sales. Count other disposals even if you claim no CCA. Leave out a home you entered in the home and land section if its rental or business use was minor, you made no structural changes for that use and nobody claimed CCA on it.
-- You have to add past CCA back to income or deduct a terminal loss for a reason other than a sale entered under rental sales. Check this if you no longer own anything in a class that still has a balance.
+- Leave out sales entered under rental sales. For anything else, do you have to add past CCA back to income or deduct a terminal loss? Check this if you no longer own anything in a class that still has a balance.
 - You want to claim motor vehicle expenses for your rentals. Answer no for costs you leave out.
 - You rented part of your home and have yet to split shared costs between rental and personal use.
 - You had to account for GST/HST on your rental operations.`);
@@ -391,9 +391,9 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
   // Chapters 1 and 2. The guide allows almost no receivables under cash,
   // provided there are no outstanding expenses and the results barely differ.
   const base = `Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.
-- I was the sole owner of each rental in this group while I owned it. All are in Canada.
-- I rented to earn a profit. I left out payments just for sharing household costs with family or roommates.
-- I earned income from property. I provided at most basic services such as heat, light, parking or laundry facilities.
+- I owned each Canadian rental in this group on my own.
+- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.
+- I provided at most basic services such as heat, light, parking or laundry facilities.
 - I did not run a rental business or offer tenants extra services such as cleaning, security or meals.
 - I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.
 - Accrual counts income when earned and expenses when incurred.
@@ -452,7 +452,7 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
       ownershipPercent: 'Enter the percentage of the property you own, for example 50 for half or 33.333333 for one third. Use your share of ownership, not a different split you agreed on. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. Round to six decimal places if needed.',
       coOwnerExpenses: 'Enter only your own extra deductible expenses on line 9945. Leave out anything already in the expenses for all owners or claimed elsewhere. Enter 0.00 if you have none.',
     });
-    const sole = '- I was the sole owner of each rental in this group while I owned it. All are in Canada.';
+    const sole = '- I owned each Canadian rental in this group on my own.';
     const shared = `- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.
 - I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.`;
     const extra = `

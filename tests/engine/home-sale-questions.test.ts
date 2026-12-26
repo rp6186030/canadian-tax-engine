@@ -6,7 +6,7 @@ test('T4037 definitions, chapter 2 lines 5 and 9, folio 2.29 and T2091 Section 1
 - Choose home for a house, condo, cottage or other home used mainly for personal enjoyment.
 - Choose personal land for vacant land used mainly by you or your family for enjoyment.
 - Choose investment land for vacant land you held for growth in value, even if you sold it at a loss.
-- For other sales, including a house held only as an investment, or if unsure, leave the sale out here and answer yes to the capital gains question about other property.`);
+- Enter a property used only to earn rent under rental sales. For other sales, including an investment house you never rented, or if unsure, leave the sale out here and answer yes to the capital gains question about other property.`);
   expect(q.yearAcquired).toBe('In what year did you become the owner of the property? If you built a home on land you already owned, use the year you became the owner of the land. If you agreed to buy a home before it was built, use the year ownership passed to you, not the year you signed the agreement.');
   expect(q.proceeds).toBe('What was the sale price before expenses? Enter only your share of every amount in Canadian dollars, even if you owned the property with someone else.');
   expect(q.adjustedCostBase).toBe('What was your adjusted cost base? Usually this is the purchase price plus buying costs and capital improvements. Leave out maintenance and repairs.');
