@@ -80,7 +80,24 @@ export function ccaBase(sheet: Worksheet, file: RateFile, row: VehicleCca | { op
   return { balance, base, cost };
 }
 
-// Only the farm worksheet accepts dispositions. A null sale means a farm with no sale in this class.
+// T4036 and T4002, column 5. Apply the ceiling separately before pooling.
+export function dispositionAmount(capitalCost: Cents, proceeds: Cents, sellingExpenses: Cents) {
+  return minCents(capitalCost, subtract(proceeds, sellingExpenses));
+}
+
+export function dispositionBalance(sheet: Worksheet, parts: LineAmount[], field: string, sale: LineAmount | null,
+  hasPropertyAtYearEnd: boolean, claim: Cents | null) {
+  const balance = sheet.money('7', 'UCC after additions and dispositions', subtract(ccaTotal(parts, field), sale?.amount ?? ZERO),
+    sale ? 'Opening balance plus purchases minus proceeds' : 'Opening balance plus purchases. No dispositions',
+    sale ? [...parts, sale] : parts);
+  const negative = balance.amount < ZERO;
+  const terminal = !hasPropertyAtYearEnd && balance.amount > ZERO;
+  if (claim && (negative || terminal)) throw new EntryError(field + '.claim',
+    'You cannot claim depreciation in a class with recapture or a terminal loss. Choose zero.');
+  return { balance, negative, terminal };
+}
+
+// Pass null for a farm with no sale in this class. Omit for the original no-sale worksheets.
 export function ccaAdjusted(sheet: Worksheet, file: RateFile, balance: LineAmount, cost: LineAmount | null, field: string,
   conditions: { input: string }, factorId: string, sale?: LineAmount | null) {
   let remaining: LineAmount | undefined;
@@ -101,14 +118,16 @@ export function ccaAdjusted(sheet: Worksheet, file: RateFile, balance: LineAmoun
     if (sale) {
       // Column 11 is blank. Subtract 10 - 12 first to avoid overflowing an intermediate sum.
       const available = floorAtZero(subtract(sale.amount, subtract(remaining.amount, riip.amount)));
-      const line14 = sheet.money('14', 'Proceeds of dispositions available to reduce additions of AIIPs, RIIPs and ZEVs',
+      const line14 = sheet.money('14', sheet.form === 'T776'
+        ? 'Proceeds of dispositions available to reduce additions of AIIPs, RIIPs, and ZEVs'
+        : 'Proceeds of dispositions available to reduce additions of AIIPs, RIIPs and ZEVs',
         available, 'Column 5 minus column 10 plus column 12, not below zero. Column 11 is blank', [sale, remaining, riip]);
       proceeds = sheet.money('16', 'Proceeds of dispositions available to reduce additions of RIIPs and ZEVs acquired after 2024',
         line14.amount, 'Column 14 minus blank column 11, not below zero', [line14]);
     }
     adjusted.push(column17(sheet, file, factorId, riip, proceeds));
     if (sale !== undefined) {
-      const half = federalRates(file, file.year).rate('farmCcaHalfYear');
+      const half = federalRates(file, file.year).rate(sheet.form === 'T776' ? 'rentalCcaHalfYear' : 'farmCcaHalfYear');
       const net = floorAtZero(subtract(subtract(remaining.amount, riip.amount), sale?.amount ?? ZERO));
       reduction = sheet.money('18', 'Adjustment for current-year additions subject to the half-year rule', applyRate(net, half.rate),
         `Column 10 minus columns 11, 12 and 5, not below zero, then multiply by ${half.rate.text}. All additions qualify as RIIPs`,

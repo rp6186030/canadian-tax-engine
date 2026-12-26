@@ -66,6 +66,27 @@ function numbers(reader: Reader, raw: unknown, field: string, first: number, las
   return values;
 }
 
+export const flippedProperty = (field: string) => reasonAt(field, {
+  code: 'FLIPPED_PROPERTY', cra: 'Schedule 3, lines 17905 and 17906',
+  message: 'Without a qualifying life event, this short ownership period means the flipping rule applies. Check business income on Form T2125.',
+});
+
+// Schedule 3 Part 1 applies to personal homes and rental housing alike.
+export function readHolding(reader: Reader, obj: Readonly<Record<string, unknown>>, at: string, yearAcquired: number,
+  housing: boolean, otherYear: boolean) {
+  const recent = housing && yearAcquired >= year - 1;
+  const held365Days = !recent || reader.boolean(obj, 'held365Days', at);
+  if (!otherYear && yearAcquired === year && housing && held365Days) {
+    reader.fail(at + '.held365Days', 'A home first owned and sold in 2025 cannot have been held for 365 consecutive days before the sale.');
+  }
+  const lifeEvents = held365Days === false
+    ? numbers(reader, reader.get(obj, 'lifeEvents'), at + '.lifeEvents', 1, 9, new Set()) : [];
+  for (const [key, applies] of Object.entries({ held365Days: recent, lifeEvents: held365Days === false })) {
+    if (!applies && Object.hasOwn(obj, key)) reader.fail(at + '.' + key, 'Leave this field out. It does not apply to this sale.');
+  }
+  return { held365Days, lifeEvents };
+}
+
 // Folio S1-F3-C2, 2.69–2.72. Share one set across both lists and every property.
 function transfer(reader: Reader, raw: unknown, at: string, start: number, end: number, years: Set<number>) {
   const obj = reader.object(raw, at, ['kind', 'yearTransferred', 'joint', 'principalYears',
@@ -109,15 +130,8 @@ function read(reader: Reader, raw: unknown, path: string, otherYear: boolean): H
     const designated = designatedYears.length > 0 || !!t?.principalYears.length;
     const designationConfirmed = designated && reader.boolean(obj, 'designationConfirmed', at);
     const firstOwned = t && !t.joint ? t.yearTransferred : yearAcquired;
-    const recent = home && firstOwned >= year - 1;
-    const held365Days = !recent || reader.boolean(obj, 'held365Days', at);
-    if (!otherYear && firstOwned === year && home && held365Days) {
-      reader.fail(at + '.held365Days', 'A home first owned and sold in 2025 cannot have been held for 365 consecutive days before the sale.');
-    }
-    const lifeEvents = held365Days === false
-      ? numbers(reader, reader.get(obj, 'lifeEvents'), at + '.lifeEvents', 1, 9, new Set()) : [];
-    for (const [key, applies] of Object.entries({ spouseTransfer: home, designatedYears: home, designationConfirmed: designated,
-      held365Days: recent, lifeEvents: held365Days === false })) {
+    const { held365Days, lifeEvents } = readHolding(reader, obj, at, firstOwned, home, otherYear);
+    for (const [key, applies] of Object.entries({ spouseTransfer: home, designatedYears: home, designationConfirmed: designated })) {
       if (!applies && Object.hasOwn(obj, key)) reader.fail(at + '.' + key, 'Leave this field out. It does not apply to this sale.');
     }
     const cost = (key: string) => {
@@ -171,10 +185,7 @@ export const homeSales: Section<readonly HomeSale[]> = {
         code: 'RESIDENCE_DESIGNATION', cra: 'T2091(IND), Section 1',
         message: 'BrightTax needs every point about the chosen years confirmed. Check which years qualify, whether your family designated another home, whether you acquired the property on December 31 and whether the lot is over 0.5 hectare. If the date or lot size is the problem, BrightTax cannot estimate this sale, but you may still qualify for the exemption. Do not remove the years just to get a number, because that taxes the whole gain. Check Guide T4037, chapter 6.',
       }));
-      if (!s.held365Days && !s.lifeEvents.length) reasons.push(reasonAt(at + 'lifeEvents', {
-        code: 'FLIPPED_PROPERTY', cra: 'Schedule 3, lines 17905 and 17906',
-        message: 'Without a qualifying life event, this short ownership period means the flipping rule applies. Check business income on Form T2125.',
-      }));
+      if (!s.held365Days && !s.lifeEvents.length) reasons.push(flippedProperty(at + 'lifeEvents'));
     }
     return reasons;
   },

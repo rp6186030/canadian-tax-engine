@@ -1,5 +1,6 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { rentalPrices } from '../federal/rental-sale';
 import { homeSaleRows } from '../federal/home-sale';
 import { farmForm } from '../federal/farming';
 import { businessForm } from '../federal/self-employment';
@@ -271,16 +272,17 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
-  if (joint || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  const rentals = rentalPrices(rental?.cca, file);
+  if (joint || rentals.length || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     // Includes the carried cost and both periods of ownership for a home from a partner.
-    const property = homeSaleRows(input.homeSales, file).reduce((n, line) => n + BigInt(line.amount), 0n);
+    const property = homeSaleRows(input.homeSales, file, undefined, rentals).reduce((n, line) => n + BigInt(line.amount), 0n);
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), property);
     const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
     // Only 17800 reduces Schedule 3 gains. Line 21700 enters 23300 after total income.
     const reduction = loss ? businessLossReduction(loss).reduction : ZERO;
     const net = trustGains.reduce((sum, entry) => sum + entry.amount, withT5) - BigInt(reduction);
-    if (net > 0n) combined.push({ field: property ? 'homeSales' : 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
+    if (net > 0n) combined.push({ field: rentals.length ? 'rentalIncome.cca.classes' : property ? 'homeSales' : 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
   }
   // A rental loss can mask an oversized line even when T1 row 21 fits.
   for (const line of ['12905', '12906']) {

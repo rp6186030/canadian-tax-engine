@@ -805,6 +805,28 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "rentalLandGainYears": {
+      "kind": "multiplier",
+      "description": "Period before a building sale to check earlier related land gains",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+        "form": "T4036 (2025)",
+        "location": "Chapter 4, Disposing of a building, Calculation A line 5",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "rentalCcaHalfYear": {
+      "kind": "rate",
+      "description": "Area A column 18 half-year adjustment on net additions",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf",
+        "form": "T776 E (25)",
+        "location": "Page 3, Area A column 18",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "rentalCcaRate1": {
       "kind": "rate",
       "description": "CCA rate for Class 1",

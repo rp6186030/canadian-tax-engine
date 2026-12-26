@@ -138,6 +138,17 @@ describe('every printed line has an owner', () => {
     expect(['Schedule 3 17900', 'Schedule 3 13599', 'Schedule 3 13800', 'Schedule 3 15800',
       'T2091(IND) 9955', 'T2091(IND) 9954', 'T2091(IND) 9956', 'T2091(IND) 54'].filter(line => !used.has(line))).toEqual([]);
   });
+  test('the hand-worked rental sales cover both adjustments, proceeds and Schedule 3', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('rental-sale/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['T776 9947', 'T776 9948', 'T776 9924', 'T776 9926', 'T776 9928',
+      'Schedule 3 17905', 'Schedule 3 13599', 'Schedule 3 13800'].filter(line => !used.has(line))).toEqual([]);
+  });
   test('the hand-worked home-from-spouse returns cover the earlier years and carried cost', () => {
     const folder = new URL('../../returns/', import.meta.url);
     const used = new Set<string>();

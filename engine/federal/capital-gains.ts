@@ -6,6 +6,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { cents, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import type { RateFiles } from '../rate-file';
+import { rentalPrices } from './rental-sale';
 import { homeSaleRows } from './home-sale';
 import { businessInvestmentReduction } from './business-investment-loss';
 import { addLines, federalRates, show, worksheet, type LineAmount } from './worksheet';
@@ -29,10 +30,11 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   const boxes = input.t5Slips.flatMap(({ box18 }, i) => box18 === null ? [] : [{ input: `t5Slips[${i}].box18`, amount: box18 }]);
   const trusts = input.t3Slips.flatMap(({ box21 }, i) => box21 === null ? [] : [{ input: `t3Slips[${i}].box21`, amount: box21 }]);
   const reduction = businessInvestmentReduction(draft, input.businessInvestmentLoss);
-  if (!input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
-  const field = input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
+  const rentals = rentalPrices(input.rentalIncome?.cca, files.federal);
+  if (!rentals.length && !input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
+  const field = rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
   const sheet = worksheet(input.taxYear, 'Schedule 3', undefined, draft.lines);
-  const totals = homeSaleRows(input.homeSales, files.federal, sheet);
+  const totals = homeSaleRows(input.homeSales, files.federal, sheet, rentals);
   for (const [type, proceedsLine, gainLine] of groups) {
     const sales = entries.flatMap((d, i) => {
       if (d.type !== type) return [];

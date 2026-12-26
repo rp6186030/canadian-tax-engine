@@ -4,7 +4,7 @@ Checked 2026-12-24 against [T776 E (25), pages 1–4 and 7](https://www.canada.c
 
 ## What to enter
 
-For [co-owned rentals](co-owned-rental-2025.md), use your own amounts in all CCA fields.
+For a [rental sale](rental-sale-2025.md), enter the class even if you claim zero. The rules below describe classes without sales. For [co-owned rentals](co-owned-rental-2025.md), use your own amounts in all CCA fields.
 
 Inside [rentalIncome](rental-2025.md), omit `cca` or set it to `null` for no claim. For example, this sole owner requests the maximum on a building and chooses a smaller amount for appliances.
 
