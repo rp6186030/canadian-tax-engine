@@ -6,7 +6,7 @@ import { minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import { equipment9936 } from './business-cca';
 import { agriVehicle } from './business-vehicle';
-import { farmAdjustment, farmAreas } from './farm-cca';
+import { equipmentAdjustment, equipmentAreas } from './farm-cca';
 import { farmDollars } from './farm-dollars';
 import { farmInventory } from './farm-inventory';
 import { farmNet14100 } from './farm-loss';
@@ -36,14 +36,14 @@ export function agriForm(form: Worksheet, file: RateFile, entry: Farm, vehicle: 
   const { input, entered, total, minus, copy } = businessRows(form);
   const sheet = worksheet(file.year, 'T1175', undefined, form.lines);
   const home = entry.homeOffice && homeCosts(sheet, entry.homeOffice);
-  const areas = farmCca ? farmAreas(sheet, file, farmCca) : undefined;
+  const areas = farmCca ? equipmentAreas(sheet, file, farmCca) : undefined;
   const amount = (group: 'income' | 'expenses', row: readonly [string, string]) => {
     const code = row[0];
     const path = group + '.' + code;
     const value = farmDollars(entry[group][code] ?? ZERO, input(path).input);
     const adjustments = code === '9575' ? areas?.recapture : code === '9896' ? areas?.terminal : undefined;
     const current = code === '9896' && home?.current.amount ? home.current : undefined;
-    if (current || adjustments?.length) return [farmAdjustment(form, row, value, input(path), adjustments ?? [], current)];
+    if (current || adjustments?.length) return [equipmentAdjustment(form, row, value, input(path), adjustments ?? [], current)];
     return value ? [entered(row, value, path)] : [];
   };
   const listed = (group: 'income' | 'expenses', row: typeof totalA | typeof totalC) => {

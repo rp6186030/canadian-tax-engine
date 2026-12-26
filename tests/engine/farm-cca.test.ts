@@ -177,10 +177,13 @@ test('each machine is checked before pooling, even with no depreciation claim', 
     const a = estimate(group([item('8', { dispositions: [sale(price, '200.00', '1.00')], claim: z })]));
     expect(a.amount('9600')).toBe(price === '200.99' ? 9999 : 10000);
   }
+  // One cent over cost still caps 9600 at $100 and adds a cent on Schedule 3.
+  const above = estimate(group([item('10', { dispositions: [sale('201.01', '200.00', '1.00')], claim: z })]));
+  expect(above.amount('9600')).toBe(10000);
+  expect(moneyAt(above.result, { form: 'Schedule 3', line: '13800' })).toBe(1);
   // Costs equal to proceeds are allowed.
   expect(estimate(group([item('8', { dispositions: [sale('1.00', '2.00', '1.00')] })])).amount('9926', 'Area D')).toBe(0);
   for (const [number, s, ok, code, message] of [
-    ['10', sale('201.01', '200.00', '1.00'), true, 'FARM_CAPITAL_GAIN', 'After selling costs, you received more than the machine cost. Check the capital gain on Schedule 3 and any depreciation to add back on Form T2042, line 9600. Ask the CRA or a tax preparer about both before filing.'],
     ['8', sale('0.99', '2.00', '1.00'), true, 'FARM_SALE_COSTS', 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form T2042.'],
     ['6', sale('10.00'), true, 'FARM_BUILDING_SALE', 'BrightTax cannot handle Class 6 disposals, including fences and dugouts. A farm building sale can change the proceeds for both the building and the land. Check Chapter 4 of Guide T4002 or ask the CRA how to report the disposal.'],
     ['16', sale(z), false, 'FARM_CCA_CONDITIONS', 'Check the class, costs and sales with the CRA. You can leave out a class if you disposed of nothing in it. A sale or trade-in still needs to be reported even if you claim no depreciation.'],
@@ -262,7 +265,7 @@ test('use one year and one claim per class, including Class 10 vehicles', () => 
   expect(a.note('FARM_OMISSIONS')).toBe('Check for vehicle costs or depreciation you left out, including any whole classes you skipped. Eligible claims may reduce tax or CPP. Check the Saskatchewan farm and small business capital gains tax credit and the final return of fuel charge proceeds to farmers credit on line 47556. This estimate leaves both out. A fuel charge credit you claim also counts as income.');
   const carry = 'Keep column 22 for next year. Claiming less depreciation than allowed may mean paying more tax or CPP now and leaves more to claim later.';
   expect(a.note('FARM_CCA_BALANCES')).toBe(carry);
-  const sold = carry + ' List the dispositions on Schedule 3.';
+  const sold = carry + ' List each item on Schedule 3 with its description and the year you acquired it. If part of the price is still unpaid, check whether a reserve could defer tax on a gain.';
   // Area A column 7: $100 less net proceeds. Ordinary 9600 income cannot trigger the recapture note.
   for (const [proceeds, hasPropertyAtYearEnd] of [[z, true], ['99.99', false], ['100.00', false]] as const) {
     const entry = group([item('8', { dispositions: [sale(proceeds)], hasPropertyAtYearEnd })]);
@@ -382,10 +385,11 @@ Class 16 here covers freight trucks rated above 11788 kg and acquired after Dece
 Class 50 includes general-purpose computers and their operating systems. Leave out network equipment and equipment used mainly to control machinery or communications.
 For Classes 8, 12 and 50, use this section if you used everything in the class only for the farm.
 The opening balance is in Area A, column 19 of your 2024 form. If you cannot find it, ask whoever prepared your return. Enter zero only if that form shows zero, the class was fully depreciated or you owned nothing in it before 2025.
-If you owned something in the class before 2025 but never claimed depreciation on it, do not enter zero. Leave out the class if you disposed of nothing in it. Otherwise ask the CRA for the opening balance.
+If you owned something in the class before 2025 but never claimed depreciation on it, do not enter zero. If you disposed of nothing in the class, you can leave it out. Otherwise enter the total cost of everything you owned in it at the start of 2025, after subtracting sales taxes you recovered, rebates and grants. Do this only if you never deducted that cost as an expense, used everything in the class only for the farm since you bought it and got rid of nothing in the class before 2025. If not, ask the CRA for the opening balance.
 When deciding whether anything was left at year-end, count everything you still owned in the class. Include fully depreciated items and any truck or pickup in that class that you entered only for running costs.
 For cost, include delivery, installation and sales taxes paid, including PST. Subtract GST/HST claimed back and any grants, subsidies or rebates for the purchase. If you built something, leave out the value of your own labour.
 For a trade-in, enter the full cost of the new machine before the trade-in. Enter the allowance for the old machine as sale proceeds. Enter selling costs separately.
+Use the full selling price before fees or loan payments, including any amount due later. Leave out any GST/HST or PST you charged the buyer. A sale above cost after fees can give both a capital gain and recapture. Enter the sale only here.
 For a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.
 Leave recapture and terminal losses out of your entries. BrightTax adds them on lines 9600 and 9790 of T2042 or lines 9575 and 9896 of T1163.
 Leave out land, quota and property under the old Part XVII rules for purchases before 1972.
@@ -404,14 +408,20 @@ test('always confirm the opening balance and check empty classes only when marke
 - I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.`;
   const full = '- My farm ran from January 1 to December 31, 2025.';
   const short = '- My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.';
-  const opening = '- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175, or from the CRA if I never claimed depreciation on that class. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.';
+  const opening = '- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.';
   const credit = '- I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.';
   const empty = '- I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.';
   const purchases = `- I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.
 - For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.`;
   const sales = `- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.
-- Any sales or trades were with unrelated buyers. For any trade-in, the allowance was about what the old machine was worth.
-- None of these disposals were gifts or insurance settlements. I am not deferring any gain or recapture.`;
+- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.
+- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.
+- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.
+- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.
+- None of these sales included land, a building, quota or goodwill.
+- None of these disposals involved a gift, insurance payment, foreclosure or repossession.
+- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.
+- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.`;
   expect(ask([item()])).toBe([common, full, opening, credit].join('\n'));
   expect(ask([item('6', { openingUcc: z, additions: '50.00' })], 1)).toBe([common, short, opening, purchases].join('\n'));
   expect(ask([item('10', { dispositions: [sale(z)] })])).toBe([common, full, opening, credit, sales].join('\n'));

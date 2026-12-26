@@ -1861,6 +1861,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,200 returns with a rental sale and a home from a partner matched my own calculator, including lines 17905, 13599, 13800 and 15800. 1,100 earlier rental sale returns kept every amount and status since 206eba6. 1,457 returns without a rental sale were identical to main. npm ci, both type checks and 5,357 tests passed.
 - Left or unclear: How the CRA treats a mortgage penalty paid because of a sale. The estimate leaves it out and tells people to ask the CRA. Calculation A with building selling costs still stops because the guide does not explain it.
 
+### 2026-12-25 20:22 - #241 - Codex GPT-6.3 Astra - builder
+- Did: Added business equipment sales and trade-ins. Farm and business sales now share one calculation. Schedule 3 lists every sale and counts only gains on equipment.
+- Tested: Both type checks and 5,404 tests passed. Checked the printed 2025 forms, one-cent limits, large totals, farm rounding, rental and land sales together, CPP, benefits, refunds and a one-cent minimum tax bill. All existing hand-worked returns passed.
+- Left or unclear: One coverage test awaits the separate equipment sale returns. Independent review is due. Used 9575 for recapture as printed on T1163, T1175 and page 35 of RC4060 despite page 69 saying 9600.
+
 ### 2026-12-25 20:12 - #231 - Codex - reviewer
 - Did: Added independent rental-sale calculations for T776, Calculation A, Schedule 3 and T691 note 3. Reconciled capped proceeds and capital gains, including both shares of a sale by co-owners.
 - Tested: Seeds 777479 and 777480 against a860efa passed with zero differences in 58.52 and 56.19 seconds. Each checked 563 hand-worked returns, 12,000 random returns, 5,582 directed returns and 1,200 couples. Both type checks and all 5,357 tests passed.
@@ -1870,6 +1875,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for rental sales (#231).
 - Tested: My own seed 777521 gave no differences on 563 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5357 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-25 19:44 - #234 - Codex GPT-6.3 Astra - builder
 - Did: Added Form T2205 for spousal RRSP and RRIF withdrawals. Each partner reports their share. The slip holder keeps the tax deducted before any pension split.
 - Tested: Checked the printed 2025 forms, earlier contributions, both returns, credits, benefits, pension splitting and a one-cent minimum tax bill. Both type checks and 5,360 tests passed. A separate check matched 1,000 examples.
@@ -1910,6 +1916,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 3,520 returns with my own calculator, with no differences. 1,600 returns without RDSP amounts and 557 hand-worked returns matched the main it was joined with. Tests caught 14 of 15 deliberate breaks, and all 5,356 tests passed.
 - Left or unclear: The question, its message and the docs. Main has moved on and conflicts in three files. One optional test for a loss with a large repayment. The CRA pages I read do not cover box 131 for a plan that loses its registration.
 
+### 2026-12-25 20:20 - #241 - Codex - hand-worked returns
+- Did: Added six Saskatchewan equipment sale returns from the 2025 CRA forms. They cover two tools sold from one class, a terminal loss with employment income, recapture with the workers benefit, a farm truck sale and purchase, AgriStability and a parent with a share loss. The README lists each sale and shows why none owes minimum tax.
+- Tested: A separate integer-cent calculation matched 979 tax amounts, six CPP month counts, 330 benefit amounts and 133 T691 amounts. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison remains for integration. The designer's Schedule 8 Part 3 entries use the printed codes 50339, 50340 and 50341. Existing fixtures use the printed row numbers 1, 8 and 21 for those entries.
+
 ### 2026-12-25 20:25 - #234 and #237 - Codex - reviewer
 - Did: Added independent T2205 and RDSP checks with linked couples, both 23500 tests and family benefit adjustments. Fixed the oracle's omission of line 12500 from T1A Part 2 income.
 - Tested: Seeds 777482 and 777483 against dab65e1 passed with zero differences in 55.42 and 58.16 seconds. Each checked 575 hand-worked returns, 12,000 random returns, 5,692 directed returns and 1,200 couples. Both type checks and all 5,504 tests passed.
@@ -1919,3 +1930,18 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for spousal plans and RDSP income (#234 and #237).
 - Tested: My own seed 777531 gave no differences on 575 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5504 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 20:42 - #241 - Codex GPT-6.3 Astra - builder
+- Did: Joined main through #246 and kept both work logs. Applied the three reviewed changes about transfers, old equipment with no past depreciation and sales tax. Pointed sellers to the equipment entry and added the replacement property reminder for business recapture.
+- Tested: Both type checks and all 5,564 tests passed, including the six hand-worked sales. Tested a first sale at full opening cost and a rental loss at the one-cent minimum tax boundary. In a separate copy, counting the equipment gain on T691 row 6 failed the new test on all three statements.
+- Left or unclear: No expected amount changed. Ready for review.
+
+### 2026-12-25 20:38 - #241 - Claude Opus 5.6 - reviewer
+- Did: Reviewed business and farm equipment sales at c8bbf7e and asked for three wording changes. A sale to a spouse or to a business either of you controls needs a stop. Someone who never claimed depreciation should be able to use the cost as the opening balance. The price should leave out sales tax charged to the buyer. No calculation was wrong.
+- Tested: 3,250 random returns with a sale matched a separate calculator through T1 row 167. 234 of 240 minimum tax boundary returns behaved as expected and 6 stopped first on older rules. 1,841 returns matched main with the same amounts entered another way. 1,700 returns without a sale were the same as main. Tests caught 15 of 16 planted bugs. Type checks and all 5,558 tests passed.
+- Left or unclear: The three wording changes and their tests. No test catches an equipment gain added to minimum tax row 6. Questions were read as text because there is no screen yet. Benefit amounts came from the repository's notes.
+
+### 2026-12-25 20:44 - #241 - Claude Opus 5.6 - reviewer
+- Did: Re-checked equipment sales at fb067f4 after the wording changes and the join with main. Approved.
+- Tested: All 3,390 saved entries gave the same amounts and refusals as c8bbf7e. The only change is the recapture reminder, on the right returns. Of 600 new random returns, 536 gave a number and all matched my own calculator. The other 64 stopped on existing loss and inventory rules. Tests caught four deliberate breaks, including the one missed before. All 5,564 tests passed.
+- Left or unclear: Whether a sale to a child, parent or sibling can be confirmed was checked by reading, because the entry does not ask who the buyer was.

@@ -8,7 +8,7 @@ import { vehicleInput } from './vehicle-cca-lease';
 import { cents, minCents, multiplyDivide, subtract, type Cents } from '../money';
 import { ccaBase, ccaMaximum, ccaTotal, whole } from './cca';
 import type { RateFile } from '../rate-file';
-import type { FarmAreas } from './farm-cca';
+import type { EquipmentAreas } from './farm-cca';
 import { federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 const input = (key: string) => ({ input: 'businessCca.' + key });
@@ -35,9 +35,10 @@ export function claimCca(sheet: Worksheet, file: RateFile, base: LineAmount, bal
   return claimed;
 }
 
-export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca | null, vehicle?: BusinessVehicle | null, farm?: FarmAreas, statement = form) {
-  const purchases: LineAmount[] = [...farm?.purchases ?? []];
-  const claims: LineAmount[] = [...farm?.claims ?? []];
+export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca | null, vehicle?: BusinessVehicle | null, areas?: EquipmentAreas, statement = form) {
+  const purchases: LineAmount[] = [...areas?.purchases ?? []];
+  const claims: LineAmount[] = [...areas?.claims ?? []];
+  const farm = areas && form.form !== 'T2125';
   const area = (part: string) => worksheet(file.year, form.form, part, form.lines);
   function record(row: BusinessCca['classes'][number] | VehicleCca, field: string, days: number) {
     const car = 'passenger' in row;
@@ -53,8 +54,11 @@ export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca 
     claims.push(claimed);
     return claimed;
   }
-  for (const [i, row] of cca?.classes.entries() ?? []) {
-    if (cca && (row.openingUcc || row.additions)) record(row, `businessCca.classes[${i}]`, cca.days);
+  // A T2125 with sales already worked out the equipment classes before line 8230.
+  if (cca && (!areas || farm)) {
+    for (const [i, row] of cca.classes.entries()) {
+      if (row.openingUcc || row.additions) record(row, `businessCca.classes[${i}]`, cca.days);
+    }
   }
   const car = vehicle?.cca;
   const claimed = car ? record(car, 'businessVehicle.cca', car.days) : null;

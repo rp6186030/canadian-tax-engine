@@ -94,7 +94,7 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
     entry.kind === 'commission'
       ? 'I earned commissions on my own account. I used either cash or accrual consistently for income and costs.'
       : 'I counted income when earned and costs when incurred, even if payment came later.',
-    'I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.',
+    'I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.',
   ];
   if (entry.kind === 'professional') statements.push('I accounted for work in progress under Guide T4002, Chapter 2.');
   if (slips.some(s => s.box020)) {

@@ -516,7 +516,7 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
   const basic = `Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.
 - I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.
 - I counted income when earned and costs when incurred, even if payment came later.
-- I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.`;
+- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.`;
   expect(ask(business('1.00', {}, { goodsSold: stock, homeOffice: home }), { box048: z })).toBe(basic);
   const fees = '\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.';
   expect(ask(business('2.00', {}, { kind: 'professional' }), { box048: '1.00' })).toBe(
