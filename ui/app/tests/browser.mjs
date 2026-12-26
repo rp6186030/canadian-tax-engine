@@ -197,9 +197,12 @@ async function device() {
     };
     const first = await openFile();
     await controls(first).type('first', label);
+    const settled = page => page.locator('main[aria-busy="false"]').waitFor();
+    await settled(first);
     await first.reload();
     await controls(first).go('start');
     assert.equal(await controls(first).field('first').inputValue(), label);
+    await settled(first);
     await context.close();
     context = await launch();
     const page = await openFile();
@@ -208,8 +211,10 @@ async function device() {
     assert.match(await page.locator('aside').textContent(), /<b>Example<\/b>/);
     const other = await openFile();
     await type('last', 'Two');
+    await settled(page);
     const before = await saved(page);
     await controls(other).type('last', 'Three');
+    await settled(other);
     assert.match(await other.locator('[role=alert]').first().innerText(), /another tab/);
     assert.equal(await saved(other), before);
     await go('clear');
@@ -217,6 +222,7 @@ async function device() {
     assert.equal(await saved(page), before);
     await go('clear');
     await go('erase');
+    await page.getByText('Get started', { exact: false }).waitFor();
     await page.goBack();
     assert.equal(await saved(page), null);
     assert.match(await page.locator('main').innerText(), /Get started/);
@@ -226,10 +232,12 @@ async function device() {
     assert.equal(await saved(page), 'damaged');
     await go('clear');
     await go('erase');
+    await page.getByText('Get started', { exact: false }).waitFor();
     await page.addInitScript(() => { Storage.prototype.setItem = () => { throw Error(); }; });
     await page.reload();
     await go('start');
     await type('first', 'Example');
+    await settled(page);
     assert.match(await page.locator('[role=alert]').innerText(), /could not be saved/);
     assert.equal(await field('first').inputValue(), 'Example');
     assert.equal(await saved(page), null);

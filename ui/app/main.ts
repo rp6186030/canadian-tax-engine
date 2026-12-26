@@ -11,14 +11,33 @@ import type { ScreenResult } from './estimate';
 import type { Problem } from '../../engine/input/types';
 
 const app = document.querySelector('main')!;
-const store = localCopy(() => window.localStorage, validEmployee);
+function browserLock() {
+  try {
+    const locks = navigator.locks;
+    if (!locks) return;
+    // Drain pending edits under one lock, including any typed during the wait.
+    const queue: Array<(held: boolean) => void> = [];
+    return (key: string, change: () => boolean) => new Promise<boolean>(resolve => {
+      queue.push(held => {
+        try { resolve(held && change()); } catch { resolve(false); }
+      });
+      if (queue.length === 1) {
+        const drain = (held: boolean) => queue.splice(0).forEach(run => run(held));
+        locks.request(key, () => drain(true)).catch(() => drain(false));
+      }
+    });
+  } catch { /* Storage may be available even if Web Locks are blocked. */ }
+}
+const lock = browserLock();
+const limited = lock ? '' : 'Keep just one copy open. This browser cannot prevent two tabs from overwriting each other’s answers.';
+const store = localCopy(() => window.localStorage, validEmployee, lock);
 const loaded = store.load();
 let s = loaded.status === 'loaded' ? loaded.draft : fresh();
 let started = loaded.status === 'loaded';
 let incompatible = loaded.status === 'incompatible';
 let saving = !incompatible && loaded.status !== 'unavailable';
 let warning = incompatible ? 'The saved answers are unreadable or from another version. They have not been overwritten.' :
-  saving ? '' : 'Saving is unavailable in this browser. Closing this file will lose these answers.';
+  saving ? limited : 'Saving is unavailable in this browser. Closing this file will lose these answers.';
 let result: ScreenResult | undefined;
 let page: Step | 'home' = 'home';
 let part = 0;
@@ -27,9 +46,22 @@ let opened = false;
 let generation = 0;
 const byName = (key: string) => document.getElementsByName(key)[0] as HTMLInputElement | undefined;
 const status = el('div', { role: 'alert', class: 'wrap screen' });
-app.before(status);
-function save() {
-  if (started && saving && !incompatible && !store.save(s)) {
+const writing = el('div', { role: 'status', class: 'wrap screen' });
+app.before(status, writing);
+let saves = 0;
+async function save() {
+  if (!started || !saving || incompatible) { status.textContent = warning; return; }
+  const current = generation;
+  if (!saves++) {
+    app.setAttribute('aria-busy', 'true');
+    writing.textContent = 'Saving… Keep this file open.';
+  }
+  const saved = await store.save(s);
+  if (!--saves) {
+    app.setAttribute('aria-busy', 'false');
+    writing.textContent = '';
+  }
+  if (!saved && generation === current && saving) {
     saving = false;
     warning = 'Your latest answers could not be saved. The saved copy may have changed in another tab. Keep this page open and check the other copy.';
     const control = byName('save');
@@ -184,7 +216,7 @@ function confirmRemoval(control: HTMLElement, text: string, accept: () => void) 
   keep.focus();
 }
 
-function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) {
+async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) {
   const { name, value } = input;
   const checked = input instanceof HTMLInputElement && input.checked;
   if (input.type === 'search') {
@@ -200,7 +232,7 @@ function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) 
   if (name === 'full') return;
   if (name === 'save') {
     saving = checked;
-    warning = saving || store.clear(false) ? '' : 'This browser could not remove the saved copy.';
+    warning = saving ? limited : await store.clear(false) ? '' : 'This browser could not remove the saved copy.';
     return save();
   }
   if (!confirmed && input instanceof HTMLInputElement && name.endsWith('-t4Slips') && !checked &&
@@ -259,7 +291,7 @@ function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) 
   save();
 }
 
-function handle(action: string) {
+async function handle(action: string) {
   const [op, arg = '', box = ''] = action.split(':');
   switch (op) {
     case '0': return go('home');
@@ -313,12 +345,15 @@ function handle(action: string) {
       byName('keep')!.parentElement!.remove();
       return app.querySelector<HTMLButtonElement>('[data-go=clear]')!.focus();
     case 'erase':
-      if (!store.clear()) {
+      app.inert = true;
+      const removed = await store.clear();
+      app.inert = false;
+      if (!removed) {
         warning = 'This browser could not remove the saved copy. Your answers have not been cleared.';
         return draw();
       }
       s = fresh();
-      warning = '';
+      warning = limited;
       result = undefined;
       incompatible = started = false;
       saving = true;

@@ -6,13 +6,15 @@ type Store = {
   removeItem(key: string): void;
 };
 
+type Lock = (name: string, change: () => boolean) => Promise<boolean>;
+
 // Getting window.localStorage itself may throw for a local file. A failed
 // load must not turn into a fresh draft that overwrites the existing copy.
-export function localDraft(getStore: () => Store) {
-  return localCopy(getStore, validDraft);
+export function localDraft(getStore: () => Store, lock?: Lock) {
+  return localCopy(getStore, validDraft, lock);
 }
 
-export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T) {
+export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T, lock?: Lock) {
   // undefined means no verified read. null means a verified empty store.
   let previous: string | null | undefined;
   function load() {
@@ -30,28 +32,34 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
       return { status: 'loaded', draft } as const;
     } catch { return { status: 'unavailable' } as const; }
   }
-  function save(draft: T) {
-    try {
-      if (!valid(draft) || previous === undefined) return false;
+  // A Web Lock serializes writers across tabs. Without one, a read after
+  // writing can detect a conflict, but cannot make localStorage atomic.
+  async function replace(next: string | null, explicit = false) {
+    function change() {
       const store = getStore();
-      const raw = JSON.stringify(draft);
-      if (store.getItem(storageKey) !== previous) {
+      if (!explicit && (previous === undefined || store.getItem(storageKey) !== previous)) {
         previous = undefined;
         return false;
       }
-      store.setItem(storageKey, raw);
-      previous = raw;
+      if (next === null) store.removeItem(storageKey);
+      else store.setItem(storageKey, next);
+      if (store.getItem(storageKey) !== next) {
+        previous = undefined;
+        return false;
+      }
+      previous = next;
       return true;
-    } catch { return false; }
+    }
+    try { return lock ? await lock(storageKey, change) : change(); }
+    catch { return false; }
   }
-  function clear(explicit = true) {
+
+  async function save(draft: T) {
     try {
-      const store = getStore();
-      if (!explicit && (previous === undefined || store.getItem(storageKey) !== previous)) return false;
-      store.removeItem(storageKey);
-      previous = null;
-      return true;
+      if (!valid(draft) || previous === undefined) return false;
+      // Capture this edit before waiting for the lock.
+      return replace(JSON.stringify(draft));
     } catch { return false; }
   }
-  return { load, save, clear };
+  return { load, save, clear: (explicit = true) => replace(null, explicit) };
 }

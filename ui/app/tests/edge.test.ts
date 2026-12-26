@@ -160,7 +160,7 @@ test('unexpected failures and bad amounts keep the answers private and clear the
   expect(draft.values['t4Slips.0.box14']).toBe(typed);
 });
 
-test('a device copy restores only the draft and keeps names out of engine entries', () => {
+test('a device copy restores only the draft and keeps names out of engine entries', async () => {
   const { draft, form } = fixture('04-middle');
   draft.displayNames = { first: 'Invented', last: 'Example', partner: 'Partner', child0: 'Child' };
   const map = new Map([['brighttax.2025.draft', 'preview']]);
@@ -168,19 +168,19 @@ test('a device copy restores only the draft and keeps names out of engine entrie
     getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value), removeItem: key => map.delete(key),
   }));
   expect(local.load().status).toBe('empty');
-  expect(local.save(draft)).toBe(true);
+  expect(await local.save(draft)).toBe(true);
   expect(local.load()).toEqual({ status: 'loaded', draft });
   const ready = toEntries(restore(map.get(storageKey)!)!, form);
   expect(ready.kind === 'ready' && ready.entries).toStrictEqual(reference('04-middle'));
   map.set(storageKey, 'not JSON');
   expect(local.load().status).toBe('incompatible');
   expect(map.get(storageKey)).toBe('not JSON');
-  expect(local.clear()).toBe(true);
+  expect(await local.clear()).toBe(true);
   expect([...map]).toEqual([['brighttax.2025.draft', 'preview']]);
   const denied = localDraft(() => { throw Error('disabled'); });
   expect(denied.load().status).toBe('unavailable');
-  expect(denied.save(draft)).toBe(false);
-  expect(denied.clear()).toBe(false);
+  expect(await denied.save(draft)).toBe(false);
+  expect(await denied.clear()).toBe(false);
 });
 
 test('damaged or unknown saved data cannot inject keys or an old amount', () => {

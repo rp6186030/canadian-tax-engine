@@ -5,7 +5,7 @@ import { controls, finish, forQuestions, toEntries, unfinished } from '../entrie
 import { localDraft } from '../storage';
 import { fixture } from './fixtures';
 
-test('6. failed reads, invalid saves and concurrent tabs preserve the last stored bytes', () => {
+test('6. failed reads, invalid saves and concurrent tabs preserve the last stored bytes', async () => {
   let raw: string | null = null;
   let throws = false;
   const tab = () => localDraft(() => ({
@@ -15,32 +15,32 @@ test('6. failed reads, invalid saves and concurrent tabs preserve the last store
   }));
   const a = tab(), b = tab();
   const draft = newDraft();
-  expect(a.save(draft)).toBe(false);
+  expect(await a.save(draft)).toBe(false);
   for (const bad of ['bad JSON', JSON.stringify({ ...draft, version: 2 })]) {
     raw = bad;
     expect(a.load().status).toBe('incompatible');
-    expect(a.save(draft)).toBe(false);
+    expect(await a.save(draft)).toBe(false);
     expect(raw).toBe(bad);
   }
-  expect(a.clear()).toBe(true);
-  expect(a.save(draft)).toBe(true);
+  expect(await a.clear()).toBe(true);
+  expect(await a.save(draft)).toBe(true);
   const saved = raw;
   throws = true;
   expect(a.load().status).toBe('unavailable');
   throws = false;
-  expect(a.save({ ...draft, values: { birthYear: '1988' } })).toBe(false);
+  expect(await a.save({ ...draft, values: { birthYear: '1988' } })).toBe(false);
   expect(raw).toBe(saved);
   expect(a.load().status).toBe('loaded');
-  expect(a.save({ ...draft, values: { unknown: 'no' } })).toBe(false);
+  expect(await a.save({ ...draft, values: { unknown: 'no' } })).toBe(false);
   expect(raw).toBe(saved);
   expect(b.load().status).toBe('loaded');
-  expect(b.save({ ...draft, values: { birthYear: '1985' } })).toBe(true);
+  expect(await b.save({ ...draft, values: { birthYear: '1985' } })).toBe(true);
   const newer = raw;
-  expect(a.save(draft)).toBe(false);
-  expect(a.clear(false)).toBe(false);
+  expect(await a.save(draft)).toBe(false);
+  expect(await a.clear(false)).toBe(false);
   expect(raw).toBe(newer);
   expect(a.load().status).toBe('loaded');
-  expect(a.save(draft)).toBe(true);
+  expect(await a.save(draft)).toBe(true);
   expect(raw).toBe(saved);
 });
 
