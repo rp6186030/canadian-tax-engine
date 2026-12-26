@@ -1,0 +1,96 @@
+// Run with node ui/app/tests/mutations.mjs. Vite changes one source string
+// in memory per process. A broken import or a crashed runner is not a catch.
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const mistakes = [
+  ['engine/input/sections/t4', 'const SLIP_KEYS = [', "const SLIP_KEYS = ['box99',"],
+  ['entries', 'if (value === undefined) return fail(path);', 'if (value === undefined) return false;'],
+  ['entries', "field === 'money' || control?.nullable)) return null", "field === 'money' || control?.nullable)) return '0.00'"],
+  ['entries', "return dollars(value) ??", "return (value === '0.00' ? null : dollars(value)) ??"],
+  ['entries', "return value === 'true';", "return value === 'false';"],
+  ['entries', "if (draft.values.pickedAll !== 'true')", 'if (false)'],
+  ['entries', 'for (const page of unfinished(draft, form))', 'for (const page of [])'],
+  ['entries', 'if (draft.selected.includes(id))', 'if (false)'],
+  ['entries', 'const count = draft.counts[path];', 'const count = at.children.size;'],
+  ['entries', 'points[s] === true', 'true'],
+  ['entries', 'Object.hasOwn(points, s)', 'true'],
+  ['entries', "padEnd(2, '0')", "padStart(2, '0')"],
+  ['entries', 'text.trim().replace', "text.trim().replace(/(\\.\\d\\d)\\d+$/, '$1').replace"],
+  ['entries', 'if (whole.length > 14)', 'if (whole.length >= 14)'],
+  ['entries', 'return amount;', 'return amount.replace(/^-/, "");'],
+  ['entries', '.filter(path => !active.has(path))', '.filter(() => false)'],
+  ['answers', 'for (const id of shown)', 'for (const id of ids)'],
+  ['entries', 'c.prompt, c.statements', 'c.prompt, []'],
+  ['answers', 'value.version !== 1', 'false'],
+  ['forms', 'applicable(draft, key)', 'true'],
+  ['forms', "require('pensionFromSpouseDeath')", 'void 0'],
+  ['entries', "(!count && !path.includes('.'))", 'false'],
+  ['entries', '...Object.keys(draft.ticks)', ''],
+  ['storage', '!valid(draft) || previous === undefined', 'previous === undefined'],
+  ['answers', 'if (validDraft(value)) return value;', 'return value;'],
+  ['estimate', "field.replace(/\\[(\\d+)\\]/g, '.$1')", 'field'],
+  ['estimate', "result = undefined;\n      delete draft.finished", "delete draft.finished"],
+  ['estimate', 'Your entries are kept.', ''],
+  ['questions', "acquisition !== 'ordinary'", 'true'],
+  ['questions', 't3ConditionsQuestion(s.t3Slips)', 't3ConditionsQuestion([])'],
+  ['questions', 'rentalSaleConditions(row)', 'rentalSaleConditions(true)'],
+  ['questions', 'tagged && !isBuilding(sale)', 'false'],
+  ['questions', 't5013ConditionsQuestion(s.t5013Slips)', 't5013ConditionsQuestion([])'],
+];
+
+const index = process.env.BRIGHTTAX_MISTAKE;
+export default {
+  plugins: [{
+    name: 'adapter-mistake',
+    enforce: 'pre',
+    transform(code, id) {
+      const [file, before, after] = mistakes[Number(index)] ?? [];
+      if (!file || !id.endsWith((file.startsWith('engine/') ? '/' : '/ui/app/') + file + '.ts')) return;
+      if (code.split(before).length !== 2) throw Error('Update mutation for ' + before);
+      return code.replace(before, () => after);
+    },
+  }],
+  test: { include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,edge,questions,review}.test.ts'], cache: false, fsModuleCache: false },
+};
+
+async function run(i) {
+  const args = ['node_modules/vitest/vitest.mjs', 'run', '--config', 'ui/app/tests/mutations.mjs', '--reporter=json'];
+  const temp = await mkdtemp(join(tmpdir(), 'brighttax-mutation-'));
+  const file = join(temp, 'result.json');
+  args.push('--outputFile', file);
+  let report;
+  try {
+    await promisify(execFile)(process.execPath, args, {
+      env: { ...process.env, BRIGHTTAX_MISTAKE: String(i) }, maxBuffer: 4_000_000,
+    });
+  } catch (error) {
+    if (error.code !== 1) throw error;
+  } finally {
+    try { report = JSON.parse(await readFile(file, 'utf8')); }
+    finally { await rm(temp, { recursive: true }); }
+  }
+  if (!report.numTotalTests || report.testResults.some(file => !file.assertionResults.length))
+    throw Error('Incomplete test run for ' + i);
+  return report;
+}
+
+if (index === undefined) {
+  const baseline = await run(-1);
+  if (!baseline.success) throw Error('Fix the original tests first.');
+  let caught = 0;
+  for (let start = 0; start < mistakes.length; start += 3) {
+    await Promise.all(mistakes.slice(start, start + 3).map(async ([file, before], offset) => {
+      const i = start + offset;
+      const result = await run(i);
+      if (result.numTotalTests !== (i === 0 ? 1 : baseline.numTotalTests)) throw Error('Changed test count');
+      if (result.numFailedTests > 0) caught++;
+      else console.error('Missed', file, before);
+    }));
+  }
+  console.log(caught + ' of ' + mistakes.length + ' isolated mistakes caught.');
+  if (caught !== mistakes.length) process.exitCode = 1;
+}

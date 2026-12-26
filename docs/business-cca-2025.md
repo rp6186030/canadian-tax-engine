@@ -33,6 +33,8 @@ Checked 2026-12-26 for [issue 274](https://github.com/rp6186030/canadian-tax-eng
 
 For example, an earlier owner who did not deal at arm’s length with the buyer claimed CCA on Class 8 furniture. An independent dealer resells it to the buyer for $10,000. With a full year of business use and no other class activity, the enhanced claim would be $10,000 × 1.5 × 20% = $3,000. The ordinary half-year calculation gives $10,000 × 0.5 × 20% = $1,000. BrightTax stops the unsupported claim. The half-year rule has exceptions, including the continuous ownership example on [T4002 p. 77](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4002/t4002-25e.pdf#page=77).
 
+Now suppose the earlier owner was a landscaping partnership that dealt with you at arm’s length. Its previous CCA claim does not block your purchase. With the same $10,000 of furniture, no rollover and all other conditions met, you can claim the full $3,000 on T2125 line 9936.
+
 For comparison, suppose a parent sold an unused item to an independent dealer who took ownership, then sold it to you. Nobody claimed CCA or a terminal loss. Even if every other condition is met, BrightTax excludes the purchase because your parent owned it. Potential full-year claims under the 2025 form rules include $600 on $2,000 of Class 8 furniture, $4,500 on a $10,000 Class 10 tractor, $9,000 on a $20,000 Class 10 car and $30,000 on an eligible $30,000 Class 54 vehicle. These examples assume full business use, no other class activity and costs after recoveries.
 
 ## When property changes hands or use

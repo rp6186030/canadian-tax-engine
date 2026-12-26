@@ -1,0 +1,95 @@
+import { seniorBirthYear, turningSeventy } from '../../engine/input/sections/seniors';
+import { ADULT_AGE } from '../../engine/input/sections/t4';
+import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
+import { groups } from '../design/catalog.mjs';
+import { sections, topics } from '../design/scope.mjs';
+import { ids, type Draft } from './answers';
+import { help, names, split } from './topic-help';
+import review from './scope-review.json';
+
+export const residence = 'livedOutsideSaskatchewanAtEndOf2024';
+export const categories = { ...groups, 'Other income, claims and special taxes': { ...topics, ...split } };
+export const titles: Record<string, string> = Object.assign({}, ...Object.values(categories));
+for (const [id, title] of Object.entries(names)) if (Object.hasOwn(titles, id)) titles[id] = title;
+export const topicText = (id: string) => titles[id] + (help[id] ? ' — ' + help[id] : '');
+export const statement = 'I read the whole list. Nothing else on it applied to me in 2025.';
+export const listSignature = (chosen: string[]) => JSON.stringify([statement, chosen,
+  Object.entries(categories).map(([category, items]) => [category, Object.keys(items).map(id => [id, topicText(id)])])]);
+
+// The review is evidence only. The browser always asks the live engine question.
+// An added or reworded question must be reviewed before this list can stand in for it.
+export function reviewed() {
+  const routed = sections.flatMap(s => s.ids).concat(residence);
+  return routed.length === ids.length && ids.every(id => {
+    const row = review[id];
+    return routed.filter(key => key === id).length === 1 && row?.ask === QUESTIONS[id].ask &&
+      (!('id' in row) || (Object.hasOwn(titles, row.id) && row.topic === topicText(row.id)));
+  });
+}
+
+// T1135 is always a separate decision, even without foreign income.
+const foreign = 'foreignPropertyReporting';
+const routing = [...sections.map(group => ({ ...group, ids: group.ids.filter(id => id !== foreign) })),
+  { title: 'Foreign property · T1135', when: 'always', ids: [foreign] }];
+
+export function confirmList(chosen: string[], checked: boolean, opened: boolean, search: string) {
+  return checked && opened && !search.trim() ? listSignature(chosen) : '';
+}
+
+export type CheckGroup = { title: string; ids: QuestionId[] };
+export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[][] {
+  const active = new Set([...chosen, 'always']);
+  const v = draft.values;
+  const has = (...keys: string[]) => keys.some(key => active.has(key));
+  const marked = (...boxes: string[]) => Object.entries(v).some(([path, value]) =>
+    path.startsWith('t4Slips.') && boxes.includes(path.split('.').pop()!) && value !== '');
+  if (has('t4Slips', 'selfEmployment', 'farming', 'otherEmploymentIncome')) active.add('work');
+  if (has('t5Slips', 't3Slips', 't5013Slips', 'dividendsWithoutSlip', 'otherInterest',
+    'foreignIncome', 'investmentExpenses', 'capitalGains', 'extraSavings')) active.add('investments');
+  if (v.maritalStatus === 'commonLaw' || v.maritalStatus === 'married') active.add('partner');
+  if (Number(v.birthYear) > 2025 - ADULT_AGE) {
+    active.add('minor');
+    active.add('t5Dividends'); // Ask the minor directly, even if no T5 was chosen.
+  }
+  if (has('t4Slips')) {
+    if (marked('box38', 'box39', 'box41', 'box86', 'box90', 'box91', 'box92')) active.add('optionBoxes');
+    if (marked('box46')) active.add('payrollGift');
+    if (marked('box20', 'box52', 'box66', 'box67')) active.add('t4aSlips');
+    if (marked('box66', 'box67')) active.add('rrsp');
+    if (marked('box44', 'box77')) active.add('employeeGstRebate');
+    if (marked('box42', 'box77')) active.add('employmentExpenses');
+    if (marked('box44', 'box77', 'box87', 'box43')) active.add('extraPay');
+    if (Object.entries(v).some(([key, val]) =>
+      key.endsWith('.box28.cppQpp') && val === 'true')) active.add('cppElection');
+  }
+  const birth = Number(v.birthYear);
+  if (has('work') && ((birth >= turningSeventy && birth <= seniorBirthYear) || has('t4aP'))) active.add('cppElection');
+  if (has('employmentExpenses', 'otherDues', 't5013Slips', 'extraPay') ||
+      v['questions.employmentExpenses'] === 'true' || v['questions.otherLine10400Income'] === 'true')
+    active.add('employeeGstRebate');
+  const pages: CheckGroup[][] = [];
+  for (const group of routing) {
+    // A previous direct answer still belongs on the page, even if an edit
+    // removed its trigger. A list confirmation can never replace it.
+    if (!group.ids.some(id => v['questions.' + id] !== undefined) &&
+        !group.when!.split(' ').some(term => term.split('+').every(key => active.has(key)))) continue;
+    const entry = { title: group.title!, ids: group.ids as QuestionId[] };
+    const last = pages.at(-1);
+    if (last && last.flatMap(g => g.ids).length + entry.ids.length <= 3) last.push(entry);
+    else pages.push([entry]);
+  }
+  return pages;
+}
+
+export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
+  if (!reviewed() || confirmed !== listSignature(chosen)) return;
+  const visible = new Set(lastChecks(draft, chosen).flat(2).flatMap(group => group.ids).concat(residence));
+  const values = { ...draft.values };
+  for (const id of ids) {
+    if (visible.has(id)) continue;
+    const row = review[id];
+    if (!('id' in row) || chosen.includes(row.id)) return;
+    values['questions.' + id] = 'false';
+  }
+  return values;
+}

@@ -1,0 +1,29 @@
+.hero svg { width: 100%; }
+[role=status]:not(:empty) { position: fixed; bottom: 0; left: 0; padding: 6px 12px; width: auto; background: var(--mint); z-index: 1; pointer-events: none; }
+li::before { content: '•'; }
+#confirmHelp { margin-top: 12px; }
+#list h2 { font-size: 1.35em; }
+#list .item small { margin: 0 0 12px 33px; }
+#list .item[hidden], [hidden] { display: none; }
+#list .check { align-items: baseline; }
+#list .item .topic-help { display: block; margin: 4px 0 0; font-weight: normal; }
+#list .check span { flex: 1; min-width: 0; }
+.total { display: block; overflow-wrap: anywhere; }
+[aria-invalid=true] { outline: 2px solid #a32419; }
+[role=alert] { color: #912318; }
+[disabled] { opacity: .65; }
+.bottom, .row, .actions, .bar { flex-wrap: wrap; }
+.row > * { max-width: 100%; }
+.scope-group p, .field label, legend, summary { overflow-wrap: anywhere; }
+.clear button { margin-right: 16px; }
+input, select { max-width: 100%; }
+@media (max-width: 850px) {
+  .hero svg { display: block; width: min(85%, 400px); margin: 20px auto 0; }
+}
+@media (max-width: 600px) {
+  .hero svg { width: 78%; }
+  .form summary { flex-wrap: wrap; }
+}
+@media print {
+  body:not(.full) .workings { display: none; }
+}

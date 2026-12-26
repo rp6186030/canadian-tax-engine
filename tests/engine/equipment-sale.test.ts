@@ -388,7 +388,7 @@ test('the sale questions apply only to the relevant classes and explain what to 
   expect(ask(saleClass, { class: '12', openingUcc: '100.00', additions: z, claim: z })).toBe(text + `
 - In classes without sales or disposals, I still owned equipment at year-end. I entered only the business share and that share has not changed for older items.
 - I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.
-- I dealt at arm's length with each seller. We were unrelated for tax purposes and each acted independently. No transfer postponed tax. As far as I know, neither I nor a relative, a connected business, a partnership or anyone else I did not deal with at arm's length owned or acquired any of these items before.
+- I dealt at arm's length with each seller. We were unrelated for tax purposes and each acted independently. No transfer postponed tax. As far as I know, neither I nor anyone I did not deal with at arm's length owned or acquired any of these items before. I counted a relative, business or partnership only if we did not deal at arm's length.
 - I took off any GST/HST I claimed back and any rebate or grant before working out the business share.
 - Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.`);
   expect(estimate(group([saleClass])).checklist).toContainEqual({ field: 'businessCca', code: 'BUSINESS_CCA_BALANCES', cra: null,

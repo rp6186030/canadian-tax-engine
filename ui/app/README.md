@@ -1,0 +1,75 @@
+# BrightTax for 2025
+
+1. Double-click **BrightTax.html** in the **ui/app/dist** folder.
+2. Choose **Get started** or **Resume my answers**.
+3. Keep the file in the same folder and use the same browser profile to find saved answers.
+
+The file works offline. Use it for one person who lived in Saskatchewan and has
+one or more T4s. Other slips, partner and dependant entries, and separate benefit
+claims are still to come. BrightTax is not certified by the CRA and cannot file a return.
+
+Open **More** on Your slips and read the whole list. Select every topic that applies,
+including topics marked **Not in the app yet**. If you need one of those, BrightTax
+will tell you why it cannot give an estimate. On each T4, copy every amount, code
+and check mark. Leave empty boxes blank. Enter a printed zero as `0.00`.
+A code in box 29 stops the estimate. If box 85 is filled, choose whether
+to claim those premiums. A claim needs the medical form, which is still to come.
+If you leave the claim out, the estimate excludes the refundable medical expense
+supplement on line 45200. The Canada Child Benefit is separate from your refund.
+
+Answer the foreign property question even if you only invest through a Canadian
+broker. Your total appears only after Review. An edit clears it.
+
+Your browser can keep names and answers on this device. On a shared computer,
+untick **Save my answers on this device**. **Clear my answers** asks before it
+removes the copy. Wait for **Saving…** to disappear before reloading or closing.
+If saving fails, keep the page open and check the other tab for changes. If this
+browser cannot lock the draft, use only one tab. Unreadable copies are left alone.
+
+The app only opens canada.ca when you follow the marked link on What to do next.
+It opens a separate tab without sending your answers or the file address.
+
+## Building and checking a copy
+
+From the project folder, run `npm ci` once and `npm run app:build` after a change.
+Give the person just **ui/app/dist/BrightTax.html**. That one file contains the
+styles, artwork, app, engine and 2025 rates. Its security policy allows only the
+built script and styles and blocks connections, frames and form submissions.
+The generated file stays out of Git.
+
+- `npm test` runs all three TypeScript checks and the tests together.
+- `npm run app:check` checks just the browser code.
+- `npm run app:build && node ui/app/tests/browser.mjs` uses Chrome with temporary
+  profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
+  uses Node and Chrome’s private debugging pipe. It needs no extra packages.
+  The existing GitHub job `test` runs this and `npm test` side by side.
+- `node ui/app/tests/mutations.mjs` checks 33 mistakes in memory. It leaves
+  the source files alone.
+
+## Adding another topic
+
+Register its controls and companion questions in [forms.ts](forms.ts). The
+adapter decides which controls apply. Tests can supply definitions for the
+other hand-worked returns. The production app cannot use those definitions.
+Keep optional names in `displayNames` and never ask for a SIN.
+
+Keep typed text in `draft.values` with paths such as `t4Slips.0.box14` and list
+sizes in `counts`. A missing answer blocks. A confirmed blank becomes null.
+A printed zero stays zero. An off switch in `parts` excludes its children,
+keeps their text and reports the omitted paths in `leftOut`.
+
+Use `forQuestions` for current prompts. It cannot supply calculation entries.
+Save any answer that decides wording, including the home and farm acquisition
+questions. If there is only one eligible farm parcel, show it for confirmation
+and record its number at the disposition’s `landSale` path before finishing.
+Ask about structures on each parcel. A sale’s `structure` choice controls its
+questions, including help for well equipment. Rental sale statements depend
+on the complete class, including the land amounts and selling costs.
+
+Use `session.edit` for changes to statement groups. Record each seen sentence
+with `tick`, including false when left unticked, then call `finish`. A change of
+subject or sentence requires a fresh review. Explicit choices such as Unsure
+and Skip replace ticks. Only an estimate has amounts.
+
+[Review report](REPORT.md) lists the regression tests, browser results and all
+95 engine questions alongside the wording that covers them.

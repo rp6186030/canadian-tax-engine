@@ -377,7 +377,7 @@ test('questions for each entry follow T4036 definitions and Chapters 4–5, and 
   const equipment = '\n- I grouped equipment by class. I did not choose a separate class for any of it.';
   const purchases = `
 - I bought the items or paid for the eligible improvements in 2025. For purchases, I dealt at arm's length with each seller. We were unrelated for tax purposes and each acted independently. A previous landlord can have claimed CCA.
-- No purchase involved a transfer that postponed tax. As far as I know, neither I nor a relative, a connected business, a partnership or anyone else I did not deal with at arm's length owned or acquired any of these purchases before.
+- No purchase involved a transfer that postponed tax. As far as I know, neither I nor anyone I did not deal with at arm's length owned or acquired any of these purchases before. I counted a relative, business or partnership only if we did not deal at arm's length.
 - I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.`;
   const land = '\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.';
   const acquired = `

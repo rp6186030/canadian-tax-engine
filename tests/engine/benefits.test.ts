@@ -163,8 +163,8 @@ test('small payments and zero. CCB = 8157 − 3123 − 3.2% above 82847, CGEB = 
   expect(estimate('900000.00').cgeb).toMatchObject({ annual: 0, payments: [] });
 });
 
-const omitted = 'The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file.';
-const shown = 'The Canada Groceries and Essentials Benefit is shown separately. The Saskatchewan low-income tax credit is left out. The CRA works out both after you file.';
+const omitted = 'The Canada Groceries and Essentials Benefit (the former GST/HST credit) and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file.';
+const shown = 'The Canada Groceries and Essentials Benefit (the former GST/HST credit) is shown separately. The Saskatchewan low-income tax credit is left out. The CRA works out both after you file.';
 const after = (answer: ReturnType<typeof tax>) => answer.checklist.find(item => item.code === 'CREDITS_AFTER_FILING')?.message;
 
 test('absent, null, no conditions and separate estimates leave 15000, 23600, refund and balance untouched', () => {
