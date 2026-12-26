@@ -395,10 +395,9 @@ test('questions for each entry follow T4036 definitions and Chapters 4–5, and 
 - My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.`;
   // T776 note 10. A co-owner must see this in both versions, even if only the second group is shared.
   const share = '\n- I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.';
-  const shared = { ...rent(undefined), ownershipPercent: '50', coOwnerExpenses: z };
-  const { cca: unused, ...second } = shared;
-  expect(unused).toBeUndefined();
-  for (const entry of [shared, { ...rent(null), additionalProperties: [second] }]) {
+  const shared = { grossRents: '100.00', otherIncome: z, expenses, personalPortion: z, meetsConditions: true,
+    ownershipPercent: '50', coOwnerExpenses: z };
+  for (const entry of [shared, { ...rent(null), additionalProperties: [shared] }]) {
     const check = checkInput(entries({ ...entry, cca: cca([old]) }));
     if (check.status !== 'supported' || !check.input.rentalIncome?.cca) throw new Error('Expected shared CCA');
     const claim = check.input.rentalIncome.cca;
@@ -433,7 +432,7 @@ test('class and opening help appears at the relevant field, before the condition
   for (const n of ['1', '3', '6', '8', '12'] as const) {
     const sole = rentalCcaFieldHelp(n);
     expect(rentalCcaFieldHelp(n, true)).toEqual({
-      ...sole, openingUcc: 'Enter your share only. ' + sole.openingUcc, additions: 'Enter your share only. ' + sole.additions,
+      ...sole, openingUcc: 'Enter your share only. If your old form shows the whole property, confirm your own balance before using it. ' + sole.openingUcc, additions: 'Enter your share only. ' + sole.additions,
       claim: 'Enter your share only. Leave the claim blank for the maximum allowed on your share.',
       landAdditions: 'Enter your share only of the land cost on line 9923.',
     });

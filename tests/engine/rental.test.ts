@@ -453,7 +453,7 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
     });
     const sole = '- I own each rental in this group on my own. All are in Canada.';
     const shared = `- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.
-- I entered the full rent and other income for all owners. I included all shared expenses and the personal portions of all owners.`;
+- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.`;
     const extra = `
 - On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share. I excluded loan principal and personal costs.
 - I left these costs out of the shared expenses. I did not claim them anywhere else, including line 22100.`;

@@ -68,7 +68,7 @@ export function rentalConditionsQuestion(entry: Omit<RentalSet, 'meetsConditions
   const statements = [
     ...(entry.ownershipPercent ? [
       'I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.',
-      'I entered the full rent and other income for all owners. I included all shared expenses and the personal portions of all owners.',
+      'I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.',
       ...(entry.coOwnerExpenses ? [
         'On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share. I excluded loan principal and personal costs.',
         'I left these costs out of the shared expenses. I did not claim them anywhere else, including line 22100.',
@@ -156,7 +156,7 @@ function readSet(reader: Reader, obj: Obj, path: string, otherYear: boolean): Re
 }
 
 function hasAmounts(set: RentalSet) {
-  return set.grossRents || set.otherIncome || set.personalPortion || set.coOwnerExpenses || expenseKeys.some(key => set.expenses[key]);
+  return Boolean(set.grossRents || set.otherIncome || set.personalPortion || set.coOwnerExpenses || expenseKeys.some(key => set.expenses[key]));
 }
 
 export function rentalPath(index: number) {
@@ -213,7 +213,7 @@ export const rentalIncome: Section<Rental | null> = {
     });
     if (entry.ownershipPercent || entry.additionalProperties.some(set => set.ownershipPercent)) {
       notes.push({ field, code: 'RENTAL_CO_OWNERS',
-        message: 'Complete Part 2 of Form T776 with the other owners’ details. Compare the whole rental amounts and ownership percentages with them. BrightTax cannot check another return. Rounding two shares can make a cent of difference.',
+        message: 'Complete Part 2 of Form T776 with the other owners’ details. Compare the whole rental amounts and ownership percentages with them. BrightTax cannot check another return. Rounding two shares can make a cent of difference. Check line 9945 for any eligible costs you paid separately. Leaving them out may increase your tax.',
       });
       if (classes) notes.push({ field: field + '.cca', code: 'RENTAL_CCA_SHARE',
         message: 'Form T776 page 7, note 10 says to claim only your share of amount ii on line 9936. Area A here already shows your share. Do not split it again.',

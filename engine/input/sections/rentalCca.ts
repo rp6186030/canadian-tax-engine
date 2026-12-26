@@ -80,7 +80,8 @@ export function rentalCcaFieldHelp(number: Property['class'], coOwned = false) {
     ordinaryRate: building ? ordinaryRate : null,
     class: classHelp[number] + (building
       ? ` Use a separate row for each rental building acquired after 1971 with a building capital cost of ${limit} or more. Include costs of buying the building, such as its share of legal fees. Leave land out of that test. Group smaller buildings in the same class.` : ''),
-    openingUcc: share + opening + (building
+    openingUcc: share + (coOwned ? 'If your old form shows the whole property, confirm your own balance before using it. ' : '')
+      + opening + (building
       ? ' For a building always used only as a rental, with no earlier CCA or other adjustments, use its cost without land, including eligible capital costs from before 2025.' : '')
       + ' If use was mixed or changed, leave out this class unless you confirmed the rental-only balance separately. Never enter a pre-2025 cost as a 2025 addition.',
     additions: share + (building

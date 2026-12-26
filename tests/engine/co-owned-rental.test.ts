@@ -54,7 +54,7 @@ function invalid(income: unknown, field: string, changes?: Fields) {
 }
 
 const coOwners = { code: 'RENTAL_CO_OWNERS', field: 'rentalIncome', cra: null,
-  message: 'Complete Part 2 of Form T776 with the other owners’ details. Compare the whole rental amounts and ownership percentages with them. BrightTax cannot check another return. Rounding two shares can make a cent of difference.' };
+  message: 'Complete Part 2 of Form T776 with the other owners’ details. Compare the whole rental amounts and ownership percentages with them. BrightTax cannot check another return. Rounding two shares can make a cent of difference. Check line 9945 for any eligible costs you paid separately. Leaving them out may increase your tax.' };
 const ccaShare = { code: 'RENTAL_CCA_SHARE', field: path, cra: null,
   message: 'Form T776 page 7, note 10 says to claim only your share of amount ii on line 9936. Area A here already shows your share. Do not split it again.' };
 
