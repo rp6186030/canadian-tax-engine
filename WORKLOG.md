@@ -2012,3 +2012,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added foreign pensions on 11500 and treaty deductions on 25600. Included the taxable part in pension credits and splitting. Updated foreign tax credits, loss checks and minimum tax.
 - Tested: Both type checks and 5,644 tests passed. I checked rounding, both partners, OAS, age amounts, benefits, loss limits, refunds, balances and returns with and without minimum tax.
 - Left or unclear: The only failing test awaits the independent 25600 return. Other pensions need a confirmed treaty amount. Foreign tax on pensions, mixed U.S. histories and other 25600 deductions still need review. Combine the T1A checks with #250 at integration.
+### 2026-12-26 12:50 - #251 - Codex - independent returns
+- Did: Worked six 2025 Saskatchewan returns from the CRA forms. They cover the two U.S. Social Security deduction rates, OAS repayment, pension splitting, a fully taxable UK pension, German social security with medical expenses, and both foreign tax credits on U.S. dividends. Recorded each treaty deduction and the T691 calculation in the README.
+- Tested: A separate exact-arithmetic script checked all 694 monetary entries, the Schedule 8 month count and the README tables. All six T691 row 95 amounts were zero. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Comparison with the foreign pension engine is pending integration.

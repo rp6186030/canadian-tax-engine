@@ -1,0 +1,764 @@
+{
+  "description": "A single 67-year-old receives U.S. Social Security and U.S. dividends with 15% withholding on a T5. Both federal and Saskatchewan foreign tax credits apply.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1958,
+    "birthMonth": 5,
+    "t4Slips": [],
+    "rrsp": null,
+    "foreignPensions": [
+      {
+        "country": "USA",
+        "kind": "socialSecurity",
+        "amount": "41234.56",
+        "meetsConditions": true,
+        "longTerm": false
+      }
+    ],
+    "t5Slips": [
+      {
+        "box15": "8300.00",
+        "box16": "1245.00",
+        "foreignCountry": "USA",
+        "hasOtherBoxesOrCodes": false
+      }
+    ],
+    "foreignIncomeConditions": true,
+    "foreignTaxConditions": true
+  },
+  "lines": [
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "2",
+      "amount": "8300.00",
+      "working": "Enter U.S. dividends in T5 box 15."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "9",
+      "amount": "8300.00",
+      "working": "Add the applicable investment income. Only row 2 is filled."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "11",
+      "amount": "8300.00",
+      "working": "Carry row 9. There is no previously reported investment income on row 10."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "1",
+      "amount": "41234.56",
+      "working": "Copy the gross foreign pension on T1 11500."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "2",
+      "amount": "6185.18",
+      "working": "Copy the treaty deduction from T1 25600 for pension included on row 1."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "5",
+      "amount": "6185.18",
+      "working": "Add rows 2 to 4. Only the treaty deduction is filled."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "6",
+      "amount": "35049.38",
+      "working": "Subtract row 5 from row 1."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "8",
+      "amount": "35049.38",
+      "working": "Add rows 6 and 7. Only row 6 is filled."
+    },
+    {
+      "form": "T1",
+      "line": "11500",
+      "amount": "41234.56",
+      "working": "Report the gross foreign pension received in Canadian dollars before any treaty deduction."
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "8300.00",
+      "working": "Copy row 11 of the Federal Worksheet for line 12100."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "49534.56",
+      "working": "Add all income on rows 1 to 20."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "49534.56",
+      "working": "Carry row 21. There is no self-employment income in row 27."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "49534.56",
+      "working": "Carry row 28. There are no other payments on line 14700."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "49534.56",
+      "working": "Copy T1 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "49534.56",
+      "working": "Row 34 less any amount on line 23300. The gross foreign pension is still included."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as directed because neither repayment condition applies."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "49534.56",
+      "working": "Subtract line 23500 from line 23400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "49534.56",
+      "working": "Copy T1 23600."
+    },
+    {
+      "form": "T1",
+      "line": "25600",
+      "amount": "6185.18",
+      "working": "Gross U.S. Social Security × 15%, rounded to cents."
+    },
+    {
+      "form": "T1",
+      "line": "25700",
+      "amount": "6185.18",
+      "working": "Carry the treaty deduction. No other deduction in Step 4 applies."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "43349.38",
+      "working": "Row 57 less line 25700, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "43349.38",
+      "working": "Copy T1 line 26000 to the chosen tax column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Use the printed lower limit of the selected bracket."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "43349.38",
+      "working": "Taxable income less the lower limit."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "6285.66",
+      "working": "Multiply the bracket excess by 14.500%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Use the printed base tax of the selected bracket."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "6285.66",
+      "working": "Add the bracket tax and the printed base tax."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Use the printed maximum because T1 23600 is $177,882.00 or less."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "1",
+      "amount": "9028.00",
+      "working": "Enter the printed maximum age amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "2",
+      "amount": "49534.56",
+      "working": "Copy net income from T1 23600 before Step 4."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "3",
+      "amount": "45522.00",
+      "working": "Enter the printed income threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "4",
+      "amount": "4012.56",
+      "working": "Row 2 less row 3, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "6",
+      "amount": "601.88",
+      "working": "Multiply row 4 by the printed 15%."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "7",
+      "amount": "8426.12",
+      "working": "Row 1 less row 6, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "30100",
+      "amount": "8426.12",
+      "working": "Copy worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "24555.12",
+      "working": "Add applicable personal amounts on rows 77 to 83."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "24555.12",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "31400",
+      "amount": "2000.00",
+      "working": "Use the lesser of $2,000.00 and Federal Worksheet row 8. The taxable foreign pension qualifies."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "26555.12",
+      "working": "Add rows 85, 96 and 97 that are filled."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "26555.12",
+      "working": "Carry row 98. There is no disability amount on rows 99 or 100."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "26555.12",
+      "working": "Carry row 101. No amounts are claimed on rows 102 to 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "26555.12",
+      "working": "Add row 106 and any eligible medical amount from T1 33200."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3850.49",
+      "working": "Multiply line 33500 by the printed 14.5% federal credit rate."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3850.49",
+      "working": "Copy T1 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3850.49",
+      "working": "Carry row 1. There are no donations on row 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Enter the printed credit threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 less row 4, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by the printed 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy Federal Worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3850.49",
+      "working": "Add federal credits and any top-up. There are no donations."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "6285.66",
+      "working": "Copy tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "6285.66",
+      "working": "Carry row 119. There is no tax on split income on line 40424."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3850.49",
+      "working": "Copy T1 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3850.49",
+      "working": "Carry row 122. There is no dividend tax credit for foreign dividends and no minimum tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "2435.17",
+      "working": "Line 40400 less row 125, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "2435.17",
+      "working": "Carry line 42900. No federal surtax applies."
+    },
+    {
+      "form": "T2209",
+      "line": "43100",
+      "amount": "1245.00",
+      "working": "Use the U.S. non-business tax actually paid on the dividends, from T5 box 16."
+    },
+    {
+      "form": "T2209",
+      "line": "43300",
+      "amount": "8300.00",
+      "working": "Include T5 box 15 dividends. The U.S. Social Security is exempt from tax in the United States under Article XVIII(5)."
+    },
+    {
+      "form": "T2209",
+      "line": "2",
+      "amount": "466.26",
+      "working": "Multiply basic federal tax by the exact ratio of line 43300 to T1 23600 less T1 25600, as required by note (3)."
+    },
+    {
+      "form": "T2209",
+      "line": "3",
+      "amount": "466.26",
+      "working": "Lesser of lines 1 and 2, limited to basic federal tax here."
+    },
+    {
+      "form": "T2209",
+      "line": "12",
+      "amount": "466.26",
+      "working": "Copy row 3."
+    },
+    {
+      "form": "T2209",
+      "line": "13",
+      "amount": "466.26",
+      "working": "Carry row 12. There is no business foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "40500",
+      "amount": "466.26",
+      "working": "Copy T2209 row 13."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "1968.91",
+      "working": "Subtract any federal foreign tax credit from row 128."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "1968.91",
+      "working": "Carry row 130. No investment tax credit recapture applies."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "1968.91",
+      "working": "Carry row 132, floored at zero. There is no logging tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "1968.91",
+      "working": "Carry line 40600. No credits are entered on line 41600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "1968.91",
+      "working": "Carry line 41700. No advance Canada workers benefit or special tax applies."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "43349.38",
+      "working": "Copy T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "43349.38",
+      "working": "Copy SK428 row 1 to the chosen tax column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Use the printed lower limit of the selected bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "43349.38",
+      "working": "Taxable income less the lower limit."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "4551.68",
+      "working": "Multiply the bracket excess by 10.500%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Use the printed base tax of the selected bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "4551.68",
+      "working": "Add the bracket tax and the printed base tax."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Use the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "1",
+      "amount": "5785.00",
+      "working": "Enter the printed maximum age amount."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "2",
+      "amount": "49534.56",
+      "working": "Copy net income from T1 23600 before Step 4."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "3",
+      "amount": "43066.00",
+      "working": "Enter the printed income threshold."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "4",
+      "amount": "6468.56",
+      "working": "Row 2 less row 3, floored at zero."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "6",
+      "amount": "970.28",
+      "working": "Multiply row 4 by the printed 15%."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "7",
+      "amount": "4814.72",
+      "working": "Row 1 less row 6, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "58080",
+      "amount": "4814.72",
+      "working": "Copy worksheet row 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58220",
+      "amount": "2028.00",
+      "working": "Use the printed Saskatchewan senior supplementary amount because the filer was born in 1960 or earlier."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "26333.72",
+      "working": "Sum the applicable Saskatchewan personal and age amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "26333.72",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "26333.72",
+      "working": "Add rows 21 and 31 that are filled."
+    },
+    {
+      "form": "SK428",
+      "line": "58360",
+      "amount": "1000.00",
+      "working": "Lesser of T1 31400 and $1,000.00."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "27333.72",
+      "working": "Add the applicable amounts on rows 32 to 34."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "27333.72",
+      "working": "Carry row 35. There are no disability amounts on rows 36 and 37."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "27333.72",
+      "working": "Carry row 38. No amounts apply on rows 39 to 41."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "27333.72",
+      "working": "Add row 42 and any eligible medical expense claim."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2870.04",
+      "working": "Multiply line 58800 by the printed 10.5% Saskatchewan credit rate."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2870.04",
+      "working": "Carry line 58840. There are no donations and gifts."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "4551.68",
+      "working": "Copy tax on taxable income from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "4551.68",
+      "working": "Carry row 58. There is no farm or small business capital gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "4551.68",
+      "working": "Carry row 60. There is no Saskatchewan tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2870.04",
+      "working": "Copy SK428 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2870.04",
+      "working": "Carry row 63. There is no Saskatchewan dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "1681.64",
+      "working": "Row 62 less row 66, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "1681.64",
+      "working": "Carry row 67 because no additional minimum tax is owed."
+    },
+    {
+      "form": "T2036",
+      "line": "1",
+      "amount": "1245.00",
+      "working": "Copy the U.S. dividend tax paid from T2209 line 43100."
+    },
+    {
+      "form": "T2036",
+      "line": "2",
+      "amount": "466.26",
+      "working": "Copy the federal non-business credit from T2209 row 3."
+    },
+    {
+      "form": "T2036",
+      "line": "3",
+      "amount": "778.74",
+      "working": "Row 1 less row 2."
+    },
+    {
+      "form": "T2036",
+      "line": "4",
+      "amount": "321.98",
+      "working": "Multiply SK428 row 69 by the exact T2209 row 2 income ratio. Its denominator excludes the treaty deduction."
+    },
+    {
+      "form": "T2036",
+      "line": "5",
+      "amount": "321.98",
+      "working": "Lesser of rows 3 and 4."
+    },
+    {
+      "form": "SK428",
+      "line": "70",
+      "amount": "321.98",
+      "working": "Copy the Saskatchewan foreign tax credit from T2036 row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "1359.66",
+      "working": "Row 69 less any provincial foreign tax credit, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "1359.66",
+      "working": "Carry row 71. No provincial political contribution credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "1359.66",
+      "working": "Carry row 74. No labour-sponsored credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "1359.66",
+      "working": "Carry row 78. No Saskatchewan mineral exploration credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "1359.66",
+      "working": "Carry row 80. No Saskatchewan graduate tuition credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "1968.91",
+      "working": "Copy T1 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "1359.66",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "3328.57",
+      "working": "Add the applicable amounts on rows 143 to 147."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "3328.57",
+      "working": "Copy T1 43500."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "3328.57",
+      "working": "Carry row 149. There are no credits or payments on line 48200."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "3328.57",
+      "working": "Enter the positive balance on row 167."
+    }
+  ]
+}
