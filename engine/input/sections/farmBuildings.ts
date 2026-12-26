@@ -1,6 +1,7 @@
 // T4002 ch.4, RC4060 pp.68, 84–85 and T4037, Selling a building.
 import federal from '../../../data/2025/federal.json';
 import { cents, multiplyDivide, type Cents } from '../../money';
+import type { TaxInput } from '../types';
 import type { Reader } from '../reader';
 import { reasonAt } from '../section';
 import type { EquipmentClass } from './equipmentSales';
@@ -15,6 +16,17 @@ export type BuildingClass = Omit<EquipmentClass<'1' | '3' | '6' | '8'>, 'disposi
   readonly dispositions: readonly Building[];
   readonly classCapitalCost: Cents | null;
 };
+
+export function buildingsPerParcel(entry: TaxInput['farmCca'] = null) {
+  const counts = new Map<string, number>();
+  for (const row of entry?.classes ?? []) if ('classCapitalCost' in row) {
+    for (const s of row.dispositions) {
+      const path = 'farmLandSales[' + (s.landSale - 1) + ']';
+      counts.set(path, (counts.get(path) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
 
 export function buildingEntry(raw: unknown) {
   if (!raw || typeof raw !== 'object') return false;

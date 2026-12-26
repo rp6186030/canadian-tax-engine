@@ -8,6 +8,8 @@ test('T4002 ch.4 Calculation A and ordinary buildings, RC4060 pp.65, 73–74, 85
     source: { form: 'T4002 (2025)', dateChecked: '2026-12-26',
       url: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html',
       location: 'Chapter 4, Special rules for disposing of a building, Calculation A line 5' } });
+  expect(values['farmClass1AfterYear']).toMatchObject({ multiplier: { numerator: 1987, denominator: 1 },
+    source: { location: 'Chapter 4, Class 1 (4%)', dateChecked: '2026-12-26' } });
   const v = federal.values;
   expect([v.rentalCcaRate1.rate, v.rentalCcaRate3.rate, v.rentalCcaRate6.rate, v.businessCcaYearDays.multiplier])
     .toEqual(['4%', '5%', '10%', '365']);

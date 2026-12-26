@@ -5,7 +5,7 @@ import { join, type Reader } from '../reader';
 import { reasonAt, type Person, type Section } from '../section';
 import type { TaxInput } from '../types';
 import { activeClass, readEquipmentClass, saleReminder, saleStatements, type EquipmentClass } from './equipmentSales';
-
+import { buildingStatements, type Acquisition } from './farmBuildingQuestions';
 import { buildingEntry, buildingReason, structureStop, readBuildingClass, type BuildingClass } from './farmBuildings';
 
 const numbers = ['6', '8', '10', '12', '16', '50'] as const;
@@ -121,12 +121,19 @@ export const farmCcaHelp = [
   'You can leave out a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.',
 ].join('\n');
 
-export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meetsConditions'>) {
+export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meetsConditions'>, acquisition: Acquisition = 'ordinary') {
   const active = classes.filter(activeClass);
+  const buildings = active.filter((c): c is BuildingClass => 'classCapitalCost' in c && !!c.dispositions.length);
+  const onlyBuildings = buildings.length > 0 && active.every(c => 'classCapitalCost' in c);
   const statements = [
-    'I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.',
-    'I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.',
+    ...onlyBuildings ? [
+      'I included every item in each class I entered. These items were only for my farm business. I did not claim them anywhere else. I did not choose a separate class for any item.',
+    ] : [
+      'I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.',
+      'I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.',
+    ],
     days === year ? 'My farm ran from January 1 to December 31, 2025.'
+      : onlyBuildings ? 'My farm started or stopped in 2025. I counted every day it ran, including the first and last.'
       : 'My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.',
     'Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.',
   ];
@@ -134,13 +141,18 @@ export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meet
     'I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.',
   );
   if (active.some(c => !c.hasPropertyAtYearEnd)) statements.push(
-    'I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.',
+    onlyBuildings ? 'I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items.'
+      : 'I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.',
   );
   if (active.some(c => c.additions)) statements.push(
     'I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.',
     'For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.',
   );
-  if (active.some(c => c.dispositions.length)) statements.push(...saleStatements);
+  if (buildings.length) statements.push(...buildingStatements(buildings, acquisition));
+  if (active.some(c => !('classCapitalCost' in c) && c.dispositions.length)) {
+    if (buildings.length) statements.push('For equipment sales only');
+    statements.push(...saleStatements);
+  }
   return ['Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.',
     ...statements.map(s => '- ' + s)].join('\n');
 }

@@ -1,4 +1,5 @@
 // Schedule 3, T657 and T936 E (25). See docs/farm-land-2025.md.
+import { buildingsPerParcel } from './farmBuildings';
 import { farmSales } from '../../federal/farm-building';
 import { EntryError } from '../../entry-error';
 import { UnsupportedError } from '../../unsupported-error';
@@ -52,8 +53,7 @@ export const farmLandSales: Section<readonly Parcel[]> = {
     return sales;
   },
   reasons(sales, _path, person: Person & { farmCca?: TaxInput['farmCca'] }) {
-    const linked = new Set(person.farmCca?.classes.flatMap(c => 'classCapitalCost' in c
-      ? c.dispositions.map(s => 'farmLandSales[' + (s.landSale - 1) + ']') : []));
+    const linked = buildingsPerParcel(person.farmCca);
     const reasons: UnsupportedReason[] = [];
     for (const s of sales) {
       if (s.yearAcquired < firstYear) reasons.push(reasonAt(s.path + '.yearAcquired', {

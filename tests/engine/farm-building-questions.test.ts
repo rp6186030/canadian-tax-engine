@@ -1,0 +1,109 @@
+import { expect, test } from 'vitest';
+import { checkInput } from '../../engine/input/check-input';
+import { farmBuildingQuestions, linkedLandConditions, type Acquisition } from '../../engine/input/sections/farmBuildingQuestions';
+import { farmCcaConditionsQuestion } from '../../engine/input/sections/farmCca';
+import { farmLandConditions } from '../../engine/input/sections/farmLandQuestions';
+import { base, claim, z } from './farm-land-helpers';
+import { building, entries, land, row } from './farm-building-helpers';
+
+function questions(classes: object[], acquisition: Acquisition = 'ordinary', days = 365, parcels: object[] = [land]) {
+  const values = entries(classes, parcels);
+  const checked = checkInput({ ...base, ...values, farmCca: { ...values.farmCca, days }, capitalGainsDeduction: claim });
+  if (checked.status !== 'supported' || !checked.input.farmCca) throw new Error(JSON.stringify(checked));
+  return { conditions: farmCcaConditionsQuestion(checked.input.farmCca, acquisition),
+    sales: linkedLandConditions(checked.input, acquisition !== 'ordinary') };
+}
+
+test('T4037 sale split, RC4060 pp.84–85, 95–96 and 107, T4002 Chapters 4 and 6', () => {
+  expect(farmBuildingQuestions).toEqual({
+    sales: 'Enter the land once under farm land sales. Enter each building separately under farm depreciation. Split the full price and the selling costs between the land and each building. Use their market values at sale for shared amounts. Keep the records you used. If unsure, check with the CRA before answering.',
+    landSale: 'Which parcel did you sell this building with? The first farm land sale is 1.',
+    yearAcquired: 'In what year did you acquire this building? If you built it and are unsure which year to use, check with the CRA.',
+    capitalCost: 'What was the building’s capital cost before depreciation? Include its share of buying costs and improvements. Leave out land and your own labour.',
+    proceeds: 'What was your share of the full building price before selling costs or mortgage payments? Leave out sales taxes charged to the buyer.',
+    sellingExpenses: 'What did you spend to sell this building? Include its share of commissions and legal fees and any repairs made only to sell it. Count each cost once. Enter zero if none.',
+    hasPropertyAtYearEnd: 'Did you still own anything in this class at year-end? Count fully depreciated items, including fences in Class 6. If unsure, check your records before answering.',
+    classCapitalCost: 'What was the total capital cost of everything in this class just before the sale? Include the buildings sold, improvements and anything you kept. Leave out land. Use costs before depreciation.',
+    help: 'Leave land out of the opening balance even if you never claimed depreciation. Class 1 covers most buildings bought after 1987 unless another class applies. For Class 3, check the dates and improvement limits in Guide T4002. Wood or galvanized steel grain storage buildings are Class 6. Other grain storage buildings are Class 1. If unsure whether a bin counts as a building or real estate, answer no and check with the CRA.',
+    qualified: `Does this building qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes if it meets the test, No if you know it does not, or Unsure if you need to check.
+Who counts
+- Look for a Canadian farming business run by you, your spouse or common-law partner, a parent or child of yours, a personal trust beneficiary or their spouse, common-law partner, parent or child.
+- A family farm corporation in which one of these people owns shares or a family farm partnership in which one holds an interest can also count.
+- Children include adopted children, your partner’s children, grandchildren, great-grandchildren and your children’s spouses or common-law partners. Check Guide RC4060, page 96, for family relationships.
+- Someone who depends entirely on you for support can also count if they are in your custody and under your control now or were just before turning 19.
+If you bought it or agreed to buy it before June 18, 1987
+- Check the building or the building it replaced. Count farming in Canada by a person listed above, a family farm partnership or corporation, or a personal trust from which one of those individuals acquired the building.
+- Either of these tests is enough.
+  1. They used it for farming in 2025. If you rely on farming by a corporation outside the family, choose Unsure and check with the CRA.
+  2. They used it for farming for at least 5 years while one of those people or a family farm partnership or corporation owned it.
+The general test
+- Use this test for building you got on or after June 18, 1987, unless you agreed to buy it earlier. If you bought or agreed to buy it earlier and it meets only this test, choose Unsure and check with the CRA. Do the same if you got it earlier without buying it.
+- Throughout the 24 months before sale, ownership must have stayed with you, your spouse or common-law partner, your parents or children, a personal trust from which one of you acquired it or a family farm partnership in which one of you held an interest.
+- You must also meet one of these two tests.
+  1. In at least 2 years while one of the owners listed above owned it, the building or the building it replaced was used mainly in a Canadian farming business. One of those people took an active part in it on a regular, ongoing basis. In at least 2 years while one of the owners listed above owned it, that person’s gross income from the business exceeded their income from all other sources combined for the year. The guide does not limit these years to the 24 months before the sale.
+  2. A family farm partnership or corporation used the building for at least 24 months in a Canadian farming business. During that time you, your spouse or common-law partner, your parent or your child took an active part in it on a regular, ongoing basis.
+If you rely on different people or years for the income and farming tests, or you are unsure which test applies or who counts, choose Unsure and check Guide T4002, Chapter 6 with the CRA.`,
+  });
+});
+
+const ordinary = `Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.
+- I included every item in each class I entered. These items were only for my farm business. I did not claim them anywhere else. I did not choose a separate class for any item.
+- My farm ran from January 1 to December 31, 2025.
+- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.
+- I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.
+- I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items.
+- I sold each building with the land it stands on and any adjoining land needed to use it. I owned them directly and sold my entire share at market value.
+- Each building was Canadian real estate used only for my farm. None included a home or changed use. I was a Canadian tax resident throughout my ownership.
+- I checked the class in Guide T4002, Chapter 4. Each building belongs to one ordinary class, 1, 3 or 6. I included no movable bins, fences, dugouts or other non-building items in the building sales.
+- I left land out of the opening balance and additions. I used the same cost before depreciation for Schedule 3 and the depreciation calculation.
+- I received the full price by the end of 2025. I split the price at market value and counted each selling cost once. I kept the sale, selling costs, recapture and terminal loss out of my other income and expense entries.
+- I did not sell to a current or former spouse or common-law partner, a trust for either of us or a business either of us controls. I did not get a building from a partner during their lifetime.
+- There was no gift to the buyer, insurance payment, expropriation, foreclosure, repossession, replacement property, reserve, tax deferral or 1994 capital gains election. No special transfer, attribution or loss restriction applies.`;
+const linked = `Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.
+- I sold Canadian farm land I owned directly as capital property. I did not hold it mainly for personal use or for resale.
+- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota or other property. No part was my principal residence.
+- I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.
+- I received the full price by the end of 2025. I have no reserve to claim or report.
+- I did not sell this land to a current or former spouse or common-law partner. I did not get it from one during their lifetime.
+- I sold the land for its market value. I did not give it away or transfer it under special farm rules.
+- There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.`;
+const prior = '- In the 3 years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4002, Calculation A, line 5 if unsure.';
+
+test('ordinary sale at UCC omits Calculation A and asks only the applicable questions', () => {
+  const ordinarySale = row({ proceeds: '90000.00' });
+  expect(questions([ordinarySale])).toEqual({ conditions: ordinary, sales: [linked] });
+  expect(questions([ordinarySale], 'ordinary', 100).conditions).toBe(ordinary.replace(
+    'My farm ran from January 1 to December 31, 2025.', 'My farm started or stopped in 2025. I counted every day it ran, including the first and last.'));
+  expect(questions([row()]).conditions).toBe(ordinary + '\n' + prior);
+  // Market proceeds cover the fees. After Calculation A the $1 fee produces a land loss.
+  expect(questions([row()], 'ordinary', 365, [{ ...land, outlaysAndExpenses: '1.00' }, land]).sales)
+    .toEqual([linked + '\n' + farmLandConditions(true).split('\n').slice(-4).join('\n'), farmLandConditions(false)]);
+});
+
+test('special costs, inherited additions in a closed pool, and timing when relevant', () => {
+  const special = '- If I inherited a building, received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer.';
+  const inherited = '- If I inherited a building in 2025 and sold it in 2025 with nothing left in its class, the purchase conditions above do not apply to it. I included its confirmed cost in additions. Its cost and starting depreciation balance were equal and no tax was deferred on the transfer.';
+  const older = questions([row()], 'special');
+  expect(older.conditions).toBe(ordinary.replace('- I received', special + '\n- I received') + '\n' + prior);
+  expect(older.sales).toEqual([farmLandConditions(false).replace(/- The price was for land alone\..+/, '- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota or other property. No part was my principal residence.')]);
+  const current = questions([row({ yearAcquired: 2025 }, { openingUcc: z, additions: '100000.00' })], 'inheritedThisYear');
+  expect(current.conditions.split('\n')).toEqual(expect.arrayContaining([special, inherited, '- Class 6. I made all additions to this class before the sale.', prior]));
+  const both = { dispositions: [building, { ...building, landSale: 2 }], openingUcc: '180000.00' };
+  const timing = (additions: string) => questions([row({}, { ...both, additions })], 'ordinary', 365, [land, land]).conditions.split('\n');
+  expect(timing(z)).toContain('- Class 6. If I sold several buildings in this class, I sold them at the same time.');
+  expect(timing('100.00')).toContain('- Class 6. I made all additions to this class before the sale. If I sold several buildings in this class, I sold them at the same time.');
+});
+
+test('equipment confirmations apply to equipment only', () => {
+  const machine = { ...row(), class: '8', dispositions: [{ capitalCost: '100000.00', proceeds: '80000.00', sellingExpenses: z }] };
+  const ask = questions([row(), machine]).conditions;
+  expect(ask.split('\n- For equipment sales only\n')[1]).toBe(`- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.
+- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.
+- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.
+- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.
+- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.
+- None of these sales included land, a building, quota or goodwill.
+- None of these disposals involved a gift, insurance payment, foreclosure or repossession.
+- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.
+- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.`);
+});
