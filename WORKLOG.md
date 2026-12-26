@@ -1770,3 +1770,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed joint investments at f706bbd and asked for changes. The numbers are right. The joint, shared and partner investment questions wrongly stop people who inherited together, a widow who does not know her late partner's contributions, anyone on an account only to help and a spouse who put no money in. Exact wording is on the issue and counts as approval once it is in.
 - Tested: 3,200 joint returns against sole ones, 723 checks with my own calculator (48 at the minimum tax limit), 4,536 dividend box combinations, 754 splits between owners and 2,345 returns against main. No wrong number. 17 of 19 deliberate breaks were caught. All 5,277 tests pass at f06f3e3, which changes no engine file.
 - Left or unclear: The wording fixes. The CRA pages I read give no rule for dividing joint dividends, sales or inherited holdings.
+
+### 2026-12-25 19:44 - #234 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T2205 for spousal RRSP and RRIF withdrawals. Each partner reports their share. The slip holder keeps the tax deducted before any pension split.
+- Tested: Checked the printed 2025 forms, earlier contributions, both returns, credits, benefits, pension splitting and a one-cent minimum tax bill. Both type checks and 5,360 tests passed. A separate check matched 1,000 examples.
+- Left or unclear: One coverage test awaits the independent returns. Review is pending. The CRA example calls line 7 line 5. We followed page 1 as agreed in #234. A split with tax withheld on a shared RRIF slip still needs CRA guidance.
