@@ -2,10 +2,12 @@ import { MARITAL_STATUSES } from '../../engine/input/types';
 import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { DENTAL_CODES, EMPLOYMENT_PROVINCES, OTHER_BOX_QUESTION, T4_AMOUNTS_HELP, T4_OPTIONS_HELP } from '../../engine/input/sections/t4';
-import { checks, common, entered, exemptions, more, pending, provinces, slipSignature, steps, type Employee } from './employee';
+import { checks, pending, provinces, slipSignature, steps, type Employee } from './employee';
 import { help } from './topic-help';
 import { categories, listSignature, residence, statement, titles } from './scope';
-import { askPremiums } from './forms';
+import { askPremiums } from './labels';
+import { entered, exemptions, slips as definitions } from './slips';
+const { common, more } = definitions.t4Slips;
 import { boxLabel, yearPages } from './labels';
 import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
 

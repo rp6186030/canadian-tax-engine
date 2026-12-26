@@ -1,3 +1,4 @@
+import type { SlipId } from './slips';
 import { applicable } from './forms';
 import { Reader } from '../../engine/input/reader';
 import { CHILD_QUESTIONS } from '../../engine/input/sections/dependentChildren';
@@ -33,6 +34,20 @@ function dynamic(draft: Draft, path: string) {
 
 export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseControls> {
   const all = baseControls(draft, form);
+  // The last investment page owns the checks that depend on both slip types.
+  // Read only those slips here. A later, incomplete RRSP or T4E cannot hide a question.
+  if (!form.length && draft.selected.some(id => id === 't3Slips' || id === 't5Slips')) {
+    const selected = draft.selected.filter(id => id === 't3Slips' || id === 't5Slips');
+    const page = selected.includes('t3Slips') ? 't3Slips' : 't5Slips';
+    const { prompts } = forQuestions({ ...draft, selected });
+    for (const [path, prompt] of Object.entries(prompts)) {
+      if (path.endsWith('.treatyExempt')) all.push({ page, path, prompt });
+      if (['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'].includes(path)) {
+        const statements = prompt.split('\n- ').slice(1);
+        all.push({ page, path, prompt, statements });
+      }
+    }
+  }
   if (!all.some(c => dynamic(draft, c.path) || c.path.startsWith('benefits.children.'))) return all;
   const questions = forQuestions(draft, form);
   return all.filter(c => {
@@ -232,11 +247,11 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 
 // Read one page while other pages may be incomplete. No calculation or
 // temporary scope answers are needed to find a mistake on a T4.
-export function checkSlips(draft: Draft, form: Form = []): Problem[] {
-  const { entries, problems } = collect(draft, form);
-  const issues = problems.filter(p => p.field.startsWith('t4Slips'));
+export function checkSlips(draft: Draft, id: SlipId | 'rrsp' = 't4Slips'): Problem[] {
+  const { entries, problems } = collect(draft, []);
+  const issues = problems.filter(p => p.field.startsWith(id + '.') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();
-  SECTIONS.t4Slips.read(reader, entries.t4Slips, 't4Slips', false);
+  SECTIONS[id].read(reader, entries[id], id, false);
   for (const problem of reader.problems) {
     const field = problem.field.replace(/\[(\d+)\]/g, '.$1');
     if (!issues.some(p => p.field === field)) issues.push({ field, message: problem.message });

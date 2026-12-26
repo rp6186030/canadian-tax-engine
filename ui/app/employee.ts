@@ -3,8 +3,9 @@ import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { RESIDENCY_REASON } from '../../engine/input/scope';
 import { newDraft, validDraft, type Draft } from './answers';
 import { checkSlips, unfinished } from './entries';
-import { exemptions, keys, slipSignature } from './forms';
-export { common, entered, exemptions, more, slipSignature } from './forms';
+import { keys, slipSignature } from './forms';
+import { exemptions } from './slips';
+export { slipSignature } from './forms';
 import { estimate } from './estimate';
 import { lastChecks, listSignature, residence, reviewed, scopeValues, titles } from './scope';
 

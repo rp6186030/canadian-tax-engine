@@ -1,4 +1,4 @@
-import { askPremiums } from './forms';
+export const askPremiums = 'Do you want to claim the eligible premiums in box 85 as a medical expense?';
 
 export function officialURL(address: string) {
   const url = new URL(address);

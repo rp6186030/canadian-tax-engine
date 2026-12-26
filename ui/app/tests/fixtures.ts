@@ -5,7 +5,7 @@ import { NO_ENTRIES, SECTION_IDS } from '../../../engine/input/sections';
 import { QUESTIONS } from '../../../engine/input/scope';
 import { ids, newDraft, pages, tick, type Control } from '../answers';
 import { controls, finish } from '../entries';
-import { keys } from '../forms';
+import { fieldsFor, isSlip } from '../slips';
 import { fieldAt, personal } from '../fields';
 
 const dir = 'tests/returns/';
@@ -73,12 +73,18 @@ export function fixture(file: string) {
   }
   // The handwritten JSON omits optional blank T4 boxes. Review every box,
   // preserving that precise raw encoding for comparison.
-  for (let i = 0; i < (draft.counts.t4Slips ?? 0); i++) for (const key of keys) {
-    const path = 't4Slips.' + i + '.' + key;
-    if (!Object.hasOwn(draft.values, path)) {
-      draft.values[path] = '';
-      form.push({ path, omitBlank: true });
+  for (const id of draft.selected) if (isSlip(id)) {
+    for (let i = 0; i < (draft.counts[id] ?? 0); i++) for (const key of fieldsFor(id)) {
+      const path = id + '.' + i + '.' + key;
+      if (!Object.hasOwn(draft.values, path)) {
+        draft.values[path] = '';
+        form.push({ path, omitBlank: true });
+      }
     }
+  }
+  if (input.rrsp && draft.values['rrsp.amountToDeduct'] === undefined) {
+    draft.values['rrsp.amountToDeduct'] = '';
+    form.push({ path: 'rrsp.amountToDeduct', omitBlank: true });
   }
   // Hand-worked medical claims use their own section. Other returns leave the premiums out.
   for (const [i, slip] of (input.t4Slips ?? []).entries())
