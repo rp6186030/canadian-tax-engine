@@ -27,25 +27,27 @@ export const farmBuildingQuestions = {
 // Only a Yes opens these fields. A confirmed building uses the building questions.
 export const farmStructureQuestions = {
   sales: 'Enter each structure separately under farm depreciation. Use its original cost and its share of the price and selling costs. If a figure is missing, check with the CRA. Do not guess or enter zero for an unknown amount.',
-  structure: 'What did you sell? Class 6 covers fences, dugouts, dikes, lagoons, irrigation ponds and water towers. Class 8 covers silos and well equipment. For a silo, check whether it counts as a building. Choose Building for a confirmed Class 8 building. If unsure, check with the CRA before continuing.',
+  structure: 'What did you sell? Class 6 covers fences, dugouts, dikes, lagoons, irrigation ponds and water towers. Class 8 covers silos and well equipment. Choose Silo only if you confirmed it is not a building. Choose Building for a confirmed Class 8 building, including a building used to store silage. If unsure, check with the CRA before continuing.',
   landSale: 'Which parcel did you sell this structure with? The first farm land sale is 1.',
   yearAcquired: 'In what year did you acquire this structure? If you built it and are unsure which year to use, check with the CRA.',
   capitalCost: 'What was its capital cost before depreciation? Include its share of buying costs and improvements. Leave out land and your own labour. If you deducted the cost as an expense or are unsure, stop and check with the CRA.',
   proceeds: 'What was your share of its price before selling costs or mortgage payments? Leave out sales taxes charged to the buyer.',
   sellingExpenses: 'What did you spend to sell it? Include its share of commissions and legal fees and any repairs made only to sell it. Count each cost once. Enter zero if none.',
+  wellEquipment: 'Include only confirmed Class 8 casing, cribwork or water distribution equipment fixed to the land. Check pipes with the CRA. If the sale includes drilling or digging costs you deducted, stop and check with the CRA.',
   help: 'Use market values when splitting the original purchase and the sale. If you left the structure out of a class where you claimed depreciation, ask the CRA for a corrected opening balance. Do not subtract depreciation you never claimed.',
   hasPropertyAtYearEnd: farmBuildingQuestions.hasPropertyAtYearEnd,
-  specialAcquisition: 'Did you inherit any of this land or these structures, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
+  specialAcquisition: 'Did you inherit this land or any item sold from these classes, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
   inheritedThisYear: 'Did you inherit any of these structures in 2025 and sell it in 2025 with nothing left in its class?',
-  qualified: 'Does this structure qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes only if it is fixed real estate and meets the test, No if it is movable or fails the test, or Unsure if you need to check.\n' + test.replace('for land you got', 'for a structure you got').replaceAll(/\bland\b/g, 'structure'),
+  qualified: 'Does this structure qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes only if it is fixed real estate and meets the test, No if it fails the test, or Unsure if you need to check.\n' + test.replace('for land you got', 'for a structure you got').replaceAll(/\bland\b/g, 'structure'),
 };
 
 // Pass original, one-based farm parcel numbers, including any gaps from unused rows.
 export function buildingPrompts(parcels: readonly number[],
   row: Pick<BuildingClass, 'hasPropertyAtYearEnd' | 'openingUcc' | 'additions' | 'dispositions'>,
-  answers: { specialAcquisition?: boolean; inheritedThisYear?: boolean; structure?: boolean } = {}) {
+  answers: { specialAcquisition?: boolean; inheritedThisYear?: boolean; structure?: boolean; wellEquipment?: boolean } = {}) {
   const { classCapitalCost, ...building } = farmBuildingQuestions;
-  const { landSale, inheritedThisYear, ...common } = answers.structure ? farmStructureQuestions : building;
+  const { wellEquipment, ...structure } = farmStructureQuestions;
+  const { landSale, inheritedThisYear, ...common } = answers.structure ? structure : building;
   const specialAcquisition = answers.specialAcquisition !== false;
   const followUp = answers.specialAcquisition === true;
   const acquisition: Acquisition = !specialAcquisition ? 'ordinary'
@@ -53,7 +55,8 @@ export function buildingPrompts(parcels: readonly number[],
   return {
     acquisition, specialAcquisition,
     preselectedParcel: parcels.length === 1 ? parcels[0] : undefined,
-    questions: { ...common, ...followUp ? { inheritedThisYear } : {}, ...parcels.length === 1 ? {} : { landSale },
+    questions: { ...common, ...answers.structure && answers.wellEquipment ? { wellEquipment } : {},
+      ...followUp ? { inheritedThisYear } : {}, ...parcels.length === 1 ? {} : { landSale },
       ...row.hasPropertyAtYearEnd && needsPool(row) ? { classCapitalCost } : {} },
   };
 }

@@ -109,3 +109,61 @@ test('a qualifying fixed structure alone can cause minimum tax', () => {
   expect(a.amount('42800')).toBe(6017416);
   expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 18152934 });
 });
+
+test('opening pools keep the full remaining cost, with Class 8 additions in B and Class 6 in C', () => {
+  // $90,000 + $100,000 - $79,000 = $111,000. Add half the $21,000 net addition.
+  // Class 6 gets 10% of $121,500, Class 8 gets 20%. No class cost is needed for either.
+  for (const [number, structure, letter, total, cca] of [
+    ['6', 'fence', 'C', '9927', 1215000], ['8', 'silo', 'B', '9925', 2430000],
+  ] as const) {
+    const a = estimate(entries([row({ ...fence, structure, yearAcquired: 2025 },
+      { class: number, additions: '100000.00', hasPropertyAtYearEnd: true })]));
+    const part = 'Area A, Class ' + number;
+    a.check('T2042', part)('3', 10000000, 'Cost of additions in the year (see Areas B and C below)',
+      'Business part from Area ' + letter + ', column 5', input(field + 'class'), input(field + 'additions'));
+    a.check('T2042', 'Area ' + letter)(total, 10000000,
+      'Total ' + (number === '6' ? 'building' : 'equipment') + ' additions in the year: Total of column 5',
+      '$100,000.00', from('T2042', part)('3'));
+    expect(a.lines('T2042', number === '6' ? 'Area B' : 'Area C')).toEqual([]);
+    expect(a.amount('19', 'T2042', part)).toBe(12150000);
+    expect(a.amount('21', 'T2042', part)).toBe(cca);
+    expect(a.amount('22', 'T2042', part)).toBe(11100000 - cca);
+    expect(a.amount('14100')).toBe(-cca);
+  }
+});
+
+test('one cent either side of the Class 6 balance and capital cost after selling costs', () => {
+  // UCC $90,000, cost $100,000, fees $1,000. Only proceeds above cost give a gain.
+  for (const [proceeds, loss, recovery, gain] of [
+    ['90999.99', 1, 0, 0], ['91000.00', 0, 0, 0], ['91000.01', 0, 1, 0],
+    ['100999.99', 0, 999999, 0], ['101000.00', 0, 1000000, 0], ['101000.01', 0, 1000000, 1],
+  ] as const) {
+    const a = estimate(entries([row({ ...fence, proceeds, qualified: 'no' })]));
+    if (loss) expect(a.amount('9790', 'T2042')).toBe(loss);
+    else expect(a.lines('T2042')).not.toContain('9790');
+    if (recovery) expect(a.amount('9600', 'T2042')).toBe(recovery);
+    else expect(a.lines('T2042')).not.toContain('9600');
+    expect(a.amount('13800', 'Schedule 3')).toBe(gain);
+    expect(a.amount('9928', 'T2042', 'Area E')).toBe(9000000 + recovery - loss);
+    expect(a.amount('9924', 'T2042', 'Area F')).toBe(2500000);
+  }
+});
+
+test('T1175 rounds each item before adding, while Schedule 3 and T936 keep cents', () => {
+  // 49, 50 and 51 cents round to 0, 1 and 1 dollars. A further two 49s round
+  // to zero separately. $2.48 of gross proceeds contributes no capital gain.
+  const dispositions = ['0.49', '0.50', '0.51', '0.49', '0.49'].map(proceeds => ({
+    ...fence, capitalCost: '1.00', proceeds, sellingExpenses: z, qualified: 'no',
+  }));
+  const a = estimate({ ...entries([row({}, { dispositions, openingUcc: z })]), farming: { ...farm, agriPrograms: true } });
+  expect(a.amount('9928', 'T1175', 'Area E')).toBe(200);
+  expect(a.amount('13599', 'Schedule 3')).toBe(248);
+  expect(a.amount('13800', 'Schedule 3')).toBe(0);
+  expect(a.amount('14100')).toBe(200);
+  // $102,000 - $100,000 - $1,000 cancels parcel 1's $1,000 loss. Parcel 2 stays qualified.
+  const b = estimate(entries([row({ ...fence, proceeds: '102000.00', qualified: 'no' }, { openingUcc: '100000.00' })],
+    [{ ...land, proceeds: '19000.00', qualified: 'no' }, land]));
+  expect(b.amount('13800', 'Schedule 3')).toBe(0);
+  expect(b.amount('20', 'T936', 'Chart A')).toBe(0);
+  expect(b.amount('25400')).toBe(250000);
+});

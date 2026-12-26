@@ -167,6 +167,19 @@ describe('every printed line has an owner', () => {
       'Schedule 3 13599', 'Schedule 3 13800', 'T1 12700', 'T1 25400', 'T1 14100', 'T691 87']
       .filter(line => !used.has(line))).toEqual([]);
   });
+  test('the hand-worked farm structure sales cover both forms, equipment and qualified gains', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.endsWith('.json')) continue;
+      const { input, lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      if (!input.farmCca?.classes.some((c: { dispositions: object[] }) => c.dispositions.some(s => 'structure' in s))) continue;
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['T2042 9928', 'T2042 9924', 'T1175 9928', 'T1175 9924', 'T2042 9926',
+      'Schedule 3 10999', 'Schedule 3 11000', 'Schedule 3 13599', 'Schedule 3 13800',
+      'T1 12700', 'T1 14100', 'T1 25400', 'T691 87'].filter(line => !used.has(line))).toEqual([]);
+  });
   test('the hand-worked rental sales cover both adjustments, proceeds and Schedule 3', () => {
     const folder = new URL('../../returns/', import.meta.url);
     const used = new Set<string>();
