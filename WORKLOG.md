@@ -1923,3 +1923,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for spousal plans and RDSP income (#234 and #237).
 - Tested: My own seed 777531 gave no differences on 575 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5504 tests passed.
 - Left or unclear: Nothing.
+### 2026-12-25 20:29 - #244 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Completed ten former minimum-tax stops through T1 settlement, and kept the stop where T691 Part 2 row 7 is negative. Added six returns for investment land, donations and dividends, a rental sale, foreign tax, a prior carryover and OAS repayment. All eleven original inputs are unchanged.
+- Tested: A separate exact-arithmetic script checked 3,618 amounts, four ratios, 12 CPP month counts and the full row sets. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the fixtures with the engine after integration. Check the exact refusal code for the negative Part 2 row 7 case and reconcile the three Schedule 8 Part 3 field codes with the legacy row names in the return test runner.

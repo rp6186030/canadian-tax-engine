@@ -3,7 +3,7 @@
 Issue #57, prepared by Codex from official CRA sources, checked **2026-12-23**.
 All people and amounts are invented. No engine source, engine tests or other
 agents' answers were used to calculate these amounts. One complete return,
-four listed returns through T1 row 167, and one T691 refusal are included.
+and five listed returns through T1 row 167 are included.
 This is preparer checking, not independent reviewer approval.
 
 ## Sources and scope
@@ -45,7 +45,7 @@ birth-month distinction does not change its zero CPP contributions.
 | 03 | Low tax, both non-refundable credits cut off | Nil $0.00 |
 | 04 | No tax even before the disability claims | Nil $0.00 |
 | 05 | Turns 18 in December; adult amounts, no supplement | Nil $0.00 |
-| 06 | Large eligible dues still trigger AMT despite disability credit | Refused; T691 Part 5 row 11 = $15,376.08 |
+| 06 | Large eligible dues still trigger AMT despite disability credit | Owing $81,801.25 |
 
 Return 03 would owe $560.07 federal and $207.02 Saskatchewan tax without the
 disability claim. The maximum reductions at the applicable credit rates would
@@ -56,8 +56,9 @@ No transferable amount is claimed by another person in these fixtures.
 Return 06 has $700,000.00 employment income and $500,000.00 eligible dues.
 T691 adds back half the dues and enhanced CPP, giving adjusted taxable income
 of $449,463.00. The minimum amount is $53,373.81 versus regular federal tax of
-$37,997.73. Its positive difference means the ordinary return is refused.
-Only T691 rows are provided for that case; no completed T1 refund is asserted.
+$37,997.73. Issue #244 carries the minimum amount to T1 line 41700 and adds
+$7,688.04 on SK428 row 68. See the [minimum tax and carryover returns](../minimum-tax-owed/README.md)
+for sources and verification of the completed settlement.
 The disability amount feeds T1 33800 and hence **50%** of that credit in T691
 Part 1 row 98. The whole provincial disability credit does not enter that row.
 
@@ -96,7 +97,8 @@ assert absence because omission from a listed fixture alone does not do that.
 
 ## Verification
 
-A separate pass restarted from the inputs with integer cents and exact rational
+For the original disability fixtures, a separate pass restarted from the inputs
+with integer cents and exact rational
 rates, without importing the first-pass calculator, engine or data files. It
 matched all **575 monetary entries**, the complete return's month count, the
 listed downstream line sets and the AMT refusal. Scratch arithmetic is not
@@ -106,7 +108,7 @@ production code. No expected amount was changed to match the engine.
 all 20 tests. Full engine comparison awaits the separate issue #57 implementation
 and independent review.
 
-Format-only follow-up: the four listed returns omit blank T1 25700, T1 41600
+Original format follow-up: the four listed returns omit blank T1 25700, T1 41600
 and row 2 of the line 34990 worksheet. This removes 12 placeholder zeros,
 leaving 563 monetary entries. Every retained amount and calculated zero is
 unchanged; the complete return and AMT refusal are unchanged. Included rows on
