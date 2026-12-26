@@ -1960,6 +1960,17 @@
         "dateChecked": "2026-12-23"
       }
     },
+    "homeRolloverMonths": {
+      "kind": "multiplier",
+      "description": "Usual time after death for the surviving partner to acquire an unconditional right to the property, in months",
+      "multiplier": "36",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-6-trusts/folio-4-testamentary-trusts/income-tax-folio-s6-f4-c1-testamentary-spouse-common-law-partner-trusts.html",
+        "form": "CRA Income Tax Folio S6-F4-C1",
+        "location": "Paragraph 1.2, subsection 70(6)",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "residencePriorYear": {
       "kind": "multiplier",
       "description": "Last year before the separate post-1981 designation and ownership counts",

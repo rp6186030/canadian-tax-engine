@@ -149,6 +149,18 @@ describe('every printed line has an owner', () => {
     expect(['T776 9947', 'T776 9948', 'T776 9924', 'T776 9926', 'T776 9928',
       'Schedule 3 17905', 'Schedule 3 13599', 'Schedule 3 13800'].filter(line => !used.has(line))).toEqual([]);
   });
+  test('the hand-worked home-from-spouse returns cover the earlier years and carried cost', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('home-from-spouse/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['Schedule 3 17905', 'Schedule 3 17900', 'T2091(IND) 9955', 'T2091(IND) 9954', 'T2091(IND) 1',
+      'T2091(IND) 9956', 'T2091(IND) 7', 'T2091(IND) 10', 'T2091(IND) 54', 'Schedule 3 15800',
+      'Schedule 3 19700', 'T1 12700'].filter(line => !used.has(line))).toEqual([]);
+  });
   // T1 12599 and 12600 are also used by sole owners. Check the shared rental rows separately.
   test('the hand-worked co-owned rentals cover T776 shares, extra expenses and CCA', () => {
     const folder = new URL('../../returns/', import.meta.url);
