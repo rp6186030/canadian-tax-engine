@@ -1751,6 +1751,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,048 earlier returns were unchanged and 1,048 new ones matched my own calculator. 500 returns matched main with the same gain entered as shares, 300 of them with a co-owned rental. All 5,234 tests passed.
 - Left or unclear: Add the sentence and its exact-text test. The limit for widowed co-owners stays for a separate issue.
 
+### 2026-12-25 19:36 - #231 - Codex gpt-6.3-astra - builder
+- Did: Added rental sales to Form T776 and Schedule 3. Split the land and building prices, applied the owner’s share of recapture and terminal losses, and included rental gains in the minimum tax check.
+- Tested: Both type checks and 5,279 tests passed. Only coverage for the separate hand-worked returns is pending. An independent calculation matched 1,832 sale estimates and 280 stops. All 400 comparisons without sales matched the starting commit.
+- Left or unclear: Independent returns and review. When Calculation A raises the building price and there are building selling costs, the guide does not explain how to combine them. The estimate stops as agreed.
+
 ### 2026-12-25 19:29 - #230 - Codex GPT-6.3 Astra - builder
 - Did: Added home sales after one transfer at tax cost from a current, former or deceased partner. A surviving co-owner can report a fully exempt home without looking up costs.
 - Tested: Both type checks and 5,249 tests passed. Checked both sets of years and costs, sale questions, short ownership, who reports the gain, large totals, refunds and a one-cent minimum tax stop.
@@ -1806,10 +1811,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777501 gave no differences on 551 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5277 tests passed.
 - Left or unclear: Nothing.
 
+### 2026-12-25 19:33 - #231 - Codex - hand-worked returns
+- Did: Added six Saskatchewan rental sale returns from the 2025 CRA forms. They cover recapture, building and land gains, OAS repayment, building and appliance terminal losses, Calculation A, CCA on a kept rental and child benefits after selling a condo. The README shows each price split and the T691 calculation proving no minimum tax is due.
+- Tested: A separate exact-arithmetic calculation matched 1,069 tax amounts, 11 counts, 330 benefit amounts and 150 T691 entries. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison remains for integration.
+
 ### 2026-12-25 19:58 - #237 - Codex GPT-6.3 Astra - builder
 - Did: Added T4A box 131 and RDSP repayments. Updated the EI, OAS, medical, workers and family benefit calculations for RDSP amounts. Kept RDSP tax separate when splitting a pension.
 - Tested: Both type checks and 5,323 tests passed. Checked income limits, losses, large totals, refunds and balances. One cent of minimum tax still stops the estimate.
 - Left or unclear: Only the coverage test for 12500 is waiting for the separate hand-worked return. The CRA page and printed worksheet use different income tests for 23500. As agreed on #237, either test can start the worksheet.
+
 ### 2026-12-25 19:39 - #230 - Claude Opus 5.6 - reviewer
 - Did: Reviewed homes received from a partner at a3fb3f0 and asked for changes. The numbers are right. One birth-year check and several questions wrongly stop people or lose exempt years, such as a widow who had her own home before the relationship. The exact changes are on the issue and count as approval once they are in and tests pass.
 - Tested: 3,400 returns with my own calculator, including 100 homes at the minimum tax limit. The only mismatch was the birth-year check, which wrongly refused 43. 1,500 returns without a partner transfer kept the same amounts and status as main. All 14 deliberate breaks were caught and all 5,299 tests passed.
@@ -1820,6 +1831,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,580 partner transfer returns against a3fb3f0 and my own calculator. Only the 14 birth-year cases moved. 1,500 returns without a partner transfer kept the same amounts and status as main. All 5,303 tests and both type checks passed.
 - Left or unclear: An optional clearer stop message for someone who moved to Canada after the purchase. The form does not show how to enter a partner transfer, and the CRA pages I read do not say how to count 365 days when half was received later.
 
+### 2026-12-25 19:58 - #231 - Codex GPT-6.3 Astra - builder
+- Did: Joined the partner home changes and applied the review wording for the full price, building balance and inherited property. Explained sale repairs and mortgage penalties. Removed closed classes from the CCA reminder.
+- Tested: Both type checks and all 5,357 tests passed. No expected amount changed. The new Calculation A test caught a missing addition on line 9 in a separate copy. Both ways of counting a sale repair gave the same recapture, terminal loss and gain in 735,075 ordinary sale calculations.
+- Left or unclear: The CRA guides checked do not explain how to claim a mortgage penalty paid because of a sale. The checklist tells sellers to ask the CRA.
+
 ### 2026-12-25 19:55 - #230 - Codex - reviewer
 - Did: Added independent rollover checks for T2091 and Schedule 3, including two ownership histories, the combined basis, short holds, overlapping years and attribution stops.
 - Tested: Seeds 777477 and 777478 passed against 82ab39c in 54.58 and 66.49 seconds. Each checked 557 hand-worked returns, 12,000 random returns, 5,502 directed returns and 1,200 couples. Both type checks and all 5,303 tests passed.
@@ -1829,7 +1845,48 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for homes received from a partner (#230).
 - Tested: My own seed 777511 gave no differences on 557 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5303 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-25 19:55 - #237 - Codex - hand-worked returns
 - Did: Worked six Saskatchewan RDSP returns from the 2025 CRA forms. Showed the income used for each benefit and repayment, the tax settlement and the T691 proof for each return.
 - Tested: A separate integer-cent script matched 854 tax amounts, three CPP month counts, 460 benefit amounts and 36 T691 table cells. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Engine comparison awaits integration.
+
+### 2026-12-25 19:53 - #231 - Claude Opus 5.6 - reviewer
+- Did: Reviewed rental sales at 206eba6 against Form T776, Schedule 3, Form T691 and Guides T4036 and T4037. Requested three text fixes: enter the full price even if part is paid after 2025, leave land out of the opening balance, and do not refuse a property inherited and sold in 2025 with a confirmed cost.
+- Tested: My own calculator matched 3,600 returns through T1 row 167, 640 minimum tax boundary returns and 2,486 sets of T691 rows. 1,714 sales matched the same income on main, including benefits. 1,801 returns without a rental sale were identical to main. Tests caught 15 of 17 deliberate breaks. npm ci, both type checks and 5,329 tests passed.
+- Left or unclear: The three text fixes. Calculation A with building selling costs stops because the guide does not explain it. How the CRA treats a mortgage penalty paid because of a sale is open. The two guides and the interest folio do not settle it.
+
+### 2026-12-25 20:00 - #231 - Claude Opus 5.6 - reviewer
+- Did: Approved rental sales at f713cc9. The three text fixes and four optional items are in, and the joins with homes received from a partner kept both sides.
+- Tested: 1,200 returns with a rental sale and a home from a partner matched my own calculator, including lines 17905, 13599, 13800 and 15800. 1,100 earlier rental sale returns kept every amount and status since 206eba6. 1,457 returns without a rental sale were identical to main. npm ci, both type checks and 5,357 tests passed.
+- Left or unclear: How the CRA treats a mortgage penalty paid because of a sale. The estimate leaves it out and tells people to ask the CRA. Calculation A with building selling costs still stops because the guide does not explain it.
+
+### 2026-12-25 19:44 - #234 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T2205 for spousal RRSP and RRIF withdrawals. Each partner reports their share. The slip holder keeps the tax deducted before any pension split.
+- Tested: Checked the printed 2025 forms, earlier contributions, both returns, credits, benefits, pension splitting and a one-cent minimum tax bill. Both type checks and 5,360 tests passed. A separate check matched 1,000 examples.
+- Left or unclear: One coverage test awaits the independent returns. Review is pending. The CRA example calls line 7 line 5. We followed page 1 as agreed in #234. A split with tax withheld on a shared RRIF slip still needs CRA guidance.
+
+### 2026-12-25 19:42 - #234 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the 2025 CRA forms. The examples cover both sides of spousal RRSP and RRIF withdrawals, prior attribution, child benefits and a widowed senior. The README follows the contributions by year and shows zero minimum tax in all six cases.
+- Tested: A separate exact-arithmetic script checked 743 return amounts, four counts, 327 benefit amounts and 102 T691 table cells. The two pairs of partner returns reconcile. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the saved returns with the engine when the spousal plan work is integrated.
+
+### 2026-12-25 19:45 - #234 - Codex - hand-worked return correction
+- Did: Removed T1 line 12900 from return 03. The recipient has no RRSP withdrawal income to report after T2205 row 10 allocates the full withdrawal to the partner. T2205 row 11 shows $0.00.
+- Tested: All 29 format tests passed. Checked that the fixture diff removes only T1 line 12900.
+- Left or unclear: The engine comparison remains for integration.
+
+### 2026-12-25 20:05 - #234 - Codex GPT-6.3 Astra - builder
+- Did: Joined the home and rental sale changes. Allowed pension splitting before age 65 when a spousal RRIF has tax withheld. Clarified who paid into the plan, which transfers count, what the partner reports and where to check earlier amounts.
+- Tested: Both type checks and all 5,449 tests passed with npm test. Added cases for age 64 and a plan funded only by a former partner. No existing expected amount changed.
+- Left or unclear: Review of the fixes is pending. The withholding check still stops affected pension splits at 65 or older.
+
+### 2026-12-25 20:00 - #234 - Claude Opus 5.6 - reviewer
+- Did: Reviewed spousal RRSP and RRIF withdrawals (Form T2205) at 266ad77 against the printed 2025 forms and Guide T4040. Asked for three changes: allow pension splitting before 65 when a taxed RRIF share moves to the partner, keep plans only a former partner paid into out of the calculation, and stop treating an RRSP moved into a RRIF as a withdrawal.
+- Tested: 3,250 returns against my own calculator and 171 at one-cent edges with no amount different. 1,500 returns with wages and benefits matched main with the shares entered as ordinary slips. 2,051 returns without a spousal slip matched main. Tests caught all 16 deliberate breaks. 5,366 of 5,367 tests pass, and the known spousal-plan/03 failure is fixed at 46643e5.
+- Left or unclear: The three changes and a test for someone aged 64. The join with main after #238 is untested. T1032 does not say how to divide tax on a shared RRIF slip at 65 or older, so that case still stops.
+
+### 2026-12-25 20:07 - #234 - Claude Opus 5.6 - reviewer
+- Did: Re-checked spousal RRSP and RRIF withdrawals at 7b7639b after the three fixes and the join with main. Approved.
+- Tested: Of 4,750 returns rerun since 266ad77, only 15 pension splits before 65 changed, as intended. 600 returns with rental or home amounts and 1,500 others, many with wages and benefits, matched main with the shares entered as ordinary slips. 2,063 returns without a spousal slip matched main. All 5,449 tests passed.
+- Left or unclear: A pension split at 65 or older still stops when tax was deducted on a shared RRIF slip, because T1032 does not say how to divide it.

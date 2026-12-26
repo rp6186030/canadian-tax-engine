@@ -56,6 +56,7 @@ import { skHomeRenovation } from './skHomeRenovation';
 import { t4eSlips, t5007Slips } from './eiSocialBenefits';
 import { t4aSlips, scholarships } from './t4a';
 import { pensionFromSpouseDeath, t4rifSlips } from './pensions';
+import { spousalPlan } from './spousalPlan';
 import { t4rspSlips } from './t4rsp';
 import { t4Slips } from './t4';
 import { t3Slips, t3Conditions } from './t3';
@@ -70,7 +71,7 @@ export const SECTIONS = {
   statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren, childCare, otherDependants,
   otherDependantsConditions, eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips,
   pensionFromSpouseDeath, businessCca, farmCca, selfEmployment, farming, agriInvest, businessVehicle, rentalIncome,
-  rrspRepayments, t4Slips, t4aSlips, scholarships, rdspRepayment, t4rspSlips, t4eSlips, t5007Slips, rrsp, t3Slips,
+  rrspRepayments, t4Slips, t4aSlips, scholarships, rdspRepayment, t4rspSlips, spousalPlan, t4eSlips, t5007Slips, rrsp, t3Slips,
   t3Conditions, t5Slips, jointInvestmentConditions, foreignIncome, foreignIncomeConditions, foreignTaxConditions, otherInterest,
   dividendsWithoutSlip, politicalContributions, volunteer, fhsa, tuition, studentLoanInterest,
   educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers, homeAccessibility, adoptions,

@@ -167,7 +167,7 @@ test.each(['box16', 'box22', 'box25', 'box27'])('unconfirmed %s blocks just that
 test('other T4RSP boxes give no number even with no supported amounts', () => {
   expect(run({ t4rspSlips: [slip({ hasOtherAmounts: true })] })).toEqual({
     status: 'unsupported', reasons: [{ code: 'T4RSP_OTHER_AMOUNTS', field: 't4rspSlips[0].hasOtherAmounts', cra: 'T4RSP, page 2',
-      message: 'BrightTax cannot handle the other boxes, spousal plan details or deductions on this T4RSP.' }],
+      message: 'BrightTax cannot handle the other boxes or deductions on this T4RSP.' }],
   });
 });
 test.each(['rrspTransfer', 'pensionIncome', 'rrspWithdrawals', 'selfEmployment', 'otherIncome', 'hbpOrLlpActivity',
@@ -180,7 +180,7 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
   expect(OTHER_AMOUNTS).toBe(`Does any of this appear on your T4RSP? Answer yes if you are unsure.
 - An amount in box 18, 20, 34, 35, 37 or 40.
 - An amount in brackets in box 28. Leave that amount out of the entry.
-- Yes in box 24 or anything in box 36. Never enter a SIN or account number.`);
+Mark a spousal plan separately. Boxes 24 and 36 alone do not count here. Never enter a SIN or account number.`);
   expect(WITHDRAWAL_CONDITIONS).toBe(`Answer yes if all the statements for boxes with amounts apply to you. Answer no if you are unsure.
 - If box 16 has an amount, the annuity was unrelated to the death of a spouse or common-law partner.
 - If box 22 has an amount, I am not claiming a deduction on line 23200 for a refund of unused contributions from that amount.
@@ -200,7 +200,7 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - You want to claim lease costs for a vehicle outside the passenger vehicle group. You can leave out the lease claim and still enter separate running costs.
 - You want to claim costs for more than one business vehicle. Count only vehicles that need their own chart. Leave out trucks if you claim only farm depreciation on them. You can leave out the extra claims.
 - You want to claim interest on a passenger vehicle bought before 2001. You can leave out the interest claim.
-- You sold, traded in or gave away a business vehicle, equipment, building, quota or other capital property, received proceeds for it, or started using it personally instead. Leave out sales and trade-ins reported under farm depreciation. Count other disposals even if you claim no CCA. You may have to add past CCA back to income (recapture). Ordinary sales of crops or livestock, payments for repairs fully spent in time and changes in kilometres do not count. Leave out a home you entered in the home and land section if its rental or business use was minor, you made no structural changes for that use and nobody claimed CCA on it.
+- You sold, traded in or gave away a business vehicle, equipment, building, quota or other capital property, received proceeds for it, or started using it personally instead. Leave out sales reported under rental sales or farm depreciation, including farm trade-ins. Count other disposals even if you claim no CCA. You may have to add past CCA back to income (recapture). Ordinary sales of crops or livestock, payments for repairs fully spent in time and changes in kilometres do not count. Leave out a home you entered in the home and land section if its rental or business use was minor, you made no structural changes for that use and nobody claimed CCA on it.
 - You threw out or lost business property, or it was stolen or destroyed, you got nothing for it, its class still had a balance, and you own nothing else in that class. You may be able to deduct that balance (terminal loss). Leave out scrapped items reported under farm depreciation. If you still own something else in the class, or the class had no balance, answer no.
 - In 2025 you started using something you already owned in the business, and it was worth more at that time than you paid for it. If it was worth the same or less, such as an older laptop or your own car, answer no and leave out CCA on it.
 - You flipped a property or ran a short-term rental.

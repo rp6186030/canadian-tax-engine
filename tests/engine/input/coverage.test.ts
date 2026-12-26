@@ -139,6 +139,17 @@ describe('every printed line has an owner', () => {
     expect(['Schedule 3 17900', 'Schedule 3 13599', 'Schedule 3 13800', 'Schedule 3 15800',
       'T2091(IND) 9955', 'T2091(IND) 9954', 'T2091(IND) 9956', 'T2091(IND) 54'].filter(line => !used.has(line))).toEqual([]);
   });
+  test('the hand-worked rental sales cover both adjustments, proceeds and Schedule 3', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('rental-sale/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['T776 9947', 'T776 9948', 'T776 9924', 'T776 9926', 'T776 9928',
+      'Schedule 3 17905', 'Schedule 3 13599', 'Schedule 3 13800'].filter(line => !used.has(line))).toEqual([]);
+  });
   test('the hand-worked home-from-spouse returns cover the earlier years and carried cost', () => {
     const folder = new URL('../../returns/', import.meta.url);
     const used = new Set<string>();
@@ -187,6 +198,17 @@ describe('every printed line has an owner', () => {
     const expected = ['T1 12000', 'T1 12010', 'T1 12100', 'T1 12700', 'T1 13000', 'T1 40425', 'T1 40500',
       'Schedule 3 17400', 'Schedule 3 17600', 'SK428 61520'];
     expect(expected.filter(line => !used.has(line))).toEqual([]);
+  });
+  // Both roles use existing T1 lines. Check the separate T2205 rows as well.
+  test('the hand-worked spousal plan returns cover both parts of T2205', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('spousal-plan/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, part, line } of lines) if (form === 'T2205' && !part) used.add(line);
+    }
+    expect(words('1 3 5 6 7 8 9 10 11 13 15 16 17 18 19 20 21 22').filter(line => !used.has(line))).toEqual([]);
   });
   // Post-filing benefit rows have their own result, outside the printed return above.
   test('the hand-worked benefit returns cover both annual entitlements', () => {

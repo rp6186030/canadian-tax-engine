@@ -4,6 +4,7 @@ import { designatedCount, designationBox, type HomeSale } from '../input/section
 import { cents, floorAtZero, maxCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
 import { UnsupportedError } from '../unsupported-error';
 import type { RateFile } from '../rate-file';
+import { rentalPropertyParts, type RentalPrices } from './rental-sale';
 import { federalRates, show, worksheet, type LineAmount, type Source, type Worksheet } from './worksheet';
 
 const field = (sale: HomeSale, key: keyof HomeSale) => ({ input: `homeSales[${sale.index}].${key}` });
@@ -97,18 +98,21 @@ function designation(s: HomeSale, box: number, file: RateFile, schedule: Workshe
 }
 
 // The income overflow check uses the same worksheets in isolation.
-export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet = worksheet(file.year, 'Schedule 3')) {
-  if (!sales.length) return [];
+export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet = worksheet(file.year, 'Schedule 3'), rentals: RentalPrices = []) {
+  if (!sales.length && !rentals.length) return [];
   const homes = sales.filter(s => s.type === 'home');
-  if (homes.length) {
-    const short = homes.some(s => !s.held365Days);
+  const units = [...homes.map(s => ({ ...s, path: 'homeSales[' + s.index + ']' })),
+    ...rentals.flatMap(({ s }) => s.housingUnit ? [s] : [])];
+  if (units.length) {
+    const short = units.some(s => !s.held365Days);
     const tick = sheet.count('17905', 'Did you dispose of a housing unit, or a right to acquire a housing unit, located in Canada (including a rental property) that was not considered inventory and was owned for less than 365 consecutive days before the disposition?',
       Number(short), short ? 'Yes. Check the life events on line 17906' : 'No. Each home was held for at least 365 consecutive days',
-      homes.flatMap(s => holdingSources(s, file.year)));
-    for (const event of [...new Set(homes.flatMap(s => s.lifeEvents))].sort()) {
+      units.flatMap(s => 'type' in s ? holdingSources(s, file.year)
+        : [{ input: s.path + '.housingUnit' }, { input: s.path + (s.yearAcquired >= file.year - 1 ? '.held365Days' : '.yearAcquired') }]));
+    for (const event of [...new Set(units.flatMap(s => s.lifeEvents))].sort()) {
       worksheet(file.year, 'Schedule 3', `Box ${event}`, sheet.lines).count('17906',
         'Was the disposition due to, or in anticipation of, any of the following life events? (Tick the boxes that apply, if any.)',
-        1, `Box ${event} applies`, [tick, ...homes.filter(s => s.lifeEvents.includes(event)).map(s => field(s, 'lifeEvents'))]);
+        1, `Box ${event} applies`, [tick, ...units.filter(s => s.lifeEvents.includes(event)).map(s => ({ input: s.path + '.lifeEvents' }))]);
     }
   }
   const box = designationBox(sales);
@@ -138,14 +142,19 @@ export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet =
       sources: [field(s, 'type'), field(s, 'yearAcquired'), field(s, 'proceeds'), field(s, 'adjustedCostBase'),
         ...s.spouseTransfer ? [transfer(s, 'adjustedCostBase'), transfer(s, 'rolloverConfirmed')] : [], field(s, 'outlaysAndExpenses'), ...attribution] });
   }
-  const land = sales.filter(s => s.type === 'investmentLand');
-  if (land.length) {
-    const proceeds = sheet.money('13599', 'Total proceeds of disposition', checked(land.reduce((n, s) => n + BigInt(s.proceeds), 0n)),
-      land.map(s => show(s.proceeds)).join(' + '), land.flatMap(s => [field(s, 'type'), field(s, 'yearAcquired'), field(s, 'proceeds')]));
-    const gains = land.map(s => checked(BigInt(s.proceeds) - BigInt(s.adjustedCostBase) - BigInt(s.outlaysAndExpenses), `homeSales[${s.index}]`));
-    totals.push(sheet.money('13800', 'Total gain or loss', checked(gains.reduce((n, g) => n + BigInt(g), 0n)),
-      land.map((s, i) => `${show(s.proceeds)} minus ${show(s.adjustedCostBase)} minus ${show(s.outlaysAndExpenses)} = ${show(gains[i]!)}`).join('. '),
-      [proceeds, ...land.flatMap(s => [field(s, 'adjustedCostBase'), field(s, 'outlaysAndExpenses')])]));
+  const land = sales.filter(s => s.type === 'investmentLand').map(s => ({ ...s, depreciable: false,
+    gain: checked(BigInt(s.proceeds) - BigInt(s.adjustedCostBase) - BigInt(s.outlaysAndExpenses), `homeSales[${s.index}]`),
+    priceSources: [field(s, 'type'), field(s, 'yearAcquired'), field(s, 'proceeds')],
+    costs: [field(s, 'adjustedCostBase'), field(s, 'outlaysAndExpenses')] }));
+  const realty = [...land, ...rentalPropertyParts(rentals)];
+  if (realty.length) {
+    const path = rentals.length ? 'rentalIncome.cca.classes' : 'homeSales';
+    const proceeds = sheet.money('13599', 'Total proceeds of disposition', checked(realty.reduce((n, s) => n + BigInt(s.proceeds), 0n), path),
+      realty.map(s => show(s.proceeds)).join(' + '), realty.flatMap(s => s.priceSources));
+    totals.push(sheet.money('13800', 'Total gain or loss', checked(realty.reduce((n, s) => n + BigInt(s.gain), 0n), path),
+      realty.map(s => `${show(s.proceeds)} minus ${show(s.adjustedCostBase)} minus ${show(s.outlaysAndExpenses)}`
+        + (s.depreciable ? ', not below zero' : '') + ' = ' + show(s.gain)).join('. '),
+      [proceeds, ...realty.flatMap(s => s.costs)]));
   }
   if (personal.length) totals.push(sheet.money('15800', 'Total gain only',
     checked(personal.reduce((n, p) => n + BigInt(p.amount), 0n)), personal.map(p => p.working).join('. '),
