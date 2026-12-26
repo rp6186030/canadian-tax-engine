@@ -64,16 +64,20 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
     start.map(x => show(x.amount)).join(' minus ') + ', keeping any loss', start);
   const rent = t1('12600');
   let adjustment = null;
-  if (rent) {
+  const rented = input.farmLandSales.filter(s => s.use === 'rental');
+  if (rent || rented.length && gain > ZERO) {
     const cca = optional('T776', '9936');
     const charges = input.rentalIncome?.minimumTaxCarryingCharges ?? ZERO;
     const five = write(5, 'CCA and carrying charges (2) claimed on rental and leasing property (included on line 12600 of your return)',
       `CCA ${show(cca?.amount ?? ZERO)} plus carrying charges ${show(charges)}`,
-      [...(cca ? [cca] : []), { input: 'rentalIncome.minimumTaxCarryingCharges' }]);
+      [...(cca ? [cca] : []), { input: rent ? 'rentalIncome.minimumTaxCarryingCharges' : 'rentalIncome' }]);
     const inclusion = rates.rate('capitalGainsInclusionRate');
     const six = write(6, 'Net income from rental and leasing property before CCA and carrying charges (if negative, enter "0") (3)',
-      `${show(rent.amount)} plus ${show(five.amount)}` + (gain > ZERO ? ` plus ${show(gain)} times ${inclusion.rate.text} for rental gains` : '') + ', not below zero',
-      [rent, five, ...(gain > ZERO ? [{ input: 'rentalIncome.cca.classes' }, inclusion] : [])]);
+      `${show(rent?.amount ?? ZERO)} plus ${show(five.amount)}` + (gain > ZERO ? ` plus ${show(gain)} times ${inclusion.rate.text} for rental gains` : '') + ', not below zero',
+      [...(rent ? [rent] : []), five, ...(gain > ZERO ? [
+        ...(!rented.length || input.rentalIncome?.cca ? [{ input: 'rentalIncome.cca.classes' }] : []),
+        ...rented.flatMap(s => ['use', 'proceeds', 'adjustedCostBase', 'outlaysAndExpenses'].map(k => ({ input: s.path + '.' + k }))),
+        inclusion] : [])]);
     adjustment = minus(s, 7, 'Line 5 minus line 6 (if negative, enter "0")', five, six);
   }
   plus(s, 12, 'Add lines 1, 4, 7, and 11.', get(1), adjustment);
@@ -157,7 +161,10 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
     eligible = times(85, 'Amount C × ' + rates.rate('minimumTaxEligibleDividendRate').rate.text, c, 'minimumTaxEligibleDividendRate');
   }
   plus(s, 86, 'Line 84 plus line 85', nonEligible, eligible);
-  plus(s, 88, 'Line 86 plus line 87', get(86));
+  const claim = t1('25400');
+  const exemptionShare = claim && times(87, 'Lifetime capital gains exemption: Enter the amount from line 25400 of your return × 40%',
+    claim, 'minimumTaxCapitalGainsDeductionRate');
+  plus(s, 88, 'Line 86 plus line 87', get(86), exemptionShare);
   plus(s, 92, 'Line 88 plus line 91', get(88));
   write(93, 'Adjusted taxable income', `${show(get(83).amount)} minus ${show(get(92).amount)}, not below zero`, [get(83), get(92)]);
   const exemption = rates.amount('minimumTaxBasicExemption');

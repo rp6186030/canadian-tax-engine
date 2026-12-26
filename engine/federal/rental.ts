@@ -79,10 +79,10 @@ function rentalSet(form: Worksheet, entry: RentalSet, path: string, rows: Dispos
 }
 
 // Use the same net amount in the total-income check and on T1 line 12600.
-export function rentalForm(entry: Rental, file: RateFile, lines: ResultLine[] = []) {
+export function rentalForm(entry: Rental, file: RateFile, lines: ResultLine[] = [], parcels: SupportedTaxInput['farmLandSales'] = []) {
   const form = worksheet(file.year, 'T776', undefined, lines);
   const multiple = entry.additionalProperties.length > 0;
-  const disposals = rentalDisposals(entry.cca, file, lines);
+  const disposals = rentalDisposals(entry.cca, file, lines, parcels);
   const groups = [entry, ...entry.additionalProperties].map((set, index) => rentalSet(
     multiple ? worksheet(file.year, 'T776', 'Rental ' + (index + 1), lines) : form, set, rentalPath(index),
     disposals.filter(row => row.group === index + 1), multiple));
@@ -107,7 +107,7 @@ export function rentalForm(entry: Rental, file: RateFile, lines: ResultLine[] = 
 export function rentalNet(input: SupportedTaxInput, files: RateFiles): LineCalculation {
   return draft => {
     if (!input.rentalIncome) return null;
-    const { gross, result } = rentalForm(input.rentalIncome, files.federal, draft.lines);
+    const { gross, result } = rentalForm(input.rentalIncome, files.federal, draft.lines, input.farmLandSales);
     const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
     t1.money('12599', 'Rental income (complete Form T776) Gross', gross.amount, 'Form T776, line 8299', [gross]);
     return t1.money('12600', 'Rental income (complete Form T776) Net', result.amount, 'Form T776, line 9946', [result]);
