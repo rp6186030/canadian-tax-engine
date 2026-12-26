@@ -2276,3 +2276,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Looked at the new farm building screens and merged the approved design. Raj approved the design on 2026-12-26.
 - Tested: Type checks and all 5,816 tests passed after joining main. The preview matches the engine's current questions exactly (82 sections, 95 scope checks).
 - Left or unclear: Fences and similar structures get their screens with #259. The preview does no tax math. The app is #262.
+
+### 2026-12-26 14:56 CST - #262 - Codex GPT-6.3 Astra - builder
+- Did: Joined main through c8db8491, built a single offline HTML test page and added the answer adapter, live engine questions, page and box links, draft storage and results for the screens. Documented how to open the file and connect the entry pages in ui/app/README.md.
+- Tested: npm run app:check, npm run app:build and npm test passed. All 6,491 tests passed, including comparisons of entries and engine results for all 612 hand-worked returns. The tests caught all 26 isolated adapter mistakes. A lower farm building price reopened both pages and required each new statement. Chrome opened the local file at 375 px, showed the expected $7,004.09 balance owing for 04-middle and blocked connection, frame, script and image probes.
+- Left or unclear: App 2 replaces the one invented example with the entry pages. It must supply all current controls, mark only statements seen and use the edit path to clear old results. Future engine sections and fields, including #259, need the same coverage checks.
