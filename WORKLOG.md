@@ -2286,3 +2286,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Added 2026-12-26 14:57: Worked return 07 with a qualified Class 8 silo and farmland. The $283,637.00 capital gains deduction leaves $1,618.67 in additional federal tax and $809.34 in Saskatchewan minimum tax. Recorded the carryover available in 2026 and the $9,003.99 balance.
 - Tested return 07: npm ci, both type checks and all 29 format tests passed. Separate exact arithmetic matched all 277 listed amounts, the CPP month count and the T691 workings through Part 8.
 - Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
+
+### 2026-12-26 15:08 - #259 - Codex - reviewer
+- Did: Added independent Class 6 and 8 farm structure checks, including the building share, equipment in the same pool and minimum tax. Kept the engine at 0b4dc061 and joined the seventh return from 5ee4423c. Scheduled separate case streams across up to eight workers while preserving report order.
+- Tested: Seeds 777611 and 777612 exited zero in 59.30 and 46.80 seconds with Node 26.10.0. Each included 619 hand-worked returns, 12,000 random returns and 1,200 reconciled couples. The seed 777611 replay took 42.59 seconds versus 57.60 seconds on the original five-worker schedule. Every comparison field matched. Both type checks and all 5,841 npm tests passed.
+- Left or unclear: The T1237 credit and unsupported property classifications remain outside the amount check. Timing varied with other workload on the computer.

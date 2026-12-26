@@ -1,5 +1,77 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #259 Farm structures sold with land
+
+The checker uses the Part A decisions on #259 and keeps the Calculation A
+rules for buildings from #257. After the seventh structure return was added
+at `5ee4423c`, the seven saved structure returns agreed across 1,310 amounts
+and counts. The engine and rate data still match `0b4dc061`. The initial
+focused comparison checked 34 returns, 6,746 shared rows and 87 T691 rows
+with zero differences. [#259 contract and keys](https://github.com/rp6186030/canadian-tax-engine/issues/259#issuecomment-8102645299)
+
+- In the Class 6 share case, the barn cost $60,000 and the fence cost
+  $40,000. Their $50,000 opening pool assigns $30,000 to the barn. A
+  $29,999.99 barn price moves one cent when the yard has a gain. At
+  $30,000.00 or $30,000.01 no price moves. If the yard has no gain, a
+  gain on the extra cropland cannot make up the shortfall. The fence
+  keeps its own price and contributes its $7,000.00 net proceeds once.
+  [T4002 Chapter 4, Calculation A](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html) · [Folio S3-F4-C1, paragraphs 1.85–1.93](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plans-folio-4-capital-cost-allowance/income-tax-folio-s3-f4-c1-general-discussion-capital-cost-allowance.html)
+- The AgriStability fixture rounds $14,720.51 to $14,721.00 for
+  the auger in Area D and $13,050.56 to $13,051.00 for the silo in
+  Area E. The $27,772.00 sum goes into Area A column 5 once. The
+  rounded $27,401.00 opening balance gives $371.00 of recapture on
+  T1163 9575. The forms leave the grouping of fixed non-buildings
+  unspecified. The approved Area E display keeps the same column 5
+  and recapture that an Area D display would produce.
+  [T2042 (25), Areas A–F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1175 (25), Areas A–F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [T1163 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1163/t1163-25e.pdf)
+- Schedule 3 keeps the separate net gains in cents. In the sixth
+  fixture, the non-qualifying fence has a $2,000.00 gain. T936 adds
+  $1,000.00 of other taxable gains, and T657 limits the deduction
+  to the land's $13,500.00 taxable gain. The $7,000.00 claim enters
+  T691 row 87 as $2,800.00. Mixed minimum-tax cases also check the
+  settlement beyond Part 1 alongside T5013 slips and couples.
+  [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [T936 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t936/t936-25e.pdf) · [T657 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t657/t657-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- In the seventh fixture, the qualified silo gain of $14,774.00 joins
+  the land's $552,500.00 gain. The $283,637.00 deduction gives $113,454.80
+  on T691 row 87. Row 93 is $201,723.68 and Part 5 row 11 is $1,618.67.
+  Saskatchewan row 68 adds $809.34. The balance owing is $9,003.99.
+  [Qualified silo return](../../tests/returns/farm-structure/07-qualified-silo-minimum-tax.json)
+
+Each full seed used engine `0b4dc061` and the seventh fixture from
+`5ee4423c`. Each checked 619 hand-worked returns with 77,209 saved
+values, 6,060 directed cases, eight separately worked structure
+boundaries, 12,000 random returns and 1,200 reconciled couples. Both
+seeds exited zero with no amount, status, benefit, invariant or
+couple differences. Both type checks and all 5,841 npm tests passed.
+
+| Seed | Seconds | Random farm returns with a structure sale | Couples with a structure sale | Shared tax rows | T691 rows | Benefit rows |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777611 | 59.30 | 3,149 of 5,119 | 451 | 6,583,752 | 230,069 | 425,232 |
+| 777612 | 46.80 | 3,150 of 5,094 | 449 | 6,549,673 | 235,765 | 430,080 |
+
+These runs used Node 26.10.0 and eight worker processes. Cases with a
+structure sale included 1,689 and 1,675 estimates with a T5013, and
+440 and 451 estimates owing minimum tax. The existing T1237 credit
+and unconfirmed class or capital cost remain outside the amount check.
+
+### Scheduling check
+
+The original scheduler is reproducible at `d8703368` with five workers
+and seed `777611`. With Node 26.10.0 and all seven structure fixtures, it
+took 57.60 seconds. The eight-worker scheduler took 59.30 seconds and
+42.59 seconds on two runs of the same seed. Both reports matched every
+original field except time and worker count, including discrepancy lists
+and coverage examples. A separate Node 22 scheduling trial also matched
+every comparison field. It was slower with eight workers while other
+Node jobs were running. The quicker Node 26 replay was about 26% faster
+than the five-worker baseline, with the same cases and comparisons.
+
+The worker pool now keeps random and directed batches in flight together.
+Couple batches join once random generation leaves the original RNG state.
+An available worker can start the next batch while a previous batch
+finishes. The report still consumes the original case order. Invariants
+remain attached to their original cases and run across the same pool.
+
 ## December 26, 2026 · #257 Farm buildings sold with land
 
 Round 39 keeps the #254 mixed check. The full seeds use `11a70454`

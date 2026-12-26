@@ -3,10 +3,11 @@
 
 import argparse
 from collections import Counter, deque
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
 from fractions import Fraction
 from itertools import combinations, count, islice
 import json
+from os import cpu_count
 from pathlib import Path
 from random import Random
 import subprocess
@@ -1618,9 +1619,8 @@ def couple_differences(giver, receiver):
     return differences
 
 
-def generated_cases(args, features):
+def random_cases(args, features, split_rng):
     rng = Random(args.seed)
-    split_rng = Random(args.seed + 1)
     for index in range(args.count):
         inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
         sample_equipment_sales(inputs, parts, index)
@@ -1629,6 +1629,9 @@ def generated_cases(args, features):
         if args.benefits:
             sample_benefits(inputs, parts, index)
         yield ("random", index, inputs, parts)
+
+
+def directed_cases(args):
     if args.benefits:
         yield from (("targeted", *case) for case in benefit_boundaries())
         for path in sorted((ROOT / "tests" / "returns" / "benefits").glob("*.json")):
@@ -1727,6 +1730,9 @@ def generated_cases(args, features):
     yield from (("allocation", *case) for case in allocation_cases())
     yield from (("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
     yield ("rental bound", *rental_carrying_case())
+
+
+def couple_cases(args, features, split_rng):
     prepared = 0
     for index in count():
         if prepared == args.couples:
@@ -1834,21 +1840,53 @@ def generated_cases(args, features):
             yield ("couple", index, inputs, parts, tax)
 
 
-def compared_batches(workers, cases, batch_size, worker_count, *batch_args):
-    """Generate cases while earlier batches run, keeping result order for couples."""
-    pending = deque()
+def compared_batches(workers, args, features, batch_runner):
+    """Schedule independent case streams, then report them in their original order."""
+    split_rng = Random(args.seed + 1)
+    sources = deque(((0, random_cases(args, features, split_rng)), (1, directed_cases(args))))
+    pending = {}
+    finished = set()
+    submitted = [0, 0, 0]
+    emitted = [0, 0, 0]
+    ready = [{}, {}, {}]
+    capacity = 2 * args.workers
 
     def submit_next():
-        batch = list(islice(cases, batch_size))
-        if batch:
-            pending.append(workers.submit(run_batch, batch, *batch_args))
+        for _ in range(len(sources)):
+            section, cases = sources.popleft()
+            if submitted[section] - emitted[section] >= capacity:
+                sources.append((section, cases))
+                continue
+            batch = list(islice(cases, args.batch_size))
+            if batch:
+                future = workers.submit(run_batch, batch, args.invariant_stride, features, batch_runner, args.engine_node)
+                pending[future] = section, submitted[section]
+                submitted[section] += 1
+                sources.append((section, cases))
+                return
+            finished.add(section)
+            if section == 0:
+                # Couples start from the RNG state left by the random returns.
+                sources.append((2, couple_cases(args, features, split_rng)))
 
-    for _ in range(2 * worker_count):
-        submit_next()
-    while pending:
-        batch = pending.popleft().result()
-        submit_next()
-        yield batch
+    report_section = 0
+    while report_section < len(ready):
+        while emitted[report_section] in ready[report_section]:
+            batch = ready[report_section].pop(emitted[report_section])
+            emitted[report_section] += 1
+            yield batch
+        if report_section in finished and emitted[report_section] == submitted[report_section]:
+            report_section += 1
+            continue
+        # Refill on completion, even when an earlier batch is still running.
+        # The per-section window bounds completed results waiting for output.
+        for _ in range(capacity - len(pending)):
+            submit_next()
+        if pending:
+            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in done:
+                section, sequence = pending.pop(future)
+                ready[section][sequence] = future.result()
 
 
 def main():
@@ -1856,7 +1894,7 @@ def main():
     parser.add_argument("--count", type=int, default=12000, help="number of random returns")
     parser.add_argument("--seed", type=int, default=20251223)
     parser.add_argument("--engine-ref", default="origin/main", help="revision whose engine is under review")
-    parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--workers", type=int, default=min(8, cpu_count() or 1))
     parser.add_argument("--engine-node", default="node", help="Node executable for the engine bundle and comparisons")
     parser.add_argument("--benefits", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--worker-mode", choices=("process", "thread"), default="process",
@@ -1913,15 +1951,6 @@ def main():
                 "foreign_income": args.foreign_income, "t3_slips": args.t3_slips, "business_cca": args.business_cca,
                 "support_payments": args.support_payments, "non_capital_losses": args.non_capital_losses,
                 "vehicle_cca_lease": args.vehicle_cca_lease, "rental_depreciation": args.rental_depreciation}
-    fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
-    print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
-          flush=True)
-    if fixture_only or fixture_diffs:
-        for difference in fixture_diffs:
-            print(*difference)
-        print("Unimplemented fixture rows:", sorted(fixture_only))
-        return 2
-
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
     statuses = Counter()
     refusals, refusal_judgments, checks, check_failures = Counter(), Counter(), Counter(), Counter()
@@ -1933,9 +1962,17 @@ def main():
     compared = 0
     executor = ProcessPoolExecutor if args.worker_mode == "process" else ThreadPoolExecutor
     with TemporaryDirectory(prefix="brighttax-mixed-") as directory, executor(max_workers=args.workers) as workers:
+        fixtures = workers.submit(check_fixtures, **features)
         batch_runner = build_batch_runner(directory, args.engine_node)
-        results = compared_batches(workers, generated_cases(args, features), args.batch_size, args.workers,
-                                   args.invariant_stride, features, batch_runner, args.engine_node)
+        fixture_count, fixture_rows, fixture_only, fixture_diffs = fixtures.result()
+        print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
+              flush=True)
+        if fixture_only or fixture_diffs:
+            for difference in fixture_diffs:
+                print(*difference)
+            print("Unimplemented fixture rows:", sorted(fixture_only))
+            return 2
+        results = compared_batches(workers, args, features, batch_runner)
         for batch in results:
             for case, answer in batch:
                 kind = case["kind"]
