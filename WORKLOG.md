@@ -1672,3 +1672,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added six hand-worked 2025 Saskatchewan home and land sales through the refund or balance owing. Documented the T691 proof for each and the sale's effect on three benefits for the parent.
 - Tested: An exact-arithmetic check rebuilt 1,226 money rows and 45 count rows from the inputs and checked all six T691 proofs. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Compare the saved rows against the engine when the home-sale implementation is ready.
+
+### 2026-12-25 18:52 - #224 - Codex - returns
+- Did: Corrected return 06's CCB Annual row to $13,513.03. The annual estimate averages the 12 annualized row 20 amounts.
+- Tested: Checked the CRA's three-child example and recalculated the amount in exact cents. Confirmed that the other fixture rows were unchanged.
+- Left or unclear: The README's $13,512.96 is the sum of the 12 dated payments. This recheck covered only the CCB Annual fixture row.

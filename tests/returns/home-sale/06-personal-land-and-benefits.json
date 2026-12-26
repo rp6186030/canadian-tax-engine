@@ -2842,8 +2842,8 @@
     {
       "form": "CCB",
       "line": "Annual",
-      "amount": "13512.96",
-      "working": "Add the 12 monthly amounts for the July 2026 to June 2027 period."
+      "amount": "13513.03",
+      "working": "Average the 12 annualized row 20 amounts. Each is $21,923.00 less the $8,409.97 income reduction, giving $13,513.03."
     },
     {
       "form": "CCB",
