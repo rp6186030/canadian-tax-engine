@@ -2332,3 +2332,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: npm ci and npm test passed, including both type checks and all 5,859 tests. Compared 622 farm returns with main and 1,186 rental cases with 217d5349, including all six rental price returns. All results matched. The only question change was “building” to “item” for rentals.
 - Updated 2026-12-26 15:24: Clarified the capital cost of inherited or gifted items kept in a rental class. Updated the refusal and guide. Added a full wording test. Both type checks and all 5,860 tests passed. Repeated both comparisons and found only the approved wording changes.
 - Left or unclear: Independent review remains.
+
+### 2026-12-26 15:43 - #258 - Codex GPT-6.3 Astra - builder, review fixes
+- Did: Used the same Calculation A prices for validation and the worksheet. An unchanged price keeps the original selling-cost message. For Calculation A, the land loss check appears only for a loss after the adjustment and selling costs. Clarified the owner’s share, costs of items kept and sold, separate structures and extra land.
+- Tested: Reproduced all four review cases and checked the full wording. npm ci, both type checks and all 5,864 tests passed. Compared 625 hand-worked returns, 576 additional farm cases and 1,152 additional rental cases with e2b407ce. All amounts and farm questions matched.
+- Left or unclear: Independent recheck remains. The farm wording is unchanged.

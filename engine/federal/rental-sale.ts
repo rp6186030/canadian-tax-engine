@@ -2,11 +2,10 @@
 import type { Parcel } from '../input/sections/farmLandSales';
 import { EntryError } from '../entry-error';
 import { equipment, type Property, type RentalCca } from '../input/sections/rentalCca';
-import { excessSellingCosts, rentalCostAmount, type RentalSale } from '../input/sections/rentalSales';
+import { rentalCostAmount, type RentalSale } from '../input/sections/rentalSales';
 import { cents, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
-import { UnsupportedError } from '../unsupported-error';
 import { calculationA } from './building-sale';
 import { ccaOpening, ccaTotal, depreciableGain, dispositionAmount, dispositionBalance } from './cca';
 import { show, worksheet, type LineAmount, type Source, type Worksheet } from './worksheet';
@@ -44,8 +43,6 @@ function prices(s: RentalSale, row: Property, field: string, sheet: Worksheet) {
 
   const { asset, land } = calculationA(sheet, s, s.land, s.path + '.land', field, cost,
     row.sales?.classCapitalCost ? [input('capitalCost'), { input: field + '.classCapitalCost' }] : []);
-  // T4037, UCC definition. Area E deducts expenses once from actual or deemed proceeds.
-  if (s.sellingExpenses > asset.amount) throw new UnsupportedError(excessSellingCosts(s, asset.amount));
   return { asset: { amount: asset.amount, source: asset }, land: { amount: land.amount, source: land } };
 }
 

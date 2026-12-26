@@ -1,9 +1,10 @@
 // T776 E (25), Schedule 3 Parts 1 and 3, T4036 Chapter 4. See docs/rental-sale-2025.md.
-import { classCostStatement, connectedLandSale, earlierLandGains } from './buildingSaleQuestions';
+import { calculationAAmounts } from '../../federal/building-sale';
+import { connectedLandSale, earlierLandGains } from './buildingSaleQuestions';
 import { belowClassBalance, costAmount } from './farmBuildings';
 import type { Property } from './rentalCca';
 import federal from '../../../data/2025/federal.json';
-import type { Cents } from '../../money';
+import { cents, type Cents } from '../../money';
 import type { Obj, Reader } from '../reader';
 import { reasonAt } from '../section';
 import { HOME_SALE_QUESTIONS } from './homeSaleQuestions';
@@ -102,7 +103,14 @@ function priceChecks(row: Property) {
   const sale = row.sales?.dispositions[0];
   if (!sale?.land) return { pool: false, calculationA: false };
   const pool = row.sales!.hasPropertyAtYearEnd && belowClassBalance(row, sale);
-  return { pool, calculationA: rentalCostAmount(row, sale) !== null };
+  const cost = rentalCostAmount(row, sale);
+  if (cost === null) return { pool, calculationA: false, price: sale.proceeds };
+  const total = BigInt(sale.proceeds) + BigInt(sale.land.proceeds);
+  // Leave oversized amounts to the worksheet's field errors.
+  if (cost === 'overflow' || total > BigInt(Number.MAX_SAFE_INTEGER)) return { pool, calculationA: true };
+  const { asset, land } = calculationAAmounts(sale, sale.land, cost, cents(Number(total)));
+  return { pool, calculationA: true, price: asset,
+    loss: BigInt(land) < BigInt(sale.land.adjustedCostBase) + BigInt(sale.land.sellingExpenses) };
 }
 
 function saleMessage(row: Property) {
@@ -115,10 +123,13 @@ function saleMessage(row: Property) {
     ] : [],
     ...pool ? ['A limit on the cost of any item in the class, even one you kept, can change the price split.'] : [],
     'Check the sale conditions with the CRA. Keep the sale in your return even if you claimed no depreciation.',
+    ...calculationA ? [
+      'If BrightTax has no entry for the extra land or a separately depreciable item you sold, that sale is outside this estimate. If you kept any necessary land or sold it in a different transaction, check with the CRA which building calculation applies. If you answered No for another reason, check that condition before estimating.',
+    ] : [],
   ].join(' ');
 }
 
-export function excessSellingCosts(s: RentalSale, price: Cents) {
+function excessSellingCosts(s: RentalSale, price: Cents) {
   const moved = price > s.proceeds;
   return reasonAt(s.path + '.sellingExpenses', { code: 'RENTAL_SALE_COSTS',
     cra: moved ? 'Guide T4036, Calculation A line 13 and Area E' : cra,
@@ -136,8 +147,11 @@ export function saleReasons(row: Property, path: string) {
     if (!s.meetsConditions) return [reasonAt(s.path + '.meetsConditions', { code: 'RENTAL_SALE_CONDITIONS', cra,
       message: saleMessage(row) })];
     if (!s.held365Days && !s.lifeEvents.length) return [flippedProperty(s.path + '.lifeEvents')];
-    // If the land price can move, check the costs against line 13 instead.
-    if (s.sellingExpenses > s.proceeds && rentalCostAmount(row, s) === null) return [excessSellingCosts(s, s.proceeds)];
+    // T4037, UCC definition. Area E deducts expenses once from actual or deemed proceeds.
+    if (s.sellingExpenses > s.proceeds) {
+      const price = s.land ? priceChecks(row).price : s.proceeds;
+      if (price !== undefined && s.sellingExpenses > price) return [excessSellingCosts(s, price)];
+    }
   }
   return [];
 }
@@ -150,7 +164,7 @@ export const rentalSaleHelp = {
   proceeds: 'Enter your share of the full sale price, before selling costs and before paying off any mortgage. Include any part the buyer will pay after 2025. Enter the building, land and any equipment separately.',
   openingUcc: 'Use your confirmed balance for the whole class. Leave out land. For a building in its own class that you rented before 2025 with no other adjustments, use your share of the building cost before 2025, without land, less the depreciation you claimed. If you never claimed any, use that building cost. Use zero for a fully depreciated class. If unsure, ask the CRA for the balance.',
   claim: 'Enter zero if nothing was left in the class at year-end or the class has recapture. Otherwise, leave the claim blank for the maximum or choose a smaller amount. Keep every sale even if you choose zero.',
-  classCapitalCost: 'Add the capital costs of all items in this class just before the sale, before depreciation. Include the building you sold, improvements and anything you kept. Leave out land. If you inherited an item or got it as a gift, your capital cost may not be what the earlier owner paid. In that case, confirm it with the CRA or your tax preparer.',
+  classCapitalCost: 'Use only your share of the capital cost of every item in this class just before the sale, before depreciation. Include your share of the building you sold, improvements and anything you kept. Leave out land. If you inherited or were given any of these items, confirm the capital cost and depreciation balance that apply to you with the CRA or your tax preparer.',
   hasPropertyAtYearEnd: 'Did you still own anything in this class on December 31, 2025? Count fully depreciated items. Leave out buildings in separate classes. If unsure, check your records before answering.',
   rentalGroup: 'Which rental group does this sale belong to? The first group is 1. For equipment from different groups in one class, check which group should report any recapture or terminal loss.',
   housingUnit: 'Did the building include a housing unit? If unsure, check with the CRA before answering.',
@@ -162,9 +176,13 @@ export const rentalSaleHelp = {
 export function rentalSaleConditions(item: Property | boolean) {
   const preview = typeof item === 'boolean';
   const building = preview ? item : !!item.sales?.dispositions[0]?.land;
-  const { pool, calculationA } = preview ? { pool: false, calculationA: false } : priceChecks(item);
+  const { pool, calculationA, loss } = preview ? { pool: false, calculationA: false } : priceChecks(item);
   const window = federal.values.propertyLossWindowDays.multiplier;
+  const lossCheck = calculationA
+    ? 'Check the land loss rules if you sold at a loss or if moving part of the land price to the building could leave a loss after selling costs. If you are unsure, do the check. Check'
+    : 'Only for a land loss, check';
   return [
+    ...calculationA ? ['Use Farm land sales only for actual farm land. If no section covers the extra land or a separately depreciable item you sold, answer No. Keep the whole sale for your tax return.'] : [],
     'Can you confirm these points for this sale? Skip points that do not apply. Answer no if any applicable point is false or you are unsure.',
     '- I owned the property directly in Canada, alone or with others. I used it only to earn rent. I was a Canadian tax resident throughout.',
     '- I sold my entire share at market value in 2025. I did not buy for resale or sell as a business.',
@@ -182,16 +200,19 @@ export function rentalSaleConditions(item: Property | boolean) {
       '- I split the price using the market value of each part. I made any additions in this class before the sale.',
       '- I counted repairs made only to sell the property once, in selling costs. I left them out of improvements and rental expenses. Repairs I would have made anyway can still qualify as rental expenses.',
       '- I left any penalty for paying off the mortgage early because of this sale out of both selling costs and rental expenses.',
-      ...pool && !preview ? ['- ' + classCostStatement(item.class)] : [],
+      ...pool && !preview ? ["- Class " + item.class + ". I checked whether the depreciation cost of any item in this class was limited because I got it from a relative, a connected business or anyone else I did not deal with at arm's length, or because I changed how I used it. I checked items I sold and items I kept. None of those limits applies."] : [],
       ...calculationA || preview ? ['- ' + earlierLandGains('T4036')] : [],
       ...calculationA ? [
         '- ' + connectedLandSale,
-        '- I entered only the land needed to use the building.',
+        '- I entered only the land needed to use the building. I kept separately depreciable items, such as a Class 6 fence, out of the land and building amounts.',
         '- I split the price, cost and selling costs reasonably between that land and any extra land.',
-        '- I reported any extra land separately.',
+        '- BrightTax covers the sale of every separately depreciable item I sold, and I entered each item in the section that covers it.',
+        '- If I sold extra land, I entered it separately in a BrightTax section that covers the sale.',
       ] : [],
-      '- Only for a land loss, check whether you or an affiliated person bought or had the right to buy the same or identical land from ' + window + ' calendar days before through ' + window + ' calendar days after the sale.',
-      '- If that happened and any of you still owned it or had that right ' + window + ' days after the sale, answer no unless you confirmed an exception in Guide T4037. Affiliated people include your spouse or common-law partner and a company you control.',
+      ...!calculationA || loss ? [
+        '- ' + lossCheck + ' whether you or an affiliated person bought or had the right to buy the same or identical land from ' + window + ' calendar days before through ' + window + ' calendar days after the sale.',
+        '- If that happened and any of you still owned it or had that right ' + window + ' days after the sale, answer no unless you confirmed an exception in Guide T4037. Affiliated people include your spouse or common-law partner and a company you control.',
+      ] : [],
     ] : []),
   ].join('\n');
 }
