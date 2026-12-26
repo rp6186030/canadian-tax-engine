@@ -54,11 +54,12 @@ export const saleReminder = ' List each item on Schedule 3 with its description 
 
 export const saleStatements = [
   'I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.',
-  `I acquired these items in ${federal.values.equipmentSaleFirstYear.multiplier} or later. Their capital cost before depreciation is also their adjusted cost base for the gain.`,
-  'For any sale to a relative or connected business, the actual price was market value.',
-  'I entered the full price before selling costs or paying off a loan, including any amount due after 2025. I counted selling costs only once.',
+  `For each item I sold, traded in or scrapped, the year I acquired it was ${federal.values.equipmentSaleFirstYear.multiplier} or later. I use the same cost before depreciation to work out any gain on Schedule 3.`,
+  'If I sold to a relative or connected business, I charged what the item was worth on the open market.',
+  'For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I counted selling costs only once.',
   'For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.',
-  'I sold no land or buildings with these items. None of these disposals involved a gift, insurance payment, foreclosure or repossession.',
-  'I used no special transfer or replacement property rules. I am not postponing tax on a gain or recapture, including by claiming a reserve.',
+  'None of these sales included land, a building, quota or goodwill.',
+  'None of these disposals involved a gift, insurance payment, foreclosure or repossession.',
+  'I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.',
   'I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.',
 ];

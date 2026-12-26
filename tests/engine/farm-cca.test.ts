@@ -414,12 +414,13 @@ test('always confirm the opening balance and check empty classes only when marke
   const purchases = `- I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.
 - For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.`;
   const sales = `- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.
-- I acquired these items in 1972 or later. Their capital cost before depreciation is also their adjusted cost base for the gain.
-- For any sale to a relative or connected business, the actual price was market value.
-- I entered the full price before selling costs or paying off a loan, including any amount due after 2025. I counted selling costs only once.
+- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.
+- If I sold to a relative or connected business, I charged what the item was worth on the open market.
+- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I counted selling costs only once.
 - For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.
-- I sold no land or buildings with these items. None of these disposals involved a gift, insurance payment, foreclosure or repossession.
-- I used no special transfer or replacement property rules. I am not postponing tax on a gain or recapture, including by claiming a reserve.
+- None of these sales included land, a building, quota or goodwill.
+- None of these disposals involved a gift, insurance payment, foreclosure or repossession.
+- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.
 - I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.`;
   expect(ask([item()])).toBe([common, full, opening, credit].join('\n'));
   expect(ask([item('6', { openingUcc: z, additions: '50.00' })], 1)).toBe([common, short, opening, purchases].join('\n'));

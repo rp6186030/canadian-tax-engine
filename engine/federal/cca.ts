@@ -57,11 +57,11 @@ function column17(sheet: Worksheet, file: RateFile, factorId: string, riip: Line
 }
 
 export function ccaOpening(sheet: Worksheet, file: RateFile, row: VehicleCca | { openingUcc: Cents; additions: Cents },
-  field: string, costWorking: string) {
+  field: string, costWorking: string, showZeroOpening = false) {
   const source = (key: string) => ({ input: field + '.' + key });
   const parts: LineAmount[] = [];
   const printed = (value: Cents, key: string) => sheet.form === 'T1175' ? farmDollars(value, field + '.' + key) : value;
-  if (row.openingUcc) parts.push(sheet.money('2', 'Undepreciated capital cost (UCC) at the start of the year',
+  if (row.openingUcc || showZeroOpening) parts.push(sheet.money('2', 'Undepreciated capital cost (UCC) at the start of the year',
     printed(row.openingUcc, 'openingUcc'), 'Adjusted closing balance from 2024', [source('class'), source('openingUcc')]));
   const label = 'Cost of additions in the year (see Areas B and C below)';
   const car = 'passenger' in row;

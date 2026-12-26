@@ -101,7 +101,7 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
   if (selling) {
     statements.push(
       'Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA. I used zero only for a new or fully depreciated class or a confirmed zero balance.',
-      'I subtracted any investment tax credit claimed or refunded in 2024 or carried back from 2024.',
+      'If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.',
       'I counted everything I still owned at year-end, including fully depreciated items.',
       ...saleStatements,
     );
@@ -120,6 +120,7 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
   );
   const added = (number: Equipment['class']) => classes.some(c => c.class === number && c.additions);
   if (form !== 'T2125') statements.push('I checked the class for each farm purchase. I used the farm depreciation section for any tractors, combines, Class 6 farm buildings, fences, dugouts or classes with sales that I entered. I left out quota.');
+  if (selling && classes.some(c => c.additions)) statements.push('I did not receive any of these purchases in a transfer that postponed tax.');
   if (added('8')) statements.push(
     `Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing ${tool} or more each, or other equipment that has no class of its own.`,
   );

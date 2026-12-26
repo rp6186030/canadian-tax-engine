@@ -55,8 +55,10 @@ export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca 
     return claimed;
   }
   // A T2125 with sales already worked out the equipment classes before line 8230.
-  if (!areas || farm) for (const [i, row] of cca?.classes.entries() ?? []) {
-    if (cca && (row.openingUcc || row.additions)) record(row, `businessCca.classes[${i}]`, cca.days);
+  if (cca && (!areas || farm)) {
+    for (const [i, row] of cca.classes.entries()) {
+      if (row.openingUcc || row.additions) record(row, `businessCca.classes[${i}]`, cca.days);
+    }
   }
   const car = vehicle?.cca;
   const claimed = car ? record(car, 'businessVehicle.cca', car.days) : null;

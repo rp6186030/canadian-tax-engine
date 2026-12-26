@@ -53,7 +53,7 @@ export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca) 
     const left = { input: field + '.hasPropertyAtYearEnd' };
     const sheet = area('Area A, Class ' + row.class);
     const building = row.class === '6';
-    const { parts, cost } = ccaOpening(sheet, file, row, field, `Business part from Area ${building ? 'C' : 'B'}, column 5`);
+    const { parts, cost } = ccaOpening(sheet, file, row, field, `Business part from Area ${building ? 'C' : 'B'}, column 5`, row.dispositions.length > 0);
     if (cost && building) area('Area C').money('9927', 'Total building additions in the year: Total of column 5', cost.amount, show(cost.amount), [cost]);
     else if (cost) purchases.push(cost);
     let sale: LineAmount | null = null;
