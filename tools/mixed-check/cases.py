@@ -27,7 +27,8 @@ PARTS = (*PERSON_PARTS, "partner",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
-         "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP")
+         "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP",
+         "equipment sale", "minimum tax", "minimum tax carryover")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -451,12 +452,14 @@ def sample_farm_machinery(inputs, parts, index, *, paired=False):
                 retained = False
             elif mode == 4:  # Scrapped property with no proceeds.
                 sales = ((3 * amount, 1, 1),)
+            elif mode == 5:
+                sales = ((amount, amount + 40001, 9003),)
         if not (opening or additions or sales):
             opening = amount
         claim = 0 if profile % 11 == 0 else None
         if claim is None and profile % 11 == 1 and retained:
             rate, numerator, denominator = LIMITS["farm_cca"][number]
-            net_sales = sum(proceeds - expenses for _, proceeds, expenses in sales)
+            net_sales = sum(min(cost, proceeds - expenses) for cost, proceeds, expenses in sales)
             balance = positive(opening + additions - net_sales)
             base = balance + times(positive(additions - net_sales), numerator, denominator)
             claim = min(balance, times(base, rate * days, 36500)) // 2
@@ -481,6 +484,51 @@ def sample_equipment_cca(inputs, index, enabled, *, paired=False):
         classes.append(cca_class(class_number, opening, additions, claim))
     inputs["businessCca"] = cca_entry(*classes, days=days)
     return True
+
+
+def sample_equipment_sales(inputs, parts, index):
+    if any(row.get("dispositions") for row in (inputs.get("farmCca") or {}).get("classes", ())):
+        parts.append("equipment sale")
+    entry = inputs.get("businessCca")
+    if not entry or not inputs.get("selfEmployment") or inputs.get("farming") or index % 3 == 2:
+        return
+    number = index // 3 % len(entry["classes"])
+    row = entry["classes"][number]
+    opening, additions = (money(row, field) for field in ("openingUcc", "additions"))
+    size = max(1001, opening, additions)
+    mode = index // 11 % 4
+    price = (size // 2, size * 3 + 17, 0, size * 2 + 9)[mode]
+    cost = (size, size * 2, size, size * 2)[mode]
+    row.update(farm_cca_class(row["class"], opening, additions if mode != 2 else 0,
+                              sales=((cost, price, min(price, 7)),), retained=mode != 2))
+    parts.append("equipment sale")
+
+
+def amt_carryover(available=0, from2018=0, claimed=0, *, confirmed=True):
+    return {"meetsConditions": confirmed, **amounts(available=available, from2018=from2018, claimed=claimed)}
+
+
+def sample_minimum_tax(inputs, parts, index, *, boost=None, paired=False):
+    if boost is None:
+        boost = index % 7 in (1, 4)
+    if boost:
+        gain = (52500001, 85000003, 132000007)[index // 7 % 3]
+        entries = inputs.setdefault("capitalGains", {"dispositions": [], "meetsConditions": True})
+        entries["dispositions"].extend(share_sale(gain)["dispositions"])
+        parts.append("minimum tax")
+        # A person with a large gain can receive OAS without GIS.
+        if oas_slip := inputs.get("t4aOas"):
+            oas_slip["box21"] = "0.00"
+    elif not paired and index % 11 in (0, 1):
+        inputs["minimumTaxCarryover"] = amt_carryover(180000 + index % 209, 42001, 0 if index % 2 else 10003)
+        parts.append("minimum tax carryover")
+    if (entry := inputs.get("rentalIncome")) and index % 11 != 2:
+        # Each invented owner designates one-third of their allowable
+        # interest and bank charges as qualifying interest.
+        allowed = sum(rounded(min(money(group.get("expenses"), "interestAndBankCharges"),
+                                  rental_property_rows(group)[1]) * rental_ownership(group)) // 3
+                      for group in rental_groups(entry))
+        entry["minimumTaxCarryingCharges"] = dollars(allowed)
 
 
 def gst(*costs, confirmed=True):
@@ -5520,6 +5568,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_non_capital_loss(data, index * 2 + i, non_capital_losses, paired=True)
         sample_clergy_residence(data, [], index * 2 + i)
         sample_rdsp(data, [], index * 2 + i, partner_fields=False)
+        sample_equipment_sales(data, [], index * 2 + i)
+        sample_minimum_tax(data, [], index * 2 + i, boost=index % 10 == 0 and i == 1, paired=True)
     paired_spousal_plan((giver, receiver), index, raw_eligible, tax_eligible, amount, month, lifetime)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
     with_adult_claims = adult_dependants and (with_children or index % 3 == 1)
@@ -5595,6 +5645,69 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
     return giver, receiver, original_tax
 
 
+def minimum_tax_payment_boundaries():
+    strict = {"birthYear": 1980, "birthMonth": 6, "questions": {"minimumTaxExceptions": True}}
+    yield "Minimum tax exceptions need review", strict, ["minimum tax"]
+    for pay in (2100000, 9000000, 20100000):
+        base = edge_seed(pay)
+        rows, _ = calculate(base)
+        room = rows["T691", "Part 8", "11"]
+        for available in (1, room + 90001):
+            maximum = min(available, room)
+            for claim in sorted({0, maximum, maximum + 1}):
+                inputs = base | {"minimumTaxCarryover": amt_carryover(available, available // 2, claim)}
+                yield f"Part 8 pay {pay}, balance {available}, claim {claim}", inputs, ["minimum tax carryover"]
+    inputs = minimum_tax_seed(2)
+    inputs["rentalIncome"]["minimumTaxCarryingCharges"] = "24000.00"
+    for delta in (-1, 0, 1):
+        chosen = next((value for value in minimum_tax_sweep(inputs, 2)
+                       if minimum_tax_delta(inputs | {"employmentExpenses": inputs["employmentExpenses"] |
+                                                    amounts(otherExpenses=value)}) == delta), None)
+        if chosen is None:
+            raise ValueError(f"Part 5 did not reach {delta:+d} cents")
+        for claimed in (0, 1):
+            yield f"Part 5 delta {delta:+d} and carryover claim {claimed} cents", deepcopy(inputs) | {
+                "employmentExpenses": inputs["employmentExpenses"] | amounts(otherExpenses=chosen),
+                "minimumTaxCarryover": amt_carryover(740005, 73001, claimed)}, ["minimum tax", "minimum tax carryover"]
+
+
+def equipment_sale_boundaries():
+    for form in ("T2125", "T2042", "T1175"):
+        classes = LIMITS["equipment_cca"] if form == "T2125" else LIMITS["farm_cca"]
+        for number in classes:
+            if number == "6":
+                continue
+            for kind in ("recapture", "terminal", "gain", "trade-in"):
+                for with_rental in (False, True):
+                    inputs = edge_seed(3000000)
+                    if form == "T2125":
+                        inputs["selfEmployment"] = business(1200000)
+                        key = "businessCca"
+                    elif form == "T2042":
+                        inputs["farming"] = farm({"9371": 1200000}, stock=farm_stock())
+                        key = "farmCca"
+                    else:
+                        inputs["farming"] = agri_farm({"9950": 1200000}, stock=farm_stock())
+                        key = "farmCca"
+                    opening, additions, cost, net, retained = {
+                        "recapture": (500007, 0, 600009, 500107, True),
+                        "terminal": (500007, 0, 600009, 190037, False),
+                        "gain": (500007, 0, 600009, 900053, False),
+                        "trade-in": (500007, 900003, 600009, 350051, True),
+                    }[kind]
+                    inputs[key] = cca_entry(farm_cca_class(number, opening, additions,
+                        sales=((cost, net + 995, 995),), retained=retained), days=181 if kind == "trade-in" else 365)
+                    if with_rental:
+                        inputs["rentalIncome"] = rental(800000, interestAndBankCharges=875001)
+                        sample_rental_sale(inputs, [], 3)
+                        inputs["rentalIncome"]["minimumTaxCarryingCharges"] = "8750.01"
+                        inputs["homeSales"] = [home_sale(2019, 15000003, range(2019, 2026)),
+                                                land_sale("investmentLand", 2017, 9400001, 10400000, 15000)]
+                        inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 5)])
+                        sample_minimum_tax(inputs, [], 5, boost=True)
+                    yield f"{form} Class {number} {kind}, mixed rental and home {with_rental}", inputs, ["equipment sale"]
+
+
 def minimum_tax_profile(profile):
     inputs = minimum_tax_seed(profile)
     parts = list(ORIGINAL_PARTS[:-1])
@@ -5647,12 +5760,12 @@ def sampled_minimum_tax(random):
 
 def rental_carrying_case():
     inputs = minimum_tax_seed(2)
-    inputs["rentalIncome"] = rental(1200000, repairs=1200001)
+    inputs["rentalIncome"] = rental(1200000, interestAndBankCharges=1200001)
     inputs["employmentExpenses"]["otherExpenses"] = "365609.51"
     # No CCA or carrying charges: T691 Part 1 row 7 is zero, and minimum
     # and regular tax are both $61,357.76. The full-loss scenario adds one
     # cent to row 7 and raises minimum tax by one cent at this rounding point.
-    return "one-cent rental loss with no carrying charges", inputs, list(PARTS)
+    return "one-cent rental loss with unknown carrying charges", inputs, list(PARTS)
 
 
 def refusal_probes():
@@ -5825,6 +5938,9 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     if not inputs.get("pensionSplit"):
         empty["pensionSplit"] = None
         zero["pensionSplit"] = split_receiving(0, confirmed=False)
+    if not inputs.get("minimumTaxCarryover"):
+        empty["minimumTaxCarryover"] = None
+        zero["minimumTaxCarryover"] = amt_carryover(confirmed=False)
     if not inputs.get("rdspRepayment"):
         empty["rdspRepayment"] = None
         zero["rdspRepayment"] = {"amount": "0.00", "meetsConditions": False}

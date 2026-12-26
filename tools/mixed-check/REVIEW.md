@@ -1,5 +1,104 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #244 Minimum tax and #241 Equipment sales
+
+The two feature branches were joined at `94b0cd6` for this review.
+The merge retained both work logs. The checklist merge retained the
+equipment recapture reminder and minimum tax carryover note. The
+oracle was worked from the printed forms and the official CRA
+instructions checked December 25, 2026.
+
+- T691 Part 2 row 7 uses basic tax before the ordinary foreign tax
+  credit and political credit. Part 3 applies both and Part 5
+  compares the result with minimum tax after the special foreign
+  tax credit. Part 6 row 14 goes to T1 41700 without removing
+  the political credit a second time. In minimum-tax fixture 01,
+  regular tax is $75,795.82 and minimum tax is $80,999.55.
+  SK428 row 68 takes half of the $5,203.73 difference, or $2,601.87.
+  [T691 (25), pages 6–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [SK428 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+- In the foreign tax fixture, Part 4 uses $800.00 of special
+  foreign tax credit, compared with $668.85 of ordinary credit.
+  Part 7 row 12 multiplies $131.15 by the exact fraction
+  $800.00 ÷ $1,200.00, giving $87.43. T2036 uses the $800.00
+  special credit and SK428 row 70 is $400.00.
+  [T691 (25), pages 7 and 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf)
+- Part 8 uses the earlier assessed balance and the room in row 11.
+  The carryover fixture starts with $6,500.00, claims $1,000.00
+  at 40427 and uses $500.00 at SK428 61540. The remaining $800.00
+  from 2018 expires and $4,700.00 carries to 2026. The project
+  applies the oldest amount first. It uses the 2018–2024 years on
+  the printed form.
+  [T691 (25), page 10](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [CRA line 40427](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40427-minimum-tax-carryover.html)
+- Every sale contributes gross proceeds to Schedule 3 line 13599.
+  T2125, T2042 and T1175 use only the lower of cost and net proceeds
+  to close or reduce the class. Gain above cost stays out of the
+  business or farm statement and CPP earnings. T691 note 3 counts
+  rental-only taxable gains in row 6. Equipment gains feed row 15
+  through Schedule 3. On T1175 the oracle rounds each capped sale
+  to whole dollars while keeping cents for Schedule 3.
+  [Guide T4002, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+The first comparison found that the oracle filled T2125 Part 3D
+for four equipment-sale fixtures with no inventory entries. The
+short instruction on the printed form refers to business income.
+T4002 chapter 2 specifies that Part 3D applies to a business that
+buys goods for resale or makes goods for sale. The engine and the
+hand-worked fixtures use the direct carry from 8299 to 4A. The
+oracle was corrected to follow the guide. When there is a cost
+of goods worksheet, 3P and 8519 are still compared.
+
+| Equipment-sale fixture | Amount carried directly to 4A |
+| --- | ---: |
+| 01 Carpenter with two Class 8 sales | $55,200.00 |
+| 02 Designer with a terminal loss | $13,700.00 |
+| 03 Recapture, CPP and CWB | $34,100.00 |
+| 06 Parent with an equipment gain and share loss | $65,000.00 |
+
+[T2125 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Part 3D](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-4.html)
+
+The integrated test suite has six stale assertions in
+`tests/engine/equipment-sale.test.ts`. At a $1,200.01 sale price,
+three assertions expect the former generic stop. T691 Part 1
+row 97 is $1,172.95 and row 98 is $1,172.94, leaving $0.01 of
+minimum tax. Part 2 row 7 is −$2,345.88 while T1 42900 is zero.
+The explicit negative-basic-tax stop follows the #244 contract.
+The other three assertions expect the rental section as the field
+for an unknown carrying charge. The integrated engine names
+`rentalIncome.minimumTaxCarryingCharges`, where the filer can enter
+the amount required by T691 Part 1 row 5. Both type checks and 5,601
+of 5,607 tests passed.
+[T691 (25), pages 1 and 5–6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [T1 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+
+The comparison checks every displayed nonzero T691 row and the
+applicable subtotals, including zeros. It allows a blank for an
+optional source row whose amount is zero. For a rental loss with
+unknown carrying charges, it uses the full-loss upper bound to
+rule out minimum tax. It requires the actual charges to print
+Part 1 if that bound does not clear the return. When two entries
+independently prevent an estimate, the comparison accepts either
+form-supported stop. Early runs exposed this for incomplete
+foreign tax details alongside an excessive carryover claim or a
+missing Part 1 amount.
+
+Both seeds exited 0 against `94b0cd6` with Node 26.10.0 and
+five workers. Each checked all 587 hand-worked returns and 71,195
+values, 12,000 random returns, 5,819 directed returns and 1,200
+couples. There were no remaining calculation, status, benefit or
+couple differences. Each covered every eligible equipment class
+on T2125, T2042 and T1175.
+
+| Check | Seed 777484 | Seed 777485 |
+| --- | ---: | ---: |
+| Shared tax rows / T691 rows | 6,465,343 / 218,761 | 6,487,141 / 220,408 |
+| Shared benefit rows | 439,145 | 441,081 |
+| Random returns with minimum tax payable | 1,455 | 1,471 |
+| Estimates with minimum tax payable / a carryover claim | 1,709 / 142 | 1,727 / 140 |
+| Random equipment sales / with a rental sale / with a home sale | 6,458 / 2,889 / 5,512 | 6,495 / 2,887 / 5,542 |
+| Equipment and rental proceeds reconciliations | 6,517 | 6,542 |
+| Couples with two reconciled estimates | 1,198 | 1,198 |
+| Couple setup stops checked and redrawn | 137 | 143 |
+| Elapsed time | 46.49 s | 51.91 s |
+
 ## December 25, 2026 · #234 Spousal plans and #237 RDSP
 
 The oracle was worked from the printed 2025 forms and the CRA

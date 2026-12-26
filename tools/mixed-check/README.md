@@ -298,7 +298,7 @@ T5 and T3 tax together, a loss offset by T3 box 21 and the cent at
 which minimum tax becomes payable.
 [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [T4013, box 21](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
-### Business equipment CCA
+### Business and farm equipment CCA and sales
 
 The #159 check runs by default. Use `--no-business-cca` on a revision
 before #159. The checker works T2125 Area A for Classes 8, 12 and 50
@@ -316,6 +316,27 @@ cases check chosen claims and fiscal periods of 1, 214, 364 and 365
 days. The invariant check also reorders the classes and tests empty
 and zero CCA entries.
 [T2125 (25), pages 3–6 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
+
+The #241 check covers sales in Classes 8, 12 and 50 on T2125 and
+Classes 8, 10, 12, 16 and 50 on T2042 and T1175. Area D caps each
+item's price after fees at its capital cost. The excess is a gain
+on Schedule 3. The capped amount goes to Area A column 5, so only
+the change in the class balance can produce recapture or a terminal
+loss. The T1175 entries use whole dollars. The proceeds check
+reconciles the combined equipment, rental and investment-land amounts.
+[T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+### Minimum tax and carryover
+
+The #244 check covers displayed T691 amounts through Part 8. The
+oracle compares regular net federal tax with net minimum tax, assigns
+Part 6 row 14 to T1 41700 and computes the additional Saskatchewan
+tax from Part 7. It also checks the special foreign tax credit in
+T2036 and the carryover at 40427 and SK428 61540. The cases cover
+zero, the Part 8 limit and one cent over. Random cases include
+large gains with ordinary income, deductions, sales and benefits.
+Use the `minimumTaxExceptions` scope answer for unsupported cases.
+[T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [SK428 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
 
 ### Support payments and prior non-capital losses
 
@@ -774,9 +795,10 @@ claims with children. It uses the supplied claim confirmations. The
 Saskatchewan active families benefit remains outside the estimate. The scope covers invented
 inputs, selected refusals and separate checks with known workplace allocation
 or rental carrying charges. T691 Part 1 row 7 is the lesser of rental CCA
-plus deductible carrying charges and the rental loss. The project compares minimum tax at
-the upper bound when the exact charges are unknown. The check uses the resulting
-refusal boundary because the public ledger has no T691 rows. The fixture check
+plus deductible carrying charges and the rental loss after any rental-only
+taxable gains. The checker uses an upper bound when the exact charges are
+unknown. If the bound cannot rule out minimum tax, the person needs to enter
+the charges before the worksheet can be shown. The fixture check
 includes exact worksheet ratios. Slip invariants cover status and displayed
 line values. Wording, source references, reminders, eligibility facts and the
 full set of input shapes are outside this check.

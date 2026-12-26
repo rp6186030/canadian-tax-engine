@@ -1949,3 +1949,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Joined main through #246 and kept both work logs. Applied the three reviewed changes about transfers, old equipment with no past depreciation and sales tax. Pointed sellers to the equipment entry and added the replacement property reminder for business recapture.
 - Tested: Both type checks and all 5,564 tests passed, including the six hand-worked sales. Tested a first sale at full opening cost and a rental loss at the one-cent minimum tax boundary. In a separate copy, counting the equipment gain on T691 row 6 failed the new test on all three statements.
 - Left or unclear: No expected amount changed. Ready for review.
+
+### 2026-12-25 20:58 - #244 and #241 - Codex - reviewer
+- Did: Joined the two feature branches, kept both work logs, and added independent Form T691, minimum tax carryover and equipment-sale checks. Corrected the oracle's T2125 Part 3D presence rule from Guide T4002.
+- Tested: Seeds 777484 and 777485 against 94b0cd6 passed with zero differences in 46.49 and 51.91 seconds. Each checked 587 hand-worked returns, 12,000 random returns, 5,819 directed returns and 1,200 couples. The random runs included 1,455 and 1,471 estimates owing minimum tax. Both type checks and 5,601 of 5,607 npm tests passed.
+- Left or unclear: Six equipment-sale test assertions still expect the old minimum tax reason or rental field. The integrated engine's stops follow the revised contract. The review leaves those tests unchanged.
