@@ -1,5 +1,69 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #227 Joint investments
+
+The oracle uses the 2025 T5, T3, federal worksheet, Schedule 3,
+T2209 and T2036 and the CRA reporting instructions checked December
+25, 2026. T5 box 23 and T3 box 18 identify a joint recipient with
+code 2. The project also accepts a manual marker when the slip code
+is absent. It applies the worksheet rates and limits to the amounts
+the owner enters. There is no further split. CRA line 12100 generally
+allocates joint interest by contributions, and T4015 asks each holder
+to report their fair share of the T5 amounts.
+[T5 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf) · [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [Guide T4015](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html) · [Guide T4013, box 18](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [CRA line 12100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html)
+
+- The project allows one cent for the separately rounded taxable
+  and credit boxes on a joint slip. An actual amount of $0.00 can
+  have $0.01 taxable with a $0.00 credit. If actual and taxable are
+  both $0.02, the maximum credit is $0.01. The respective limits
+  for a sole-owner slip are $0.00 taxable and $0.00 credit. The
+  controls check the limit and the cent above it on both dividend
+  groups of each slip. The allowance does not let the taxable
+  amount fall below actual or let the credit exceed actual.
+  [Issue #227](https://github.com/rp6186030/canadian-tax-engine/issues/227) · [5000-D1 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- With $60.01 in T5 box 13 and $30.01 of ordinary unslipped joint
+  interest, line 12100 is $90.02 without the joint confirmation.
+  A declined confirmation stops active joint interest. Joint marks
+  on blank or zero shares leave the estimate available. Interest
+  on a tax refund remains personal.
+- Each linked owner reports a separate slip share. The sum of those
+  boxes agrees with the issuer amounts even if an odd cent goes to
+  only one owner. The check reconciles the federal dividend and
+  credit worksheets and Schedule 3 rows 17400 and 17600. It also
+  compares the final form lines and benefits with the same amounts
+  entered without the joint markers where both entries are valid.
+- The foreign controls test $149.99, $150.00 and $150.01 of tax on
+  $1,000.00 of income, and $200.00 and $200.01 of tax around the
+  country-detail threshold. T2209 line 43100 is $150.00 when the
+  owner enters $200.00 from various countries. One cent more
+  requires the country breakdown. Direct and T5 tax use the 15%
+  limit, while T3 box 34 uses the reported share.
+  [T2209 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `44c8d35` using Node 26.10.0 and five
+workers. Each checked all 551 hand-worked returns and 62,342 values.
+There were no differences. The random cases paired joint investments
+with every other reported part in each seed. Both type checks and
+all 5,277 tests passed.
+
+| Check | Seed 777475 | Seed 777476 |
+| --- | ---: | ---: |
+| Base returns | 20,110 | 20,110 |
+| Random / directed returns | 12,000 / 5,445 | 12,000 / 5,445 |
+| Shared tax rows / benefit rows | 6,709,624 / 517,857 | 6,714,243 / 519,167 |
+| Random returns with joint investments | 10,286 | 10,286 |
+| Complete comparisons with the same amounts entered without markers | 7,803 | 7,776 |
+| Joint T5 other than interest only / joint T3 | 8,221 / 5,343 | 8,236 / 5,296 |
+| Joint direct foreign income / sales | 4,673 / 5,195 | 4,689 / 5,200 |
+| Joint unslipped dividends / interest | 7,636 / 8,320 | 7,635 / 8,320 |
+| Joint interest only with confirmation left out | 13 | 10 |
+| Joint investments with benefit requests / OAS repayment | 1,869 / 1,208 | 1,880 / 1,152 |
+| Couples reconciled / couples reconciling joint slips | 1,200 / 460 | 1,200 / 460 |
+| Couple setup stops checked and redrawn | 92 | 92 |
+| Elapsed time | 57.05 s | 50.73 s |
+
 ## December 25, 2026 · #224 Home, cottage and land sales
 
 The oracle uses the printed 2025 T2091(IND) and Schedule 3 and
