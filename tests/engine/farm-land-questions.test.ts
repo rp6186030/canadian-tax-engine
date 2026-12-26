@@ -23,11 +23,11 @@ If you bought it or agreed to buy it before June 18, 1987
 - Either of these tests is enough.
   1. They used it for farming in 2025. If you rely on farming by a corporation outside the family, choose Unsure and check with the CRA.
   2. They used it for farming for at least 5 years while one of those people or a family farm partnership or corporation owned it.
-If you got it later
-- Use this test for land acquired on or after that date unless you agreed to buy it earlier.
+The general test
+- Use this test for land you got on or after June 18, 1987, unless you agreed to buy it earlier. If you bought or agreed to buy it earlier and it meets only this test, choose Unsure and check with the CRA. Do the same if you got it earlier without buying it.
 - Throughout the 24 months before sale, ownership must have stayed with you, your spouse or common-law partner, your parents or children, a personal trust from which one of you acquired it or a family farm partnership in which one of you held an interest.
 - You must also meet one of these two tests.
-  1. In at least 2 years during that ownership, the land or the land it replaced was used mainly in a Canadian farming business. One of those people took an active part in it on a regular, ongoing basis. In at least 2 years during that ownership, that person’s gross income from the business exceeded their income from all other sources combined for the year.
+  1. In at least 2 years while one of the owners listed above owned it, the land or the land it replaced was used mainly in a Canadian farming business. One of those people took an active part in it on a regular, ongoing basis. In at least 2 years while one of the owners listed above owned it, that person’s gross income from the business exceeded their income from all other sources combined for the year. The guide does not limit these years to the 24 months before the sale.
   2. A family farm partnership or corporation used the land for at least 24 months in a Canadian farming business. During that time you, your spouse or common-law partner, your parent or your child took an active part in it on a regular, ongoing basis.
 If you rely on different people or years for the income and farming tests, or you are unsure which test applies or who counts, choose Unsure and check Guide T4002, Chapter 6 with the CRA.`,
   });
@@ -40,7 +40,7 @@ test('T4037 gift, inheritance, special sale and superficial loss rules. Ask abou
 - I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.
 - I received the full price by the end of 2025. I have no reserve to claim or report.
 - I did not sell this land to a current or former spouse or common-law partner. I did not get it from one, unless I inherited it when they died.
-- If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA. It can be the value on the day I got it, or the cost of the person who had it before me if the land was transferred without tax.
+- If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA. For a gift, it is usually the market value on the day I got it. For an inheritance, it is usually the market value right before the person died. If the land was transferred without tax, it is the amount used for that transfer, which is often the earlier owner’s cost. If the land was transferred without tax and the earlier owner had it before 1972, the CRA confirmed the cost I entered.
 - I sold the land for its market value. I did not give it away or transfer it under special farm rules.
 - There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.`;
   expect(farmLandConditions(false)).toBe(common);

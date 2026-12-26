@@ -2059,4 +2059,6 @@ Work before this log is recorded in the GitHub issues and pull requests.
 ### 2026-12-26 13:20 - #250 and #251 - Codex (gpt-6.3-astra, high) - builder
 - Did: Merged main and kept both sides of the only conflict, in WORKLOG.md. Checked line 25400 and the treaty part of 25600 together for T1A, line 25700 and loss reminders. Clarified why regular foreign pensions stay off T936.
 - Tested: Both type checks and all 5,706 tests passed. With a $100 farm gain and $100 of U.S. Social Security, an $85 rental loss passes and $85.01 stops. Checked the excess reminders and the last safe cent on 25700.
-- Left or unclear: Review is in progress. No existing expected amounts changed.
+- Did at 13:25: Applied the three requested wording fixes to the farming years, the general test and the cost of gifted or inherited land. Updated the matching test and guide.
+- Tested: Compared the wording directly with the review. Both type checks and all 5,706 tests passed again.
+- Left or unclear: The wording needs a recheck. No amounts or minimum tax rules changed.
