@@ -292,9 +292,9 @@ test('joint T5 interest uses the entered share, including when box 23 is blank',
   }
   for (const extra of [{ box14: '0.01' }, { box30: '0.01' }, { box18: '0.01' },
     { box10: '1.00', box11: '1.15', box12: '0.10' }, { box24: '1.00', box25: '1.38', box26: '0.20' }]) {
-    blocked({ t5Slips: [{ ...slip, ...extra }] }, 'T5_JOINT_ACCOUNT');
+    blocked({ t5Slips: [{ ...slip, ...extra }], jointInvestmentConditions: false }, 'JOINT_INVESTMENT_CONDITIONS');
   }
-  blocked({ foreignIncomeConditions: true, foreignTaxConditions: true, t5Slips: [{ ...slip, foreignCountry: 'USA', box15: '1.00', box16: '0.01' }] }, 'T5_JOINT_ACCOUNT');
+  blocked({ foreignIncomeConditions: true, foreignTaxConditions: true, t5Slips: [{ ...slip, foreignCountry: 'USA', box15: '1.00', box16: '0.01' }], jointInvestmentConditions: false }, 'JOINT_INVESTMENT_CONDITIONS');
   blocked({ t5Slips: [{ ...slip, box23: null }], questions: { ...questions, partnerInvestments: true } }, 'PARTNER_INVESTMENTS');
 });
 

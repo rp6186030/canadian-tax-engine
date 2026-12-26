@@ -6,6 +6,7 @@
 // Split income is asked about in input/questions/income.ts. Form T1206 (2025):
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf (checked 2026-12-22).
 import type { LineCalculation } from '../draft';
+import type { INTEREST_FIELDS } from '../input/sections/other-interest';
 import { INTEREST_BOXES } from '../input/sections/t5';
 import type { SupportedTaxInput } from '../input/types';
 import { add } from '../money';
@@ -23,7 +24,7 @@ export function interestLine(input: SupportedTaxInput): LineCalculation {
     if (t5) rows.push(t5);
 
     const other = input.otherInterest;
-    const entered = (line: string, label: string, name: keyof NonNullable<typeof other>): void => {
+    const entered = (line: string, label: string, name: (typeof INTEREST_FIELDS)[number]): void => {
       if (other) rows.push(sheet.money(line, label, other[name], 'The amount entered', [{ input: `otherInterest.${name}` }]));
     };
     entered('4', 'Amounts credited to you that you did not receive (such as reinvestments)', 'creditedNotReceived');

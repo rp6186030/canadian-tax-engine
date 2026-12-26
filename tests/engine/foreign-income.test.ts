@@ -384,7 +384,7 @@ test('T1135 is a filing reminder only, including for a shareholder with no incom
 test('the T5, foreign claim and existing expense and eligibility screens give reasons with no estimate', () => {
   const t5 = slip({ box15: '987654321.00', foreignCountry: 'XYZ' });
   const foreignIncome = [entry('987654321.00', '100.00', 'XYZ')];
-  blocked({ t5Slips: [{ ...t5, box23: '2' }] }, 'T5_JOINT_ACCOUNT');
+  blocked({ t5Slips: [{ ...t5, box23: '2' }], jointInvestmentConditions: false }, 'JOINT_INVESTMENT_CONDITIONS');
   blocked({ t5Slips: [{ ...t5, box27: 'USD' }] }, 'T5_FOREIGN_CURRENCY');
   blocked({ t5Slips: [{ ...t5, hasOtherBoxesOrCodes: true }] }, 'T5_OTHER_BOX');
   blocked({ t5Slips: [t5], foreignIncomeConditions: false }, 'FOREIGN_INCOME_CONDITIONS');
@@ -446,7 +446,7 @@ test('tax conditions apply only to positive tax, including on a T5', () => {
     for (const field of ['foreignIncomeConditions', 'foreignTaxConditions']) {
       expect(run({ ...changes, [field]: false })).toEqual({ status: 'unsupported', reasons: [{
         code: 'FOREIGN_INCOME_CONDITIONS', field, cra: 'T1 line 12100 and Form T2209',
-        message: 'Check the conditions in the foreign income questions. Joint dividends, joint T5 slips, expenses for foreign income and foreign gains or losses outside the T3 footnotes that affect the credit need a separate calculation.',
+        message: 'Check the conditions in the foreign income questions. Expenses for foreign income and foreign gains or losses outside the T3 footnotes that affect the credit need a separate calculation.',
       }] });
     }
   }
@@ -497,7 +497,7 @@ test('a share gain exempt in the US stays on Schedule 3 and out of the foreign c
 test('every condition and the direction of both answers', () => {
   expect(FOREIGN_INCOME_QUESTION).toBe([
     'Is all of this true for your foreign interest and dividends on T5 slips or without a Canadian slip? Answer no if unsure. Skip this if you have none. Check T3 income in the T3 question.',
-    '- It is your own 2025 income from outside registered plans such as an RRSP or TFSA. If a joint account paid only interest and gave no T5, enter your share of the interest and foreign tax, generally based on how much you contributed.',
+    '- It is your own 2025 income from outside registered plans such as an RRSP or TFSA. For joint investments, enter your share only of the income and foreign tax, with or without a T5.',
     '- You entered each amount once, in Canadian dollars and before foreign tax. Generally use the Bank of Canada rate on the day the income arose, and the same rate for the tax. For several payments in the year, you can use the annual average rate.',
     '- You are not claiming any expense for earning this income, such as interest on borrowed money or investment fees.',
   ].join('\n'));
