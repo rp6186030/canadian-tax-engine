@@ -1749,3 +1749,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the independent T2091 and Schedule 3 sale checks for home, cottage and land sales, all designation boxes and life-event boxes, and linked co-owners.
 - Tested: Seeds 777473 and 777474 passed against d4e5a33 in 35.44 and 37.62 seconds. Each checked 545 hand-worked returns, 12,000 random returns, 5,270 directed returns and 1,200 couples. Both type checks and all 5,234 tests passed.
 - Left or unclear: No differences remain. The engine correctly used zero for the cottage loss under Folio S1-F3-C2 paragraph 2.31 and rejected five OAS controls with two incomplete interest fields each. The checker corrections are recorded in REVIEW.md.
+
+### 2026-12-25 19:27 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for home, cottage and land sales (#224).
+- Tested: My own seed 777491 gave no differences on 545 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5234 tests passed.
+- Left or unclear: Nothing.
