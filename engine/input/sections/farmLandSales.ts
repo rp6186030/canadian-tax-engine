@@ -1,8 +1,12 @@
 // Schedule 3, T657 and T936 E (25). See docs/farm-land-2025.md.
+import { buildingsPerParcel } from './farmBuildings';
+import { farmSales } from '../../federal/farm-building';
+import { EntryError } from '../../entry-error';
+import { UnsupportedError } from '../../unsupported-error';
 import federal from '../../../data/2025/federal.json';
 import { cents, formatDollars, parseDollars, ZERO, type Cents } from '../../money';
 import type { Reader } from '../reader';
-import { reasonAt, type Section } from '../section';
+import { reasonAt, type Person, type Section } from '../section';
 import type { TaxInput, UnsupportedReason } from '../types';
 
 const uses = ['farm', 'rental', 'other', 'unsure'] as const;
@@ -48,7 +52,8 @@ export const farmLandSales: Section<readonly Parcel[]> = {
     }
     return sales;
   },
-  reasons(sales) {
+  reasons(sales, _path, person: Person & { farmCca?: TaxInput['farmCca'] }) {
+    const linked = buildingsPerParcel(person.farmCca);
     const reasons: UnsupportedReason[] = [];
     for (const s of sales) {
       if (s.yearAcquired < firstYear) reasons.push(reasonAt(s.path + '.yearAcquired', {
@@ -63,7 +68,9 @@ export const farmLandSales: Section<readonly Parcel[]> = {
       }));
       if (!s.meetsConditions) reasons.push(reasonAt(s.path + '.meetsConditions', {
         code: 'FARM_LAND_CONDITIONS', cra,
-        message: 'BrightTax covers a sale of land alone at market value, paid in full in 2025. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA.',
+        message: linked.has(s.path)
+          ? 'Check the split between land and buildings, ownership and sale conditions with the CRA before estimating tax.'
+          : 'BrightTax covers a sale of land alone at market value, paid in full in 2025. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA.',
       }));
     }
     return reasons;
@@ -129,12 +136,25 @@ export function checkFarmLand(reader: Reader, input: TaxInput) {
       reader.fail(s.path + '.yearAcquired', 'Enter the year you became an owner. It cannot be before your year of birth.');
     }
   }
-  const parcels = sales.filter(s => s.qualified === 'yes');
+  let properties;
+  try {
+    properties = farmSales(input).properties;
+  } catch (error) {
+    if (error instanceof UnsupportedError) return error.reason;
+    if (error instanceof EntryError) return reader.fail(error.field, error.message);
+    throw error;
+  }
+  const buildings = properties.length > sales.length;
+  const parcels = properties.filter(s => s.qualified === 'yes');
   const gain = parcels.reduce((n, s) => n + BigInt(s.gain), 0n);
-  if (gain > 0n && !claim) reader.fail('capitalGainsDeduction', 'Choose the maximum, a smaller amount or zero for your qualified farm land gain.');
+  if (gain > 0n && !claim) reader.fail('capitalGainsDeduction', buildings
+    ? 'Choose the maximum, a smaller amount or zero for your qualified farm property gain.'
+    : 'Choose the maximum, a smaller amount or zero for your qualified farm land gain.');
   if (!claim || claim.claimed === ZERO && (!claim.meetsConditions || !parcels.length || claim.history === 'unsure')) return;
   if (!parcels.length || (gain <= 0n && claim.claimed)) {
-    reader.fail('capitalGainsDeduction.claimed', 'A deduction needs a gain on qualified farm land. Check the parcels or remove the claim.');
+    reader.fail('capitalGainsDeduction.claimed', buildings
+      ? 'A deduction needs a gain on qualified farm property. Check the land and buildings or remove the claim.'
+      : 'A deduction needs a gain on qualified farm land. Check the parcels or remove the claim.');
   }
   if (claim.meetsConditions && claim.history !== 'unsure' && loss &&
     BigInt(loss.priorDeductions) !== BigInt(claim.history?.deductions ?? ZERO) * BigInt(federal.values.priorDeductionFactor.multiplier)) {

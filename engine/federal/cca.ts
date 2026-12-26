@@ -23,7 +23,7 @@ export function ccaTotal(parts: readonly LineAmount[], field: string): Cents {
       throw new EntryError(field, 'A total on Form T776 is too large. Check the rental property amounts.');
     }
     const form = parts[0]?.ref.form;
-    if (form === 'T2042' || form === 'T1175') throw new EntryError(field, 'A total on Form ' + form + ' is too large. Check vehicle and equipment costs.');
+    if (form === 'T2042' || form === 'T1175') throw new EntryError(field, 'A total on Form ' + form + ' is too large. Check the farm amounts.');
     if (field.startsWith('businessVehicle.')) {
       throw new EntryError(field, 'A total on Form T2125 is too large. Check vehicle and equipment costs.');
     }

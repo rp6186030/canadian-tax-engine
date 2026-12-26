@@ -146,7 +146,7 @@ test('bad shapes, amounts, duplicate classes and answers stay private', () => {
   for (const key of ['openingUcc', 'additions', 'claim']) invalid(group([item('8', { [key]: '-0.01' })]), first + '.' + key);
   invalid(group([item('private-value')]), first + '.class');
   invalid(group([item(), item()]), 'farmCca.classes[1].class');
-  invalid(group(Array(7)), 'farmCca.classes');
+  invalid(group(Array(9)), 'farmCca.classes');
   invalid(group(Array(1)), first);
   invalid(group([item('8', { dispositions: Array(1) })]), first + '.dispositions[0]');
   invalid(group([item('8', { dispositions: [{ ...sale(z), 'private-value': true }] })]), first + '.dispositions[0]');
@@ -186,7 +186,7 @@ test('each machine is checked before pooling, even with no depreciation claim', 
   expect(estimate(group([item('8', { dispositions: [sale('1.00', '2.00', '1.00')] })])).amount('9926', 'Area D')).toBe(0);
   for (const [number, s, ok, code, message] of [
     ['8', sale('0.99', '2.00', '1.00'), true, 'FARM_SALE_COSTS', 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form T2042.'],
-    ['6', sale('10.00'), true, 'FARM_BUILDING_SALE', 'BrightTax cannot handle Class 6 disposals, including fences and dugouts. A farm building sale can change the proceeds for both the building and the land. Check Chapter 4 of Guide T4002 or ask the CRA how to report the disposal.'],
+    ['6', sale('10.00'), true, 'FARM_BUILDING_SALE', 'BrightTax does not yet cover a sale that includes fences, dugouts, dikes, lagoons or Class 8 structures. For a building in Class 1, 3 or 6, enter the building details and link the land sale. Check other sales with the CRA.'],
     ['16', sale(z), false, 'FARM_CCA_CONDITIONS', 'Check the class, costs and sales with the CRA. You can leave out a class if you disposed of nothing in it. A sale or trade-in still needs to be reported even if you claim no depreciation.'],
   ] as const) {
     const a = run(group([item(number, { claim: z, dispositions: [sale(z), s] })], 365, ok));

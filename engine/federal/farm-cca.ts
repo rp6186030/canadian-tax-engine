@@ -1,4 +1,4 @@
-// T2125, T2042 and T1175 E (25), Areas A–D and notes 3, 6, 8. See docs/equipment-sale-2025.md.
+// T2125, T2042 and T1175 E (25), Areas A–F and notes 3, 6, 8. See docs/equipment-sale-2025.md.
 import { farmDollars } from './farm-dollars';
 import { EntryError } from '../entry-error';
 import { activeClass } from '../input/sections/equipmentSales';
@@ -10,7 +10,7 @@ import { ccaAdjusted, ccaOpening, ccaTotal, dispositionAmount, dispositionBalanc
 import { show, worksheet, type LineAmount, type Source, type Worksheet } from './worksheet';
 
 const rates = {
-  '6': 'rentalCcaRate6', '8': 'businessCcaRate8', '10': 'businessCcaRateVehicle',
+  '1': 'rentalCcaRate1', '3': 'rentalCcaRate3', '6': 'rentalCcaRate6', '8': 'businessCcaRate8', '10': 'businessCcaRateVehicle',
   '12': 'businessCcaRate12', '16': 'farmCcaRate16', '50': 'businessCcaRate50',
 };
 function checked(amount: bigint, field: string, form: Worksheet) {
@@ -20,13 +20,15 @@ function checked(amount: bigint, field: string, form: Worksheet) {
 }
 
 // T4002, Chapter 4, column 5. Apply the cost ceiling before grouping by class.
-function areaD(sheet: Worksheet, row: FarmClass, field: string, conditions: Source) {
+function dispositions(sheet: Worksheet, row: FarmClass, field: string, conditions: Source, prices: ReadonlyMap<string, LineAmount>) {
   const sources: Source[] = [{ input: field + '.class' }, conditions];
   let sum = 0n;
   for (const [i, sale] of row.dispositions.entries()) {
-    const at = field + '.dispositions[' + i + '].';
-    sources.push({ input: at + 'capitalCost' }, { input: at + 'proceeds' }, { input: at + 'sellingExpenses' });
-    const value = dispositionAmount(sale.capitalCost, sale.proceeds, sale.sellingExpenses);
+    const path = 'classCapitalCost' in row ? row.dispositions[i]!.path : field + '.dispositions[' + i + ']';
+    const at = path + '.';
+    const price = prices.get(path);
+    sources.push({ input: at + 'capitalCost' }, price ?? { input: at + 'proceeds' }, { input: at + 'sellingExpenses' });
+    const value = dispositionAmount(sale.capitalCost, price?.amount ?? sale.proceeds, sale.sellingExpenses);
     sum += BigInt(sheet.form === 'T1175' ? farmDollars(value, at + 'proceeds') : value);
   }
   const net = sheet.money('3', 'Proceeds of disposition (should not be more than the capital cost)', checked(sum, field + '.dispositions', sheet),
@@ -37,13 +39,15 @@ function areaD(sheet: Worksheet, row: FarmClass, field: string, conditions: Sour
 type Adjustment = { balance: LineAmount; left: { input: string } };
 export type EquipmentAreas = ReturnType<typeof equipmentAreas>;
 
-export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca) {
+export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca, prices: ReadonlyMap<string, LineAmount> = new Map()) {
   const business = form.form === 'T2125';
   const section = business ? 'businessCca' : 'farmCca';
   const conditions = { input: section + '.meetsConditions' };
   const area = (part: string) => worksheet(file.year, form.form, part, form.lines);
   const purchases: LineAmount[] = [];
   const sales: LineAmount[] = [];
+  const additions: LineAmount[] = [];
+  const buildings: LineAmount[] = [];
   const claims: LineAmount[] = [];
   const recapture: Adjustment[] = [];
   const terminal: Adjustment[] = [];
@@ -52,16 +56,16 @@ export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca) 
     const field = `${section}.classes[${i}]`;
     const left = { input: field + '.hasPropertyAtYearEnd' };
     const sheet = area('Area A, Class ' + row.class);
-    const building = row.class === '6';
+    const building = 'classCapitalCost' in row;
     const { parts, cost } = ccaOpening(sheet, file, row, field, `Business part from Area ${building ? 'C' : 'B'}, column 5`, row.dispositions.length > 0);
-    if (cost && building) area('Area C').money('9927', 'Total building additions in the year: Total of column 5', cost.amount, show(cost.amount), [cost]);
-    else if (cost) purchases.push(cost);
+    if (cost) (building ? additions : purchases).push(cost);
     let sale: LineAmount | null = null;
     if (row.dispositions.length) {
-      const proceeds = areaD(area('Area D, Class ' + row.class), row, field, conditions);
-      sales.push(proceeds);
+      const letter = building ? 'E' : 'D';
+      const proceeds = dispositions(area('Area ' + letter + ', Class ' + row.class), row, field, conditions, prices);
+      (building ? buildings : sales).push(proceeds);
       sale = sheet.money('5', 'Proceeds of dispositions in the year (see Areas D and E below)', proceeds.amount,
-        'Business part from Area D, column 5', [proceeds]);
+        'Business part from Area ' + letter + ', column 5', [proceeds]);
     }
     const { balance, negative, terminal: empty } = dispositionBalance(sheet, parts, field, sale, row.hasPropertyAtYearEnd, row.claim);
     if (negative || empty) {
@@ -79,8 +83,12 @@ export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca) 
     claims.push(claimCca(sheet, file, base, balance, rates[row.class], entry.days, row.claim, field,
       { input: section + '.days' }, conditions, business && !sale ? [] : [left]));
   }
-  if (sales.length) area('Area D').money('9926', 'Total equipment dispositions in the year: Total of column 5',
-    ccaTotal(sales, section + '.classes'), sales.map(p => show(p.amount)).join(' + '), sales);
+  function total(part: string, line: string, label: string, parts: LineAmount[]) {
+    if (parts.length) area(part).money(line, label, ccaTotal(parts, section + '.classes'), parts.map(p => show(p.amount)).join(' + '), parts);
+  }
+  total('Area C', '9927', 'Total building additions in the year: Total of column 5', additions);
+  total('Area D', '9926', 'Total equipment dispositions in the year: Total of column 5', sales);
+  total('Area E', '9928', 'Total building dispositions in the year: Total of column 5', buildings);
   return { purchases, claims, recapture, terminal };
 }
 

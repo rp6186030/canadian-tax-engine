@@ -1,4 +1,5 @@
 // T936 E (25), pages 1–4. Shared arithmetic with T657. See docs/farm-land-2025.md.
+import { farmSales } from './farm-building';
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import type { SupportedTaxInput } from '../input/types';
@@ -46,7 +47,7 @@ function chartA(draft: Draft, input: SupportedTaxInput, rates: Rates, gain: Line
     BigInt(s.proceeds) !== BigInt(s.adjustedCostBase) + BigInt(s.outlaysAndExpenses);
   const activity = draft.lines.some(({ ref, value }) =>
     ref.form === 'Schedule 3' && other.includes(ref.line) && value.kind === 'money' && value.amount);
-  if (!activity && !input.farmLandSales.some(s => s.qualified === 'no' && s.gain)
+  if (!activity && !farmSales(input).properties.some(s => s.qualified === 'no' && s.gain)
     && !input.capitalGains?.dispositions.some(changed)
     && !input.homeSales.some(s => s.type === 'investmentLand' && changed(s))) return null;
   const s = worksheet(draft.taxYear, 'T936', 'Chart A', draft.lines);

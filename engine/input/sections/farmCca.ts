@@ -1,14 +1,16 @@
-// T2042 E (25) Areas A–D and T4002 chapter 4. See docs/farm-cca-2025.md.
+// T2042 E (25) Areas A–F and T4002 chapter 4. See docs/farm-cca-2025.md.
 import federal from '../../../data/2025/federal.json';
 import { formatDollars, parseDollars, ZERO } from '../../money';
 import { join, type Reader } from '../reader';
 import { reasonAt, type Person, type Section } from '../section';
 import type { TaxInput } from '../types';
 import { activeClass, readEquipmentClass, saleReminder, saleStatements, type EquipmentClass } from './equipmentSales';
+import { buildingStatements, type Acquisition } from './farmBuildingQuestions';
+import { buildingClasses, buildingEntry, buildingReason, structureStop, readBuildingClass, type BuildingClass } from './farmBuildings';
 
-const numbers = ['6', '8', '10', '12', '16', '50'] as const;
+const numbers = [...buildingClasses, '8', '10', '12', '16', '50'] as const;
 const year = Number(federal.values.businessCcaYearDays.multiplier);
-export type FarmClass = EquipmentClass<typeof numbers[number]>;
+export type FarmClass = EquipmentClass<typeof numbers[number]> | BuildingClass;
 export type FarmCca = {
   readonly days: number;
   readonly classes: readonly FarmClass[];
@@ -30,7 +32,9 @@ export const farmCca: Section<FarmCca | null> = {
     const classes: FarmClass[] = [];
     for (let i = 0; i < rows.length; i++) {
       const at = `${list}[${i}]`;
-      const row = readEquipmentClass(reader, Object.hasOwn(rows, i) ? rows[i] : undefined, at, numbers, true);
+      const rawClass = Object.hasOwn(rows, i) ? rows[i] : undefined;
+      const row = buildingEntry(rawClass) ? readBuildingClass(reader, rawClass, at, otherYear)
+        : readEquipmentClass(reader, rawClass, at, numbers, true);
       if (!row) return undefined;
       if (classes.some(c => c.class === row.class)) return reader.fail(join(at, 'class'), 'Enter each class only once.');
       classes.push(row);
@@ -47,19 +51,26 @@ export const farmCca: Section<FarmCca | null> = {
     for (const [i, row] of entry.classes.entries()) {
       if (!activeClass(row)) continue;
       const list = `${path}.classes[${i}].dispositions`;
-      if (row.class === '6' && row.dispositions.length) return [reasonAt(list, { code: 'FARM_BUILDING_SALE', cra,
-        message: 'BrightTax cannot handle Class 6 disposals, including fences and dugouts. A farm building sale can change the proceeds for both the building and the land. Check Chapter 4 of Guide T4002 or ask the CRA how to report the disposal.' })];
+      if ('classCapitalCost' in row) {
+        const problem = buildingReason(row, list);
+        if (problem) return [problem];
+        continue;
+      }
       for (const [j, sale] of row.dispositions.entries()) {
         if (sale.sellingExpenses > sale.proceeds) return [reasonAt(`${list}[${j}].sellingExpenses`, { code: 'FARM_SALE_COSTS', cra,
           message: 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form ' + (agri ? 'T1175.' : 'T2042.') })];
       }
+    }
+    if (!entry.meetsConditions && entry.classes.some(c => 'classCapitalCost' in c && c.dispositions.length)) {
+      return [reasonAt(path + '.meetsConditions', { code: 'FARM_BUILDING_CONDITIONS', cra: 'Guide T4002, Chapter 4 and Schedule 3',
+        message: structureStop + ' Check the price split, ownership, class and sale conditions with the CRA before estimating tax.' })];
     }
     return entry.meetsConditions ? [] : [reasonAt(join(path, 'meetsConditions'), { code: 'FARM_CCA_CONDITIONS', cra,
       message: 'Check the class, costs and sales with the CRA. You can leave out a class if you disposed of nothing in it. A sale or trade-in still needs to be reported even if you claim no depreciation.' })];
   },
   warnings: (entry, field) => entry ? [{ field, code: 'FARM_CCA_BALANCES',
     message: 'Keep column 22 for next year. Claiming less depreciation than allowed may mean paying more tax or CPP now and leaves more to claim later.'
-      + (entry.classes.some(c => activeClass(c) && c.dispositions.length) ? saleReminder : ''),
+      + (entry.classes.some(c => !('classCapitalCost' in c) && activeClass(c) && c.dispositions.length) ? saleReminder : ''),
   }] : [],
   feeds: () => [],
 };
@@ -110,12 +121,19 @@ export const farmCcaHelp = [
   'You can leave out a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.',
 ].join('\n');
 
-export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meetsConditions'>) {
+export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meetsConditions'>, acquisition: Acquisition = 'ordinary') {
   const active = classes.filter(activeClass);
+  const buildings = active.filter((c): c is BuildingClass => 'classCapitalCost' in c && !!c.dispositions.length);
+  const onlyBuildings = buildings.length > 0 && active.every(c => 'classCapitalCost' in c);
   const statements = [
-    'I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.',
-    'I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.',
+    ...onlyBuildings ? [
+      'I included every item in each class I entered. These items were only for my farm business. I did not claim them anywhere else. I did not choose a separate class for any item.',
+    ] : [
+      'I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.',
+      'I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.',
+    ],
     days === year ? 'My farm ran from January 1 to December 31, 2025.'
+      : onlyBuildings ? 'My farm started or stopped in 2025. I counted every day it ran, including the first and last.'
       : 'My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.',
     'Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.',
   ];
@@ -123,13 +141,18 @@ export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meet
     'I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.',
   );
   if (active.some(c => !c.hasPropertyAtYearEnd)) statements.push(
-    'I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.',
+    onlyBuildings ? 'I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items.'
+      : 'I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.',
   );
   if (active.some(c => c.additions)) statements.push(
     'I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.',
     'For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.',
   );
-  if (active.some(c => c.dispositions.length)) statements.push(...saleStatements);
+  if (buildings.length) statements.push(...buildingStatements(buildings, acquisition));
+  if (active.some(c => !('classCapitalCost' in c) && c.dispositions.length)) {
+    if (buildings.length) statements.push('For equipment sales only');
+    statements.push(...saleStatements);
+  }
   return ['Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.',
     ...statements.map(s => '- ' + s)].join('\n');
 }
