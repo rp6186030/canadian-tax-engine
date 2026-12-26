@@ -2206,3 +2206,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked 37f1512d. The class cost statement now also shows when a building kept in the class may be limited. Approved.
 - Tested: The new test fails with the old condition. 4,692 earlier returns gave the same answers. Type checks and all 5,815 tests passed.
 - Left or unclear: Fences on extra land stay in #259 and should be in before release. Rental sales may need the connected land check. Screens were not checked.
+
+### 2026-12-26 14:47 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for T5013 slips and farm buildings (#257).
+- Tested: My own seed 777605 gave no differences on 612 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5815 tests passed.
+- Left or unclear: Nothing.
