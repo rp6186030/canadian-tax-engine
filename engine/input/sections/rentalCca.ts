@@ -11,6 +11,7 @@ type Property = {
   readonly claim: Cents | null;
 };
 export type RentalCca = {
+  readonly coOwned?: boolean; // Derived from the ownership of all rental groups.
   readonly classes: readonly Property[];
   readonly landAdditions: Cents;
   readonly meetsConditions: boolean;
