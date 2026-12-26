@@ -20,6 +20,23 @@ This also changes the shared help for `capitalGains` and
 `capitalGainsSplitIncome`. Their questions did not change. An old list
 confirmation no longer covers the new wording.
 
+The adapter now accepts the string choice at
+`farmCca.classes.N.dispositions.M.structure`. The engine chooses the farm
+statements for each parcel and the sale questions for each item, including
+well equipment. The rental sale helper receives the parsed class so that a
+price change can add or remove statements. The [question tests](tests/questions.test.ts)
+compare live wording and require fresh ticks after a change. Farm and rental
+entry pages remain unavailable in this T4 version.
+
+At `9a96a88f`, all 6,598 tests passed, including 625 round trips, with the
+Chrome run alongside in 11 seconds. The separate runs caught all 33 adapter
+mistakes and the eight review cases below. I also tested the three changed
+engine files from #272 at `c59dcf04` in a temporary copy of this branch.
+All 734 app tests and the Chrome run passed. That check retains this branch’s
+checklist wording, which main alone lacks. Changes to a farm prompt stay
+within the topic. The [scope test](tests/scope.test.ts) substitutes the old
+deduction wording and verifies that even a confirmed T4 list blocks.
+
 ## Review follow-up, December 26, 2026
 
 Changes on `rp6186030/codex-263-one-t4` through `73767ed5`. The locally
@@ -71,12 +88,12 @@ The numbered tests are in [review.test.ts](tests/review.test.ts), except where l
 4. **Answer modes** — “changing a reviewed Yes to %s clears evidence and conflicts block” runs with both Unsure and Skip. A new tick clears a choice. A stored conflict stops calculation.
 5. **Wording decisions** — “a home is a required saved decision before showing a rental depreciation checklist” checks the missing answer, three statements for No and ten for Yes. [“the building acquisition choices change both confirmations and stay out of the engine”](tests/questions.test.ts) checks farm wording. When a farm form is added, even one preselected parcel must be confirmed and recorded in the disposition’s `landSale` control.
 6. **Saving** — “failed reads, invalid saves and concurrent tabs preserve the last stored bytes” checks bad JSON, the wrong version, a failed read, invalid edits, a fresh copy from another tab and explicit clearing.
-7. **New reader keys** — [“every key accepted by an engine reader, including omitted and stopping keys, has a typed adapter path”](tests/raw.test.ts) records the real reader calls across 612 returns. The three private, rejection-only T5 identifiers must stay outside the app. “a pension still needs the spouse-death answer when its control was omitted”, “selected T4 slips require at least one row even after finishing the page” and the invalid-save check in item 6 cover the other regressions. The mutation run adds an optional raw T4 box 99 in memory.
+7. **New reader keys** — [“every key accepted by an engine reader, including omitted and stopping keys, has a typed adapter path”](tests/raw.test.ts) records the real reader calls across 625 returns. The three private, rejection-only T5 identifiers must stay outside the app. “a pension still needs the spouse-death answer when its control was omitted”, “selected T4 slips require at least one row even after finishing the page” and the invalid-save check in item 6 cover the other regressions. The mutation run adds an optional raw T4 box 99 in memory.
 
 ## Verification
 
 [How to rerun the checks](README.md#building-and-checking-a-copy). The adapter
-round trip compares the exact entries from 612 hand-worked returns with the
+round trip compares the exact entries from 625 hand-worked returns with the
 engine input, then compares all lines and workings, reasons, checklists and
 benefits. The hand-worked return loader is test-only.
 

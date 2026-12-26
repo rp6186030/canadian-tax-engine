@@ -2372,3 +2372,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Checked and merged the mixed check for rental price changes (#258).
 - Tested: My own seed 777625 gave no differences on 625 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5864 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-26 16:03 CST - #263 after joining main - Codex GPT-6.3 Astra - builder
+- Did: Rebuilt the last working file first. Added the farm structure choice and live farm and rental sale questions. Reviewed all 95 scope questions, amended the picker for the changed capitalGainsDeduction exception and documented the required checks in CONTRIBUTING.md.
+- Tested: The three type checks, all 6,598 tests including 625 round trips, Chrome on the rebuilt local file and 33 plus eight isolated mistakes passed. With the #272 engine wording in a temporary copy, 734 app tests and Chrome passed too.
+- Left or unclear: Only T4 slips can be entered. The new picker wording requires fresh confirmation. The coordinator handles the join with #272 and review.
