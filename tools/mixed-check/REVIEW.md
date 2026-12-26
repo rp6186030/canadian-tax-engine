@@ -54,7 +54,7 @@ all 5,277 tests passed.
 | Random / directed returns | 12,000 / 5,445 | 12,000 / 5,445 |
 | Shared tax rows / benefit rows | 6,709,624 / 517,857 | 6,714,243 / 519,167 |
 | Random returns with joint investments | 10,286 | 10,286 |
-| Complete comparisons with the same amounts entered without markers | 7,803 | 7,776 |
+| Complete comparisons with the same amounts entered without markers | 7,803 | 7,775 |
 | Joint T5 other than interest only / joint T3 | 8,221 / 5,343 | 8,236 / 5,296 |
 | Joint direct foreign income / sales | 4,673 / 5,195 | 4,689 / 5,200 |
 | Joint unslipped dividends / interest | 7,636 / 8,320 | 7,635 / 8,320 |
