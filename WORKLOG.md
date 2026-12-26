@@ -1654,3 +1654,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the new wording at 79cb675 and approved it. A farmer with a late slip from a former business is no longer told to include fees already reported.
 - Tested: Read every changed sentence against Guide T4002 pages 13 and 14. Confirmed that only messages changed. Both type checks and all 5,173 tests passed.
 - Left or unclear: Nothing to fix. Not checked: the app screens, which do not exist yet.
+
+### 2026-12-25 18:50 - #224 - Codex gpt-6.3-astra - builder
+- Did: Added Canadian home, cottage and land sales to Schedule 3 and Form T2091(IND). Used each owner's share, kept personal losses out of gains and added filing reminders. The printed form puts Section 1 on page 2, which resolves the guide's page 1 wording for this estimate.
+- Tested: Both type checks and 5,207 tests passed, including the refund, workers benefit and one cent of minimum tax. A separate calculation matched all five gain lines across 1,500 invented cases. Used six CRA web lookups.
+- Left or unclear: Only the expected home-sale coverage test fails. The independent returns and review are still pending.

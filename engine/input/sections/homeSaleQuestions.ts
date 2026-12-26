@@ -27,7 +27,7 @@ export const HOME_SALE_QUESTIONS = {
     '- You did not transfer it to a spouse or common-law partner. For a sale to other family, you confirmed the market value and that no special transfer rules apply.',
     '- While you owned it, there was no change between personal and income use. Neither you nor a co-owner claimed depreciation (CCA) on it.',
     '- There was no foreclosure or repossession. You are reporting the entire sale this year without a reserve or deferral.',
-    '- Neither you nor your spouse or common-law partner made a 1994 capital gains election for it on Form T664 or T664(Seniors).',
+    '- You do not need a 1971 valuation (V-Day). Neither you nor your spouse or common-law partner made a 1994 capital gains election for this property on Form T664 or T664(Seniors).',
   ].join('\n'),
   home: [
     'For a home or cottage, also confirm these points.',
