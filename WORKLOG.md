@@ -2339,6 +2339,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Updated the independent rental-sale checker to deduct selling costs after Calculation A. Added cent boundaries, pooled and empty classes, co-owner sales, split land, equipment, farming, benefits and minimum tax.
 - Tested: Seeds 777621 and 777622 at e2b407ce ran in 32.53 and 36.18 seconds with zero differences. Each checked 625 hand-worked returns, 12,000 random returns, 6,080 directed cases and 1,200 couples. Both type checks and all 5,860 npm tests passed.
 - Left or unclear: The checker tests calculation and refusal codes. The wording and display of the sale statements are part of the separate #258 review.
+
 ### 2026-12-26 15:43 - #258 - Codex GPT-6.3 Astra - builder, review fixes
 - Did: Used the same Calculation A prices for validation and the worksheet. An unchanged price keeps the original selling-cost message. For Calculation A, the land loss check appears only for a loss after the adjustment and selling costs. Clarified the owner’s share, costs of items kept and sold, separate structures and extra land.
 - Tested: Reproduced all four review cases and checked the full wording. npm ci, both type checks and all 5,864 tests passed. Compared 625 hand-worked returns, 576 additional farm cases and 1,152 additional rental cases with e2b407ce. All amounts and farm questions matched.
@@ -2354,7 +2355,22 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: 74 directed cases, the original 3,000 returns and 1,770 controls including farm prompts, both type checks and all 5,864 tests.
 - Left or unclear: Browser rendering was outside this recheck. The farm class wording is the separate follow-up recorded above.
 
+### 2026-12-26 15:52 - #272 - Codex GPT-6.3 Astra - builder
+- Did: Shared the rental class statement with farms. It now covers anyone the farmer did not deal with at arm’s length. The farm class cost help asks for the owner’s share and explains what to confirm for gifts and inheritances.
+- Tested: npm ci, both type checks and all 5,865 tests passed. All 625 hand-worked results matched baccf1e4, including 97,132 lines. All 72 rental prompts matched. Only the class statement and class cost help changed across 222 farm prompts. The farm land check caught the first cent of loss after the price moved.
+- Left or unclear: The acquisition question and its follow-up still name only relatives and connected businesses. Reported those and other wording to the coordinator for separate review.
+
+### 2026-12-26 15:53 - #272 - Codex GPT-6.3 Astra - builder, acquisition wording
+- Did: Updated the shared acquisition question and confirmation for farm buildings and structures. Both now include anyone the farmer did not deal with at arm’s length. Updated both guides and tests for the full wording.
+- Tested: Both type checks and all 5,865 tests passed. All 625 hand-worked results matched 9c9c2b88 and baccf1e4, including 97,132 lines and one stop. Compared with 9c9c2b88, only the two approved texts changed across 222 farm prompts. All 72 rental prompts matched.
+- Left or unclear: Independent recheck remains. Other wording is in a separate issue.
+
 ### 2026-12-26 15:49 - mixed check - Opus 5.6 (coordinator) - reviewer
 - Did: Checked and merged the mixed check for rental price changes (#258).
 - Tested: My own seed 777625 gave no differences on 625 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5864 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-26 15:57 - #272 - Codex gpt-6.2-sol high - reviewer
+- Did: Approved the farm-sale wording at f73968a9 against T4002, T4036 and Folio S3-F4-C1, with five seller scenarios.
+- Tested: 625 hand-worked returns, 469 controls, the class-price and adjusted land-loss boundaries, farm and rental prompt comparisons, both type checks and all 5,865 tests.
+- Left or unclear: Browser rendering was outside this review. The first-year purchase wording is tracked in #274.

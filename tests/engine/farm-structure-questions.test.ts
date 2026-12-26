@@ -31,7 +31,7 @@ test('the old fence question applies even to a separate parcel with no buildings
     sellingExpenses: 'What did you spend to sell it? Include its share of commissions and legal fees and any repairs made only to sell it. Count each cost once. Enter zero if none.',
     help: 'Use market values when splitting the original purchase and the sale. If you left the structure out of a class where you claimed depreciation, ask the CRA for a corrected opening balance. Do not subtract depreciation you never claimed.',
     hasPropertyAtYearEnd: 'Did you still own anything in this class at year-end? Count fully depreciated items, including fences in Class 6. If unsure, check your records before answering.',
-    specialAcquisition: 'Did you inherit any of this land or anything in these classes, receive any of it as a gift, or get any of it from a relative or connected business? Count items you sold and items you kept. Answer yes if unsure.',
+    specialAcquisition: "Did you inherit any of this land or anything in these classes, receive any of it as a gift, or get any of it from a relative, a connected business or anyone else you did not deal with at arm's length? Count items you sold and items you kept. Answer yes if unsure.",
     qualified: 'Does this structure qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes only if it is fixed real estate and meets the test, No if it fails the test, or Unsure if you need to check.\n'
       + farmLandQuestions.qualified.split('\n').slice(1).join('\n').replace('for land you got', 'for a structure you got').replaceAll(/\bland\b/g, 'structure'),
   });
@@ -66,14 +66,14 @@ test('the old fence question applies even to a separate parcel with no buildings
 
 test('special costs, an inherited fence, class timing and connected land in mixed classes', () => {
   const current = ask([row({ ...fence, yearAcquired: 2025 }, { openingUcc: z, additions: '100000.00' })], 'inheritedThisYear');
-  expect(current.conditions.split('\n')).toContain('- If I inherited anything in these classes, received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer. I checked items I sold and items I kept.');
+  expect(current.conditions.split('\n')).toContain("- If I inherited anything in these classes, received it as a gift or got it from a relative, a connected business or anyone else I did not deal with at arm's length, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer. I checked items I sold and items I kept.");
   expect(current.conditions.split('\n')).toContain('- If I inherited a structure in 2025 and sold it in 2025 with nothing left in its class, the purchase conditions above do not apply to it. I included its confirmed cost in additions. Its cost and starting depreciation balance were equal and no tax was deferred on the transfer.');
   expect(current.conditions).not.toContain('Class 6.');
   // At $180,000 × 1/2 = $90,000 no price moves. One cent below, only the shop can move.
   const mixed = (proceeds: string, left = false) => row({}, { openingUcc: '180000.00', hasPropertyAtYearEnd: left,
     ...left ? { classCapitalCost: '300000.00' } : {}, dispositions: [{ ...building, proceeds }, fence] });
   const connected = '- No one connected to me sold any of the land needed to use the building in 2025.';
-  const limited = '- Class 6. No item in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
+  const limited = "- Class 6. I checked whether the depreciation cost of any item in this class was limited because I got it from a relative, a connected business or anyone else I did not deal with at arm's length, or because I changed how I used it. I checked items I sold and items I kept. None of those limits applies.";
   expect(ask([mixed('90000.00')]).conditions).not.toContain(connected);
   const below = ask([mixed('89999.99')]).conditions;
   expect(below).toContain(connected);
@@ -151,7 +151,7 @@ test('use the confirmed inherited cost and include a shed kept from a parent in 
   const { pool, conditions } = ask([kept], 'special');
   const prompts = buildingPrompts([1], pool, { structure: true, specialAcquisition: true, inheritedThisYear: false });
   expect(prompts.acquisition).toBe('special');
-  expect(prompts.questions.specialAcquisition).toBe('Did you inherit any of this land or anything in these classes, receive any of it as a gift, or get any of it from a relative or connected business? Count items you sold and items you kept. Answer yes if unsure.');
-  expect(conditions.split('\n')).toContain('- If I inherited anything in these classes, received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer. I checked items I sold and items I kept.');
+  expect(prompts.questions.specialAcquisition).toBe("Did you inherit any of this land or anything in these classes, receive any of it as a gift, or get any of it from a relative, a connected business or anyone else you did not deal with at arm's length? Count items you sold and items you kept. Answer yes if unsure.");
+  expect(conditions.split('\n')).toContain("- If I inherited anything in these classes, received it as a gift or got it from a relative, a connected business or anyone else I did not deal with at arm's length, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer. I checked items I sold and items I kept.");
   expect(estimate(entries([kept])).amount('21', 'T2042', 'Area A, Class 6')).toBe(110000);
 });
