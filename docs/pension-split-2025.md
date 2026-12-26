@@ -1,6 +1,6 @@
 # Splitting pension income for 2025
 
-Checked December 24, 2026. The saved forms print (25). BrightTax estimates one return at a time. Use the same election on both returns and enter the other person’s **line 23600 after the split**. BrightTax does not choose the split.
+Checked December 24, 2026. The saved forms print (25). BrightTax estimates one return at a time. Use the same election on both returns and enter the other person’s **line 23600 after the split**. BrightTax does not choose the split. Apply [Form T2205](spousal-plan-2025.md) first. If the transferring person is 65 or older and reports part of a RRIF on their partner's return and tax was withheld on the affected slip, line 35 needs a separate review.
 
 ## What to enter
 
@@ -23,6 +23,6 @@ Use each person’s own line 23600 after the split for their age amounts. [Sched
 
 ## Limits and other calculations
 
-The [partner](partner-2025.md) and [pension](pensions-2025.md) restrictions still apply. Stop for a death in 2025, either person being non-resident on December 31, veterans benefits (T4A 128), retirement compensation arrangements (T4A-RCA 17) or foreign pensions in the split. Under [issue #126](https://github.com/rp6186030/canadian-tax-engine/issues/126#issuecomment-8051826241), stop when a transferring slip has eligible pension, tax deducted and non-pension income (T4A 020, 028, 042, 048, 105 or 130, or T4RSP 22, 26 or 28). Line 35 supplies no allocation for that tax.
+The [partner](partner-2025.md) and [pension](pensions-2025.md) restrictions still apply. Stop for a death in 2025, either person being non-resident on December 31, veterans benefits (T4A 128), retirement compensation arrangements (T4A-RCA 17) or foreign pensions in the split. Under [issue #126](https://github.com/rp6186030/canadian-tax-engine/issues/126#issuecomment-8051826241), stop when a transferring slip has eligible pension, tax deducted and non-pension income (T4A 020, 028, 042, 048, 105, 130 or [131](rdsp-income-2025.md), or T4RSP 22, 26 or 28). Line 35 supplies no allocation for that tax.
 
 The ordinary income totals adjust OAS repayment, age and medical amounts, and the [Schedule 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf) donation limit. [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) names none of the split lines separately. Lines 11600 and 21000 affect Part 1 row 1 through 23400 less 23500 and 25700 before floors. There is no add-back. Line 31400 and other credits affect row 98 through 33800, and donations affect row 99 through 34900. Part 2 rows 1 and 2 take 40400 and 35000. Part 3 row 15 feeds Part 5 row 4. Positive Part 5 row 11 stops the estimate before SK428 58360 or withholding on 43700.

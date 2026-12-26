@@ -167,7 +167,7 @@ test.each(['box16', 'box22', 'box25', 'box27'])('unconfirmed %s blocks just that
 test('other T4RSP boxes give no number even with no supported amounts', () => {
   expect(run({ t4rspSlips: [slip({ hasOtherAmounts: true })] })).toEqual({
     status: 'unsupported', reasons: [{ code: 'T4RSP_OTHER_AMOUNTS', field: 't4rspSlips[0].hasOtherAmounts', cra: 'T4RSP, page 2',
-      message: 'BrightTax cannot handle the other boxes, spousal plan details or deductions on this T4RSP.' }],
+      message: 'BrightTax cannot handle the other boxes or deductions on this T4RSP.' }],
   });
 });
 test.each(['rrspTransfer', 'pensionIncome', 'rrspWithdrawals', 'selfEmployment', 'otherIncome', 'hbpOrLlpActivity',
@@ -180,7 +180,7 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
   expect(OTHER_AMOUNTS).toBe(`Does any of this appear on your T4RSP? Answer yes if you are unsure.
 - An amount in box 18, 20, 34, 35, 37 or 40.
 - An amount in brackets in box 28. Leave that amount out of the entry.
-- Yes in box 24 or anything in box 36. Never enter a SIN or account number.`);
+Mark a spousal plan separately. Boxes 24 and 36 alone do not count here. Never enter a SIN or account number.`);
   expect(WITHDRAWAL_CONDITIONS).toBe(`Answer yes if all the statements for boxes with amounts apply to you. Answer no if you are unsure.
 - If box 16 has an amount, the annuity was unrelated to the death of a spouse or common-law partner.
 - If box 22 has an amount, I am not claiming a deduction on line 23200 for a refund of unused contributions from that amount.

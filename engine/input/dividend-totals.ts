@@ -7,6 +7,7 @@ import { businessForm } from '../federal/self-employment';
 import { pensionAmounts } from '../federal/pensions';
 import { rentalForm } from '../federal/rental';
 import { awardAmounts } from '../federal/scholarships';
+import { rrspAmounts, spousalForm } from '../federal/spousal-plan';
 import { federalRates } from '../federal/worksheet';
 import { ZERO } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
@@ -18,7 +19,6 @@ import { claimsVolunteerCredit } from './sections/volunteer';
 import { claimsCwb } from './sections/canadaWorkersBenefit';
 import { supportAmount } from './sections/supportPayments';
 import { withdrawalFeeds } from './sections/t4fhsa';
-import { INCOME_BOXES } from './sections/t4rsp';
 import { INTEREST_FIELDS } from './sections/other-interest';
 import { hasJointAmounts } from './sections/jointInvestments';
 import { INTEREST_BOXES } from './sections/t5';
@@ -41,8 +41,9 @@ function sumProblem(entries: readonly Entry[]): Problem | undefined {
 
 // CCB and CGEB never enter line 15000. Only after both 23600 amounts are known
 // can we check their sum. A problem here belongs to the benefit estimate alone.
-export function benefitIncomeProblem(net: number, partner: number): Problem | undefined {
-  return sumProblem([{ field: 'benefits', amount: BigInt(net) }, { field: 'partner.netIncome', amount: BigInt(partner) }]);
+export function benefitIncomeProblem(net: number, partner: number, adjusted: bigint): Problem | undefined {
+  return sumProblem([{ field: 'benefits', amount: BigInt(net) }, { field: 'partner.netIncome', amount: BigInt(partner) }])
+    ?? sumProblem([{ field: 'benefits', amount: adjusted }]);
 }
 
 // Same exact half-cent rule as the calculation, without narrowing the result to safe cents.
@@ -54,6 +55,9 @@ function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
 }
 
 export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
+  if (BigInt(input.rdspRepayment?.amount ?? ZERO) + BigInt(input.t4aOas?.box20 ?? ZERO) > LIMIT) {
+    return tooLarge('rdspRepayment.amount');
+  }
   // Schedule 5 lines 51090, 51100 and 30425 are bounded credits. The partner’s
   // and dependant’s net incomes only reduce these claims and never enter 15000.
   // Check 32400 and D1 row 4 separately, after each row 3 floor.
@@ -135,13 +139,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const rental = input.rentalIncome;
   const fhsa = withdrawalFeeds(input.fhsa?.withdrawals?.slips ?? [], 'fhsa')
     .filter(feed => feed.line !== '43700' && feed.amount > ZERO);
-  const withdrawals = input.t4rspSlips.flatMap((slip, i) => INCOME_BOXES.flatMap(box => slip[box]
-    ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  const shares = spousalForm(input);
+  const withdrawals = rrspAmounts(input, shares.rrsp).map(({ input, amount }) => ({ field: input, amount: BigInt(amount) }));
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const priorLoss = input.nonCapitalLosses?.claimed || input.restrictedFarmLosses?.claimed;
   const business = input.selfEmployment || input.farming;
-  const { eligible, other, annuities } = pensionAmounts(input, file);
+  const { eligible, other, annuities } = pensionAmounts(input, file, shares.rrif);
   const entry = ({ input, amount }: { input: string; amount: number }) => ({ field: input, amount: BigInt(amount) });
   const pensions: Entry[] = [
     ...eligible.map(entry),
@@ -216,6 +220,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     const problem = sumProblem(wages) ?? sumProblem(amounts);
     if (problem) return problem;
   }
+  const rdsp = input.t4aSlips.map((slip, i) => ({ field: `t4aSlips[${i}].box131`, amount: BigInt(slip.box131 ?? ZERO) }));
   const otherIncome: Entry[] = [
     ...wages, ...pensions, ...foreign,
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
@@ -256,7 +261,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
   // 12599 is informational. Only signed 12600 reaches 15000.
-  const combined = [...otherIncome, ...rrspIncome, ...income, ...tips];
+  const combined = [...otherIncome, ...rrspIncome, ...income, ...tips, ...rdsp];
   if (rental) {
     // A loss must not hide an oversized withdrawal total or benefit subtotal.
     const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
@@ -273,7 +278,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
   const rentals = rentalPrices(rental?.cca, file);
-  if (joint || rentals.length || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  if (rdsp.some(box => box.amount) || joint || rentals.length || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     // Includes the carried cost and both periods of ownership for a home from a partner.
     const property = homeSaleRows(input.homeSales, file, undefined, rentals).reduce((n, line) => n + BigInt(line.amount), 0n);
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>

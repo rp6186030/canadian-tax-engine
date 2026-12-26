@@ -27,11 +27,13 @@ export const PARTNER_QUESTIONS = {
   ].join('\n'),
   netIncome: [
     'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
-    'If you are splitting pension income, use their line 23600 after the split.',
+    'Use their line 23600 after each of you reports your share from Form T2205 and after any pension split.',
     'Use the whole year even if you married, became common-law or got back together during the year.',
     'If they did not file, use what they would have reported. Include worldwide income if they were temporarily abroad but still resident in Canada.',
     'Enter "0.00" for zero. If unsure, check their return or ask the CRA before continuing.',
   ].join('\n'),
+  rdspIncome: 'Enter your partner’s 2025 registered disability savings plan (RDSP) income from line 12500. Leave it in their net income on line 23600 too.',
+  rdspRepayment: 'Enter only the RDSP income repayment included on your partner’s 2025 line 23200. Leave either RDSP box blank if none. If unsure, check their return or ask the CRA.',
   claimPartnerAmount: [
     'Do you want to claim the spouse or common-law partner amount?',
     `- Check lines 30300 and 58120 if their net income was below ${partnerBase}.`,
@@ -53,7 +55,14 @@ export const PARTNER_QUESTIONS = {
   ].join('\n'),
 };
 
-type Partner = { readonly netIncome: Cents; readonly claimPartnerAmount: boolean; readonly caregiver: boolean; readonly meetsConditions: boolean };
+type Partner = {
+  readonly rdspIncome?: Cents | null;
+  readonly rdspRepayment?: Cents | null;
+  readonly netIncome: Cents;
+  readonly claimPartnerAmount: boolean;
+  readonly caregiver: boolean;
+  readonly meetsConditions: boolean;
+};
 export const statusChangedIn2025: Section<boolean> = {
   none: false,
   read: (reader, raw, path) => typeof raw === 'boolean' ? raw : reader.fail(path, 'Answer yes or no.'),
@@ -70,14 +79,16 @@ export const partner: Section<Partner | null> = {
   none: null,
   read: (reader, raw, path) => {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['netIncome', 'claimPartnerAmount', 'meetsConditions', 'caregiver']);
+    const obj = reader.object(raw, path, ['netIncome', 'claimPartnerAmount', 'meetsConditions', 'caregiver', 'rdspIncome', 'rdspRepayment']);
     if (!obj) return undefined;
     const netIncome = reader.requiredMoney(obj, 'netIncome', path);
+    const rdspIncome = reader.optionalMoney(obj, 'rdspIncome', path) ?? null;
+    const rdspRepayment = reader.optionalMoney(obj, 'rdspRepayment', path) ?? null;
     const claimPartnerAmount = reader.boolean(obj, 'claimPartnerAmount', path);
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
     const caregiver = Object.hasOwn(obj, 'caregiver') ? reader.boolean(obj, 'caregiver', path) : false;
     return caregiver === undefined || netIncome === undefined || claimPartnerAmount === undefined || meetsConditions === undefined
-      ? undefined : { netIncome, claimPartnerAmount, meetsConditions, caregiver };
+      ? undefined : { netIncome, claimPartnerAmount, meetsConditions, caregiver, rdspIncome, rdspRepayment };
   },
   reasons: (value, path) => value?.claimPartnerAmount && value.netIncome < (value.caregiver ? caregiverLimit : limit) && !value.meetsConditions
     ? [reasonAt(`${path}.meetsConditions`, {

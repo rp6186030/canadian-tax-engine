@@ -17,7 +17,7 @@ const QUESTION_NAMES = [
   'oldAgeSecurity',
   'cppBenefits',
   'pensionIncome',
-  'rrifExceptions',
+  'rrifExceptions', // spousal amounts now use Form T2205
   'universalChildCareBenefit',
   'benefitsOutsideSlips',
   'dividends', // narrowed to unsupported dividends; T5 and no-slip Canadian dividends have their own sections
@@ -102,7 +102,7 @@ const QUESTION_NAMES = [
   'partnerMedicalAdjustments',
   'partnerSocialAssistance',
   'partnerPlanContributions',
-  'spousalPlanIncome',
+  'spousalPlanIncome', // remaining T2205 exceptions
   'partnerInvestments',
   'partnerReceipts',
   'childInfirmity',
