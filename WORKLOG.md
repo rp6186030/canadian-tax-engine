@@ -1158,6 +1158,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777211 gave no differences on 461 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4699 tests passed.
 - Left or unclear: Nothing.
 
+### 2026-12-25 10:40 - #30 - Codex GPT-6.3 Astra - builder
+- Did: Refreshed the offline BrightTax screens, coverage table and screenshots. Eight hand-worked examples include separate benefits and a minimum-tax stop.
+- Tested: All 4,699 tests passed. The design test caught three removed rows. Walked through every sample and checked all picker screens offline in Chromium at 390 and 1280 px, including keyboard use, labels and overflow.
+- Left or unclear: Raj reviews the design. Edits do not recalculate examples. Full validation and engine integration wait for #12. FHSA withdrawals and disability supports follow #183 and #184.
+
+### 2026-12-25 10:49 - #30 - Codex GPT-6.3 Astra - builder
+- Did: Put conditions before answers, required a response for each visible question, and documented the ten remaining checks for one T4. Reordered inputs, clarified field labels and added child navigation. The generator now verifies sample amounts and copies the engine checklist or refusal.
+- Tested: All 4,700 tests passed, including the design check. It also passed from /tmp. One-cent changes to tax and benefit results were caught in memory. Reviewed all eight samples offline at 390 and 1280 px, including keyboard use and unanswered groups. Refreshed the screenshots.
+- Left or unclear: Raj reviews the design. Edits still leave sample results fixed. Full validation and live calculations await #12.
+
 ### 2026-12-25 10:40 - #183 - Codex gpt-6.3-astra - builder
 - Did: Added FHSA withdrawals, other taxable amounts and tax withheld. Updated Schedule 15 for earlier withdrawals and contributions made after the first qualifying withdrawal. A period ending this December is covered.
 - Tested: Both type checks and 4,739 tests passed. Checked the printed forms, one-cent limits, the workers benefit, refunds, balances, oversized totals and the refusal when minimum tax is owing.
@@ -1308,6 +1318,15 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Independent calculator, now with T2222, matched 528 random and 1,055 boundary farm estimates through T1 row 167. The minimum tax stop matched at each cent across the edge. 1,979 outputs without a farm equal origin/main. No hand-worked return changed. npm ci, type checks and 4,880 tests pass.
 - Left or unclear: Withdrawals from an old AgriInvest account still need CRA guidance and stop for now. Not checked: the 2024 T2042, the Act's ticket wording, T929 (25) and the app screens.
 
+### 2026-12-25 12:11 - #30 - Codex - design
+- Merged main at 52d52af. Added conditional T4FHSA withdrawals, T929, T2222 and T2042 screens, the Zone A teacher and grain farmer walkthroughs, the coverage table and screenshots. The browser uses only fixed local data.
+- Verified all ten walkthroughs offline in Chromium at 390 and 1280 pixels, including keyboard navigation, result amounts, checklists and horizontal overflow. Also checked multiple travellers and trips, medical overlap, farm notes and program refusal, FHSA slips and refusal, and the T929 wage-loss question. Both type checks and all 4,881 tests passed. The design check covers labelled fields and grouped engine statements.
+- Left #193 in review. Full validation and live estimates still await approval under #12.
+
+### 2026-12-25 12:21 - #30 - Codex - design confirmations
+- Reviewed the engine prompts and scope questions. Instructions and examples are plain text. Checking every applicable statement answers Yes. Leaving one unticked answers No. Samples start with their own answers. The farm summary links to each missing statement. Corrected “Program payments” and refreshed the changed captures.
+- Checked all ten walkthroughs offline at 390 and 1280 pixels, including keyboard navigation, farm links, benefit answers and changing rental costs. Both type checks and all 4,881 tests passed. The design test verifies the reviewed statement labels, ordinary Yes and No questions, and the effect of hiding or unticking a statement.
+- Results remain fixed. Live estimates await #12 and #193 remains outside the design.
 ### 2026-12-25 12:21 - #197 - Codex GPT-6.3 Astra - builder
 - Did: Added farm depreciation for six classes, machinery sales and trade-ins. Form T2042 adds recapture on 9600 and terminal losses on 9790. The farm guide links the CRA rules for both sides of a trade.
 - Tested: Both type checks and all 4,910 tests passed. Checked the class limits, zero proceeds, partial claims, combined vehicle and home costs, refunds, losses and a one-cent minimum tax refusal.
@@ -2008,6 +2027,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777551 gave no differences on 587 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5614 tests passed.
 - Left or unclear: Nothing.
 
+### 2026-12-26 13:19 CST - BrightTax preview (#30, PR #32) - Codex
+- Merged 2bcfeea3, preserving both work logs. Updated the offline design for 77 input sections and 95 scope checks. Added five hand-worked sale examples, the minimum-tax breakdown, 23 new captures and refreshed 12 existing captures.
+- Tested both type checks and all 5,615 tests with npm test. Ran tests/design.test.ts and the five design coverage checks separately. Walked all 15 examples offline in Chromium at 390, 768 and 1280 pixels, including keyboard navigation, labels, contrast, width and optional entries.
+- No fixture combines a home sale with minimum tax owing. Verified home sales and the minimum-tax investment land sale separately. Foreign pensions (#251) merged after the initial pull and remain excluded as requested, along with farm land (#250). The browser stays on fixed examples pending approval.
 
 ### 2026-12-26 13:08 - #250 - Codex (gpt-6.3-astra, high) - builder
 - Did: Added farm land sales, the deduction on line 25400, Forms T936 and T657 and row 87 of Form T691. Added reminders for earlier amounts, unused claims and the Saskatchewan credit.
@@ -2107,6 +2130,32 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Read the three texts in the questions, test and docs. Ran 180 boundary returns one cent either side of the T1A limit, with no misses. Returns with only 25400 match ed9997d and returns with only 25600 match main. Compared 1,040 new returns (28,502 amounts) with a separate calculator, with no wrong amounts. One extra stop is an existing farm loss rule and is right. npm ci and npm test pass (5,706 tests).
 - Left or unclear: Final tax on returns with line 25600 was not checked by the separate calculator. Boundary returns did not use lines 24400, 24900 or 25000. Screens were not checked in a browser.
 
+### 2026-12-26 13:48 CST - BrightTax preview (#30, PR #32) - Codex
+- Merged 6666aff4 and kept both work logs. Added foreign pension and farm land entries, the capital gains deduction and four fixed walkthroughs. Split long forms into conditional steps with saved answers. Updated the coverage table and added 45 captures, refreshing 27 others.
+- Ran npm test, the focused tests/design.test.ts and node --test ui/design/coverage.test.mjs side by side. Both type checks and all 5,707 tests passed, including eight design checks. Verified all 19 examples in offline Chromium at 390, 768 and 1280 pixels. Checked labels, keyboard navigation, text contrast, horizontal fit, step counts, Back, rental ownership, partner transfers, earlier deductions and both pension branches.
+- The senior farmer sold two parcels and still reported farm income. No fully retired farmer appears in the six farm land fixtures. The browser uses fixed results and cannot infer a land loss from amounts. Choose the loss check on the sale step. The two-group rental sale example has 30 short steps. Raj can review the length in the walkthrough.
+
+### 2026-12-26 13:56 CST — #30 optional screen names
+
+Added optional first and last names and first names for partners and children. Labels stay outside the engine and snapshot. Refreshed captures and checked all 19 samples at 390, 768 and 1280 px, including separate blank, long, accented, HTML-like and one-word family names, Back, print and reset. npm test passed 5,707 tests, the design suite passed and all nine coverage checks passed. One T4 took nine screens and 13 actions from prefilled About you through the estimate. The approved page plan and device saving follow.
+
+### 2026-12-26 13:57 CST — #30 browser drafts
+
+Added opt-out local drafts including names, separate samples, inline clearing and incompatible-copy handling. Tested reload, sample isolation, untick, cancel, clear and an older copy at all three widths and passed nine coverage checks. Correction to the previous count after checking individual controls: there was also one standalone No, so the baseline is 14 taps on nine screens. Page changes follow.
+
+### 2026-12-26 14:04 CST — #30 walkthrough and review
+
+Added province-first About you, two Your year screens, suggested slips and the full picker, ordered topics with local progress, confirmation before excluding prior amounts, Skip for now, Last checks, review links, unfinished-topic blocking and What to do next. The CRA filing dates page was checked on 2026-12-26. The browser still shows fixed examples only. All 5,707 tests, the design suite and ten coverage checks passed in parallel. Tested a parent with a T4, child care and two rentals, a province stop, an older saved copy, clearing, Back, reload and edits at 390, 768 and 1280 px. Final captures and walkthrough notes follow.
+
+### 2026-12-26 14:05 CST — #30 approved walkthrough captures
+
+Refreshed 95 captures and added ten for Your year, province and saving choices, old drafts, confirmation, two properties, unfinished review and next steps. Updated the generated map and README. Walked all 19 fixed samples in offline Chromium at 390, 768 and 1280 px (57 outcomes). Checked keyboard navigation, labels, contrast, overflow, sample isolation, special characters, printing, changed selections, two rentals, child care, a skipped topic, reload and clear. From the prefilled About you page through the estimate the one-job sample went from nine screens and 14 taps to eleven screens and 16 taps. What to do next is one additional tap. The final parallel run passed npm test (5,707), tests/design.test.ts and the ten coverage checks. The preview still uses fixed results only. Browser draft persistence depends on local storage access.
+
+### 2026-12-26 14:08 CST — #30 names and common claims
+
+Made optional first and last names the first fields on About you for every province. Your year greets once and shows dues, first-home purchases, student loan interest and the disability tax credit in the main lists. Page two offers separate RRSP and FHSA ticks under one question. Renamed the sidebar and heading to Review, added regression coverage and refreshed 39 captures.
+
+All 19 samples reached their expected outcomes at 390, 768 and 1280 px. Checked names before province selection, reload, Back, the province stop, HTML-like names, printing, family labels, skipping, two rentals, and RRSP alone, FHSA alone and both together. The parallel run passed npm test (5,707), tests/design.test.ts and all 11 coverage checks. A repeat of npm test passed without the parallel run’s port warning. No open items for this correction.
 ### 2026-12-26 13:34 - #12 - Opus 5.6 (coordinator)
 - Did: Recorded Raj's approval of the engine report and his choice to split the long screens. Moved PLAN.md to step 3.
 - Tested: No code changed.
@@ -2126,12 +2175,14 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
 - Tested: No code changed.
 - Left or unclear: Codex Astra is building the plan into the screens. Raj still gives the final OK on the design.
+
 ### 2026-12-26 13:52 - #257 - Codex (gpt-6.2-sol, high) - independent returns
 - Did: Worked six Saskatchewan farm building sale returns from the 2025 CRA forms. Added the sale calculations, settlements and T691 exemption workings for every case.
 - Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 1,040 tax amounts, six CPP month counts, 265 child benefit amounts and 137 minimum-tax amounts.
 - Added 2026-12-26 14:05: Worked return 07 through T691 Part 8. The full deduction leads to $1,519.16 in additional federal tax and $759.58 in Saskatchewan minimum tax.
 - Tested return 07: Both type checks and all 29 format tests passed. A second exact-arithmetic calculation matched the 279 listed amounts and the CPP month count. It also checked the published T691 workings and the same sale with a zero deduction.
 - Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
+
 ### 2026-12-26 13:49 - #254 - Codex gpt-6.3-astra - builder
 - Did: Added T5013 slips for limited and non-active partners, including line 12200, rent, investment income, taxes and CPP. Used the shared loss check and Forms T936, T657 and T691. Checked the CRA forms and guides with 10 ordinary lookups. No new rates. After review, extended the missing box 220 check to gross rent and rental charges. Clarified which province codes are fine and why box 212 goes on T691 row 5.
 - Tested: Both type checks and all 5,766 tests passed with the independent returns and review fixes. A $100 partnership loss tipped the example into minimum tax by one cent. A $99 loss did not. I tried 1,176 pairs of large entries without a crash. The new tests cover a $9,214.64 difference, a $4,271.93 claim on line 40427 and an unsure rental loss beside a known gain.
@@ -2142,6 +2193,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 803 monetary rows, four CPP month counts and the README totals. T691 row 95 was zero in all six returns.
 - Left or unclear: Comparison with the T5013 engine is pending integration.
 
+### 2026-12-26 14:12 - #254 - Codex - reviewer
+- Did: Merged e3c66898 before main and added the independent T5013 calculations, boundary returns and interleaved checks. The initial runs agreed on amounts. Corrected how the checker classifies overlapping stops and recorded the form working in REVIEW.md.
+- Tested: Seeds 777591 and 777592 exited zero in 54.60 and 52.16 seconds. Each checked 605 hand-worked returns, 12,000 random returns including 7,060 with a T5013, and 1,200 reconciled couples. Both type checks and all 5,764 tests passed.
+- Left or unclear: Prior limited partnership loss claims on line 25100, active partners and tax shelters remain outside the amount comparison. No engine discrepancy was found in the covered cases.
 ### 2026-12-26 13:55 - #30 - Opus 5.6 (coordinator)
 - Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
 - Tested: No code changed.
@@ -2157,6 +2212,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 3,000 returns near the minimum tax threshold against 66,925 possible answers, with every mix of boxes 040, 107, 110, 117, 212 and 220. No minimum tax was missed on a slip that shows rent. 1,500 ordinary returns were unchanged and none were stopped. 1,227 estimates matched my calculator through row 167. npm ci and all 5,766 tests passed.
 - Left or unclear: a slip with box 040 but no sign of rent still gets an estimate, which fits T4068. No CRA example confirms where box 212 goes on T691.
 
+### 2026-12-26 14:38 CST — #30 partnership slips and deferred screens
+
+Added T5013 from #254 to Your year, Your slips and Last checks. The employee partnership-loss sample uses the hand-worked return. Slip codes and entered boxes drive the follow-ups and the shared confirmation. The engine supplies questions and refusal text. Added the empty noScreenYet catalog list and coverage checks. Temporarily removing taxInstalments made generation fail, explicitly deferring it made the notice and coverage checks pass, then I restored its screen and regenerated.
+
+All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, foreign entries, the treaty question, unsupported codes and unticked statements. The parallel run passed 5,767 npm tests, tests/design.test.ts and all 13 coverage checks. Refreshed captures and added the T5013 series. Farm buildings follow when #257 reaches main.
+
+### 2026-12-26 14:38 - #257 and #254 - Codex - reviewer
+- Did: Added the round 39 farm-building calculation, both farm forms and the split-quarter cases. Kept both work logs when joining #257. For the round 38 follow-up, proved that return 1640 independently needs T2209 country details and T1206 credit adjustments, and made the checker accept either valid stop there.
+- Tested: Seeds 777595, 777601 and 777602 exited zero at 11a70454 in 91.48, 92.35 and 89.51 seconds. Each checked 612 hand-worked returns, 12,000 random returns and 1,200 couples. The directed rerun at 2e953a03 compared 965,292 tax rows in 10.24 seconds with zero discrepancies. Both type checks and all 5,812 npm tests passed at 2e953a03.
+- Left or unclear: The Saskatchewan T1237 credit and combined T2125 and farm operations remain outside the estimate. The separate check uses confirmed inputs and does not audit question wording.
 ### 2026-12-26 14:42 - #257 - Codex gpt-6.3-astra high - builder recheck
 - Did: Added the connected land sale and limited class cost checks from Folio S3-F4-C1 paragraphs 1.88 and 1.90. Clarified when to split a parcel. No calculation changed.
 - Tested: Both type checks and all 5,815 tests passed. Covered both review examples, the cent on each side of the limits, a sole building, shared classes, ordinary purchases and missing or negative answers.
@@ -2171,3 +2236,47 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added farm structures sold with land. Kept machines and fixed structures separate on the form and counted them together once per class. Only buildings can take part of the land price. Documented the old fence questions and CRA checks.
 - Tested: Both type checks and 5,832 tests passed. Checked minimum tax with and without a deduction. All 94,878 rows on 612 existing returns matched 37f1512d, as did 2,000 more cases without a sale. No crashes in 3,000 large Class 8 cases.
 - Left or unclear: One coverage test awaits the hand-worked returns. Independent review is pending. The guides leave placement open for fixed non-buildings. The checklist explains Area E and Class 8 additions in Area B.
+### 2026-12-26 14:31 - #262 - Opus 5.6 (coordinator)
+- Did: Recorded Raj's approval of the screen design. Split the real app into four tasks: the engine in the page, one T4 from start to estimate, the other slips and claims, and typing real returns into the page to compare.
+- Tested: No code changed.
+- Left or unclear: The first task has started. The design merges once its screens cover T5013 slips and farm buildings.
+
+### 2026-12-26 14:23 - #257 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm buildings sold with land at bd099733 against the CRA forms and guides. Asked for five fixes: sale timing asked when it cannot matter, inherited property refused, no question about an inheritance or gift, fences or dugouts not stopped, and an empty Class 6 row accepted. The CRA text supports taking selling costs off once after the deemed price.
+- Tested: 5,200 returns against my own calculator, 4,053 with amounts through T1 row 167 and no differences. 2,000 more against main with the sale rewritten as income and land gains, including benefits. 2,000 returns without a building sale against main, with seven status differences on an empty Class 6 row. 18 deliberate breaks, 16 caught. npm ci and type checks passed, 5,744 tests passed and the expected coverage test failed.
+- Left or unclear: The five fixes need a recheck. Screens, business equipment beside a building sale and the later T5013 join were not checked. Main has the same fence gap for land sold alone.
+
+### 2026-12-26 14:30 - #257 - Claude Opus 5.6 - reviewer re-check
+- Did: Rechecked 11a70454 after the five fixes and the join with main and T5013 slips. Approved.
+- Tested: Read each new text as the daughter, the widow, the farmer with two sale dates, the fenced quarter and the ordinary farmer. 983 building sales and 690 with a T5013 matched my own calculator, including minimum tax and T936. 99 returns were checked one cent either side of the T1A limit. All seven hand-worked returns match. 2,006 returns without a building sale match main exactly. npm ci, type checks and all 5,811 tests passed.
+- Left or unclear: Screens were not checked. T5013 slips with dividends, foreign income or a non-active partner were not tried with a building sale. Fences on land sold alone stay in #259.
+
+### 2026-12-26 14:39 - #257 - Claude Opus 5.6 - reviewer re-check 2
+- Did: Checked 2e953a03 against Folio S3-F4-C1, paragraphs 1.86 to 1.94. The land statement follows 1.93. Asked for two statement fixes: land sold by a connected person (1.88) and market value in the class share (1.90).
+- Tested: The statement appears exactly when a price moves, one cent either side. 388 returns with one quarter split into two entries matched my own calculator, including T657, T936 and minimum tax. 4,213 earlier returns gave the same answers as 11a70454. Type checks and all 5,812 tests passed.
+- Left or unclear: The two fixes need a recheck. Extra land with fences gets through until #259. Rental sales may need the same check for land a connected person sold. Screens were not checked.
+
+### 2026-12-26 14:43 - #257 - Claude Opus 5.6 - reviewer re-check 3
+- Did: Checked cbd00c86. Both statements use the agreed wording. Asked for one more fix: my suggested condition hid the class cost statement (1.90) when the limited building was one the farmer kept.
+- Tested: When each statement appears, one cent either side for 1.88, and what a no and a blank do. 4,692 earlier returns gave the same answers. Type checks and all 5,815 tests passed. The one-line fix type-checks and only the test that expects the old condition fails.
+- Left or unclear: The one-line fix needs a quick look. Fences stay in #259. Screens were not checked.
+
+### 2026-12-26 14:44 - #257 - Claude Opus 5.6 - reviewer re-check 4
+- Did: Checked 37f1512d. The class cost statement now also shows when a building kept in the class may be limited. Approved.
+- Tested: The new test fails with the old condition. 4,692 earlier returns gave the same answers. Type checks and all 5,815 tests passed.
+- Left or unclear: Fences on extra land stay in #259 and should be in before release. Rental sales may need the connected land check. Screens were not checked.
+
+### 2026-12-26 14:48 CST — #30 farm buildings and preview coverage
+
+Merged main through 38e179c5 and regenerated the preview. Added the shop and fixed grain bin returns, a parcel link and extra land option, acquisition questions before confirmations, and conditional class, timing, earlier gain, connected sale and necessary land checks. The preview asks for worksheet comparisons where a combined or allocated balance would require tax calculations. Updated captures and the table. Fences and other structures remain outside this change (#259).
+
+All 22 samples reached the expected results offline in Chromium at 390, 768 and 1280 px. Checked keyboard navigation, labels, contrast, overflow, Back, two parcels, property retained and gift or inheritance follow-ups. The parallel checks passed 5,816 tests under npm test, the separate design test and all 14 manual coverage tests. The CI test previously compared the entire snapshot. It now checks missing sections and scope questions. Run node ui/design/generate.mjs --check separately to compare the exact snapshot. The explicit noScreenYet list is empty.
+### 2026-12-26 14:47 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for T5013 slips and farm buildings (#257).
+- Tested: My own seed 777605 gave no differences on 612 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5815 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-26 14:49 - #30 - Claude Opus 5.6 - coordinator, design merge
+- Did: Looked at the new farm building screens and merged the approved design. Raj approved the design on 2026-12-26.
+- Tested: Type checks and all 5,816 tests passed after joining main. The preview matches the engine's current questions exactly (82 sections, 95 scope checks).
+- Left or unclear: Fences and similar structures get their screens with #259. The preview does no tax math. The app is #262.
