@@ -416,7 +416,15 @@ test('T691 Part 5 line 11, one cent payable', () => {
   const check = minimum(a.result, '340569.53');
   expect(check.part1).toMatchObject({ 1: 17028477, 5: 0, 6: 17028477, 7: 0, 15: 34056953, 21: 17028477, 23: 17028476, 103: 3218158 });
   expect(check.part5[11]).toBe(0);
-  expectMinimumTax(run([sale('440569.54')], { grossRents: z }), 1);
+  const owing = estimate([sale('440569.54')], { grossRents: z });
+  expectMinimumTax(owing, 1);
+  expect(getLine(owing.result, { form: 'T691', part: 'Part 1', line: '6' })).toEqual({
+    ref: { form: 'T691', part: 'Part 1', line: '6' }, value: { kind: 'money', amount: 17028477 },
+    label: 'Net income from rental and leasing property before CCA and carrying charges (if negative, enter "0") (3)',
+    working: '$0.00 plus $0.00 plus $340,569.54 times 50% for rental gains, not below zero',
+    basis: [{ kind: 'line', ref: { form: 'T1', line: '12600' } }, { kind: 'line', ref: { form: 'T691', part: 'Part 1', line: '5' } },
+      { kind: 'input', name: 'rentalIncome.cca.classes' }, { kind: 'rate', id: 'capitalGainsInclusionRate', jurisdiction: 'federal', year: 2025 }],
+  });
 });
 
 test('recapture raises OAS repayment and reduces the workers benefit without adding working income', () => {

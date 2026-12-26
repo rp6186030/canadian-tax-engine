@@ -16,10 +16,25 @@ export function copy(sheet: Worksheet, row: number, label: string, source: LineA
   return sheet.money(String(row), label, source.amount, `${part ?? form} line ${line}`, [source]);
 }
 
+// A printed subtotal can be zero even when none of its source lines apply.
+// Name the entries that would supply those lines.
+const blankInputs: Record<number, string[]> = {
+  19: ['capitalGains', 'questions.minimumTaxExceptions'],
+  43: ['nonCapitalLosses', 'restrictedFarmLosses', 'netCapitalLosses'],
+  53: ['nonCapitalLosses', 'restrictedFarmLosses', 't4Slips', 'otherDues', 'childCare'],
+  68: ['investmentExpenses'],
+  76: ['employmentExpenses', 't4Slips'],
+  86: ['t3Slips', 't5Slips', 'dividendsWithoutSlip'],
+  9: ['foreignIncome', 't3Slips', 't5Slips', 'questions.minimumTaxExceptions'],
+  14: ['politicalContributions', 'questions.investmentTaxCredit', 'questions.labourSponsoredFunds'],
+  7: ['questions.minimumTaxExceptions', 'politicalContributions'],
+  8: ['questions.splitIncome', 'questions.minimumTaxExceptions', 'politicalContributions'],
+};
+
 export function plus(sheet: Worksheet, row: number, label: string, ...rows: (LineAmount | null)[]) {
   const present = rows.filter(r => r !== null);
   return present.length ? addLines(sheet, String(row), label, present)
-    : sheet.money(String(row), label, ZERO, 'All lines in this total are blank', [{ input: 'questions.minimumTaxExceptions' }]);
+    : sheet.money(String(row), label, ZERO, 'All lines in this total are blank', blankInputs[row]!.map(input => ({ input })));
 }
 
 export function minus(sheet: Worksheet, row: number, label: string, a: LineAmount, b: LineAmount | null, floor = true) {
@@ -116,12 +131,13 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
   const interest = from(64, 'Interest expenses on money borrowed to earn income or to purchase an annuity contract (included on line 22100 of your return)', optional('5000-D1', '2', 'Line 22100 worksheet'));
   const counsel = from(67, 'Investment counsel fees (included on line 22100 of your return)', optional('5000-D1', '1', 'Line 22100 worksheet'));
   plus(s, 68, 'Add lines 64 to 67 (11)', interest, counsel);
-  const expenses = from(69, 'Other employment expenses from line 22900 of your return', t1('22900'));
+  const deduction = t1('22900');
+  const expenses = from(69, 'Other employment expenses from line 22900 of your return', deduction);
   const fees = optional('T777', '1');
-  const commission = optional('T777', '2');
-  const claimed = expenses && commission && write(70, 'Employment expenses claimed and calculated as a commission employee (excluding amounts claimed as a salaried employee)',
-    'Deducted commission expenses after the limit, excluding fees on line 71', [expenses, commission, ...(fees ? [fees] : [])]);
-  const legal = expenses && fees && write(71, 'Legal and accounting expenses', 'Fees included in the deduction on line 22900', [fees, expenses]);
+  const commission = optional('T777', '2') && draft.get('T777', '17');
+  const claimed = deduction && commission && write(70, 'Employment expenses claimed and calculated as a commission employee (excluding amounts claimed as a salaried employee)',
+    'Deducted commission expenses after the limit, excluding fees on line 71', [deduction, commission, draft.get('T1', '10120'), ...(fees ? [fees] : [])]);
+  const legal = deduction && fees && write(71, 'Legal and accounting expenses', 'Fees included in the deduction on line 22900', [fees, deduction]);
   const removed = plus(s, 76, 'Add lines 70 to 75.', claimed, legal);
   const office = expenses && minus(s, 77, 'Line 69 minus line 76', expenses, removed, false);
   plus(s, 78, 'Add lines 63, 68, and 77.', get(63), get(68), office);
@@ -134,7 +150,7 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
   if (dividends) {
     const a = s.money('A', 'Line 12000 of your return', dividends.amount, 'T1 line 12000', [dividends]);
     const b = t1('12010');
-    const other = s.money('B', 'Line 12010 of your return', b?.amount ?? ZERO, b ? 'T1 line 12010' : 'No other than eligible dividends', [b ?? a]);
+    const other = s.money('B', 'Line 12010 of your return', b?.amount ?? ZERO, b ? 'T1 line 12010' : 'All dividends are eligible', [b ?? a]);
     const c = s.money('C', 'Amount A minus Amount B', subtract(a.amount, other.amount), `${show(a.amount)} minus ${show(other.amount)}`, [a, other]);
     nonEligible = times(84, 'Amount B × ' + rates.rate('minimumTaxOtherDividendRate').rate.text, other, 'minimumTaxOtherDividendRate');
     eligible = times(85, 'Amount C × ' + rates.rate('minimumTaxEligibleDividendRate').rate.text, c, 'minimumTaxEligibleDividendRate');

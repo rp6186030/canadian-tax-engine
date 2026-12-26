@@ -100,9 +100,10 @@ export function additionalTax(draft: Draft, file: RateFile, check: MinimumTaxChe
   const tenth = seven && copy(extra, 10, 'Federal foreign tax credit from line 7 of Part 3', seven);
   const difference = ninth ? minus(extra, 11, 'Line 9 minus line 10 (if negative, enter "0")', ninth, tenth)
     : extra.money('11', 'Line 9 minus line 10 (if negative, enter "0")', ZERO, 'No foreign tax credit', [nine]);
-  const portion = weighted && total ? extra.money('12', 'Line 11 × Foreign taxes* paid for special foreign tax credit (line 9 of Part 4) / Foreign taxes* paid (non-business income tax paid to a foreign country (15) plus business income tax paid to a foreign country (16))', multiplyDivide(difference.amount, weighted.amount, total),
+  const shareLabel = 'Line 11 × Foreign taxes* paid for special foreign tax credit (line 9 of Part 4) / Foreign taxes* paid (non-business income tax paid to a foreign country (15) plus business income tax paid to a foreign country (16))';
+  const portion = weighted && total ? extra.money('12', shareLabel, multiplyDivide(difference.amount, weighted.amount, total),
     `${show(difference.amount)} times ${show(weighted.amount)} divided by ${show(total)}`, [difference, weighted, ...paid])
-    : extra.money('12', 'Line 11 × Foreign taxes* paid for special foreign tax credit (line 9 of Part 4) / Foreign taxes* paid (non-business income tax paid to a foreign country (15) plus business income tax paid to a foreign country (16))', ZERO, 'No eligible foreign tax paid', [difference]);
+    : extra.money('12', shareLabel, ZERO, 'No eligible foreign tax paid', [difference]);
   const offset = plus(extra, 13, 'Line 8 plus line 12', left, portion);
   return minus(extra, 14, 'Additional taxes paid for minimum tax carryover', first, offset);
 }
