@@ -2110,3 +2110,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Recorded Raj's approval of the engine report and his choice to split the long screens. Moved PLAN.md to step 3.
 - Tested: No code changed.
 - Left or unclear: The report describes main at 79a4aa5. Later parts have their own checks and need adding to the report.
+
+### 2026-12-26 13:59 - #257 - Codex gpt-6.3-astra high - builder
+- Did: Added farm buildings sold with land in Classes 1, 3 and 6. Shared the rental price calculation and used the farm land deduction forms. Recorded the CRA sources and the price and fee rules.
+- Tested: Both type checks and 5,738 tests passed. Checked cents, pooled costs, both farm forms, refusals, refunds and minimum tax with and without a claim. All 92,666 rows on 599 earlier returns matched main. No crashes in 2,000 large-amount cases.
+- Left or unclear: One coverage test awaits the hand-worked returns. Independent review is pending. Sales with fences or other unsupported structures and a price shift on land shared by several buildings need separate checks.
