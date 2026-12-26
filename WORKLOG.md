@@ -2016,3 +2016,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six 2025 Saskatchewan returns from the CRA forms. They cover the two U.S. Social Security deduction rates, OAS repayment, pension splitting, a fully taxable UK pension, German social security with medical expenses, and both foreign tax credits on U.S. dividends. Recorded each treaty deduction and the T691 calculation in the README.
 - Tested: A separate exact-arithmetic script checked all 694 monetary entries, the Schedule 8 month count and the README tables. All six T691 row 95 amounts were zero. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Comparison with the foreign pension engine is pending integration.
+
+### 2026-12-26 13:06 - #251 - Codex - reviewer
+- Did: Added the independent foreign-pension oracle and coverage for T1, D1, T1032, T2209, T2036, T1A and T691. Restored the mixed-check README lost in the previous merge and recorded the three overlapping refusal reasons.
+- Tested: Seeds 777561 and 777562 exited zero against 1861346. Each checked 593 hand-worked returns, 12,000 random returns and 1,200 paired elections. Both type checks and all 5,651 tests passed.
+- Left or unclear: The supported cases agree. Pensions with foreign tax paid on the pension itself and other unsupported treaty situations remain outside the calculation.
