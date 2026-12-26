@@ -9,6 +9,7 @@ import { NO_ENTRIES } from '../../engine/input/sections';
 import { businessCcaConditionsQuestion, businessSaleHelp } from '../../engine/input/sections/businessCca';
 import { costKeys } from '../../engine/input/sections/selfEmployment';
 import { expenseKeys } from '../../engine/input/sections/rentalIncome';
+import { parseDollars } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
 import { getLine, moneyAt, type Basis, type FormId } from '../../engine/result';
 import { calculateReturn } from '../../engine/return';
@@ -293,6 +294,12 @@ test('a rental, equipment and investment land share a single Schedule 3 line 5',
     const changes = { rentalIncome, ...f && farmEntry(equipment, f) };
     const a = estimate(f ? null : equipment, { ...changes, homeSales: [land] });
     expect([a.s3('13599'), a.s3('13800'), a.s3('19700'), a.t1('12700')]).toEqual([180002, 100002, 100002, 50001]);
+    // Note 3 adds only $50.01 of taxable rental gain to $1,000 rent on T691 row 6.
+    const draft = createDraft(2025);
+    draft.lines.push(...a.result.lines);
+    const zero = parseDollars(z);
+    expect(checkMinimumTax(draft, federal, false, zero, zero, 'none', parseDollars('100.01')).part1)
+      .toMatchObject({ 5: 0, 6: 105001, 7: 0, 15: 100002, 21: 50001 });
     // $1,101 land loss now exceeds both gains by 98 cents.
     const b = estimate(f ? null : equipment, { ...changes, homeSales: [{ ...land, adjustedCostBase: '1401.00' }] });
     expect([b.s3('13800'), b.s3('19900')]).toEqual([-98, -49]);
@@ -412,3 +419,11 @@ test.each([['200.49', 20000, 51], ['200.50', 20100, 50], ['200.51', 20100, 49]] 
     expect([a.amount('9926', 'T1175', 'Area D'), a.amount('9575', 'T1163'), a.s3('13599'), a.s3('13800'), a.t1('12700')])
       .toEqual([2 * capped, 2 * capped - 10000, 40200, 2 * gain, gain]);
   });
+
+test('recapture can be the only business income, with no opening balance and no regular sales', () => {
+  // Fully depreciated software. Recapture $4,400. Sale gain $1,000. CPP = ($4,400 - $3,500) × 11.9%.
+  const row = group([item({ class: '12', openingUcc: z, dispositions: [sale('5400.00', '4400.00')] })]);
+  const a = estimate(row, { selfEmployment: { ...business, sales: z } });
+  expect([a.amount('8000'), a.amount('8230'), a.t1('13500'), a.t1('12700'), a.t1('42100')]).toEqual([0, 440000, 440000, 50000, 10710]);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 10710 });
+});

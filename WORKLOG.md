@@ -1850,3 +1850,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Approved rental sales at f713cc9. The three text fixes and four optional items are in, and the joins with homes received from a partner kept both sides.
 - Tested: 1,200 returns with a rental sale and a home from a partner matched my own calculator, including lines 17905, 13599, 13800 and 15800. 1,100 earlier rental sale returns kept every amount and status since 206eba6. 1,457 returns without a rental sale were identical to main. npm ci, both type checks and 5,357 tests passed.
 - Left or unclear: How the CRA treats a mortgage penalty paid because of a sale. The estimate leaves it out and tells people to ask the CRA. Calculation A with building selling costs still stops because the guide does not explain it.
+
+### 2026-12-25 20:22 - #241 - Codex GPT-6.3 Astra - builder
+- Did: Added business equipment sales and trade-ins. Farm and business sales now share one calculation. Schedule 3 lists every sale and counts only gains on equipment.
+- Tested: Both type checks and 5,404 tests passed. Checked the printed 2025 forms, one-cent limits, large totals, farm rounding, rental and land sales together, CPP, benefits, refunds and a one-cent minimum tax bill. All existing hand-worked returns passed.
+- Left or unclear: One coverage test awaits the separate equipment sale returns. Independent review is due. Used 9575 for recapture as printed on T1163, T1175 and page 35 of RC4060 despite page 69 saying 9600.

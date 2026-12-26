@@ -260,8 +260,8 @@ export const INCOME_QUESTIONS = {
     lines: ['SK428 61499'],
     ask: [
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
-      '- Leave out anything you bought, sold or held inside a registered account, such as a TFSA or RRSP. Also leave out sales, trade-ins and scrapped items reported under farm or business equipment depreciation.',
-      '- For all the points below, leave out sales entered under rental sales or in the home and land section.',
+      '- Leave out anything you bought, sold or held inside a registered account, such as a TFSA or RRSP.',
+      '- For all the points below, leave out sales entered under rental sales or in the home and land section. Also leave out sales, trade-ins and scrapped items reported under farm or business equipment depreciation.',
       '- You disposed of a home, cottage, land, other real estate, a right to buy a home, flipped property or depreciable property. Include a fully exempt sale you have not entered.',
       '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.',
       '- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.',
