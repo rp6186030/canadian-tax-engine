@@ -57,6 +57,17 @@
         "dateChecked": "2026-12-26"
       }
     },
+    "farmLandCustodyAge": {
+      "kind": "multiplier",
+      "description": "Age for checking earlier custody and control of a dependant",
+      "multiplier": "19",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html",
+        "form": "Guide T4002 (2025), Chapter 6",
+        "location": "Transfer of farm or fishing property to a child, Your children include",
+        "dateChecked": "2026-12-26"
+      }
+    },
     "farmLandMonths": {
       "kind": "multiplier",
       "description": "Months of ownership before sale or family farm business use",

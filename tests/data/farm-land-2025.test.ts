@@ -15,6 +15,7 @@ test.each([
   ['farmCreditIncomeThreshold', 'amount', '53463.00', pdf('t1237'), 'opening instructions'],
   ['farmLandFirstDeductionYear', 'multiplier', '2001', pdf('t657'), 'Chart 2, line 18'],
   ['farmLandCutoff', 'date', '1987-06-18', guide, 'before June 18, 1987'],
+  ['farmLandCustodyAge', 'multiplier', '19', guide, 'Your children include'],
   ['farmLandMonths', 'multiplier', '24', guide, 'ownership and family business use'],
   ['farmLandYears', 'multiplier', '2', guide, 'farming and gross income tests'],
   ['farmLandEarlierYears', 'multiplier', '5', guide, 'second condition'],

@@ -1,7 +1,9 @@
 // Guide T4002 Chapter 6, RC4060 pp. 95–96, T4037 and Forms T657 and T936 (25).
 import federal from '../../../data/2025/federal.json';
+import { formatDollars, parseDollars } from '../../money';
 
 const v = federal.values;
+const limit = formatDollars(parseDollars(v.capitalLoss1985Limit.amount)).replace(/\.00$/, '');
 const cutoff = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(v.farmLandCutoff.date));
 const months = v.farmLandMonths.multiplier;
 const years = v.farmLandYears.multiplier;
@@ -19,18 +21,20 @@ export const farmLandQuestions = {
     'Who counts',
     '- Look for a Canadian farming business run by you, your spouse or common-law partner, a parent or child of yours, a personal trust beneficiary or their spouse, common-law partner, parent or child.',
     '- A family farm corporation in which one of these people owns shares or a family farm partnership in which one holds an interest can also count.',
-    '- Children include adopted children, your partner’s children, grandchildren, great-grandchildren and your children’s spouses or common-law partners. Check Guide RC4060, page 96, for a dependant in your custody.',
+    '- Children include adopted children, your partner’s children, grandchildren, great-grandchildren and your children’s spouses or common-law partners. Check Guide RC4060, page 96, for family relationships.',
+    `- Someone who depends entirely on you for support can also count if they are in your custody and under your control now or were just before turning ${v.farmLandCustodyAge.multiplier}.`,
     `If you bought it or agreed to buy it before ${cutoff}`,
     '- Check the land or the land it replaced. Count farming in Canada by a person listed above, a family farm partnership or corporation, or a personal trust from which one of those individuals acquired the land.',
     '- Either of these tests is enough.',
-    '  1. They used it for farming in 2025.',
+    '  1. They used it for farming in 2025. If you rely on farming by a corporation outside the family, choose Unsure and check with the CRA.',
     `  2. They used it for farming for at least ${v.farmLandEarlierYears.multiplier} years while one of those people or a family farm partnership or corporation owned it.`,
     'If you got it later',
+    '- Use this test for land acquired on or after that date unless you agreed to buy it earlier.',
     `- Throughout the ${months} months before sale, ownership must have stayed with you, your spouse or common-law partner, your parents or children, a personal trust from which one of you acquired it or a family farm partnership in which one of you held an interest.`,
     '- You must also meet one of these two tests.',
-    `  1. In at least ${years} years during that ownership, the land or the land it replaced was used mainly in a Canadian farming business. One of those people worked regularly and continuously in it. In at least ${years} years during that ownership, that person’s gross income from the business exceeded their income from all other sources combined for the year.`,
-    `  2. A family farm partnership or corporation used the land for at least ${months} months in a Canadian farming business. During that time you, your spouse or common-law partner, your parent or your child worked regularly and continuously in it.`,
-    'If the people or years for the income and farming tests differ, or you are unsure who counts, choose Unsure and check Guide T4002, Chapter 6 with the CRA.',
+    `  1. In at least ${years} years during that ownership, the land or the land it replaced was used mainly in a Canadian farming business. One of those people took an active part in it on a regular, ongoing basis. In at least ${years} years during that ownership, that person’s gross income from the business exceeded their income from all other sources combined for the year.`,
+    `  2. A family farm partnership or corporation used the land for at least ${months} months in a Canadian farming business. During that time you, your spouse or common-law partner, your parent or your child took an active part in it on a regular, ongoing basis.`,
+    'If you rely on different people or years for the income and farming tests, or you are unsure which test applies or who counts, choose Unsure and check Guide T4002, Chapter 6 with the CRA.',
   ].join('\n'),
 };
 
@@ -44,7 +48,7 @@ export function farmLandConditions(loss: boolean) {
     '- I did not get this land from, or sell it to, a current or former spouse or common-law partner.',
     '- If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA. It can be the value on the day I got it, or the cost of the person who had it before me if the land was transferred without tax.',
     '- I sold the land for its market value. I did not give it away or transfer it under special farm rules.',
-    '- There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not use restricted farm losses to reduce this gain.',
+    '- There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.',
     ...loss ? [
       '- I checked that no loss restriction applies, including for a sale to a relative or a connected business.',
       `- Check Guide T4037 if both points below apply. Affiliated people include your spouse or common-law partner and a company either of you controls.`,
@@ -66,7 +70,7 @@ export const deductionQuestions = {
   amounts: 'Use your earlier returns. Enter zero for none. You can leave earlier investment income and gains blank if unknown. If unsure about an expense, deduction or loss, go back and choose Unsure.',
   investment: 'What are your earlier investment expenses and income on T936 lines 15 and 20? Use lines 16 and 19 of your 2024 T936. If you did not complete it, follow notes 1 and 2 on page 3. Do not enter just the difference.',
   gains: 'What are the amounts on lines 1 to 8 of T657 Step 2? Leave 2025 out of line 8. Use the years and earlier form lines printed beside each amount. Leave out reserves for sales before 1985 on line 1.',
-  loss1985: 'What allowable capital loss was in brackets on line 127 of your 1985 return? Enter it as a positive amount, up to $2,000.',
+  loss1985: `What allowable capital loss was in brackets on line 127 of your 1985 return? Enter it as a positive amount, up to ${limit}.`,
   businessInvestmentLosses: 'What is the total on T657 Step 2 line 11? Add line 217 for 1985 to 2018 and line 21700 for 2019 to 2024.',
   netCapitalLosses: 'What is the total of column G of T657 Chart 1? Work out each year separately, even where the form groups years. Do not just add the amounts you claimed.',
   deductions: `What capital gains deductions did you claim from ${v.farmLandFirstDeductionYear.multiplier} to 2024? Add line 254 through 2018 and line 25400 since then. Do not double them.`,

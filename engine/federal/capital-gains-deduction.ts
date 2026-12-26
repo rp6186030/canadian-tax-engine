@@ -54,7 +54,7 @@ const labels = [
   '2000 eligible taxable capital gains', '2001 eligible taxable capital gains',
 ] as const;
 
-function cumulative(draft: Draft, h: History, year: NonNullable<ReturnType<typeof annual>>, cnil: LineAmount) {
+function cumulative(draft: Draft, rates: Rates, h: History, year: NonNullable<ReturnType<typeof annual>>, cnil: LineAmount) {
   const s = part(draft, 'Step 2');
   const prior = labels.flatMap((label, i) => {
     const key = earlierGains[i]!;
@@ -66,8 +66,9 @@ function cumulative(draft: Draft, h: History, year: NonNullable<ReturnType<typeo
     old == null ? 'Step 1 line 13. Earlier gains left blank' : show(old) + ' + ' + show(year.eligible.amount),
     [h ? historyField('gains2002To2024') : historyField(), year.eligible]);
   const nine = sum(s, '9', 'Cumulative eligible taxable capital gains', ...prior, eight);
-  const ten = h && s.money('10', 'Allowable capital losses claimed in 1985 shown in brackets on line 127 of your 1985 return (maximum $2,000)',
-    h.loss1985, 'Loss from the 1985 return', [historyField('loss1985'), { jurisdiction: 'federal', rateId: 'capitalLoss1985Limit' }]);
+  const cap = rates.amount('capitalLoss1985Limit');
+  const ten = h && s.money('10', `Allowable capital losses claimed in 1985 shown in brackets on line 127 of your 1985 return (maximum ${show(cap.amount).replace(/\.00$/, '')})`,
+    h.loss1985, 'Loss from the 1985 return', [historyField('loss1985'), cap]);
   const eleven = h && s.money('11', 'Total amount from line 217 of your returns for 1985 to 2018 and line 21700 of your returns for 2019 to 2024',
     h.businessInvestmentLosses, 'Earlier allowable business investment losses', [historyField('businessInvestmentLosses')]);
   const thirteen = s.money('13', 'Total allowable business investment losses claimed after 1984 and before 2025: Line 11 minus line 12',
@@ -129,7 +130,7 @@ export const farmLandDeduction: AddedLine = (input: SupportedTaxInput, files) =>
   const capital = draft.find('T1', '25300');
   const { cnil, other } = investmentLoss(draft, rates, claim.history, gain, total, trust, capital);
   const year = annual(draft, rates, gain, total, trust, capital, other);
-  const step = year && cumulative(draft, claim.history, year, cnil);
+  const step = year && cumulative(draft, rates, claim.history, year, cnil);
   const limit = year && step?.limit.amount ? maximum(draft, rates, gain, year.limit, step) : null;
   const amount = claim.claimed ?? limit?.amount ?? ZERO;
   if (!amount) return null;

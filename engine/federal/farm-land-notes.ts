@@ -47,14 +47,14 @@ export function farmLandNotes(input: SupportedTaxInput, draft: Draft, files: Rat
     note('FARM_LAND_HISTORY_BLANK', 'The CRA asks for earlier totals on Forms T936 and T657. This estimate counts missing earlier investment income and gains as zero. Complete those totals before filing.');
     const room = subtract(rates.amount('capitalGainsDeductionLimit').amount, h?.deductions ?? ZERO);
     if (row('Step 2', '19') < minCents(row('Step 1', '21'), gain, room)) note('FARM_LAND_HISTORY_ROOM',
-      'Earlier investment income or eligible gains may raise your deduction. Enter the missing totals and check the limit again.');
+      'Earlier investment income or eligible gains may raise your deduction. Choose Yes for earlier amounts, enter the missing totals and check the limit again.');
   }
   if (used < row('Chart 2025 Part 2', 'Q')) note('FARM_LAND_ROOM',
     'You chose less than the maximum on Form T657. You can claim more on line 25400 or keep room for a later year.');
   if (losses && gain) note('FARM_LAND_LOSSES', 'A claim on line 25300 can reduce your capital gains deduction. Compare the result with a smaller loss claim.');
   if (used && draft.get('T1', '25700').amount > draft.get('T1', '23600').amount) note('FARM_LAND_EXCESS',
     'Your deductions exceed your net income. A smaller claim may leave the same taxable income and save room. Check Part 2 of Form T1A for any loss you can carry over.');
-  else if (used && !draft.get('T1', '42000').amount && !draft.get('T1', '42800').amount) note('FARM_LAND_ZERO_TAX',
+  else if (used && !draft.get('T1', '41700').amount && !draft.get('T1', '42800').amount) note('FARM_LAND_ZERO_TAX',
     'Your federal and Saskatchewan income tax is zero. Try a smaller deduction to see if you can keep more room for another year.');
   return notes;
 }

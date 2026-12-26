@@ -1,6 +1,6 @@
 // Schedule 3, T657 and T936 E (25). See docs/farm-land-2025.md.
 import federal from '../../../data/2025/federal.json';
-import { cents, parseDollars, ZERO, type Cents } from '../../money';
+import { cents, formatDollars, parseDollars, ZERO, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput, UnsupportedReason } from '../types';
@@ -86,8 +86,9 @@ function readHistory(reader: Reader, raw: unknown, path: string, otherYear: bool
     ...nullable.map(k => [k, reader.money(obj, k, path)] as const)];
   if (entries.some(([, amount]) => amount === undefined)) return;
   const history = Object.fromEntries(entries) as History;
-  if (!otherYear && history.loss1985 > parseDollars(federal.values.capitalLoss1985Limit.amount)) {
-    return reader.fail(path + '.loss1985', 'The 1985 loss cannot exceed $2,000 on Form T657, Step 2, line 10.');
+  const limit = parseDollars(federal.values.capitalLoss1985Limit.amount);
+  if (!otherYear && history.loss1985 > limit) {
+    return reader.fail(path + '.loss1985', `The 1985 loss cannot exceed ${formatDollars(limit)} on Form T657, Step 2, line 10.`);
   }
   if (!otherYear && history.deductions > parseDollars(federal.values.capitalGainsDeductionLimit.amount)) {
     return reader.fail(path + '.deductions', 'Earlier capital gains deductions exceed the lifetime limit. Check your earlier returns.');
@@ -124,7 +125,7 @@ export const capitalGainsDeduction: Section<Claim | null> = {
 export function checkFarmLand(reader: Reader, input: TaxInput) {
   const { farmLandSales: sales, capitalGainsDeduction: claim, businessInvestmentLoss: loss } = input;
   for (const s of sales) {
-    if (s.yearAcquired < input.birthYear && s.yearAcquired >= firstYear) {
+    if (s.yearAcquired < input.birthYear) {
       reader.fail(s.path + '.yearAcquired', 'Enter the year you became an owner. It cannot be before your year of birth.');
     }
   }
