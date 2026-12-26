@@ -1,0 +1,895 @@
+{
+  "description": "A Saskatchewan landlord sells a rented farmhouse, its yard and separately rented cropland in one deal. Calculation A uses only the yard needed for the house.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1972,
+    "birthMonth": 7,
+    "t4Slips": [],
+    "rrsp": null,
+    "rentalIncome": {
+      "grossRents": "34100.40",
+      "otherIncome": "0.00",
+      "expenses": {
+        "advertising": "0.00",
+        "insurance": "2300.00",
+        "interestAndBankCharges": "0.00",
+        "office": "0.00",
+        "professionalFees": "0.00",
+        "management": "0.00",
+        "repairs": "3100.00",
+        "salaries": "0.00",
+        "propertyTaxes": "5060.10",
+        "travel": "0.00",
+        "utilities": "0.00",
+        "other": "0.00"
+      },
+      "personalPortion": "0.00",
+      "meetsConditions": true,
+      "cca": {
+        "classes": [
+          {
+            "class": "1",
+            "openingUcc": "84250.80",
+            "additions": "0.00",
+            "claim": "0.00",
+            "hasPropertyAtYearEnd": false,
+            "dispositions": [
+              {
+                "yearAcquired": 2009,
+                "capitalCost": "116900.40",
+                "proceeds": "72800.60",
+                "sellingExpenses": "1600.40",
+                "housingUnit": true,
+                "meetsConditions": true,
+                "land": {
+                  "adjustedCostBase": "31000.40",
+                  "proceeds": "38250.70",
+                  "sellingExpenses": "1350.53"
+                }
+              }
+            ]
+          }
+        ],
+        "landAdditions": "0.00",
+        "meetsConditions": true
+      }
+    },
+    "farmLandSales": [
+      {
+        "yearAcquired": 2009,
+        "proceeds": "196500.40",
+        "adjustedCostBase": "145000.20",
+        "outlaysAndExpenses": "5500.20",
+        "use": "rental",
+        "qualified": "no",
+        "meetsConditions": true
+      }
+    ]
+  },
+  "lines": [
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "1",
+      "amount": "72800.60",
+      "working": "Enter the actual building sale price at fair market value."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "2",
+      "amount": "38250.70",
+      "working": "Enter gross proceeds for the land needed to use the building."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "3",
+      "amount": "111051.30",
+      "working": "Add the building and land prices on rows 1 and 2."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "4",
+      "amount": "31000.40",
+      "working": "Enter the adjusted cost base of the land needed for the building."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "5",
+      "amount": "0.00",
+      "working": "No gains from applicable land transfers in the previous three years enter this row."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "6",
+      "amount": "31000.40",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "7",
+      "amount": "31000.40",
+      "working": "Use the lesser of the land value on row 2 and adjusted cost on row 6."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "8",
+      "amount": "80050.90",
+      "working": "Subtract row 7 from the combined proceeds on row 3 and floor at zero."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "9",
+      "amount": "84250.80",
+      "working": "Use the full UCC because the building is the only property in the class."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "10",
+      "amount": "116900.40",
+      "working": "Enter the building capital cost."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "11",
+      "amount": "84250.80",
+      "working": "Use the lesser of rows 9 and 10."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "12",
+      "amount": "84250.80",
+      "working": "Use the greater of rows 1 and 11."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "13",
+      "amount": "80050.90",
+      "working": "Use the lesser of rows 8 and 12 for the gross deemed building proceeds."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "14",
+      "amount": "111051.30",
+      "working": "Carry combined gross proceeds from row 3."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "15",
+      "amount": "80050.90",
+      "working": "Carry the gross deemed building price on row 13."
+    },
+    {
+      "form": "T776",
+      "part": "Calculation A, Class 1",
+      "line": "16",
+      "amount": "31000.40",
+      "working": "Subtract row 15 from row 14 for the gross deemed proceeds of the needed land."
+    },
+    {
+      "form": "T776",
+      "part": "Area E, Class 1",
+      "line": "3",
+      "amount": "78450.50",
+      "working": "Subtract 1600.40 of selling costs from the 80050.90 gross deemed building proceeds and cap at the 116900.40 capital cost."
+    },
+    {
+      "form": "T776",
+      "part": "Area E, Class 1",
+      "line": "5",
+      "amount": "78450.50",
+      "working": "Carry column 3 because all use was for the rental."
+    },
+    {
+      "form": "T776",
+      "part": "Area E",
+      "line": "9928",
+      "amount": "78450.50",
+      "working": "Carry the business amount from column 5 of the single listed class."
+    },
+    {
+      "form": "T776",
+      "part": "Area F",
+      "line": "9924",
+      "amount": "227500.80",
+      "working": "Enter the gross land proceeds after Calculation A, 31000.40. Add the separate rented cropland proceeds of 196500.40."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "2",
+      "amount": "84250.80",
+      "working": "Enter the confirmed opening class balance before the sale."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "5",
+      "amount": "78450.50",
+      "working": "Copy capped rental proceeds from Area E column 5."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "7",
+      "amount": "5800.30",
+      "working": "Subtract column 5 from opening UCC. There are no additions."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "21",
+      "amount": "0.00",
+      "working": "The empty class has a terminal loss and no CCA claim."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "23",
+      "amount": "0.00",
+      "working": "Carry the column 21 CCA claim. No short-term rental adjustment applies."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "24",
+      "amount": "0.00",
+      "working": "Clear the class after deducting the terminal loss."
+    },
+    {
+      "form": "T776",
+      "part": "Area A",
+      "line": "ii",
+      "amount": "0.00",
+      "working": "Carry the total CCA from column 23."
+    },
+    {
+      "form": "T776",
+      "line": "8141",
+      "amount": "34100.40",
+      "working": "Enter gross long-term rent earned in 2025."
+    },
+    {
+      "form": "T776",
+      "line": "8299",
+      "amount": "34100.40",
+      "working": "Carry line 8141. No other rental receipts apply."
+    },
+    {
+      "form": "T776",
+      "line": "8690",
+      "amount": "2300.00",
+      "working": "Enter insurance premiums from the rental accounts."
+    },
+    {
+      "form": "T776",
+      "line": "8960",
+      "amount": "3100.00",
+      "working": "Enter current repairs and maintenance from the rental accounts."
+    },
+    {
+      "form": "T776",
+      "line": "9180",
+      "amount": "5060.10",
+      "working": "Enter property taxes from the rental accounts."
+    },
+    {
+      "form": "T776",
+      "line": "A",
+      "amount": "10460.10",
+      "working": "Add operating expenses for the rental activity."
+    },
+    {
+      "form": "T776",
+      "line": "1",
+      "amount": "10460.10",
+      "working": "Carry amount A. There is no personal or short-term rental portion."
+    },
+    {
+      "form": "T776",
+      "line": "9369",
+      "amount": "23640.30",
+      "working": "Subtract the deductible expenses on amount 1 from gross rents."
+    },
+    {
+      "form": "T776",
+      "line": "4",
+      "amount": "23640.30",
+      "working": "Carry line 9369. There is no recapture."
+    },
+    {
+      "form": "T776",
+      "line": "9948",
+      "amount": "5800.30",
+      "working": "Deduct the positive opening balance remaining after the class was emptied."
+    },
+    {
+      "form": "T776",
+      "line": "5",
+      "amount": "17840.00",
+      "working": "Subtract any terminal loss on line 9948 from amount 4."
+    },
+    {
+      "form": "T776",
+      "line": "9936",
+      "amount": "0.00",
+      "working": "Copy Area A amount ii. It is the owner’s rental claim."
+    },
+    {
+      "form": "T776",
+      "line": "6",
+      "amount": "17840.00",
+      "working": "Subtract CCA on line 9936 from amount 5."
+    },
+    {
+      "form": "T776",
+      "line": "9946",
+      "amount": "17840.00",
+      "working": "Carry amount 6 to T1 line 12600."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17905",
+      "count": 0,
+      "working": "Answer no because the housing unit was held for at least 365 consecutive days."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "13599",
+      "amount": "307551.70",
+      "working": "Add gross deemed building proceeds and T776 Area F gross land proceeds."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "13800",
+      "amount": "44649.47",
+      "working": "Net proceeds of the building are below capital cost, so its gain is zero. The needed land gives 31000.40 less 31000.40 basis and 1350.53 selling costs. Add the 46000.00 gain on the rented cropland."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "11",
+      "amount": "44649.47",
+      "working": "Line 13800 is the only filled gain or loss line."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "12",
+      "amount": "44649.47",
+      "working": "Carry row 11."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "14",
+      "amount": "44649.47",
+      "working": "Carry row 12."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17",
+      "amount": "44649.47",
+      "working": "Carry row 14."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19100",
+      "amount": "44649.47",
+      "working": "Carry row 17."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19700",
+      "amount": "44649.47",
+      "working": "Carry row 19100."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "22",
+      "amount": "44649.47",
+      "working": "Carry row 19700."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "24",
+      "amount": "22324.74",
+      "working": "Apply the printed 50% inclusion rate to row 22."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19900",
+      "amount": "22324.74",
+      "working": "Carry row 24. No other inclusion rate applies."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2338.71",
+      "working": "Carry the T1 line 33800 credit."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2338.71",
+      "working": "Carry row 1. There is no donation amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Enter the printed top-up threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by 3.45%."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "40164.74",
+      "working": "Carry T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "40164.74",
+      "working": "Enter row 1 in the applicable bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Enter the printed lower bound of the selected bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "40164.74",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "4217.30",
+      "working": "Apply the printed 10.5% rate to row 4."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Enter the printed tax constant of the selected bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "4217.30",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Enter the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Line 58040 is the only applicable personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Carry row 21."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Carry row 32."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Carry row 35."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Carry row 38."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Carry row 42."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Apply the 10.5% Saskatchewan credit rate to line 58800."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "Carry line 58840. There is no donation credit."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "4217.30",
+      "working": "Copy regular Saskatchewan tax from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "4217.30",
+      "working": "Carry row 58."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "4217.30",
+      "working": "Carry row 60."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Carry the Saskatchewan non-refundable credit on line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Carry row 63."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "2170.74",
+      "working": "Subtract row 66 from row 62 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "2170.74",
+      "working": "Add regular Saskatchewan tax and any Saskatchewan minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "2170.74",
+      "working": "Carry row 69."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "2170.74",
+      "working": "Carry row 71."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "2170.74",
+      "working": "Carry row 74."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "2170.74",
+      "working": "Carry row 78."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "2170.74",
+      "working": "Carry row 80."
+    },
+    {
+      "form": "T1",
+      "line": "12599",
+      "amount": "34100.40",
+      "working": "Copy gross rent from T776 line 8299."
+    },
+    {
+      "form": "T1",
+      "line": "12600",
+      "amount": "17840.00",
+      "working": "Copy net rental income from T776 line 9946."
+    },
+    {
+      "form": "T1",
+      "line": "12700",
+      "amount": "22324.74",
+      "working": "Copy the positive taxable capital gain on Schedule 3 line 19900."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "40164.74",
+      "working": "Add net rent and any taxable capital gain."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "40164.74",
+      "working": "Carry row 21."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "40164.74",
+      "working": "Carry row 28."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "40164.74",
+      "working": "Carry row 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "40164.74",
+      "working": "Carry row 34."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as instructed. There is no social benefits repayment."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "40164.74",
+      "working": "Subtract the zero on line 23500. No taxable-income deductions apply."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "40164.74",
+      "working": "Carry row 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "40164.74",
+      "working": "Carry row 57."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "40164.74",
+      "working": "Enter taxable income in the applicable federal bracket."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Enter the printed lower bound for the selected bracket."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "40164.74",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "5823.89",
+      "working": "Apply the printed 14.5% rate to row 72."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Enter the printed constant for the selected bracket."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "5823.89",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Line 23600 places this owner at the printed maximum basic personal amount."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Line 30000 is the only personal amount."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry row 84."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "Carry row 85."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "Carry row 98."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "16129.00",
+      "working": "Carry row 101."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "16129.00",
+      "working": "Carry row 106."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2338.71",
+      "working": "Apply 14.5% to line 33500."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Carry the calculated zero from the top-up worksheet."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2338.71",
+      "working": "Add lines 33800 and 34990. There is no donation credit."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "5823.89",
+      "working": "Carry tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "5823.89",
+      "working": "Carry row 119."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2338.71",
+      "working": "Carry the non-refundable credits from line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2338.71",
+      "working": "Carry row 122."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "3485.18",
+      "working": "Subtract row 125 from line 40400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "3485.18",
+      "working": "Carry basic federal tax. No surtax applies."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "3485.18",
+      "working": "Carry row 128."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "3485.18",
+      "working": "Carry row 130."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "3485.18",
+      "working": "Carry row 132."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "3485.18",
+      "working": "Copy ordinary federal tax from line 40600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "3485.18",
+      "working": "Carry row 41700."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "3485.18",
+      "working": "Carry row 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "2170.74",
+      "working": "Carry total Saskatchewan tax from SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "5655.92",
+      "working": "Add net federal and Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "5655.92",
+      "working": "Carry total payable from line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "5655.92",
+      "working": "Subtract applicable payments or refundable credits from row 149."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "5655.92",
+      "working": "Enter the balance owing from row 167."
+    }
+  ]
+}

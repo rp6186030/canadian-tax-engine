@@ -2287,6 +2287,16 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Type checks and all 5,816 tests passed after joining main. The preview matches the engine's current questions exactly (82 sections, 95 scope checks).
 - Left or unclear: Fences and similar structures get their screens with #259. The preview does no tax math. The app is #262.
 
+### 2026-12-26 15:02 - #258 - Codex GPT-6.3 Astra - builder
+- Did: Applied rental selling costs once after Calculation A sets the building price. Shared the farm price checks and wording. Added checks for connected land sales, limited costs on sold or retained buildings, extra land and necessary land kept. Updated both guides and the README.
+- Tested: Read T4036, T4037 and Folio S3-F4-C1 and visually checked the 2025 forms. Reproduced the four examples on c8db8491. All 4,885 unaffected comparisons matched. Both type checks and all 5,822 tests passed, including fee and price limits, missing confirmations, balance owing and minimum tax.
+- Left or unclear: Keeping part of the necessary land needs CRA guidance. Independent returns, the join with #259 and review remain. The separate mixed check still expects the old refusal.
+
+### 2026-12-26 15:06 - #258 - Codex - independent returns
+- Did: Worked six Saskatchewan rental sale returns from the 2025 CRA forms through settlement. Documented why selling costs come off once after the deemed price, the yard-only calculation and the minimum-tax carryover.
+- Tested: npm ci, both type checks and all 29 format tests passed. Separate exact arithmetic checked 874 listed amounts, six Schedule 3 answers and 190 T691 amounts. Cases 01–05 owe no minimum tax and case 06 has $9,539.96 of additional federal tax and $4,769.98 of Saskatchewan minimum tax.
+- Left or unclear: Engine comparison remains for integration.
+
 ### 2026-12-26 14:40 - #259 - Codex - independent returns
 - Did: Worked six Saskatchewan farm structure sale returns from the 2025 CRA forms through settlement. Documented the yard split, the T1175 equipment and structure proceeds, and the T691 exemption in the README.
 - Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic calculation checked 1,026 listed amounts, six CPP month counts and 138 T691 amounts. T691 row 95 was zero in all six cases.
@@ -2298,6 +2308,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added independent Class 6 and 8 farm structure checks, including the building share, equipment in the same pool and minimum tax. Kept the engine at 0b4dc061 and joined the seventh return from 5ee4423c. Scheduled separate case streams across up to eight workers while preserving report order.
 - Tested: Seeds 777611 and 777612 exited zero in 59.30 and 46.80 seconds with Node 26.10.0. Each included 619 hand-worked returns, 12,000 random returns and 1,200 reconciled couples. The seed 777611 replay took 42.59 seconds versus 57.60 seconds on the original five-worker schedule. Every comparison field matched. Both type checks and all 5,841 npm tests passed.
 - Left or unclear: The T1237 credit and unsupported property classifications remain outside the amount check. Timing varied with other workload on the computer.
+
 ### 2026-12-26 15:15 - #259 - Codex gpt-6.3-astra high - builder recheck
 - Did: Applied the six review fixes for fence qualification, wells, grain bins, inherited costs, rented parcels and items kept. Ask about extra land whenever a building sells below both limits, even if the whole parcel shows no gain.
 - Tested: Both type checks and all 5,847 tests passed. All 96,204 rows on 619 saved returns, including all seven structure returns, and 1,600 generated cases matched 5ee4423c. No calculation changed.
@@ -2317,3 +2328,24 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Checked and merged the mixed check for farm structures (#259).
 - Tested: My own seed 777615 gave no differences on 619 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5847 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-26 15:23 - #258 - Codex GPT-6.3 Astra - builder, join with #259
+- Did: Joined main at 112837cb, including farm structures. Only a building starts Calculation A. Every item counts in the class share. The farm and rental checks now both say “No item in this class”. Kept both work logs.
+- Tested: npm ci and npm test passed, including both type checks and all 5,859 tests. Compared 622 farm returns with main and 1,186 rental cases with 217d5349, including all six rental price returns. All results matched. The only question change was “building” to “item” for rentals.
+- Updated 2026-12-26 15:24: Clarified the capital cost of inherited or gifted items kept in a rental class. Updated the refusal and guide. Added a full wording test. Both type checks and all 5,860 tests passed. Repeated both comparisons and found only the approved wording changes.
+- Left or unclear: Independent review remains.
+
+### 2026-12-26 15:43 - #258 - Codex GPT-6.3 Astra - builder, review fixes
+- Did: Used the same Calculation A prices for validation and the worksheet. An unchanged price keeps the original selling-cost message. For Calculation A, the land loss check appears only for a loss after the adjustment and selling costs. Clarified the owner’s share, costs of items kept and sold, separate structures and extra land.
+- Tested: Reproduced all four review cases and checked the full wording. npm ci, both type checks and all 5,864 tests passed. Compared 625 hand-worked returns, 576 additional farm cases and 1,152 additional rental cases with e2b407ce. All amounts and farm questions matched.
+- Left or unclear: Independent recheck remains. The farm wording is unchanged.
+
+### 2026-12-26 15:36 - #258 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed the rental building sale change at e2b407ce against the 2025 forms, guides and folio. Requested changes to the no-movement selling-cost stop, adjusted land-loss question, shared class cost help and separate reporting of excess land and structures.
+- Tested: 3,000 independent calculator cases, 1,770 controls against main including 214 farm cases, 417 benefit comparisons, all six fixtures and 12 deliberate breaks. npm ci, both type checks and all 5,860 tests passed.
+- Left or unclear: Four fixes need recheck. Browser screens and independent benefit rates were outside the checks. The sources reviewed leave the partly retained necessary-land case and mortgage payoff penalty open.
+
+### 2026-12-26 15:46 - #258 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the four fixes from e2b407ce to a703d994 and approved. Confirmed both callers use the same Calculation A arithmetic.
+- Tested: 74 directed cases, the original 3,000 returns and 1,770 controls including farm prompts, both type checks and all 5,864 tests.
+- Left or unclear: Browser rendering was outside this recheck. The farm class wording is the separate follow-up recorded above.

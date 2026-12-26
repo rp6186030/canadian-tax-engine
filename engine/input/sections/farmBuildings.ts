@@ -145,9 +145,19 @@ export function buildingReason(row: BuildingClass, path: string) {
   }
 }
 
-// T4002 Calculation A line 9. When the class closes, all costs are already known.
-export function costAmount(row: BuildingClass, sale: Item) {
-  if (!isBuilding(sale) || sale.proceeds >= sale.capitalCost) return null;
+type SalePrice = Pick<Item, 'proceeds' | 'capitalCost'>;
+type Balance = Pick<BuildingClass, 'openingUcc' | 'additions'>;
+
+// Folio S3-F4-C1 1.90. The recorded costs themselves can understate the share.
+export function belowClassBalance(row: Balance, sale: SalePrice) {
+  return sale.proceeds < sale.capitalCost && BigInt(sale.proceeds) < BigInt(row.openingUcc) + BigInt(row.additions);
+}
+
+// T4002 and T4036 Calculation A line 9. When the class closes, all costs are already known.
+export function costAmount(row: Balance & { classCapitalCost: Cents | null; dispositions: readonly SalePrice[] }, sale: Item) {
+  // Rental buildings carry their land directly. Farm buildings link to a parcel.
+  const building = 'land' in sale ? !!sale.land : isBuilding(sale);
+  if (!building || sale.proceeds >= sale.capitalCost) return null;
   const ucc = BigInt(row.openingUcc) + BigInt(row.additions);
   if (!ucc) return null;
   const pool = row.classCapitalCost ?? row.dispositions.reduce((sum, s) => sum + BigInt(s.capitalCost), 0n);

@@ -200,11 +200,14 @@ test.each([
   ['19999.99', 8000000, -1], ['20000.00', 8000000, 0], ['20000.01', 8000001, 0],
   ['29999.99', 8999999, 0], ['30000.00', 9000000, 0], ['30000.01', 9000000, 1],
 ] as const)('both limits on the land reallocation at %s', (proceeds, price, gain) => {
-  const a = estimate([soldAt('80000.00', { land: { ...land, proceeds } })]);
-  expect(a.amount('13', table)).toBe(price);
-  expect(a.amount('5', area)).toBe(price);
-  expect(a.schedule('13800')).toBe(gain);
-  expect(a.schedule('13599')).toBe(8000000 + dollars(proceeds));
+  // Building fees reduce Area A only. Even at the upper limit the building has no capital gain.
+  for (const sellingExpenses of [z, '1000.00']) {
+    const a = estimate([soldAt('80000.00', { land: { ...land, proceeds }, sellingExpenses })], { grossRents: '12000.00' });
+    expect(a.amount('13', table)).toBe(price);
+    expect(a.amount('5', area)).toBe(price - dollars(sellingExpenses));
+    expect(a.schedule('13800')).toBe(gain);
+    expect(a.schedule('13599')).toBe(8000000 + dollars(proceeds));
+  }
 });
 
 test('gross price decides Calculation A, fees reduce CCA proceeds and the separate land result', () => {
@@ -221,10 +224,306 @@ test('gross price decides Calculation A, fees reduce CCA proceeds and the separa
   expect(a.amount('9924', 'Area F')).toBe(2000000);
   expect(a.schedule('13800')).toBe(-5000);
   expect(a.schedule('19900')).toBe(-2500);
-  expect(run([one({ proceeds: '89999.99', sellingExpenses: '0.01' })])).toEqual({ status: 'unsupported', reasons: [{
-    field: path + '.sellingExpenses', code: 'RENTAL_DEEMED_COSTS', cra: 'Guide T4036, Calculation A line 13 and Area E',
-    message: 'The CRA calculation moves part of the land price to the building. Ask the CRA how to treat the building selling costs in this case.',
+  // One cent below UCC, shift one cent before deducting one cent. Land keeps 4,999.99.
+  const moved = estimate([one({ proceeds: '89999.99', sellingExpenses: '0.01' })]);
+  expect(moved.amount('13', table)).toBe(9000000);
+  expect(moved.amount('9948')).toBe(1);
+  expect(moved.schedule('13800')).toBe(499999);
+});
+
+test('T4037 UCC uses the deemed price less the commission once, with separate land costs', () => {
+  // T4036 lines 8/12/13: min(80,000 + 25,000 - 20,000, 90,000) = 85,000.
+  // T776: 90,000 - (85,000 - 1,000) = 6,000 loss. S3 land 20,000 - 20,000 - 200 = -200.
+  // Rent 36,000 - 6,000 = 30,000. T1: 4,350 - 2,338.71. SK428: 3,150 - 2,046.56.
+  const a = estimate([one({ proceeds: '80000.00', land: { ...land, sellingExpenses: '200.00' } })], { grossRents: '36000.00' });
+  const e = check(a.result, detail);
+  e('3', 8400000, 'Proceeds of disposition (should not be more than the capital cost)',
+    'Add the lesser of capital cost and proceeds less selling expenses for each item', input(row + '.class'), conditions,
+    at('capitalCost'), from('13', table), at('sellingExpenses'), at('meetsConditions'));
+  e('5', 8400000, 'Rental portion (col. 3 minus col. 4)', 'Column 3. No personal use', from('3', detail), conditions);
+  check(a.result, 'Area E')('9928', 8400000, 'Total building dispositions in the year: Total of column 5', '$84,000.00', from('5', detail));
+  check(a.result, 'Area F')('9924', 2000000, 'Total proceeds from all land dispositions in the year', '$20,000.00', from('16', table));
+  const col = check(a.result, area);
+  col('5', 8400000, 'Proceeds of dispositions in the year (see Areas D and E below)', 'Rental part from Area E, column 5', from('5', detail));
+  col('7', 600000, 'UCC after additions and dispositions', 'Opening balance plus purchases minus proceeds', from('2', area), from('5', area));
+  const main = check(a.result);
+  main('9948', 600000, 'Terminal loss (co-owners: enter your share of the amount)',
+    'Terminal losses from positive amounts in Area A column 7 with no property left', from('7', area), left);
+  main('5', 3000000, 'Subtotal', '$36,000.00 minus $6,000.00', from('4'), from('9948'));
+  main('6', 3000000, 'Net income (loss)', '$30,000.00 minus $0.00', from('5'), from('9936'));
+  main('9946', 3000000, 'Your net income (loss)', 'Amount 6 for a sole owner', from('6'));
+  const s3 = check(a.result, undefined, 'Schedule 3');
+  s3('13599', 10500000, 'Total proceeds of disposition', '$85,000.00 + $20,000.00',
+    at('yearAcquired'), from('13', table), at('meetsConditions'), from('16', table));
+  s3('13800', -20000, 'Total gain or loss', '$85,000.00 minus $100,000.00 minus $1,000.00, not below zero = $0.00. $20,000.00 minus $20,000.00 minus $200.00 = -$200.00',
+    from('13599', undefined, 'Schedule 3'), at('capitalCost'), at('sellingExpenses'), at('land.adjustedCostBase'), at('land.sellingExpenses'));
+  expect(a.schedule('19900')).toBe(-10000);
+  absent(a.result, '12700', 'T1');
+  expect(a.t1('12600')).toBe(3000000);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 311473 });
+});
+
+test('selling costs can exceed the original price by up to the land gain transferred', () => {
+  // Calculation A: 80,000 + 5,000 = 85,000. Costs up to 85,000 leave at least zero in Area E.
+  const sale = (sellingExpenses: string) => one({ proceeds: '80000.00', sellingExpenses });
+  const rent = { grossRents: '90000.00' };
+  for (const [cost, net] of [['79999.99', 500001], ['80000.00', 500000], ['80000.01', 499999],
+    ['84999.99', 1], ['85000.00', 0]] as const) {
+    const a = estimate([sale(cost)], rent);
+    expect(a.amount('9928', 'Area E')).toBe(net);
+    expect(a.amount('9948')).toBe(9000000 - net);
+    expect(a.t1('12600')).toBe(net);
+  }
+  expect(run([sale('85000.01')], rent)).toEqual({ status: 'unsupported', reasons: [{
+    field: path + '.sellingExpenses', code: 'RENTAL_SALE_COSTS', cra: 'Guide T4036, Calculation A line 13 and Area E',
+    message: 'Selling costs exceed the building proceeds after any land adjustment. Ask the CRA how to report these costs.',
   }] });
+  expect(run([soldAt('80000.00', { sellingExpenses: '80000.01' })])).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'RENTAL_SALE_COSTS' }],
+  });
+});
+
+const fieldSale = { yearAcquired: 2010, proceeds: '40000.00', adjustedCostBase: '20000.00', outlaysAndExpenses: z,
+  use: 'farm', qualified: 'yes', meetsConditions: true };
+
+test('sale costs above line 13 stop before an unanswered farm gain deduction choice', () => {
+  // Lines 3 less 7 give 20,500 - 20,000 = 500 or 25,500 - 20,000 = 5,500.
+  // Both are below line 12 ($90,000). The first extra cent fails on the building in both cases.
+  const sale = (parcel: typeof land, sellingExpenses: string) =>
+    run([soldAt('500.00', { land: parcel, sellingExpenses })], {}, { farmLandSales: [fieldSale] });
+  expect(sale(flat, '500.01')).toEqual({ status: 'unsupported', reasons: [{
+    field: path + '.sellingExpenses', code: 'RENTAL_SALE_COSTS', cra: 'Form T776, Guide T4036 Chapter 4 and Schedule 3',
+    message: 'Selling costs exceed the price of the building or equipment. Ask the CRA how to report these costs on Form T776.',
+  }] });
+  expect(sale(land, '5500.01')).toEqual({ status: 'unsupported', reasons: [{
+    field: path + '.sellingExpenses', code: 'RENTAL_SALE_COSTS', cra: 'Guide T4036, Calculation A line 13 and Area E',
+    message: 'Selling costs exceed the building proceeds after any land adjustment. Ask the CRA how to report these costs.',
+  }] });
+  for (const costs of ['499.99', '500.00']) expect(sale(flat, costs)).toMatchObject({
+    status: 'invalid', problems: [{ field: 'capitalGainsDeduction' }],
+  });
+  for (const costs of ['5499.99', '5500.00']) expect(sale(land, costs)).toMatchObject({
+    status: 'invalid', problems: [{ field: 'capitalGainsDeduction' }],
+  });
+});
+
+test('a deemed building price with selling costs leaves the land gain that triggers minimum tax', () => {
+  // Building 80,000 + 10,000 moved - 1,000 fees leaves 1,000 loss, covered by rent.
+  // Land 370,769.53 - 10,000 moved - 20,000 ACB - 200 fees = 340,569.53. Half = 170,284.77.
+  // T1: 20,081.25 + 55,534.77 × 26% - 2,338.71 = 32,181.58 after rounding.
+  // T691: (340,569.53 - 177,882) × 20.5% - 1,169.36 = 32,181.58. Next cent gives 32,181.59.
+  // SK428: 18,024.49 + 17,534.77 × 14.5% - 2,046.56 = 18,520.47. Row 68 adds half the excess, rounded.
+  const sale = (proceeds: string) => estimate([one({ proceeds: '80000.00', land: { ...land, proceeds, sellingExpenses: '200.00' } })],
+    { grossRents: '1000.00' });
+  const tie = sale('370769.53');
+  expect(tie.t1('41700')).toBe(3218158);
+  expect(tie.t1('42800')).toBe(1852047);
+  expect(tie.outcome).toEqual({ kind: 'balanceOwing', amount: 5070205 });
+  expect(minimum(tie.result, '340569.53').part5[11]).toBe(0);
+  const a = sale('370769.54');
+  expectMinimumTax(a, 1);
+  expect(a.amount('9948')).toBe(100000);
+  expect(a.t1('12600')).toBe(0);
+  expect(a.schedule('19700')).toBe(34056954);
+  expect(a.t1('12700')).toBe(17028477);
+  check(a.result, 'Part 1', 'T691')('6', 17028477,
+    'Net income from rental and leasing property before CCA and carrying charges (if negative, enter "0") (3)',
+    '$0.00 plus $0.00 plus $340,569.54 times 50% for rental gains, not below zero',
+    from('12600', undefined, 'T1'), from('5', 'Part 1', 'T691'), input(list), rate('capitalGainsInclusionRate'));
+  expect(a.t1('41700')).toBe(3218159);
+  expect(a.t1('42800')).toBe(1852048);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 5070207 });
+});
+
+function saleQuestion(sale: unknown) {
+  const read = checkInput(entries([sale]));
+  if (read.status !== 'supported' || !read.input.rentalIncome?.cca) throw new Error('Expected a sale');
+  return rentalSaleConditions(read.input.rentalIncome.cca.classes[0]!);
+}
+
+const necessary = '- I sold the building in 2025 with the land it stands on and any adjoining land needed to use it.';
+const earlier = '- In the 3 years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4036, Calculation A, line 5 if unsure.';
+const connected = '- No one connected to me sold any of the land needed to use the building in 2025.';
+const help = 'Use Farm land sales only for actual farm land. If no section covers the extra land or a separately depreciable item you sold, answer No. Keep the whole sale for your tax return.';
+const only = '- I entered only the land needed to use the building. I kept separately depreciable items, such as a Class 6 fence, out of the land and building amounts.';
+const split = '- I split the price, cost and selling costs reasonably between that land and any extra land.';
+const covered = '- BrightTax covers the sale of every separately depreciable item I sold, and I entered each item in the section that covers it.';
+const separate = '- If I sold extra land, I entered it separately in a BrightTax section that covers the sale.';
+const refusal = 'If BrightTax has no entry for the extra land or a separately depreciable item you sold, that sale is outside this estimate. If you kept any necessary land or sold it in a different transaction, check with the CRA which building calculation applies. If you answered No for another reason, check that condition before estimating.';
+const limited = "- Class 1. I checked whether the depreciation cost of any item in this class was limited because I got it from a relative, a connected business or anyone else I did not deal with at arm's length, or because I changed how I used it. I checked items I sold and items I kept. None of those limits applies.";
+const classCostHelp = 'Use only your share of the capital cost of every item in this class just before the sale, before depreciation. Include your share of the building you sold, improvements and anything you kept. Leave out land. If you inherited or were given any of these items, confirm the capital cost and depreciation balance that apply to you with the CRA or your tax preparer.';
+const lossCheck = `- Check the land loss rules if you sold at a loss or if moving part of the land price to the building could leave a loss after selling costs. If you are unsure, do the check. Check whether you or an affiliated person bought or had the right to buy the same or identical land from 30 calendar days before through 30 calendar days after the sale.
+- If that happened and any of you still owned it or had that right 30 days after the sale, answer no unless you confirmed an exception in Guide T4037. Affiliated people include your spouse or common-law partner and a company you control.`;
+const ordinary = rentalSaleConditions(true).replace(earlier + '\n', '');
+const chart = help + '\n' + ordinary.replace(' I sold the land with the building.', '\n' + necessary)
+  .replace(/- Only for a land loss[\s\S]+$/, [earlier, connected, only, split, covered, separate].join('\n'));
+const retained = { openingUcc: '30000.00', hasPropertyAtYearEnd: true, classCapitalCost: '50000.00' };
+
+const rentBeforeSale = { grossRents: '100000.00', expenses: { ...expenses, insurance: '490.00' } };
+
+test('check for a superficial loss after line 16 and land selling costs, even on an apparent gain', () => {
+  // $25,000 less $20,000 and $2,000 looks like a $3,000 gain. Line 13 moves $5,000 to the
+  // building. Land loses $2,000 and the building has a $90,000 - ($75,000 - $1,000) loss.
+  const sale = (meetsConditions: boolean) => one({ proceeds: '70000.00', meetsConditions,
+    land: { ...land, sellingExpenses: '2000.00' } });
+  const other = { farmLandSales: [{ ...fieldSale, qualified: 'no', use: 'rental' }] };
+  expect(saleQuestion(sale(true))).toBe(chart + '\n' + lossCheck);
+  expect(run([sale(false)], rentBeforeSale, other)).toMatchObject({
+    status: 'unsupported', reasons: [{ field: path + '.meetsConditions', code: 'RENTAL_SALE_CONDITIONS' }],
+  });
+  // If confirmed, 99,510 - 16,000 + (20,000 - 2,000)/2 = 92,510.
+  // T1: 8,319.38 + 35,135 × 20.5% - 2,338.71. SK428: 5,613.62 + 39,047 × 12.5% - 2,046.56.
+  // A denied loss would add $1,000 × (20.5% + 12.5%) = $330. Stop instead of assuming it.
+  const a = estimate([sale(true)], rentBeforeSale, other);
+  expect(a.amount('16', table)).toBe(2000000);
+  expect(a.amount('9948')).toBe(1600000);
+  expect(a.schedule('13800')).toBe(1800000);
+  expect(a.t1('167')).toBe(2163129);
+  // At $87,000, line 13 is capped at $90,000. The $22,000 left covers $2,000 in fees exactly.
+  for (const sellingExpenses of ['1999.99', '2000.00', '2000.01']) {
+    expect(saleQuestion(one({ proceeds: '87000.00', land: { ...land, sellingExpenses } })))
+      .toBe(sellingExpenses === '2000.01' ? chart + '\n' + lossCheck : chart);
+  }
+});
+
+test('a 50% owner uses their share for the entire class, including the building kept', () => {
+  const rent = { ...rentBeforeSale, ownershipPercent: '50', coOwnerExpenses: z };
+  const sale = (classCapitalCost: string) => soldAt('12000.00', { capitalCost: '20000.00', land },
+    { ...retained, classCapitalCost });
+  expect(rentalSaleHelp.classCapitalCost).toBe(classCostHelp);
+  expect(saleQuestion(sale('40000.00'))).toBe(chart.replace(earlier, limited + '\n' + earlier));
+  // 30 × 20/40 = 15 thousand. $3,000 moves. T1 income = 99,510/2 - 15,000 × 4% + 2,000/2.
+  // 50,155 × (14.5% and 10.5%), round each tax, then subtract 2,338.71 and 2,046.56.
+  const a = estimate([sale('40000.00')], rent);
+  expect(a.amount('9', table)).toBe(1500000);
+  expect(a.amount('13', table)).toBe(1500000);
+  expect(a.t1('167')).toBe(815349);
+  // Entering both owners' cost would give a $7,500 share and no transfer. Taxable income
+  // rises by 3,000/2 - 3,000 × 4% = 1,380. The additional tax is $345.
+  const wrongShare = estimate([sale('80000.00')], rent);
+  expect(wrongShare.amount('9928', 'Area E')).toBe(1200000);
+  expect(wrongShare.t1('167')).toBe(849849);
+});
+
+test('a separately depreciable rental fence cannot be entered as yard proceeds', () => {
+  // Yard alone moves $25,000 - $20,000 = $5,000. Adding a $6,000 fence to the yard
+  // would move $11,000 and cut the $90,000 - $75,000 loss to $9,000.
+  const yard = soldAt('70000.00', { land });
+  expect(saleQuestion(yard)).toBe(chart);
+  expect(estimate([yard], rentBeforeSale).amount('9948')).toBe(1500000);
+  const fence = soldAt('70000.00', { land: { ...land, proceeds: '31000.00' }, meetsConditions: false });
+  expect(run([fence], rentBeforeSale)).toEqual({ status: 'unsupported', reasons: [{
+    field: path + '.meetsConditions', code: 'RENTAL_SALE_CONDITIONS', cra: 'Form T776, Guide T4036 Chapter 4 and Schedule 3',
+    message: 'Only land needed to use the building counts here. BrightTax cannot cover extra land unless another section covers its sale. Check which land you and anyone connected to you sold in 2025 and any earlier gains. Check the sale conditions with the CRA. Keep the sale in your return even if you claimed no depreciation. ' + refusal,
+  }] });
+});
+
+test('the class cost includes a gift or inheritance kept in the pool even when the sale needs no land adjustment', () => {
+  // The $19,000 price covers the recorded share ($30,000 × 30/50 = $18,000).
+  // A limited cost in the pool still needs checking because the price is below the whole balance.
+  expect(rentalSaleHelp.classCapitalCost).toBe(classCostHelp);
+  const sale = soldAt('19000.00', { capitalCost: '30000.00', meetsConditions: false }, retained);
+  expect(run([sale])).toEqual({ status: 'unsupported', reasons: [{
+    field: path + '.meetsConditions', code: 'RENTAL_SALE_CONDITIONS', cra: 'Form T776, Guide T4036 Chapter 4 and Schedule 3',
+    message: 'A limit on the cost of any item in the class, even one you kept, can change the price split. Check the sale conditions with the CRA. Keep the sale in your return even if you claimed no depreciation.',
+  }] });
+});
+
+test('Folio 1.86–1.94 checks use gross price before fees and two different class limits', () => {
+  expect(saleQuestion(sold)).toBe(ordinary); // $116,000 price, $100,000 cost, $90,000 UCC.
+  // No pool. The lesser is UCC in the first case and capital cost in the second.
+  for (const [openingUcc, prices] of [
+    ['90000.00', ['89999.99', '90000.00', '90000.01']],
+    ['110000.00', ['99999.99', '100000.00', '100000.01']],
+  ] as const) {
+    for (const [i, proceeds] of prices.entries()) {
+      expect(saleQuestion(one({ proceeds }, { openingUcc }))).toBe(i === 0 ? chart : ordinary);
+    }
+  }
+  // 1.88 and 1.93 apply even at or below ACB. The apparent land gain can be incomplete.
+  for (const proceeds of ['19999.99', '20000.00', '20000.01']) {
+    expect(saleQuestion(one({ proceeds: '80000.00', land: { ...land, proceeds } }))).toBe(
+      proceeds === '19999.99' ? chart + '\n' + lossCheck : chart);
+  }
+  // UCC of 30,000, 40,000 and 25,000 times 30/50 gives shares of 18,000, 24,000 and 15,000.
+  // The 1.90 check uses the whole UCC or cost if less, even above the calculated share.
+  for (const [openingUcc, additions, prices] of [
+    ['25000.00', '5000.00', ['17999.99', '18000.00', '18000.01', '29999.99', '30000.00', '30000.01']],
+    ['30000.00', '10000.00', ['23999.99', '24000.00', '24000.01', '29999.99', '30000.00', '30000.01']],
+    ['20000.00', '5000.00', ['14999.99', '15000.00', '15000.01', '24999.99', '25000.00', '25000.01']],
+  ] as const) {
+    for (const [i, proceeds] of prices.entries()) {
+      const sale = one({ proceeds, capitalCost: '30000.00' }, { ...retained, openingUcc, additions });
+      const base = i === 0 ? chart : ordinary;
+      const position = i === 0 ? earlier : '- Only for a land loss';
+      expect(saleQuestion(sale)).toBe(i < 4 ? base.replace(position, limited + '\n' + position) : base);
+      // Only the first price gains a cent. All six pay the full $1,000 commission.
+      const a = estimate([sale]);
+      expect(a.result.lines.some(r => r.ref.part === table)).toBe(i === 0);
+      expect(a.amount('9928', 'Area E')).toBe(dollars(proceeds) - 100000 + (i === 0 ? 1 : 0));
+    }
+  }
+  expect(saleQuestion({ ...sold, class: '8', dispositions: [machine] })).toBe(rentalSaleConditions(false));
+});
+
+test('each applicable rental statement needs confirmation, even without a CCA claim', () => {
+  // One shared answer per sale. Each case below assumes just the named point is false or missing.
+  const rent = { grossRents: '60000.00' };
+  const yard = { proceeds: '70000.00', sellingExpenses: z };
+  const pool = { capitalCost: '30000.00', sellingExpenses: z, land: { ...land, proceeds: '30000.00' } };
+  const cases: [string, Fields, Fields][] = [
+    // 1.88. Own half alone would give 20 + (30 - 10) = 40. Both halves give 20 + (60 - 20) = 60.
+    [connected, { proceeds: '20000.00', sellingExpenses: z, land: { ...pool.land, adjustedCostBase: '10000.00' } }, { openingUcc: '80000.00' }],
+    // 1.90. Kept cost limited to 20 instead of 30 makes 30 × 30/50 = 18 instead of 15. No 2 transfer.
+    [limited, { ...pool, proceeds: '16000.00' }, retained],
+    // Sold cost limited to 30 instead of 40 gives 18 instead of 30 × 40/60 = 20. A 1 transfer is missed.
+    [limited, { ...pool, proceeds: '19000.00' }, retained],
+    // 1.93. Needed yard gain 25 - 20 = 5. Extra land 40 - 20 = 20 would wrongly clear all 90 of UCC.
+    [only, { ...yard, land: { ...land, proceeds: '65000.00', adjustedCostBase: '40000.00' } }, {}],
+    // Extra loss 15 - 20 = -5 cancels the apparent gain, hiding a required 5 transfer.
+    [split, { ...yard, land: { ...land, proceeds: '40000.00', adjustedCostBase: '40000.00' } }, {}],
+    [covered, yard, {}],
+    [lossCheck.split('\n')[0]!, { ...yard, land: { ...land, sellingExpenses: '2000.00' } }, {}],
+    [separate, yard, {}],
+    // 1.94. If only excess land sold, main could use 70 + 25 - 20 = 75 and deduct 15.
+    // T4036 B gives 70 + (90 - 70)/2 = 80, loss 10. A retained necessary driveway also needs review.
+    [necessary, yard, {}],
+    [earlier, { ...yard, land: flat }, {}],
+  ];
+  for (const [point, changes, group] of cases) {
+    const sale = (meetsConditions: unknown) => one({ ...changes, meetsConditions }, { ...group, claim: z });
+    const question = saleQuestion(sale(true)).split('\n');
+    expect(question).toContain(point);
+    const reason = [
+      ...question.includes(necessary) ? [
+        'Only land needed to use the building counts here. BrightTax cannot cover extra land unless another section covers its sale.',
+        'Check which land you and anyone connected to you sold in 2025 and any earlier gains.',
+      ] : [],
+      ...point === limited ? ['A limit on the cost of any item in the class, even one you kept, can change the price split.'] : [],
+      'Check the sale conditions with the CRA. Keep the sale in your return even if you claimed no depreciation.',
+      ...question.includes(necessary) ? [refusal] : [],
+    ].join(' ');
+    const field = path + '.meetsConditions';
+    expect(run([sale(false)], rent)).toEqual({ status: 'unsupported', reasons: [{
+      field, code: 'RENTAL_SALE_CONDITIONS', cra: 'Form T776, Guide T4036 Chapter 4 and Schedule 3', message: reason,
+    }] });
+    expect(run([sale(undefined)], rent)).toEqual({ status: 'invalid', problems: [{ field, message: 'Answer yes or no.' }] });
+  }
+});
+
+test('1.93 splits a separately covered rented farm parcel from the yard before Calculation A', () => {
+  // Only the yard can move 25 - 20 = 5 to the 70 building. No building costs.
+  // Extra rented farm land has gain 40 - 20 = 20, or loss 15 - 20 = -5. Include it once on each form.
+  for (const [proceeds, totalLand, gain] of [['40000.00', 6000000, 2000000], ['15000.00', 3500000, -500000]] as const) {
+    const parcel = { yearAcquired: 2010, proceeds, adjustedCostBase: '20000.00', outlaysAndExpenses: z,
+      use: 'rental', qualified: 'no', meetsConditions: true };
+    const a = estimate([soldAt('70000.00', { land })], { grossRents: '60000.00' }, { farmLandSales: [parcel] });
+    expect(a.amount('13', table)).toBe(7500000);
+    expect(a.amount('9948')).toBe(1500000);
+    expect(a.amount('9924', 'Area F')).toBe(totalLand);
+    expect(a.schedule('13599')).toBe(7500000 + totalLand);
+    expect(a.schedule('13800')).toBe(gain);
+  }
 });
 
 test('a pool keeps its balance but a separate class can end', () => {
@@ -552,7 +851,7 @@ test('the person sees sale costs, rent, pooling and holding instructions separat
     proceeds: 'Enter your share of the full sale price, before selling costs and before paying off any mortgage. Include any part the buyer will pay after 2025. Enter the building, land and any equipment separately.',
     openingUcc: 'Use your confirmed balance for the whole class. Leave out land. For a building in its own class that you rented before 2025 with no other adjustments, use your share of the building cost before 2025, without land, less the depreciation you claimed. If you never claimed any, use that building cost. Use zero for a fully depreciated class. If unsure, ask the CRA for the balance.',
     claim: 'Enter zero if nothing was left in the class at year-end or the class has recapture. Otherwise, leave the claim blank for the maximum or choose a smaller amount. Keep every sale even if you choose zero.',
-    classCapitalCost: 'Add the costs before depreciation of all buildings in this pool just before the sale. Include the building you sold and any improvements. Leave out land.',
+    classCapitalCost: classCostHelp,
     hasPropertyAtYearEnd: 'Did you still own anything in this class on December 31, 2025? Count fully depreciated items. Leave out buildings in separate classes. If unsure, check your records before answering.',
     rentalGroup: 'Which rental group does this sale belong to? The first group is 1. For equipment from different groups in one class, check which group should report any recapture or terminal loss.',
     housingUnit: 'Did the building include a housing unit? If unsure, check with the CRA before answering.',
