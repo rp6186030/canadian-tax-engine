@@ -2110,3 +2110,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Recorded Raj's approval of the engine report and his choice to split the long screens. Moved PLAN.md to step 3.
 - Tested: No code changed.
 - Left or unclear: The report describes main at 79a4aa5. Later parts have their own checks and need adding to the report.
+
+### 2026-12-26 13:49 - #254 - Codex gpt-6.3-astra - builder
+- Did: Added T5013 slips for limited and non-active partners, including line 12200, rent, investment income, taxes and CPP. Used the shared loss check and Forms T936, T657 and T691. Checked the CRA forms and guides with 10 ordinary lookups. No new rates.
+- Tested: Both type checks and 5,757 tests passed. A $100 partnership loss tipped the example into minimum tax by one cent. A $99 loss did not. I tried 1,176 pairs of large entries without a crash.
+- Left or unclear: Only the expected line 12200 coverage test failed. Independent returns and review are pending. Earlier partnership loss claims still stop. If a CCA claim fits only before subtracting box 212, check with the CRA.
