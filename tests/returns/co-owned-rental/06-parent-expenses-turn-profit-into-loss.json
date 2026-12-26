@@ -2915,8 +2915,8 @@
     {
       "form": "CCB",
       "line": "Annual",
-      "amount": "6082.32",
-      "working": "Add the 12 monthly amounts for July 2026 to June 2027."
+      "amount": "6082.39",
+      "working": "Average the 12 annualized amounts from CCB row 20. Each is 6,883.00 less the 800.61 reduction."
     },
     {
       "form": "CCB",
