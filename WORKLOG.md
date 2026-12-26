@@ -1793,3 +1793,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for joint investments (#227).
 - Tested: My own seed 777501 gave no differences on 551 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5277 tests passed.
 - Left or unclear: Nothing.
+### 2026-12-25 19:42 - #234 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the 2025 CRA forms. The examples cover both sides of spousal RRSP and RRIF withdrawals, prior attribution, child benefits and a widowed senior. The README follows the contributions by year and shows zero minimum tax in all six cases.
+- Tested: A separate exact-arithmetic script checked 743 return amounts, four counts, 327 benefit amounts and 102 T691 table cells. The two pairs of partner returns reconcile. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the saved returns with the engine when the spousal plan work is integrated.
