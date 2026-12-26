@@ -103,9 +103,51 @@ let page = '0',
   errors = {},
   stop = '',
   editing = false;
+// Screen labels only. Never mix these into the answers or the generated fixtures.
+let displayNames = {};
+const sampleNames = {
+  '04-middle': { first: 'Priya', last: 'Shah' },
+  'benefits/03-couple-three-children': {
+    first: 'Maya',
+    last: 'Reed',
+    partner: 'Alex',
+    child0: 'Sam',
+    child1: 'Jo',
+    child2: 'Robin',
+  },
+  'pension-split/01-age-70-maximum': { first: 'Louise', last: 'Roy', partner: 'René' },
+  'co-owned-rental/02-spouse-half-own-interest': { first: 'Lee', last: 'Park', partner: 'Jamie' },
+};
+const person = (key) => displayNames[key]?.trim() || '';
+const fullName = () => [person('first'), person('last')].filter(Boolean).join(' ');
+function nameField(key, label) {
+  return `<div class="control"><div class="field"><label for="person-${key}"><b>${label}</b> (optional)</label>
+    <span class="input"><input id="person-${key}" data-person="${key}" type="text" autocomplete="off" spellcheck="false" autocapitalize="words" aria-describedby="privacy-${key}" value="${escapeText(displayNames[key])}"></span>
+    <small id="privacy-${key}">Used only to label your estimate. It stays on this device.</small></div></div>`;
+}
+function caption(key, fallback) {
+  const text = key === 'estimate' ? estimateLabel() : person(key) || fallback;
+  return `<span data-caption="${key}" data-fallback="${fallback}">${escapeText(text)}</span>`;
+}
+const estimateLabel = () => (fullName() ? fullName() + '’s 2025 estimate' : '2025 estimate');
+const childLabel = (i) => person('child' + i) || 'Child ' + (Number(i) + 1);
+function stepLabel(id) {
+  if (id === 'partner') return caption('partner', steps[id]);
+  if (id === 'partnerTransfers') return 'Transfers from ' + caption('partner', 'your partner');
+  return steps[id];
+}
+function updateName(key, value) {
+  displayNames[key] = value;
+  for (const el of app.querySelectorAll('[data-caption]')) {
+    const id = el.dataset.caption;
+    el.textContent = id === 'estimate' ? estimateLabel() : person(id) || el.dataset.fallback;
+  }
+  if (page === 'benefits') showPart(currentPart);
+}
 function reset(index) {
   seenAnswers.clear();
   sample = examples[index];
+  displayNames = sample ? { ...(sampleNames[sample.path] ?? { first: 'Jordan', last: 'Chen' }) } : {};
   values = {};
   selected = new Set();
   counts = {};
@@ -281,6 +323,8 @@ function about() {
   const ask = (k) => field(k, k, fields[k], prompts.about['PARTNER_QUESTIONS.' + k]);
   return (
     heading('About you', 'Start with your situation in 2025.') +
+    `<div class="grid">${nameField('first', 'First name')}${nameField('last', 'Last name')}</div>
+    <p>You don't need your SIN here. You'll use it when you file.</p>` +
     `<div class="grid">${field('birthYear', 'Birth year', 'number')}${field(
       'birthMonth',
       'Birth month',
@@ -297,7 +341,11 @@ function about() {
 }
 function picker() {
   return (
-    heading('Your slips and claims', 'Select what applies to you. You can continue without a T4.') +
+    heading(
+      'Your slips and claims',
+      (fullName() ? 'Hi, ' + escapeText(person('first') || person('last')) + '! ' : '') +
+        'Select what applies to you. You can continue without a T4.',
+    ) +
     `<label class="field"><b>Find a slip or claim</b><input type="search" placeholder="Try T4, tuition or rent"></label><p role="status" id="picked"></p><div id="list">` +
     Object.entries(groups)
       .map(([group, items]) =>
@@ -752,13 +800,13 @@ function renderFields(path, type) {
         Array.from(
           { length: n },
           (_, i) =>
-            `<button type="button" data-go="child:${path}:${i}" aria-pressed="${i === shown}">Child ${i + 1}</button>`,
+            `<button type="button" data-go="child:${path}:${i}" aria-pressed="${i === shown}">${caption('child' + i, 'Child ' + (i + 1))}</button>`,
         ).join('') +
         '</div>'
       : '';
     const rows = Array.from({ length: n }, (_, i) => {
       const body = renderFields(path + '.' + i, type.repeat);
-      return `<section ${child && i !== shown ? 'hidden' : ''}><div class="row"><h2>${pretty(noun)} ${i + 1}${child ? ' of ' + n : ''}</h2>${i === n - 1 && (i || k === 'children') ? btn('Remove', 'remove:' + path) : ''}</div>${body}</section>`;
+      return `<section ${child && i !== shown ? 'hidden' : ''}><div class="row"><h2>${noun === 'child' ? caption('child' + i, 'Child ' + (i + 1)) : pretty(noun) + ' ' + (i + 1)}</h2>${i === n - 1 && (i || k === 'children') ? btn('Remove', 'remove:' + path) : ''}</div>${noun === 'child' ? nameField('child' + i, 'First name') : ''}${body}</section>`;
     }).join('');
     return (
       wording(path, prompt) +
@@ -895,7 +943,12 @@ function entry() {
         : points(text)[0];
     help.push(detail(escapeText(title), guidance(key, points(text).slice(title === points(text)[0] ? 1 : 0))));
   }
-  return heading(titles[page]) + (help.length ? detail('Questions and instructions', help.join('')) : '') + body;
+  return (
+    heading(stepLabel(page)) +
+    (page === 'partner' ? nameField('partner', 'First name') : '') +
+    (help.length ? detail('Questions and instructions', help.join('')) : '') +
+    body
+  );
 }
 function visibleGroups() {
   const active = new Set([...selected, 'always']);
@@ -955,7 +1008,8 @@ function visibleGroups() {
 function scopePage() {
   const groups = visibleGroups();
   const pages = [];
-  for (const { title, ids } of groups) {
+  for (const { title: original, ids } of groups) {
+    const title = person('partner') ? original.replace(/your partner/i, () => person('partner')) : original;
     const questions = ids
       .map((id) =>
         id === 'selfEmployment' ? businessChecks() : field('scope.' + id, '', 'boolean', checks[id].ask),
@@ -963,7 +1017,7 @@ function scopePage() {
       .join('');
     const group =
       '<section class="scope-group"><h2>' +
-      title +
+      escapeText(title) +
       '</h2>' +
       questions +
       (ids.length > 1 ? btn('None of these apply to me', 'none:' + ids[0], 'outline') : '') +
@@ -978,13 +1032,14 @@ function scopePage() {
     heading(
       'Remaining questions',
       'Answer each question or choose “None of these apply to me” for a whole group.',
-    ) + pages.map(({ title, body }) => panel(title, body.replace('<h2>' + title + '</h2>', ''))).join('')
+    ) +
+    pages.map(({ title, body }) => panel(title, body.replace('<h2>' + escapeText(title) + '</h2>', ''))).join('')
   );
 }
 function review() {
   return (
     heading(
-      'Check entries',
+      fullName() ? 'Check entries for ' + escapeText(fullName()) : 'Check entries',
       sample
         ? 'Your fixed example is unchanged by edits.'
         : 'Choose an example next. Your entries will not be calculated.',
@@ -1013,10 +1068,10 @@ function review() {
                       key === id ||
                       (id === 'farmLandSales' && key.startsWith('capitalGainsDeduction.'))),
               );
-        return `<section><div class="row"><h2>${steps[id]}</h2>${btn('Edit', 'edit:' + id)}</div>${
+        return `<section><div class="row"><h2>${stepLabel(id)}</h2>${btn('Edit', 'edit:' + id)}</div>${
           id === 'pick'
             ? [...selected]
-                .map((k) => titles[k])
+                .map(stepLabel)
                 .concat(
                   Object.keys(topics)
                     .filter((k) => values[k] === 'true')
@@ -1037,7 +1092,9 @@ function review() {
                                 /^\d{4}$/.test(k) && id === 'farming'
                                   ? 'Line ' + k
                                   : /^\d+$/.test(k)
-                                    ? '#' + (Number(k) + 1)
+                                    ? /^(dependentChildren|benefits\.children)\.\d+\./.test(key)
+                                      ? escapeText(childLabel(k))
+                                      : '#' + (Number(k) + 1)
                                     : pretty(k),
                               )
                               .join(' · '),
@@ -1086,13 +1143,14 @@ function result() {
   const amount = (id) => lines.find((l) => l.form === 'T1' && l.line === id)?.amount;
   const balance = amount('167');
   return (
-    `<div class="kicker">Fixed example · ${title}</div>` +
+    `<div class="kicker">Sample · ${title}</div>` +
     heading(
-      balance === '0.00'
-        ? 'No refund or balance owing'
-        : balance.startsWith('-')
-          ? 'Estimated refund'
-          : 'Estimated balance owing',
+      (fullName() ? escapeText(estimateLabel()) + '<br>' : '') +
+        (balance === '0.00'
+          ? 'No refund or balance owing'
+          : balance.startsWith('-')
+            ? 'Estimated refund'
+            : 'Estimated balance owing'),
     ) +
     `<div class="total">${dollars(balance.replace('-', ''))}</div>${disclaimer}${minimumResult(lines)}<h2>How it adds up</h2>` +
     ['42000', '42100', '42800', '43500', '43700', '44800', '45000', '48200']
@@ -1144,11 +1202,11 @@ function draw(focus) {
   app.innerHTML =
     page === '0'
       ? body
-      : `<div class="layout"><aside><div class="kicker">2025 estimate</div>${index < 0 ? '' : path.map((id, i) => `<div class="step" ${id === page ? 'aria-current="step"' : ''}><span>${i + 1}</span>${steps[id]}</div>`).join('')}</aside><form autocomplete="off" novalidate>${index < 0 ? '' : `<div class="mobile">Step ${index + 1} of ${path.length} · ${steps[page]}</div>`}${sample && !end && index >= 0 ? `<p class="notice">Fixed example · ${sample.title}</p>` : ''}${summary}${body}${index < 0 ? btn('← Home', '0') : nav}</form></div>`;
+      : `<div class="layout"><aside><div class="kicker">${caption('estimate', '2025 estimate')}</div>${index < 0 ? '' : path.map((id, i) => `<div class="step" ${id === page ? 'aria-current="step"' : ''}><span>${i + 1}</span>${stepLabel(id)}</div>`).join('')}</aside><form autocomplete="off" novalidate>${index < 0 ? '' : `<div class="mobile">Step ${index + 1} of ${path.length} · ${stepLabel(page)}</div>`}${sample && !end && index >= 0 ? `<p class="notice">Sample · ${sample.title}</p>` : ''}${summary}${body}${index < 0 ? btn('← Home', '0') : nav}</form></div>`;
   syncConfirmations();
   prepareParts();
   if (page === 'pick') updatePicker();
-  document.title = app.querySelector('h1').textContent + ' · BrightTax';
+  document.title = (steps[page] || '2025 estimate') + ' · BrightTax';
   if (focus) {
     const target = document.getElementById(focus) || document.getElementById(focus + 'true');
     if (target) {
@@ -1343,6 +1401,12 @@ document.addEventListener('click', (event) => {
         ? 0
         : 1);
     counts[id] = n + (op === 'add' ? 1 : -1);
+    if (
+      op === 'remove' &&
+      ['dependentChildren', 'benefits.children'].includes(id) &&
+      Math.max(counts.dependentChildren || 0, counts['benefits.children'] || 0) < n
+    )
+      delete displayNames['child' + (n - 1)];
     childrenShown[id] = Math.max(0, counts[id] - 1);
     if (op === 'remove')
       for (const source of [values, counts])
@@ -1405,6 +1469,7 @@ document.addEventListener('click', (event) => {
 });
 app.addEventListener('submit', (e) => e.preventDefault());
 app.addEventListener('input', ({ target: t }) => {
+  if (t.dataset.person) return updateName(t.dataset.person, t.value);
   if (t.type === 'search') return updatePicker();
   if (['pick', 'topic'].includes(t.dataset.kind)) {
     delete values.pickedAll;

@@ -10,10 +10,10 @@ function showPart(index, focus = false) {
   const active = parts[currentPart];
   for (const step of parts) step.hidden = step !== active;
   const title = app.querySelector('h1');
-  title.textContent = active.dataset.panel;
+  title.textContent = active.dataset.panel.replace(/^Child (\d+) · /, (_, n) => childLabel(n - 1) + ' · ');
   document.getElementById('part-count').textContent =
     steps[page] + ' · Step ' + (currentPart + 1) + ' of ' + parts.length;
-  document.title = title.textContent + ' · BrightTax';
+  document.title = steps[page] + ' · BrightTax';
   if (focus) {
     window.scrollTo(0, 0);
     title.focus({ preventScroll: true });
@@ -376,7 +376,8 @@ function benefitChildren() {
     return (
       panel(
         title + 'Birth and custody',
-        row(['birthYear', 'birthMonth', 'sharedCustody', 'birthdayOnFirst']) +
+        nameField('child' + i, 'First name') +
+          row(['birthYear', 'birthMonth', 'sharedCustody', 'birthdayOnFirst']) +
           (i === n - 1 ? btn('Remove child', 'remove:' + name) + add : ''),
       ) +
       panel(title + 'Child benefit', row(['ccb', 'disabilityTaxCredit'])) +

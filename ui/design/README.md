@@ -2,6 +2,8 @@
 
 Open [index.html](index.html) directly. Choose **View samples → Senior farmer who sold two parcels → Walk through**. Then try **Retiree with U.S. Social Security, OAS and CPP**. **Get started** opens a blank walkthrough. Use invented data only. Reload to clear it.
 
+First and last names are optional. A single name in either field works. Partner and child first names label the family steps. Use the same child order for dependants and benefits. Names appear on the review and the printed estimate. They live only in screen memory and stay out of engine answers, snapshots, links and the page address. Samples use invented names.
+
 The browser reads only the local snapshot. Changes demonstrate the screens and never alter a fixed result. The picker follows the 2025 Saskatchewan coverage on main. Other provinces stop before entry. Engine integration awaits #12.
 
 See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The nineteen examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.

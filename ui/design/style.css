@@ -225,7 +225,7 @@ aside {
   margin-top: 24px;
   color: var(--muted);
 }
-.step span {
+.step > span:first-child {
   display: grid;
   place-items: center;
   width: 32px;
@@ -239,7 +239,7 @@ aside {
   font-weight: 700;
   color: var(--green);
 }
-[aria-current] span {
+[aria-current] > span:first-child {
   background: var(--green);
   color: white;
 }
@@ -783,4 +783,17 @@ form:has(#part-count) .mobile { display: none; }
   form:has(#part-count) h1 { font-size: 31px; }
   form .notice { padding: 12px; }
   form .bottom { margin-top: 20px; }
+}
+
+.input input[data-person] {
+  text-align: left;
+}
+[data-caption],
+h1, h2, .lead, .row, .child-switch button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+[data-caption='estimate'] {
+  text-transform: none;
+  letter-spacing: normal;
 }

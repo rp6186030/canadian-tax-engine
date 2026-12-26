@@ -310,3 +310,18 @@ test('each split property and pension input has a reachable labelled control', (
     if (page === 'farmLandSales') verify(run('fields.capitalGainsDeduction'), 'capitalGainsDeduction');
   }
 });
+
+test('optional labels stay separate from engine answers and render as text', () => {
+  const run = renderContext();
+  run(
+    "reset(1); updateName('first', 'Éli <img src=x>'); updateName('last','');updateName('partner','A&B');updateName('child0','<Sam>')",
+  );
+  assert(!run('JSON.stringify([values,preview])').includes('Éli'));
+  assert(!run('about()+picker()+review()+result()').includes('<img src=x>'));
+  assert.match(run('review()'), /A&amp;B/);
+  assert.match(run("page='dependentChildren';entry()"), /&lt;Sam>/);
+  assert.match(run('result()'), /Éli &lt;img src=x>’s 2025 estimate/);
+  assert.equal(run('reset();fullName()'), '');
+  assert.equal(run('childLabel(0)'), 'Child 1');
+  assert.equal(run('estimateLabel()'), '2025 estimate');
+});
