@@ -1664,3 +1664,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for T4A fees reported in an earlier year (#217).
 - Tested: My own seed 777461 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5173 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 19:08 - #227 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan joint investment returns from the printed 2025 CRA forms. Showed the whole amounts, the two owners’ shares and the T691 proof for each return.
+- Tested: A separate integer-cent script checked 955 return amounts, five counts, 330 benefit amounts, 102 T691 table cells and all six ownership reconciliations. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
