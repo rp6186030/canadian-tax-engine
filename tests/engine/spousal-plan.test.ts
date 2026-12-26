@@ -210,6 +210,23 @@ test.each(['separated', 'divorced', 'widowed', 'single'])('no current partner (%
   expect(estimate({ ...fields, ...slips(true) })).toEqual(estimate({ ...fields, ...slips(false) }));
 });
 
+test('a withdrawal from a plan funded only by a former partner stays with the slip holder', () => {
+  // Only the former partner paid into this plan. The current partner paid
+  // $5,000 into a different plan in 2024. No withdrawal there means no T2205.
+  const former = rsp('6000.00', { spousal: false });
+  const { result } = estimate({ t4rspSlips: [former] });
+  expect(moneyAt(result, t1('12900'))).toBe(600000);
+  expect(result.lines.some(l => l.ref.form === 'T2205')).toBe(false);
+
+  // With a $100 withdrawal from the other plan, only that $100 reaches
+  // T2205 line 1. Line 10 takes the lesser of $100 and $5,000.
+  const bothPlans = estimate({ t4rspSlips: [former, rsp('100.00')],
+    spousalPlan: plan(paid(zero, { contributions2024: '5000.00' })) });
+  expect(moneyAt(bothPlans.result, form('1'))).toBe(10000);
+  expect(moneyAt(bothPlans.result, form('10'))).toBe(10000);
+  expect(moneyAt(bothPlans.result, t1('12900'))).toBe(600000);
+});
+
 test('blank and zero forms, zero contributions, minimum, regular annuity and registered plan withdrawals', () => {
   const empty = plan(paid(zero), { meetsConditions: false });
   expect(estimate({ spousalPlan: empty, t4rspSlips: [rsp(zero, { meetsConditions: false })], t4rifSlips: [rif(null, null)] })).toEqual(estimate({}));
@@ -246,7 +263,8 @@ test('both returns, the slip holder keeps all withholding and the contributor re
       { code: 'SPOUSAL_PLAN_INCOME_CHECK', field: 'partner.netIncome', cra: null,
         message: 'On each return, use the other person’s line 23600 after Form T2205 and any pension split. Check any credits you transfer using those updated returns.' },
       { code: 'SPOUSAL_PLAN_COPY', field: 'spousalPlan', cra: null,
-        message: 'Both of you must keep a copy of Form T2205 if filing electronically. Attach a copy to each paper return.' },
+        message: 'Both of you must keep a copy of Form T2205 if filing electronically. Attach a copy to each paper return.' +
+          (answer === holder ? ' Your partner must report line 10 on line 12900, and line 21 on line 11500 if they were 65 or older at year-end or on line 13000 otherwise.' : '') },
       { code: 'SPOUSAL_PLAN_REFUND', field: 'spousalPlan', cra: null,
         message: 'If the contributor reports money they paid in and never deducted, check Form T746 for a possible deduction on line 23200. This estimate leaves it out.' },
     ]);
@@ -278,6 +296,23 @@ test.each([['84454.03', 0], ['84454.04', 1]] as const)('D1 p2 OAS recovery with 
 });
 
 const giving = { role: 'transferring', monthsTogether: 12, splitAmount: '500.00', meetsConditions: true };
+test('at 64 a pension split leaves all tax withheld on a shared RRIF with the slip holder', () => {
+  // T2205 moves the lesser of $8,000 and $3,000. The remaining $9,000
+  // goes on 13000. Only the $30,000 pension reaches T1032 line 17.
+  // Line 36 transfers $3,000 × $5,000 / $30,000 = $500 of tax.
+  // T1 line 43700 keeps $3,000 + $800 − $500 = $3,300.
+  const { result } = estimate({ birthYear: 1961, pensionSplit: { ...giving, splitAmount: '5000.00' },
+    t4aSlips: [{ box016: '30000.00', box022: '3000.00', hasOtherBoxes: false }],
+    t4rifSlips: [rif('12000.00', '8000.00', { box28: '800.00' })],
+    spousalPlan: plan(paid(zero, { contributions2024: '3000.00' })) });
+  expect(moneyAt(result, form('21'))).toBe(300000);
+  expect(moneyAt(result, form('22'))).toBe(900000);
+  expect(moneyAt(result, t1('13000'))).toBe(900000);
+  expect(moneyAt(result, t1('11500'))).toBe(3000000);
+  expect(['17', '35', '36'].map(line => moneyAt(result, { form: 'T1032', line }))).toEqual([3000000, 300000, 50000]);
+  expect(moneyAt(result, t1('43700'))).toBe(330000);
+});
+
 test('T1032 starts with the retained or copied share and includes only the tax on eligible slips', () => {
   // Eligible $1,000 each time. T1032 gives half. Receiving another $200
   // instead adds it to the holder’s pension and adds $20 to their withholding.
@@ -394,8 +429,9 @@ test('a fully attributed slip is excluded before checking the income total', () 
 test('questions follow the slip flags, calendar years and both roles on T2205 pages 1 and 2', () => {
   expect(SPOUSAL_PLAN_QUESTIONS).toEqual({
     spousal: `Is this a spousal or common-law partner plan? Check each slip, even if you no longer have a partner.
-- On a T4RSP, answer yes if box 24 says yes or box 36 is filled in.
-- On a T4RIF, answer yes if box 26 says yes or box 32 is filled in.
+- If you have a current partner, answer yes only if they paid into this plan or money was moved here from a plan they paid into. If only a former partner paid in, answer no even if the boxes below say yes.
+- Otherwise, on a T4RSP, answer yes if box 24 says yes or box 36 is filled in.
+- Otherwise, on a T4RIF, answer yes if box 26 says yes or box 32 is filled in.
 - Never enter a SIN or account number. If unsure, check with the issuer before continuing.`,
     box24: 'For a spousal T4RIF, enter box 24 or leave it blank if empty. It shows the amount above the minimum. Enter all of box 16 as printed. It already includes box 24. If unsure, ask the issuer.',
     received: `If you have no current spouse or common-law partner, skip these contribution questions.
@@ -408,6 +444,7 @@ Do you have an amount above zero in box 22 of a spousal T4RSP or box 24 of a spo
     prior: `If all three contributions are zero, skip this step. Otherwise, did your current partner report any of your withdrawals as their income for 2023 or 2024? If no, skip this step.
 - How much of their 2021 and 2022 contributions to your plans was left at the start of 2023? Enter each year separately. Subtract amounts already counted as their income, oldest contributions first.
 - How much of your withdrawals did they report for 2023 and for 2024? Include both RRSP and RRIF amounts. Enter each year separately.
+- If you lost an earlier Form T2205, your partner’s 2023 and 2024 returns include the amounts they reported.
 - Enter 0.00 for zero. If unsure, check the earlier Forms T2205 and receipts with your partner before continuing.`,
     copied: `Did your current partner take money out of a spousal plan in 2025? Check even if you got no slip. Skip this step if you have no current partner.
 - If you paid into any of their RRSPs in 2023, 2024 or 2025, check whether they need Form T2205. Regular RRSP annuity payments and the RRIF minimum alone do not need it.

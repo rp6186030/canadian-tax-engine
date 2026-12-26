@@ -1865,3 +1865,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Removed T1 line 12900 from return 03. The recipient has no RRSP withdrawal income to report after T2205 row 10 allocates the full withdrawal to the partner. T2205 row 11 shows $0.00.
 - Tested: All 29 format tests passed. Checked that the fixture diff removes only T1 line 12900.
 - Left or unclear: The engine comparison remains for integration.
+
+### 2026-12-25 20:05 - #234 - Codex GPT-6.3 Astra - builder
+- Did: Joined the home and rental sale changes. Allowed pension splitting before age 65 when a spousal RRIF has tax withheld. Clarified who paid into the plan, which transfers count, what the partner reports and where to check earlier amounts.
+- Tested: Both type checks and all 5,449 tests passed with npm test. Added cases for age 64 and a plan funded only by a former partner. No existing expected amount changed.
+- Left or unclear: Review of the fixes is pending. The withholding check still stops affected pension splits at 65 or older.

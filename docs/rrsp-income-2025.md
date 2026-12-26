@@ -17,7 +17,7 @@ Check the [LLP total of $20,000 per participation period](https://www.canada.ca/
 
 The checklist leaves the address comparison on line 25900 to the person filing. Line 26400 stays blank because only the person filing can be the student in this version. The separate contribution question still checks Part A exclusions. Transfers on Part C line 24640 are outside coverage.
 
-BrightTax stops for T4RSP amounts in 18, 20, 34, 35, 37 or 40 and brackets in 28. For yes in 24 or an entry in 36, mark the slip as spousal. [Form T2205](spousal-plan-2025.md) can change how much of box 22 goes on 12900. A spousal box 26 needs separate review. A box 22 refund deduction on line 23200 also stops the estimate. See [Federal Worksheet, line 31400 row 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) for the under-65 exception for an annuity received because a spouse or partner died. BrightTax refuses that case.
+BrightTax stops for T4RSP amounts in 18, 20, 34, 35, 37 or 40 and brackets in 28. For yes in 24 or an entry in 36, mark the slip as spousal. With a current partner, leave it unmarked if only a former partner paid into that plan. [Form T2205](spousal-plan-2025.md) can change how much of box 22 goes on 12900. A spousal box 26 needs separate review. A box 22 refund deduction on line 23200 also stops the estimate. See [Federal Worksheet, line 31400 row 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) for the under-65 exception for an annuity received because a spouse or partner died. BrightTax refuses that case.
 
 ## Other calculations
 

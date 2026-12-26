@@ -1,6 +1,7 @@
 // T2205 E (25), pages 1–2. See docs/spousal-plan-2025.md.
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
+import { seniorBirthYear } from '../input/sections/seniors';
 import { contributionKeys, hasContributions, priorUse } from '../input/sections/spousalPlan';
 import { INCOME_BOXES } from '../input/sections/t4rsp';
 import type { SupportedTaxInput } from '../input/types';
@@ -86,7 +87,7 @@ export function spousalForm(input: SupportedTaxInput, lines: ResultLine[] = []):
     const moved = lesser('21', 'Enter the amount from line 16 or line 19, whichever is less. If your spouse or common-law partner was 65 or older at the end of the year you indicated above, they must report this amount on line 11500 of their income tax and benefit return for that year. Otherwise, your spouse or common-law partner reports it on line 13000.', sixteen, nineteen);
     shares.rrif = minus('22', 'Line 20 minus line 21. If you were 65 or older at the end of the year you indicated above, report this amount on line 11500 of your own income tax and benefit return for that year. Otherwise, report it on line 13000.', twenty, moved);
     const split = input.pensionSplit;
-    if (moved.amount && split?.role === 'transferring' && split.splitAmount && input.t4rifSlips.some(s => s.spousal && s.box24 && s.box28)) {
+    if (moved.amount && input.birthYear <= seniorBirthYear && split?.role === 'transferring' && split.splitAmount && input.t4rifSlips.some(s => s.spousal && s.box24 && s.box28)) {
       throw new UnsupportedError({ code: 'SPOUSAL_RRIF_SPLIT', field: 'pensionSplit', cra: 'Form T1032, line 35',
         message: 'Part of your RRIF income goes to your partner on Form T2205. Form T1032 does not say how to divide the tax deducted on that slip for pension splitting. Check with the CRA.' });
     }

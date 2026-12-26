@@ -7,8 +7,9 @@ import type { TaxInput } from '../types';
 export const SPOUSAL_PLAN_QUESTIONS = {
   spousal: [
     'Is this a spousal or common-law partner plan? Check each slip, even if you no longer have a partner.',
-    '- On a T4RSP, answer yes if box 24 says yes or box 36 is filled in.',
-    '- On a T4RIF, answer yes if box 26 says yes or box 32 is filled in.',
+    '- If you have a current partner, answer yes only if they paid into this plan or money was moved here from a plan they paid into. If only a former partner paid in, answer no even if the boxes below say yes.',
+    '- Otherwise, on a T4RSP, answer yes if box 24 says yes or box 36 is filled in.',
+    '- Otherwise, on a T4RIF, answer yes if box 26 says yes or box 32 is filled in.',
     '- Never enter a SIN or account number. If unsure, check with the issuer before continuing.',
   ].join('\n'),
   box24: 'For a spousal T4RIF, enter box 24 or leave it blank if empty. It shows the amount above the minimum. Enter all of box 16 as printed. It already includes box 24. If unsure, ask the issuer.',
@@ -25,6 +26,7 @@ export const SPOUSAL_PLAN_QUESTIONS = {
     'If all three contributions are zero, skip this step. Otherwise, did your current partner report any of your withdrawals as their income for 2023 or 2024? If no, skip this step.',
     '- How much of their 2021 and 2022 contributions to your plans was left at the start of 2023? Enter each year separately. Subtract amounts already counted as their income, oldest contributions first.',
     '- How much of your withdrawals did they report for 2023 and for 2024? Include both RRSP and RRIF amounts. Enter each year separately.',
+    '- If you lost an earlier Form T2205, your partner’s 2023 and 2024 returns include the amounts they reported.',
     '- Enter 0.00 for zero. If unsure, check the earlier Forms T2205 and receipts with your partner before continuing.',
   ].join('\n'),
   copied: [
@@ -98,7 +100,8 @@ export const spousalPlan: Section<Plan | null> = {
     { code: 'SPOUSAL_PLAN_INCOME_CHECK', field: 'partner.netIncome',
       message: 'On each return, use the other person’s line 23600 after Form T2205 and any pension split. Check any credits you transfer using those updated returns.' },
     { code: 'SPOUSAL_PLAN_COPY', field,
-      message: 'Both of you must keep a copy of Form T2205 if filing electronically. Attach a copy to each paper return.' },
+      message: 'Both of you must keep a copy of Form T2205 if filing electronically. Attach a copy to each paper return.' +
+        (plan && hasContributions(plan.received) ? ' Your partner must report line 10 on line 12900, and line 21 on line 11500 if they were 65 or older at year-end or on line 13000 otherwise.' : '') },
     { code: 'SPOUSAL_PLAN_REFUND', field,
       message: 'If the contributor reports money they paid in and never deducted, check Form T746 for a possible deduction on line 23200. This estimate leaves it out.' },
   ],
