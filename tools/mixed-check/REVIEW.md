@@ -1,5 +1,25 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #250 Farm land, integration checkpoint
+
+The join of round 36 with the farm-land branch is `0f39f1e`. Both work
+logs were retained. The first oracle pass agrees with all 599 hand-worked
+returns and 73,501 values. Both type checks and all 5,702 npm tests passed
+on the join. The targeted smoke run exposed an integration conflict.
+The full seeds and remaining mixed-run differences await resolution.
+
+In the directed cross-feature return the U.S. Social Security pension
+is $100.00, the qualified land gain is $100.00 ($50.00 taxable), and
+the rental loss is $85.01. The engine shows $64.99 on line 23600,
+$50.00 on 25400, $15.00 on 25600, $65.00 on 25700 and zero on 26000.
+The last two amounts follow T1. Form T1A Part 2 amount A is $150.00.
+Amount B is $150.01, including the rental loss and both deductions.
+Amount G is therefore $0.01, which requires the rental non-capital
+loss carryover stop. With a rental loss of $85.00, G is zero and
+the estimate can proceed. The engine's 25400 claim check omits the
+treaty deduction and its later loss-column calculation omits 25400.
+[Form T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
 ## December 26, 2026 · #251 Foreign pensions
 
 Reviewed `1861346` before integration. The oracle uses the agreed

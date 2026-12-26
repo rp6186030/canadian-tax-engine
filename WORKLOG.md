@@ -2030,3 +2030,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan farm land returns from the 2025 CRA forms. Wrote out the parcel sales, the three deduction limits, the Saskatchewan credit note, and the two minimum tax calculations through federal and Saskatchewan tax.
 - Tested: npm ci, both type checks and all 29 format tests passed. The format test checks the top-level returns. A separate integer-cent script checked the six new files directly, including 1,605 amounts and six CPP month counts.
 - Left or unclear: The returns are ready for the builder's engine comparison. The Saskatchewan farm and small business credit is outside the calculation scope.
+
+### 2026-12-26 13:16 - #250 - Codex - reviewer checkpoint
+- Did: Joined round 36 and the farm-land branch, retained both work logs, and drafted the independent Schedule 3, T657, T936, T1 and T691 checks.
+- Tested: The oracle agrees with 599 hand-worked returns and 73,501 values. Both type checks and all 5,702 npm tests passed on the join. The mixed smoke run found a one-cent T1A carryover when the engine still gives an estimate.
+- Left or unclear: The loss check needs both 25400 and the treaty part of 25600. Paused for the coordinator before the two full seeds and the rest of the mixed-run triage.

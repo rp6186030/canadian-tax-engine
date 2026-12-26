@@ -6,7 +6,7 @@ from random import Random
 
 from benefits import CCB_LOWER, CCB_UPPER, CGEB_PHASE_IN, CGEB_PHASE_OUT
 from oracle import (AGRI_ALLOWABLE_LINES, AGRI_INCOME_LINES, AGRI_OTHER_LINES,
-                    BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, FARM_EXPENSE_LINES, FARM_INCOME_LINES,
+                    BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, FARM_EXPENSE_LINES, FARM_INCOME_LINES, FARM_LAND_HISTORY_GAINS,
                     GST_FIELDS, LIMITS,
                     DIVIDEND_BOXES, JOINT_SLIP_CODES, RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, T5_AMOUNTS,
                     Ledger, Refusal, boxes, business_investment_loss,
@@ -28,7 +28,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
          "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP",
-         "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension")
+         "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension", "farm land sale")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -2690,6 +2690,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         if sample_t3(inputs, index, t3_slips):
             parts.append("T3")
         sample_joint_investments(inputs, parts, index)
+        sample_farm_land(inputs, parts, index)
         sample_net_capital_losses(inputs, parts, index, net_capital_losses)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
@@ -2749,6 +2750,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
     if sample_t3(inputs, index, t3_slips):
         parts.append("T3")
     sample_joint_investments(inputs, parts, index)
+    sample_farm_land(inputs, parts, index)
     sample_net_capital_losses(inputs, parts, index, net_capital_losses)
     return inputs, sorted(parts, key=PARTS.index)
 
@@ -5207,6 +5209,129 @@ def zero_capital_loss_variants():
         }
 
 
+def farm_land_parcel(gain, *, qualified="yes", use="other", basis=6000000, outlays=23501, year=2004):
+    return {"yearAcquired": year, "qualified": qualified, "use": use,
+            **confirmation(proceeds=basis + outlays + gain, adjustedCostBase=basis, outlaysAndExpenses=outlays)}
+
+
+def farm_land_history(**changes):
+    return amounts(**dict.fromkeys((*FARM_LAND_HISTORY_GAINS, "investmentExpenses", "investmentIncome",
+                                   "loss1985", "businessInvestmentLosses", "netCapitalLosses", "deductions"), 0)) | changes
+
+
+def farm_land_claim(claimed=None, history=None, *, confirmed=True):
+    return {"claimed": None if claimed is None else dollars(claimed), "history": history,
+            "meetsConditions": confirmed}
+
+
+def sample_farm_land(inputs, parts, index, *, paired=False):
+    profile = index % 13
+    if profile >= 8 or inputs["birthYear"] >= 2006:
+        return
+    gain = (1, 790011, 4500021, 140000003)[index // 13 % 4]
+    qualified = profile not in (3, 7)
+    # Leave net income stable in linked returns unless the property gain
+    # is already included in both worked returns.
+    use = "farm" if inputs.get("farming") else "rental" if inputs.get("rentalIncome") else "other"
+    year = max(1972, inputs["birthYear"] + 1, 2020 - index % 11)
+    parcels = [farm_land_parcel(gain, qualified="yes" if qualified else "no", use=use, year=year)]
+    if profile in (1, 5):
+        parcels.append(farm_land_parcel(550001, qualified="no", use=use, year=year))
+    if profile == 6:
+        parcels.append(farm_land_parcel(-min(190001, gain // 3), use=use, year=year))
+    inputs["farmLandSales"] = parcels
+    if qualified:
+        abil = inputs.get("businessInvestmentLoss") or {}
+        previous = money(abil, "priorDeductions")
+        history = None
+        if previous or profile in (1, 2, 5):
+            history = farm_land_history(
+                deductions=dollars(previous // 2),
+                gains2002To2024=dollars(previous + index % 700003),
+                gains2001=None if profile == 2 else dollars(30001),
+                investmentExpenses=dollars(17501 + index % 50021),
+                investmentIncome=None if profile == 5 else dollars(25009),
+            )
+        inputs["capitalGainsDeduction"] = farm_land_claim(
+            0 if profile == 4 or paired and profile == 5 or previous % 2 else None, history)
+    parts.append("farm land sale")
+
+
+def farm_land_boundaries():
+    parts = ["farm land sale"]
+    base = edge_seed(4000000) | {"birthYear": 1958, "t5Slips": [dividends(0, 0, 170000)]}
+    qualified = farm_land_parcel(20000000)
+    def claiming(gain, claimed=None, history=None):
+        return base | {"farmLandSales": [farm_land_parcel(gain)], "capitalGainsDeduction": farm_land_claim(claimed, history)}
+
+    for cents_off in (-1, 0, 1):
+        for limit, inputs in (
+            ("annual", claiming(20000000, 8000000 + cents_off) | {
+                "netCapitalLosses": net_capital_loss(3000000, 2000000)}),
+            ("cumulative", claiming(20000000, 7000000 + cents_off,
+                farm_land_history(investmentExpenses="31700.00"))),
+            ("lifetime", claiming(140000000, 62500000 + cents_off)),
+            ("1985 loss", claiming(20000000, history=farm_land_history(loss1985=dollars(200000 + cents_off)))),
+            ("earlier lifetime deduction", claiming(20000000, history=farm_land_history(
+                deductions=dollars(62500000 + cents_off), gains2002To2024="650000.00"))),
+            ("net qualified capital gain", claiming(cents_off)),
+            ("total Schedule 3 gain", claiming(20000000) | {
+                "farmLandSales": [qualified, farm_land_parcel(-20000000 + 2 * cents_off,
+                                                             qualified="no", basis=30000000)]}),
+        ):
+            yield f"Farmland {limit} {cents_off:+d} cent", inputs, parts
+
+    for income in (None, "0.00", "10000.00"):
+        for historical_gain in (None, "0.00", "65000.00"):
+            history = farm_land_history(investmentExpenses="10000.00", investmentIncome=income,
+                                       gains1994=historical_gain, gains2002To2024="7000.00", netCapitalLosses="3000.00",
+                                       businessInvestmentLosses="2000.00", deductions="9000.00")
+            yield f"T657 earlier income {income}, prior gain {historical_gain}", claiming(20000000, history=history), parts
+    for gain in (0, 1, 101, 100001):
+        # Full other-source gains remain taxable while trust gains are
+        # removed from T657 row 8 and from T936 Chart A row 14.
+        mixed = claiming(20000000, history=farm_land_history(deductions="50.00", gains2002To2024="150.00"))
+        mixed.update(t3Slips=[trust_slip(gain=gain, income=70011)], t3Conditions=True,
+                     capitalGains=share_sale(2200001), netCapitalLosses=net_capital_loss(1100000, 1099999),
+                     businessInvestmentLoss=investment_loss(1200003, 10000, 0),
+                     investmentExpenses=confirmation(carryingCharges=150003, interestExpenses=220001, otherExpenses=0),
+                     rentalIncome=rental(100000, interestAndBankCharges=175000))
+        yield f"Farmland Chart A with T3 gains {gain} cents, 21700 and 25300", mixed, parts + ["T3", "rental"]
+    for conditions, field, answer in ((True, "use", "unsure"), (True, "qualified", "unsure"),
+                                      (False, "qualified", "yes"), (True, "yearAcquired", 1971)):
+        parcel = qualified | {field: answer, "meetsConditions": conditions}
+        yield f"Farmland scope: {field} {answer}, confirmed {conditions}", base | {"farmLandSales": [parcel],
+            "capitalGainsDeduction": farm_land_claim()}, parts
+    for chosen in (None, 0):
+        yield f"Farmland history unknown with claim {chosen}", base | {"farmLandSales": [qualified],
+            "capitalGainsDeduction": farm_land_claim(chosen, "unsure")}, parts
+    yield "Farmland net gain without a deduction entry", base | {"farmLandSales": [qualified]}, parts
+    for loss in (8499, 8500, 8501):
+        # Prior investment income covers the CNIL from the rental loss.
+        # The year's gross pension and land gains leave $150 before rent.
+        # T1A B requires both the $15 treaty relief and the $50 farm claim.
+        yield f"T1A with both 25400 and 25600, rental loss {loss} cents", {
+            "birthYear": 1980, "birthMonth": 4, "foreignPensions": [social_security(10000)],
+            "farmLandSales": [farm_land_parcel(10000)],
+            "capitalGainsDeduction": farm_land_claim(history=farm_land_history(investmentIncome="100.00")),
+            "rentalIncome": rental(0, repairs=loss),
+        }, parts + ["foreign pension", "rental"]
+    for gain in (125000000, 125000001):
+        yield f"T691 row 87 with pension treaty and land gain {gain}", claiming(gain) | {
+            "foreignPensions": [social_security(1010001)], "t4aOas": oas(800001),
+            "t5Slips": [dividends(300003, 400005, 40000001)]}, parts + ["foreign pension", "minimum tax"]
+
+
+def farm_land_variants():
+    base = edge_seed(3500001) | {"birthYear": 1960, "foreignPensions": [social_security(1500003)],
+            "farmLandSales": [farm_land_parcel(305003, use="rental"), farm_land_parcel(-42007, use="rental"),
+                              farm_land_parcel(187005, qualified="no")],
+            "capitalGainsDeduction": farm_land_claim()}
+    yield "Farm parcel order leaves worksheet totals unchanged", base, {
+        "farm land order": base | {"farmLandSales": list(reversed(base["farmLandSales"]))},
+    }
+
+
 def foreign_pension_boundaries():
     parts = ["foreign pension"]
     base = {"birthYear": 1961, "birthMonth": 6}
@@ -5688,6 +5813,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 data["homeSales"] = sampled_spouse_home(index, 12500001)
             else:
                 data["homeSales"] = [land_sale("investmentLand", 2019, 150001, 130007, 403)]
+        sample_farm_land(data, [], index * 2 + i, paired=True)
         if claim := data.get("netCapitalLosses"):
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)

@@ -124,10 +124,11 @@ async function compareReturns() {
     || /^Schedule 6\|(?:Column 2)?\|(?:9|11)$/.test(key);
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
   const requiredRows = key => key.startsWith('Schedule 6|Column 2|') || key.startsWith('T691|') ||
-    key === 'T1||25600' || key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') || key.startsWith('T2205|') ||
+    key === 'T1||25600' || key === 'T1||25400' || key.startsWith('T657|') || key.startsWith('T936|') ||
+    /^(?:T2042|T1175)\|Area F\|9924$/.test(key) || key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') || key.startsWith('T2205|') ||
     key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' || key.startsWith('T1223|') ||
     key === 'Schedule 3||17800' ||
-    /^Schedule 3\|[^|]*\|(?:13599|13800|15800|17900|17905|17906)$/.test(key) || key.startsWith('T2091(IND)|') ||
+    /^Schedule 3\|[^|]*\|(?:10999|11000|13599|13800|15800|17900|17905|17906)$/.test(key) || key.startsWith('T2091(IND)|') ||
     key === 'T1A|Part 4|P' ||
     /^T776\|(?:Calculation A, |Area [DE](?:\||, )|Area F\|9924$)/.test(key) ||
     /^T776\|[^|]*\|994[78]$/.test(key) ||
@@ -137,7 +138,7 @@ async function compareReturns() {
     /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
   // A printed optional source row may be blank when its carried amount
   // is zero. Subtotals and nonzero source amounts still compare exactly.
-  const optionalMinTaxZero = key => /^T691\|Part 1\|(?:15|19|20|21|22|23|28|29|30|32|51|52|55|56|57|58|64|67|69|70|71|A|B|C|84|85)$/.test(key)
+  const optionalMinTaxZero = key => /^T691\|Part 1\|(?:15|19|20|21|22|23|28|29|30|32|51|52|55|56|57|58|64|67|69|70|71|A|B|C|84|85|87)$/.test(key)
     || /^T691\|Part 2\|(?:3|6)$/.test(key);
   const otherT4Rows = key => /^(?:T1\|\|101(?:05|20|30)|Schedule 6\|\|(?:38105|4|8)|T777\|\|(?:1|2|4|44|45))$/.test(key);
 

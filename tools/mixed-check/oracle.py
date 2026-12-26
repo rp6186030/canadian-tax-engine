@@ -62,6 +62,7 @@ class Ledger(dict):
         self.prior_loss_amt_upper_delta = None
         self.step4_payments_excess = False
         self.amt_visible = False
+        self.other_capital_dispositions = False
 
     def rows(self, form, entries, part=""):
         self.update(((form, part, str(row)), value) for row, value in entries.items())
@@ -711,7 +712,179 @@ def home_sales(sales, out, data):
     return amounts
 
 
-def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=None):
+def farm_land_sales(data):
+    """Read bare parcels at the seller's share before combining the gains."""
+    sales = []
+    for parcel in data.get("farmLandSales") or ():
+        if not money(parcel, "proceeds", "adjustedCostBase", "outlaysAndExpenses"):
+            continue
+        if not parcel["meetsConditions"]:
+            raise Refusal("farm land sale conditions")
+        if parcel["yearAcquired"] < 1972:
+            raise Refusal("farm land pre-1972")
+        if parcel["yearAcquired"] < data.get("birthYear", 1990):
+            raise Refusal("farm land ownership before birth")
+        if parcel["use"] == "unsure":
+            raise Refusal("farm land use unknown")
+        if parcel["qualified"] == "unsure":
+            raise Refusal("farm land qualification unknown")
+        sales.append(parcel)
+    if (data.get("questions") or {}).get("capitalGainsDeduction"):
+        raise Refusal("other capital gains deduction")
+    return sales
+
+
+def farm_land_proceeds(sales, use):
+    return sum(money(parcel, "proceeds") for parcel in sales if parcel["use"] == use)
+
+
+def schedule_3_farm_land(amounts, sales):
+    for qualifying, gross_line, net_line in (("yes", "10999", "11000"), ("no", "13599", "13800")):
+        parcels = [parcel for parcel in sales if parcel["qualified"] == qualifying]
+        if parcels:
+            proceeds = boxes(parcels, "proceeds")
+            gain = proceeds - boxes(parcels, "adjustedCostBase", "outlaysAndExpenses")
+            amounts[gross_line] = amounts.get(gross_line, 0) + proceeds
+            amounts[net_line] = amounts.get(net_line, 0) + gain
+
+
+def cumulative_investment_loss(t1, out, history, qualified, taxable, trusts, additional_property_income):
+    """T936 Chart A and Parts 1–3 in the supported case."""
+    other_taxable = extra_income = 0
+    categories = ("13200", "13800", "15300", "15301", "15800", "17400", "17600", "17800")
+    # Chart A is needed when there are other gains or losses, including
+    # those which cancel after adding the categories or individual sales.
+    if out.other_capital_dispositions or any(out.get(("Schedule 3", "", line), 0) for line in categories):
+        chart = {1: taxable, 20: 0}
+        if taxable:
+            qualifying_half = times(positive(qualified), LIMITS["capital_inclusion"])
+            other_taxable = positive(taxable - qualifying_half)
+            chart.update({3: taxable, 5: qualified, 7: qualified, 9: qualified,
+                          11: qualifying_half, 13: qualifying_half, 14: other_taxable})
+            if other_taxable:
+                trust_gain = boxes(trusts, "box21")
+                excluded_trust_gain = boxes(trusts, "box30")
+                trust_half = times(trust_gain - excluded_trust_gain, LIMITS["capital_inclusion"])
+                if trust_gain:
+                    chart.update({68140: trust_gain, 16: excluded_trust_gain, 68150: trust_gain - excluded_trust_gain})
+                extra_income = positive(other_taxable - trust_half)
+                chart.update({19: trust_half, 20: extra_income})
+        out.rows("T936", chart, "Chart A")
+
+    rental_loss = positive(-t1[12600])
+    loss_debit = min(extra_income, t1.get(25300, 0))
+    expense = t1[22100] + rental_loss + loss_debit
+    out.rows("T936", {7: loss_debit, "A": expense} |
+             ({1: t1[22100]} if t1[22100] else {}) |
+             ({2: rental_loss} if rental_loss else {}), "Part 1")
+    ordinary_income = t1[12000] + t1[12100]
+    rental_income = positive(t1[12600])
+    income = ordinary_income + rental_income + additional_property_income + extra_income
+    out.rows("T936", {13: extra_income, "B": income} |
+             ({8: ordinary_income} if ordinary_income else {}) |
+             ({9: rental_income} if rental_income else {}) |
+             ({68100: additional_property_income} if additional_property_income else {}), "Part 2")
+    expenses_since_1988 = expense + money(history, "investmentExpenses")
+    income_since_1988 = income + money(history, "investmentIncome")
+    cnil = positive(expenses_since_1988 - income_since_1988)
+    rows = {14: expense, 16: expenses_since_1988, 18: expenses_since_1988,
+            19: income, 21: income_since_1988, "C": cnil}
+    if history is not None:
+        rows[15] = money(history, "investmentExpenses")
+        if history["investmentIncome"] is not None:
+            rows[20] = money(history, "investmentIncome")
+    out.rows("T936", rows, "Part 3")
+    return cnil, other_taxable
+
+
+FARM_LAND_HISTORY_GAINS = ("gains1985To1991", "gains1992To1993", "gains1994", "gains1995",
+                           "gains1996To1999", "gains2000", "gains2001", "gains2002To2024")
+
+
+def farm_land_deduction(data, t1, t3, out, additional_property_income):
+    """T657 annual, cumulative and lifetime limits for current dispositions."""
+    qualified = out.get(("Schedule 3", "", "11000"), 0)
+    entry = data.get("capitalGainsDeduction")
+    chosen = (entry or {}).get("claimed")
+    if qualified <= 0 and cents(chosen):
+        raise Refusal("farm land claim exceeds limit")
+    if entry is None:
+        if qualified > 0:
+            raise Refusal("farm land claim missing")
+        return 0
+    if ("Schedule 3", "", "11000") not in out:
+        return 0
+    if chosen is not None and not cents(chosen):
+        return 0
+    if not entry["meetsConditions"]:
+        raise Refusal("farm land claim conditions")
+    if entry["history"] == "unsure":
+        raise Refusal("farm land history unknown")
+    history = entry["history"]
+    historical_1985_loss = money(history, "loss1985")
+    if historical_1985_loss > LIMITS["t657_loss_1985"]:
+        raise Refusal("farm land 1985 loss limit")
+    earlier_deductions = money(history, "deductions")
+    if earlier_deductions > LIMITS["t657_lifetime"]:
+        raise Refusal("farm land earlier deduction limit")
+    abil_entry = data.get("businessInvestmentLoss")
+    if money(abil_entry, "grossLoss") and 2 * earlier_deductions != money(abil_entry, "priorDeductions"):
+        raise Refusal("farm land T1436 history mismatch")
+    taxable = out["Schedule 3", "", "19900"]
+    cnil, noneligible = cumulative_investment_loss(t1, out, history, qualified, taxable, t3,
+                                                   additional_property_income)
+    qualifying_half = times(positive(qualified), LIMITS["capital_inclusion"])
+    trust_gain = positive(boxes(t3, "box21"))
+    trust_half = times(trust_gain, LIMITS["capital_inclusion"])
+    eligible = min(qualifying_half, taxable - trust_half)
+    capital_loss = t1.get(25300, 0)
+    adjusted_loss = positive(capital_loss - noneligible)
+    abil = t1.get(21700, 0)
+    total_loss = adjusted_loss + abil
+    annual = positive(eligible - total_loss)
+    rows = {1: qualified, 3: qualified, 5: qualifying_half, 7: qualifying_half, 8: taxable,
+            10: taxable - trust_half, 12: taxable - trust_half, 13: eligible, 15: noneligible,
+            16: adjusted_loss, 19: abil, 20: total_loss, 21: annual}
+    for line, amount in ((9, trust_half), (14, capital_loss), (17, abil)):
+        if amount:
+            rows[line] = amount
+    out.rows("T657", rows, "Step 1")
+    if eligible <= 0:
+        if cents(chosen):
+            raise Refusal("farm land claim exceeds limit")
+        return 0
+
+    earlier_abil = money(history, "businessInvestmentLosses")
+    earlier_losses = money(history, "netCapitalLosses")
+    gains_from_2002 = eligible + money(history, FARM_LAND_HISTORY_GAINS[-1])
+    gains = sum(money(history, field) for field in FARM_LAND_HISTORY_GAINS[:-1]) + gains_from_2002
+    reductions = historical_1985_loss + earlier_abil + earlier_losses + total_loss + cnil + earlier_deductions
+    cumulative = positive(gains - reductions)
+    rows = {8: gains_from_2002, 9: gains, 13: earlier_abil, 14: earlier_losses, 15: total_loss,
+            16: cnil, 17: earlier_deductions, 18: reductions, 19: cumulative}
+    if history is not None:
+        rows.update({row: money(history, field) for row, field in enumerate(FARM_LAND_HISTORY_GAINS[:-1], 1)
+                     if history[field] is not None})
+        rows.update({10: historical_1985_loss, 11: earlier_abil})
+    out.rows("T657", rows, "Step 2")
+    if earlier_deductions:
+        out.rows("T657", {18: earlier_deductions, 19: earlier_deductions}, "Chart 2")
+    lifetime = LIMITS["t657_lifetime"]
+    lifetime_remaining = positive(lifetime - earlier_deductions)
+    available = min(lifetime_remaining, qualifying_half)
+    maximum = min(annual, cumulative, available)
+    out.rows("T657", {"A": lifetime, "B": 0, "C": lifetime, "D": earlier_deductions, "E": lifetime_remaining,
+                       "G": qualified, "K": qualifying_half, "M": qualifying_half, "N": available,
+                       "O": 0, "P": available, "Q": maximum}, "Chart 2025 Part 2")
+    if chosen is None:
+        return maximum
+    elected = cents(chosen)
+    if elected > maximum:
+        raise Refusal("farm land claim exceeds limit")
+    return elected
+
+
+def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=None, parcels=None):
     entry = data.get("capitalGains") or {}
     dispositions = [item for item in entry.get("dispositions", [])
                     if money(item, "proceeds", "adjustedCostBase", "outlaysAndExpenses")]
@@ -733,7 +906,11 @@ def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=
         amounts["13599"] = amounts.get("13599", 0) + boxes(equipment, "proceeds")
         amounts["13800"] = amounts.get("13800", 0) + sum(
             positive(money(sale, "proceeds") - money(sale, "capitalCost", "sellingExpenses")) for sale in equipment)
-    subtotal = amounts.get("13800", 0) + amounts.get("15800", 0)
+    if parcels is None:
+        parcels = farm_land_sales(data)
+    out.other_capital_dispositions = bool(dispositions or amounts or any(row["qualified"] == "no" for row in parcels))
+    schedule_3_farm_land(amounts, parcels)
+    subtotal = sum(amounts.get(line, 0) for line in ("11000", "13800", "15800"))
     for category, gross_field, net_field in (("shares", "13199", "13200"),
                                              ("bonds", "15199", "15300"),
                                              ("crypto", "15200", "15301")):
@@ -1425,7 +1602,7 @@ def noncapital_loss(t1):
                                          12906, 13000, 13010)))
     income = sum(map(positive, sources))
     losses = (sum(positive(-source) for source in sources) + sum(t1[line] for line in (24400, 24900, 25000))
-              + sum(t1.get(line, 0) for line in (21700, 25300, 25600)))
+              + sum(t1.get(line, 0) for line in (21700, 25300, 25400, 25600)))
     deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21500, 21900, 22000, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
@@ -1911,7 +2088,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                 child_care=0, disability_deduction=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
                 prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0,
                 listed_option_deduction=0, deferred_option_deduction=0, private_option_deduction=0, mission_deduction=0,
-                commission_expenses=0, clergy_deduction=0, rental_sale_gain=0):
+                commission_expenses=0, clergy_deduction=0, rental_sale_gain=0, capital_deduction=0):
     # T691 row 5 names rental CCA and carrying charges. Positive CCA
     # requires nonnegative net rent, so the unknown charges then leave
     # row 7 at zero. With a loss, CCA is zero and the loss bounds row 7.
@@ -1944,7 +2121,9 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     other_adjustment = times(other_dividends, 130435, 1000000)
     eligible_adjustment = times(dividends - other_dividends, 275362, 1000000)
     total_dividends = other_adjustment + eligible_adjustment
-    adjusted_income = positive(before_dividends - total_dividends)
+    deduction_adjustment = times(capital_deduction, LIMITS["amt_capital_deduction_rate"])
+    adjustments = total_dividends + deduction_adjustment
+    adjusted_income = positive(before_dividends - adjustments)
     exemption, rate = LIMITS["amt"]
     over = positive(adjusted_income - exemption)
     gross_minimum = times(over, rate, 1000)
@@ -1986,7 +2165,8 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                        80: half_addback, 81: after_restriction, 82: before_dividends, 83: before_dividends,
                        "A": dividends, "B": other_dividends, "C": dividends - other_dividends,
                        84: other_adjustment, 85: eligible_adjustment, 86: total_dividends,
-                       88: total_dividends, 92: total_dividends, 93: adjusted_income, 94: exemption,
+                       87: deduction_adjustment, 88: adjustments, 92: adjustments,
+                       93: adjusted_income, 94: exemption,
                        95: over, 97: gross_minimum, 98: half_credits, 99: donation_reduction,
                        102: half_credits + donation_reduction, 103: minimum}, "Part 1")
     out.rows("T691", {1: fed_gross, 2: fed_credits, 3: fed_dividend_credit,
@@ -3441,7 +3621,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1.update(abil_lines)
     allowable_loss = abil_lines.get(21700, 0)
     rental_sales = rental_dispositions(data.get("rentalIncome") if rental_depreciation else None)
-    gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3, business_loss_reduction=reduction, rental_sales=rental_sales)
+    parcels = farm_land_sales(data)
+    gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3, business_loss_reduction=reduction,
+                                    rental_sales=rental_sales, parcels=parcels)
     t1[20800], t1[12900] = net_rrsp(data, out)
     withdrawals, rsp_withholding = rrsp_withdrawals(data.get("t4rspSlips") or [], out)
     t1[12900] += withdrawals - moved_rrsp + copied_rrsp
@@ -3455,6 +3637,11 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028") + boxes(t3, "box26")
     t1[12599], t1[12600], rental_claim = t776(data.get("rentalIncome"), out, rental_depreciation,
                                              (data.get("questions") or {}).get("rentalExceptions"), rental_sales)
+    if ("T776", "", "9946") in out:
+        proceeds = farm_land_proceeds(parcels, "rental")
+        if proceeds:
+            existing = out.get(("T776", "Area F", "9924"), 0)
+            out.rows("T776", {9924: existing + proceeds}, "Area F")
     for field, commission in (("box020", True), ("box048", False)):
         fees = boxes(t4a, field)
         if fees and farm and field == "box048":
@@ -3510,6 +3697,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                           "personal farm loss") and employment_pension_start:
             raise Refusal(str(error), "CPP retirement start") from None
         raise
+    if farm and (proceeds := farm_land_proceeds(parcels, "farm")):
+        out.rows("T1175" if agri else "T2042", {9924: whole_dollars(proceeds) if agri else proceeds}, "Area F")
     business = t1[27] = business_profit + farm_profit
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
@@ -3631,6 +3820,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     loss_claim = capital_loss_deduction(data.get("netCapitalLosses"), t1[12700], net_capital_losses)
     if loss_claim:
         t1[25300] = loss_claim
+    capital_deduction = farm_land_deduction(data, t1, t3, out, boxes(t3, "box26") + fund2 + boxes(t4a, "box024"))
+    if capital_deduction:
+        t1[25400] = capital_deduction
     carry_reasons = ()
     if (t1[12600] < 0 or business < 0 or allowable_loss) and noncapital_loss(t1):
         if farm_profit < 0:
@@ -3664,7 +3856,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         t1[25500] = northern
     payment_deductions = sum(t1[line] for line in (24400, 24900, 25000))
     out.step4_payments_excess = payment_deductions > t1[23600] and bool(t1[24400] or t1[24900])
-    t1[25700] = payment_deductions + loss_claim + prior_loss + northern + treaty
+    t1[25700] = payment_deductions + loss_claim + prior_loss + northern + capital_deduction + treaty
     if carry_reasons:
         raise Refusal(*carry_reasons)
     t1[26000] = positive(t1[23600] - t1[25700])
@@ -3806,6 +3998,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         rental_carrying = 0
     carrying = positive(-t1[12600]) if rental_carrying is None else rental_carrying
 
+    rental_land_gain = sum(money(parcel, "proceeds") - money(parcel, "adjustedCostBase", "outlaysAndExpenses")
+                           for parcel in parcels if parcel["use"] == "rental")
+
     def work_minimum_tax(ledger, carrying, restriction=0):
         return minimum_tax(
             signed_net - t1[25700], t1[12600], carrying, gross_gain, t1[12700], t1[21200], t1[21900],
@@ -3813,7 +4008,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400], disability_deduction=t1[21500],
             fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
             foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
-            rental_depreciation=rental_claim, rental_sale_gain=rental_sales.gain, northern_deduction=northern,
+            rental_depreciation=rental_claim, rental_sale_gain=rental_sales.gain + rental_land_gain,
+            northern_deduction=northern, capital_deduction=capital_deduction,
             listed_option_deduction=listed_options,
             deferred_option_deduction=deferred_options, private_option_deduction=private_options,
             mission_deduction=mission_deduction, commission_expenses=commission_expenses, clergy_deduction=t1[23100])
