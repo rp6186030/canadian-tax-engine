@@ -2161,3 +2161,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the connected land sale and limited class cost checks from Folio S3-F4-C1 paragraphs 1.88 and 1.90. Clarified when to split a parcel. No calculation changed.
 - Tested: Both type checks and all 5,815 tests passed. Covered both review examples, the cent on each side of the limits, a sole building, shared classes, ordinary purchases and missing or negative answers.
 - Left or unclear: The two checks need review. The fence wording for extra land follows in #259.
+
+### 2026-12-26 14:44 - #257 - Claude Opus 5.6 - coordinator fix
+- Did: Made the one-line change from reviewer re-check 3. The class cost check (Folio S3-F4-C1, 1.90) now shows whenever something is left in the class and the price can matter, even if the sold building was an ordinary purchase.
+- Tested: Added the reviewer's kept shed example. No calculation changed. Type checks and all 5,815 tests passed.
+- Left or unclear: The reviewer looks at this line before the merge.

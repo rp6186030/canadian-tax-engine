@@ -201,7 +201,17 @@ test('Folio 1.90 checks a possible limited cost before using the recorded share'
   const shop = { ...building, capitalCost: '60000.00', proceeds: '32000.00', sellingExpenses: z };
   const one = row(shop, pool);
   expect(questions([one], 'special').conditions.split('\n').at(-1)).toBe(limited);
-  expect(questions([one], 'ordinary').conditions).toBe(ordinary.replace(/- I owned nothing else.*\n/, ''));
+  // The acquisition question covers only the sold buildings, so a building kept in
+  // the class still needs the check after a no.
+  expect(questions([one], 'ordinary').conditions).toBe(ordinary.replace(/- I owned nothing else.*\n/, '') + '\n' + limited);
+  expect(questions([row({}, { openingUcc: pool.openingUcc })], 'ordinary').conditions).not.toContain(limited);
+  // A $60,000 bin sold for $25,000 with a kept shed entered at a limited $40,000:
+  // share $30,000, so $5,000 moves. At the shed's $80,000 value the share is
+  // $50,000 × $60,000 / $140,000 = $21,428.57 and nothing moves.
+  const kept = row({ ...shop, proceeds: '25000.00' }, pool);
+  const parcel = [{ ...land, proceeds: '60000.00', adjustedCostBase: '20000.00' }];
+  expect(questions([kept], 'ordinary', 365, parcel).conditions).toContain(limited);
+  expect(estimate({ ...entries([kept], parcel), ...interest('60000.00') }).amount('13', 'T2042', 'Calculation A, Class 6')).toBe(3000000);
   const other = { ...building, capitalCost: '40000.00', proceeds: '41000.00' };
   const both = row({}, { openingUcc: pool.openingUcc, dispositions: [shop, other] });
   expect(questions([both], 'special').conditions).toContain(limited);

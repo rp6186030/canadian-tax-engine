@@ -71,7 +71,7 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
   for (const row of rows) {
     const balance = BigInt(row.openingUcc) + BigInt(row.additions);
     const matters = row.dispositions.some(s => s.proceeds < s.capitalCost && BigInt(s.proceeds) < balance);
-    if (acquisition !== 'ordinary' && matters && (row.hasPropertyAtYearEnd || row.dispositions.length > 1)) statements.push(
+    if (matters && (row.hasPropertyAtYearEnd || acquisition !== 'ordinary' && row.dispositions.length > 1)) statements.push(
       'Class ' + row.class + '. No building in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.');
     if (!matters || (!row.additions && row.dispositions.length === 1)) continue;
     const timing = [
