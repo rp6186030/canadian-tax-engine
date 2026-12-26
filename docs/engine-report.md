@@ -34,13 +34,13 @@ An earlier draft of this report said the engine was ready. It was not. A person 
 
 Codex found this on 2026-12-22 while checking another part. For the situations it supports, the engine now checks on Form T691 whether minimum tax is owed (#50). If it is, the engine says so and shows no number. It does not complete the whole form. In 2,048 random cases, every return that did not owe minimum tax kept the same answer.
 
-The first 18 returns did not catch it because none had dues that large. Similar gaps are possible in cases nobody has thought of yet, so each new part gets its own returns and its own independent check.
+The first 18 returns did not catch it because none had dues that large. Similar gaps are possible in cases nobody has thought of yet, so each new part gets an independent check. Some changes, such as the late T4A checks, use focused tests instead of their own hand-worked returns.
 
 ## Mistakes the reviews caught
 
 Reviews and mixed checks found these mistakes. The fixes are included in this report's engine version.
 - **Canada workers benefit, disability:** in a test, two answers that contradict each other gave $843 too much. Contradicting answers now get no number.
-- **Canada workers benefit, students:** in a test, a full-time student could be shown up to $2,476 they may not qualify for. The question asks about more than 13 weeks of full-time study, but the tuition slip counts months. When someone claims the benefit without an eligible child for that claim, 4 to 7 reported full-time months prompt a reminder and 8 or more stop the estimate. This is a project safeguard, not a CRA rule. It also stops the rare person whose short courses total 13 weeks or less.
+- **Canada workers benefit, students:** in a test, a full-time student could be shown up to $2,476 they may not qualify for. The question asks about more than 13 weeks of full-time study, but the tuition slip counts months. When someone confirms they meet the conditions and claims the benefit without an eligible child for that claim, 4 to 7 reported full-time months prompt a reminder and 8 or more stop the estimate. This is a project safeguard, not a CRA rule. It also stops the rare person whose short courses total 13 weeks or less.
 - **RRSP contributions before a withdrawal:** nothing asked about money put into an RRSP less than 90 days before a home buyer or lifelong learning withdrawal. In a test this showed a $915.54 refund instead of $558.06 owing. There is now a question.
 - **Investment expenses:** the question let someone claim interest on borrowed money they had taken back out and spent on themselves.
 - **Returns without a T4:** some claims stopped the program instead of giving an answer.
@@ -86,7 +86,7 @@ Codex and Gemini sometimes listed different zero lines. Gemini left out the rati
 
 ## The 515 added returns
 
-These were worked out from the CRA forms by an agent that did not build the part. Unlike the first 18, no second agent has reworked them. Instead, the reviewer of each part checked the calculation with its own separate cases.
+These were worked out from the CRA forms by an agent that did not build the part. Reviewers recalculated some of these saved returns and ran separate cases. The Python calculator checked all the recorded answers.
 
 | Part | Returns | Result |
 | --- | --- | --- |
@@ -222,7 +222,8 @@ The agent that wrote a part never approved it.
 
 | Parts | Approved by |
 | --- | --- |
-| #136, #139, #142, #144, #148, #152, #153, #154, #159, #162, #164, #166, #183, #184, #186, #187, #193, #197, #200, #204, #207, #208, #211, #215, #217 | Another Opus worker, with its own calculator |
+| #136, #139, #142, #144, #148, #152, #153, #154, #159, #162, #164, #166, #183, #184, #186, #187, #193, #197, #200, #204, #207, #208, #211, #215 | Another Opus worker, with its own calculator |
+| T4A fees reported in an earlier year (#217) | Another Opus worker, who checked chosen cases and compared unchanged cases with main |
 | Rental depreciation (#169) and benefits (#171) | Another Codex worker |
 
 Each of these reviewers also compared returns that do not use the new part with the version before it.
@@ -285,7 +286,7 @@ The [coverage table](../README.md) lists what each part covers and refuses. The 
 **What the second calculator cannot show:**
 - It checks selected amounts, refusals and reminders using the answers entered. It cannot tell whether someone understood a question or qualifies in real life.
 - It was written by an AI from the same CRA forms. If a form can be read two ways, both could have read it the same wrong way.
-- The rows of the minimum tax form are not shown by the engine, so only the result is compared.
+- The rows of the minimum tax form are not shown by the engine. Against the live engine, the calculator checks the minimum-tax decision. It also checks the minimum-tax rows written in the saved answers.
 
 **It relies on the person** to enter slips correctly and answer the questions honestly. It cannot see a slip that was not entered.
 
