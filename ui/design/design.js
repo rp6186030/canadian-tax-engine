@@ -38,7 +38,7 @@ const row = (label, value) => `<div class="row"><span>${label}</span><strong>${v
 function start() {
   return `<section class="hero"><div><div class="kicker">Personal tax estimate</div>
  ${heading('Will you get money back or owe?', 'See a sample refund or balance owing, follow the math line by line and check what you might have missed.')}
- <div class="actions">${btn('Get started &nbsp; →', 1, 'primary')}${btn('View samples', 'samples')}</div></div>
+ <div class="actions">${saved && draftWarning ? btn('Start again', 'clear', 'primary') : btn(saved ? 'Resume my answers →' : 'Get started &nbsp; →', 1, 'primary')}${btn('View samples', 'samples')}</div></div>
  <img src="desk.svg" alt=""></section>
  <div class="intro"><section><h2>What works today?</h2><p>Estimates are available today for people who lived in Saskatchewan all year. Other provinces and territories will come later. Choose the slips and claims you have, from employment and retirement to family benefits, business and rental income.</p>
  <details><summary>What’s outside this estimate?</summary><p>The preview covers 2025 for people who also lived in Saskatchewan on December 31, 2024. Some situations need a separate review.</p></details></section>
@@ -146,6 +146,9 @@ function updateName(key, value) {
 }
 function reset(index) {
   seenAnswers.clear();
+  progress = {};
+  yearChoices = {};
+  suggestions = [];
   sample = examples[index];
   displayNames = sample ? { ...(sampleNames[sample.path] ?? { first: 'Jordan', last: 'Chen' }) } : {};
   values = {};
@@ -323,6 +326,7 @@ function about() {
   const ask = (k) => field(k, k, fields[k], prompts.about['PARTNER_QUESTIONS.' + k]);
   return (
     heading('About you', 'Start with your situation in 2025.') +
+    saveOption() +
     `<div class="grid">${nameField('first', 'First name')}${nameField('last', 'Last name')}</div>
     <p>You don't need your SIN here. You'll use it when you file.</p>` +
     `<div class="grid">${field('birthYear', 'Birth year', 'number')}${field(
@@ -1203,6 +1207,7 @@ function draw(focus) {
     page === '0'
       ? body
       : `<div class="layout"><aside><div class="kicker">${caption('estimate', '2025 estimate')}</div>${index < 0 ? '' : path.map((id, i) => `<div class="step" ${id === page ? 'aria-current="step"' : ''}><span>${i + 1}</span>${stepLabel(id)}</div>`).join('')}</aside><form autocomplete="off" novalidate>${index < 0 ? '' : `<div class="mobile">Step ${index + 1} of ${path.length} · ${stepLabel(page)}</div>`}${sample && !end && index >= 0 ? `<p class="notice">Sample · ${sample.title}</p>` : ''}${summary}${body}${index < 0 ? btn('← Home', '0') : nav}</form></div>`;
+  app.innerHTML += clearPrompt();
   syncConfirmations();
   prepareParts();
   if (page === 'pick') updatePicker();
@@ -1433,8 +1438,28 @@ document.addEventListener('click', (event) => {
     reset();
     return go(op);
   }
+  if (op === 'clear' || op === 'keep') {
+    const box = app.querySelector('.clear .notice');
+    box.hidden = op === 'keep';
+    const target = app.querySelector(box.hidden ? '[data-go=clear]' : '[data-go=keep]');
+    target.focus();
+    target.scrollIntoView({ block: 'center' });
+    return;
+  }
+  if (op === 'erase') {
+    if (forgetDraft()) {
+      reset();
+      saveHere = true;
+      go('0');
+    }
+    return;
+  }
   if (op === '1') {
     reset();
+    if (saved) {
+      readDraft();
+      return draw();
+    }
     return go('about');
   }
   if (op === 'retry' || (op === 'back' && stop)) {
@@ -1469,6 +1494,11 @@ document.addEventListener('click', (event) => {
 });
 app.addEventListener('submit', (e) => e.preventDefault());
 app.addEventListener('input', ({ target: t }) => {
+  if (t.id === 'saveHere') {
+    saveHere = t.checked;
+    if (!saveHere) forgetDraft();
+    return;
+  }
   if (t.dataset.person) return updateName(t.dataset.person, t.value);
   if (t.type === 'search') return updatePicker();
   if (['pick', 'topic'].includes(t.dataset.kind)) {
@@ -1518,4 +1548,15 @@ window.addEventListener('afterprint', () => {
   document.body.classList.remove('full');
 });
 reset();
-draw();
+if (typeof localStorage !== 'undefined') readDraft();
+try {
+  draw();
+} catch (error) {
+  if (!saved) throw error;
+  reset();
+  page = '0';
+  saveHere = false;
+  draftWarning = 'This saved copy does not fit this version. Clear it to start again.';
+  draw();
+}
+for (const event of ['input', 'click', 'change']) document.addEventListener(event, storeDraft);

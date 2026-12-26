@@ -797,3 +797,4 @@ h1, h2, .lead, .row, .child-switch button {
   text-transform: none;
   letter-spacing: normal;
 }
+.clear { margin: 16px 0; }

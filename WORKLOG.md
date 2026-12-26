@@ -2137,3 +2137,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 ### 2026-12-26 13:56 CST — #30 optional screen names
 
 Added optional first and last names and first names for partners and children. Labels stay outside the engine and snapshot. Refreshed captures and checked all 19 samples at 390, 768 and 1280 px, including separate blank, long, accented, HTML-like and one-word family names, Back, print and reset. npm test passed 5,707 tests, the design suite passed and all nine coverage checks passed. One T4 took nine screens and 13 actions from prefilled About you through the estimate. The approved page plan and device saving follow.
+
+### 2026-12-26 13:57 CST — #30 browser drafts
+
+Added opt-out local drafts including names, separate samples, inline clearing and incompatible-copy handling. Tested reload, sample isolation, untick, cancel, clear and an older copy at all three widths and passed nine coverage checks. Correction to the previous count after checking individual controls: there was also one standalone No, so the baseline is 14 taps on nine screens. Page changes follow.

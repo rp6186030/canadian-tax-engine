@@ -1,8 +1,8 @@
 # BrightTax · Canadian design preview
 
-Open [index.html](index.html) directly. Choose **View samples → Senior farmer who sold two parcels → Walk through**. Then try **Retiree with U.S. Social Security, OAS and CPP**. **Get started** opens a blank walkthrough. Use invented data only. Reload to clear it.
+Open [index.html](index.html) directly. Choose **View samples → Senior farmer who sold two parcels → Walk through**. Then try **Retiree with U.S. Social Security, OAS and CPP**. **Get started** opens a blank walkthrough. Use invented data only. Saving is on by default. Untick **Save my answers on this device** on shared computers or choose **Clear my answers** to remove the saved draft. Returning to this browser restores your place. Samples never replace a personal draft.
 
-First and last names are optional. A single name in either field works. Partner and child first names label the family steps. Use the same child order for dependants and benefits. Names appear on the review and the printed estimate. They live only in screen memory and stay out of engine answers, snapshots, links and the page address. Samples use invented names.
+First and last names are optional. A single name in either field works. Partner and child first names label the family steps. Use the same child order for dependants and benefits. Names appear on the review and the printed estimate. They follow the device saving choice and stay out of engine answers, snapshots, links and the page address. Samples use invented names.
 
 The browser reads only the local snapshot. Changes demonstrate the screens and never alter a fixed result. The picker follows the 2025 Saskatchewan coverage on main. Other provinces stop before entry. Engine integration awaits #12.
 

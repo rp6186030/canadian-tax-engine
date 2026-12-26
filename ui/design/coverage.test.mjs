@@ -76,7 +76,15 @@ function renderContext() {
   };
   const context = createContext({ document: stub, window: stub });
   const run = (source) => runInContext(source, context);
-  for (const file of ['preview.js', 'answers.js', 'steps.js', 'sales.js', 'claims.js', 'design.js'])
+  for (const file of [
+    'preview.js',
+    'answers.js',
+    'steps.js',
+    'sales.js',
+    'claims.js',
+    'walkthrough.js',
+    'design.js',
+  ])
     run(readFileSync('ui/design/' + file, 'utf8'));
   return run;
 }
