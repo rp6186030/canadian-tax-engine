@@ -1,4 +1,5 @@
 {
+  "t5013ConditionsQuestion": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
   "deductionQuestions.meetsConditions": "SSSS",
   "farmLandConditions": "SSSSSSSSSSSS---SSSSS",
   "farmLandLoss": "SSSSSSSSSSSS---SSSSSS----",
@@ -73,7 +74,7 @@
   "living.early.meetsConditions": "SSSSSSSSSSSSSS-SSSS-",
   "living.early.designationConfirmed": "SSS-S--------",
   "designationConditions.early": "SSSS------",
-  "INVESTMENT_EXPENSES_QUESTION": "-S--------------------------",
+  "INVESTMENT_EXPENSES_QUESTION": "-S---------------------------",
   "JOINT_INVESTMENT_QUESTION": "S-S-S-S-S----S-",
   "MEDICAL_CONDITIONS_QUESTION": "SSSS-SS---S-SS-S-",
   "MOVING_QUESTION": "SSSSSSSSSSSSSSSSSSSSSSSSSSSS-SSSSS----",

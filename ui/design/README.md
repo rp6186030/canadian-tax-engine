@@ -6,7 +6,7 @@ First and last names are optional. A single name in either field works. Partner 
 
 The browser reads only the local snapshot. Changes demonstrate the screens and never alter a fixed result. The picker follows the 2025 Saskatchewan coverage on main. Other provinces stop before entry. Engine integration awaits #12.
 
-See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The nineteen examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
+See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The twenty examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
 
 ## Walkthrough
 
@@ -14,7 +14,7 @@ See the [screenshots](screenshots/) for one capture per distinct view, using a m
 | --- | --- | --- |
 | Welcome | Choose a fixed example, start a new draft or resume the saved one. | `start.png`, `samples.png` |
 | About you | Enter either optional name before choosing the province. Only Saskatchewan continues. Make a separate estimate for each partner. | `saveHere.png`, `province.png`, `about.png` |
-| Your year | Tick what happened on two pages. Choose RRSP, FHSA or both separately on the second page. Open More for less common topics. The optional T5013 check uses the full engine question. | `year.png`, `yearClaims.png` |
+| Your year | Tick what happened on two pages. Choose RRSP, FHSA or both separately on the second page. Open More for less common topics. Choose T5013 under work and income. Last checks asks about missing partnership amounts and older losses. | `year.png`, `yearClaims.png` |
 | Your slips | Review the suggested list. Search under **Add something else**. Leaving out a topic with entries asks first and keeps those entries available if you add it back. | `pick.png`, `changeSelection.png` |
 | Enter amounts | Follow work, pensions and savings, business, farm and rental, sales, family, then claims. The sidebar shows Not started, In progress or Done. Try **Skip for now**. | `t4Slips.png`, `twoRentals.png`, `childCare.png` |
 | Last checks | Answer the remaining engine questions. A broad topic selection cannot replace a precise eligibility check. An explicit No to the full partnership question skips its repeat here. | `scope.png` |
@@ -23,6 +23,12 @@ See the [screenshots](screenshots/) for one capture per distinct view, using a m
 | What to do next | Read how to use the printed lines and check the [CRA filing and payment dates for 2025](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals/filing-dates-tax-return.html) (checked December 26, 2026). The link opens only on request. | `nextSteps.png` |
 
 The personal draft is stored in this browser’s local storage. Other people with access to the same browser profile may be able to read it. Local file storage depends on the browser, profile and location of the preview. An unavailable store gives a warning. A draft with an incompatible format offers a fresh start. **Clear my answers** asks once before removing the draft and current answers. See `olderDraft.png` and `clearAnswers.png`.
+
+## Partnership slips
+
+Try **View samples → Employee with a T5013 partnership loss → Walk through**. The amounts, including the $4,300.00 loss in box 104, come from [the hand-worked return](../../tests/returns/partnership-slip/01-employee-limited-business-loss.json). Choose code 0 for a limited partner or 1 for a non-active partner. Add another country for boxes 135 and 171 or another slip after the other-box question. The applicable statements appear once across all slips. An empty or zero-only slip adds no conditions.
+
+See `t5013Slips.png`, `t5013Totals.png`, `t5013Rent.png`, `t5013Dividends.png`, `t5013Foreign.png`, `t5013Gains.png`, `t5013Charges.png`, `t5013Other.png`, `t5013Conditions.png`, `t5013Expenses.png`, `t5013Checks.png` and `t5013Result.png`.
 
 ## Sales and minimum tax
 
@@ -85,6 +91,8 @@ The December 31, 2024 residence question appears earlier in **About you**. Each 
 
 ## Coverage and verification
 
+**No screen yet.** The `noScreenYet` object in [catalog.mjs](catalog.mjs) is the explicit exception list. To defer a new section, map its exact engine ID to a plain-language label and regenerate. Welcome and Your year show the label under **Not covered yet**. The section has no selectable entry. Remove it from the list when adding the screen. Unlisted gaps, duplicate IDs and missing notices fail the coverage test. Scope questions always require an explicit route.
+
 Run `npm ci` and `npm test` at the repository root. [The design test](../../tests/design.test.ts) runs the same check as `node --test ui/design/coverage.test.mjs`. To update the snapshot and table run `node ui/design/generate.mjs`. You can also invoke either script by absolute path from another directory.
 
 During generation only, the engine runs once per example. A mismatch stops generation before either file is written. The line checks follow [the return tests](../../tests/returns/engine.test.ts), including their rules for listed lines, omitted zero amounts and hand-only worksheet ratios. The amounts and workings on screen come from the hand-worked files. The checklist and refusal reason come directly from the engine’s answer. The browser runs no tax calculations.
@@ -138,6 +146,8 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `rrsp` | RRSP contributions | Savings and investments selection |
 | `t3Slips` | T3 · Trust income | Savings and investments selection |
 | `t3Conditions` | T3 · Trust income | Savings and investments selection |
+| `t5013Slips` | T5013 · Partnership income and losses | Savings and investments selection |
+| `t5013Conditions` | T5013 · Partnership income and losses | Once across eligible slips with amounts |
 | `t5Slips` | T5 · Investment income | Savings and investments selection |
 | `jointInvestmentConditions` | Joint investments | Savings and investments selection |
 | `foreignIncome` | Foreign income and tax | Savings and investments selection |
@@ -459,6 +469,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `living.early.gainIsMine` | Home, cottage and land sales · T2091 | Transfer during the partner’s lifetime |
 | `designationConditions.early` | Home, cottage and land sales · T2091 | Principal residence years for a home or cottage |
 | `INVESTMENT_EXPENSES_QUESTION` | Investment expenses | Savings and investments selection |
+| `JOINT_ENTRY_HELP.t5013Slips` | Joint investments | Joint investments and the corresponding slip or amount |
 | `JOINT_ENTRY_HELP.t5Slips` | Joint investments | Joint investments and the corresponding slip or amount |
 | `JOINT_ENTRY_HELP.t3Slips` | Joint investments | Joint investments and the corresponding slip or amount |
 | `JOINT_ENTRY_HELP.dividendsWithoutSlip` | Joint investments | Joint investments and the corresponding slip or amount |
@@ -618,6 +629,14 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `OTHER_AMOUNTS` | T4RSP · RRSP income | Savings and investments selection |
 | `WITHDRAWAL_CONDITIONS` | T4RSP · RRSP income | Savings and investments selection |
 | `T5_OTHER_BOX_QUESTION` | T5 · Investment income | Savings and investments selection |
+| `T5013_QUESTIONS.hasOtherBoxesOrCodes` | T5013 · Partnership income and losses | Each T5013 |
+| `T5013_QUESTIONS.box002` | T5013 · Partnership income and losses | Each T5013 |
+| `T5013_QUESTIONS.amounts` | T5013 · Partnership income and losses | Each T5013 |
+| `T5013_QUESTIONS.box147` | T5013 · Partnership income and losses | Box 146 amount |
+| `T5013_QUESTIONS.box211Type` | T5013 · Partnership income and losses | Box 211 amount |
+| `T5013_QUESTIONS.incomeForBox215` | T5013 · Partnership income and losses | Box 215 amount |
+| `T5013_QUESTIONS.rentalCapitalGain` | T5013 · Partnership income and losses | Box 151 amount and rental activity |
+| `t5013ConditionsQuestion` | T5013 · Partnership income and losses | Once for slips with amounts, partner code 0 or 1 and no other boxes. Statements follow the boxes entered. |
 | `INSTALMENTS_QUESTION` | Tax instalments for 2025 | Past years selection |
 | `TUITION_QUESTION` | Tuition and Canada training credit · T2202 | School selection |
 | `TUITION_AMOUNT_QUESTIONS.canadianFees` | Tuition and Canada training credit · T2202 | School selection |
@@ -959,6 +978,51 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `t5Slips.repeat.box23` | T5 · Investment income | Savings and investments selection |
 | `t5Slips.repeat.box27` | T5 · Investment income | Savings and investments selection |
 | `t5Slips.repeat.hasOtherBoxesOrCodes` | T5 · Investment income | Savings and investments selection |
+| `t5013Slips.repeat.joint` | T5013 · Partnership income and losses | Joint investments selected |
+| `t5013Slips.repeat.box002` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box003` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box004` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box147` | T5013 · Partnership income and losses | Box 146 amount |
+| `t5013Slips.repeat.foreign.country` | T5013 · Partnership income and losses | Each foreign country added |
+| `t5013Slips.repeat.foreign.box135` | T5013 · Partnership income and losses | Each foreign country added |
+| `t5013Slips.repeat.foreign.box171` | T5013 · Partnership income and losses | Each foreign country added |
+| `t5013Slips.repeat.foreign.treatyExempt` | T5013 · Partnership income and losses | Untaxed income and tax on another entry for the same country |
+| `t5013Slips.repeat.hasOtherBoxesOrCodes` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box211Type` | T5013 · Partnership income and losses | Box 211 amount |
+| `t5013Slips.repeat.incomeForBox215` | T5013 · Partnership income and losses | Box 215 amount |
+| `t5013Slips.repeat.rentalCapitalGain` | T5013 · Partnership income and losses | Box 151 amount and rental activity |
+| `t5013Slips.repeat.box010` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box020` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box030` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box040` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box104` | T5013 · Partnership income and losses | Limited partner · code 0 |
+| `t5013Slips.repeat.box105` | T5013 · Partnership income and losses | Limited partner · code 0 |
+| `t5013Slips.repeat.box106` | T5013 · Partnership income and losses | Limited partner · code 0 |
+| `t5013Slips.repeat.box107` | T5013 · Partnership income and losses | Limited partner · code 0 |
+| `t5013Slips.repeat.box108` | T5013 · Partnership income and losses | Limited partner · code 0 |
+| `t5013Slips.repeat.box109` | T5013 · Partnership income and losses | Limited partner · code 0 |
+| `t5013Slips.repeat.box110` | T5013 · Partnership income and losses | Non-active partner · code 1 |
+| `t5013Slips.repeat.box113` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box116` | T5013 · Partnership income and losses | Non-active partner · code 1 |
+| `t5013Slips.repeat.box117` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box118` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box128` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box129` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box130` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box131` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box132` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box133` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box134` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box146` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box151` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box168` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box169` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box170` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box210` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box211` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box212` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box215` | T5013 · Partnership income and losses | Each T5013 |
+| `t5013Slips.repeat.box220` | T5013 · Partnership income and losses | Each T5013 |
 | `t3Slips.repeat.joint` | T3 · Trust income | Joint investments and the corresponding slip or amount |
 | `t3Slips.repeat.box21` | T3 · Trust income | Savings and investments selection |
 | `t3Slips.repeat.box22` | T3 · Trust income | Savings and investments selection |
@@ -1594,7 +1658,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.otherInvestmentIncome` | Last checks · Investment income | investments |
 | `questions.interestFromPrivateDebtor` | Last checks · Investment income | investments |
 | `questions.familyTransferInterest` | Last checks · Investment income | investments |
-| `questions.limitedPartnership` | Your year or Last checks · Partnerships | Open the T5013 check, or Other investments, partnerships, foreign income or property if unanswered |
+| `questions.limitedPartnership` | Last checks · Partnerships | T5013 · Partnership income and losses or Other investments, partnerships, foreign income or property |
 | `questions.foreignIncomeTax` | Last checks · Foreign amounts | Foreign income and tax or Foreign pensions and U.S. Social Security or foreign investment boxes or Other investments, partnerships, foreign income or property |
 | `questions.foreignPropertyReporting` | Last checks · Foreign amounts | Foreign income and tax or Foreign pensions and U.S. Social Security or foreign investment boxes or Other investments, partnerships, foreign income or property |
 | `questions.dividends` | Last checks · Dividends | dividends or Other investments, partnerships, foreign income or property |
@@ -1603,9 +1667,9 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.familyDividendTransfers` | Last checks · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
 | `questions.relatedBusinessDividends` | Last checks · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
 | `questions.minorT5Dividends` | Last checks · Dividends for a minor | under 18 and T5 dividends |
-| `questions.capitalGains` | Last checks · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
-| `questions.capitalGainsSplitIncome` | Last checks · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
-| `questions.capitalGainsDeduction` | Last checks · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGains` | Last checks · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or T5013 box 151 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGainsSplitIncome` | Last checks · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or T5013 box 151 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGainsDeduction` | Last checks · Sales of investments | Capital gains and losses or Farm land sales and capital gains deduction or T3 · Trust income or T5 box 18 or T5013 box 151 or Other investments, partnerships, foreign income or property |
 | `questions.lossesOfOtherYears` | Last checks · Losses from other years | Net capital losses of other years or Non-capital losses of other years or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.explorationExpenses` | Last checks · Investment deductions | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.investmentTaxCredit` | Last checks · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |

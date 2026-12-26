@@ -1,4 +1,8 @@
 // Titles only. All available prompts come from the exported question sets.
+// Temporary exceptions only. Map a new section ID to a plain-language label.
+// The preview warns about each one until it has a real screen.
+export const noScreenYet = {};
+
 export const groups = {
   Work: {
     t4Slips: 'T4 · Employment income',
@@ -15,6 +19,7 @@ export const groups = {
   },
   'Savings and investments': {
     t5Slips: 'T5 · Investment income',
+    t5013Slips: 'T5013 · Partnership income and losses',
     t3Slips: 'T3 · Trust income',
     otherInterest: 'Interest without a slip',
     dividendsWithoutSlip: 'Dividends without a slip',
@@ -96,6 +101,7 @@ export const attached = {
   statusChangedIn2025: 'about',
   otherDependantsConditions: 'otherDependants',
   eligibleDependantConditions: 'dependentChildren',
+  t5013Conditions: 't5013Slips',
   t3Conditions: 't3Slips',
   foreignIncomeConditions: 'foreignIncome',
   foreignTaxConditions: 'foreignIncome',
@@ -120,4 +126,5 @@ export const samples = {
   'foreign-pension/01-us-social-security-oas-cpp': 'Retiree with U.S. Social Security, OAS and CPP',
   'co-owned-rental/02-spouse-half-own-interest': 'Co-owner with separate rental expenses',
   'farm-land/03-farmer-with-investment-history': 'Farmer with earlier deductions',
+  'partnership-slip/01-employee-limited-business-loss': 'Employee with a T5013 partnership loss',
 };

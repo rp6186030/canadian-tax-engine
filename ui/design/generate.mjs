@@ -3,7 +3,7 @@ import { farmCopy } from './farm.mjs';
 import { createServer } from 'vite';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { groups, attached } from './catalog.mjs';
+import { groups, attached, noScreenYet } from './catalog.mjs';
 import { sections, topics } from './scope.mjs';
 import { snapshotExamples } from './fixtures.mjs';
 import { resolve } from 'node:path';
@@ -17,7 +17,8 @@ const server = await createServer({
 });
 const load = (path) => server.ssrLoadModule('/engine/' + path + '.ts');
 const scope = await load('input/scope');
-const { SECTION_IDS } = await load('input/sections/index');
+const { checkInput } = await load('input/check-input');
+const { SECTION_IDS, NO_ENTRIES } = await load('input/sections/index');
 const modules = {};
 for (const file of readdirSync('engine/input/sections').sort()) {
   const id = file.split('.')[0];
@@ -49,6 +50,7 @@ delete fields.rentalIncome.cca.coOwned;
 delete rentalClass.sales;
 delete rentalClass.dispositions.repeat.path;
 for (const schema of [
+  fields.t5013Slips.repeat,
   fields.t3Slips.repeat,
   fields.t5Slips.repeat,
   fields.capitalGains.dispositions.repeat,
@@ -60,11 +62,14 @@ for (const schema of [
 
 await server.close();
 const titles = Object.assign({ about: 'About you' }, ...Object.values(groups));
-assert.deepEqual([...SECTION_IDS].sort(), [...Object.keys(titles).slice(1), ...Object.keys(attached)].sort());
+assert.deepEqual(
+  [...SECTION_IDS].sort(),
+  [...Object.keys(titles).slice(1), ...Object.keys(attached), ...Object.keys(noScreenYet)].sort(),
+);
 assert.deepEqual(Object.keys(checks).sort(), Object.keys(scope.QUESTIONS).sort());
 const prompts = {};
 function add(screen, id, value) {
-  if (!value) return;
+  if (!value || Object.hasOwn(noScreenYet, screen)) return;
   if (typeof value === 'object' && !Array.isArray(value)) {
     for (const [key, v] of Object.entries(value)) add(screen, id + '.' + key, v);
   } else {
@@ -92,6 +97,7 @@ const screens = {
   pensions: 't4aSlips',
   rentalCca: 'rentalIncome',
   seniors: 'cppElection',
+  t5013Questions: 't5013Slips',
   t3: 't3Slips',
   t4: 't4Slips',
   t4a: 't4aSlips',
@@ -209,6 +215,33 @@ add(
   't3ConditionsQuestion',
   modules.t3.t3ConditionsQuestion([filled(Object.keys(fields.t3Slips.repeat))]),
 );
+// Compare each engine bullet with the base wording so extra statements
+// retain their triggers and stable checkbox IDs across edits and multiple slips.
+const partnershipQuestion = modules.t5013Questions.t5013ConditionsQuestion;
+const probes = {
+  nonActive: { box002: '1' },
+  business: { box104: 1 },
+  rent: { box107: 1 },
+  loss: { box108: 1 },
+  charges: { box210: 1 },
+  financing: { box215: 1 },
+  gain: { box151: 1 },
+  income: { foreign: [{ box135: 1 }] },
+  tax: { foreign: [{ box171: 1 }] },
+};
+const baseSlip = { foreign: [], box128: 1 };
+const baseLines = partnershipQuestion([baseSlip]).split('\n');
+const extraLines = new Map();
+for (const [name, probe] of Object.entries(probes)) {
+  const extra = partnershipQuestion([{ ...baseSlip, ...probe }])
+    .split('\n')
+    .filter((line) => !baseLines.includes(line) && !extraLines.has(line));
+  assert.equal(extra.length, 1, name);
+  extraLines.set(extra[0], name);
+}
+const fullQuestion = partnershipQuestion(Object.values(probes).map((probe) => ({ ...baseSlip, ...probe })));
+assert.equal(fullQuestion.split('\n').length, baseLines.length + extraLines.size);
+add('t5013Slips', 't5013ConditionsQuestion', fullQuestion);
 const payment = { total: 2, childSupport: 1 };
 add(
   'supportPayments',
@@ -298,6 +331,7 @@ const cppDeath = modules.seniors.t4aP.reasons({ box18: 1 }, 't4aP')[0].message;
 const slipStops = {};
 for (const [file, key, flag] of [
   ['t4a', 't4aSlips', 'hasOtherBoxes'],
+  ['t5013', 't5013Slips', 'hasOtherBoxesOrCodes'],
   ['t3', 't3Slips', 'hasOtherBoxesOrCodes'],
   ['t4rsp', 't4rspSlips', 'hasOtherAmounts'],
   ['eiSocialBenefits', 't4eSlips', 'hasStoppingBoxes'],
@@ -613,6 +647,23 @@ for (const [page, set] of Object.entries(prompts))
     const plan = confirmation(key, text, rentalRules, agriRules, businessRules, classRules.get(key));
     if (plan) (confirmations[page] ??= {})[key] = plan;
   }
+const partnershipPlan = confirmations.t5013Slips.t5013ConditionsQuestion;
+for (const part of partnershipPlan.parts) {
+  for (const [line, name] of extraLines) if (line.includes(part[0])) part[2] = 'partnership:' + name;
+}
+const declined = checkInput({
+  ...NO_ENTRIES,
+  taxYear: 2025,
+  birthYear: 1980,
+  birthMonth: 6,
+  maritalStatus: 'single',
+  hasDependants: false,
+  residentOfSaskatchewanAllYear: true,
+  questions: Object.fromEntries(Object.keys(checks).map((id) => [id, false])),
+  t5013Slips: [{ box002: '0', box128: '1.00', hasOtherBoxesOrCodes: false }],
+  t5013Conditions: false,
+});
+assert.equal(declined.status, 'unsupported');
 const parcel = {
   path: 'farmLandSales',
   yearAcquired: 2020,
@@ -622,6 +673,12 @@ const parcel = {
 };
 const pension = { country: 'USA', kind: 'socialSecurity', amount: 1, meetsConditions: true, longTerm: null };
 const newStops = [
+  ...declined.reasons,
+  ...modules.t5013.t5013Slips.reasons(
+    [{ box002: '2', box003: 'USA', box146: 1, box105: null, box106: null, box104: null, box107: null }],
+    't5013Slips',
+    { birthYear: 1980 },
+  ),
   ...modules.farmLandSales.farmLandSales.reasons([parcel]),
   ...['unsure', null].flatMap((history) =>
     modules.farmLandSales.capitalGainsDeduction.reasons(
@@ -635,12 +692,14 @@ const newStops = [
   ),
   ...modules.foreignPensions.foreignPensionReasons({
     foreignPensions: [{ ...pension, kind: 'other', exemptAmount: 0, sourceExempt: null }],
+    t5013Slips: [],
     t3Slips: [],
     t5Slips: [],
     foreignIncome: [{ country: 'USA', taxPaid: 1 }],
   }),
 ];
 const data = {
+  noScreenYet,
   entryStops: Object.fromEntries(newStops.map((r) => [r.code, r.message])),
   earlierGains: modules.farmLandSales.earlierGains,
   confirmations,
@@ -766,6 +825,11 @@ const when = (id) =>
       ? 'Married or common-law'
       : Object.keys(groups).find((g) => id in groups[g]) + ' selection';
 for (const id of SECTION_IDS) {
+  if (Object.hasOwn(noScreenYet, id)) {
+    assert(typeof noScreenYet[id] === 'string' && noScreenYet[id].trim());
+    row(id, 'Not covered yet · ' + noScreenYet[id], 'Welcome and Your year');
+    continue;
+  }
   const page = attached[id] ?? id;
   row(
     id,
@@ -774,13 +838,15 @@ for (const id of SECTION_IDS) {
       : id === 'pensionFromSpouseDeath'
         ? 'T4A, T4RIF or T4RSP'
         : titles[page],
-    id === 'pensionFromSpouseDeath'
-      ? 'First selected pension slip'
-      : id === 'eligibleDependantConditions'
-        ? 'Eligible dependant selected for a child'
-        : id.startsWith('foreign') && id.endsWith('Conditions')
-          ? 'Foreign income selected or foreign boxes on T5'
-          : when(page),
+    id === 't5013Conditions'
+      ? 'Once across eligible slips with amounts'
+      : id === 'pensionFromSpouseDeath'
+        ? 'First selected pension slip'
+        : id === 'eligibleDependantConditions'
+          ? 'Eligible dependant selected for a child'
+          : id.startsWith('foreign') && id.endsWith('Conditions')
+            ? 'Foreign income selected or foreign boxes on T5'
+            : when(page),
   );
 }
 for (const id of [
@@ -793,6 +859,24 @@ for (const id of [
 ])
   row(id, titles.about, id === 'taxYear' ? 'Fixed at 2025' : 'Before the picker');
 function trigger(page, key, path = key) {
+  if (page === 't5013Slips') {
+    const id = key.split('.').at(-1);
+    if (id === 't5013ConditionsQuestion')
+      return 'Once for slips with amounts, partner code 0 or 1 and no other boxes. Statements follow the boxes entered.';
+    if (id === 'joint') return 'Joint investments selected';
+    if (id === 'treatyExempt') return 'Untaxed income and tax on another entry for the same country';
+    if (path.includes('.foreign.')) return 'Each foreign country added';
+    if (/^box10[4-9]$/.test(id)) return 'Limited partner · code 0';
+    if (/^box11[06]$/.test(id)) return 'Non-active partner · code 1';
+    return (
+      {
+        box147: 'Box 146 amount',
+        box211Type: 'Box 211 amount',
+        incomeForBox215: 'Box 215 amount',
+        rentalCapitalGain: 'Box 151 amount and rental activity',
+      }[id] || 'Each T5013'
+    );
+  }
   if (page === 'foreignPensions') {
     if (key.endsWith('.longTerm')) return 'U.S. Social Security only';
     if (key.endsWith('.sourceExempt'))
@@ -993,6 +1077,7 @@ const flags = {
   minor: 'under 18',
   t5Dividends: 'T5 dividends',
   t5Gain: 'T5 box 18',
+  partnershipGain: 'T5013 box 151',
   foreignBoxes: 'foreign investment boxes',
   eligibleChild: 'eligible dependant claim for a child',
   childAmount: 'Saskatchewan child claim',
@@ -1015,11 +1100,7 @@ for (const { title, when, ids } of sections) {
         .join(' and '),
     )
     .join(' or ');
-  for (const id of ids) {
-    if (id === 'limitedPartnership')
-      row('questions.' + id, 'Your year or Last checks · ' + title, 'Open the T5013 check, or ' + label + ' if unanswered');
-    else row('questions.' + id, 'Last checks · ' + title, label);
-  }
+  for (const id of ids) row('questions.' + id, 'Last checks · ' + title, label);
 }
 
 const marker = '<!-- coverage -->';

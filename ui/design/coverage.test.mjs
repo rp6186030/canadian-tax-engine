@@ -1,4 +1,5 @@
 import { createContext, runInContext } from 'node:vm';
+import { noScreenYet } from './catalog.mjs';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -183,7 +184,7 @@ test('the split keeps every reviewed statement and note exactly once, with stabl
   for (const [screen, set] of Object.entries(run('preview.confirmations'))) {
     for (const [key] of Object.entries(set)) {
       if (
-        !/^(farmLand|rental|saleConditions|death\.|living\.|designationConditions|HOME_SALE|business|selfEmployment|farmCca|agriConditions|lateT4a|PENSION_SPLIT|INVESTMENT_EXPENSES)/.test(
+        !/^(t5013|farmLand|rental|saleConditions|death\.|living\.|designationConditions|HOME_SALE|business|selfEmployment|farmCca|agriConditions|lateT4a|PENSION_SPLIT|INVESTMENT_EXPENSES)/.test(
           key,
         )
       )
@@ -349,8 +350,9 @@ test('Your year and About you reach every picker topic in the approved order', (
     'about,year,pick,t4Slips,partner,dependentChildren,benefits,scope,review,result,nextSteps',
   );
   assert(run("values.extraSavings='true'; visibleGroups().some(g=>g.ids.includes('limitedPartnership'))"));
-  assert(!run("values.yearPartnership='false';visibleGroups().some(g=>g.ids.includes('limitedPartnership'))"));
-  assert(run("page='year';values.yearPartnership='true';validate()===checks.limitedPartnership.message"));
+  run("reset();selected.add('t5013Slips')");
+  assert(!run('yearPage().includes(checks.limitedPartnership.message)'));
+  assert(run('scopePage().includes(points(checks.limitedPartnership.ask)[0])'));
   assert(run("reset(0);progress.t4Slips='In progress';unfinished().includes('t4Slips')"));
   assert(!run("progress.t4Slips='Done';unfinished().includes('t4Slips')"));
 });
@@ -377,4 +379,71 @@ test('names come first and common claims stay visible on the two year pages', ()
     assert(pages[1].includes('id="year-' + key + '"'), key);
   assert.equal(run('steps.review'), 'Review');
   assert.match(run('review()'), />Review for Priya Shah</);
+});
+
+test('deferred sections must be flagged on Welcome and Your year and absent from the picker', () => {
+  const run = renderContext();
+  assert.deepEqual(JSON.parse(run('JSON.stringify(preview.noScreenYet)')), noScreenYet);
+  // Exercise the warning even when every section has a screen.
+  run("preview.noScreenYet.futureClaim='Future claim & credit'");
+  for (const [id, label] of Object.entries({ ...noScreenYet, futureClaim: 'Future claim & credit' })) {
+    const escaped = run('escapeText(' + JSON.stringify(label) + ')');
+    for (const screen of ['start()', 'yearPage()']) {
+      const html = run(screen);
+      assert(html.includes('Not covered yet') && html.includes('<li>' + escaped + '</li>'), id);
+    }
+    assert(!run('picker()').includes('id="' + id + '"'), id);
+    assert(!run('yearPage()').includes('id="year-' + id + '"'), id);
+  }
+});
+
+test('T5013 covers every input and only the applicable partnership statements', () => {
+  const run = renderContext();
+  run(
+    "reset();page='t5013Slips';selected.add(page);selected.add('jointInvestmentConditions');counts['t5013Slips.0.foreign']=1",
+  );
+  const slip = (entries) =>
+    run(
+      'values=' +
+        JSON.stringify(Object.fromEntries(Object.entries(entries).map(([k, v]) => ['t5013Slips.0.' + k, v]))) +
+        ';entry()',
+    );
+  const base = { box002: '0', hasOtherBoxesOrCodes: 'false' };
+  for (const extra of [
+    {},
+    { box104: '0.00' },
+    { box104: '1', box002: '2' },
+    { box104: '1', hasOtherBoxesOrCodes: 'true' },
+  ])
+    assert(!slip({ ...base, ...extra }).includes('data-answer="t5013Conditions"'));
+  const limited = slip({
+    ...base,
+    box104: '-3',
+    box210: '25',
+    box215: '25',
+    box107: '1',
+    box151: '1',
+    'foreign.0.box135': '5',
+    'foreign.0.box171': '1',
+  });
+  const inactive = slip({ ...base, box002: '1', box116: '1' });
+  assert(!limited.includes('.box116"') && !inactive.includes('.box104"'));
+  const schema = run('fields.t5013Slips.repeat');
+  for (const key of [
+    ...Object.keys(schema).filter((k) => k !== 'foreign'),
+    ...Object.keys(schema.foreign.repeat).map((k) => 'foreign.0.' + k),
+  ])
+    assert((limited + inactive).includes('name="t5013Slips.0.' + key + '"'), key);
+  for (const [text, , tag] of run('preview.confirmations.t5013Slips.t5013ConditionsQuestion.parts')) {
+    const label = run('escapeText(' + JSON.stringify(text) + ')');
+    assert.equal(limited.includes(label), tag !== 'partnership:nonActive', text);
+    assert.equal(
+      inactive.includes(label),
+      !tag || ['partnership:nonActive', 'partnership:business'].includes(tag),
+      text,
+    );
+  }
+  const sample = run("reset(examples.findIndex(e=>e.path.startsWith('partnership-slip/')));entry()");
+  assert(sample.includes('value="-4300.00"'));
+  assert(sample.includes('data-confirm="t5013Conditions"'));
 });

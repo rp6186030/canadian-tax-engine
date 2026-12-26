@@ -82,6 +82,7 @@ const reviewed = {
   SK_FERTILITY_CONDITIONS_QUESTION: '1-10',
   SK_HOME_RENOVATION_CONDITIONS_QUESTION: '1-3 5-10',
   supportConditionsQuestion: '1-8',
+  t5013ConditionsQuestion: '1-13',
   t3ConditionsQuestion: '1-3 5 6 9',
   AWARD_CONDITIONS: '2-11',
   WITHDRAWAL_CONDITIONS: '1-5',
@@ -226,7 +227,7 @@ export function confirmation(key, text, rental, agri, businessRules, classRules)
             sentence,
           ) &&
           !/^I can /.test(sentence));
-      push(sentence, j === 0 ? !!statement : more || assertion);
+      push(sentence, key === 't5013ConditionsQuestion' || (j === 0 ? !!statement : more || assertion));
     });
   });
   return { lead, parts };

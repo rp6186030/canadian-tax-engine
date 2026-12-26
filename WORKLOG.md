@@ -2185,3 +2185,9 @@ All 19 samples reached their expected outcomes at 390, 768 and 1280 px. Checked 
 - Did: checked the review fixes at 414a4e33 and approved them. Only the agreed changes are in. Both texts are right, and the new tests fail when the rules they cover are removed.
 - Tested: 3,000 returns near the minimum tax threshold against 66,925 possible answers, with every mix of boxes 040, 107, 110, 117, 212 and 220. No minimum tax was missed on a slip that shows rent. 1,500 ordinary returns were unchanged and none were stopped. 1,227 estimates matched my calculator through row 167. npm ci and all 5,766 tests passed.
 - Left or unclear: a slip with box 040 but no sign of rent still gets an estimate, which fits T4068. No CRA example confirms where box 212 goes on T691.
+
+### 2026-12-26 14:38 CST — #30 partnership slips and deferred screens
+
+Added T5013 from #254 to Your year, Your slips and Last checks. The employee partnership-loss sample uses the hand-worked return. Slip codes and entered boxes drive the follow-ups and the shared confirmation. The engine supplies questions and refusal text. Added the empty noScreenYet catalog list and coverage checks. Temporarily removing taxInstalments made generation fail, explicitly deferring it made the notice and coverage checks pass, then I restored its screen and regenerated.
+
+All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, foreign entries, the treaty question, unsupported codes and unticked statements. The parallel run passed 5,767 npm tests, tests/design.test.ts and all 13 coverage checks. Refreshed captures and added the T5013 series. Farm buildings follow when #257 reaches main.

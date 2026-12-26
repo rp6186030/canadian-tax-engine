@@ -14,7 +14,7 @@ function showPart(index, focus = false) {
   for (const step of parts) step.hidden = step !== active;
   const title = app.querySelector('h1');
   title.textContent = active.dataset.panel.replace(/^Child (\d+) · /, (_, n) => childLabel(n - 1) + ' · ');
-  const numbered = /^(Rental|Property|Parcel|Pension|Group|Child) (\d+) · /;
+  const numbered = /^(Rental|Property|Parcel|Pension|Group|Child|T5013) (\d+) · /;
   const group = numbered.exec(active.dataset.panel);
   let label = steps[page],
     siblings = parts;
@@ -68,6 +68,7 @@ function pensionEntry() {
     const title = 'Pension ' + (i + 1) + ' · ';
     const us = get('country')?.toUpperCase() === 'USA' && get('kind') === 'socialSecurity';
     const foreignTax = [
+      ['t5013Slips', 'box171'],
       ['t3Slips', 'box34'],
       ['t5Slips', 'box16'],
       ['foreignIncome', 'taxPaid'],
@@ -79,8 +80,10 @@ function pensionEntry() {
             k.startsWith(id + '.') &&
             k.endsWith('.' + key) &&
             entered(k) &&
-            values[k.slice(0, -key.length) + (id === 'foreignIncome' ? 'country' : 'foreignCountry')] ===
-              get('country'),
+            values[
+              k.slice(0, -key.length) +
+                (id === 'foreignIncome' || id === 't5013Slips' ? 'country' : 'foreignCountry')
+            ] === get('country'),
         ),
     );
     const last = i === (counts.foreignPensions || 1) - 1;
@@ -227,7 +230,7 @@ function statementChunks(path, plan) {
     if (
       group.length &&
       (check || plan.key === 'INVESTMENT_EXPENSES_QUESTION') &&
-      (group.length >= 9 || length + text.length > 760)
+      (group.length >= (path === 't5013Conditions' ? 7 : 9) || length + text.length > 760)
     ) {
       chunks.push(group);
       group = [];
@@ -450,5 +453,133 @@ function t5Steps() {
         field('foreignTaxConditions', '', 'boolean', prompts.foreignIncome.FOREIGN_TAX_QUESTION),
       );
   }
+  return body;
+}
+
+// Combine only slips that can participate in the one shared T5013 answer.
+function partnershipChecks() {
+  const checks = new Set();
+  const boxes = Object.keys(fields.t5013Slips.repeat).filter(
+    (k) => /^box\d+$/.test(k) && fields.t5013Slips.repeat[k] === 'money',
+  );
+  for (let i = 0; i < (counts.t5013Slips ?? 1); i++) {
+    const at = 't5013Slips.' + i + '.',
+      code = values[at + 'box002'];
+    if (!['0', '1'].includes(code) || values[at + 'hasOtherBoxesOrCodes'] !== 'false') continue;
+    const any = (...nums) => nums.some((n) => entered(at + 'box' + n));
+    const foreign = (box) =>
+      Object.keys(values).some((k) => k.startsWith(at + 'foreign.') && k.endsWith('.box' + box) && entered(k));
+    if (!boxes.some((k) => entered(at + k)) && !foreign(135) && !foreign(171)) continue;
+    checks.add('base');
+    if (code === '1') checks.add('nonActive');
+    if (any(104, 116, 118)) checks.add('business');
+    if (any(107, 110, 117, 220)) checks.add('rent');
+    if (any(108, 210) || [104, 107].some((n) => any(n) && values[at + 'box' + n].startsWith('-')))
+      checks.add('loss');
+    if (any(210)) checks.add('charges');
+    if (any(212, 215)) checks.add('financing');
+    if (any(151)) checks.add('gain');
+    if (foreign(135)) checks.add('income');
+    if (foreign(171)) checks.add('tax');
+  }
+  return checks;
+}
+
+function partnershipTreaty(at) {
+  const country = values[at + '.country'];
+  if (!country || !entered(at + '.box135') || entered(at + '.box171')) return false;
+  return Object.keys(values).some((key) => {
+    if (!selected.has(key.split('.')[0]) || !entered(key)) return false;
+    const prefix = key.slice(0, key.lastIndexOf('.') + 1);
+    if (/^(t5013Slips\..+\.foreign\.\d+\.box171|foreignIncome\.\d+\.taxPaid)$/.test(key))
+      return values[prefix + 'country'] === country;
+    return (
+      /^(t3Slips\.\d+\.box34|t5Slips\.\d+\.box16)$/.test(key) && values[prefix + 'foreignCountry'] === country
+    );
+  });
+}
+function partnershipSteps() {
+  const schema = fields.t5013Slips.repeat,
+    count = counts.t5013Slips ?? 1;
+  const q = (key) => prompts.t5013Slips['T5013_QUESTIONS.' + key];
+  const renting = () =>
+    selected.has('rentalIncome') ||
+    Object.entries(values).some(
+      ([k, v]) =>
+        (selected.has('farmLandSales') && /^farmLandSales\.\d+\.use$/.test(k) && v === 'rental') ||
+        (/^t5013Slips\.\d+\.box(107|110|117)$/.test(k) && v !== '') ||
+        (/^t5013Slips\.\d+\.box(212|220)$/.test(k) && entered(k)),
+    );
+  let body = '';
+  for (let i = 0; i < count; i++) {
+    const at = 't5013Slips.' + i + '.',
+      title = 'T5013 ' + (i + 1) + ' · ';
+    const ask = (key, label) => field(at + key, label, schema[key], q(key));
+    const boxes = (...ids) => ids.map((id) => ask('box' + id, 'Box ' + id)).join('');
+    const extra = (key) =>
+      values[at + key] === 'unsure'
+        ? paragraphs(q(key)) + '<p>Unsure</p>' + btn('Enter an amount', 'resumeAmount:' + at + key)
+        : ask(key, '') + btn('Unsure', 'unsure:' + at + key);
+    body += panel(
+      title + 'Partner and recipient',
+      ask('box002') +
+        ask('box003', 'Box 003 · Country code') +
+        ask('box004', 'Box 004 · Recipient code') +
+        renderFields(at + 'joint', schema.joint),
+    );
+    const limited = values[at + 'box002'] === '0';
+    body += panel(
+      title + 'Totals and business income',
+      paragraphs(q('amounts')) +
+        boxes('010', '020', '030', '040') +
+        (limited ? boxes(104, 105, 106) : boxes(116)) +
+        boxes(118),
+    );
+    body += panel(
+      title + 'Rent, losses and capital',
+      (limited ? boxes(107, 108, 109) : boxes(110)) + boxes(113, 117, 220),
+    );
+    body += panel(title + 'Interest and dividends', boxes(128, 129, 130, 131, 132, 133, 134));
+    body += panel(
+      title + 'Foreign amounts',
+      '<p>Boxes 135 and 171 · Enter each country separately.</p>' +
+        cards(at + 'foreign', 'Country', (path) => {
+          const row = (k, label, text) => field(path + '.' + k, label, schema.foreign.repeat[k], text);
+          return (
+            row('country', 'Country · three-letter code') +
+            row('box135', 'Box 135 · Foreign income') +
+            row('box171', 'Box 171 · Foreign tax') +
+            whenEntered(
+              () => partnershipTreaty(path),
+              row('treatyExempt', '', prompts.foreignIncome.TREATY_EXEMPT_QUESTION),
+            )
+          );
+        }),
+    );
+    body += panel(
+      title + 'Investments and gains',
+      boxes(146) +
+        whenEntered(() => entered(at + 'box146'), ask('box147')) +
+        boxes(151) +
+        whenEntered(() => entered(at + 'box151') && renting(), extra('rentalCapitalGain')) +
+        boxes(168, 169, 170),
+    );
+    body += panel(
+      title + 'Carrying charges',
+      boxes(210, 211) +
+        whenEntered(() => entered(at + 'box211'), ask('box211Type')) +
+        boxes(212, 215) +
+        whenEntered(() => entered(at + 'box215'), extra('incomeForBox215')),
+    );
+    body += panel(
+      title + 'Other boxes and codes',
+      ask('hasOtherBoxesOrCodes') +
+        (i === count - 1
+          ? (i ? btn('Remove slip', 'remove:t5013Slips') : '') + btn('+ Add slip', 'add:t5013Slips', 'outline')
+          : ''),
+    );
+  }
+  if (partnershipChecks().size)
+    body += checkPanels('Partnership conditions', 't5013Conditions', prompts.t5013Slips.t5013ConditionsQuestion);
   return body;
 }

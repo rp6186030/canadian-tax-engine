@@ -40,7 +40,7 @@ function start() {
  ${heading('Will you get money back or owe?', 'See a sample refund or balance owing, follow the math line by line and check what you might have missed.')}
  <div class="actions">${saved && draftWarning ? btn('Start again', 'clear', 'primary') : btn(saved ? 'Resume my answers →' : 'Get started &nbsp; →', 1, 'primary')}${btn('View samples', 'samples')}</div></div>
  <img src="desk.svg" alt=""></section>
- <div class="intro"><section><h2>What works today?</h2><p>Estimates are available today for people who lived in Saskatchewan all year. Other provinces and territories will come later. Choose the slips and claims you have, from employment and retirement to family benefits, business and rental income.</p>
+ ${coverageNotice()}<div class="intro"><section><h2>What works today?</h2><p>Estimates are available today for people who lived in Saskatchewan all year. Other provinces and territories will come later. Choose the slips and claims you have, from employment and retirement to family benefits, business and rental income.</p>
  <details><summary>What’s outside this estimate?</summary><p>The preview covers 2025 for people who also lived in Saskatchewan on December 31, 2024. Some situations need a separate review.</p></details></section>
  <section><h2>What to have ready</h2><ul><li>Your 2025 slips and receipts</li><li>Your partner’s return, if applicable</li><li>Your 2024 notice of assessment for RRSP details</li></ul></section></div>
  <p class="notice"><b>Design preview.</b> Use made-up entries. This preview shows fixed examples only. It cannot calculate or file a return.</p>`;
@@ -286,7 +286,7 @@ function field(path, label, type, text = '') {
   const v = values[path] ?? '',
     err = errors[path];
   const attr = `name="${path}" id="${path}" ${err ? 'aria-invalid="true" aria-describedby="err-' + path + '"' : ''}`;
-  const short = ['farmLandSales', 'foreignPensions'].includes(page);
+  const short = ['farmLandSales', 'foreignPensions', 't5013Slips'].includes(page);
   const [lead, ...items] = short
     ? [...sentences.segment((text || label).split('\n')[0])]
         .map((s) => s.segment.trim())
@@ -858,6 +858,7 @@ function entry() {
   if (page === 'rentalIncome') return heading(titles[page]) + rentalSteps();
   if (page === 'selfEmployment') return heading(titles[page]) + businessSteps();
   if (['businessCca', 'farmCca'].includes(page)) return heading(titles[page]) + equipmentSteps(page);
+  if (page === 't5013Slips') return heading(titles[page]) + partnershipSteps();
   if (page === 't5Slips') return heading(titles[page]) + t5Steps();
   if (page === 'benefits') {
     const grouped = (title, keys) => panel(title, rowsFor(page, fields[page], keys));
@@ -974,6 +975,7 @@ function visibleGroups() {
     any(
       't5Slips',
       't3Slips',
+      't5013Slips',
       'dividendsWithoutSlip',
       'foreignIncome',
       'investmentExpenses',
@@ -985,6 +987,10 @@ function visibleGroups() {
     active.add('investments');
   if (Number(values.birthYear) >= preview.minorFrom) active.add('minor');
   if (box('t5Slips', 'box10', 'box11', 'box12', 'box24', 'box25', 'box26')) active.add('t5Dividends');
+  if (box('t5013Slips', 'box104', 'box116')) active.add('work');
+  if (box('t5013Slips', 'box151')) active.add('partnershipGain');
+  if (box('t5013Slips', 'box135', 'box171')) active.add('foreignBoxes');
+  if (box('t5013Slips', 'box129', 'box130', 'box131', 'box132', 'box133', 'box134')) active.add('dividendIncome');
   if (box('t5Slips', 'box18')) active.add('t5Gain');
   if (box('t5Slips', 'box15', 'box16') || box('t3Slips', 'box25', 'box34', 'foreignCapitalGains'))
     active.add('foreignBoxes');
@@ -1009,13 +1015,9 @@ function visibleGroups() {
       }
   if (couple() && values['partner.claimPartnerAmount'] === 'true') active.add('partnerClaim');
   if (couple() && values['partner.caregiver'] === 'true') active.add('partnerCare');
-  return sections
-    .filter(({ when }) => when.split(' ').some((term) => term.split('+').every((id) => active.has(id))))
-    .map((group) => ({
-      ...group,
-      ids: group.ids.filter((id) => id !== 'limitedPartnership' || values.yearPartnership !== 'false'),
-    }))
-    .filter((group) => group.ids.length);
+  return sections.filter(({ when }) =>
+    when.split(' ').some((term) => term.split('+').every((id) => active.has(id))),
+  );
 }
 function scopePage() {
   const groups = visibleGroups();
@@ -1077,6 +1079,7 @@ function review() {
                       ].includes(key)
                     : key.startsWith(id + '.') ||
                       key === id ||
+                      (id === 't5013Slips' && key === 't5013Conditions') ||
                       (id === 'farmLandSales' && key.startsWith('capitalGainsDeduction.'))),
               );
         return `<section><div class="row"><h2>${stepLabel(id)}</h2>${btn('Edit', 'edit:' + id)}</div>${
@@ -1269,7 +1272,28 @@ function validate() {
         '”.';
     }
   }
-  if (page === 'year' && values.yearPartnership === 'true') return checks.limitedPartnership.message;
+  if (page === 't5013Slips') {
+    for (const input of parts[currentPart]?.querySelectorAll('[name]') || []) {
+      const k = input.name,
+        v = values[k];
+      if (input.closest('[data-condition][hidden]')) continue;
+      if (k.endsWith('.box002')) {
+        if (!v) errors[k] = prompts.t5013Slips['T5013_QUESTIONS.box002'];
+        else if (!['0', '1'].includes(v)) return preview.entryStops.T5013_PARTNER;
+      }
+      if ((k.endsWith('.box003') && v && v !== 'CAN') || (k.endsWith('.box004') && v && v !== '1'))
+        return preview.entryStops.T5013_RECIPIENT;
+      if (k.endsWith('.box147') && v && v !== 'ordinary') return preview.entryStops.T5013_INVESTMENT;
+      if (!v && /\.(box147|hasOtherBoxesOrCodes|treatyExempt)$/.test(k))
+        errors[k] = 'Answer the question about ' + pretty(k.split('.').at(-1)) + '.';
+    }
+    if (
+      currentPart === parts.length - 1 &&
+      parts[currentPart].querySelector('[data-answer="t5013Conditions"]') &&
+      values.t5013Conditions === 'false'
+    )
+      return preview.entryStops.T5013_CONDITIONS;
+  }
   if (page === 'about') {
     if (!values.province) {
       errors.province = 'Choose your province or territory.';
@@ -1366,8 +1390,8 @@ function validate() {
     if (value === 'true' && /\.hasOtherBoxesOrCodes$/.test(key))
       return page === 't5Slips'
         ? stops.T5_OTHER_BOX_REASON
-        : page === 't3Slips'
-          ? preview.slipStops.t3Slips
+        : preview.slipStops[page]
+          ? preview.slipStops[page]
           : stops.OTHER_BOX_REASON;
     if (value === 'true' && /\.(hasOtherBoxes|hasOtherAmounts|hasStoppingBoxes|box11NeedsReview)$/.test(key))
       return preview.slipStops[page];
@@ -1392,6 +1416,11 @@ document.addEventListener('click', (event) => {
     values[id] = op === 'resume' ? 'false' : op;
     draw();
     app.querySelector('[data-confirm="' + id + '"],[data-go="resume:' + id + '"]')?.focus();
+    return;
+  }
+  if (op === 'resumeAmount') {
+    delete values[id];
+    draw(id);
     return;
   }
   if (op === 'loss') {
@@ -1466,7 +1495,7 @@ document.addEventListener('click', (event) => {
     const n =
       counts[id] ??
       (id === 'rentalIncome.cca.classes' ||
-      /\.(children|travellers|slips|additionalProperties|dispositions)$/.test(id)
+      /\.(children|foreign|travellers|slips|additionalProperties|dispositions)$/.test(id)
         ? 0
         : 1);
     counts[id] = n + (op === 'add' ? 1 : -1);
@@ -1617,6 +1646,7 @@ app.addEventListener('change', ({ target: t }) => {
     ((page === 'foreignPensions' && /\.(amount|country|exemptAmount)$/.test(t.name)) ||
       t.name.startsWith('transfer.') ||
       (claimScreens[page] && (t.type === 'select-one' || t.type === 'radio')) ||
+      (page === 't5013Slips' && t.name.endsWith('.box002')) ||
       (page === 't5Slips' && /\.box1[56]$/.test(t.name)) ||
       /\.(earlierOnly|ownershipPercent|coOwnerExpenses|spousal|type|housingUnit|held365Days|yearAcquired|yearTransferred|joint|hasPropertyAtYearEnd|partMonths|method|commissionMethod|stable|ccb|cgeb|cgebPartner|claimPartnerAmount|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(
         t.name,
