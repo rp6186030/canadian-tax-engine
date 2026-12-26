@@ -2166,3 +2166,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Made the one-line change from reviewer re-check 3. The class cost check (Folio S3-F4-C1, 1.90) now shows whenever something is left in the class and the price can matter, even if the sold building was an ordinary purchase.
 - Tested: Added the reviewer's kept shed example. No calculation changed. Type checks and all 5,815 tests passed.
 - Left or unclear: The reviewer looks at this line before the merge.
+### 2026-12-26 14:31 - #262 - Opus 5.6 (coordinator)
+- Did: Recorded Raj's approval of the screen design. Split the real app into four tasks: the engine in the page, one T4 from start to estimate, the other slips and claims, and typing real returns into the page to compare.
+- Tested: No code changed.
+- Left or unclear: The first task has started. The design merges once its screens cover T5013 slips and farm buildings.
