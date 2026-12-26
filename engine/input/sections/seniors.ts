@@ -1,4 +1,5 @@
 // 2025 T4A(OAS), T4A(P) and Schedule 8 pp. 2–3. Sources and scope in docs/seniors-2025.md.
+import { hasPartnershipBusiness } from './t5013';
 import federal from '../../../data/2025/federal.json';
 import { ZERO, type Cents } from '../../money';
 import type { Reader } from '../reader';
@@ -114,13 +115,13 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
   const eligible = canElectCpp(input);
   if (!election) {
     // With only a business, wait for T1 row 27. A loss does not need election details.
-    if (eligible && hasPay(input) && !(q.cppPensionStarted && (exemptionMatters(input) || input.selfEmployment || input.farming))
+    if (eligible && hasPay(input) && !(q.cppPensionStarted && (exemptionMatters(input) || input.selfEmployment || input.farming || hasPartnershipBusiness(input)))
       && !q.cppBenefits && !q.cpt30ElectionOrRevocation && !q.cppDisabilityPension && !p?.box16) {
       reader.fail('cppElection', 'Enter the CPP retirement and election details. Choose none if you made no election.');
     }
     return;
   }
-  if (!eligible || (!hasPay(input) && !input.selfEmployment && !input.farming)) {
+  if (!eligible || (!hasPay(input) && !input.selfEmployment && !input.farming && !hasPartnershipBusiness(input))) {
     reader.fail('cppElection', 'Only enter CPP election details with employment or self-employment income, a CPP retirement pension and time aged 65 to 69 in 2025.');
   }
   if (birthYear === seniorBirthYear && (election.status === 'electedBefore2025' || election.status === 'revokedIn2025')) {

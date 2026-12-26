@@ -1,10 +1,11 @@
 // T1 line 12100, interest and other investment income: the worksheet in 5000-D1 E (25) page 1.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf
 // T1 label: 5000-R E (25) page 3. Both checked 2026-12-22.
-// Rows 3, 8 and 10 are refused before this point.
+// Rows 8 and 10 are refused before this point.
 // Minimum tax is not checked here: issue #50 checks it for every return.
 // Split income is asked about in input/questions/income.ts. Form T1206 (2025):
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf (checked 2026-12-22).
+import { partnershipBoxes } from '../input/sections/t5013';
 import type { LineCalculation } from '../draft';
 import type { INTEREST_FIELDS } from '../input/sections/other-interest';
 import { INTEREST_BOXES } from '../input/sections/t5';
@@ -22,6 +23,12 @@ export function interestLine(input: SupportedTaxInput): LineCalculation {
     const t5 = slipRow(sheet, '2', 'Boxes 13, 14, 15, and 30 of all T5 slips', input.t5Slips, 't5Slips', INTEREST_BOXES);
     if (t3) rows.push(t3);
     if (t5) rows.push(t5);
+    const slips = partnershipBoxes(input, 'box128', 'box146');
+    input.t5013Slips.forEach((s, i) => s.foreign.forEach((f, j) => {
+      if (f.box135 !== null) slips.push({ input: `t5013Slips[${i}].foreign[${j}].box135`, amount: f.box135 });
+    }));
+    if (slips.length) rows.push(sheet.money('3', 'Boxes 128, 135, and 146 of all T5013 slips',
+      add(...slips.map(x => x.amount)), 'Sum of slips: ' + slips.map(x => show(x.amount)).join(' + '), slips));
 
     const other = input.otherInterest;
     const entered = (line: string, label: string, name: (typeof INTEREST_FIELDS)[number]): void => {

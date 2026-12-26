@@ -1,5 +1,6 @@
 // Schedule 3 E (25), pages 3–4 and T1 E (25), page 3. Checked 2026-12-23.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf
+import { partnershipBoxes } from '../input/sections/t5013';
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import type { SupportedTaxInput } from '../input/types';
@@ -30,12 +31,16 @@ const groups = [
 export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) => (draft: Draft): LineAmount | null => {
   const entries = input.capitalGains?.meetsConditions ? input.capitalGains.dispositions : [];
   const boxes = input.t5Slips.flatMap(({ box18 }, i) => box18 === null ? [] : [{ input: `t5Slips[${i}].box18`, amount: box18 }]);
+  const partnerships = partnershipBoxes(input, 'box151');
+  const slipField = partnerships.length ? 't5013Slips' : 't5Slips';
+  const names = !partnerships.length ? 'T5 box 18' : boxes.length ? 'T5 box 18 and T5013 box 151' : 'T5013 box 151';
+  boxes.push(...partnerships);
   const trusts = input.t3Slips.flatMap(({ box21 }, i) => box21 === null ? [] : [{ input: `t3Slips[${i}].box21`, amount: box21 }]);
   const reduction = businessInvestmentReduction(draft, input.businessInvestmentLoss);
   const equipment = equipmentSales(input);
   const rentals = rentalPrices(input.rentalIncome?.cca, files.federal);
   if (!input.farmLandSales.length && !equipment.parts.length && !rentals.length && !input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
-  const field = input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
+  const field = input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : slipField;
   const sheet = worksheet(input.taxYear, 'Schedule 3', undefined, draft.lines);
   const totals = homeSaleRows(input.homeSales, files.federal, sheet, rentals, equipment, farmSales(input, draft.lines).properties);
   for (const [type, proceedsLine, gainLine] of groups) {
@@ -69,10 +74,10 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   const row14 = sheet.money('14', 'Line 12 minus line 13', row12.amount, 'Line 12. Line 13 is blank', [row12]);
   const parts = [row14];
   if (boxes.length) {
-    const amount = checked(boxes.reduce((sum, b) => sum + BigInt(b.amount), 0n), 't5Slips');
-    checked(BigInt(row14.amount) + BigInt(amount), 't5Slips');
+    const amount = checked(boxes.reduce((sum, b) => sum + BigInt(b.amount), 0n), slipField);
+    checked(BigInt(row14.amount) + BigInt(amount), slipField);
     parts.push(sheet.money('17400', 'Capital gains or losses from your T5, T5013, and T4PS slips', amount,
-      `T5 box 18 amounts: ${boxes.map(b => show(b.amount)).join(' + ')}`, boxes));
+      `${names} amounts: ${boxes.map(b => show(b.amount)).join(' + ')}`, boxes));
   }
   if (trusts.length) {
     const amount = checked(trusts.reduce((sum, b) => sum + BigInt(b.amount), 0n), 't3Slips');

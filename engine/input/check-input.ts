@@ -5,6 +5,7 @@ import { checkPlan } from './sections/wageLossReplacement';
 import { checkClergy } from './sections/clergyResidence';
 import { checkNorthern } from './sections/northernResidents';
 import { jointReasons, jointWarnings, needsJointAnswer } from './sections/jointInvestments';
+import { needsT5013Answer, hasPartnershipBusiness } from './sections/t5013';
 import { checkT3, t3Reasons } from './sections/t3';
 import { checkEligibleAdults } from './sections/adultCare';
 import { foreignPensionReasons, pensionCreditCountries, FOREIGN_PENSION_QUESTIONS } from './sections/foreignPensions';
@@ -143,6 +144,10 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
     return reasons.map(reason => ({ ...reason, cra: id === 'businessVehicle'
       ? 'Form T2042, lines 9819 and 9936 and Guide T4002' : 'Form T2042, Area A and Guide T4002, Chapter 4' }));
   }).filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
+  if (input.t5013Conditions === false && needsT5013Answer(input)) add('t5013Conditions', {
+    code: 'T5013_CONDITIONS', cra: 'T5013-INST, T4068 and T691',
+    message: 'Check the points that apply to your partnership slips with the issuer or the CRA. BrightTax needs those conditions to give an estimate.',
+  });
   found.push(...jointReasons(input), ...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(statements));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
@@ -159,7 +164,7 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 and separately for benefits.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
     // Schedule 8 can settle a business with zero CPP for every possible month count.
-    if (id === 'cpt30ElectionOrRevocation' && (input.selfEmployment || input.farming) && !hasPay(input)) continue;
+    if (id === 'cpt30ElectionOrRevocation' && (input.selfEmployment || input.farming || hasPartnershipBusiness(input)) && !hasPay(input)) continue;
     if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
     add(`questions.${id}`, QUESTIONS[id]);
   }
@@ -209,6 +214,9 @@ export function checkInput(raw: unknown): InputCheck {
     reader.fail('jointInvestmentConditions', 'Answer the question about your joint investments.');
   }
   if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
+  if (input?.taxYear === TAX_YEAR && reader.problems.length === 0 && input.t5013Conditions === null && needsT5013Answer(input)) {
+    reader.fail('t5013Conditions', 'Answer the question about your T5013 slips.');
+  }
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
   if (input?.taxYear === TAX_YEAR && !reader.problems.length) {
     for (const p of pensionCreditCountries(input)) {

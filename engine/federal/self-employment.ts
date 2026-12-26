@@ -1,4 +1,6 @@
 // T2125 E (25), pages 2–4, and T1A E (25), Part 2. Checked 2026-12-24, docs/self-employment-2025.md.
+import { partnershipBoxes } from '../input/sections/t5013';
+import { slipRow } from './dividends';
 import type { LineCalculation } from '../draft';
 import { EntryError } from '../entry-error';
 import { costKeys, goodsKeys, homeKeys, type Business } from '../input/sections/selfEmployment';
@@ -142,6 +144,21 @@ export function businessForm(entry: Business, file: RateFile, vehicle: Supported
   return { gross, result };
 }
 
+// T5013-INST boxes 104 and 116 enter row 21, never row 27.
+export const partnershipNet = (input: SupportedTaxInput): LineCalculation => draft =>
+  slipRow(worksheet(draft.taxYear, 'T1', undefined, draft.lines), '12200',
+    'Net partnership income (limited or non-active partners only)', input.t5013Slips, 't5013Slips', ['box104', 'box116']);
+
+export function businessGross(t1: Worksheet, input: SupportedTaxInput, gross?: LineAmount) {
+  const boxes = partnershipBoxes(input, 'box118');
+  if (!boxes.length && !gross) return;
+  const parts = [...(gross ? [gross] : []), ...boxes];
+  const total = parts.reduce((sum, p) => sum + BigInt(p.amount), 0n);
+  if (total > BigInt(Number.MAX_SAFE_INTEGER)) throw new EntryError('t5013Slips', 'Check gross business income. The total is too large.');
+  t1.money('13499', 'Business income Gross', cents(Number(total)),
+    boxes.length ? parts.map(p => show(p.amount)).join(' + ') : 'Form T2125, line 8299', parts);
+}
+
 export const businessNet = (kind: Business['kind']) => (input: SupportedTaxInput, files: RateFiles): LineCalculation => draft => {
   const entry = input.selfEmployment;
   if (entry?.kind !== kind) return null;
@@ -149,14 +166,15 @@ export const businessNet = (kind: Business['kind']) => (input: SupportedTaxInput
     worksheet(draft.taxYear, 'T2125', undefined, draft.lines));
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
   const [grossLine, netLine, label] = kinds[kind];
-  t1.money(grossLine, label + ' Gross', gross.amount, 'Form T2125, line 8299', [gross]);
+  if (kind === 'business') businessGross(t1, input, gross);
+  else t1.money(grossLine, label + ' Gross', gross.amount, 'Form T2125, line 8299', [gross]);
   return t1.money(netLine, label + ' Net', result.amount, 'Form T2125, line 9946', [result]);
 };
 
 // T1A Part 2, C > 0 for a business loss. G = L > 0 iff D minus E minus C is negative.
-export function checkBusinessLoss(net: Cents, income: Cents, repayment = ZERO, payments = ZERO, claimNote = '') {
+export function checkBusinessLoss(net: Cents, income: Cents, repayment = ZERO, payments = ZERO, claimNote = '', field = 'selfEmployment') {
   if (net < ZERO && BigInt(income) < BigInt(repayment) + BigInt(payments)) {
-    throw new UnsupportedError({ code: 'BUSINESS_LOSS_CARRY', field: 'selfEmployment', cra: 'Form T1A Part 2',
+    throw new UnsupportedError({ code: 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
       message: 'The business loss leaves total income below zero or may create a non-capital loss. Check Form T1A before estimating your tax.' + claimNote });
   }
 }

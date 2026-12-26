@@ -265,6 +265,7 @@ test('oversized shares stop at a field, including interest alone and combined ga
 test('each field says whose amount to enter, with one attribution check for all marked investments', () => {
   // T4015 p8 and T4013 box 18. D1 uses taxable boxes and credits as entered.
   expect(JOINT_ENTRY_HELP).toEqual({
+    t5013Slips: 'Joint T5013. Enter your share only of each box, including income, tax and expenses.',
     t5Slips: 'Joint T5 (box 23 is 2). Enter your share only of each box, even if both owners received a copy of the full slip. Mark it as joint if the code is missing.',
     t3Slips: 'Joint T3 (box 18 is 2). Enter your share only of each box and footnote, including any cost adjustment. Mark it as joint if the code is missing.',
     dividendsWithoutSlip: 'For joint dividends without a slip, include your share only of the actual dividends in each total.',

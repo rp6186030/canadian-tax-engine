@@ -2125,3 +2125,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Added 2026-12-26 14:05: Worked return 07 through T691 Part 8. The full deduction leads to $1,519.16 in additional federal tax and $759.58 in Saskatchewan minimum tax.
 - Tested return 07: Both type checks and all 29 format tests passed. A second exact-arithmetic calculation matched the 279 listed amounts and the CPP month count. It also checked the published T691 workings and the same sale with a zero deduction.
 - Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
+### 2026-12-26 13:49 - #254 - Codex gpt-6.3-astra - builder
+- Did: Added T5013 slips for limited and non-active partners, including line 12200, rent, investment income, taxes and CPP. Used the shared loss check and Forms T936, T657 and T691. Checked the CRA forms and guides with 10 ordinary lookups. No new rates.
+- Tested: Both type checks and 5,757 tests passed. A $100 partnership loss tipped the example into minimum tax by one cent. A $99 loss did not. I tried 1,176 pairs of large entries without a crash.
+- Left or unclear: Only the expected line 12200 coverage test failed. Independent returns and review are pending. Earlier partnership loss claims still stop. If a CCA claim fits only before subtracting box 212, check with the CRA.
+### 2026-12-26 13:38 - #254 - Codex (gpt-6.2-sol) - independent returns
+- Did: Worked six 2025 Saskatchewan T5013 returns from the CRA forms through the refund or balance owing. Recorded the T691 exemption checks, both box 212 treatments and current-year T936 amounts in the README.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 803 monetary rows, four CPP month counts and the README totals. T691 row 95 was zero in all six returns.
+- Left or unclear: Comparison with the T5013 engine is pending integration.

@@ -56,7 +56,9 @@ export function buildChecklist({
   if (unusedForeignTax) {
     items.push({
       code: 'FOREIGN_TAX_UNUSED', cra: 'T1 line 23200 and Form T2209', field: 'foreignIncome',
-      message: input.t3Slips.some(slip => slip.box34)
+      message: input.t5013Slips.some(s => s.foreign.some(f => f.box171))
+        ? 'Some foreign tax was left out of your credits. Check with the CRA whether you can deduct any unused tax, including T5013 box 171, on line 23200. Exclude tax in T3 box 34. BrightTax did not claim this deduction.'
+        : input.t3Slips.some(slip => slip.box34)
         ? 'Some foreign tax was left out of your credits. Check whether you can deduct any unused tax from T5 slips or direct investments on line 23200. Exclude tax in T3 box 34. BrightTax did not claim this deduction.'
         : 'Some foreign tax was left out of your credits. You may be able to deduct part of it on line 23200, including tax above the 15% limit. BrightTax did not claim this deduction. Check it before filing.',
     });

@@ -28,7 +28,7 @@ export const CAPITAL_GAINS_QUESTION = [
   '  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it.',
   '  2. You or an affiliated person still owned that property or had the right to buy it 30 calendar days after the sale.',
   '- If only one or neither happened, the loss is not superficial. If both happened, check the exceptions in Guide T4037.',
-  '- Enter each disposition once. Enter gains shown in T3 box 21 or T5 box 18 only on the slip.',
+  '- Enter each disposition once. Enter gains or losses shown in T3 box 21, T5 box 18 or T5013 box 151 only on the slip.',
 ].join('\n');
 
 function read(reader: Reader, raw: unknown, path: string): CapitalGains | null | undefined {
