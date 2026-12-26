@@ -1,0 +1,3444 @@
+{
+  "description": "A single parent owns 60% of a rental. Interest on their own borrowing turns their profit share into a loss. Their rental result and child care deduction both feed the net income used for child benefit estimates.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1993,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "56000.00",
+        "box16": "3123.75",
+        "box16A": "0.00",
+        "box18": "918.40",
+        "box22": "5100.00",
+        "box24": "56000.00",
+        "box26": "56000.00"
+      }
+    ],
+    "rrsp": null,
+    "rentalIncome": {
+      "grossRents": "15100.30",
+      "otherIncome": "0.00",
+      "expenses": {
+        "advertising": "0.00",
+        "insurance": "1320.00",
+        "interestAndBankCharges": "0.00",
+        "office": "0.00",
+        "professionalFees": "0.00",
+        "management": "0.00",
+        "repairs": "5160.10",
+        "salaries": "0.00",
+        "propertyTaxes": "3490.00",
+        "travel": "0.00",
+        "utilities": "2130.00",
+        "other": "0.00"
+      },
+      "personalPortion": "0.00",
+      "meetsConditions": true,
+      "ownershipPercent": "60",
+      "coOwnerExpenses": "2800.46"
+    },
+    "maritalStatus": "single",
+    "statusChangedIn2025": false,
+    "partner": null,
+    "hasDependants": false,
+    "dependentChildren": [
+      {
+        "netIncome": "0.00",
+        "claim": "eligibleDependant"
+      }
+    ],
+    "partnerTransfers": null,
+    "eligibleDependantConditions": true,
+    "childCare": {
+      "childrenBorn2019OrLater": 0,
+      "childrenBorn2009To2018": 1,
+      "expenses": "4800.25",
+      "otherPerson": null,
+      "meetsConditions": true
+    },
+    "benefits": {
+      "stable": true,
+      "ccb": "yes",
+      "cgeb": "yes",
+      "children": [
+        {
+          "birthYear": 2017,
+          "birthMonth": 4,
+          "sharedCustody": false,
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
+        }
+      ]
+    }
+  },
+  "lines": [
+    {
+      "form": "T776",
+      "line": "8141",
+      "amount": "15100.30",
+      "working": "Enter the whole property's gross long-term rents."
+    },
+    {
+      "form": "T776",
+      "line": "8299",
+      "amount": "15100.30",
+      "working": "Add gross rents at 8141 and any other rental income at 8230."
+    },
+    {
+      "form": "T776",
+      "line": "8690",
+      "amount": "1320.00",
+      "working": "Enter the whole property's insurance."
+    },
+    {
+      "form": "T776",
+      "line": "8960",
+      "amount": "5160.10",
+      "working": "Enter the whole property's current repairs."
+    },
+    {
+      "form": "T776",
+      "line": "9180",
+      "amount": "3490.00",
+      "working": "Enter the whole property's property taxes."
+    },
+    {
+      "form": "T776",
+      "line": "9220",
+      "amount": "2130.00",
+      "working": "Enter the whole property's utilities."
+    },
+    {
+      "form": "T776",
+      "line": "A",
+      "amount": "12100.10",
+      "working": "Add the whole-property expenses listed above."
+    },
+    {
+      "form": "T776",
+      "line": "1",
+      "amount": "12100.10",
+      "working": "Subtract any personal portion at 9949 from amount A. There are no short-term rentals."
+    },
+    {
+      "form": "T776",
+      "line": "9369",
+      "amount": "3000.20",
+      "working": "Subtract deductible expenses at amount 1 from whole-property income at 8299."
+    },
+    {
+      "form": "T776",
+      "line": "2",
+      "amount": "1800.12",
+      "working": "Multiply 9369 by the filer's 60% ownership share and round to cents."
+    },
+    {
+      "form": "T776",
+      "line": "9945",
+      "amount": "2800.46",
+      "working": "Interest paid on the filer's own loan to buy their share. This interest was not included at 8710."
+    },
+    {
+      "form": "T776",
+      "line": "3",
+      "amount": "-1000.34",
+      "working": "Subtract the filer's separate expenses at 9945 from their share at amount 2."
+    },
+    {
+      "form": "T776",
+      "line": "4",
+      "amount": "-1000.34",
+      "working": "Carry amount 3 through. There is no recapture at 9947."
+    },
+    {
+      "form": "T776",
+      "line": "5",
+      "amount": "-1000.34",
+      "working": "Subtract any terminal loss at 9948 from amount 4. No terminal loss applies."
+    },
+    {
+      "form": "T776",
+      "line": "6",
+      "amount": "-1000.34",
+      "working": "Subtract any CCA at 9936 from the rental result before CCA."
+    },
+    {
+      "form": "T776",
+      "line": "9946",
+      "amount": "-1000.34",
+      "working": "Carry amount 6 to T1 line 12600."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "A",
+      "count": 12,
+      "working": "CPP applies for all 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "B",
+      "amount": "71300.00",
+      "working": "First pensionable earnings ceiling for 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "C",
+      "amount": "9900.00",
+      "working": "Maximum earnings slice subject to CPP2 for 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "D",
+      "amount": "81200.00",
+      "working": "Second pensionable earnings ceiling for 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "E",
+      "amount": "3500.00",
+      "working": "Basic CPP exemption for 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "1",
+      "amount": "56000.00",
+      "working": "Copy pensionable earnings from T4 box 26."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "2",
+      "amount": "56000.00",
+      "working": "Take the lesser of row 1 and the Part 2 line D ceiling."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "3",
+      "amount": "71300.00",
+      "working": "Copy the Part 2 line B ceiling."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Subtract row 3 from row 2 and floor at zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "5",
+      "amount": "56000.00",
+      "working": "Subtract row 4 from row 2."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "6",
+      "amount": "3500.00",
+      "working": "Copy the Part 2 line E exemption."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "7",
+      "amount": "52500.00",
+      "working": "Subtract row 6 from row 5 and floor at zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "8",
+      "amount": "3123.75",
+      "working": "Copy CPP contributions from T4 box 16."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "9",
+      "amount": "2598.75",
+      "working": "Multiply row 8 by 83.1933% for actual base CPP."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "10",
+      "amount": "525.00",
+      "working": "Subtract actual base CPP at row 9 from row 8."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "11",
+      "amount": "2598.75",
+      "working": "Multiply row 7 by 4.95% for required base CPP."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "12",
+      "amount": "525.00",
+      "working": "Multiply row 7 by 1% for required first additional CPP."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "13",
+      "amount": "3123.75",
+      "working": "Add rows 11 and 12."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "14",
+      "amount": "2598.75",
+      "working": "Carry actual base CPP from row 9."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "15",
+      "amount": "2598.75",
+      "working": "Carry required base CPP from row 11."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "16",
+      "amount": "0.00",
+      "working": "Subtract row 15 from row 14."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "17",
+      "amount": "525.00",
+      "working": "Carry actual first additional CPP from row 10."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "18",
+      "amount": "525.00",
+      "working": "Carry required first additional CPP from row 12."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 17."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "20",
+      "amount": "0.00",
+      "working": "Add the differences from rows 16 and 19."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "21",
+      "amount": "0.00",
+      "working": "Copy CPP2 from T4 box 16A."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "22",
+      "amount": "0.00",
+      "working": "Multiply row 4 by 4% for required CPP2."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "23",
+      "amount": "0.00",
+      "working": "Subtract row 22 from row 21."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "24",
+      "amount": "0.00",
+      "working": "Add rows 20 and 23 and continue at Part 3b."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "30",
+      "amount": "2598.75",
+      "working": "Carry Part 3 row 15 because Part 3 row 16 is zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "36",
+      "amount": "2598.75",
+      "working": "Carry row 30 directly to row 36 for the base CPP credit."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "37",
+      "amount": "525.00",
+      "working": "Carry Part 3 row 18 because Part 3 row 19 is zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "43",
+      "amount": "525.00",
+      "working": "Carry row 37 directly to row 43."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "44",
+      "amount": "0.00",
+      "working": "Carry Part 3 row 22 because Part 3 row 23 is zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "47",
+      "amount": "0.00",
+      "working": "Carry row 44 directly to row 47."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "48",
+      "amount": "525.00",
+      "working": "Add rows 43 and 47 for the enhanced CPP deduction."
+    },
+    {
+      "form": "T2204",
+      "line": "1",
+      "amount": "56000.00",
+      "working": "Copy insurable earnings from T4 box 24."
+    },
+    {
+      "form": "T2204",
+      "line": "3",
+      "amount": "56000.00",
+      "working": "Carry Saskatchewan insurable earnings up to 65,700.00."
+    },
+    {
+      "form": "T2204",
+      "line": "4",
+      "amount": "918.40",
+      "working": "Copy EI premiums from T4 box 18."
+    },
+    {
+      "form": "T2204",
+      "line": "6",
+      "amount": "918.40",
+      "working": "Carry row 4 because there are no premiums on self-employment."
+    },
+    {
+      "form": "T2204",
+      "line": "7",
+      "amount": "54000.00",
+      "working": "Subtract 2,000.00 from row 3 and floor at zero."
+    },
+    {
+      "form": "T2204",
+      "line": "8",
+      "amount": "0.00",
+      "working": "Subtract row 7 from row 6 and floor at zero."
+    },
+    {
+      "form": "T2204",
+      "line": "9",
+      "amount": "918.40",
+      "working": "Copy actual premiums from row 4."
+    },
+    {
+      "form": "T2204",
+      "line": "10",
+      "amount": "918.40",
+      "working": "Multiply row 1 by 1.64%, up to 1,077.48."
+    },
+    {
+      "form": "T2204",
+      "line": "12",
+      "amount": "918.40",
+      "working": "Carry the non-Quebec required premiums from row 10."
+    },
+    {
+      "form": "T2204",
+      "line": "13",
+      "amount": "0.00",
+      "working": "Subtract row 12 from row 9 and floor at zero."
+    },
+    {
+      "form": "T2204",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Take the greater of rows 8 and 13."
+    },
+    {
+      "form": "T2204",
+      "line": "15",
+      "amount": "0.00",
+      "working": "Take the lesser of rows 9 and 14. No EI overpayment transfers to T1."
+    },
+    {
+      "form": "T2204",
+      "line": "16",
+      "amount": "918.40",
+      "working": "Take the least of rows 7, 9 and 12 for the EI credit."
+    },
+    {
+      "form": "T778",
+      "line": "67950",
+      "amount": "4800.25",
+      "working": "Enter the eligible child care fees paid for one child."
+    },
+    {
+      "form": "T778",
+      "line": "3",
+      "amount": "5000.00",
+      "working": "One child born between 2009 and 2018 × 5,000.00."
+    },
+    {
+      "form": "T778",
+      "line": "4",
+      "amount": "5000.00",
+      "working": "Total the annual limits at rows 1 through 3."
+    },
+    {
+      "form": "T778",
+      "line": "5",
+      "amount": "4800.25",
+      "working": "Copy total expenses from 67950."
+    },
+    {
+      "form": "T778",
+      "line": "6",
+      "amount": "37333.33",
+      "working": "Take two-thirds of earned income. The only earned income here is employment income."
+    },
+    {
+      "form": "T778",
+      "line": "7",
+      "amount": "4800.25",
+      "working": "Take the least of the annual limit, expenses paid and earned-income cap at rows 4, 5 and 6."
+    },
+    {
+      "form": "T778",
+      "line": "9",
+      "amount": "4800.25",
+      "working": "Carry row 7 because no other person claimed any expenses and Parts C and D do not apply."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "56000.00",
+      "working": "Copy T4 employment income from box 14."
+    },
+    {
+      "form": "T1",
+      "line": "12599",
+      "amount": "15100.30",
+      "working": "Copy whole-property gross rental income from T776 line 8299."
+    },
+    {
+      "form": "T1",
+      "line": "12600",
+      "amount": "-1000.34",
+      "working": "Copy the filer's net rental result from T776 line 9946."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "54999.66",
+      "working": "Add the signed net rental result to the other income above."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "54999.66",
+      "working": "Carry row 21. No self-employment income applies."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "54999.66",
+      "working": "Carry row 28. No compensation, social assistance or supplement applies."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "54999.66",
+      "working": "Copy total income from 15000."
+    },
+    {
+      "form": "T1",
+      "line": "21400",
+      "amount": "4800.25",
+      "working": "Carry T778 row 9."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "525.00",
+      "working": "Copy the enhanced CPP deduction from Schedule 8 Part 3b row 48."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "5325.25",
+      "working": "Add the deductions applicable above."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "49674.41",
+      "working": "Subtract any deductions at 23300 from row 34."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero. No social benefits repayment applies."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "49674.41",
+      "working": "Subtract 23500 from 23400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "49674.41",
+      "working": "Carry net income from line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "49674.41",
+      "working": "Carry row 57 because no taxable-income deductions apply."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "49674.41",
+      "working": "Enter taxable income in the applicable bracket column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Enter the printed lower limit for the bracket."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "49674.41",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "7202.79",
+      "working": "Multiply row 72 by the printed 14.5% bracket rate."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Enter the printed base tax for the bracket."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "7202.79",
+      "working": "Add the tax on the slice at row 74 to the base tax at row 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Use the printed full basic personal amount because net income is at most 177,882.00."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30400",
+      "line": "1",
+      "amount": "16129.00",
+      "working": "Copy the basic personal amount from T1 30000."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30400",
+      "line": "3",
+      "amount": "16129.00",
+      "working": "Carry row 1. No caregiver addition applies."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30400",
+      "line": "51106",
+      "amount": "0.00",
+      "working": "Enter the child's net income."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30400",
+      "line": "5",
+      "amount": "16129.00",
+      "working": "Subtract the child's net income from row 3 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "30400",
+      "amount": "16129.00",
+      "working": "Carry Schedule 5 line 30400 worksheet row 5."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "32258.00",
+      "working": "Add the applicable personal amounts above."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "32258.00",
+      "working": "Copy row 84 from the prior page."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "2598.75",
+      "working": "Carry Schedule 8 Part 3b row 36, base employment CPP."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "918.40",
+      "working": "Carry T2204 row 16, the allowable EI premiums."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Use the lesser of employment income and 1,471.00."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "4988.15",
+      "working": "Add the CPP, EI and employment amounts."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "37246.15",
+      "working": "Add row 85, the employment subtotal if applicable, and any pension income amount."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "37246.15",
+      "working": "Carry row 98. No disability amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "37246.15",
+      "working": "Carry row 101. There are no additional amounts in rows 102 to 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "37246.15",
+      "working": "Carry row 106. No eligible medical expenses apply."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "5400.69",
+      "working": "Multiply the base at 33500 by the printed 14.5% credit rate."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "5400.69",
+      "working": "Copy T1 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "5400.69",
+      "working": "Carry row 1. No qualifying donations apply."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Enter the printed threshold for the top-up credit."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Apply the printed 3.45% rate to the zero excess at row 5."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy the top-up credit from federal worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "5400.69",
+      "working": "Add 33800 and 34990. No donation credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "7202.79",
+      "working": "Copy federal tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "7202.79",
+      "working": "Carry row 119. No tax on split income applies."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "5400.69",
+      "working": "Copy non-refundable federal credits from 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "5400.69",
+      "working": "Carry row 122. No dividend credit or minimum tax carryover applies."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "1802.10",
+      "working": "Subtract row 125 from 40400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "1802.10",
+      "working": "Carry 42900. No federal surtax applies."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "1802.10",
+      "working": "Carry row 128. No foreign tax credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "1802.10",
+      "working": "Carry row 130. No investment tax credit recapture applies."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "1802.10",
+      "working": "Carry row 132. No logging tax credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "1802.10",
+      "working": "Carry 40600. No credits apply at 41600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "1802.10",
+      "working": "Carry 41700. No advanced CWB or special taxes apply."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "49674.41",
+      "working": "Copy taxable income from T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "49674.41",
+      "working": "Enter taxable income in the applicable bracket column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Enter the printed lower limit for the bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "5215.81",
+      "working": "Multiply row 4 by the printed 10.5% bracket rate."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Enter the printed base tax for the bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "5215.81",
+      "working": "Add the tax on the slice at row 6 to the base tax at row 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Enter the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "14",
+      "amount": "21440.00",
+      "working": "Enter the printed Saskatchewan eligible dependant base."
+    },
+    {
+      "form": "SK428",
+      "line": "15",
+      "amount": "0.00",
+      "working": "Enter the child's net income."
+    },
+    {
+      "form": "SK428",
+      "line": "58160",
+      "amount": "19491.00",
+      "working": "Subtract row 15 from row 14, up to the printed 19,491.00 maximum."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "38982.00",
+      "working": "Add the Saskatchewan personal amounts above."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "38982.00",
+      "working": "Copy row 20 from the prior page."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "2598.75",
+      "working": "Copy the base CPP credit at T1 line 30800."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "918.40",
+      "working": "Copy the EI credit at T1 line 31200."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "3517.15",
+      "working": "Add the applicable CPP and EI amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "42499.15",
+      "working": "Add row 21 and any amount at row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "42499.15",
+      "working": "Add row 32 and any pension income amount. No caregiver amount applies."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "42499.15",
+      "working": "Carry row 35. No disability amount applies."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "42499.15",
+      "working": "Carry row 38. There are no interest, tuition or transfer credits."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "42499.15",
+      "working": "Carry row 42. No medical expense credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "4462.41",
+      "working": "Apply the printed 10.5% Saskatchewan credit rate to 58800."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "4462.41",
+      "working": "Carry 58840. No donation credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "5215.81",
+      "working": "Copy tax on taxable income from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "5215.81",
+      "working": "Carry row 58. No farm or small business capital gains credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "5215.81",
+      "working": "Carry row 60. No provincial tax on split income applies."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "4462.41",
+      "working": "Copy Saskatchewan non-refundable credits from 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "4462.41",
+      "working": "Carry row 63. No dividend credit or minimum tax carryover applies."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "753.40",
+      "working": "Subtract row 66 from row 62 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "753.40",
+      "working": "Carry row 67. No provincial minimum tax applies."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "753.40",
+      "working": "Carry row 69. No provincial foreign tax credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "753.40",
+      "working": "Carry row 71. No political contribution credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "753.40",
+      "working": "Carry row 74. No venture capital credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "753.40",
+      "working": "Carry row 78. No mineral exploration credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "753.40",
+      "working": "Carry row 80. No graduate tuition credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "1802.10",
+      "working": "Copy net federal tax from 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "753.40",
+      "working": "Copy Saskatchewan tax from SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "2555.50",
+      "working": "Add net federal tax and Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "2555.50",
+      "working": "Carry total payable from 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "5100.00",
+      "working": "Enter income tax withheld on the slips."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "5100.00",
+      "working": "Add withheld income tax and any refundable Canada workers benefit."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-2544.50",
+      "working": "Subtract 48200 from row 149."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "2544.50",
+      "working": "Enter the positive magnitude of the refund from row 167."
+    }
+  ],
+  "benefitLines": [
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No child in the under-six age band."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "One child between six and seventeen × the 6,883.00 annual maximum."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the age-band maxima at rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "4",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "Enter the first CCB reduction threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "6",
+      "amount": "11437.41",
+      "working": "Subtract row 5 from row 4 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "7",
+      "amount": "800.61",
+      "working": "Multiply row 6 by 7% for one child and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "8",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the second threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Enter the second CCB reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply the 3.2% rate for one child to row 10. The excess is zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "12",
+      "amount": "800.61",
+      "working": "Add both reductions at rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "13",
+      "amount": "6082.39",
+      "working": "Subtract the reduction at row 12 from the maximum at row 3 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit certificate."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "15",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 4 for the child disability benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Enter the child disability benefit reduction threshold."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "18",
+      "amount": "0.00",
+      "working": "No child disability benefit reduction applies."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14 and floor at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "20",
+      "amount": "6082.39",
+      "working": "Add rows 13 and 19 for the annualized full-custody benefit."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "21",
+      "amount": "506.86",
+      "working": "Divide row 20 by 12 and truncate to cents."
+    },
+    {
+      "form": "CCB",
+      "line": "Annual",
+      "amount": "6082.39",
+      "working": "Average the 12 annualized amounts from CCB row 20. Each is 6,883.00 less the 800.61 reduction."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-07-20",
+      "amount": "506.86",
+      "working": "Carry 2026-07 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-08-20",
+      "amount": "506.86",
+      "working": "Carry 2026-08 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-09-18",
+      "amount": "506.86",
+      "working": "Carry 2026-09 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-10-20",
+      "amount": "506.86",
+      "working": "Carry 2026-10 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-11-20",
+      "amount": "506.86",
+      "working": "Carry 2026-11 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-12-11",
+      "amount": "506.86",
+      "working": "Carry 2026-12 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-01-20",
+      "amount": "506.86",
+      "working": "Carry 2027-01 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-02-19",
+      "amount": "506.86",
+      "working": "Carry 2027-02 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-03-19",
+      "amount": "506.86",
+      "working": "Carry 2027-03 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-04-20",
+      "amount": "506.86",
+      "working": "Carry 2027-04 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-05-20",
+      "amount": "506.86",
+      "working": "Carry 2027-05 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-06-18",
+      "amount": "506.86",
+      "working": "Carry 2027-06 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Enter the amount for an eligible individual."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No spouse amount applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "3",
+      "amount": "445.00",
+      "working": "Enter the single-parent amount for the first eligible child."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "4",
+      "amount": "0.00",
+      "working": "There are no other eligible children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "5",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "Enter the phase-in threshold used for a single adult without children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "7",
+      "amount": "38110.41",
+      "working": "Subtract row 6 from row 5 and floor at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "8",
+      "amount": "234.00",
+      "working": "Use the full additional single amount for a parent shown in the CRA chart."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "9",
+      "amount": "1124.00",
+      "working": "Add the amounts in rows 1 to 4 and 8."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "10",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 5 for the reduction."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "Enter the 2025 base-year phase-out threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "12",
+      "amount": "3242.41",
+      "working": "Subtract row 11 from row 10 and floor at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "13",
+      "amount": "162.12",
+      "working": "Multiply row 12 by 5% and round to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "14",
+      "amount": "961.88",
+      "working": "Subtract the reduction at row 13 from the maximum at row 9."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "15",
+      "amount": "240.47",
+      "working": "Divide row 14 by four and round to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Enter the amount for an eligible individual."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No spouse amount applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "3",
+      "amount": "445.00",
+      "working": "Enter the single-parent amount for the first eligible child."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "4",
+      "amount": "0.00",
+      "working": "There are no other eligible children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "5",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "Enter the phase-in threshold used for a single adult without children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "7",
+      "amount": "38110.41",
+      "working": "Subtract row 6 from row 5 and floor at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "8",
+      "amount": "234.00",
+      "working": "Use the full additional single amount for a parent shown in the CRA chart."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "9",
+      "amount": "1124.00",
+      "working": "Add the amounts in rows 1 to 4 and 8."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "10",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 5 for the reduction."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "Enter the 2025 base-year phase-out threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "12",
+      "amount": "3242.41",
+      "working": "Subtract row 11 from row 10 and floor at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "13",
+      "amount": "162.12",
+      "working": "Multiply row 12 by 5% and round to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "14",
+      "amount": "961.88",
+      "working": "Subtract the reduction at row 13 from the maximum at row 9."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "15",
+      "amount": "240.47",
+      "working": "Divide row 14 by four and round to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Enter the amount for an eligible individual."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No spouse amount applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "3",
+      "amount": "445.00",
+      "working": "Enter the single-parent amount for the first eligible child."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "4",
+      "amount": "0.00",
+      "working": "There are no other eligible children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "5",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "Enter the phase-in threshold used for a single adult without children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "7",
+      "amount": "38110.41",
+      "working": "Subtract row 6 from row 5 and floor at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "8",
+      "amount": "234.00",
+      "working": "Use the full additional single amount for a parent shown in the CRA chart."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "9",
+      "amount": "1124.00",
+      "working": "Add the amounts in rows 1 to 4 and 8."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "10",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 5 for the reduction."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "Enter the 2025 base-year phase-out threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "12",
+      "amount": "3242.41",
+      "working": "Subtract row 11 from row 10 and floor at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "13",
+      "amount": "162.12",
+      "working": "Multiply row 12 by 5% and round to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "14",
+      "amount": "961.88",
+      "working": "Subtract the reduction at row 13 from the maximum at row 9."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "15",
+      "amount": "240.47",
+      "working": "Divide row 14 by four and round to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Enter the amount for an eligible individual."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No spouse amount applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "3",
+      "amount": "445.00",
+      "working": "Enter the single-parent amount for the first eligible child."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "4",
+      "amount": "0.00",
+      "working": "There are no other eligible children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "5",
+      "amount": "49674.41",
+      "working": "Copy T1 23600. No UCCB or RDSP adjustment applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "Enter the phase-in threshold used for a single adult without children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "7",
+      "amount": "38110.41",
+      "working": "Subtract row 6 from row 5 and floor at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "8",
+      "amount": "234.00",
+      "working": "Use the full additional single amount for a parent shown in the CRA chart."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "9",
+      "amount": "1124.00",
+      "working": "Add the amounts in rows 1 to 4 and 8."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "10",
+      "amount": "49674.41",
+      "working": "Carry AFNI from row 5 for the reduction."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "Enter the 2025 base-year phase-out threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "12",
+      "amount": "3242.41",
+      "working": "Subtract row 11 from row 10 and floor at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "13",
+      "amount": "162.12",
+      "working": "Multiply row 12 by 5% and round to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "14",
+      "amount": "961.88",
+      "working": "Subtract the reduction at row 13 from the maximum at row 9."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "15",
+      "amount": "240.47",
+      "working": "Divide row 14 by four and round to cents."
+    },
+    {
+      "form": "CGEB",
+      "line": "Annual",
+      "amount": "961.88",
+      "working": "Add the four quarterly estimates."
+    },
+    {
+      "form": "CGEB",
+      "line": "2026-07-03",
+      "amount": "240.47",
+      "working": "Carry 2026-07 row 15 to the CRA payment date."
+    },
+    {
+      "form": "CGEB",
+      "line": "2026-10-05",
+      "amount": "240.47",
+      "working": "Carry 2026-10 row 15 to the CRA payment date."
+    },
+    {
+      "form": "CGEB",
+      "line": "2027-01-05",
+      "amount": "240.47",
+      "working": "Carry 2027-01 row 15 to the CRA payment date."
+    },
+    {
+      "form": "CGEB",
+      "line": "2027-04-05",
+      "amount": "240.47",
+      "working": "Carry 2027-04 row 15 to the CRA payment date."
+    }
+  ]
+}

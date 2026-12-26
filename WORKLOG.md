@@ -1640,6 +1640,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for child care costs of a parent in school (#215).
 - Tested: My own seed 777441 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5159 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-25 14:47 - #217 - Codex GPT-6.3 Astra - builder
 - Did: Reworded the farm and business warning for a late T4A. Clarified unreported fees, accrual and how to enter a closed business with no activity or costs. Checked [Guide T4002, page 13](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4002/t4002-25e.pdf#page=13) on 2026-12-25. No calculation or check changed.
 - Tested: Both directions with full and partial earlier reporting, plus two active businesses. Both type checks and 5,173 tests passed. All 533 saved returns matched a91da6a exactly. In 4,600 other cases only the messages changed on 1,040 stopped returns.
@@ -1655,6 +1656,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Read every changed sentence against Guide T4002 pages 13 and 14. Confirmed that only messages changed. Both type checks and all 5,173 tests passed.
 - Left or unclear: Nothing to fix. Not checked: the app screens, which do not exist yet.
 
+### 2026-12-25 18:50 - #225 - Codex GPT-6.3 Astra - builder
+- Did: Added [co-owned rentals](docs/co-owned-rental-2025.md) on T776. Each owner reports the whole gross rent and their share of net income. Separate expenses and losses reduce the income available for CCA.
+- Tested: Both type checks and 5,186 tests passed. Checked two spouses, unchanged sole owners, multiple rental groups, rounding, all five CCA classes, the workers benefit, minimum tax, refunds, balances and oversized amounts.
+- Left or unclear: Only the coverage test waiting for independent co-owned returns failed. Review is pending. The guide specifies the owner's share on 9936. Keeping that share throughout the CCA worksheets is our calculation method.
+
 ### 2026-12-25 18:42 - #217 - Codex - reviewer
 - Did: Added the independent checks for T4A fees reported in an earlier year, coverage across commission, business and farm entries, and complete comparisons with the entry omitted when both versions give an estimate.
 - Tested: Seeds 777451 and 777452 passed against 611d0f3 in 35.88 and 35.42 seconds with zero differences. Each checked 533 hand-worked returns, 12,000 random returns, 5,083 directed returns and 1,200 reconciled couples. Both type checks and all 5,173 tests passed.
@@ -1664,3 +1670,33 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for T4A fees reported in an earlier year (#217).
 - Tested: My own seed 777461 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5173 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 18:49 - #225 - Codex - hand-worked returns
+- Did: Added six Saskatchewan co-owned rental returns from the 2025 CRA forms. They cover equal spouse shares, separate interest, a personal portion and rental loss, the combined CCA limit, one-third rounding with CWB, and a parent with child care costs and benefit estimates. The README works through T691 and shows zero minimum tax in all six.
+- Tested: A separate exact-arithmetic calculation matched 957 tax amounts, five CPP month counts, 330 benefit amounts and 84 T691 entries. The two spouse returns reconcile. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The six returns still need to be compared with the engine when the co-owned rental change is integrated.
+
+### 2026-12-25 18:52 - #225 - Codex - hand-worked return correction
+- Did: Corrected return 06's CCB Annual row to $6,082.39. The annual row averages the 12 annualized row 20 amounts. The $6,082.32 in the README is the total of the 12 monthly payment estimates. Checked the [CRA CCB calculation](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) on December 25, 2026.
+- Tested: Recalculated the $800.61 reduction and the annual amount with exact arithmetic. Verified that only the Annual row changed in the fixture.
+- Left or unclear: The engine comparison remains for integration.
+
+### 2026-12-25 19:03 - #225 - Codex GPT-6.3 Astra - builder
+- Did: Applied the four review fixes for family financing, ownership changes, one-third shares and line 9945. Clarified how to group all rentals, check a building balance and compare rounded CCA claims.
+- Tested: Both type checks and all 5,193 tests passed. Compared the complete results of 539 saved returns with 522d489. Only the line 9945 reminder changed on six returns. All 79,890 tax rows, benefits and outcomes matched.
+- Left or unclear: Wording review remains. The building example assumes rental use only and no other adjustments because T4036 column 2 also covers tax credits.
+
+### 2026-12-25 19:04 - #225 - Opus 5.6 (coordinator) - builder
+- Did: Put in the reviewer's exact sentence on opening balances for co-owned buildings.
+- Tested: Both type checks and all tests.
+- Left or unclear: Nothing.
+
+### 2026-12-25 19:00 - #225 - Claude Opus 5.6 - reviewer
+- Did: Reviewed co-owned rentals at `b95f41e` against T776, T691, T4036, IT-510 and IT-511R. Requested four wording changes: joint accounts and gifts to adults, ownership against title or an agreed split, one-third shares and double counting on line 9945. No wrong amounts found.
+- Tested: 3,200 returns matched a separate calculator through T1 row 167. Co-owners added up to the sole owner within 3 cents on 500 properties. 1,650 returns with no co-owner entries equalled main. Tests caught 15 deliberate breaks in the logic and one in a working text. 5,192 of 5,193 tests passed.
+- Left or unclear: The four changes and the known CCB "Annual" row in return 06. The archived bulletins do not cover joint accounts or people on title only for a mortgage.
+
+### 2026-12-25 19:04 - #225 - Claude Opus 5.6 - reviewer
+- Did: Re-checked `6750be5` against `b95f41e`. The four wording fixes are right. Requested one change to the opening balance help so co-owners who bought in 2025 do not enter the cost there. Approved once that exact text is in and tests pass.
+- Tested: 1,600 returns matched a separate calculator and 1,650 with no co-owner entries equalled main. Both type checks and all 5,193 tests passed.
+- Left or unclear: That one sentence and its test. Limits from the first review still apply.

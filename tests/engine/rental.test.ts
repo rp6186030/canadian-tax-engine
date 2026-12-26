@@ -5,7 +5,7 @@ import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { checkInput } from '../../engine/input/check-input';
-import { rentalConditionsQuestion } from '../../engine/input/sections/rentalIncome';
+import { coOwnerHelp, rentalConditionsQuestion } from '../../engine/input/sections/rentalIncome';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { parseDollars as dollars } from '../../engine/money';
@@ -359,7 +359,12 @@ describe('entries, limits and privacy', () => {
   });
   test('an excluded rental is refused even without an amount', () => {
     expect(QUESTIONS.rentalExceptions.ask).toBe(`Did any of these apply to your rentals in 2025? Answer yes if you are unsure.
-- You had a co-owner or rented through a partnership or trust.
+- You rented through a trust or a partnership, even without a T5013 slip. A partnership can exist if you run a business together for profit, even without a written agreement.
+  Answer no for simply owning a rental together as an investment, including with your spouse or common-law partner.
+- An owner was added or removed, or anyone’s ownership percentage changed in 2025. Answer no if you, or you and your co-owners together, bought the whole property in 2025 and have kept the same shares since.
+- You agreed to split the net rent differently from your shares of ownership, or someone is on title but may not be a real owner, such as a parent added only to get the mortgage.
+- A gift, transfer or loan means the person who provided the property or money must report someone else’s rental income or loss. This can happen between spouses or common-law partners, or with a related child, niece or nephew who was under 18 at the end of 2025. A gift to any other adult usually does not count. An interest-free or low-interest loan between adult relatives can count, so check it.
+  Answer no for this point if each owner paid for their own share. That can be with their own savings or bank loan, a joint mortgage they both pay, or a joint account where each put in enough to cover their share. If you paid for some or all of your spouse or common-law partner’s share, or they paid for some or all of yours, including mortgage principal, check who must report the rent. Answer yes if unsure.
 - You rented property outside Canada or used a tax shelter.
 - You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.
 - Did you start renting a home you used to live in, move into a former rental, or otherwise change its use in 2025? Include changes affecting only part of a home. For a small rental use of your own home, answer no for this point if you made no structural changes to rent it out and you claim no CCA on the building. An actual change of use may have to be reported even with no CCA claim.
@@ -386,11 +391,11 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
   // Chapters 1 and 2. The guide allows almost no receivables under cash,
   // provided there are no outstanding expenses and the results barely differ.
   const base = `Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.
-- I am the sole owner of each rental property. All are in Canada.
+- I own each rental in this group on my own. All are in Canada.
 - I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.
 - I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.
 - I do not run a rental business or offer tenants extra services such as cleaning, security or meals.
-- I combined all my rentals for 2025. I used one of these methods.
+- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.
 - Accrual counts income when earned and expenses when incurred.
 - Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.
 - Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.
@@ -441,6 +446,25 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
 - For landscaping I used the amount paid in 2025. For condo fees I used only current costs.
 - I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.`,
   };
+  test('co-owners enter whole amounts and claim any separate costs just once', () => {
+    // T4036 Chapters 2 and 3, lines 8299, 8710, 9949 and 9945.
+    expect(coOwnerHelp).toEqual({
+      ownershipPercent: 'Enter the percentage of the property you own, for example 50 for half or 33.333333 for one third. Use your share of ownership, not a different split you agreed on. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. Round to six decimal places if needed.',
+      coOwnerExpenses: 'Enter only your own extra deductible expenses on line 9945. Leave out anything already in the expenses for all owners or claimed elsewhere. Enter 0.00 if you have none.',
+    });
+    const sole = '- I own each rental in this group on my own. All are in Canada.';
+    const shared = `- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.
+- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.`;
+    const extra = `
+- On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share. I excluded loan principal and personal costs.
+- I left these costs out of the shared expenses. I did not claim them anywhere else, including line 22100.`;
+    const entry = { ...rental('8675309.00'), ownershipPercent: '37.5', coOwnerExpenses: zero };
+    expect(question(entry)).toBe(base.replace(sole, shared));
+    expect(question({ ...entry, coOwnerExpenses: '8675309.00' })).toBe(
+      base.replace(sole, shared + extra) + general.slice(general.indexOf('\n- After')));
+    expect(question({ ...entry, ...rental('200.00', { repairs: '85.00' }, '5.00'), coOwnerExpenses: '7.00' })).toBe(
+      base.replace(sole, shared + extra) + general + '\n- ' + groups.repairs + personal);
+  });
   test('income without expenses asks only about income', () => {
     expect(question(rental('100.00'))).toBe(base);
     expect(question(rental(zero, {}, zero, '1.00'))).toBe(base + otherIncome);

@@ -3,7 +3,8 @@
 import federal from '../../../data/2025/federal.json';
 import { ZERO, type Cents } from '../../money';
 import { omitRentalCca, readRentalCca, type RentalCca } from './rentalCca';
-import { join } from '../reader';
+import { join, type Reader, type Obj } from '../reader';
+import { parseRate, type Rate } from '../../rate';
 import { reasonAt, type Section } from '../section';
 
 const expenseQuestions = {
@@ -43,23 +44,40 @@ const expenseQuestions = {
 };
 type Expense = keyof typeof expenseQuestions;
 export const expenseKeys = Object.keys(expenseQuestions) as Expense[];
-type Rental = {
+type RentalSet = {
   readonly grossRents: Cents;
   readonly otherIncome: Cents;
   readonly personalPortion: Cents;
   readonly expenses: Readonly<Record<Expense, Cents>>;
   readonly meetsConditions: boolean;
+  readonly ownershipPercent: Rate | null;
+  readonly coOwnerExpenses: Cents;
+};
+type Rental = RentalSet & {
+  readonly additionalProperties: readonly RentalSet[];
   readonly cca: RentalCca | null;
 };
 
-export function rentalConditionsQuestion(entry: Omit<Rental, 'meetsConditions'>): string {
+export const coOwnerHelp = {
+  ownershipPercent: 'Enter the percentage of the property you own, for example 50 for half or 33.333333 for one third. Use your share of ownership, not a different split you agreed on. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. Round to six decimal places if needed.',
+  coOwnerExpenses: 'Enter only your own extra deductible expenses on line 9945. Leave out anything already in the expenses for all owners or claimed elsewhere. Enter 0.00 if you have none.',
+};
+
+export function rentalConditionsQuestion(entry: Omit<RentalSet, 'meetsConditions'>): string {
   const costs = expenseKeys.filter(key => entry.expenses[key] > ZERO);
   const statements = [
-    'I am the sole owner of each rental property. All are in Canada.',
+    ...(entry.ownershipPercent ? [
+      'I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.',
+      'I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.',
+      ...(entry.coOwnerExpenses ? [
+        'On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share. I excluded loan principal and personal costs.',
+        'I left these costs out of the shared expenses. I did not claim them anywhere else, including line 22100.',
+      ] : []),
+    ] : ['I own each rental in this group on my own. All are in Canada.']),
     'I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.',
     'I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.',
     'I do not run a rental business or offer tenants extra services such as cleaning, security or meals.',
-    'I combined all my rentals for 2025. I used one of these methods.',
+    'I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.',
     'Accrual counts income when earned and expenses when incurred.',
     'Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.',
     'Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.',
@@ -76,8 +94,8 @@ export function rentalConditionsQuestion(entry: Omit<Rental, 'meetsConditions'>)
     'I used fair market value for any goods, services or crop shares received as rent.',
     'I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.',
   );
-  if (costs.length) statements.push(
-    'I entered full expenses before personal use. I counted each cost once and entered any personal share separately.',
+  if (costs.length) statements.push('I entered full expenses before personal use. I counted each cost once and entered any personal share separately.');
+  if (costs.length || entry.coOwnerExpenses) statements.push(
     'After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.',
     'Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.',
     'I excluded land transfer taxes, penalties on tax assessments and the value of my own work.',
@@ -94,50 +112,114 @@ export function rentalConditionsQuestion(entry: Omit<Rental, 'meetsConditions'>)
     ...statements.map(text => '- ' + text)].join('\n');
 }
 
+const keys = ['grossRents', 'otherIncome', 'expenses', 'personalPortion', 'meetsConditions', 'ownershipPercent', 'coOwnerExpenses'];
+
+function readSet(reader: Reader, obj: Obj, path: string, otherYear: boolean): RentalSet | undefined {
+  let ownershipPercent: Rate | null = null;
+  if (Object.hasOwn(obj, 'ownershipPercent')) {
+    const value = obj.ownershipPercent;
+    if (typeof value !== 'string' || !/^0*(?:[0-9]{1,2}(?:\.[0-9]{1,6})?|100(?:\.0{1,6})?)$/.test(value) || !/[1-9]/.test(value)) {
+      return reader.fail(join(path, 'ownershipPercent'), 'Enter a percentage above zero and up to 100 as text with up to six decimals and no percent sign.');
+    }
+    const rate = parseRate(value.replace(/^0+(?=\d)/, '') + '%');
+    if (rate.numerator !== rate.denominator) ownershipPercent = rate;
+  }
+  const coOwnerExpenses = ownershipPercent || Object.hasOwn(obj, 'coOwnerExpenses')
+    ? reader.requiredMoney(obj, 'coOwnerExpenses', path) : ZERO;
+  if (coOwnerExpenses === undefined) return undefined;
+  if (coOwnerExpenses && !ownershipPercent) return reader.fail(join(path, 'coOwnerExpenses'),
+    'Only a co-owner can use line 9945. Check your ownership percentage or include eligible costs in the regular expenses.');
+  const grossRents = reader.requiredMoney(obj, 'grossRents', path);
+  const otherIncome = reader.requiredMoney(obj, 'otherIncome', path);
+  const personalPortion = reader.requiredMoney(obj, 'personalPortion', path);
+  const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
+  const field = join(path, 'expenses');
+  const costs = reader.object(reader.get(obj, 'expenses'), field, expenseKeys);
+  if (!costs) return undefined;
+  const expenses = {} as Record<Expense, Cents>;
+  let total = 0n;
+  for (const key of expenseKeys) {
+    const amount = reader.requiredMoney(costs, key, field);
+    if (amount === undefined) return undefined;
+    expenses[key] = amount;
+    total += BigInt(amount);
+  }
+  if (grossRents === undefined || otherIncome === undefined || personalPortion === undefined || meetsConditions === undefined) return undefined;
+  if (BigInt(grossRents) + BigInt(otherIncome) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    return reader.fail(path, 'Gross rents and other rental income total too much to calculate safely. Check both amounts.');
+  }
+  if (total > BigInt(Number.MAX_SAFE_INTEGER)) return reader.fail(field, 'Rental expenses total too much to calculate safely. Check the amounts.');
+  if (!otherYear && BigInt(personalPortion) > total) {
+    return reader.fail(join(path, 'personalPortion'), 'The personal portion cannot exceed total rental expenses.');
+  }
+  return { grossRents, otherIncome, personalPortion, expenses, meetsConditions, ownershipPercent, coOwnerExpenses };
+}
+
+function hasAmounts(set: RentalSet) {
+  return Boolean(set.grossRents || set.otherIncome || set.personalPortion || set.coOwnerExpenses || expenseKeys.some(key => set.expenses[key]));
+}
+
+export function rentalPath(index: number) {
+  return index === 0 ? 'rentalIncome' : `rentalIncome.additionalProperties[${index - 1}]`;
+}
+
 export const rentalIncome: Section<Rental | null> = {
   none: null,
   read(reader, raw, path, otherYear) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['grossRents', 'otherIncome', 'expenses', 'personalPortion', 'meetsConditions', 'cca']);
+    const obj = reader.object(raw, path, [...keys, 'cca', 'additionalProperties']);
     if (!obj) return undefined;
+    const first = readSet(reader, obj, path, otherYear);
+    if (!first) return undefined;
+    const rows = Object.hasOwn(obj, 'additionalProperties') ? obj.additionalProperties : [];
+    if (!Array.isArray(rows)) return reader.fail(join(path, 'additionalProperties'), 'Enter a list of rental groups.');
+    const additionalProperties: RentalSet[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      const field = rentalPath(i + 1);
+      const row = reader.object(Object.hasOwn(rows, i) ? rows[i] : undefined, field, keys);
+      if (!row) return undefined;
+      const set = readSet(reader, row, field, otherYear);
+      if (!set) return undefined;
+      additionalProperties.push(set);
+    }
     const cca = Object.hasOwn(obj, 'cca') ? readRentalCca(reader, obj.cca, join(path, 'cca')) : null;
     if (cca === undefined) return undefined;
-    const grossRents = reader.requiredMoney(obj, 'grossRents', path);
-    const otherIncome = reader.requiredMoney(obj, 'otherIncome', path);
-    const personalPortion = reader.requiredMoney(obj, 'personalPortion', path);
-    const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
-    const field = join(path, 'expenses');
-    const costs = reader.object(reader.get(obj, 'expenses'), field, expenseKeys);
-    if (!costs) return undefined;
-    const expenses = {} as Record<Expense, Cents>;
-    let total = 0n;
-    for (const key of expenseKeys) {
-      const amount = reader.requiredMoney(costs, key, field);
-      if (amount === undefined) return undefined;
-      expenses[key] = amount;
-      total += BigInt(amount);
-    }
-    if (grossRents === undefined || otherIncome === undefined || personalPortion === undefined || meetsConditions === undefined) return undefined;
-    if (BigInt(grossRents) + BigInt(otherIncome) > BigInt(Number.MAX_SAFE_INTEGER)) {
-      return reader.fail(path, 'Gross rents and other rental income total too much to calculate safely. Check both amounts.');
-    }
-    if (total > BigInt(Number.MAX_SAFE_INTEGER)) return reader.fail(field, 'Rental expenses total too much to calculate safely. Check the amounts.');
-    if (!otherYear && BigInt(personalPortion) > total) {
-      return reader.fail(join(path, 'personalPortion'), 'The personal portion cannot exceed total rental expenses.');
-    }
-    if (!cca && grossRents === ZERO && otherIncome === ZERO && total === 0n && personalPortion === ZERO) return null;
-    return { grossRents, otherIncome, personalPortion, expenses, meetsConditions, cca };
+    if (!cca && !hasAmounts(first) && !additionalProperties.some(hasAmounts)) return null;
+    const shared = first.ownershipPercent || additionalProperties.some(set => set.ownershipPercent);
+    return { ...first, additionalProperties, cca: cca && shared ? { ...cca, coOwned: true } : cca };
   },
-  reasons: (entry, path) => entry && !entry.meetsConditions ? [reasonAt(join(path, 'meetsConditions'), {
-    code: 'RENTAL_CONDITIONS', cra: 'Form T776; Guide T4036',
-    message: 'Check ownership, rental income and eligible expenses against Guide T4036. BrightTax needs the rental conditions confirmed before it can show an estimate.',
-  })] : entry?.cca && !entry.cca.meetsConditions ? [reasonAt(join(path, 'cca.meetsConditions'), {
-    code: 'RENTAL_CCA_CONDITIONS', cra: 'Form T776, Area A and Guide T4036, Chapter 4',
-    message: 'Check your rental CCA conditions with the CRA. ' + omitRentalCca,
-  })] : [],
-  warnings: (entry, field) => entry && !entry.cca?.classes.some(c => c.openingUcc || c.additions) ? [{
-    field, code: 'RENTAL_NO_CCA',
-    message: 'This estimate leaves out capital cost allowance (CCA). You can claim any amount from zero to the maximum allowed for the year. You cannot use CCA to create or increase a rental loss.',
-  }] : [],
+  reasons(entry, path) {
+    if (!entry) return [];
+    const sets = [entry, ...entry.additionalProperties];
+    const missing = sets.findIndex(set => !set.meetsConditions && hasAmounts(set));
+    if (missing >= 0 || (!entry.meetsConditions && !sets.some(hasAmounts))) {
+      return [reasonAt(join(missing < 0 ? path : rentalPath(missing), 'meetsConditions'), {
+        code: 'RENTAL_CONDITIONS', cra: 'Form T776; Guide T4036',
+        message: 'Check ownership, rental income and eligible expenses against Guide T4036. BrightTax needs the rental conditions confirmed before it can show an estimate.',
+      })];
+    }
+    return entry.cca && !entry.cca.meetsConditions ? [reasonAt(join(path, 'cca.meetsConditions'), {
+      code: 'RENTAL_CCA_CONDITIONS', cra: 'Form T776, Area A and Guide T4036, Chapter 4',
+      message: 'Check your rental CCA conditions with the CRA. ' + omitRentalCca,
+    })] : [];
+  },
+  warnings(entry, field) {
+    if (!entry) return [];
+    const notes = [];
+    const classes = entry.cca?.classes.some(c => c.openingUcc || c.additions);
+    if (!classes) notes.push({
+      field, code: 'RENTAL_NO_CCA',
+      message: 'This estimate leaves out capital cost allowance (CCA). You can claim any amount from zero to the maximum allowed for the year. You cannot use CCA to create or increase a rental loss.',
+    });
+    if (entry.ownershipPercent || entry.additionalProperties.some(set => set.ownershipPercent)) {
+      notes.push({ field, code: 'RENTAL_CO_OWNERS',
+        message: 'Complete Part 2 of Form T776 with the other owners’ details. Compare the whole rental amounts and ownership percentages with them. BrightTax cannot check another return. Rounding two shares can make a cent of difference. Use line 9945 only for eligible costs of your own, such as interest on your own loan to buy your share. If a cost is in the shared expenses on any owner’s return, leave it off line 9945, even if you paid the bill yourself. Leaving out an eligible cost may increase your tax.',
+      });
+      if (classes) notes.push({ field: field + '.cca', code: 'RENTAL_CCA_SHARE',
+        message: 'Form T776 page 7, note 10 says to claim only your share of amount ii on line 9936. Area A here already shows your share. Do not split it again.',
+      });
+    }
+    return notes;
+  },
   feeds: () => [],
 };

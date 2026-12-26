@@ -225,7 +225,12 @@ export const INCOME_QUESTIONS = {
     lines: [],
     ask: [
       'Did any of these apply to your rentals in 2025? Answer yes if you are unsure.',
-      '- You had a co-owner or rented through a partnership or trust.',
+      '- You rented through a trust or a partnership, even without a T5013 slip. A partnership can exist if you run a business together for profit, even without a written agreement.',
+      '  Answer no for simply owning a rental together as an investment, including with your spouse or common-law partner.',
+      '- An owner was added or removed, or anyone’s ownership percentage changed in 2025. Answer no if you, or you and your co-owners together, bought the whole property in 2025 and have kept the same shares since.',
+      '- You agreed to split the net rent differently from your shares of ownership, or someone is on title but may not be a real owner, such as a parent added only to get the mortgage.',
+      '- A gift, transfer or loan means the person who provided the property or money must report someone else’s rental income or loss. This can happen between spouses or common-law partners, or with a related child, niece or nephew who was under 18 at the end of 2025. A gift to any other adult usually does not count. An interest-free or low-interest loan between adult relatives can count, so check it.',
+      '  Answer no for this point if each owner paid for their own share. That can be with their own savings or bank loan, a joint mortgage they both pay, or a joint account where each put in enough to cover their share. If you paid for some or all of your spouse or common-law partner’s share, or they paid for some or all of yours, including mortgage principal, check who must report the rent. Answer yes if unsure.',
       '- You rented property outside Canada or used a tax shelter.',
       '- You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.',
       '- Did you start renting a home you used to live in, move into a former rental, or otherwise change its use in 2025? Include changes affecting only part of a home. For a small rental use of your own home, answer no for this point if you made no structural changes to rent it out and you claim no CCA on the building. An actual change of use may have to be reported even with no CCA claim.',
