@@ -239,6 +239,8 @@ test('both returns, the slip holder keeps all withholding and the contributor re
   expect(moneyAt(contributor.result, t1('23600'))).toBe(3000000);
   expect(contributor.result.lines.some(l => l.ref.form === 'T2205' || l.ref.line === '43700')).toBe(false);
   expect(contributor.outcome).toEqual({ kind: 'balanceOwing', amount: 311473 });
+  expect(contributor.result.lines.find(l => l.ref.line === '20800')?.working).toBe('No RRSP contributions were entered');
+  expect(contributor.checklist.find(l => l.code === 'NO_RRSP')?.message).toBe('No RRSP contributions are entered. Add any contributions from March 4, 2025, to March 2, 2026, or unused contributions from earlier years.');
   for (const answer of [holder, contributor]) {
     expect(answer.checklist.filter(l => l.code.startsWith('SPOUSAL_PLAN'))).toEqual([
       { code: 'SPOUSAL_PLAN_INCOME_CHECK', field: 'partner.netIncome', cra: null,

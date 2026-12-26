@@ -34,9 +34,12 @@ export function spousalForm(input: SupportedTaxInput, lines: ResultLine[] = []):
   const contributions = contributionKeys.map(key => ({ input: path + key, amount: r[key] }));
   const contributed = total(contributions);
   const sum = (items: Amount[]) => items.map(item => show(item.amount)).join(' + ');
-  const box = (line: string, label: string, slip: 't4rspSlips' | 't4rifSlips', key: 'box16' | 'box22' | 'box24') => {
-    const items = input[slip].flatMap((s, i) => {
-      const amount = key === 'box24' ? input.t4rifSlips[i]?.box24 : s[key];
+  type Box = 'box16' | 'box22' | 'box24';
+  const box = (line: string, label: string, key: Box) => {
+    const slip = key === 'box22' ? 't4rspSlips' : 't4rifSlips';
+    const slips: readonly ({ spousal: boolean } & Partial<Record<Box, Cents | null>>)[] = input[slip];
+    const items = slips.flatMap((s, i) => {
+      const amount = s[key];
       const field = `${slip}[${i}]`;
       return s.spousal && amount ? [{ input: field + '.' + key, amount, flag: { input: field + '.spousal' } }] : [];
     });
@@ -59,7 +62,7 @@ export function spousalForm(input: SupportedTaxInput, lines: ResultLine[] = []):
   const used = (line: string) => `Enter the part of the amount from line ${line} that your spouse or common-law partner contributed to your RRSPs and SPP in the two preceding years and included in their income for one of those two preceding years.`;
   let six: LineAmount | undefined, seven: LineAmount | undefined, ten: LineAmount | undefined;
   if (input.t4rspSlips.some(s => s.spousal && s.box22)) {
-    const one = box('1', "Add the amounts from boxes 20, 22 and 26 of all your T4RSP slips and part of the amount from box 18 of your T4A slips that relate to SPP amount you received from spousal or common-law partner's RRSPs or SPP for the year you indicated above. Enter the total.", 't4rspSlips', 'box22');
+    const one = box('1', "Add the amounts from boxes 20, 22 and 26 of all your T4RSP slips and part of the amount from box 18 of your T4A slips that relate to SPP amount you received from spousal or common-law partner's RRSPs or SPP for the year you indicated above. Enter the total.", 'box22');
     const three = w.money('3', 'Line 1 plus line 2', one.amount, 'Line 1. No taxable FHSA transfer', [one, scope]);
     const five = w.money('5', 'Line 3 minus line 4', three.amount, 'Line 3. No direct transfer or qualifying annuity purchase', [three, scope]);
     six = w.money('6', paid, contributed, sum(contributions), contributions);
@@ -70,7 +73,7 @@ export function spousalForm(input: SupportedTaxInput, lines: ResultLine[] = []):
     shares.rrsp = minus('11', 'Line 9 minus line 10. If part of this amount relates to withdrawals from an RRSP (including transfers from an RRSP that are considered to be taxable withdrawals), you must report it on line 12900 of your own income tax and benefit return for the year you indicated above. If part of this amount relates to withdrawals from an SPP, you must report it on line 11500 of your own income tax and benefit return if you are 65 or older at the end of the year, or on line 13000 otherwise, for the year you indicated above.', nine, ten);
   }
   if (input.t4rifSlips.some(s => s.spousal && s.box24)) {
-    const thirteen = box('13', "Enter the total amounts from box 24 of the T4RIF slips you received from spousal or common-law partner's RRIFs in the year you indicated above.", 't4rifSlips', 'box24');
+    const thirteen = box('13', "Enter the total amounts from box 24 of the T4RIF slips you received from spousal or common-law partner's RRIFs in the year you indicated above.", 'box24');
     const fifteen = w.money('15', 'Line 13 minus line 14', thirteen.amount, 'Line 13. No direct transfer or qualifying annuity purchase', [thirteen, scope]);
     const sixteen = w.money('16', 'Line 12 plus line 15', fifteen.amount, 'Line 15. No deregistered RRIF', [fifteen, { input: 'questions.rrifExceptions' }]);
     const seventeen = w.money('17', paid + ' If you filled in Part 1 above, enter the amount from line 6.',
@@ -79,7 +82,7 @@ export function spousalForm(input: SupportedTaxInput, lines: ResultLine[] = []):
     const eighteen = ten ? w.money('18', label, add(seven?.amount ?? ZERO, ten.amount),
       `${show(seven?.amount ?? ZERO)} + ${show(ten.amount)}`, [seven ?? { input: path + 'prior' }, ten]) : previous('18', label);
     const nineteen = minus('19', 'Line 17 minus line 18', seventeen, eighteen);
-    const twenty = box('20', "Add the amounts from boxes 16 and 20 of all T4RIF slips you received from spousal or common-law partner's RRIFs in the year you indicated above and enter the total.", 't4rifSlips', 'box16');
+    const twenty = box('20', "Add the amounts from boxes 16 and 20 of all T4RIF slips you received from spousal or common-law partner's RRIFs in the year you indicated above and enter the total.", 'box16');
     const moved = lesser('21', 'Enter the amount from line 16 or line 19, whichever is less. If your spouse or common-law partner was 65 or older at the end of the year you indicated above, they must report this amount on line 11500 of their income tax and benefit return for that year. Otherwise, your spouse or common-law partner reports it on line 13000.', sixteen, nineteen);
     shares.rrif = minus('22', 'Line 20 minus line 21. If you were 65 or older at the end of the year you indicated above, report this amount on line 11500 of your own income tax and benefit return for that year. Otherwise, report it on line 13000.', twenty, moved);
     const split = input.pensionSplit;
