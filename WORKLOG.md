@@ -2161,6 +2161,26 @@ All 19 samples reached their expected outcomes at 390, 768 and 1280 px. Checked 
 - Tested: No code changed.
 - Left or unclear: The report describes main at 79a4aa5. Later parts have their own checks and need adding to the report.
 
+### 2026-12-26 13:59 - #257 - Codex gpt-6.3-astra high - builder
+- Did: Added farm buildings sold with land in Classes 1, 3 and 6. Shared the rental price calculation and used the farm land deduction forms. Recorded the CRA sources and the price and fee rules.
+- Tested: Both type checks and 5,738 tests passed. Checked cents, pooled costs, both farm forms, refusals, refunds and minimum tax with and without a claim. All 92,666 rows on 599 earlier returns matched main. No crashes in 2,000 large-amount cases.
+- Left or unclear: One coverage test awaits the hand-worked returns. Independent review is pending. Sales with fences or other unsupported structures and a price shift on land shared by several buildings need separate checks.
+- Did at 14:28: Fixed the five review points on timing, transfers, inherited costs, structures and empty Class 6 rows. Clarified the stop messages and selling costs. Restored the original worksheet order for Class 6 additions without a sale.
+- Tested: Both type checks and all 5,811 tests passed. All seven farm building returns matched bf4dc1ec with no new entries. The other 605 returns and 2,000 generated cases matched main exactly. New tests caught all three deliberate breaks in T936 and the income check.
+- Did at 14:36: Added the necessary-land check from Folio S3-F4-C1 paragraph 1.93 when a building price moves. Named the class share in the special cost check.
+- Tested: Both type checks and all 5,812 tests passed. A shop needed only the yard. The split left the other land gain on Schedule 3 and counted both parcels on line 9924.
+- Left or unclear: The fixes need a recheck. Land sold alone is unchanged for #259.
+
+### 2026-12-26 13:55 - #30 - Opus 5.6 (coordinator)
+- Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
+- Tested: No code changed.
+- Left or unclear: Codex Astra is building the plan into the screens. Raj still gives the final OK on the design.
+### 2026-12-26 13:52 - #257 - Codex (gpt-6.2-sol, high) - independent returns
+- Did: Worked six Saskatchewan farm building sale returns from the 2025 CRA forms. Added the sale calculations, settlements and T691 exemption workings for every case.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 1,040 tax amounts, six CPP month counts, 265 child benefit amounts and 137 minimum-tax amounts.
+- Added 2026-12-26 14:05: Worked return 07 through T691 Part 8. The full deduction leads to $1,519.16 in additional federal tax and $759.58 in Saskatchewan minimum tax.
+- Tested return 07: Both type checks and all 29 format tests passed. A second exact-arithmetic calculation matched the 279 listed amounts and the CPP month count. It also checked the published T691 workings and the same sale with a zero deduction.
+- Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
 ### 2026-12-26 13:49 - #254 - Codex gpt-6.3-astra - builder
 - Did: Added T5013 slips for limited and non-active partners, including line 12200, rent, investment income, taxes and CPP. Used the shared loss check and Forms T936, T657 and T691. Checked the CRA forms and guides with 10 ordinary lookups. No new rates. After review, extended the missing box 220 check to gross rent and rental charges. Clarified which province codes are fine and why box 212 goes on T691 row 5.
 - Tested: Both type checks and all 5,766 tests passed with the independent returns and review fixes. A $100 partnership loss tipped the example into minimum tax by one cent. A $99 loss did not. I tried 1,176 pairs of large entries without a crash. The new tests cover a $9,214.64 difference, a $4,271.93 claim on line 40427 and an unsure rental loss beside a known gain.

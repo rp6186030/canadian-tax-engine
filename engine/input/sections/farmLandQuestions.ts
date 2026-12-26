@@ -38,17 +38,23 @@ export const farmLandQuestions = {
   ].join('\n'),
 };
 
-export function farmLandConditions(loss: boolean) {
+export function farmLandConditions(loss: boolean, { building = false, split = false, specialAcquisition = true } = {}) {
   return [
     'Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.',
     '- I sold Canadian farm land I owned directly as capital property. I did not hold it mainly for personal use or for resale.',
-    '- The price was for land alone. It included no home, building, bins, quota or other property. No part was my principal residence.',
+    building ? '- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota, fences, dugouts, dikes, lagoons, silos, movable bins or other property. No part was my principal residence.'
+      : '- The price was for land alone. It included no home, building, bins, quota or other property. No part was my principal residence.',
     '- I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.',
     '- I received the full price by the end of 2025. I have no reserve to claim or report.',
-    '- I did not sell this land to a current or former spouse or common-law partner. I did not get it from one, unless I inherited it when they died.',
-    '- If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA. For a gift, it is usually the market value on the day I got it. For an inheritance, it is usually the market value right before the person died. If the land was transferred without tax, it is the amount used for that transfer, which is often the earlier owner’s cost. If the land was transferred without tax and the earlier owner had it before 1972, the CRA confirmed the cost I entered.',
+    building && !specialAcquisition
+      ? '- I did not sell this land to a current or former spouse or common-law partner. I did not get it from one during their lifetime.'
+      : '- I did not sell this land to a current or former spouse or common-law partner. I did not get it from one, unless I inherited it when they died.',
+    ...!building || specialAcquisition ? [
+      '- If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA. For a gift, it is usually the market value on the day I got it. For an inheritance, it is usually the market value right before the person died. If the land was transferred without tax, it is the amount used for that transfer, which is often the earlier owner’s cost. If the land was transferred without tax and the earlier owner had it before 1972, the CRA confirmed the cost I entered.',
+    ] : [],
     '- I sold the land for its market value. I did not give it away or transfer it under special farm rules.',
     '- There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.',
+    ...split ? ['- The linked parcel is only the land needed to use the building. I entered any extra land as a separate farm land sale and split the price, cost and selling costs reasonably between them.'] : [],
     ...loss ? [
       '- I checked that no loss restriction applies, including for a sale to a relative or a connected business.',
       `- Check Guide T4037 if both points below apply. Affiliated people include your spouse or common-law partner and a company either of you controls.`,

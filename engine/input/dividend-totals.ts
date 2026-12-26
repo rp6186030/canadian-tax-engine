@@ -1,5 +1,6 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { farmSales } from '../federal/farm-building';
 import { equipmentSales } from '../federal/equipment-sale';
 import { rentalPrices } from '../federal/rental-sale';
 import { homeSaleRows } from '../federal/home-sale';
@@ -301,10 +302,11 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
   const equipment = equipmentSales(input);
+  const sales = farmSales(input);
   const rentals = rentalPrices(rental?.cca, file);
   if (rdsp.some(box => box.amount) || joint || rentals.length || input.farmLandSales.length || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     // Includes the carried cost and both periods of ownership for a home from a partner.
-    const property = homeSaleRows(input.homeSales, file, undefined, rentals, equipment, input.farmLandSales).reduce((n, line) => n + BigInt(line.amount), 0n);
+    const property = homeSaleRows(input.homeSales, file, undefined, rentals, equipment, sales.properties).reduce((n, line) => n + BigInt(line.amount), 0n);
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), property);
     const t5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
@@ -340,7 +342,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const farm = input.farming;
   // Reuse each complete calculation, including the vehicle and equipment charts.
   // Farm losses enter the total only to the extent deductible on 14100.
-  const statement = farm && 'method' in farm ? farmForm(farm, file, input.businessVehicle, input.businessCca, input.farmCca)
+  const statement = farm && 'method' in farm ? farmForm(farm, file, input.businessVehicle, input.businessCca, input.farmCca, sales.prices)
     : input.selfEmployment ? businessForm(input.selfEmployment, file, input.businessVehicle, input.businessCca).result : null;
   if (statement || input.t5013Slips.length) {
     const cpp = input.t4Slips.flatMap((slip, i) => (['box16', 'box16A'] as const).map(box => ({
