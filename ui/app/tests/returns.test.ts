@@ -5,13 +5,14 @@ import { parseRateFile } from '../../../engine/rate-file';
 import federal from '../../../data/2025/federal.json';
 import saskatchewan from '../../../data/2025/saskatchewan.json';
 import { files, fixture, reference } from './fixtures';
-import { toEntries } from '../entries';
+import { forQuestions, toEntries } from '../entries';
 import { estimate } from '../estimate';
 
 const rates = { federal: parseRateFile(federal), saskatchewan: parseRateFile(saskatchewan) };
 test.each(files)('%s matches the direct engine call', file => {
   const { draft, form } = fixture(file);
   const input = reference(file);
+  expect(forQuestions(draft, form).problems).toEqual([]);
   const actual = toEntries(draft, form);
   if (actual.kind !== 'ready') throw new Error(JSON.stringify(actual.problems.slice(0, 3)));
   expect(actual.leftOut).toEqual([]);

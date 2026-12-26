@@ -57,7 +57,15 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
 
 export function controls(draft: Draft, form: Form) {
   const active = new Set<string>(pages(draft));
-  return [...core, ...form].map(control => ({
+  const required = ['t4aSlips', 't4rifSlips', 't4rspSlips'].some(id => active.has(id))
+    ? ['pensionFromSpouseDeath'] : [];
+  if (active.has('otherDependants')) required.push('otherDependantsConditions');
+  if (active.has('dependentChildren') && Object.entries(draft.values).some(([key, value]) =>
+    /^dependentChildren\.\d+\.claim$/.test(key) && value === 'eligibleDependant'))
+    required.push('eligibleDependantConditions');
+  const linked = required.filter(path => !form.some(c => c.path === path)).map(path => ({ path }));
+  const current: Form = [...core, ...form, ...linked];
+  return current.map(control => ({
     ...control, page: control.page ?? pageFor(control.path, draft.selected),
   })).filter(c => active.has(c.page));
 }
@@ -117,7 +125,7 @@ export function validDraft(value: unknown): value is Draft {
     record(finished) && Object.entries(finished).every(([k, v]) => isPage(k) && text(v)) &&
     record(ticks) && Object.entries(ticks).every(([k, group]) =>
       typeof fieldAt(k) === 'string' && record(group) && Object.entries(group).every(([s, v]) =>
-        s.length > 0 && !['__proto__', 'constructor', 'prototype'].includes(s) && typeof v === 'boolean')) &&
+        s.length > 0 && !Object.hasOwn(Object.prototype, s) && typeof v === 'boolean')) &&
     record(displayNames) && Object.entries(displayNames).every(([k, v]) =>
       /^(first|last|partner|child\d{1,4})$/.test(k) && text(v));
 }

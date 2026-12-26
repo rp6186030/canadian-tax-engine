@@ -59,6 +59,8 @@ export function fixture(file: string) {
     slip.box28 ??= { cppQpp: false, ei: false, ppip: false };
     slip.hasOtherBoxesOrCodes ??= false;
   }
+  if (['t4aSlips', 't4rifSlips', 't4rspSlips'].some(id => Array.isArray(input[id]) && input[id].length))
+    input.pensionFromSpouseDeath ??= false;
   for (const [path, value] of Object.entries(input)) {
     const id = SECTION_IDS.find(k => k === path);
     if (id && !Object.hasOwn(personal, id)) {

@@ -1,3 +1,4 @@
+import { wording } from './questions';
 import { parseDollars } from '../../engine/money';
 import { SECTION_IDS, SECTIONS } from '../../engine/input/sections';
 import type { Problem } from '../../engine/input/types';
@@ -68,7 +69,8 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         [key, read(path + '.' + key, child, field[key]!)]));
     }
     // Only the private question reader may supply a provisional confirmation.
-    if (pending?.has(path) && field === 'boolean') return false;
+    if (pending?.has(path) && field === 'boolean' && !path.startsWith('questions.') &&
+        /(?:Conditions|Confirmed|Eligible|had200EligibleHours|noMedicalOverlap)$/.test(path)) return false;
     const value = draft.values[path];
     if (control?.statements) {
       const points = draft.ticks[path];
@@ -107,7 +109,8 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       entries[key] = SECTIONS[id].none;
     }
   }
-  const leftOut = Object.keys(draft.values).filter(path => !active.has(path));
+  const leftOut = [...new Set([...Object.keys(draft.values), ...Object.keys(draft.ticks)])]
+    .filter(path => !active.has(path));
   return { entries, problems, leftOut };
 }
 
@@ -123,7 +126,7 @@ export function toEntries(draft: Draft, form: Form = []): Ready | Invalid {
 }
 
 // Kept separate from Ready. Only the question helpers consume this branch.
-export function forQuestions(draft: Draft, form: Form, pending: readonly string[]) {
+export function forQuestions(draft: Draft, form: Form, pending: readonly string[] = [], includesHome = false) {
   const { entries, problems } = collect(draft, form, new Set(pending));
-  return { kind: 'questions' as const, facts: entries, problems };
+  return wording(entries, problems.filter(p => !p.field.startsWith('questions.')), includesHome);
 }
