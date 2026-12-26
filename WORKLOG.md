@@ -1830,6 +1830,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Joined the partner home changes and applied the review wording for the full price, building balance and inherited property. Explained sale repairs and mortgage penalties. Removed closed classes from the CCA reminder.
 - Tested: Both type checks and all 5,357 tests passed. No expected amount changed. The new Calculation A test caught a missing addition on line 9 in a separate copy. Both ways of counting a sale repair gave the same recapture, terminal loss and gain in 735,075 ordinary sale calculations.
 - Left or unclear: The CRA guides checked do not explain how to claim a mortgage penalty paid because of a sale. The checklist tells sellers to ask the CRA.
+
 ### 2026-12-25 19:55 - #230 - Codex - reviewer
 - Did: Added independent rollover checks for T2091 and Schedule 3, including two ownership histories, the combined basis, short holds, overlapping years and attribution stops.
 - Tested: Seeds 777477 and 777478 passed against 82ab39c in 54.58 and 66.49 seconds. Each checked 557 hand-worked returns, 12,000 random returns, 5,502 directed returns and 1,200 couples. Both type checks and all 5,303 tests passed.
@@ -1839,3 +1840,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for homes received from a partner (#230).
 - Tested: My own seed 777511 gave no differences on 557 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5303 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 19:53 - #231 - Claude Opus 5.6 - reviewer
+- Did: Reviewed rental sales at 206eba6 against Form T776, Schedule 3, Form T691 and Guides T4036 and T4037. Requested three text fixes: enter the full price even if part is paid after 2025, leave land out of the opening balance, and do not refuse a property inherited and sold in 2025 with a confirmed cost.
+- Tested: My own calculator matched 3,600 returns through T1 row 167, 640 minimum tax boundary returns and 2,486 sets of T691 rows. 1,714 sales matched the same income on main, including benefits. 1,801 returns without a rental sale were identical to main. Tests caught 15 of 17 deliberate breaks. npm ci, both type checks and 5,329 tests passed.
+- Left or unclear: The three text fixes. Calculation A with building selling costs stops because the guide does not explain it. How the CRA treats a mortgage penalty paid because of a sale is open. The two guides and the interest folio do not settle it.
+
+### 2026-12-25 20:00 - #231 - Claude Opus 5.6 - reviewer
+- Did: Approved rental sales at f713cc9. The three text fixes and four optional items are in, and the joins with homes received from a partner kept both sides.
+- Tested: 1,200 returns with a rental sale and a home from a partner matched my own calculator, including lines 17905, 13599, 13800 and 15800. 1,100 earlier rental sale returns kept every amount and status since 206eba6. 1,457 returns without a rental sale were identical to main. npm ci, both type checks and 5,357 tests passed.
+- Left or unclear: How the CRA treats a mortgage penalty paid because of a sale. The estimate leaves it out and tells people to ask the CRA. Calculation A with building selling costs still stops because the guide does not explain it.
