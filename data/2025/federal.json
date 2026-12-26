@@ -805,6 +805,28 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "rentalLandGainYears": {
+      "kind": "multiplier",
+      "description": "Period before a building sale to check earlier related land gains",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+        "form": "T4036 (2025)",
+        "location": "Chapter 4, Disposing of a building, Calculation A line 5",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "rentalCcaHalfYear": {
+      "kind": "rate",
+      "description": "Area A column 18 half-year adjustment on net additions",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf",
+        "form": "T776 E (25)",
+        "location": "Page 3, Area A column 18",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "rentalCcaRate1": {
       "kind": "rate",
       "description": "CCA rate for Class 1",
@@ -1936,6 +1958,17 @@
         "form": "CRA Income Tax Folio S1-F2-C3",
         "location": "Paragraphs 3.90 and 3.101, effective February 27, 2025",
         "dateChecked": "2026-12-23"
+      }
+    },
+    "homeRolloverMonths": {
+      "kind": "multiplier",
+      "description": "Usual time after death for the surviving partner to acquire an unconditional right to the property, in months",
+      "multiplier": "36",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-6-trusts/folio-4-testamentary-trusts/income-tax-folio-s6-f4-c1-testamentary-spouse-common-law-partner-trusts.html",
+        "form": "CRA Income Tax Folio S6-F4-C1",
+        "location": "Paragraph 1.2, subsection 70(6)",
+        "dateChecked": "2026-12-25"
       }
     },
     "residencePriorYear": {

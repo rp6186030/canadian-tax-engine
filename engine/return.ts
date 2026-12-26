@@ -22,6 +22,7 @@ import { t4Warnings } from './federal/t4-amounts';
 import { optionWarnings } from './federal/security-options';
 import { checkBusinessInvestmentCarry } from './federal/business-investment-loss';
 import { lossChecklist } from './federal/other-year-losses';
+import { rentalGain, rentalPrices } from './federal/rental-sale';
 import { rentalCcaWarnings } from './federal/rental-cca';
 import { calculateFederalTax } from './federal/tax';
 import { addLines, federalRates, show, worksheet, type LineAmount } from './federal/worksheet';
@@ -168,8 +169,9 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   // A T1206 adjustment to a federal credit could reverse a positive T691 Part 5 row 11.
   const federalSplitIncome = otherPersonSplitIncomeReason(input, draft, 'beforeMinimumTax');
   const foreign = foreignTotals(input);
+  const rentalCapitalGain = rentalGain(rentalPrices(input.rentalIncome?.cca, rateFiles.federal));
   const checkMinimum = (adjustment: Cents) => checkMinimumTax(draft, rateFiles.federal,
-    contributions.hasEmployment, foreign.income, foreign.nonTaxableGains, adjustment);
+    contributions.hasEmployment, foreign.income, foreign.nonTaxableGains, adjustment, rentalCapitalGain);
   const minimum = checkMinimum(ZERO);
   if (minimum.owed) {
     if (federalSplitIncome) return { status: 'unsupported', reasons: [federalSplitIncome] };
@@ -225,7 +227,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
       // T2042 and T1175 note 3. An entry on 9600 or 9575 alone does not indicate recapture.
       hasFarmRecapture: !!input.farmCca && draft.lines.some(({ ref, value }) =>
         (ref.form === 'T2042' || ref.form === 'T1175') && ref.part?.startsWith('Area A, Class ') && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
-      warnings: [...check.warnings, ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines)],
+      warnings: [...check.warnings, ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines, input.rentalIncome?.cca)],
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
       scholarshipBasic: draft.find('T1', '13010') === null ? null

@@ -530,10 +530,7 @@ def business_investment_loss(entry, out):
     return {21699: gross, 21700: allowable}, capital_loss
 
 
-def principal_residence_rows(sale, box):
-    acquired = sale["yearAcquired"]
-    designated = len(sale["designatedYears"])
-    proceeds, basis, costs = (money(sale, field) for field in ("proceeds", "adjustedCostBase", "outlaysAndExpenses"))
+def principal_residence_rows(acquired, designated, proceeds, basis, costs, box):
     rows = {9955: acquired, 9954: proceeds, 1: designated, 9956: designated}
     if box == 1:
         return rows
@@ -549,28 +546,60 @@ def principal_residence_rows(sale, box):
                    20: designated + 1, 21: product, 22: owned, 23: exemption, 24: net, 54: net}
 
 
-def home_sales(sales, out):
+def home_transfer_first_ownership(sale, transfer, data):
+    acquired, transferred = sale["yearAcquired"], transfer["yearTransferred"]
+    if not acquired <= transferred <= 2025:
+        raise Refusal("spouse home transfer year")
+    if transferred == 2025 and transfer["kind"] == "death":
+        if data.get("statusChangedIn2025"):
+            raise Refusal("marital change in 2025")
+        raise Refusal("spouse home death status change")
+    birth_year = data.get("birthYear", 1990)
+    first_owned = acquired if transfer["joint"] else transferred
+    if first_owned < birth_year:
+        raise Refusal("home purchase before birth")
+    # Folio 2.70(c) deems prior Canadian residence only for trusts.
+    # The individual coverage cannot include a period before birth.
+    if acquired < birth_year:
+        raise Refusal("spouse home before birth")
+    if not transfer.get("rolloverConfirmed"):
+        raise Refusal("spouse home rollover")
+    if any(not acquired <= year < transferred for year in transfer["principalYears"]):
+        raise Refusal("spouse home prior years")
+    if any(not transferred <= year <= 2025 for year in sale.get("designatedYears", ())):
+        raise Refusal("spouse home later years")
+    return first_owned
+
+
+def home_sales(sales, out, data):
     """Schedule 3 Parts 1–3 and T2091, using each seller's own amounts."""
-    active = [(index, sale) for index, sale in enumerate(sales, 1)
-              if money(sale, "proceeds", "adjustedCostBase", "outlaysAndExpenses") or sale.get("designatedYears")]
-    designated = [sale for _, sale in active if sale.get("designatedYears")]
+    active = []
+    for index, sale in enumerate(sales, 1):
+        transfer = sale.get("spouseTransfer") or {}
+        # Folio 2.70–2.72 carries the qualifying/designated years from
+        # the previous holding period. Use the seller's own list for
+        # the transfer year itself and the years after it.
+        years = [*(transfer.get("principalYears") or []), *(sale.get("designatedYears") or [])]
+        if years or money(sale, "proceeds", "adjustedCostBase", "outlaysAndExpenses") or money(transfer, "adjustedCostBase"):
+            active.append((index, sale, transfer, years))
+    designated = [(sale, years) for _, sale, _, years in active if years]
     if len(designated) > 1:
         box = 3
     elif designated:
-        sale = designated[0]
-        box = 1 if len(sale["designatedYears"]) >= 2025 - sale["yearAcquired"] else 2
+        sale, years = designated[0]
+        box = 1 if len(years) >= 2025 - sale["yearAcquired"] else 2
     else:
         box = 0
     years_used, life_events = set(), set()
     amounts = {"17900": box} if box else {}
-    for index, sale in active:
+    for index, sale, transfer, years in active:
         kind, acquired = sale["type"], sale["yearAcquired"]
         proceeds, basis, costs = (money(sale, field) for field in ("proceeds", "adjustedCostBase", "outlaysAndExpenses"))
         if acquired > 2025:
             raise Refusal("home sale acquisition year")
         if acquired < 1982 or not sale.get("meetsConditions"):
             raise Refusal("home sale conditions")
-        years = sale.get("designatedYears") or []
+        first_owned = home_transfer_first_ownership(sale, transfer, data) if transfer else acquired
         if years:
             if kind != "home" or len(set(years)) != len(years) or years_used.intersection(years) or any(
                     not acquired <= year <= 2025 for year in years):
@@ -580,9 +609,9 @@ def home_sales(sales, out):
             years_used.update(years)
         if kind == "home":
             amounts.setdefault("17905", 0)
-            if acquired >= 2024:
+            if first_owned >= 2024:
                 held = sale.get("held365Days")
-                if held is None or (held and acquired == 2025):
+                if held is None or (held and first_owned == 2025):
                     raise Refusal("home sale holding period")
                 if not held:
                     events = sale.get("lifeEvents") or []
@@ -590,12 +619,18 @@ def home_sales(sales, out):
                         raise Refusal("home sale flipped property")
                     amounts["17905"] = 1
                     life_events.update(events)
-        if not (box == 1 and years) and any(sale.get(field) is None for field in ("adjustedCostBase", "outlaysAndExpenses")):
-            raise Refusal("home sale missing costs")
+        if not (box == 1 and years):
+            if any(sale.get(field) is None for field in ("adjustedCostBase", "outlaysAndExpenses")):
+                raise Refusal("home sale missing costs")
+            if transfer and transfer.get("adjustedCostBase") is None:
+                raise Refusal("spouse home missing carried cost")
+        basis += money(transfer, "adjustedCostBase")
         if years:
-            residence = principal_residence_rows(sale, box)
+            residence = principal_residence_rows(acquired, len(years), proceeds, basis, costs, box)
             out.rows("T2091(IND)", residence, f"Property {index}")
             if box == 1:
+                if "gainIsMine" in transfer:
+                    raise Refusal("spouse home inapplicable attribution")
                 continue
             gain = residence[54]
         elif kind == "investmentLand":
@@ -606,6 +641,12 @@ def home_sales(sales, out):
             # T4037 chapter 2 gives the floors separately. Each sale's
             # personal loss is nil before adding the gains on row 9.
             gain = positive(max(proceeds, 100000) - max(basis, 100000) - costs)
+        if transfer:
+            if gain > 0 and transfer["kind"] == "living":
+                if transfer.get("gainIsMine") is not True:
+                    raise Refusal("spouse home attribution")
+            elif "gainIsMine" in transfer:
+                raise Refusal("spouse home inapplicable attribution")
         amounts["15800"] = amounts.get("15800", 0) + gain
     for event in sorted(life_events):
         out.rows("Schedule 3", {17906: 1}, f"Box {event}")
@@ -618,7 +659,7 @@ def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0):
                     if money(item, "proceeds", "adjustedCostBase", "outlaysAndExpenses")]
     if dispositions and not entry.get("meetsConditions"):
         raise Refusal("capital gains conditions")
-    amounts = home_sales(data.get("homeSales") or (), out)
+    amounts = home_sales(data.get("homeSales") or (), out, data)
     subtotal = amounts.get("13800", 0) + amounts.get("15800", 0)
     for category, gross_field, net_field in (("shares", "13199", "13200"),
                                              ("bonds", "15199", "15300"),

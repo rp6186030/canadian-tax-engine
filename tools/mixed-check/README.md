@@ -651,6 +651,21 @@ once and reconcile all slip boxes and the worksheet amounts they
 feed.
 [T5 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf) · [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [Guide T4015](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html) · [CRA line 12100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html)
 
+## Homes received from a spouse or partner
+
+The rollover checks combine the transferor's qualifying or designated
+years before the transfer with the seller's designations from the
+transfer year onward. T2091 uses the original purchase year. For
+boxes 2 and 3, line 10 uses the sum of the carried cost and the
+seller's own basis. Box 1 can be checked with both costs omitted.
+
+Schedule 3 line 17905 instead uses the seller's first actual
+ownership. The controls cover short holds, a second designation in
+the sale year, a transferor's purchase before the seller was born,
+and a living transfer with an unresolved attribution question.
+Linked couple returns include a sale received from a prior partner.
+[Folio S1-F3-C2, paragraphs 2.69–2.72](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html) · [T2091(IND) (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

@@ -28,6 +28,7 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    non_capital_loss_boundaries,
                    northern_boundaries, other_dependant_boundaries,
                    couple_joint_issuer_slips, home_sale_boundaries, home_sale_variants, joint_investment_boundaries,
+                   spouse_home_boundaries, spouse_home_variant,
                    paired_pension_returns, pension_split_boundaries,
                    refusal_probes, rental_carrying_case,
                    rental_depreciation_boundaries, sole_rental_variant,
@@ -49,6 +50,9 @@ REFUSALS = {
     "home sale conditions": {"EARLY_PROPERTY", "HOME_SALE_CONDITIONS"},
     "home sale designation conditions": {"RESIDENCE_DESIGNATION"},
     "home sale flipped property": {"FLIPPED_PROPERTY"},
+    "spouse home before birth": {"HOME_BEFORE_BIRTH"},
+    "spouse home rollover": {"HOME_ROLLOVER"},
+    "spouse home attribution": {"HOME_GAIN_ATTRIBUTION"},
     "FHSA activity": {"FHSA_ACTIVITY"},
     "FHSA withdrawal boxes": {"T4FHSA_OTHER"},
     "FHSA participation ended": {"FHSA_END"},
@@ -470,6 +474,22 @@ def prepare(case, invariant_stride, **features):
                 "home sale with benefits requested": bool(inputs.get("benefits")),
                 "home sale with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
             })
+            transfers = [(sale, sale["spouseTransfer"]) for sale in inputs["homeSales"] if sale.get("spouseTransfer")]
+            if transfers:
+                threshold_signals.update({f"home rollover designation box {box}": box == designation for box in (1, 2, 3)})
+                threshold_signals.update({
+                    "home rollover after death": any(transfer["kind"] == "death" for _, transfer in transfers),
+                    "home rollover during life": any(transfer["kind"] == "living" for _, transfer in transfers),
+                    "home rollover originally joint": any(transfer["joint"] for _, transfer in transfers),
+                    "home rollover originally sole": any(not transfer["joint"] for _, transfer in transfers),
+                    "home rollover with both costs": any(money(sale, "adjustedCostBase") and money(transfer, "adjustedCostBase")
+                                                         for sale, transfer in transfers),
+                    "home rollover with short ownership": holding == 1,
+                    "home rollover with another sale": len(inputs["homeSales"]) > 1,
+                    "home rollover with benefits requested": bool(inputs.get("benefits")),
+                    "home rollover with OAS repayment": oas_chart > 0,
+                    "home rollover with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+                })
         shared_rentals = [part for form, part, row in ledger if form == "T776" and row == "2"
                           and (not part or part.startswith("Rental "))]
         if shared_rentals:
@@ -1036,7 +1056,15 @@ INVALID_FIELDS = {
     "home sale acquisition year": {"homeSales[0].yearAcquired"},
     "home sale holding period": {"homeSales[0].held365Days"},
     "home sale missing costs": {"homeSales[0].adjustedCostBase", "homeSales[0].outlaysAndExpenses"},
-    "home sale designation years": {"homeSales[0].designatedYears[1]", "homeSales[1].designatedYears[0]"},
+    "home sale designation years": {"homeSales[0].designatedYears[1]", "homeSales[1].designatedYears[0]",
+                                    "homeSales[1].spouseTransfer.principalYears[2]"},
+    "home purchase before birth": {"homeSales[0].yearAcquired"},
+    "spouse home death status change": {"statusChangedIn2025"},
+    "spouse home transfer year": {"homeSales[0].spouseTransfer.yearTransferred"},
+    "spouse home prior years": {"homeSales[0].spouseTransfer.principalYears[0]", "homeSales[0].spouseTransfer.principalYears[1]"},
+    "spouse home later years": {"homeSales[0].designatedYears[0]"},
+    "spouse home missing carried cost": {"homeSales[0].spouseTransfer.adjustedCostBase"},
+    "spouse home inapplicable attribution": {"homeSales[0].spouseTransfer.gainIsMine"},
     "earlier T4A fees exceed matching slips": {"selfEmployment.t4aReportedEarlier", "farming.t4aReportedEarlier"},
     "earlier T4A fees require accrual": {"selfEmployment.commissionMethod", "selfEmployment.t4aReportedEarlier",
                                         "farming.t4aReportedEarlier"},
@@ -1291,12 +1319,14 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in t4_amount_boundaries())
     yield from (("targeted", *case) for case in co_owned_rental_boundaries())
     yield from (("targeted", *case) for case in home_sale_boundaries())
+    yield from (("targeted", *case) for case in spouse_home_boundaries())
+    yield ("property", *spouse_home_variant())
     yield from (("targeted", *case) for case in joint_investment_boundaries())
     yield from (("property", *case) for case in home_sale_variants())
     yield ("property", *sole_rental_variant())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
-                      "co-owned-rental", "home-sale", "joint-investments"):
+                      "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1365,6 +1395,8 @@ def generated_cases(args, features):
                 parts.append("joint investments")
             if inputs.get("homeSales"):
                 parts.append("home sale")
+                if any(sale.get("spouseTransfer") for sale in inputs["homeSales"]):
+                    parts.append("home from spouse")
             if inputs.get("clergyResidence"):
                 parts.append("clergy residence")
             if any(money(inputs.get(section), "t4aReportedEarlier") for section in ("selfEmployment", "farming")):
@@ -1622,6 +1654,8 @@ def main():
                             if case["name"] % 5 in (0, 1):
                                 pair_checks["couples with a shared home sale"] += 1
                                 pair_checks["couples with reconciled joint slips"] += 1
+                            if any("home from spouse" in person[0]["parts"] for person in (previous_half, half)):
+                                pair_checks["couples with a transferred home"] += 1
                             if all("co-owned rental" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with a shared rental"] += 1
                                 if "T776|Rental 2|2" in half[1]:
