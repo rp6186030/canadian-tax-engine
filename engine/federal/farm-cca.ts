@@ -20,13 +20,15 @@ function checked(amount: bigint, field: string, form: Worksheet) {
 }
 
 // T4002, Chapter 4, column 5. Apply the cost ceiling before grouping by class.
-function dispositions(sheet: Worksheet, row: FarmClass, field: string, conditions: Source, prices: ReadonlyMap<string, LineAmount>) {
+function dispositions(sheet: Worksheet, row: FarmClass, fixed: boolean, field: string, conditions: Source, prices: ReadonlyMap<string, LineAmount>) {
   const sources: Source[] = [{ input: field + '.class' }, conditions];
   let sum = 0n;
   for (const [i, sale] of row.dispositions.entries()) {
+    if (fixed !== ('landSale' in sale)) continue;
     const path = 'classCapitalCost' in row ? row.dispositions[i]!.path : field + '.dispositions[' + i + ']';
     const at = path + '.';
     const price = prices.get(path);
+    if ('structure' in sale) sources.push({ input: at + 'structure' });
     sources.push({ input: at + 'capitalCost' }, price ?? { input: at + 'proceeds' }, { input: at + 'sellingExpenses' });
     const value = dispositionAmount(sale.capitalCost, price?.amount ?? sale.proceeds, sale.sellingExpenses);
     sum += BigInt(sheet.form === 'T1175' ? farmDollars(value, at + 'proceeds') : value);
@@ -58,7 +60,7 @@ export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca, 
     const field = `${section}.classes[${i}]`;
     const left = { input: field + '.hasPropertyAtYearEnd' };
     const sheet = area('Area A, Class ' + row.class);
-    const building = 'classCapitalCost' in row;
+    const building = 'classCapitalCost' in row && row.class !== '8';
     const { parts, cost } = ccaOpening(sheet, file, row, field, `Business part from Area ${building ? 'C' : 'B'}, column 5`, row.dispositions.length > 0);
     if (cost && building) {
       additions.push(cost);
@@ -67,11 +69,22 @@ export function equipmentAreas(form: Worksheet, file: RateFile, entry: FarmCca, 
     } else if (cost) purchases.push(cost);
     let sale: LineAmount | null = null;
     if (row.dispositions.length) {
-      const letter = building ? 'E' : 'D';
-      const proceeds = dispositions(area('Area ' + letter + ', Class ' + row.class), row, field, conditions, prices);
-      (building ? buildings : sales).push(proceeds);
-      sale = sheet.money('5', 'Proceeds of dispositions in the year (see Areas D and E below)', proceeds.amount,
-        'Business part from Area ' + letter + ', column 5', [proceeds]);
+      // One Class 8 can have both machinery in Area D and fixed property in Area E.
+      const amounts: LineAmount[] = [];
+      const equipment = row.dispositions.some(s => !('landSale' in s));
+      const fixed = row.dispositions.some(s => 'landSale' in s);
+      if (equipment) {
+        const d = dispositions(area('Area D, Class ' + row.class), row, false, field, conditions, prices);
+        sales.push(d);
+        amounts.push(d);
+      }
+      if (fixed) {
+        const e = dispositions(area('Area E, Class ' + row.class), row, true, field, conditions, prices);
+        buildings.push(e);
+        amounts.push(e);
+      }
+      sale = sheet.money('5', 'Proceeds of dispositions in the year (see Areas D and E below)', ccaTotal(amounts, field + '.dispositions'),
+        'Business part from ' + (equipment && fixed ? 'Areas D and E' : fixed ? 'Area E' : 'Area D') + ', column 5', amounts);
     }
     const { balance, negative, terminal: empty } = dispositionBalance(sheet, parts, field, sale, row.hasPropertyAtYearEnd, row.claim);
     if (negative || empty) {

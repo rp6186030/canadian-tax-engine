@@ -1327,6 +1327,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Reviewed the engine prompts and scope questions. Instructions and examples are plain text. Checking every applicable statement answers Yes. Leaving one unticked answers No. Samples start with their own answers. The farm summary links to each missing statement. Corrected “Program payments” and refreshed the changed captures.
 - Checked all ten walkthroughs offline at 390 and 1280 pixels, including keyboard navigation, farm links, benefit answers and changing rental costs. Both type checks and all 4,881 tests passed. The design test verifies the reviewed statement labels, ordinary Yes and No questions, and the effect of hiding or unticking a statement.
 - Results remain fixed. Live estimates await #12 and #193 remains outside the design.
+
 ### 2026-12-25 12:21 - #197 - Codex GPT-6.3 Astra - builder
 - Did: Added farm depreciation for six classes, machinery sales and trade-ins. Form T2042 adds recapture on 9600 and terminal losses on 9790. The farm guide links the CRA rules for both sides of a trade.
 - Tested: Both type checks and all 4,910 tests passed. Checked the class limits, zero proceeds, partial claims, combined vehicle and home costs, refunds, losses and a one-cent minimum tax refusal.
@@ -2156,6 +2157,7 @@ Refreshed 95 captures and added ten for Your year, province and saving choices, 
 Made optional first and last names the first fields on About you for every province. Your year greets once and shows dues, first-home purchases, student loan interest and the disability tax credit in the main lists. Page two offers separate RRSP and FHSA ticks under one question. Renamed the sidebar and heading to Review, added regression coverage and refreshed 39 captures.
 
 All 19 samples reached their expected outcomes at 390, 768 and 1280 px. Checked names before province selection, reload, Back, the province stop, HTML-like names, printing, family labels, skipping, two rentals, and RRSP alone, FHSA alone and both together. The parallel run passed npm test (5,707), tests/design.test.ts and all 11 coverage checks. A repeat of npm test passed without the parallel run’s port warning. No open items for this correction.
+
 ### 2026-12-26 13:34 - #12 - Opus 5.6 (coordinator)
 - Did: Recorded Raj's approval of the engine report and his choice to split the long screens. Moved PLAN.md to step 3.
 - Tested: No code changed.
@@ -2197,6 +2199,7 @@ All 19 samples reached their expected outcomes at 390, 768 and 1280 px. Checked 
 - Did: Merged e3c66898 before main and added the independent T5013 calculations, boundary returns and interleaved checks. The initial runs agreed on amounts. Corrected how the checker classifies overlapping stops and recorded the form working in REVIEW.md.
 - Tested: Seeds 777591 and 777592 exited zero in 54.60 and 52.16 seconds. Each checked 605 hand-worked returns, 12,000 random returns including 7,060 with a T5013, and 1,200 reconciled couples. Both type checks and all 5,764 tests passed.
 - Left or unclear: Prior limited partnership loss claims on line 25100, active partners and tax shelters remain outside the amount comparison. No engine discrepancy was found in the covered cases.
+
 ### 2026-12-26 13:55 - #30 - Opus 5.6 (coordinator)
 - Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
 - Tested: No code changed.
@@ -2222,6 +2225,7 @@ All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, fo
 - Did: Added the round 39 farm-building calculation, both farm forms and the split-quarter cases. Kept both work logs when joining #257. For the round 38 follow-up, proved that return 1640 independently needs T2209 country details and T1206 credit adjustments, and made the checker accept either valid stop there.
 - Tested: Seeds 777595, 777601 and 777602 exited zero at 11a70454 in 91.48, 92.35 and 89.51 seconds. Each checked 612 hand-worked returns, 12,000 random returns and 1,200 couples. The directed rerun at 2e953a03 compared 965,292 tax rows in 10.24 seconds with zero discrepancies. Both type checks and all 5,812 npm tests passed at 2e953a03.
 - Left or unclear: The Saskatchewan T1237 credit and combined T2125 and farm operations remain outside the estimate. The separate check uses confirmed inputs and does not audit question wording.
+
 ### 2026-12-26 14:42 - #257 - Codex gpt-6.3-astra high - builder recheck
 - Did: Added the connected land sale and limited class cost checks from Folio S3-F4-C1 paragraphs 1.88 and 1.90. Clarified when to split a parcel. No calculation changed.
 - Tested: Both type checks and all 5,815 tests passed. Covered both review examples, the cent on each side of the limits, a sole building, shared classes, ordinary purchases and missing or negative answers.
@@ -2231,6 +2235,11 @@ All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, fo
 - Did: Made the one-line change from reviewer re-check 3. The class cost check (Folio S3-F4-C1, 1.90) now shows whenever something is left in the class and the price can matter, even if the sold building was an ordinary purchase.
 - Tested: Added the reviewer's kept shed example. No calculation changed. Type checks and all 5,815 tests passed.
 - Left or unclear: The reviewer looks at this line before the merge.
+
+### 2026-12-26 14:52 - #259 - Codex gpt-6.3-astra high - builder
+- Did: Added farm structures sold with land. Kept machines and fixed structures separate on the form and counted them together once per class. Only buildings can take part of the land price. Documented the old fence questions and CRA checks.
+- Tested: Both type checks and 5,832 tests passed. Checked minimum tax with and without a deduction. All 94,878 rows on 612 existing returns matched 37f1512d, as did 2,000 more cases without a sale. No crashes in 3,000 large Class 8 cases.
+- Left or unclear: One coverage test awaits the hand-worked returns. Independent review is pending. The guides leave placement open for fixed non-buildings. The checklist explains Area E and Class 8 additions in Area B.
 
 ### 2026-12-26 14:31 - #262 - Opus 5.6 (coordinator)
 - Did: Recorded Raj's approval of the screen design. Split the real app into four tasks: the engine in the page, one T4 from start to estimate, the other slips and claims, and typing real returns into the page to compare.
@@ -2267,6 +2276,7 @@ All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, fo
 Merged main through 38e179c5 and regenerated the preview. Added the shop and fixed grain bin returns, a parcel link and extra land option, acquisition questions before confirmations, and conditional class, timing, earlier gain, connected sale and necessary land checks. The preview asks for worksheet comparisons where a combined or allocated balance would require tax calculations. Updated captures and the table. Fences and other structures remain outside this change (#259).
 
 All 22 samples reached the expected results offline in Chromium at 390, 768 and 1280 px. Checked keyboard navigation, labels, contrast, overflow, Back, two parcels, property retained and gift or inheritance follow-ups. The parallel checks passed 5,816 tests under npm test, the separate design test and all 14 manual coverage tests. The CI test previously compared the entire snapshot. It now checks missing sections and scope questions. Run node ui/design/generate.mjs --check separately to compare the exact snapshot. The explicit noScreenYet list is empty.
+
 ### 2026-12-26 14:47 - mixed check - Opus 5.6 (coordinator) - reviewer
 - Did: Checked and merged the mixed check for T5013 slips and farm buildings (#257).
 - Tested: My own seed 777605 gave no differences on 612 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5815 tests passed.
@@ -2285,3 +2295,39 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Worked six Saskatchewan rental sale returns from the 2025 CRA forms through settlement. Documented why selling costs come off once after the deemed price, the yard-only calculation and the minimum-tax carryover.
 - Tested: npm ci, both type checks and all 29 format tests passed. Separate exact arithmetic checked 874 listed amounts, six Schedule 3 answers and 190 T691 amounts. Cases 01–05 owe no minimum tax and case 06 has $9,539.96 of additional federal tax and $4,769.98 of Saskatchewan minimum tax.
 - Left or unclear: Engine comparison remains for integration.
+
+### 2026-12-26 14:40 - #259 - Codex - independent returns
+- Did: Worked six Saskatchewan farm structure sale returns from the 2025 CRA forms through settlement. Documented the yard split, the T1175 equipment and structure proceeds, and the T691 exemption in the README.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic calculation checked 1,026 listed amounts, six CPP month counts and 138 T691 amounts. T691 row 95 was zero in all six cases.
+- Added 2026-12-26 14:57: Worked return 07 with a qualified Class 8 silo and farmland. The $283,637.00 capital gains deduction leaves $1,618.67 in additional federal tax and $809.34 in Saskatchewan minimum tax. Recorded the carryover available in 2026 and the $9,003.99 balance.
+- Tested return 07: npm ci, both type checks and all 29 format tests passed. Separate exact arithmetic matched all 277 listed amounts, the CPP month count and the T691 workings through Part 8.
+- Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
+
+### 2026-12-26 15:08 - #259 - Codex - reviewer
+- Did: Added independent Class 6 and 8 farm structure checks, including the building share, equipment in the same pool and minimum tax. Kept the engine at 0b4dc061 and joined the seventh return from 5ee4423c. Scheduled separate case streams across up to eight workers while preserving report order.
+- Tested: Seeds 777611 and 777612 exited zero in 59.30 and 46.80 seconds with Node 26.10.0. Each included 619 hand-worked returns, 12,000 random returns and 1,200 reconciled couples. The seed 777611 replay took 42.59 seconds versus 57.60 seconds on the original five-worker schedule. Every comparison field matched. Both type checks and all 5,841 npm tests passed.
+- Left or unclear: The T1237 credit and unsupported property classifications remain outside the amount check. Timing varied with other workload on the computer.
+### 2026-12-26 15:15 - #259 - Codex gpt-6.3-astra high - builder recheck
+- Did: Applied the six review fixes for fence qualification, wells, grain bins, inherited costs, rented parcels and items kept. Ask about extra land whenever a building sells below both limits, even if the whole parcel shows no gain.
+- Tested: Both type checks and all 5,847 tests passed. All 96,204 rows on 619 saved returns, including all seven structure returns, and 1,600 generated cases matched 5ee4423c. No calculation changed.
+- Left or unclear: The guides leave the price of the drilled well itself open. The help sends that case to the CRA. The design preview still uses earlier building wording and the old land gain check. Independent recheck is pending.
+
+### 2026-12-26 15:09 - #259 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm structures sold with land at 0b4dc061 against the CRA forms, guides and folio. Asked for six text fixes: an unsure fence seller with no way forward, wells, grain bins, "original cost" for an inheritance, land rented out, and items kept from a parent. No calculation needs to change.
+- Tested: 4,078 returns matched my own calculator through T1 row 167. 940 matched main with the sale rewritten as income and land gains, including benefits. 1,600 random and 612 hand-worked returns without a structure match main except for wording. All seven hand-worked structure returns match. 16 of 16 deliberate breaks were caught. npm ci and type checks passed, 5,839 tests passed and the expected coverage test failed.
+- Left or unclear: The six fixes need a recheck. The guides do not say how to treat the part of the price for a drilled well whose cost was deducted. Screens and T5013 slips with a structure sale were not checked.
+
+### 2026-12-26 15:17 - #259 - Claude Opus 5.6 - reviewer
+- Did: Rechecked 5ee4423c to 8990c0c3 and approved it. All six text fixes are in. The well help and the wider "only the land needed" statement are right.
+- Tested: 4,400 random returns, 618 hand-worked returns and 1,600 returns without a structure kept the same amounts, status and stop codes. The statement appeared exactly when it should in 25 cases, including one cent either side of each limit, one and two parcels and lone structures. Type checks and all 5,847 tests passed.
+- Left or unclear: The guides do not say how to report the price of a drilled well. The design preview still has the old building wording and land gain check. T5013 slips with a structure sale were not checked.
+
+### 2026-12-26 15:19 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farm structures (#259).
+- Tested: My own seed 777615 gave no differences on 619 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5847 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-26 15:23 - #258 - Codex GPT-6.3 Astra - builder, join with #259
+- Did: Joined main at 112837cb, including farm structures. Only a building starts Calculation A. Every item counts in the class share. The farm and rental checks now both say “No item in this class”. Kept both work logs.
+- Tested: npm ci and npm test passed, including both type checks and all 5,859 tests. Compared 622 farm returns with main and 1,186 rental cases with 217d5349, including all six rental price returns. All results matched. The only question change was “building” to “item” for rentals.
+- Left or unclear: Review remains. The sale confirmation covers inherited property sold. The class cost help could be clearer about inherited property kept.

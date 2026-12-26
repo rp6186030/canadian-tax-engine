@@ -1017,7 +1017,7 @@ def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=
         amounts["13800"] = amounts.get("13800", 0) + sum(
             positive(money(sale, "proceeds") - money(sale, "capitalCost", "sellingExpenses")) for sale in equipment)
     if farm_buildings is None:
-        farm_buildings = farm_building_sales(data)
+        farm_buildings = farm_linked_sales(data)
     if parcels is None:
         parcels = farm_land_sales(data, farm_buildings.land_prices)
     buildings = [building for group in farm_buildings.classes.values() for building in group]
@@ -2753,36 +2753,45 @@ def farm_cca_classes(entry):
             if farm_class_dispositions(item) or money(item, "openingUcc", "additions", "claim")]
 
 
-class FarmBuildingSale(NamedTuple):
+class FarmLinkedSale(NamedTuple):
     gross: int
     gain: int
     capped: int
     qualified: str
+    is_building: bool
     calculation: dict
 
 
-class FarmBuildingSales(NamedTuple):
+class FarmLinkedSales(NamedTuple):
     classes: dict
     land_prices: dict
 
 
-def farm_building_sales(data):
-    """T4002 Calculation A in cents, before forming either farm's class ledger."""
+FARM_STRUCTURE_CLASSES = {
+    "6": {"fence", "dugout", "dike", "lagoon", "irrigationPond", "waterTower"},
+    "8": {"silo", "wellEquipment", "building"},
+}
+
+
+def farm_is_building(sale):
+    return "landSale" in sale and sale.get("structure") in (None, "building")
+
+
+def farm_linked_sales(data):
+    """Work actual and deemed sale prices before rounding either farm's class ledger."""
     entry = data.get("farmCca") or {}
     groups = [(i, row, sales) for i, row in enumerate(entry.get("classes", ()))
               if (sales := farm_class_dispositions(row)) and any("landSale" in sale for sale in sales)]
     if not groups:
-        return FarmBuildingSales({}, {})
+        return FarmLinkedSales({}, {})
     if not entry.get("meetsConditions"):
         raise Refusal("farm building conditions")
     parcels = data.get("farmLandSales") or ()
-    links = Counter(sale.get("landSale") for _, _, sales in groups for sale in sales)
+    links = Counter(sale["landSale"] for _, _, sales in groups for sale in sales if farm_is_building(sale))
     classes, land_prices = {}, {}
     for index, row, sales in groups:
         number = row["class"]
         path = f"farmCca.classes[{index}]"
-        if number not in {"1", "3", "6"}:
-            raise Refusal("farm building disposition")
         current_additions = sum(money(sale, "capitalCost") for sale in sales if sale.get("yearAcquired") == 2025)
         sold_cost = boxes(sales, "capitalCost")
         additions = money(row, "additions")
@@ -2796,14 +2805,21 @@ def farm_building_sales(data):
                 raise Refusal(path + ".openingUcc")
         balance = opening + additions
         pooled = row["hasPropertyAtYearEnd"] and balance and any(
-            money(sale, "proceeds") < money(sale, "capitalCost") for sale in sales)
+            farm_is_building(sale) and money(sale, "proceeds") < money(sale, "capitalCost") for sale in sales)
         supplied_cost = row.get("classCapitalCost")
         if bool(pooled) != (supplied_cost is not None):
             raise Refusal(path + ".classCapitalCost")
         class_cost = cents(supplied_cost) if pooled else sold_cost
         worked = []
         for position, sale in enumerate(sales):
+            if "landSale" not in sale:
+                continue
             fields = f"{path}.dispositions[{position}]"
+            if sale.get("structure") is None:
+                if number not in {"1", "3", "6"}:
+                    raise Refusal("farm building disposition")
+            elif sale["structure"] not in FARM_STRUCTURE_CLASSES.get(number, ()):
+                raise Refusal(fields + ".structure")
             link = sale.get("landSale")
             if not isinstance(link, int) or not 1 <= link <= len(parcels) or parcels[link - 1]["use"] != "farm":
                 raise Refusal(fields + ".landSale")
@@ -2817,7 +2833,8 @@ def farm_building_sales(data):
             cost, price, fees = (money(sale, field) for field in ("capitalCost", "proceeds", "sellingExpenses"))
             calc = {}
             land_prices.setdefault(link, money(parcel, "proceeds"))
-            if balance and price < cost:
+            building = farm_is_building(sale)
+            if building and balance and price < cost:
                 if class_cost < max(sold_cost, additions) or not class_cost:
                     raise Refusal(path + ".classCapitalCost")
                 ucc = times(balance, cost, class_cost)
@@ -2829,13 +2846,13 @@ def farm_building_sales(data):
             net = price - fees
             if net < 0:
                 raise Refusal("farm building selling expenses")
-            worked.append(FarmBuildingSale(price, positive(net - cost), min(cost, net), sale["qualified"], calc))
+            worked.append(FarmLinkedSale(price, positive(net - cost), min(cost, net), sale["qualified"], building, calc))
         classes[index] = worked
-    return FarmBuildingSales(classes, land_prices)
+    return FarmLinkedSales(classes, land_prices)
 
 
-def farm_machinery(data, farm, out, form, building_sales):
-    """T2042 and T1175 Areas A–D for qualifying additions and farm classes."""
+def farm_machinery(data, farm, out, form, linked_sales):
+    """T2042 and T1175 Areas A–E, with one class balance for both kinds of proceeds."""
     round_amount = whole_dollars if form == "T1175" else int
     unit = 100 if form == "T1175" else 1
     entry = data.get("farmCca") or {}
@@ -2874,25 +2891,26 @@ def farm_machinery(data, farm, out, form, building_sales):
         if number in seen:
             raise Refusal(f"farmCca.classes[{index}].class")
         seen.add(number)
-        buildings = building_sales.classes.get(index, ())
-        if sold and number == "6" and not buildings:
+        linked = linked_sales.classes.get(index, ())
+        if sold and number == "6" and not linked:
             raise Refusal("farm building disposition")
-        if number in {"1", "3"} and not buildings:
+        if number in {"1", "3"} and not linked:
             raise Refusal("farm building class without sale")
-        if buildings:
-            net_proceeds = sum(round_amount(building.capped) for building in buildings)
-            for position, building in enumerate(buildings, 1):
+        equipment_sold = [sale for sale in sold if "landSale" not in sale]
+        d_net = equipment_proceeds(equipment_sold, round_amount, "farm equipment selling expenses")
+        if equipment_sold:
+            has_equipment_sale = True
+            out.rows(form, {3: d_net, 5: d_net}, f"Area D, Class {number}")
+            equipment_net += d_net
+        e_net = sum(round_amount(sale.capped) for sale in linked)
+        if linked:
+            for position, building in enumerate((sale for sale in linked if sale.is_building), 1):
                 if building.calculation:
                     label = f"Calculation A, Class {number}" + (f", building {position}" if position > 1 else "")
                     out.rows(form, building.calculation, label)
-            out.rows(form, {3: net_proceeds, 5: net_proceeds}, f"Area E, Class {number}")
-            building_net += net_proceeds
-        else:
-            net_proceeds = equipment_proceeds(sold, round_amount, "farm equipment selling expenses")
-            if sold:
-                has_equipment_sale = True
-                out.rows(form, {3: net_proceeds, 5: net_proceeds}, f"Area D, Class {number}")
-                equipment_net += net_proceeds
+            out.rows(form, {3: e_net, 5: e_net}, f"Area E, Class {number}")
+            building_net += e_net
+        net_proceeds = d_net + e_net
 
         opening, additions = (round_amount(money(item, field)) for field in ("openingUcc", "additions"))
         if number in {"1", "3", "6"}:
@@ -2901,10 +2919,10 @@ def farm_machinery(data, farm, out, form, building_sales):
             equipment_cost += additions
         if sold:
             claim = None if item["claim"] is None else round_amount(money(item, "claim"))
-            rates = LIMITS["rental_cca"][number] if buildings else LIMITS["farm_cca"][number]
+            rates = LIMITS["rental_cca"][number] if number in {"1", "3"} else LIMITS["farm_cca"][number]
             result = equipment_sale_class(form, f"Area A, Class {number}", opening, additions, net_proceeds,
                                           item["hasPropertyAtYearEnd"], entry["days"], rates,
-                                          unit, claim, out, zero_basis=bool(buildings))
+                                          unit, claim, out, zero_basis=bool(linked))
             if result is None:
                 raise Refusal(f"farmCca.classes[{index}].claim")
             claimed, recovered, lost = result
@@ -2940,7 +2958,7 @@ def farm_machinery(data, farm, out, form, building_sales):
         out.rows(form, {9927: building_cost}, "Area C")
     if has_equipment_sale:
         out.rows(form, {9926: equipment_net}, "Area D")
-    if building_sales.classes:
+    if linked_sales.classes:
         out.rows(form, {9928: building_net}, "Area E")
     return cca, equipment_cost, recapture, terminal_loss
 
@@ -3914,7 +3932,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1.update(abil_lines)
     allowable_loss = abil_lines.get(21700, 0)
     rental_sales = rental_dispositions(data.get("rentalIncome") if rental_depreciation else None)
-    farm_buildings = farm_building_sales(data)
+    farm_buildings = farm_linked_sales(data)
     parcels = farm_land_sales(data, farm_buildings.land_prices)
     gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3, business_loss_reduction=reduction,
                                     rental_sales=rental_sales, parcels=parcels, farm_buildings=farm_buildings)

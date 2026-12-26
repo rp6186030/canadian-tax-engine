@@ -323,7 +323,7 @@ const connected = '- No one connected to me sold any of the land needed to use t
 const only = '- I entered only the land needed to use the building.';
 const split = '- I split the price, cost and selling costs reasonably between that land and any extra land.';
 const separate = '- I reported any extra land separately.';
-const limited = '- Class 1. No building in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
+const limited = '- Class 1. No item in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
 const retained = { openingUcc: '30000.00', hasPropertyAtYearEnd: true, classCapitalCost: '50000.00' };
 
 test('Folio 1.86–1.94 checks use gross price before fees and two different class limits', () => {
