@@ -170,8 +170,9 @@ async function compareReturns() {
     const { input, expected, counts, variants, joint, expectedBenefits } = JSON.parse(line);
     const hasBenefitRequest = input.benefits != null;
     const hasEarlierFeeComparison = Object.keys(variants).some(name => name.startsWith('earlier T4A:'));
+    const jointShareComparison = 'joint investments as sole-owner shares';
     const expectedCounts = new Set(counts);
-    const result = safeRun(input, hasBenefitRequest || hasEarlierFeeComparison);
+    const result = safeRun(input, hasBenefitRequest || hasEarlierFeeComparison || Object.hasOwn(variants, jointShareComparison));
     const benefitCheck = checkBenefits(expectedBenefits, result.benefits);
     let shared = 0;
     const differences = [];
@@ -251,12 +252,13 @@ async function compareReturns() {
     }
     for (const [name, variant] of Object.entries(variants)) {
       const earlierFeeComparison = name.startsWith('earlier T4A:');
-      const other = safeRun(variant, earlierFeeComparison);
+      const compareFullReturn = earlierFeeComparison || name === jointShareComparison;
+      const other = safeRun(variant, compareFullReturn);
       const differences = changes(result, other, name);
-      if (earlierFeeComparison && result.status === 'estimate' && other.status === 'estimate') {
+      if (compareFullReturn && result.status === 'estimate' && other.status === 'estimate') {
         if (!isDeepStrictEqual(result.taxLines, other.taxLines)) differences.push(['complete tax lines changed']);
         if (!isDeepStrictEqual(result.benefits, other.benefits)) differences.push(['benefit estimates changed']);
-        if (other.earlierT4aFeesReminder) differences.push(['earlier fees reminder without an earlier amount']);
+        if (earlierFeeComparison && other.earlierT4aFeesReminder) differences.push(['earlier fees reminder without an earlier amount']);
       }
       checks[name] = [];
       for (const change of differences) {

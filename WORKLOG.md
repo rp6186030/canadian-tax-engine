@@ -1779,3 +1779,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed joint investments at f706bbd and asked for changes. The numbers are right. The joint, shared and partner investment questions wrongly stop people who inherited together, a widow who does not know her late partner's contributions, anyone on an account only to help and a spouse who put no money in. Exact wording is on the issue and counts as approval once it is in.
 - Tested: 3,200 joint returns against sole ones, 723 checks with my own calculator (48 at the minimum tax limit), 4,536 dividend box combinations, 754 splits between owners and 2,345 returns against main. No wrong number. 17 of 19 deliberate breaks were caught. All 5,277 tests pass at f06f3e3, which changes no engine file.
 - Left or unclear: The wording fixes. The CRA pages I read give no rule for dividing joint dividends, sales or inherited holdings.
+
+### 2026-12-25 19:36 - #227 - Codex - reviewer
+- Did: Added independent joint-investment entry checks, complete comparisons with the same amounts entered as a sole-owner share, and reconciliation of each couple’s slips to the issuer totals.
+- Tested: Seeds 777475 and 777476 passed against 44c8d35 in 57.05 and 50.73 seconds. Each checked 551 hand-worked returns, 12,000 random returns, 5,445 directed returns and 1,200 couples, including 460 couples whose joint slips reconciled. Both type checks and all 5,277 tests passed.
+- Left or unclear: No differences remain. The comparison uses the ownership shares supplied in the entries.
+
+### 2026-12-25 19:37 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for joint investments (#227).
+- Tested: My own seed 777501 gave no differences on 551 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5277 tests passed.
+- Left or unclear: Nothing.

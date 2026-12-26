@@ -635,6 +635,22 @@ left after the exemption enters Schedule 3. The existing comparisons
 carry it through tax, OAS repayment and family benefits.
 [T2091(IND) (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [Guide T4037, chapters 2 and 6](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html)
 
+## Joint investments
+
+The checker uses the owner's entered share of each slip box and
+transaction. Code 2 on a T5 or T3 and the manual joint marker give
+the same amounts. The marker also covers foreign income, Canadian
+dividends and interest without a slip, and sales. Joint Canadian
+interest can be reported without the joint investment confirmation.
+
+For shares that also pass as sole-owner entries, the checker removes
+the joint markers and compares the complete form lines and benefits.
+The one-cent rounding controls distinguish joint slip boxes from
+sole-owner boxes. Linked couples allocate each issuer's odd cents
+once and reconcile all slip boxes and the worksheet amounts they
+feed.
+[T5 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf) · [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [Guide T4015](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html) · [CRA line 12100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
