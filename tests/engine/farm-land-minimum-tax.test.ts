@@ -66,3 +66,20 @@ test('rented parcel without other rent still reaches T691, even when only claimi
   expect(a.amount('40427')).toBe(10000);
   expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 296473 });
 });
+
+test('T691 row 87 rounds once and adds to the dividend adjustments, including a printed zero', () => {
+  // T936 uses taxable dividends of $115 plus $30000 interest. T691 row 84
+  // uses $115 x 13.0435% = $15.00. A 1 or 2 cent claim adds 0 or 1 cent on 87.
+  const fields = { ...interest('30000.00'),
+    t5Slips: [{ box10: '100.00', box11: '115.00', box12: '10.38', hasOtherBoxesOrCodes: false }],
+    minimumTaxCarryover: { available: '1.00', claimed: z, from2018: z, meetsConditions: true } };
+  for (const [claimed, extra] of [['0.01', 0], ['0.02', 1]] as const) {
+    const a = estimate({ ...fields, capitalGainsDeduction: { ...claim, claimed } });
+    a.check('T936', 'Part 2')('8', 3011500, 'Investment income (lines 12000 and 12100)', '$115.00 + $30,000.00' + added, t1('12000'), t1('12100'));
+    expect(a.amount('87', 'T691', 'Part 1')).toBe(extra);
+    expect(a.amount('88', 'T691', 'Part 1')).toBe(1500 + extra);
+  }
+  const blank = estimate({ ...fields, capitalGainsDeduction: { ...claim, claimed: z } });
+  expect(blank.lines('T691', 'Part 1')).not.toContain('87');
+  expect(blank.amount('88', 'T691', 'Part 1')).toBe(1500);
+});

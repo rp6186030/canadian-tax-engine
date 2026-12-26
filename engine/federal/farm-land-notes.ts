@@ -43,10 +43,12 @@ export function farmLandNotes(input: SupportedTaxInput, draft: Draft, files: Rat
     const value = draft.lines.find(r => r.ref.form === 'T657' && r.ref.part === part && r.ref.line === line)?.value;
     return value?.kind === 'money' ? value.amount : ZERO;
   };
-  if (h?.investmentIncome == null || earlierGains.some(k => h?.[k] == null)) {
+  const missingGains = earlierGains.some(k => h?.[k] == null);
+  if (h?.investmentIncome == null || missingGains) {
     note('FARM_LAND_HISTORY_BLANK', 'The CRA asks for earlier totals on Forms T936 and T657. This estimate counts missing earlier investment income and gains as zero. Complete those totals before filing.');
     const room = subtract(rates.amount('capitalGainsDeductionLimit').amount, h?.deductions ?? ZERO);
-    if (row('Step 2', '19') < minCents(row('Step 1', '21'), gain, room)) note('FARM_LAND_HISTORY_ROOM',
+    const canRaiseLimit = missingGains || row('Step 2', '16') > ZERO;
+    if (canRaiseLimit && row('Step 2', '19') < minCents(row('Step 1', '21'), gain, room)) note('FARM_LAND_HISTORY_ROOM',
       'Earlier investment income or eligible gains may raise your deduction. Choose Yes for earlier amounts, enter the missing totals and check the limit again.');
   }
   if (used < row('Chart 2025 Part 2', 'Q')) note('FARM_LAND_ROOM',

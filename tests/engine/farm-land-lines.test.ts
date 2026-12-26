@@ -197,3 +197,38 @@ test('net rent is counted on one side only, and higher interest costs lower the 
   expect(a.amount('25400')).toBe(4890000);
   expect(a.codes).not.toContain('FARM_LAND_REFUND_INTEREST');
 });
+
+test('non-eligible gains absorb losses first and trust income cannot make Chart A line 20 negative', () => {
+  // $10000 other gain, $2000 loss used: Step 1 line 16 is zero and T936 A=2000, B=5000.
+  const a = estimate({ farmLandSales: [parcel, other], ...losses('2000.00') });
+  expect(a.amount('16', 'T657', 'Step 1')).toBe(0);
+  expect(a.amount('A', 'T936', 'Part 1')).toBe(200000);
+  expect(a.amount('B', 'T936', 'Part 2')).toBe(500000);
+  expect(a.amount('25400')).toBe(5000000);
+  expect(a.codes).not.toContain('FARM_LAND_CREDIT');
+  // $2000 T3 less $1000 other loss: line 14 $500 less $1000 trust gives zero.
+  const b = estimate({ farmLandSales: [parcel, { ...other, proceeds: '50000.00' }], ...trust('2000.00') });
+  expect(b.amount('14', 'T936', 'Chart A')).toBe(50000);
+  expect(b.amount('20', 'T936', 'Chart A')).toBe(0);
+  expect(b.amount('25400')).toBe(4950000);
+  // Net $1000 T3 gain after the loss, but line 13 compares with 500 - 1000.
+  const c = estimate({ farmLandSales: [parcel, { ...other, adjustedCostBase: '161000.00' }], ...trust('2000.00') });
+  expect(c.amount('12700')).toBe(50000);
+  expect(c.amount('13', 'T657', 'Step 1')).toBe(-50000);
+  expect(c.lines('T1')).not.toContain('25400');
+});
+
+test('earlier gains cannot replace an exhausted annual limit or create room for a qualified loss', () => {
+  // 25300 uses the full $50000 taxable gain. $4000 in earlier gains cannot change Step 1.
+  const a = estimate({ ...losses('50000.00'), capitalGainsDeduction: { ...claim, history: { ...h, investmentExpenses: z } } });
+  expect(a.amount('21', 'T657', 'Step 1')).toBe(0);
+  expect(a.amount('Q', 'T657', 'Chart 2025 Part 2')).toBe(0);
+  expect(a.lines('T1')).not.toContain('25400');
+  expect(a.codes).not.toContain('FARM_LAND_CREDIT');
+  // -$1000 qualified loss and $10000 other gain leave $4500 taxable. T657 row 5 floors at zero.
+  const b = estimate({ farmLandSales: [{ ...parcel, proceeds: '50000.00' }, other] });
+  expect(b.amount('12700')).toBe(450000);
+  expect(b.amount('5', 'T657', 'Step 1')).toBe(0);
+  expect(b.lines('T657', 'Step 2')).toEqual([]);
+  expect(b.codes).not.toContain('FARM_LAND_CREDIT');
+});

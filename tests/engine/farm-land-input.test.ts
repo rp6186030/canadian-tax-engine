@@ -122,6 +122,9 @@ test('missing earlier income or gains can never increase the limit', () => {
   // No prior expenses or deductions. Current CNIL $100. Positive earlier income can only help.
   expect(estimate(fees('100.00')).amount('25400')).toBe(4990000);
   expect(estimate({ ...fees('100.00'), ...old({ investmentIncome: '100.00' }) }).amount('25400')).toBe(5000000);
+  // Known gains and no investment expenses. Missing income cannot offset an earlier loss.
+  const noExpenses = estimate(old({ investmentIncome: null, loss1985: '1.00' }));
+  expect(noExpenses.codes).not.toContain('FARM_LAND_HISTORY_ROOM');
   for (const investmentExpenses of ['50000.00', '50000.01']) {
     const a = estimate(old({ investmentExpenses, investmentIncome: null }));
     expect(a.amount('19', 'T657', 'Step 2')).toBe(0);
@@ -149,6 +152,8 @@ test('unsafe individual amounts and combined totals are field problems', () => {
   invalid({ farmLandSales: [parcel, { ...parcel, proceeds: max }] }, 'farmLandSales');
   invalid({ farmLandSales: [parcel, { ...parcel, qualified: 'no', proceeds: max, adjustedCostBase: max }] }, 'farmLandSales');
   invalid({ ...interest(max) });
+  invalid({ ...rent('1.00'), farmLandSales: [{ ...parcel, use: 'rental' },
+    { ...parcel, use: 'rental', qualified: 'no', proceeds: max, adjustedCostBase: max }] }, 'farmLandSales');
   invalid({ ...fees('0.01'), ...old({ investmentExpenses: max }) }, 'capitalGainsDeduction');
   invalid({ ...interest('0.01'), ...old({ investmentIncome: max }) }, 'capitalGainsDeduction');
   invalid(old({ gains2002To2024: max }), 'capitalGainsDeduction');
