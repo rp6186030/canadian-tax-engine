@@ -13,15 +13,16 @@ export const SPOUSAL_PLAN_QUESTIONS = {
   ].join('\n'),
   box24: 'For a spousal T4RIF, enter box 24 or leave it blank if empty. It shows the amount above the minimum. Enter all of box 16 as printed. It already includes box 24. If unsure, ask the issuer.',
   received: [
-    'Do you have a current spouse or common-law partner and an amount in box 22 of a spousal T4RSP or box 24 of a spousal T4RIF?',
-    '- If no, skip these contribution questions. Regular RRSP annuity payments, HBP and LLP withdrawals and the RRIF minimum do not count here.',
+    'If you have no current spouse or common-law partner, skip these contribution questions.',
+    'Do you have an amount above zero in box 22 of a spousal T4RSP or box 24 of a spousal T4RIF?',
+    '- If no, skip this step. Regular RRSP annuity payments, HBP and LLP withdrawals and the RRIF minimum do not count here.',
     '- If yes, enter what your current partner paid into all your RRSPs for each calendar year from 2023 to 2025.',
     '- Include contributions made after the withdrawal. Use the year paid, even if the deduction was for another year.',
     '- Leave out your own contributions and those of a former partner.',
     '- Enter 0.00 for each year with none. If unsure, check the receipts with your partner.',
   ].join('\n'),
   prior: [
-    'Did your current partner report any of your withdrawals as their income for 2023 or 2024? If no, skip this step.',
+    'If all three contributions are zero, skip this step. Otherwise, did your current partner report any of your withdrawals as their income for 2023 or 2024? If no, skip this step.',
     '- How much of their 2021 and 2022 contributions to your plans was left at the start of 2023? Enter each year separately. Subtract amounts already counted as their income, oldest contributions first.',
     '- How much of your withdrawals did they report for 2023 and for 2024? Include both RRSP and RRIF amounts. Enter each year separately.',
     '- Enter 0.00 for zero. If unsure, check the earlier Forms T2205 and receipts with your partner before continuing.',
@@ -34,7 +35,7 @@ export const SPOUSAL_PLAN_QUESTIONS = {
   ].join('\n'),
   meetsConditions: [
     'Can you confirm both points for each Form T2205 you need? Answer no if unsure. Skip this check if neither of you needs the form.',
-    '- We checked who paid into each plan and when. If there were earlier withdrawals, we used the oldest eligible contributions first.',
+    '- We checked who paid into each plan and when. For any earlier withdrawals, we used the oldest eligible contributions first.',
     '- I used my partner’s net income from line 23600 after both of us reported our shares and after any pension split.',
   ].join('\n'),
 };

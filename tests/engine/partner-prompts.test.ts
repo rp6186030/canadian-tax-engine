@@ -97,13 +97,14 @@ test('Schedule 7 lines 2, 3, 7 and 8, age of the plan holder and T4RSP boxes 24 
   expect(QUESTIONS.excessRrspContributions.ask).toBe('Did you contribute more than allowed to your RRSP, PRPP or SPP or to your partner’s RRSP or SPP, so that you may need Form T1-OVP? Answer yes if you are unsure.');
   expect(QUESTIONS.spousalPlanIncome.ask.split('\n')).toEqual([
     'Do any of these points apply to a spousal or common-law partner plan for 2025? Answer yes if unsure. Check both people’s withdrawals, even if you got no slip.',
-    '- You missed a spousal slip or left out an amount you must report from your partner’s Form T2205. Check T4RSP boxes 24 and 36 and T4RIF boxes 26 and 32. Never enter a SIN.',
+    '- You left out one of your spousal slips or did not mark it as spousal. Check T4RSP boxes 24 and 36 and T4RIF boxes 26 and 32. Never enter a SIN.',
     '- A specified pension plan (SPP) is involved in the withdrawal or in the contributions for Form T2205.',
     '- Money went directly from a spousal RRSP to a first home savings account (FHSA).',
-    '- Part of a withdrawal went directly to an RRSP, RRIF, PRPP or SPP or bought an annuity that could not be cashed in for at least three years.',
+    '- Some or all of a withdrawal went directly to an RRSP, RRIF, PRPP or SPP, or paid for an annuity that could not be cashed in for at least three years.',
     '- A spousal plan was deregistered, or either of you was a non-resident of Canada when the payment was made.',
     '- You have a current partner and were living apart because of a relationship breakdown when a payment was made. Time apart only for work, school, health or prison does not count.',
-    '- A withdrawal includes contributions never deducted that need Form T746, or you need to combine amounts from different partners’ Forms T2205.',
+    '- Either of you needs Form T746 for contributions that were never deducted.',
+    '- You missed income from your partner’s Form T2205 or combined amounts from different partners’ Forms T2205.',
     'Answer no if none apply. Contributions alone do not count.',
   ]);
 });

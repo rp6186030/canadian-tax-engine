@@ -6,6 +6,7 @@ import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
+import { SPOUSAL_PLAN_QUESTIONS } from '../../engine/input/sections/spousalPlan';
 import { parseRateFile } from '../../engine/rate-file';
 import { moneyAt } from '../../engine/result';
 import { calculateReturn } from '../../engine/return';
@@ -303,4 +304,136 @@ test('T1032 starts with the retained or copied share and includes only the tax o
   const separate = estimate({ ...slips, t4rifSlips: [...slips.t4rifSlips, rif('100.00', null, { box28: '40.00' })], pensionSplit: giving });
   expect(moneyAt(separate.result, { form: 'T1032', line: '35' })).toBe(4000);
   expect(estimate({ ...withheld, pensionSplit: { ...giving, splitAmount: zero, meetsConditions: false } })).toEqual(estimate(withheld));
+});
+
+const secret = 'private-amount';
+const max = '90071992547409.91';
+const active = { t4rspSlips: [rsp('876.54')], spousalPlan: plan(received) };
+const badHistory = (changes: Fields) => plan(paid(zero, { prior: { ...prior, ...changes } }));
+test.each<[string, Fields]>([
+  ['spousalPlan', { spousalPlan: undefined }], ['spousalPlan', { spousalPlan: [] }],
+  ['spousalPlan', { spousalPlan: plan(null, { [secret]: secret }) }],
+  ['spousalPlan.meetsConditions', { spousalPlan: plan(null, { meetsConditions: secret }) }],
+  ['spousalPlan.received', { ...active, spousalPlan: null }],
+  ['spousalPlan.received', { t4rifSlips: [rif('1.00', '0.01')], spousalPlan: plan(null) }],
+  ['spousalPlan.received', { spousalPlan: plan(received) }],
+  ['spousalPlan.received', { ...active, maritalStatus: 'single', partner: null }],
+  ['spousalPlan', { maritalStatus: 'divorced', partner: null, spousalPlan: plan(null, { line21: '1.00' }) }],
+  ['spousalPlan.received', { spousalPlan: plan(null, { received: secret }) }],
+  ['spousalPlan.received.prior', { ...active, spousalPlan: plan(paid(zero, { prior: undefined })) }],
+  ['spousalPlan.received.prior', { ...active, spousalPlan: badHistory({ [secret]: secret }) }],
+  // 2023 cannot use 2024 contributions. 2024 cannot use any 2021 or 2025 balance.
+  ['spousalPlan.received.prior.attributed2023', { ...active, spousalPlan: plan(paid(zero, { contributions2024: '1.00',
+    prior: { ...prior, attributed2023: '4000.01', attributed2024: zero } })) }],
+  ['spousalPlan.received.prior.attributed2024', { ...active, spousalPlan: plan(paid('1.00', {
+    prior: { ...prior, attributed2023: zero, attributed2024: '3000.01' } })) }],
+  ['spousalPlan.received.prior.attributed2024', { ...active, spousalPlan: badHistory({ attributed2024: '2000.01' }) }],
+  ['t4rifSlips[0].box24', { t4rifSlips: [rif('1.00', '1.01')] }],
+  ['t4rifSlips[0].box24', { t4rifSlips: [rif(null, '0.01')] }],
+  ['t4rifSlips[0].box24', { t4rifSlips: [{ spousal: true, box16: '1.00', box22: null, box28: null }] }],
+  ['t4rifSlips[0].box24', { t4rifSlips: [rif('1.00', '-0.01')] }],
+  ['t4rifSlips[0].spousal', { t4rifSlips: [rif(null, null, { spousal: secret })] }],
+  ['t4rspSlips[0].spousal', { t4rspSlips: [rsp(null, { spousal: secret })] }],
+  ['t4rspSlips[0].box36', { t4rspSlips: [rsp(null, { box36: secret })] }],
+  ['t4rifSlips[0].box32', { t4rifSlips: [rif(null, null, { box32: secret })] }],
+  // Exactly one cent beyond safe cents at rows 1, 6, 13, 20 and T1 totals.
+  ['spousalPlan.received.contributions2025', { ...active, spousalPlan: plan(paid('0.01', { contributions2023: max })) }],
+  ['t4rspSlips[1].box22', { ...active, t4rspSlips: [rsp(max), rsp('0.01')] }],
+  ['t4rifSlips[1].box24', { ...active, t4rifSlips: [rif(max, max), rif('0.01', '0.01')] }],
+  ['t4rifSlips[1].box16', { ...active, t4rifSlips: [rif(max, '0.01'), rif('0.01', null)] }],
+  ['spousalPlan.line10', { t4rspSlips: [rsp(max, { spousal: false })], spousalPlan: plan(null, { line10: '0.01' }) }],
+  ['spousalPlan.line21', { t4rifSlips: [rif(max, null)], spousalPlan: plan(null, { line21: '0.01' }) }],
+  ['spousalPlan.line10', { spousalPlan: plan(null, { line21: max, line10: '0.01' }) }],
+])('invalid %s gives a field error and no typed data', (field, fields) => {
+  const answer = run(fields);
+  expect(answer).toEqual({ status: 'invalid', problems: expect.arrayContaining([expect.objectContaining({ field })]) });
+  for (const value of [secret, '876.54', max]) expect(JSON.stringify(answer)).not.toContain(value);
+});
+
+test.each([undefined, null, '0.001', 100, '-0.01', secret])('every required money field rejects %s', value => {
+  function invalid(spousalPlan: Fields, field: string) {
+    const answer = run({ ...active, spousalPlan });
+    expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field: 'spousalPlan.' + field })] });
+    expect(JSON.stringify(answer)).not.toContain(secret);
+  }
+  for (const key of ['line10', 'line21']) invalid(plan(received, { [key]: value }), key);
+  for (const key of ['contributions2023', 'contributions2024', 'contributions2025']) {
+    invalid(plan({ ...received, [key]: value }), 'received.' + key);
+  }
+  for (const key of ['available2021', 'available2022', 'attributed2023', 'attributed2024']) {
+    invalid(badHistory({ [key]: value }), 'received.prior.' + key);
+  }
+});
+
+test.each<[string, Fields]>([
+  ['SPOUSAL_PLAN_CONDITIONS', { ...active, spousalPlan: plan(received, { meetsConditions: false }) }],
+  ['SPOUSAL_PLAN_CONDITIONS', { spousalPlan: plan(null, { line21: '876.54', meetsConditions: false }) }],
+  ['SPOUSAL_RRSP_DEREGISTERED', { t4rspSlips: [rsp(null, { box26: '876.54' })] }],
+  ['T4RSP_OTHER_AMOUNTS', { t4rspSlips: [rsp(null, { hasOtherAmounts: true })] }],
+  ['PARTNER_STATUS_CHANGED', { statusChangedIn2025: true, partner: null, maritalStatus: 'widowed', t4rspSlips: [rsp('876.54')] }],
+  ['SPOUSAL_PLAN_INCOME', { ...active, questions: { ...questions, spousalPlanIncome: true } }],
+  ['PARTNER_NON_RESIDENT', { ...active, questions: { ...questions, partnerNonResident: true } }],
+  ['RRIF_EXCEPTIONS', { ...both, questions: { ...questions, rrifExceptions: true } }],
+])('%s stops without any estimate or private amount', (code, fields) => {
+  const answer = run(fields);
+  expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code })] });
+  expect(JSON.stringify(answer)).not.toContain('876.54');
+});
+
+test('a fully attributed slip is excluded before checking the income total', () => {
+  // Only the copied cent belongs in income. Old balances need no combined sum.
+  const result = estimate({ t4rspSlips: [rsp(max)], spousalPlan: plan(paid(max, {
+    prior: { available2021: max, available2022: max, attributed2023: max, attributed2024: max },
+  }), { line10: '0.01' }) }).result;
+  expect(moneyAt(result, form('7'))).toBe(0);
+  expect(moneyAt(result, t1('15000'))).toBe(1);
+});
+
+test('questions follow the slip flags, calendar years and both roles on T2205 pages 1 and 2', () => {
+  expect(SPOUSAL_PLAN_QUESTIONS).toEqual({
+    spousal: `Is this a spousal or common-law partner plan? Check each slip, even if you no longer have a partner.
+- On a T4RSP, answer yes if box 24 says yes or box 36 is filled in.
+- On a T4RIF, answer yes if box 26 says yes or box 32 is filled in.
+- Never enter a SIN or account number. If unsure, check with the issuer before continuing.`,
+    box24: 'For a spousal T4RIF, enter box 24 or leave it blank if empty. It shows the amount above the minimum. Enter all of box 16 as printed. It already includes box 24. If unsure, ask the issuer.',
+    received: `If you have no current spouse or common-law partner, skip these contribution questions.
+Do you have an amount above zero in box 22 of a spousal T4RSP or box 24 of a spousal T4RIF?
+- If no, skip this step. Regular RRSP annuity payments, HBP and LLP withdrawals and the RRIF minimum do not count here.
+- If yes, enter what your current partner paid into all your RRSPs for each calendar year from 2023 to 2025.
+- Include contributions made after the withdrawal. Use the year paid, even if the deduction was for another year.
+- Leave out your own contributions and those of a former partner.
+- Enter 0.00 for each year with none. If unsure, check the receipts with your partner.`,
+    prior: `If all three contributions are zero, skip this step. Otherwise, did your current partner report any of your withdrawals as their income for 2023 or 2024? If no, skip this step.
+- How much of their 2021 and 2022 contributions to your plans was left at the start of 2023? Enter each year separately. Subtract amounts already counted as their income, oldest contributions first.
+- How much of your withdrawals did they report for 2023 and for 2024? Include both RRSP and RRIF amounts. Enter each year separately.
+- Enter 0.00 for zero. If unsure, check the earlier Forms T2205 and receipts with your partner before continuing.`,
+    copied: `Did your current partner take money out of a spousal plan in 2025? Check even if you got no slip. Skip this step if you have no current partner.
+- If you paid into any of their RRSPs in 2023, 2024 or 2025, check whether they need Form T2205. Regular RRSP annuity payments and the RRIF minimum alone do not need it.
+- Copy lines 10 and 21 from their 2025 Form T2205. Enter 0.00 for a blank line or if there is no form. If unsure, check the form together first.
+- Enter only your own slips. Leave their tax deducted on their return. You can also have withdrawals of your own.`,
+    meetsConditions: `Can you confirm both points for each Form T2205 you need? Answer no if unsure. Skip this check if neither of you needs the form.
+- We checked who paid into each plan and when. For any earlier withdrawals, we used the oldest eligible contributions first.
+- I used my partner’s net income from line 23600 after both of us reported our shares and after any pension split.`,
+  });
+});
+
+test.each([
+  ['999.99', 99999, 99999], ['1000.00', 100000, 100000], ['1000.01', 100001, 100000],
+  ['1999.99', 199999, 100000], ['2000.00', 200000, 100000], ['2000.01', 200000, 100000],
+] as const)('copied RRIF of %s uses both credit caps at 65', (line21, federal, provincial) => {
+  // D1 p5 line 8 includes only 11500 here. SK428 row 33 caps the result again.
+  const { result } = estimate({ spousalPlan: plan(null, { line10: '100.00', line21 }) });
+  expect(moneyAt(result, t1('31400'))).toBe(federal);
+  expect(moneyAt(result, { form: 'SK428', line: '58360' })).toBe(provincial);
+});
+
+test('no RRIF share moves if the RRSP used all contributions, so tax on the RRIF can be split', () => {
+  // $1,400 RRIF with $40 withheld and no attribution. Maximum split $700.
+  const entry = { t4rspSlips: [rsp('400.00')], spousalPlan: plan(paid('400.00')),
+    t4rifSlips: [rif('1400.00', '400.00', { box28: '40.00' })] };
+  const { result } = estimate({ ...entry, pensionSplit: { ...giving, splitAmount: '700.00' } });
+  expect(moneyAt(result, t1('43700'))).toBe(2000);
+  expect(run({ ...entry, pensionSplit: { ...giving, splitAmount: '700.01' } })).toMatchObject({
+    status: 'invalid', problems: [{ field: 'pensionSplit.splitAmount' }],
+  });
 });
