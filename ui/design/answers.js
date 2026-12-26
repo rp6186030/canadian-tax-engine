@@ -11,6 +11,15 @@ const seenAnswers = new Set();
 const answerHint = 'Tick every statement for Yes. Leave any unticked for No.';
 function sectionApplies(path, section) {
   const prefix = path.slice(0, path.lastIndexOf('.') + 1);
+  if (Array.isArray(section))
+    return section.some((key) =>
+      key === 'box048'
+        ? slipAmount('t4aSlips', key)
+        : populated(prefix + key) &&
+          Object.keys(values).some(
+            (id) => (id === prefix + key || id.startsWith(prefix + key + '.')) && entered(id),
+          ),
+    );
   const sk = values[prefix + 'saskatchewanAmount'];
   const provincial = ['caregiver', 'infirmDependant'].includes(sk);
   const federal = values[prefix + 'federalCaregiver'] === 'true';
@@ -34,7 +43,7 @@ function sectionApplies(path, section) {
         (key) => key.startsWith('otherDependants.') && key.endsWith('.' + section) && entered(key),
       );
     case 'expenses':
-      return Object.keys(fields.rentalIncome.expenses).some((k) => entered('rentalIncome.expenses.' + k));
+      return Object.keys(fields.rentalIncome.expenses).some((k) => entered(prefix + 'expenses.' + k));
     default:
       return entered(prefix + section);
   }
@@ -77,7 +86,22 @@ function confirmationControl(path, plan, type) {
     for (const [name, group] of Object.entries(preview.confirmations.employmentExpenses)) {
       if (!name.startsWith('EMPLOYMENT_EXPENSE_GROUPS.')) continue;
       used.add(prompts.employmentExpenses[name]);
-      body += '<h3>' + escapeText(name.split('.')[1]) + '</h3>' + statementRows(path, { ...group, key: name });
+      const title = name.split('.')[1];
+      const costs = preview.employmentCosts[title];
+      const html = '<h3>' + escapeText(title) + '</h3>' + statementRows(path, { ...group, key: name });
+      if (costs)
+        body += whenEntered(
+          () =>
+            costs.some((k) =>
+              Object.keys(values).some(
+                (id) =>
+                  (id === 'employmentExpenses.' + k || id.startsWith('employmentExpenses.' + k + '.')) &&
+                  entered(id),
+              ),
+            ),
+          html,
+        );
+      else if (values['employmentExpenses.method'] === 'commission') body += html;
     }
   }
   const choices = Array.isArray(type) ? type.filter((v) => ['unsure', 'skip'].includes(v)) : [];

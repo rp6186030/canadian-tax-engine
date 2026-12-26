@@ -39,13 +39,21 @@ for (const file of readdirSync('engine/input/questions').sort()) {
 const examples = await snapshotExamples(load);
 delete fields.lateT4a;
 delete fields.homeSales.repeat.index;
-fields.farming.agriPrograms='boolean';
-const rentalClass=fields.rentalIncome.cca.classes.repeat;
-Object.assign(rentalClass,rentalClass.sales);
+fields.farming.agriPrograms = 'boolean';
+const rentalClass = fields.rentalIncome.cca.classes.repeat;
+Object.assign(rentalClass, rentalClass.sales);
 delete fields.rentalIncome.cca.coOwned;
 delete rentalClass.sales;
 delete rentalClass.dispositions.repeat.path;
-for(const schema of [fields.t3Slips.repeat,fields.t5Slips.repeat,fields.capitalGains.dispositions.repeat,fields.otherInterest,fields.foreignIncome.repeat,fields.dividendsWithoutSlip])schema.joint='boolean';
+for (const schema of [
+  fields.t3Slips.repeat,
+  fields.t5Slips.repeat,
+  fields.capitalGains.dispositions.repeat,
+  fields.otherInterest,
+  fields.foreignIncome.repeat,
+  fields.dividendsWithoutSlip,
+])
+  schema.joint = 'boolean';
 
 await server.close();
 const titles = Object.assign({ about: 'About you' }, ...Object.values(groups));
@@ -64,7 +72,8 @@ function add(screen, id, value) {
   }
 }
 const screens = {
- homeSaleQuestions:'homeSales', jointInvestments:'jointInvestmentConditions',
+  homeSaleQuestions: 'homeSales',
+  jointInvestments: 'jointInvestmentConditions',
   northernQuestions: 'northernResidents',
   t4fhsa: 'fhsa',
   adultCare: 'otherDependants',
@@ -118,7 +127,7 @@ for (const partner of [true, false])
     add('benefits', key + '.' + (partner ? 'couple' : 'single'), b[key](partner, true));
   }
 const filled = (keys) => Object.fromEntries(keys.map((k) => [k, 1]));
-const classes = (ids) => ids.map((n) => ({ class: n, dispositions:[],sales:{dispositions:[]}, openingUcc: 1, additions: 1, claim: 1 }));
+const classes = (ids) => ids.map((n) => ({ class: n, dispositions: [], openingUcc: 1, additions: 1, claim: 1 }));
 const s = modules.selfEmployment,
   r = modules.rentalIncome,
   cca = modules.rentalCca;
@@ -183,7 +192,7 @@ add(
 add(
   'rentalIncome',
   'rentalCcaConditionsQuestion.opening',
-  cca.rentalCcaConditionsQuestion({ classes: [{ class: '1', sales:{dispositions:[]}, openingUcc: 1 }] }),
+  cca.rentalCcaConditionsQuestion({ classes: [{ class: '1', openingUcc: 1 }] }),
 );
 add('movingExpenses', 'movingWorkQuestion', modules.movingExpenses.movingWorkQuestion(true, true, true));
 add(
@@ -211,16 +220,37 @@ const stops = Object.fromEntries(
 );
 // Fixed examples use the prompts for the costs actually shown, not every possible cost.
 function presence(value) {
+  if (Array.isArray(value)) return value.map(presence);
   if (value && typeof value === 'object')
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, presence(v)]));
   return value === '0.00' ? 0 : value;
 }
 for (const example of examples) {
-  const { selfEmployment, businessVehicle, rentalIncome } = presence(example.input);
+  const { selfEmployment, businessVehicle, rentalIncome, businessCca } = presence(example.input);
+  if (businessCca)
+    add(
+      'businessCca',
+      'businessCcaConditionsQuestion.example',
+      modules.businessCca.businessCcaConditionsQuestion(businessCca),
+    );
+  if (rentalIncome?.cca) {
+    const classes = rentalIncome.cca.classes.map((row) => ({ ...row, sales: row.dispositions ? row : undefined }));
+    add(
+      'rentalIncome',
+      'rentalCcaConditionsQuestion.' + examples.indexOf(example) + '.example',
+      cca.rentalCcaConditionsQuestion({
+        ...rentalIncome.cca,
+        classes,
+        coOwned:
+          !!rentalIncome.ownershipPercent ||
+          !!rentalIncome.additionalProperties?.some((row) => row.ownershipPercent),
+      }),
+    );
+  }
   if (selfEmployment)
     add(
       'selfEmployment',
-      'selfEmploymentConditionsQuestion.example',
+      'selfEmploymentConditionsQuestion.' + examples.indexOf(example) + '.example',
       s.selfEmploymentConditionsQuestion(selfEmployment, []),
     );
   if (businessVehicle)
@@ -274,12 +304,21 @@ assert.deepEqual(
 );
 // The compiler sorts mapped types by property name. Restore the printed row order.
 const order = {
-
- 'selfEmployment.goodsSold': s.goodsKeys,
+  'selfEmployment.goodsSold': s.goodsKeys,
   'selfEmployment.homeOffice': s.homeKeys,
   'selfEmployment.expenses': s.costKeys,
   'rentalIncome.expenses': r.expenseKeys,
-  rentalIncome: ['grossRents', 'otherIncome', 'expenses', 'personalPortion','ownershipPercent','coOwnerExpenses','minimumTaxCarryingCharges','additionalProperties','cca'],
+  rentalIncome: [
+    'grossRents',
+    'otherIncome',
+    'expenses',
+    'personalPortion',
+    'ownershipPercent',
+    'coOwnerExpenses',
+    'minimumTaxCarryingCharges',
+    'additionalProperties',
+    'cca',
+  ],
   donations: modules.donations.DONATION_FIELDS,
   movingExpenses: ['oldHomeToNewWorkKm', 'newHomeToNewWorkKm', ...modules.movingExpenses.costs],
   businessVehicle: [
@@ -298,7 +337,12 @@ const order = {
     'cca',
   ],
   employmentExpenses: [
+    'method',
     'legalFees',
+    'accountingFees',
+    'advertising',
+    'meals',
+    'entertainment',
     'vehicle',
     'lodging',
     'parking',
@@ -333,28 +377,107 @@ for (const [path, keys] of Object.entries(order)) {
     path,
   );
 }
-const home=modules.homeSaleQuestions,agri=modules.agriPrograms;
-for(const type of fields.homeSales.repeat.type)add('homeSales','saleConditions.'+type,home.saleConditions(type));
-for(const kind of ['death','living'])for(const prefix of ['recent','early'])add('homeSales',kind+'.'+prefix,home.homeTransferQuestions(kind,[prefix==='early'?1990:2020]));
-add('homeSales','designationConditions.early',home.designationConditions([1990]));
-for(const [page,obj] of Object.entries({
-  minimumTaxCarryover:{minimumTaxQuestions:modules.minimumTaxCarryover.minimumTaxQuestions},
-  rentalIncome:{coOwnerHelp:r.coOwnerHelp,rentalSaleHelp:modules.rentalSales.rentalSaleHelp,minimumTaxCarryingCharges:modules.minimumTaxCarryover.minimumTaxQuestions.minimumTaxCarryingCharges},
-  rdspRepayment:{RDSP_REPAYMENT:modules.rdspRepayment.RDSP_REPAYMENT},
-  farming:{farmLossQuestion:modules.farming.farmLossQuestion,agriHelp:agri.agriHelp,t4aReportedEarlierQuestion:s.t4aReportedEarlierQuestion(false)},
-  farmCca:{farmCcaHelp:modules.farmCca.farmCcaHelp},
-  agriInvest:{agriInvestQuestion:modules.agriInvest.agriInvestQuestion},
-  businessCca:{businessSaleHelp:modules.businessCca.businessSaleHelp},
-  selfEmployment:{commissionMethodQuestion:s.commissionMethodQuestion,t4aReportedEarlierQuestion:s.t4aReportedEarlierQuestion(false),commissionEarlier:s.t4aReportedEarlierQuestion(true)},
-}))for(const [key,value] of Object.entries(obj))add(page,key,value);
-for(const building of [true,false])add('rentalIncome','rentalSaleConditions.'+building,modules.rentalSales.rentalSaleConditions(building));
-const programRows={income:{'Commodity sales':[agri.totalA], 'Other income':agri.otherIncome},expenses:{'Commodity purchases':[agri.totalC],'Allowable expenses':agri.allowable,'Other expenses':agri.nonAllowable}};
-for(const method of ['cash','accrual'])add('farming','agriConditions.'+method,agri.agriConditionsQuestion({method,income:filled(agri.otherIncome.map(x=>x[0])),expenses:filled([...agri.allowable,...agri.nonAllowable].map(x=>x[0])),inventory:method==='cash'?{}:null,homeOffice:{}},[{box048:1}]));
-for(const page of ['farmCca','businessCca'])for(const days of [365,100])for(const sale of [true,false]){
- const rows=classes(fields[page].classes.repeat.class);
- if(sale)rows[0].dispositions=[{proceeds:1}];
- add(page,page+'ConditionsQuestion.'+(days===365?'full':'partial')+(sale?'.sale':''),modules[page][page+'ConditionsQuestion']({days,classes:rows}));
+for (const kind of ['business', 'commission', 'farming']) {
+  const farm = kind === 'farming';
+  add(
+    farm ? 'farming' : 'selfEmployment',
+    'lateT4aConditionsQuestion.' + kind,
+    s.lateT4aConditionsQuestion({
+      lateT4a: { [farm ? 'farming' : 'selfEmployment']: { kind, method: 'accrual', t4aReportedEarlier: 1 } },
+      t4aSlips: [{ [kind === 'commission' ? 'box020' : 'box048']: 1 }],
+    }),
+  );
 }
+for (const extra of [0, 1])
+  add(
+    'rentalIncome',
+    'rentalConditionsQuestion.shared' + extra,
+    r.rentalConditionsQuestion({
+      ownershipPercent: 1,
+      coOwnerExpenses: extra,
+      expenses: filled(r.expenseKeys),
+      otherIncome: 1,
+      personalPortion: 1,
+    }),
+  );
+for (const coOwned of [true, false])
+  for (const sale of [true, false]) {
+    const rows = classes(numbers).map(({ sales, ...row }) =>
+      sale ? { ...row, sales: { dispositions: [{}] } } : row,
+    );
+    add(
+      'rentalIncome',
+      'rentalCcaConditionsQuestion.' + coOwned + '.' + sale,
+      cca.rentalCcaConditionsQuestion({ classes: rows, coOwned, landAdditions: 1 }),
+    );
+  }
+const home = modules.homeSaleQuestions,
+  agri = modules.agriPrograms;
+for (const type of fields.homeSales.repeat.type)
+  add('homeSales', 'saleConditions.' + type, home.saleConditions(type));
+for (const kind of ['death', 'living'])
+  for (const prefix of ['recent', 'early'])
+    add('homeSales', kind + '.' + prefix, home.homeTransferQuestions(kind, [prefix === 'early' ? 1990 : 2020]));
+add('homeSales', 'designationConditions.early', home.designationConditions([1990]));
+for (const [page, obj] of Object.entries({
+  minimumTaxCarryover: { minimumTaxQuestions: modules.minimumTaxCarryover.minimumTaxQuestions },
+  rentalIncome: {
+    coOwnerHelp: r.coOwnerHelp,
+    rentalSaleHelp: modules.rentalSales.rentalSaleHelp,
+    minimumTaxCarryingCharges: modules.minimumTaxCarryover.minimumTaxQuestions.minimumTaxCarryingCharges,
+  },
+  rdspRepayment: { RDSP_REPAYMENT: modules.rdspRepayment.RDSP_REPAYMENT },
+  farming: {
+    farmLossQuestion: modules.farming.farmLossQuestion,
+    agriHelp: agri.agriHelp,
+    t4aReportedEarlierQuestion: s.t4aReportedEarlierQuestion(false),
+  },
+  farmCca: { farmCcaHelp: modules.farmCca.farmCcaHelp },
+  agriInvest: { agriInvestQuestion: modules.agriInvest.agriInvestQuestion },
+  businessCca: { businessSaleHelp: modules.businessCca.businessSaleHelp },
+  selfEmployment: {
+    commissionMethodQuestion: s.commissionMethodQuestion,
+    t4aReportedEarlierQuestion: s.t4aReportedEarlierQuestion(false),
+    commissionEarlier: s.t4aReportedEarlierQuestion(true),
+  },
+}))
+  for (const [key, value] of Object.entries(obj)) add(page, key, value);
+for (const building of [true, false])
+  add('rentalIncome', 'rentalSaleConditions.' + building, modules.rentalSales.rentalSaleConditions(building));
+const programRows = {
+  income: { 'Commodity sales': [agri.totalA], 'Other income': agri.otherIncome },
+  expenses: {
+    'Commodity purchases': [agri.totalC],
+    'Allowable expenses': agri.allowable,
+    'Other expenses': agri.nonAllowable,
+  },
+};
+for (const method of ['cash', 'accrual'])
+  add(
+    'farming',
+    'agriConditions.' + method,
+    agri.agriConditionsQuestion(
+      {
+        method,
+        income: filled(agri.otherIncome.map((x) => x[0])),
+        expenses: filled([...agri.allowable, ...agri.nonAllowable].map((x) => x[0])),
+        inventory: method === 'cash' ? {} : null,
+        homeOffice: {},
+      },
+      [{ box048: 1 }],
+    ),
+  );
+for (const page of ['farmCca', 'businessCca'])
+  for (const days of [365, 100])
+    for (const sale of [true, false]) {
+      const rows = classes(fields[page].classes.repeat.class);
+      if (sale) rows[0].dispositions = [{ proceeds: 1 }];
+      add(
+        page,
+        page + 'ConditionsQuestion.' + (days === 365 ? 'full' : 'partial') + (sale ? '.sale' : ''),
+        modules[page][page + 'ConditionsQuestion']({ days, classes: rows }),
+      );
+    }
 const farmGroups = farmCopy(modules.farming, fields.farming, add);
 // The grouped notes must contain the exact clauses once, even when several triggers coincide.
 for (const method of fields.farming.method) {
@@ -369,7 +492,9 @@ for (const method of fields.farming.method) {
   const grouped = Object.entries(prompts.farming)
     .filter(
       ([key]) =>
-        key.startsWith('farmingConditionsQuestion.') && !key.endsWith(method === 'cash' ? '.accrual' : '.cash') && !key.endsWith(method==='cash'?'.earlierFees':'.box048'),
+        key.startsWith('farmingConditionsQuestion.') &&
+        !key.endsWith(method === 'cash' ? '.accrual' : '.cash') &&
+        !key.endsWith(method === 'cash' ? '.earlierFees' : '.box048'),
     )
     .flatMap(([, text]) => text.split('\n'));
   assert.deepEqual(grouped.sort(), expected.sort(), 'Farm confirmation clauses differ from engine');
@@ -386,18 +511,46 @@ const northernStops = Object.fromEntries(
     )
     .map((r) => [r.field, r.message]),
 );
+// Compare one line at a time so shared conditions appear once for any qualifying amount.
+const agriRules = new Map();
+for (const method of ['cash', 'accrual']) {
+  const lines = (data = {}, slips = []) =>
+    agri.agriConditionsQuestion({ method, income: {}, expenses: {}, ...data }, slips).split('\n');
+  const base = lines();
+  const record = (key, data, slips) => {
+    for (const line of lines(data, slips))
+      if (!base.includes(line)) {
+        const keys = agriRules.get(line) ?? new Set();
+        keys.add(key);
+        agriRules.set(line, keys);
+      }
+  };
+  record('box048', {}, [{ box048: 1 }]);
+  record('inventory', { inventory: {} });
+  record('homeOffice', { homeOffice: {} });
+  for (const [group, sets] of Object.entries(programRows))
+    for (const [code] of Object.values(sets).flat()) record(group + '.' + code, { [group]: { [code]: 1 } });
+}
+const [commission] = modules.employmentExpenses.employmentExpenseGroups({ method: 'commission' });
+add('employmentExpenses', 'EMPLOYMENT_EXPENSE_GROUPS.' + commission.title, commission.statements);
+const employmentCosts = Object.fromEntries(
+  modules.employmentExpenses.EMPLOYMENT_EXPENSE_GROUPS.map((g) => [g.title, g.keys]),
+);
 const rentalRules = rentalTriggers(r);
 const confirmations = {};
 for (const [page, set] of Object.entries(prompts))
   for (const [key, text] of Object.entries(set)) {
-    const plan = confirmation(key, text, rentalRules);
+    const plan = confirmation(key, text, rentalRules, agriRules);
     if (plan) (confirmations[page] ??= {})[key] = plan;
   }
 const data = {
-  confirmations, programRows,
+  confirmations,
+  programRows,
+  employmentCosts,
+  programStop: modules.farming.farming.reasons({ agriPrograms: true }, 'farming')[0].message,
   farmGroups,
   northernStops,
-  farmStops: [{ agriPrograms: true,method:"cash",meetsConditions:false }, { meetsConditions: false }].map(
+  farmStops: [{ agriPrograms: true, method: 'cash', meetsConditions: false }, { meetsConditions: false }].map(
     (entry) => modules.farming.farming.reasons(entry, 'farming')[0].message,
   ),
   withdrawalStop: modules.t4fhsa.withdrawalReasons([{ box24: 1 }], 'fhsa')[0].message,
@@ -605,6 +758,10 @@ function mapFields(page, type, path = page) {
 function prettyGroup(s) {
   return s === 'programPayments' ? 'Program payments' : s[0].toUpperCase() + s.slice(1);
 }
+for (const [group, sets] of Object.entries(programRows))
+  for (const [name, rows] of Object.entries(sets))
+    for (const [code] of rows)
+      row('T1163.' + group + '.' + code, titles.farming, 'AgriStability or AgriInvest · ' + name);
 for (const page of Object.keys(titles).slice(1)) mapFields(page, fields[page]);
 row(
   'medicalExpenses.wageLossPlanIncome',
@@ -614,6 +771,8 @@ row(
 row('medicalExpenses.expenses', titles.disabilitySupports, 'T4 pay without a separate medical expenses screen');
 row('questions.' + personal, titles.about, 'Before the picker');
 const flags = {
+  optionBoxes: 'T4 stock option boxes',
+  rdspBox: 'T4A box 131',
   childDisability: 'child disability claim',
   workersChild: 'eligible dependant for the workers benefit',
   always: 'Everyone',

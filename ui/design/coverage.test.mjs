@@ -40,9 +40,12 @@ test('every leaf in the four conditional sections has a labelled control and a t
   for (const id of ['farming', 'northernResidents', 'fhsa', 'disabilitySupports']) {
     assert(run('picker()').includes('id="' + id + '"'));
     const html = run('page="' + id + '";entry()');
-    const alternate=id==='farming'?run("values['farming.method']='accrual';entry()"):'';
+    const alternate = id === 'farming' ? run("values['farming.method']='accrual';entry()") : '';
     function verify(type, path) {
-      if(path==='farming.t4aReportedEarlier'){assert(alternate.includes('name="'+path+'"'));return;}
+      if (path === 'farming.t4aReportedEarlier') {
+        assert(alternate.includes('name="' + path + '"'));
+        return;
+      }
       if (typeof type === 'object' && !Array.isArray(type)) {
         for (const [key, v] of Object.entries(type)) verify(v, path + '.' + (key === 'repeat' ? '0' : key));
         return;
@@ -138,4 +141,27 @@ test('only applicable ticks count and the farm summary points to each missing st
   assert.equal(run('values[path]'), 'no');
   run('inputs[2].checked=true;syncConfirmations()');
   assert.equal(run('values[path]'), 'yes');
+});
+
+test('sales keep the correct owner, class, home questions and minimum-tax lines', () => {
+  const run = renderContext();
+  function screen(title, id) {
+    return run(`reset(examples.findIndex(e=>e.title.startsWith('${title}')));page='${id}';entry()`);
+  }
+  const equipment = screen('Carpenter', 'businessCca');
+  assert(equipment.includes('businessCca.classes.0.dispositions.1.proceeds'));
+  assert(!equipment.includes('Class 50:'));
+  const rental = screen('Landlord who sold', 'rentalIncome');
+  assert(rental.includes('rentalIncome.cca.classes.0.dispositions.0.land.proceeds'));
+  assert.equal(rental.split('I owned each Canadian rental in this group on my own.').length, 2);
+  assert(rental.includes('I entered my ownership percentage'));
+  const transfer = screen('Home received', 'homeSales');
+  assert(transfer.includes('homeSales.0.spouseTransfer.rolloverConfirmed'));
+  assert(!transfer.includes('homeSales.0.spouseTransfer.gainIsMine'));
+  const land = screen('Land sale with minimum', 'homeSales');
+  assert(!land.includes('homeSales.0.designatedYears'));
+  const result = run('minimumResult(sample.lines)');
+  for (const text of ['Minimum tax applies', '$5,203.73', '$2,601.87', '41700', '42000', '42800', '43500'])
+    assert(result.includes(text), text);
+  assert.equal(run('minimumResult(examples[0].lines)'), '');
 });

@@ -33,7 +33,12 @@ export function farmCopy(farm, fields, add) {
   save('payments', common.slice(6));
   save('costs', costs);
   save('inventory', extra({ inventory: {} }));
-  save('earlierFees',question({method:'accrual'},[{box048:1}]).filter(line=>!question({method:'accrual'}).includes(line)));
+  save(
+    'earlierFees',
+    question({ method: 'accrual' }, [{ box048: 1 }]).filter(
+      (line) => !question({ method: 'accrual' }).includes(line),
+    ),
+  );
   save('box048', extra({}, [{ box048: 1 }]));
   save('homeOffice', home);
   save('current', current);

@@ -6,7 +6,14 @@ const boxes = {
   box32: 'Travel in a prescribed zone',
   box33: 'Medical travel',
   box14: 'Employment income',
- box39:'Stock option deduction',box41:'Stock option deduction',box42:'Commissions',box43:'Canadian Forces and police deduction',box77:'Workers’ compensation repaid',box87:'Volunteer pay',box91:'Stock option deduction',box92:'Stock option deduction',
+  box39: 'Stock option deduction',
+  box41: 'Stock option deduction',
+  box42: 'Commissions',
+  box43: 'Canadian Forces and police deduction',
+  box77: 'Workers’ compensation repaid',
+  box87: 'Volunteer pay',
+  box91: 'Stock option deduction',
+  box92: 'Stock option deduction',
   box16: 'CPP contributions',
   box16A: 'Second CPP contributions',
   box18: 'EI premiums',
@@ -121,7 +128,9 @@ function reset(index) {
     [lastYear]: false,
     ...sample.input,
   });
-  sample.input.homeSales?.forEach((sale,i)=>values['transfer.homeSales.'+i]=String(!!sale.spouseTransfer));
+  sample.input.homeSales?.forEach(
+    (sale, i) => (values['transfer.homeSales.' + i] = String(!!sale.spouseTransfer)),
+  );
   for (const id of entries) if (sample.input[id] && counts[id] !== 0) selected.add(id);
   sample.input.t4Slips?.forEach((_, i) => (values['t4Slips.' + i + '.hasOtherBoxesOrCodes'] = 'false'));
 }
@@ -136,7 +145,11 @@ const steps = {
 };
 const route = () => ['about', 'pick', ...entries.filter((id) => selected.has(id)), 'scope', 'review', 'result'];
 const names = {
-  investmentLand:'Investment land',personalLand:'Personal land',home:'Home or cottage',death:'When my partner died',living:'While my partner was alive',
+  investmentLand: 'Investment land',
+  personalLand: 'Personal land',
+  home: 'Home or cottage',
+  death: 'When my partner died',
+  living: 'While my partner was alive',
   programPayments: 'Program payments',
   standard: 'Standard amount',
   benefit: 'Taxable travel benefit',
@@ -219,7 +232,13 @@ function field(path, label, type, text = '') {
   const attr = `name="${path}" id="${path}" ${err ? 'aria-invalid="true" aria-describedby="err-' + path + '"' : ''}`;
   const [lead, ...items] = points(text || label);
   const title = escapeText(lead);
-  const help = guidance(path, items);
+  const notes = guidance(path, items);
+  const help =
+    (page === 'homeSales' || path === 'scope.minimumTaxExceptions') &&
+    items.length > 1 &&
+    (Array.isArray(type) || type === 'boolean')
+      ? detail('Read the details', notes)
+      : notes;
   const choice = type === 'boolean' || Array.isArray(type);
   const plan = choice && confirmationByText.get(text);
   if (plan) return confirmationControl(path, plan, type);
@@ -260,7 +279,9 @@ function picker() {
         detail(
           group,
           Object.entries(items)
-            .filter(([id]) => couple() || !['partner', 'partnerTransfers', 'pensionSplit','spousalPlan'].includes(id))
+            .filter(
+              ([id]) => couple() || !['partner', 'partnerTransfers', 'pensionSplit', 'spousalPlan'].includes(id),
+            )
             .map(
               ([id, title]) =>
                 `<div class="item">${tick(id, title, 'pick', selected.has(id))}${id === 'farming' ? '<small>' + escapeText(prompts.farming.farmIncomeHelp.split('\n')[0]) + '</small>' : id === 'disabilitySupports' ? '<small>' + escapeText(prompts.disabilitySupports['DISABILITY_SUPPORTS_QUESTIONS.paid'].split('\n')[3].slice(2)) + '</small>' : ''}</div>`,
@@ -288,7 +309,9 @@ function updatePicker() {
         .toLowerCase()
         .includes(search);
       item.querySelector('input').disabled =
-        id === 'partner' || (id==='farming'&&selected.has('farmCca'))||
+        id === 'partner' ||
+        (['businessCca', 'businessVehicle'].includes(id) && selected.has('farming')) ||
+        (id === 'farming' && selected.has('farmCca')) ||
         (id === 'selfEmployment' &&
           (selected.has('farming') || selected.has('businessVehicle') || selected.has('businessCca'))) ||
         (id === 't4aSlips' && selected.has('scholarships'));
@@ -337,23 +360,64 @@ const aliases = {
 function promptFor(path) {
   const k = path.split('.').at(-1),
     set = prompts[page] || {};
-  if(k==='joint')return;
- if(k==='method'&&page==='employmentExpenses')return set.EXPENSE_METHOD_QUESTION;
- if(k==='includeExemptIncome')return set.CWB_EXEMPT_QUESTION;
- if(k==='fund2')return set.agriInvestQuestion;
- if(k==='spousal'||page==='t4rifSlips'&&k==='box24')return prompts.spousalPlan['SPOUSAL_PLAN_QUESTIONS.'+k];
- if(k==='commissionMethod')return set.commissionMethodQuestion;
- if(k==='t4aReportedEarlier')return values['selfEmployment.kind']==='commission'?set.commissionEarlier:set.t4aReportedEarlierQuestion;
- if(k==='minimumTaxCarryingCharges')return set.minimumTaxCarryingCharges;
- if(k==='meetsConditions'&&page==='wageLossReplacement')return set.WAGE_LOSS_QUESTION;
- if(k==='meetsConditions'&&page==='rdspRepayment')return set.RDSP_REPAYMENT;
- if(k==='meetsConditions'&&['farmCca','businessCca'].includes(page)){
- const sold=Object.keys(counts).some(key=>key.startsWith(page+'.classes.')&&key.endsWith('.dispositions')&&counts[key]);
- return set[page+'ConditionsQuestion.'+(values[page+'.days']==='365'?'full':'partial')+(sold?'.sale':'')];
- }
- if(page==='rentalIncome'&&path.includes('.cca.')&&k!=='meetsConditions')return set['rentalSaleHelp.'+k];
- if(page==='rentalIncome'&&k!=='meetsConditions')return set['coOwnerHelp.'+k];
- if (k === 'receivedRetirementPensionAllYear') return set.CPP_ELECTION_QUESTION;
+  if (k === 'joint') return;
+  if (page === 'childCare' && k === 'study') return set['CHILD_CARE_QUESTIONS.program'];
+  if (k === 'meetsConditions' && sample) {
+    const name = page === 'rentalIncome' && path.includes('.cca.') ? 'rentalCca' : page;
+    const fixed =
+      set[name + 'ConditionsQuestion.' + examples.indexOf(sample) + '.example'] ||
+      set[name + 'ConditionsQuestion.example'];
+    if (fixed && name !== 'rentalIncome' && !values[page + '.earlierOnly']) return fixed;
+  }
+  if (page === 'rentalIncome' && k === 'meetsConditions') {
+    const prefix = path.slice(0, -k.length);
+    if (path.includes('.cca.')) {
+      const shared = Object.keys(values).some(
+        (id) =>
+          id.startsWith('rentalIncome.') &&
+          id.endsWith('.ownershipPercent') &&
+          entered(id) &&
+          Number(values[id]) < 100,
+      );
+      const sold = Object.keys(counts).some(
+        (id) => id.startsWith('rentalIncome.cca.') && id.endsWith('.dispositions') && counts[id],
+      );
+      return set['rentalCcaConditionsQuestion.' + shared + '.' + sold];
+    }
+    if (sharedRental(prefix))
+      return set['rentalConditionsQuestion.shared' + (entered(prefix + 'coOwnerExpenses') ? 1 : 0)];
+    return set.rentalConditionsQuestion;
+  }
+  if (k === 'meetsConditions' && page === 'selfEmployment' && values[page + '.earlierOnly'] === 'true')
+    return set[
+      'lateT4aConditionsQuestion.' + (values['selfEmployment.kind'] === 'commission' ? 'commission' : 'business')
+    ];
+  if (k === 'method' && page === 'employmentExpenses') return set.EXPENSE_METHOD_QUESTION;
+  if (k === 'includeExemptIncome') return set.CWB_EXEMPT_QUESTION;
+  if (k === 'fund2') return set.agriInvestQuestion;
+  if (k === 'spousal' || (page === 't4rifSlips' && k === 'box24'))
+    return prompts.spousalPlan['SPOUSAL_PLAN_QUESTIONS.' + k];
+  if (k === 'commissionMethod') return set.commissionMethodQuestion;
+  if (k === 't4aReportedEarlier')
+    return values['selfEmployment.kind'] === 'commission' ? set.commissionEarlier : set.t4aReportedEarlierQuestion;
+  if (k === 'minimumTaxCarryingCharges') return set.minimumTaxCarryingCharges;
+  if (k === 'meetsConditions' && page === 'wageLossReplacement') return set.WAGE_LOSS_QUESTION;
+  if (k === 'meetsConditions' && page === 'rdspRepayment') return set.RDSP_REPAYMENT;
+  if (k === 'meetsConditions' && ['farmCca', 'businessCca'].includes(page)) {
+    const sold = Object.keys(counts).some(
+      (key) => key.startsWith(page + '.classes.') && key.endsWith('.dispositions') && counts[key],
+    );
+    return set[
+      page +
+        'ConditionsQuestion.' +
+        (values[page + '.days'] === '365' ? 'full' : 'partial') +
+        (sold ? '.sale' : '')
+    ];
+  }
+  if (page === 'rentalIncome' && path.includes('.cca.') && k !== 'meetsConditions')
+    return set['rentalSaleHelp.' + k];
+  if (page === 'rentalIncome' && k !== 'meetsConditions') return set['coOwnerHelp.' + k];
+  if (k === 'receivedRetirementPensionAllYear') return set.CPP_ELECTION_QUESTION;
   if (k === 'pensionFromSpouseDeath') return prompts.t4aSlips.SPOUSE_DEATH_QUESTION;
   if (k === 'meetsConditions' && sample?.input[page] && !path.includes('.cca.')) {
     const fixed =
@@ -401,23 +465,53 @@ function promptFor(path) {
 }
 
 const hasAmount = (v) => v && !/^0+(\.0+)?$/.test(v);
+function sharedRental(prefix) {
+  return entered(prefix + 'ownershipPercent') && Number(values[prefix + 'ownershipPercent']) < 100;
+}
 function applicable(path) {
   const k = path.split('.').at(-1);
-  const parent=path.slice(0,-k.length);
- if(k==='joint')return selected.has('jointInvestmentConditions');
- if(k==='commissionMethod')return values['selfEmployment.kind']==='commission';
- if(k==='t4aReportedEarlier')return slipAmount('t4aSlips',values['selfEmployment.kind']==='commission'?'box020':'box048')&&values['selfEmployment.commissionMethod']!=='cash';
- if(k==='hasPropertyAtYearEnd')return !!counts[parent+'dispositions'];
- if(k==='rentalGroup')return !!counts[parent+'dispositions']&&!!counts['rentalIncome.additionalProperties'];
- if(k==='classCapitalCost')return !!counts[parent+'dispositions']&&values[parent+'hasPropertyAtYearEnd']==='true'&&!['8','12'].includes(values[parent+'class']);
- if(k==='homeOfficeOtherJob')return selected.has('employmentExpenses')&&populated('employmentExpenses.homeOffice');
- if(k==='partMonthsCount')return entered(parent+'partMonths');
- if(k==='newWorkplaceDeduction')return selected.has('movingExpenses');
- if(k==='spousal')return couple();
- if(page==='t4rifSlips'&&k==='box24')return values[parent+'spousal']==='true';
- if(k==='received'&&page==='spousalPlan')return Object.entries(values).some(([id,v])=>id.endsWith('.spousal')&&v==='true'&&selected.has(id.split('.')[0]));
- if(page==='employmentExpenses'&&['advertising','entertainment','insurance','propertyTaxes'].includes(k)&&!path.includes('.vehicle.'))return values['employmentExpenses.method']==='commission';
- if (excluded[page]?.includes(k)) return false;
+  const parent = path.slice(0, -k.length);
+  if (
+    page === 'selfEmployment' &&
+    values['selfEmployment.earlierOnly'] === 'true' &&
+    slipAmount('t4aSlips', values['selfEmployment.kind'] === 'commission' ? 'box020' : 'box048') &&
+    !['selfEmployment', 'kind', 'commissionMethod', 't4aReportedEarlier', 'meetsConditions'].includes(k)
+  )
+    return false;
+  if (k === 'coOwnerExpenses') return sharedRental(parent);
+  if (k === 'joint') return selected.has('jointInvestmentConditions');
+  if (k === 'commissionMethod') return values['selfEmployment.kind'] === 'commission';
+  if (k === 't4aReportedEarlier')
+    return (
+      slipAmount('t4aSlips', values['selfEmployment.kind'] === 'commission' ? 'box020' : 'box048') &&
+      values['selfEmployment.commissionMethod'] !== 'cash'
+    );
+  if (k === 'hasPropertyAtYearEnd') return !!counts[parent + 'dispositions'];
+  if (k === 'rentalGroup')
+    return !!counts[parent + 'dispositions'] && !!counts['rentalIncome.additionalProperties'];
+  if (k === 'classCapitalCost')
+    return (
+      !!counts[parent + 'dispositions'] &&
+      values[parent + 'hasPropertyAtYearEnd'] === 'true' &&
+      !['8', '12'].includes(values[parent + 'class'])
+    );
+  if (k === 'homeOfficeOtherJob')
+    return selected.has('employmentExpenses') && populated('employmentExpenses.homeOffice');
+  if (k === 'partMonthsCount') return entered(parent + 'partMonths');
+  if (k === 'newWorkplaceDeduction') return selected.has('movingExpenses');
+  if (k === 'spousal') return couple();
+  if (page === 't4rifSlips' && k === 'box24') return values[parent + 'spousal'] === 'true';
+  if (k === 'received' && page === 'spousalPlan')
+    return Object.entries(values).some(
+      ([id, v]) => id.endsWith('.spousal') && v === 'true' && selected.has(id.split('.')[0]),
+    );
+  if (
+    page === 'employmentExpenses' &&
+    ['advertising', 'entertainment', 'insurance', 'propertyTaxes'].includes(k) &&
+    !path.includes('.vehicle.')
+  )
+    return values['employmentExpenses.method'] === 'commission';
+  if (excluded[page]?.includes(k)) return false;
   if (path === 'partner.meetsConditions' && values['partner.claimPartnerAmount'] === 'false') return false;
   if (k === 'partner' && page === 'canadaWorkersBenefit' && !couple()) return false;
   if (page === 'pensionSplit' && values['pensionSplit.role']) {
@@ -460,8 +554,33 @@ function applicable(path) {
   return true;
 }
 const labelsByPath = {
- 't4aSlips.box131':'Box 131 · RDSP income','t4rifSlips.box24':'Box 24 · Excess amount',
- 'businessVehicle.businessKm': '1 · Kilometres driven for business',
+  'childCare.childrenBorn2019OrLater': 'Children born in 2019 or later',
+  'childCare.childrenBorn2009To2018': 'Children born from 2009 to 2018',
+  'childCare.childrenWithDisability': 'Children eligible for the disability tax credit',
+  'clergyResidence.clergyBox30': 'Clergy housing and utilities in T4 box 30',
+  'clergyResidence.providedBenefit': 'Housing benefit provided by your employer',
+  'clergyResidence.ownedOrRented': 'Home you owned or rented',
+  'rdspRepayment.amount': 'RDSP income you repaid in 2025',
+  'employmentExpenses.meals': 'Travel meals',
+  'employmentExpenses.entertainment': 'Client entertainment',
+  'spousalPlan.received': 'Withdrawals from your plan',
+  'spousalPlan.received.prior': 'Earlier withdrawals and unused contributions',
+  'wageLossReplacement.payments': 'Payments from the plan',
+  'wageLossReplacement.contributions': 'Your contributions',
+  'wageLossReplacement.unusedContributions': 'Unused contributions from previous years',
+
+  'businessCca.days': 'Days in the business year',
+  'farmCca.days': 'Days in the farm year',
+  'businessCca.classes.hasPropertyAtYearEnd': 'Did you still own anything in this class at year-end?',
+  'farmCca.classes.hasPropertyAtYearEnd': 'Did you still own anything in this class at year-end?',
+  'businessCca.classes.openingUcc': 'Undepreciated capital cost at the start of the year',
+  'farmCca.classes.openingUcc': 'Undepreciated capital cost at the start of the year',
+  'childCare.study': 'School attendance · Part D',
+  'rentalIncome.cca': 'Rental sales and depreciation',
+
+  't4aSlips.box131': 'Box 131 · RDSP income',
+  't4rifSlips.box24': 'Box 24 · Excess amount',
+  'businessVehicle.businessKm': '1 · Kilometres driven for business',
   'businessVehicle.totalKm': '2 · Total kilometres driven',
   'businessVehicle.fuel': '3 · Fuel and oil',
   'businessVehicle.interest': '4 · Interest on your vehicle loan',
@@ -506,7 +625,24 @@ const labelsByPath = {
   'rrsp.deductionLimit': '2025 RRSP deduction limit',
 };
 const rare = {
-  t4Slips: [...info,'box39','box41','box42','box43','box77','box87','box91','box92', 'box28', 'box45', 'box46', 'box52', 'box66', 'box67', 'box85'],
+  t4Slips: [
+    ...info,
+    'box39',
+    'box41',
+    'box42',
+    'box43',
+    'box77',
+    'box87',
+    'box91',
+    'box92',
+    'box28',
+    'box45',
+    'box46',
+    'box52',
+    'box66',
+    'box67',
+    'box85',
+  ],
   t4aSlips: ['box116', 'box124', 'box020', 'box028', 'box042', 'box048', 'box105', 'box130'],
   t4aOas: ['box20', 'box21'],
   'selfEmployment.expenses': ['badDebts', 'management', 'salaries', 'propertyTaxes', 'fuel', 'delivery', 'other'],
@@ -522,10 +658,30 @@ const populated = (path) =>
 const used = new Set();
 function renderFields(path, type) {
   if (!applicable(path)) return '';
- if(path.endsWith('.dispositions')&&page!=='capitalGains')return dispositionCards(path);
- if(path==='rentalIncome.additionalProperties')return cards(path,'Rental group',at=>renderFields(at,type.repeat));
- if(path==='jointInvestmentConditions')return field(path,'','boolean',prompts.jointInvestmentConditions.JOINT_INVESTMENT_QUESTION);
- if(path.endsWith('.joint'))return field(path,'Joint investment','boolean')+paragraphs(prompts.jointInvestmentConditions['JOINT_ENTRY_HELP.'+page]);
+  if (path === 'spousalPlan.line10') {
+    const text = prompts.spousalPlan['SPOUSAL_PLAN_QUESTIONS.copied'];
+    used.add(text);
+    return instructions(text, 'Which amounts to copy') + field(path, 'Form T2205 · Line 10', 'money');
+  }
+  if (path.endsWith('.t4aReportedEarlier'))
+    return (
+      field(path, '', 'money', promptFor(path)) +
+      field(
+        page + '.earlierOnly',
+        'Was this payment already reported in full, with no activity this year?',
+        'boolean',
+      )
+    );
+  if (path.endsWith('.dispositions') && page !== 'capitalGains') return dispositionCards(path);
+  if (path === 'rentalIncome.additionalProperties')
+    return cards(path, 'Rental group', (at) => renderFields(at, type.repeat));
+  if (path === 'jointInvestmentConditions')
+    return field(path, '', 'boolean', prompts.jointInvestmentConditions.JOINT_INVESTMENT_QUESTION);
+  if (path.endsWith('.joint'))
+    return (
+      field(path, 'Joint investment', 'boolean') +
+      paragraphs(prompts.jointInvestmentConditions['JOINT_ENTRY_HELP.' + page])
+    );
 
   const k = path.split('.').at(-1);
   const prompt = promptFor(path);
@@ -533,7 +689,9 @@ function renderFields(path, type) {
   if (typeof type === 'string' || Array.isArray(type)) {
     if (k === 'claim' && page === 'dependentChildren' && couple())
       type = type.filter((x) => x !== 'eligibleDependant');
-    const plainPath = path.replace(/\.\d+(?=\.)/g, '');
+    const plainPath = path
+      .replace(/\.\d+(?=\.)/g, '')
+      .replace('rentalIncome.additionalProperties.', 'rentalIncome.');
     const label =
       labelsByPath[plainPath] ??
       (page === 't4Slips' && k === 'box10'
@@ -578,7 +736,9 @@ function renderFields(path, type) {
     );
   }
   const plain = path.replace(/\.\d+$/, '');
-  const preferred = preview.order[plain] || [];
+  const preferred =
+    preview.order[plain.replace('rentalIncome.additionalProperties', 'rentalIncome')]?.filter((k) => k in type) ||
+    [];
   const keys = [...new Set([...preferred, ...Object.keys(type)])];
   const extra = (rare[plain] || []).filter((key) => key in type);
   const last = keys.filter((key) => key.startsWith('hasOther') || key === 'meetsConditions');
@@ -611,7 +771,7 @@ function entry() {
   conditions.length = 0;
   if (claimScreens[page]) return heading(titles[page]) + claimScreens[page]();
   let body = renderFields(page, fields[page]);
- if(page==='jointInvestmentConditions')return heading(titles[page])+body;
+  if (page === 'jointInvestmentConditions') return heading(titles[page]) + body;
   if (page === route().find((id) => ['t4aSlips', 't4rifSlips', 't4rspSlips'].includes(id)))
     body += renderFields('pensionFromSpouseDeath', 'boolean');
   if (page === 't5Slips' && !selected.has('foreignIncome')) {
@@ -650,7 +810,20 @@ function entry() {
     if (page === 'dependentChildren' && key === 'CHILD_QUESTIONS.eligibleDependantConditions') continue;
     if (page === 'partner' && key.endsWith('.meetsConditions') && values['partner.claimPartnerAmount'] === 'false')
       continue;
-    if (key.startsWith('rentalSaleHelp.')||key.startsWith('coOwnerHelp.')||key==='minimumTaxCarryingCharges'||key.startsWith('minimumTaxQuestions.minimumTaxCarryingCharges')||key==='commissionEarlier'||key==='t4aReportedEarlierQuestion'||key==='commissionMethodQuestion'||key==='SPOUSAL_PLAN_QUESTIONS.spousal'||key==='SPOUSAL_PLAN_QUESTIONS.box24')continue;
+    if (
+      key.startsWith('rentalSaleHelp.') ||
+      key.startsWith('coOwnerHelp.') ||
+      key === 'minimumTaxCarryingCharges' ||
+      key.startsWith('minimumTaxQuestions.minimumTaxCarryingCharges') ||
+      key === 'commissionEarlier' ||
+      key === 't4aReportedEarlierQuestion' ||
+      key === 'commissionMethodQuestion' ||
+      key === 'SPOUSAL_PLAN_QUESTIONS.spousal' ||
+      key === 'SPOUSAL_PLAN_QUESTIONS.box24'
+    )
+      continue;
+    if (page === 'clergyResidence' || (page === 'spousalPlan' && key !== 'SPOUSAL_PLAN_QUESTIONS.copied'))
+      continue;
     if (page === 'benefits' || (key.startsWith('CWB_PARTNER') && !couple())) continue;
     if (page === 'volunteer' && key.startsWith('VOLUNTEER_HOURS') && values['volunteer.claim']) continue;
     used.add(text);
@@ -672,6 +845,8 @@ function visibleGroups() {
     Object.entries(values).some(
       ([path, v]) => path.startsWith(section + '.') && keys.includes(path.split('.').at(-1)) && hasAmount(v),
     );
+  if (box('t4Slips', 'box38', 'box39', 'box41', 'box90', 'box91', 'box92')) active.add('optionBoxes');
+  if (box('t4aSlips', 'box131')) active.add('rdspBox');
   if (any('farming', 'selfEmployment', 't4Slips', 'otherEmploymentIncome')) active.add('work');
   if (
     any(
@@ -911,7 +1086,7 @@ function validate() {
   if (reason) return reason;
   if (claimScreens[page]) {
     for (const input of app.querySelectorAll('input[type=radio][value=true],select')) {
-      if (input.name==='farming.lossType'||input.closest('[hidden]') || values[input.name]) continue;
+      if (input.name === 'farming.lossType' || input.closest('[hidden]') || values[input.name]) continue;
       errors[input.name] =
         'Choose an answer for “' +
         escapeText((input.closest('fieldset')?.querySelector('legend') || input.labels[0]).textContent) +
@@ -941,7 +1116,7 @@ function validate() {
     if (values.hasDependants === 'true') return stops.DEPENDANTS_REASON;
     if (values.statusChangedIn2025 === 'true') return preview.statusReason;
     if (couple()) selected.add('partner');
-    else for (const id of ['partner', 'partnerTransfers', 'pensionSplit']) selected.delete(id);
+    else for (const id of ['partner', 'partnerTransfers', 'pensionSplit', 'spousalPlan']) selected.delete(id);
   }
   if (['t4aSlips', 't4rifSlips', 't4rspSlips'].includes(page) && values.pensionFromSpouseDeath === 'true')
     return preview.deathReason;
@@ -1019,6 +1194,11 @@ document.addEventListener('click', (event) => {
     values[id] = op === 'resume' ? 'false' : op;
     draw();
     app.querySelector('[data-confirm="' + id + '"],[data-go="resume:' + id + '"]')?.focus();
+    return;
+  }
+  if (op === 'programHelp') {
+    stop = preview.programStop;
+    draw();
     return;
   }
   if (op === 'focus') {
@@ -1118,23 +1298,28 @@ app.addEventListener('input', ({ target: t }) => {
   }
   if (t.dataset.kind === 'pick') {
     t.checked ? selected.add(t.id) : selected.delete(t.id);
-    if(selected.has('farmCca'))selected.add('farming');
+    if (selected.has('farmCca')) selected.add('farming');
+    if (selected.has('farming')) {
+      selected.delete('businessCca');
+      selected.delete('businessVehicle');
+    }
     if (selected.has('farming')) selected.delete('selfEmployment');
     else if (selected.has('businessVehicle') || selected.has('businessCca')) selected.add('selfEmployment');
     if (selected.has('scholarships')) selected.add('t4aSlips');
     return updatePicker();
   }
   if (t.name || t.id) values[t.name || t.id] = t.type === 'checkbox' ? String(t.checked) : t.value;
-  if (conditions.length&&app.querySelector('[data-condition]')) updateConditions();
+  if (conditions.length && app.querySelector('[data-condition]')) updateConditions();
   if (t.dataset.confirm || conditions.length) syncConfirmations();
 });
 app.addEventListener('change', ({ target: t }) => {
   if (t.dataset.confirm && page === 'benefits') return draw(t.id);
   if (
     t.name &&
-    ((t.name.startsWith('transfer.'))|| (claimScreens[page] && (t.type === 'select-one' || t.type === 'radio')) ||
+    (t.name.startsWith('transfer.') ||
+      (claimScreens[page] && (t.type === 'select-one' || t.type === 'radio')) ||
       (page === 't5Slips' && /\.box1[56]$/.test(t.name)) ||
-      /\.(spousal|type|housingUnit|held365Days|yearAcquired|yearTransferred|joint|hasPropertyAtYearEnd|partMonths|method|commissionMethod|stable|ccb|cgeb|cgebPartner|claimPartnerAmount|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(
+      /\.(earlierOnly|ownershipPercent|coOwnerExpenses|spousal|type|housingUnit|held365Days|yearAcquired|yearTransferred|joint|hasPropertyAtYearEnd|partMonths|method|commissionMethod|stable|ccb|cgeb|cgebPartner|claimPartnerAmount|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(
         t.name,
       ))
   )

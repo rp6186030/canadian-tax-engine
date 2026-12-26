@@ -2,19 +2,34 @@
 // engine lines (zero is the question), or sentences for single-paragraph prompts.
 // Examples, alternative ways to qualify and any-of questions are plain text.
 const reviewed = {
-'WAGE_LOSS_QUESTION':'1-4','JOINT_INVESTMENT_QUESTION':'1-5 8','BUSINESS_INVESTMENT_LOSS_QUESTIONS.meetsConditions':'1 2 5 7-11 15','CLERGY_QUESTIONS.amountsConfirmed':'1-5','CLERGY_QUESTIONS.costsConfirmed':'1-3 5-12','DEFERRED_SECURITY_OPTIONS_QUESTIONS.meetsConditions':'1-5','RESTRICTED_FARM_LOSS_QUESTIONS.meetsConditions':'1 2','SPOUSAL_PLAN_QUESTIONS.meetsConditions':'1 2','RDSP_REPAYMENT':'2 3','saleConditions.home':'1-8 10-12','saleConditions.personalLand':'1-8','saleConditions.investmentLand':'1-8','HOME_SALE_QUESTIONS.designationConfirmed':'1-4','designationConditions.early':'1-4','rentalSaleConditions.true':'1-10 12-15','rentalSaleConditions.false':'1-9',
-'death.early.meetsConditions':'1-8 10-12',
-'death.early.rolloverConfirmed':'1-6',
-'death.early.designationConfirmed':'1-4',
-'death.recent.meetsConditions':'1-8 10-12',
-'death.recent.rolloverConfirmed':'1-6',
-'death.recent.designationConfirmed':'1-4',
-'living.early.meetsConditions':'1-8 10-12',
-'living.early.rolloverConfirmed':'1-6',
-'living.early.designationConfirmed':'1-4',
-'living.recent.meetsConditions':'1-8 10-12',
-'living.recent.rolloverConfirmed':'1-6',
-'living.recent.designationConfirmed':'1-4',
+  WAGE_LOSS_QUESTION: '1-4',
+  JOINT_INVESTMENT_QUESTION: '1-5 8',
+  'BUSINESS_INVESTMENT_LOSS_QUESTIONS.meetsConditions': '1 2 5 7-11 15',
+  'CLERGY_QUESTIONS.amountsConfirmed': '1-5',
+  'CLERGY_QUESTIONS.costsConfirmed': '1-3 5-12',
+  'DEFERRED_SECURITY_OPTIONS_QUESTIONS.meetsConditions': '1-5',
+  'RESTRICTED_FARM_LOSS_QUESTIONS.meetsConditions': '1 2',
+  'SPOUSAL_PLAN_QUESTIONS.meetsConditions': '1 2',
+  RDSP_REPAYMENT: '2 3',
+  'saleConditions.home': '1-8 10-12',
+  'saleConditions.personalLand': '1-8',
+  'saleConditions.investmentLand': '1-8',
+  'HOME_SALE_QUESTIONS.designationConfirmed': '1-4',
+  'designationConditions.early': '1-4',
+  'rentalSaleConditions.true': '1-10 12-15',
+  'rentalSaleConditions.false': '1-9',
+  'death.early.meetsConditions': '1-8 10-12',
+  'death.early.rolloverConfirmed': '1-6',
+  'death.early.designationConfirmed': '1-4',
+  'death.recent.meetsConditions': '1-8 10-12',
+  'death.recent.rolloverConfirmed': '1-6',
+  'death.recent.designationConfirmed': '1-4',
+  'living.early.meetsConditions': '1-8 10-12',
+  'living.early.rolloverConfirmed': '1-6',
+  'living.early.designationConfirmed': '1-4',
+  'living.recent.meetsConditions': '1-8 10-12',
+  'living.recent.rolloverConfirmed': '1-6',
+  'living.recent.designationConfirmed': '1-4',
 
   ADOPTION_CONDITIONS_QUESTION: '1 2 4 5',
   'ADULT_CARE_QUESTIONS.eligibleDependantConditions': '1-5 9 10 13-15',
@@ -79,7 +94,7 @@ const matches = (ranges, i) =>
   });
 // The business helpers emit different lines for each combination of costs.
 const businessHelp =
-  /^(Wages and benefits are|Advertising covers|Travel covers|Repairs cover|Office expenses are|Professional fees are|Management fees are|Direct wages cover|Accrual counts|Cash counts|Cash is allowed|Current expenses usually|I can deduct |I can include |CCA cannot |If the rental share changed|Before claiming CCA|If you were earning rent|The usual 50%|A vehicle bought to use|A pickup|Office costs are|Office expenses are)/;
+  /^(If unfinished work|Wages and benefits are|Advertising covers|Travel covers|Repairs cover|Office expenses are|Professional fees are|Management fees are|Direct wages cover|Accrual counts|Cash counts|Cash is allowed|Current expenses usually|I can deduct |I can include |CCA cannot |If the rental share changed|Before claiming CCA|If you were earning rent|The usual 50%|A vehicle bought to use|A pickup|Office costs are|Office expenses are)/;
 // Additional statements within mixed lines, indexed as line.sentence.
 // The other sentences in these lines are explanations or instructions.
 const additional = {
@@ -147,11 +162,13 @@ export function rentalTriggers(rental) {
   }
   return result;
 }
-export function confirmation(key, text, rental) {
+export function confirmation(key, text, rental, agri) {
   key = key
     .replace('OTHER_DEPENDANT_QUESTIONS.care.', 'ADULT_CARE_QUESTIONS.')
     .replace('CHILD_QUESTIONS.disability.', 'CHILD_DISABILITY_QUESTIONS.');
-  const business = key.startsWith("agriConditions.") || /^(selfEmployment|businessVehicle|businessCca|farmCca|rental|rentalCca)ConditionsQuestion/.test(key);
+  const business =
+    key.startsWith('agriConditions.') ||
+    /^(lateT4a|selfEmployment|businessVehicle|businessCca|farmCca|rental|rentalCca)ConditionsQuestion/.test(key);
   const group = key.startsWith('EMPLOYMENT_EXPENSE_GROUPS.') || key.startsWith('farmingConditionsQuestion.');
   if (!business && !group && !(key in reviewed)) return;
   if (key === 'farmingConditionsQuestion.confirm' || key === 'EMPLOYMENT_EXPENSES_QUESTION')
@@ -163,6 +180,7 @@ export function confirmation(key, text, rental) {
   lines.forEach((line, i) => {
     if (Object.hasOwn(sections[key] ?? {}, i)) section = sections[key][i];
     if (key.startsWith('rentalConditionsQuestion')) section = rental.get(line);
+    if (key.startsWith('agriConditions.')) section = agri.has(line) ? [...agri.get(line)] : undefined;
     const push = (sentence, checked) => parts.push(section ? [sentence, checked, section] : [sentence, checked]);
     if (!group && !i) return;
     const clean = line.trim().replace(/^- /, '');

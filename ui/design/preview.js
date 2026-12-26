@@ -3103,6 +3103,47 @@ const preview = {
             false
           ]
         ]
+      },
+      "EMPLOYMENT_EXPENSE_GROUPS.Commission method": {
+        "lead": "",
+        "parts": [
+          [
+            "I sold goods or negotiated contracts for one employer.",
+            true
+          ],
+          [
+            "My commissions depended on the volume of sales or contracts.",
+            false
+          ],
+          [
+            "All box 42 amounts I entered and all my claimed expenses relate to this job.",
+            true
+          ],
+          [
+            "My contract required me to pay my own expenses.",
+            true
+          ],
+          [
+            "I normally had to work away from my employer’s place of business.",
+            false
+          ],
+          [
+            "I kept a completed and signed T2200 from my employer.",
+            true
+          ],
+          [
+            "I received no tax-free travel allowance.",
+            true
+          ],
+          [
+            "If I included a vehicle allowance in income voluntarily, I can show my work costs exceeded it.",
+            false
+          ],
+          [
+            "If I claimed accounting fees, I paid a reasonable amount for help preparing and filing my return.",
+            true
+          ]
+        ]
       }
     },
     "foreignIncome": {
@@ -5724,7 +5765,7 @@ const preview = {
         ]
       },
       "rentalCcaConditionsQuestion": {
-        "lead": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.",
+        "lead": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.",
         "parts": [
           [
             "CCA cannot create or increase a rental loss.",
@@ -5735,11 +5776,19 @@ const preview = {
             false
           ],
           [
-            "If I claim depreciation, my rentals can use one limit.",
+            "My rentals can use one CCA limit.",
             true
           ],
           [
-            "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
+            "If you charge separately to lease equipment, check whether it needs a separate limit.",
+            false
+          ],
+          [
+            "If it does or you’re unsure, leave the whole CCA claim blank.",
+            false
+          ],
+          [
+            "Keep reporting all rental and leasing income and expenses.",
             false
           ],
           [
@@ -5751,11 +5800,11 @@ const preview = {
             false
           ],
           [
-            "I included every sale and all additions in each class with a sale.",
+            "I entered only the rental share of property I own in each class.",
             true
           ],
           [
-            "I excluded land from depreciation and left out vehicles and leasehold interests.",
+            "I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.",
             true
           ],
           [
@@ -5767,19 +5816,35 @@ const preview = {
             true
           ],
           [
-            "I confirmed the rental share of each opening balance, including any adjustment for investment tax credits.",
+            "I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed.",
             true
           ],
           [
-            "I used zero only for a new class or a confirmed zero balance.",
+            "I still owned property in each class at the end of 2025.",
             true
           ],
           [
-            "I counted everything left in each class at year-end, even fully depreciated items.",
+            "If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.",
+            false
+          ],
+          [
+            "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
             true
           ],
           [
-            "I kept buildings in separate classes where required.",
+            "Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036.",
+            false
+          ],
+          [
+            "A claim can affect your principal residence exemption and can make you report a change of use.",
+            false
+          ],
+          [
+            "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim.",
+            true
+          ],
+          [
+            "If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
             true
           ],
           [
@@ -5807,18 +5872,6 @@ const preview = {
             true
           ],
           [
-            "If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it.",
-            true
-          ],
-          [
-            "I entered its confirmed cost in additions.",
-            true
-          ],
-          [
-            "Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.",
-            false
-          ],
-          [
             "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
             true
           ],
@@ -5839,11 +5892,11 @@ const preview = {
             true
           ],
           [
-            "If unfinished work does not meet this test in a class with a sale, answer no.",
-            true
+            "If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim.",
+            false
           ],
           [
-            "Keep the sale and ask the CRA how to report the work.",
+            "Leave out work that was not complete and less than 90% rented by the end of 2025.",
             false
           ],
           [
@@ -5857,63 +5910,39 @@ const preview = {
         ]
       },
       "rentalCcaConditionsQuestion.opening": {
-        "lead": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.",
+        "lead": "Confirm each statement that applies. You can leave the CCA claim blank and still get an estimate.",
         "parts": [
           [
-            "CCA cannot create or increase a rental loss.",
+            "I used the building’s class and its confirmed rental-only opening balance, adjusted for any investment tax credits.",
+            true
+          ],
+          [
+            "I still owned it on December 31, 2025.",
+            true
+          ],
+          [
+            "I used the ordinary rate for this class and counted eligible costs only once.",
+            true
+          ],
+          [
+            "If I lived in this property, I checked the home and change-of-use rules before claiming.",
+            true
+          ],
+          [
+            "My rentals can use one CCA limit.",
+            true
+          ],
+          [
+            "If you charge separately to lease equipment, check whether it needs a separate limit.",
             false
           ],
           [
-            "BrightTax limits the total claim to combined net rental income before CCA.",
+            "If it does or you’re unsure, leave the whole CCA claim blank.",
             false
           ],
           [
-            "If I claim depreciation, my rentals can use one limit.",
-            true
-          ],
-          [
-            "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
+            "Keep reporting all rental and leasing income and expenses.",
             false
-          ],
-          [
-            "My tax year covers all of 2025.",
-            true
-          ],
-          [
-            "Buying a property or starting to rent it during the year does not shorten my tax year.",
-            false
-          ],
-          [
-            "I included every sale and all additions in each class with a sale.",
-            true
-          ],
-          [
-            "I excluded land from depreciation and left out vehicles and leasehold interests.",
-            true
-          ],
-          [
-            "I checked the classes in Guide T4036 or Guide T4002, Chapter 4.",
-            true
-          ],
-          [
-            "I did not also deduct these costs as expenses.",
-            true
-          ],
-          [
-            "I confirmed the rental share of each opening balance, including any adjustment for investment tax credits.",
-            true
-          ],
-          [
-            "I used zero only for a new class or a confirmed zero balance.",
-            true
-          ],
-          [
-            "I counted everything left in each class at year-end, even fully depreciated items.",
-            true
-          ],
-          [
-            "I kept buildings in separate classes where required.",
-            true
           ]
         ]
       },
@@ -6112,6 +6141,1393 @@ const preview = {
             "Property taxes cover the time the property was available for rent.",
             true,
             "expenses.propertyTaxes"
+          ]
+        ]
+      },
+      "rentalCcaConditionsQuestion.11.example": {
+        "lead": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.",
+        "parts": [
+          [
+            "I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered.",
+            true
+          ],
+          [
+            "BrightTax will not split these amounts again.",
+            false
+          ],
+          [
+            "CCA cannot create or increase a rental loss.",
+            false
+          ],
+          [
+            "BrightTax limits the total claim to combined net rental income before CCA.",
+            false
+          ],
+          [
+            "If I claim depreciation, my rentals can use one limit.",
+            true
+          ],
+          [
+            "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
+            false
+          ],
+          [
+            "My tax year covers all of 2025.",
+            true
+          ],
+          [
+            "Buying a property or starting to rent it during the year does not shorten my tax year.",
+            false
+          ],
+          [
+            "I included every sale and all additions in each class with a sale.",
+            true
+          ],
+          [
+            "I excluded land from depreciation and left out vehicles and leasehold interests.",
+            true
+          ],
+          [
+            "I checked the classes in Guide T4036 or Guide T4002, Chapter 4.",
+            true
+          ],
+          [
+            "I did not also deduct these costs as expenses.",
+            true
+          ],
+          [
+            "I confirmed the rental share of each opening balance, including any adjustment for investment tax credits.",
+            true
+          ],
+          [
+            "I used zero only for a new class or a confirmed zero balance.",
+            true
+          ],
+          [
+            "I counted everything left in each class at year-end, even fully depreciated items.",
+            true
+          ],
+          [
+            "I kept buildings in separate classes where required.",
+            true
+          ],
+          [
+            "I still owned something at year-end in each class I entered without a sale.",
+            true
+          ],
+          [
+            "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
+            true
+          ],
+          [
+            "Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036.",
+            false
+          ],
+          [
+            "A claim can affect your principal residence exemption and can make you report a change of use.",
+            false
+          ],
+          [
+            "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim.",
+            true
+          ],
+          [
+            "If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
+            true
+          ]
+        ]
+      },
+      "rentalConditionsQuestion.shared0": {
+        "lead": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.",
+        "parts": [
+          [
+            "I entered my ownership percentage for this group of Canadian rentals.",
+            true
+          ],
+          [
+            "I used the same share for income and losses.",
+            true
+          ],
+          [
+            "I entered the rent and other income for all owners.",
+            true
+          ],
+          [
+            "For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.",
+            false
+          ],
+          [
+            "I held the rental property to earn a profit.",
+            true
+          ],
+          [
+            "I left out payments just for sharing household costs with family or roommates.",
+            true
+          ],
+          [
+            "I provided at most basic services such as heat, light, parking or laundry facilities.",
+            true
+          ],
+          [
+            "I did not run a rental business or offer tenants extra services such as cleaning, security or meals.",
+            true
+          ],
+          [
+            "I entered all my 2025 rentals, grouped by owners and ownership percentages.",
+            true
+          ],
+          [
+            "I used one of these methods.",
+            true
+          ],
+          [
+            "Accrual counts income when earned and expenses when incurred.",
+            false
+          ],
+          [
+            "Cash counts income when received and expenses when paid.",
+            false
+          ],
+          [
+            "A postdated cheque held as security counts when payable.",
+            false
+          ],
+          [
+            "Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end.",
+            false
+          ],
+          [
+            "It must give almost the same net result as accrual.",
+            false
+          ],
+          [
+            "I reported rent in money under gross rents.",
+            true
+          ],
+          [
+            "I used line 8230 for other rental income, including rent in goods or services.",
+            true
+          ],
+          [
+            "I included any rent recovered in 2025 after an earlier write-off.",
+            true
+          ],
+          [
+            "If I claimed uncollectible rent, I used accrual.",
+            true
+          ],
+          [
+            "I included the rent in income for 2025 or an earlier year, or it was deemed included.",
+            true
+          ],
+          [
+            "I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.",
+            true
+          ],
+          [
+            "For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.",
+            true
+          ],
+          [
+            "I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent.",
+            true
+          ],
+          [
+            "I did not reduce gross rents.",
+            true
+          ],
+          [
+            "I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.",
+            false
+          ],
+          [
+            "If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270).",
+            true
+          ],
+          [
+            "I left it out of the building’s capital cost.",
+            true
+          ],
+          [
+            "I used fair market value for any goods, services or crop shares received as rent.",
+            true,
+            "otherIncome"
+          ],
+          [
+            "I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.",
+            true,
+            "otherIncome"
+          ],
+          [
+            "I entered full expenses before personal use.",
+            true,
+            "expenses"
+          ],
+          [
+            "I counted each cost once and entered any personal share separately.",
+            true,
+            "expenses"
+          ],
+          [
+            "After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.",
+            true,
+            "expenses"
+          ],
+          [
+            "Current expenses usually recur or restore the property.",
+            false,
+            "expenses"
+          ],
+          [
+            "A new appliance or an improvement beyond the original condition is usually a capital cost.",
+            false,
+            "expenses"
+          ],
+          [
+            "I excluded capital costs except for eligible disability-related changes I chose to deduct.",
+            true,
+            "expenses"
+          ],
+          [
+            "I excluded land transfer taxes, penalties on tax assessments and the value of my own work.",
+            true,
+            "expenses"
+          ],
+          [
+            "I applied the timing rules in Guide T4036 to any prepaid expenses.",
+            true,
+            "expenses"
+          ],
+          [
+            "I did not deduct them twice.",
+            true,
+            "expenses"
+          ],
+          [
+            "For any construction or renovation, I followed Guide T4036.",
+            true,
+            "expenses"
+          ],
+          [
+            "I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.",
+            true,
+            "expenses"
+          ],
+          [
+            "I did not use vacant land interest or property taxes to create or increase a loss on that land.",
+            true,
+            "expenses"
+          ],
+          [
+            "I am not claiming a loss caused by charging someone I know less than I would charge another tenant.",
+            true,
+            "expenses"
+          ],
+          [
+            "Advertising covers rental ads or fees for finding tenants.",
+            false,
+            "expenses.advertising"
+          ],
+          [
+            "Insurance includes only the premiums for coverage in 2025.",
+            true,
+            "expenses.insurance"
+          ],
+          [
+            "I claimed only eligible interest and bank charges.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I left out loan principal and did not deduct interest for personal use.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.",
+            false,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I used only the allowable share of any loan fees, such as mortgage application and guarantee fees.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "Usually this is 20% a year for five years, reduced for a short fiscal period.",
+            false,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I checked the rules in Guide T4036 for any early repayment or fees deductible in full.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I did not also claim rental interest on line 22100.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "Office expenses are small supplies such as stationery.",
+            false,
+            "expenses.office"
+          ],
+          [
+            "I excluded equipment and furniture.",
+            true,
+            "expenses.office"
+          ],
+          [
+            "Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.",
+            false,
+            "expenses.professionalFees"
+          ],
+          [
+            "I excluded legal fees for buying the property.",
+            true,
+            "expenses.professionalFees"
+          ],
+          [
+            "Management fees are for managing the property, collecting rent or finding tenants.",
+            false,
+            "expenses.management"
+          ],
+          [
+            "Repairs cover labour and materials for minor repairs or maintenance.",
+            false,
+            "expenses.repairs"
+          ],
+          [
+            "In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.",
+            true,
+            "expenses.repairs"
+          ],
+          [
+            "Wages and benefits are for rental employees and can include eligible employer contributions.",
+            false,
+            "expenses.salaries"
+          ],
+          [
+            "Property taxes cover the time the property was available for rent.",
+            true,
+            "expenses.propertyTaxes"
+          ],
+          [
+            "Travel covers reasonable costs of getting to the property.",
+            false,
+            "expenses.travel"
+          ],
+          [
+            "I excluded meals, lodging and motor vehicle expenses.",
+            true,
+            "expenses.travel"
+          ],
+          [
+            "If I have one rental property, it is in my area.",
+            true,
+            "expenses.travel"
+          ],
+          [
+            "I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.",
+            true,
+            "expenses.travel"
+          ],
+          [
+            "If I have multiple properties, they are at two or more sites away from my home.",
+            true,
+            "expenses.travel"
+          ],
+          [
+            "In that case I can also count trips to collect rent, supervise repairs or manage them.",
+            false,
+            "expenses.travel"
+          ],
+          [
+            "My rental agreement makes me responsible for the utilities I included.",
+            true,
+            "expenses.utilities"
+          ],
+          [
+            "I used Other expenses for eligible deductions with no separate expense line on Form T776.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "I left out amounts entered elsewhere.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "For landscaping I used the amount paid in 2025.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "For condo fees I used only current costs.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "I checked the allowable share of any lease cancellation or phone costs.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "I excluded the basic home phone rate and the cost of buying a phone.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.",
+            true,
+            "personalPortion"
+          ]
+        ]
+      },
+      "rentalConditionsQuestion.shared1": {
+        "lead": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.",
+        "parts": [
+          [
+            "I entered my ownership percentage for this group of Canadian rentals.",
+            true
+          ],
+          [
+            "I used the same share for income and losses.",
+            true
+          ],
+          [
+            "I entered the rent and other income for all owners.",
+            true
+          ],
+          [
+            "For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.",
+            false
+          ],
+          [
+            "On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share.",
+            true
+          ],
+          [
+            "I excluded loan principal and personal costs.",
+            true
+          ],
+          [
+            "I left these costs out of the shared expenses.",
+            true
+          ],
+          [
+            "I did not claim them anywhere else, including line 22100.",
+            true
+          ],
+          [
+            "I held the rental property to earn a profit.",
+            true
+          ],
+          [
+            "I left out payments just for sharing household costs with family or roommates.",
+            true
+          ],
+          [
+            "I provided at most basic services such as heat, light, parking or laundry facilities.",
+            true
+          ],
+          [
+            "I did not run a rental business or offer tenants extra services such as cleaning, security or meals.",
+            true
+          ],
+          [
+            "I entered all my 2025 rentals, grouped by owners and ownership percentages.",
+            true
+          ],
+          [
+            "I used one of these methods.",
+            true
+          ],
+          [
+            "Accrual counts income when earned and expenses when incurred.",
+            false
+          ],
+          [
+            "Cash counts income when received and expenses when paid.",
+            false
+          ],
+          [
+            "A postdated cheque held as security counts when payable.",
+            false
+          ],
+          [
+            "Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end.",
+            false
+          ],
+          [
+            "It must give almost the same net result as accrual.",
+            false
+          ],
+          [
+            "I reported rent in money under gross rents.",
+            true
+          ],
+          [
+            "I used line 8230 for other rental income, including rent in goods or services.",
+            true
+          ],
+          [
+            "I included any rent recovered in 2025 after an earlier write-off.",
+            true
+          ],
+          [
+            "If I claimed uncollectible rent, I used accrual.",
+            true
+          ],
+          [
+            "I included the rent in income for 2025 or an earlier year, or it was deemed included.",
+            true
+          ],
+          [
+            "I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.",
+            true
+          ],
+          [
+            "For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.",
+            true
+          ],
+          [
+            "I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent.",
+            true
+          ],
+          [
+            "I did not reduce gross rents.",
+            true
+          ],
+          [
+            "I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.",
+            false
+          ],
+          [
+            "If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270).",
+            true
+          ],
+          [
+            "I left it out of the building’s capital cost.",
+            true
+          ],
+          [
+            "I used fair market value for any goods, services or crop shares received as rent.",
+            true,
+            "otherIncome"
+          ],
+          [
+            "I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.",
+            true,
+            "otherIncome"
+          ],
+          [
+            "I entered full expenses before personal use.",
+            true,
+            "expenses"
+          ],
+          [
+            "I counted each cost once and entered any personal share separately.",
+            true,
+            "expenses"
+          ],
+          [
+            "After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.",
+            true,
+            "expenses"
+          ],
+          [
+            "Current expenses usually recur or restore the property.",
+            false,
+            "expenses"
+          ],
+          [
+            "A new appliance or an improvement beyond the original condition is usually a capital cost.",
+            false,
+            "expenses"
+          ],
+          [
+            "I excluded capital costs except for eligible disability-related changes I chose to deduct.",
+            true,
+            "expenses"
+          ],
+          [
+            "I excluded land transfer taxes, penalties on tax assessments and the value of my own work.",
+            true,
+            "expenses"
+          ],
+          [
+            "I applied the timing rules in Guide T4036 to any prepaid expenses.",
+            true,
+            "expenses"
+          ],
+          [
+            "I did not deduct them twice.",
+            true,
+            "expenses"
+          ],
+          [
+            "For any construction or renovation, I followed Guide T4036.",
+            true,
+            "expenses"
+          ],
+          [
+            "I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.",
+            true,
+            "expenses"
+          ],
+          [
+            "I did not use vacant land interest or property taxes to create or increase a loss on that land.",
+            true,
+            "expenses"
+          ],
+          [
+            "I am not claiming a loss caused by charging someone I know less than I would charge another tenant.",
+            true,
+            "expenses"
+          ],
+          [
+            "Advertising covers rental ads or fees for finding tenants.",
+            false,
+            "expenses.advertising"
+          ],
+          [
+            "Insurance includes only the premiums for coverage in 2025.",
+            true,
+            "expenses.insurance"
+          ],
+          [
+            "I claimed only eligible interest and bank charges.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I left out loan principal and did not deduct interest for personal use.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.",
+            false,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I used only the allowable share of any loan fees, such as mortgage application and guarantee fees.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "Usually this is 20% a year for five years, reduced for a short fiscal period.",
+            false,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I checked the rules in Guide T4036 for any early repayment or fees deductible in full.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I did not also claim rental interest on line 22100.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "Office expenses are small supplies such as stationery.",
+            false,
+            "expenses.office"
+          ],
+          [
+            "I excluded equipment and furniture.",
+            true,
+            "expenses.office"
+          ],
+          [
+            "Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.",
+            false,
+            "expenses.professionalFees"
+          ],
+          [
+            "I excluded legal fees for buying the property.",
+            true,
+            "expenses.professionalFees"
+          ],
+          [
+            "Management fees are for managing the property, collecting rent or finding tenants.",
+            false,
+            "expenses.management"
+          ],
+          [
+            "Repairs cover labour and materials for minor repairs or maintenance.",
+            false,
+            "expenses.repairs"
+          ],
+          [
+            "In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.",
+            true,
+            "expenses.repairs"
+          ],
+          [
+            "Wages and benefits are for rental employees and can include eligible employer contributions.",
+            false,
+            "expenses.salaries"
+          ],
+          [
+            "Property taxes cover the time the property was available for rent.",
+            true,
+            "expenses.propertyTaxes"
+          ],
+          [
+            "Travel covers reasonable costs of getting to the property.",
+            false,
+            "expenses.travel"
+          ],
+          [
+            "I excluded meals, lodging and motor vehicle expenses.",
+            true,
+            "expenses.travel"
+          ],
+          [
+            "If I have one rental property, it is in my area.",
+            true,
+            "expenses.travel"
+          ],
+          [
+            "I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.",
+            true,
+            "expenses.travel"
+          ],
+          [
+            "If I have multiple properties, they are at two or more sites away from my home.",
+            true,
+            "expenses.travel"
+          ],
+          [
+            "In that case I can also count trips to collect rent, supervise repairs or manage them.",
+            false,
+            "expenses.travel"
+          ],
+          [
+            "My rental agreement makes me responsible for the utilities I included.",
+            true,
+            "expenses.utilities"
+          ],
+          [
+            "I used Other expenses for eligible deductions with no separate expense line on Form T776.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "I left out amounts entered elsewhere.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "For landscaping I used the amount paid in 2025.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "For condo fees I used only current costs.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "I checked the allowable share of any lease cancellation or phone costs.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "I excluded the basic home phone rate and the cost of buying a phone.",
+            true,
+            "expenses.other"
+          ],
+          [
+            "I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.",
+            true,
+            "personalPortion"
+          ]
+        ]
+      },
+      "rentalCcaConditionsQuestion.true.true": {
+        "lead": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.",
+        "parts": [
+          [
+            "I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered.",
+            true
+          ],
+          [
+            "BrightTax will not split these amounts again.",
+            false
+          ],
+          [
+            "CCA cannot create or increase a rental loss.",
+            false
+          ],
+          [
+            "BrightTax limits the total claim to combined net rental income before CCA.",
+            false
+          ],
+          [
+            "If I claim depreciation, my rentals can use one limit.",
+            true
+          ],
+          [
+            "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
+            false
+          ],
+          [
+            "My tax year covers all of 2025.",
+            true
+          ],
+          [
+            "Buying a property or starting to rent it during the year does not shorten my tax year.",
+            false
+          ],
+          [
+            "I included every sale and all additions in each class with a sale.",
+            true
+          ],
+          [
+            "I excluded land from depreciation and left out vehicles and leasehold interests.",
+            true
+          ],
+          [
+            "I checked the classes in Guide T4036 or Guide T4002, Chapter 4.",
+            true
+          ],
+          [
+            "I did not also deduct these costs as expenses.",
+            true
+          ],
+          [
+            "I confirmed the rental share of each opening balance, including any adjustment for investment tax credits.",
+            true
+          ],
+          [
+            "I used zero only for a new class or a confirmed zero balance.",
+            true
+          ],
+          [
+            "I counted everything left in each class at year-end, even fully depreciated items.",
+            true
+          ],
+          [
+            "I kept buildings in separate classes where required.",
+            true
+          ],
+          [
+            "I grouped equipment by class.",
+            true
+          ],
+          [
+            "I did not choose a separate class for any of it.",
+            true
+          ],
+          [
+            "I bought the items or paid for the eligible improvements in 2025.",
+            true
+          ],
+          [
+            "For purchases, the seller was independent of me.",
+            true
+          ],
+          [
+            "A previous landlord can have claimed CCA.",
+            false
+          ],
+          [
+            "For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.",
+            true
+          ],
+          [
+            "If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it.",
+            true
+          ],
+          [
+            "I entered its confirmed cost in additions.",
+            true
+          ],
+          [
+            "Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.",
+            false
+          ],
+          [
+            "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
+            true
+          ],
+          [
+            "I left out my own labour.",
+            true
+          ],
+          [
+            "I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.",
+            true
+          ],
+          [
+            "I entered buildings and improvements complete or at least 90% rented by the end of 2025.",
+            true
+          ],
+          [
+            "I checked improvements separately.",
+            true
+          ],
+          [
+            "If unfinished work does not meet this test in a class with a sale, answer no.",
+            false
+          ],
+          [
+            "Keep the sale and ask the CRA how to report the work.",
+            false
+          ],
+          [
+            "If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.",
+            true
+          ],
+          [
+            "I first used each equipment purchase to earn rent in 2025.",
+            true
+          ]
+        ]
+      },
+      "rentalCcaConditionsQuestion.true.false": {
+        "lead": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.",
+        "parts": [
+          [
+            "I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered.",
+            true
+          ],
+          [
+            "BrightTax will not split these amounts again.",
+            false
+          ],
+          [
+            "CCA cannot create or increase a rental loss.",
+            false
+          ],
+          [
+            "BrightTax limits the total claim to combined net rental income before CCA.",
+            false
+          ],
+          [
+            "My rentals can use one CCA limit.",
+            true
+          ],
+          [
+            "If you charge separately to lease equipment, check whether it needs a separate limit.",
+            false
+          ],
+          [
+            "If it does or you’re unsure, leave the whole CCA claim blank.",
+            false
+          ],
+          [
+            "Keep reporting all rental and leasing income and expenses.",
+            false
+          ],
+          [
+            "My tax year covers all of 2025.",
+            true
+          ],
+          [
+            "Buying a property or starting to rent it during the year does not shorten my tax year.",
+            false
+          ],
+          [
+            "I entered only the rental share of property I own in each class.",
+            true
+          ],
+          [
+            "I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.",
+            true
+          ],
+          [
+            "I checked the classes in Guide T4036 or Guide T4002, Chapter 4.",
+            true
+          ],
+          [
+            "I did not also deduct these costs as expenses.",
+            true
+          ],
+          [
+            "I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed.",
+            true
+          ],
+          [
+            "I still owned property in each class at the end of 2025.",
+            true
+          ],
+          [
+            "If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.",
+            false
+          ],
+          [
+            "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
+            true
+          ],
+          [
+            "Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036.",
+            false
+          ],
+          [
+            "A claim can affect your principal residence exemption and can make you report a change of use.",
+            false
+          ],
+          [
+            "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim.",
+            true
+          ],
+          [
+            "If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
+            true
+          ],
+          [
+            "I grouped equipment by class.",
+            true
+          ],
+          [
+            "I did not choose a separate class for any of it.",
+            true
+          ],
+          [
+            "I bought the items or paid for the eligible improvements in 2025.",
+            true
+          ],
+          [
+            "For purchases, the seller was independent of me.",
+            true
+          ],
+          [
+            "A previous landlord can have claimed CCA.",
+            false
+          ],
+          [
+            "For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.",
+            true
+          ],
+          [
+            "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
+            true
+          ],
+          [
+            "I left out my own labour.",
+            true
+          ],
+          [
+            "I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.",
+            true
+          ],
+          [
+            "I entered buildings and improvements complete or at least 90% rented by the end of 2025.",
+            true
+          ],
+          [
+            "I checked improvements separately.",
+            true
+          ],
+          [
+            "If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim.",
+            false
+          ],
+          [
+            "Leave out work that was not complete and less than 90% rented by the end of 2025.",
+            false
+          ],
+          [
+            "If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.",
+            true
+          ],
+          [
+            "I first used each equipment purchase to earn rent in 2025.",
+            true
+          ]
+        ]
+      },
+      "rentalCcaConditionsQuestion.false.true": {
+        "lead": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.",
+        "parts": [
+          [
+            "CCA cannot create or increase a rental loss.",
+            false
+          ],
+          [
+            "BrightTax limits the total claim to combined net rental income before CCA.",
+            false
+          ],
+          [
+            "If I claim depreciation, my rentals can use one limit.",
+            true
+          ],
+          [
+            "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
+            false
+          ],
+          [
+            "My tax year covers all of 2025.",
+            true
+          ],
+          [
+            "Buying a property or starting to rent it during the year does not shorten my tax year.",
+            false
+          ],
+          [
+            "I included every sale and all additions in each class with a sale.",
+            true
+          ],
+          [
+            "I excluded land from depreciation and left out vehicles and leasehold interests.",
+            true
+          ],
+          [
+            "I checked the classes in Guide T4036 or Guide T4002, Chapter 4.",
+            true
+          ],
+          [
+            "I did not also deduct these costs as expenses.",
+            true
+          ],
+          [
+            "I confirmed the rental share of each opening balance, including any adjustment for investment tax credits.",
+            true
+          ],
+          [
+            "I used zero only for a new class or a confirmed zero balance.",
+            true
+          ],
+          [
+            "I counted everything left in each class at year-end, even fully depreciated items.",
+            true
+          ],
+          [
+            "I kept buildings in separate classes where required.",
+            true
+          ],
+          [
+            "I grouped equipment by class.",
+            true
+          ],
+          [
+            "I did not choose a separate class for any of it.",
+            true
+          ],
+          [
+            "I bought the items or paid for the eligible improvements in 2025.",
+            true
+          ],
+          [
+            "For purchases, the seller was independent of me.",
+            true
+          ],
+          [
+            "A previous landlord can have claimed CCA.",
+            false
+          ],
+          [
+            "For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.",
+            true
+          ],
+          [
+            "If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it.",
+            true
+          ],
+          [
+            "I entered its confirmed cost in additions.",
+            true
+          ],
+          [
+            "Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.",
+            false
+          ],
+          [
+            "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
+            true
+          ],
+          [
+            "I left out my own labour.",
+            true
+          ],
+          [
+            "I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.",
+            true
+          ],
+          [
+            "I entered buildings and improvements complete or at least 90% rented by the end of 2025.",
+            true
+          ],
+          [
+            "I checked improvements separately.",
+            true
+          ],
+          [
+            "If unfinished work does not meet this test in a class with a sale, answer no.",
+            false
+          ],
+          [
+            "Keep the sale and ask the CRA how to report the work.",
+            false
+          ],
+          [
+            "If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.",
+            true
+          ],
+          [
+            "I first used each equipment purchase to earn rent in 2025.",
+            true
+          ]
+        ]
+      },
+      "rentalCcaConditionsQuestion.false.false": {
+        "lead": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.",
+        "parts": [
+          [
+            "CCA cannot create or increase a rental loss.",
+            false
+          ],
+          [
+            "BrightTax limits the total claim to combined net rental income before CCA.",
+            false
+          ],
+          [
+            "My rentals can use one CCA limit.",
+            true
+          ],
+          [
+            "If you charge separately to lease equipment, check whether it needs a separate limit.",
+            false
+          ],
+          [
+            "If it does or you’re unsure, leave the whole CCA claim blank.",
+            false
+          ],
+          [
+            "Keep reporting all rental and leasing income and expenses.",
+            false
+          ],
+          [
+            "My tax year covers all of 2025.",
+            true
+          ],
+          [
+            "Buying a property or starting to rent it during the year does not shorten my tax year.",
+            false
+          ],
+          [
+            "I entered only the rental share of property I own in each class.",
+            true
+          ],
+          [
+            "I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.",
+            true
+          ],
+          [
+            "I checked the classes in Guide T4036 or Guide T4002, Chapter 4.",
+            true
+          ],
+          [
+            "I did not also deduct these costs as expenses.",
+            true
+          ],
+          [
+            "I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed.",
+            true
+          ],
+          [
+            "I still owned property in each class at the end of 2025.",
+            true
+          ],
+          [
+            "If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.",
+            false
+          ],
+          [
+            "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
+            true
+          ],
+          [
+            "Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036.",
+            false
+          ],
+          [
+            "A claim can affect your principal residence exemption and can make you report a change of use.",
+            false
+          ],
+          [
+            "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim.",
+            true
+          ],
+          [
+            "If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
+            true
+          ],
+          [
+            "I grouped equipment by class.",
+            true
+          ],
+          [
+            "I did not choose a separate class for any of it.",
+            true
+          ],
+          [
+            "I bought the items or paid for the eligible improvements in 2025.",
+            true
+          ],
+          [
+            "For purchases, the seller was independent of me.",
+            true
+          ],
+          [
+            "A previous landlord can have claimed CCA.",
+            false
+          ],
+          [
+            "For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.",
+            true
+          ],
+          [
+            "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
+            true
+          ],
+          [
+            "I left out my own labour.",
+            true
+          ],
+          [
+            "I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.",
+            true
+          ],
+          [
+            "I entered buildings and improvements complete or at least 90% rented by the end of 2025.",
+            true
+          ],
+          [
+            "I checked improvements separately.",
+            true
+          ],
+          [
+            "If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim.",
+            false
+          ],
+          [
+            "Leave out work that was not complete and less than 90% rented by the end of 2025.",
+            false
+          ],
+          [
+            "If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.",
+            true
+          ],
+          [
+            "I first used each equipment purchase to earn rent in 2025.",
+            true
           ]
         ]
       },
@@ -7814,7 +9230,88 @@ const preview = {
           ]
         ]
       },
-      "selfEmploymentConditionsQuestion.example": {
+      "selfEmploymentConditionsQuestion.2.example": {
+        "lead": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.",
+        "parts": [
+          [
+            "I am the sole owner of one unincorporated business.",
+            true
+          ],
+          [
+            "I intend to earn a profit and have evidence of that.",
+            true
+          ],
+          [
+            "I counted income when earned and costs when incurred, even if payment came later.",
+            true
+          ],
+          [
+            "I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.",
+            true
+          ],
+          [
+            "I left out sales of equipment used in the business.",
+            true
+          ],
+          [
+            "I accounted for work in progress under Guide T4002, Chapter 2.",
+            true
+          ],
+          [
+            "I used line 8230 for other business income, including any bad debts recovered.",
+            true
+          ],
+          [
+            "I first applied any assistance against related costs as Guide T4002 requires.",
+            true
+          ],
+          [
+            "I counted each cost once.",
+            true
+          ],
+          [
+            "I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.",
+            true
+          ],
+          [
+            "I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.",
+            true
+          ],
+          [
+            "I reduced costs by any related rebates, grants or assistance.",
+            true
+          ],
+          [
+            "I applied the rules for any prepaid expenses.",
+            true
+          ],
+          [
+            "I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.",
+            true
+          ],
+          [
+            "I kept all vehicle costs in the vehicle section and home workspace costs in Part 7.",
+            true
+          ],
+          [
+            "Elsewhere I entered only the business share.",
+            true
+          ],
+          [
+            "Office costs are small items such as stamps.",
+            false
+          ],
+          [
+            "I left out furniture and equipment.",
+            true
+          ],
+          [
+            "I used the supplies to provide goods or services.",
+            true
+          ]
+        ]
+      },
+      "selfEmploymentConditionsQuestion.10.example": {
         "lead": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.",
         "parts": [
           [
@@ -7883,6 +9380,40 @@ const preview = {
           ],
           [
             "Rent was for property used in the business outside my home.",
+            true
+          ]
+        ]
+      },
+      "lateT4aConditionsQuestion.business": {
+        "lead": "Are these statements true? Answer no if any is false or you are unsure.",
+        "parts": [
+          [
+            "I had no activity in this business in 2025.",
+            true
+          ],
+          [
+            "I reported the full amount of my T4A box 048 fees in an earlier year.",
+            true
+          ],
+          [
+            "I checked the amount I reported earlier against my previous returns.",
+            true
+          ]
+        ]
+      },
+      "lateT4aConditionsQuestion.commission": {
+        "lead": "Are these statements true? Answer no if any is false or you are unsure.",
+        "parts": [
+          [
+            "I had no activity in this business in 2025.",
+            true
+          ],
+          [
+            "I reported the full amount of my T4A box 020 commissions in an earlier year.",
+            true
+          ],
+          [
+            "I checked the amount I reported earlier against my previous returns.",
             true
           ]
         ]
@@ -8095,6 +9626,127 @@ const preview = {
           ],
           [
             "I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
+            true
+          ]
+        ]
+      },
+      "businessCcaConditionsQuestion.example": {
+        "lead": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. Report sales even if you claim no depreciation.",
+        "parts": [
+          [
+            "I checked the classes in Guide T4002.",
+            true
+          ],
+          [
+            "I owned the equipment and kept its cost out of other expenses.",
+            true
+          ],
+          [
+            "For each class with a sale, trade-in or scrapped item, I included the whole class.",
+            true
+          ],
+          [
+            "I used everything in it only for this business.",
+            true
+          ],
+          [
+            "I included no vehicles, buildings, land, quota or goodwill in these classes.",
+            true
+          ],
+          [
+            "I did not file an election to put any of it in a separate class.",
+            true
+          ],
+          [
+            "My business ran from January 1 to December 31, 2025.",
+            true
+          ],
+          [
+            "Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class.",
+            true
+          ],
+          [
+            "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
+            false
+          ],
+          [
+            "I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025.",
+            true
+          ],
+          [
+            "I used zero only for a new or fully depreciated class or a confirmed zero balance.",
+            true
+          ],
+          [
+            "If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.",
+            true
+          ],
+          [
+            "I counted everything I still owned at year-end, including fully depreciated items.",
+            true
+          ],
+          [
+            "I entered every item I sold, traded in or scrapped in these classes, even if I got nothing.",
+            true
+          ],
+          [
+            "I used its capital cost before depreciation.",
+            true
+          ],
+          [
+            "For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later.",
+            true
+          ],
+          [
+            "I use the same cost before depreciation to work out any gain on Schedule 3.",
+            true
+          ],
+          [
+            "I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls.",
+            true
+          ],
+          [
+            "If I sold to another relative or connected business, I charged what the item was worth on the open market.",
+            true
+          ],
+          [
+            "For each sale I entered the full price before fees or loan payments, including any amount due after 2025.",
+            true
+          ],
+          [
+            "I left out any GST/HST or PST I charged the buyer.",
+            true
+          ],
+          [
+            "I counted selling costs only once.",
+            true
+          ],
+          [
+            "For any trade-in, I used the dealer allowance for the old item and the full cost of the new one.",
+            true
+          ],
+          [
+            "The allowance was about what the old item was worth.",
+            false
+          ],
+          [
+            "None of these sales included land, a building, quota or goodwill.",
+            true
+          ],
+          [
+            "None of these disposals involved a gift, insurance payment, foreclosure or repossession.",
+            true
+          ],
+          [
+            "I used no special rules for transferring or replacing property.",
+            true
+          ],
+          [
+            "I am not putting off any gain or recapture, including through a reserve for unpaid amounts.",
+            true
+          ],
+          [
+            "I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.",
             true
           ]
         ]
@@ -10816,34 +12468,24 @@ const preview = {
         ]
       }
     },
-    "rdspRepayment": {
-      "RDSP_REPAYMENT": {
-        "lead": "Enter the RDSP income you repaid in 2025. Leave this blank if you repaid none.",
+    "farming": {
+      "lateT4aConditionsQuestion.farming": {
+        "lead": "Are these statements true? Answer no if any is false or you are unsure.",
         "parts": [
           [
-            "Are both statements true?",
-            false
-          ],
-          [
-            "Answer no if you are unsure.",
-            false
-          ],
-          [
-            "I included this amount in RDSP income on my 2025 return or an earlier return.",
+            "I had no activity on this farm in 2025.",
             true
           ],
           [
-            "I counted only what I paid back.",
+            "I reported the full amount of my T4A box 048 fees in an earlier year.",
             true
           ],
           [
-            "I left out any grants or bonds the plan returned to the government.",
-            false
+            "I checked the amount I reported earlier against my previous returns.",
+            true
           ]
         ]
-      }
-    },
-    "farming": {
+      },
       "agriConditions.cash": {
         "lead": "Are these statements true for your farm? Answer no if any is false or you are unsure.",
         "parts": [
@@ -10925,239 +12567,574 @@ const preview = {
           ],
           [
             "I included all my T4A box 048 fees once, before GST/HST.",
-            true
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "I put any farm contract work on 9601, farm trucking on 9611, machine rentals on 9614, pay for feeding other people's livestock in Total A and other farm work with no separate line on 9600.",
-            true
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "I kept payments with a program code and disaster or business risk payments off 9540.",
-            true
+            true,
+            [
+              "income.9540"
+            ]
           ],
           [
             "I left crop insurance off 9544.",
-            true
+            true,
+            [
+              "income.9544"
+            ]
           ],
           [
             "I included any AgriStability advances only once.",
-            true
+            true,
+            [
+              "income.9544"
+            ]
           ],
           [
             "My contract work was a side activity of this farm.",
-            true
+            true,
+            [
+              "income.9601"
+            ]
           ],
           [
             "I put any machine rentals on 9614.",
-            true
+            true,
+            [
+              "income.9601"
+            ]
           ],
           [
             "I included only taxable farm patronage dividends.",
-            true
+            true,
+            [
+              "income.9605"
+            ]
           ],
           [
             "I checked any tax-deferred shares.",
-            true
+            true,
+            [
+              "income.9605"
+            ]
           ],
           [
             "I included only incidental farm account interest on 9607.",
-            true
+            true,
+            [
+              "income.9607"
+            ]
           ],
           [
             "I kept it out of other interest income.",
-            true
+            true,
+            [
+              "income.9607"
+            ]
           ],
           [
             "I checked any sales of soil, sand, gravel or stone for a depletion allowance.",
-            true
+            true,
+            [
+              "income.9610"
+            ]
           ],
           [
             "I am not claiming one.",
-            true
+            true,
+            [
+              "income.9610"
+            ]
           ],
           [
             "I included only trucking related to my farm.",
-            true
+            true,
+            [
+              "income.9611"
+            ]
           ],
           [
             "I included the sales of goods bought for resale on 9612 and left them out of Total A.",
-            true
+            true,
+            [
+              "income.9612"
+            ]
           ],
           [
             "I checked the income part of any surface leases.",
-            true
+            true,
+            [
+              "income.9613"
+            ]
           ],
           [
             "I left out capital payments and checked whether I must report a gain.",
-            true
+            true,
+            [
+              "income.9613"
+            ]
           ],
           [
             "I used 9614 only for renting out farm machinery.",
-            true
+            true,
+            [
+              "income.9614"
+            ]
           ],
           [
             "I used 9600 only for other farm income with no separate line.",
-            true
+            true,
+            [
+              "income.9600"
+            ]
           ],
           [
             "I included any insurance for damage to depreciable property only if I spent it all on repairs in a reasonable time.",
-            true
+            true,
+            [
+              "income.9600"
+            ]
           ],
           [
             "I left out rebates already deducted from an expense or asset cost.",
-            true
+            true,
+            [
+              "income.9574",
+              "income.9575"
+            ]
           ],
           [
             "I left recapture to BrightTax.",
-            true
+            true,
+            [
+              "income.9574",
+              "income.9575"
+            ]
           ],
           [
             "I valued any stock under Guide RC4060, including any horses or designated cattle.",
-            true
+            true,
+            [
+              "inventory"
+            ]
           ],
           [
             "I claimed reasonable farm costs once, after any GST/HST I claimed back.",
-            true
+            true,
+            [
+              "homeOffice",
+              "expenses.9960",
+              "expenses.9661",
+              "expenses.9662",
+              "expenses.9663",
+              "expenses.9665",
+              "expenses.9713",
+              "expenses.9714",
+              "expenses.9764",
+              "expenses.9799",
+              "expenses.9801",
+              "expenses.9802",
+              "expenses.9815",
+              "expenses.9822",
+              "expenses.9836",
+              "expenses.9953",
+              "expenses.9760",
+              "expenses.9765",
+              "expenses.9792",
+              "expenses.9795",
+              "expenses.9796",
+              "expenses.9798",
+              "expenses.9804",
+              "expenses.9805",
+              "expenses.9807",
+              "expenses.9808",
+              "expenses.9809",
+              "expenses.9810",
+              "expenses.9811",
+              "expenses.9816",
+              "expenses.9820",
+              "expenses.9821",
+              "expenses.9823",
+              "expenses.9824",
+              "expenses.9825",
+              "expenses.9826",
+              "expenses.9827",
+              "expenses.9937",
+              "expenses.9938",
+              "expenses.9896"
+            ]
           ],
           [
             "I left out capital purchases and improvements.",
-            true
+            true,
+            [
+              "homeOffice",
+              "expenses.9960",
+              "expenses.9661",
+              "expenses.9662",
+              "expenses.9663",
+              "expenses.9665",
+              "expenses.9713",
+              "expenses.9714",
+              "expenses.9764",
+              "expenses.9799",
+              "expenses.9801",
+              "expenses.9802",
+              "expenses.9815",
+              "expenses.9822",
+              "expenses.9836",
+              "expenses.9953",
+              "expenses.9760",
+              "expenses.9765",
+              "expenses.9792",
+              "expenses.9795",
+              "expenses.9796",
+              "expenses.9798",
+              "expenses.9804",
+              "expenses.9805",
+              "expenses.9807",
+              "expenses.9808",
+              "expenses.9809",
+              "expenses.9810",
+              "expenses.9811",
+              "expenses.9816",
+              "expenses.9820",
+              "expenses.9821",
+              "expenses.9823",
+              "expenses.9824",
+              "expenses.9825",
+              "expenses.9826",
+              "expenses.9827",
+              "expenses.9937",
+              "expenses.9938",
+              "expenses.9896"
+            ]
           ],
           [
             "I kept any farm machinery separate from road vehicles.",
-            true
+            true,
+            [
+              "homeOffice",
+              "expenses.9960",
+              "expenses.9661",
+              "expenses.9662",
+              "expenses.9663",
+              "expenses.9665",
+              "expenses.9713",
+              "expenses.9714",
+              "expenses.9764",
+              "expenses.9799",
+              "expenses.9801",
+              "expenses.9802",
+              "expenses.9815",
+              "expenses.9822",
+              "expenses.9836",
+              "expenses.9953",
+              "expenses.9760",
+              "expenses.9765",
+              "expenses.9792",
+              "expenses.9795",
+              "expenses.9796",
+              "expenses.9798",
+              "expenses.9804",
+              "expenses.9805",
+              "expenses.9807",
+              "expenses.9808",
+              "expenses.9809",
+              "expenses.9810",
+              "expenses.9811",
+              "expenses.9816",
+              "expenses.9820",
+              "expenses.9821",
+              "expenses.9823",
+              "expenses.9824",
+              "expenses.9825",
+              "expenses.9826",
+              "expenses.9827",
+              "expenses.9937",
+              "expenses.9938",
+              "expenses.9896"
+            ]
           ],
           [
             "I entered only the farm share of expenses outside the vehicle section.",
-            true
+            true,
+            [
+              "homeOffice",
+              "expenses.9960",
+              "expenses.9661",
+              "expenses.9662",
+              "expenses.9663",
+              "expenses.9665",
+              "expenses.9713",
+              "expenses.9714",
+              "expenses.9764",
+              "expenses.9799",
+              "expenses.9801",
+              "expenses.9802",
+              "expenses.9815",
+              "expenses.9822",
+              "expenses.9836",
+              "expenses.9953",
+              "expenses.9760",
+              "expenses.9765",
+              "expenses.9792",
+              "expenses.9795",
+              "expenses.9796",
+              "expenses.9798",
+              "expenses.9804",
+              "expenses.9805",
+              "expenses.9807",
+              "expenses.9808",
+              "expenses.9809",
+              "expenses.9810",
+              "expenses.9811",
+              "expenses.9816",
+              "expenses.9820",
+              "expenses.9821",
+              "expenses.9823",
+              "expenses.9824",
+              "expenses.9825",
+              "expenses.9826",
+              "expenses.9827",
+              "expenses.9937",
+              "expenses.9938",
+              "expenses.9896"
+            ]
           ],
           [
             "I used 9665 only for crop, production or hail insurance premiums.",
-            true
+            true,
+            [
+              "expenses.9665"
+            ]
           ],
           [
             "I used 9953 for any private livestock premiums.",
-            true
+            true,
+            [
+              "expenses.9665"
+            ]
           ],
           [
             "I left out my own pay.",
-            true
+            true,
+            [
+              "expenses.9815"
+            ]
           ],
           [
             "I put any pay for related employees on 9816.",
-            true
+            true,
+            [
+              "expenses.9815"
+            ]
           ],
           [
             "I did not claim payroll deductions twice.",
-            true
+            true,
+            [
+              "expenses.9815"
+            ]
           ],
           [
             "On 9836 I left out penalties, fines, salespeople’s commissions and costs after the point of sale.",
-            true
+            true,
+            [
+              "expenses.9836"
+            ]
           ],
           [
             "On 9953 I included only private insurance for allowable commodities.",
-            true
+            true,
+            [
+              "expenses.9953"
+            ]
           ],
           [
             "I put any hail premiums on 9665.",
-            true
+            true,
+            [
+              "expenses.9953"
+            ]
           ],
           [
             "On 9765 I excluded passenger vehicles and any leases treated as purchases.",
-            true
+            true,
+            [
+              "expenses.9765"
+            ]
           ],
           [
             "On 9795 I left out my own labour, improvements and farmhouse repairs.",
-            true
+            true,
+            [
+              "expenses.9795"
+            ]
           ],
           [
             "I checked eligible land work paid for under Guide RC4060.",
-            true
+            true,
+            [
+              "expenses.9796"
+            ]
           ],
           [
             "I excluded rented-out land, paved roads and capital equipment.",
-            true
+            true,
+            [
+              "expenses.9796"
+            ]
           ],
           [
             "I separated any itemized allowable costs from contract work.",
-            true
+            true,
+            [
+              "expenses.9798"
+            ]
           ],
           [
             "I left out custom feeding.",
-            true
+            true,
+            [
+              "expenses.9798"
+            ]
           ],
           [
             "I checked the limits for any life or health insurance.",
-            true
+            true,
+            [
+              "expenses.9804"
+            ]
           ],
           [
             "I did not also claim these premiums as medical expenses.",
-            true
+            true,
+            [
+              "expenses.9804"
+            ]
           ],
           [
             "On 9805 I excluded principal, vehicle interest and personal borrowing.",
-            true
+            true,
+            [
+              "expenses.9805"
+            ]
           ],
           [
             "I checked any limit for vacant land and left out interest on money borrowed to pay overdue income taxes.",
-            true
+            true,
+            [
+              "expenses.9805"
+            ]
           ],
           [
             "I excluded dues for clubs mainly for dining, recreation or sports.",
-            true
+            true,
+            [
+              "expenses.9807"
+            ]
           ],
           [
             "I left out office equipment and furniture.",
-            true
+            true,
+            [
+              "expenses.9808"
+            ]
           ],
           [
             "I left out fees for capital purchases and for income tax, CPP or EI objections and appeals.",
-            true
+            true,
+            [
+              "expenses.9809"
+            ]
           ],
           [
             "I left out payments on land drainage loans.",
-            true
+            true,
+            [
+              "expenses.9810"
+            ]
           ],
           [
             "I kept records of reasonable wages actually paid for necessary work.",
-            true
+            true,
+            [
+              "expenses.9816"
+            ]
           ],
           [
             "I left out my own pay and board for related employees.",
-            true
+            true,
+            [
+              "expenses.9816"
+            ]
           ],
           [
             "I did not claim payroll deductions twice.",
-            true
+            true,
+            [
+              "expenses.9816"
+            ]
           ],
           [
             "Each small tool cost less than $500.00.",
-            true
+            true,
+            [
+              "expenses.9820"
+            ]
           ],
           [
             "I did not also claim depreciation on it.",
-            true
+            true,
+            [
+              "expenses.9820"
+            ]
           ],
           [
             "I left out any basic monthly charge for my home phone.",
-            true
+            true,
+            [
+              "expenses.9824"
+            ]
           ],
           [
             "I kept purchases for resale out of Total C.",
-            true
+            true,
+            [
+              "expenses.9827"
+            ]
           ],
           [
             "I checked the limits on my other expenses on 9896.",
-            true
+            true,
+            [
+              "expenses.9896"
+            ]
           ],
           [
             "I left home costs and terminal losses to BrightTax.",
-            true
+            true,
+            [
+              "expenses.9896"
+            ]
           ],
           [
             "Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
-            true
+            true,
+            [
+              "homeOffice"
+            ]
           ]
         ]
       },
@@ -11242,239 +13219,574 @@ const preview = {
           ],
           [
             "My T4A box 048 fees were for this farm.",
-            true
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "I included all fees earned in 2025 before GST/HST, even if unpaid.",
-            true
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "I left out any fees I reported in an earlier year.",
-            true
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "I kept payments with a program code and disaster or business risk payments off 9540.",
-            true
+            true,
+            [
+              "income.9540"
+            ]
           ],
           [
             "I left crop insurance off 9544.",
-            true
+            true,
+            [
+              "income.9544"
+            ]
           ],
           [
             "I included any AgriStability advances only once.",
-            true
+            true,
+            [
+              "income.9544"
+            ]
           ],
           [
             "My contract work was a side activity of this farm.",
-            true
+            true,
+            [
+              "income.9601"
+            ]
           ],
           [
             "I put any machine rentals on 9614.",
-            true
+            true,
+            [
+              "income.9601"
+            ]
           ],
           [
             "I included only taxable farm patronage dividends.",
-            true
+            true,
+            [
+              "income.9605"
+            ]
           ],
           [
             "I checked any tax-deferred shares.",
-            true
+            true,
+            [
+              "income.9605"
+            ]
           ],
           [
             "I included only incidental farm account interest on 9607.",
-            true
+            true,
+            [
+              "income.9607"
+            ]
           ],
           [
             "I kept it out of other interest income.",
-            true
+            true,
+            [
+              "income.9607"
+            ]
           ],
           [
             "I checked any sales of soil, sand, gravel or stone for a depletion allowance.",
-            true
+            true,
+            [
+              "income.9610"
+            ]
           ],
           [
             "I am not claiming one.",
-            true
+            true,
+            [
+              "income.9610"
+            ]
           ],
           [
             "I included only trucking related to my farm.",
-            true
+            true,
+            [
+              "income.9611"
+            ]
           ],
           [
             "I included the sales of goods bought for resale on 9612 and left them out of Total A.",
-            true
+            true,
+            [
+              "income.9612"
+            ]
           ],
           [
             "I checked the income part of any surface leases.",
-            true
+            true,
+            [
+              "income.9613"
+            ]
           ],
           [
             "I left out capital payments and checked whether I must report a gain.",
-            true
+            true,
+            [
+              "income.9613"
+            ]
           ],
           [
             "I used 9614 only for renting out farm machinery.",
-            true
+            true,
+            [
+              "income.9614"
+            ]
           ],
           [
             "I used 9600 only for other farm income with no separate line.",
-            true
+            true,
+            [
+              "income.9600"
+            ]
           ],
           [
             "I included any insurance for damage to depreciable property only if I spent it all on repairs in a reasonable time.",
-            true
+            true,
+            [
+              "income.9600"
+            ]
           ],
           [
             "I left out rebates already deducted from an expense or asset cost.",
-            true
+            true,
+            [
+              "income.9574",
+              "income.9575"
+            ]
           ],
           [
             "I left recapture to BrightTax.",
-            true
+            true,
+            [
+              "income.9574",
+              "income.9575"
+            ]
           ],
           [
             "I claimed reasonable farm costs once, after any GST/HST I claimed back.",
-            true
+            true,
+            [
+              "homeOffice",
+              "expenses.9960",
+              "expenses.9661",
+              "expenses.9662",
+              "expenses.9663",
+              "expenses.9665",
+              "expenses.9713",
+              "expenses.9714",
+              "expenses.9764",
+              "expenses.9799",
+              "expenses.9801",
+              "expenses.9802",
+              "expenses.9815",
+              "expenses.9822",
+              "expenses.9836",
+              "expenses.9953",
+              "expenses.9760",
+              "expenses.9765",
+              "expenses.9792",
+              "expenses.9795",
+              "expenses.9796",
+              "expenses.9798",
+              "expenses.9804",
+              "expenses.9805",
+              "expenses.9807",
+              "expenses.9808",
+              "expenses.9809",
+              "expenses.9810",
+              "expenses.9811",
+              "expenses.9816",
+              "expenses.9820",
+              "expenses.9821",
+              "expenses.9823",
+              "expenses.9824",
+              "expenses.9825",
+              "expenses.9826",
+              "expenses.9827",
+              "expenses.9937",
+              "expenses.9938",
+              "expenses.9896"
+            ]
           ],
           [
             "I left out capital purchases and improvements.",
-            true
+            true,
+            [
+              "homeOffice",
+              "expenses.9960",
+              "expenses.9661",
+              "expenses.9662",
+              "expenses.9663",
+              "expenses.9665",
+              "expenses.9713",
+              "expenses.9714",
+              "expenses.9764",
+              "expenses.9799",
+              "expenses.9801",
+              "expenses.9802",
+              "expenses.9815",
+              "expenses.9822",
+              "expenses.9836",
+              "expenses.9953",
+              "expenses.9760",
+              "expenses.9765",
+              "expenses.9792",
+              "expenses.9795",
+              "expenses.9796",
+              "expenses.9798",
+              "expenses.9804",
+              "expenses.9805",
+              "expenses.9807",
+              "expenses.9808",
+              "expenses.9809",
+              "expenses.9810",
+              "expenses.9811",
+              "expenses.9816",
+              "expenses.9820",
+              "expenses.9821",
+              "expenses.9823",
+              "expenses.9824",
+              "expenses.9825",
+              "expenses.9826",
+              "expenses.9827",
+              "expenses.9937",
+              "expenses.9938",
+              "expenses.9896"
+            ]
           ],
           [
             "I kept any farm machinery separate from road vehicles.",
-            true
+            true,
+            [
+              "homeOffice",
+              "expenses.9960",
+              "expenses.9661",
+              "expenses.9662",
+              "expenses.9663",
+              "expenses.9665",
+              "expenses.9713",
+              "expenses.9714",
+              "expenses.9764",
+              "expenses.9799",
+              "expenses.9801",
+              "expenses.9802",
+              "expenses.9815",
+              "expenses.9822",
+              "expenses.9836",
+              "expenses.9953",
+              "expenses.9760",
+              "expenses.9765",
+              "expenses.9792",
+              "expenses.9795",
+              "expenses.9796",
+              "expenses.9798",
+              "expenses.9804",
+              "expenses.9805",
+              "expenses.9807",
+              "expenses.9808",
+              "expenses.9809",
+              "expenses.9810",
+              "expenses.9811",
+              "expenses.9816",
+              "expenses.9820",
+              "expenses.9821",
+              "expenses.9823",
+              "expenses.9824",
+              "expenses.9825",
+              "expenses.9826",
+              "expenses.9827",
+              "expenses.9937",
+              "expenses.9938",
+              "expenses.9896"
+            ]
           ],
           [
             "I entered only the farm share of expenses outside the vehicle section.",
-            true
+            true,
+            [
+              "homeOffice",
+              "expenses.9960",
+              "expenses.9661",
+              "expenses.9662",
+              "expenses.9663",
+              "expenses.9665",
+              "expenses.9713",
+              "expenses.9714",
+              "expenses.9764",
+              "expenses.9799",
+              "expenses.9801",
+              "expenses.9802",
+              "expenses.9815",
+              "expenses.9822",
+              "expenses.9836",
+              "expenses.9953",
+              "expenses.9760",
+              "expenses.9765",
+              "expenses.9792",
+              "expenses.9795",
+              "expenses.9796",
+              "expenses.9798",
+              "expenses.9804",
+              "expenses.9805",
+              "expenses.9807",
+              "expenses.9808",
+              "expenses.9809",
+              "expenses.9810",
+              "expenses.9811",
+              "expenses.9816",
+              "expenses.9820",
+              "expenses.9821",
+              "expenses.9823",
+              "expenses.9824",
+              "expenses.9825",
+              "expenses.9826",
+              "expenses.9827",
+              "expenses.9937",
+              "expenses.9938",
+              "expenses.9896"
+            ]
           ],
           [
             "I used 9665 only for crop, production or hail insurance premiums.",
-            true
+            true,
+            [
+              "expenses.9665"
+            ]
           ],
           [
             "I used 9953 for any private livestock premiums.",
-            true
+            true,
+            [
+              "expenses.9665"
+            ]
           ],
           [
             "I left out my own pay.",
-            true
+            true,
+            [
+              "expenses.9815"
+            ]
           ],
           [
             "I put any pay for related employees on 9816.",
-            true
+            true,
+            [
+              "expenses.9815"
+            ]
           ],
           [
             "I did not claim payroll deductions twice.",
-            true
+            true,
+            [
+              "expenses.9815"
+            ]
           ],
           [
             "On 9836 I left out penalties, fines, salespeople’s commissions and costs after the point of sale.",
-            true
+            true,
+            [
+              "expenses.9836"
+            ]
           ],
           [
             "On 9953 I included only private insurance for allowable commodities.",
-            true
+            true,
+            [
+              "expenses.9953"
+            ]
           ],
           [
             "I put any hail premiums on 9665.",
-            true
+            true,
+            [
+              "expenses.9953"
+            ]
           ],
           [
             "On 9765 I excluded passenger vehicles and any leases treated as purchases.",
-            true
+            true,
+            [
+              "expenses.9765"
+            ]
           ],
           [
             "On 9795 I left out my own labour, improvements and farmhouse repairs.",
-            true
+            true,
+            [
+              "expenses.9795"
+            ]
           ],
           [
             "I checked eligible land work paid for under Guide RC4060.",
-            true
+            true,
+            [
+              "expenses.9796"
+            ]
           ],
           [
             "I excluded rented-out land, paved roads and capital equipment.",
-            true
+            true,
+            [
+              "expenses.9796"
+            ]
           ],
           [
             "I separated any itemized allowable costs from contract work.",
-            true
+            true,
+            [
+              "expenses.9798"
+            ]
           ],
           [
             "I left out custom feeding.",
-            true
+            true,
+            [
+              "expenses.9798"
+            ]
           ],
           [
             "I checked the limits for any life or health insurance.",
-            true
+            true,
+            [
+              "expenses.9804"
+            ]
           ],
           [
             "I did not also claim these premiums as medical expenses.",
-            true
+            true,
+            [
+              "expenses.9804"
+            ]
           ],
           [
             "On 9805 I excluded principal, vehicle interest and personal borrowing.",
-            true
+            true,
+            [
+              "expenses.9805"
+            ]
           ],
           [
             "I checked any limit for vacant land and left out interest on money borrowed to pay overdue income taxes.",
-            true
+            true,
+            [
+              "expenses.9805"
+            ]
           ],
           [
             "I excluded dues for clubs mainly for dining, recreation or sports.",
-            true
+            true,
+            [
+              "expenses.9807"
+            ]
           ],
           [
             "I left out office equipment and furniture.",
-            true
+            true,
+            [
+              "expenses.9808"
+            ]
           ],
           [
             "I left out fees for capital purchases and for income tax, CPP or EI objections and appeals.",
-            true
+            true,
+            [
+              "expenses.9809"
+            ]
           ],
           [
             "I left out payments on land drainage loans.",
-            true
+            true,
+            [
+              "expenses.9810"
+            ]
           ],
           [
             "I kept records of reasonable wages actually paid for necessary work.",
-            true
+            true,
+            [
+              "expenses.9816"
+            ]
           ],
           [
             "I left out my own pay and board for related employees.",
-            true
+            true,
+            [
+              "expenses.9816"
+            ]
           ],
           [
             "I did not claim payroll deductions twice.",
-            true
+            true,
+            [
+              "expenses.9816"
+            ]
           ],
           [
             "Each small tool cost less than $500.00.",
-            true
+            true,
+            [
+              "expenses.9820"
+            ]
           ],
           [
             "I did not also claim depreciation on it.",
-            true
+            true,
+            [
+              "expenses.9820"
+            ]
           ],
           [
             "I left out any basic monthly charge for my home phone.",
-            true
+            true,
+            [
+              "expenses.9824"
+            ]
           ],
           [
             "I kept purchases for resale out of Total C.",
-            true
+            true,
+            [
+              "expenses.9827"
+            ]
           ],
           [
             "I checked the limits on my other expenses on 9896.",
-            true
+            true,
+            [
+              "expenses.9896"
+            ]
           ],
           [
             "I left home costs and terminal losses to BrightTax.",
-            true
+            true,
+            [
+              "expenses.9896"
+            ]
           ],
           [
             "Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
-            true
+            true,
+            [
+              "homeOffice"
+            ]
           ]
         ]
       },
@@ -11814,6 +14126,33 @@ const preview = {
           [
             "I used 9790 only for other eligible costs with no separate line. I applied the limits in Guide T4002 first.",
             true
+          ]
+        ]
+      }
+    },
+    "rdspRepayment": {
+      "RDSP_REPAYMENT": {
+        "lead": "Enter the RDSP income you repaid in 2025. Leave this blank if you repaid none.",
+        "parts": [
+          [
+            "Are both statements true?",
+            false
+          ],
+          [
+            "Answer no if you are unsure.",
+            false
+          ],
+          [
+            "I included this amount in RDSP income on my 2025 return or an earlier return.",
+            true
+          ],
+          [
+            "I counted only what I paid back.",
+            true
+          ],
+          [
+            "I left out any grants or bonds the plan returned to the government.",
+            false
           ]
         ]
       }
@@ -12525,6 +14864,73 @@ const preview = {
       ]
     }
   },
+  "employmentCosts": {
+    "Everyone": [
+      "legalFees",
+      "accountingFees",
+      "advertising",
+      "meals",
+      "entertainment",
+      "lodging",
+      "parking",
+      "officeSupplies",
+      "otherExpenses",
+      "vehicle",
+      "homeOffice"
+    ],
+    "Contract and T2200": [
+      "advertising",
+      "meals",
+      "entertainment",
+      "lodging",
+      "parking",
+      "officeSupplies",
+      "otherExpenses",
+      "vehicle",
+      "homeOffice"
+    ],
+    "Legal or accounting fees": [
+      "legalFees",
+      "accountingFees"
+    ],
+    "Advertising and promotion": [
+      "advertising"
+    ],
+    "Travel meals": [
+      "meals"
+    ],
+    "Client entertainment": [
+      "entertainment"
+    ],
+    "Work travel": [
+      "meals",
+      "lodging",
+      "parking",
+      "vehicle"
+    ],
+    "Lodging": [
+      "lodging"
+    ],
+    "Vehicle": [
+      "vehicle"
+    ],
+    "Parking": [
+      "parking"
+    ],
+    "Office supplies": [
+      "officeSupplies"
+    ],
+    "Other expenses": [
+      "otherExpenses"
+    ],
+    "Home office eligibility": [
+      "homeOffice"
+    ],
+    "Home office amounts": [
+      "homeOffice"
+    ]
+  },
+  "programStop": "Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing.",
   "farmGroups": {
     "income": {
       "crops": [
@@ -12922,7 +15328,12 @@ const preview = {
       "cca"
     ],
     "employmentExpenses": [
+      "method",
       "legalFees",
+      "accountingFees",
+      "advertising",
+      "meals",
+      "entertainment",
       "vehicle",
       "lodging",
       "parking",
@@ -13007,7 +15418,7 @@ const preview = {
     },
     {
       "title": "Work deductions",
-      "when": "extraPay extraClaims deferredSecurityOptions",
+      "when": "extraPay extraClaims deferredSecurityOptions optionBoxes",
       "ids": [
         "securityOptions"
       ]
@@ -13253,7 +15664,7 @@ const preview = {
     },
     {
       "title": "Disability savings",
-      "when": "extraBenefits extraSavings rdspRepayment",
+      "when": "extraBenefits extraSavings rdspRepayment rdspBox",
       "ids": [
         "rdspIncome"
       ]
@@ -15151,7 +17562,8 @@ const preview = {
       "EMPLOYMENT_EXPENSE_GROUPS.Office supplies": "I had to provide supplies such as postage, stationery or ink. I used them directly and only for work. I excluded clothing and equipment.\nIf someone paid for supplies for me, the payment was included in my income.",
       "EMPLOYMENT_EXPENSE_GROUPS.Other expenses": "If I included calls or a cell plan, I claimed only work long-distance calls and a reasonable work share of a reasonably priced basic cell plan. I can prove the work minutes or data and their cost.\nIf I included phone expenses, I excluded basic landline charges, cell connection and licence fees, and equipment purchases, leases and interest.\nIf I included outside office rent, I had to rent the office for work. Any rent paid for me was included in my income.\nIf I included paid help, I had to pay an assistant or substitute who was my employee. I included only their salary and my share of CPP or QPP, EI and PPIP. Any salary paid for me was included in my income.\nOnly for the commission method — If I included annual licence fees, I needed the licence to do my work. If I included bonding or liability insurance premiums or medical underwriting fees, I paid them for this job.\nOnly for the commission method — If I included training, it kept up or improved skills or qualifications I use in this job, and the cost was reasonable. I excluded personal courses and any course counting toward a degree, diploma, professional qualification or similar certificate. I also excluded any other course that gave me a new skill or qualification. A course required each year to keep my licence is allowed.\nIf I included work fares such as air, train or bus tickets, I normally had to work away from my employer’s premises or in different places. I excluded commuting and received no tax-free travel allowance for these fares.",
       "EMPLOYMENT_EXPENSE_GROUPS.Home office eligibility": "My employer required me to work at home, in writing or verbally, or I chose to under a formal telework arrangement with my employer. My costs relate directly to my work.\nI worked at home more than 50% of my working time for at least four consecutive weeks, or I used the space only for employment and regularly and continually met people there in person for work.",
-      "EMPLOYMENT_EXPENSE_GROUPS.Home office amounts": "For the qualifying periods I included electricity, heat, water and reasonable monthly home Internet access. I counted only utilities from condo fees.\nFor maintenance I counted only eligible costs such as cleaning or minor repairs. I excluded work on unrelated rooms. Any rent is for the home I live in.\nI included property taxes and home insurance only for the commission method. I excluded mortgage payments and interest, improvements, furniture, electronics, Internet setup and modem or router rental.\nI divided my share of the work area by the total finished area, including halls, bathrooms and kitchen. For a work-only room I used that percentage.\nFor common space I also multiplied by weekly work hours divided by 168. The T777 example uses 40 ÷ 168 × 12% to give 2.9%.\nI entered a percentage from 0 to 100 with up to two decimals. It applies to all my home costs. Answer no for upkeep of the work space alone or if any cost needs a different share.\nI entered only this job’s income from lines 10100 and 10400, including related tips and occasional earnings. I entered its deductions from lines 20700 and 21200. All my T777 line 15 costs relate to this job. BrightTax adds them itself."
+      "EMPLOYMENT_EXPENSE_GROUPS.Home office amounts": "For the qualifying periods I included electricity, heat, water and reasonable monthly home Internet access. I counted only utilities from condo fees.\nFor maintenance I counted only eligible costs such as cleaning or minor repairs. I excluded work on unrelated rooms. Any rent is for the home I live in.\nI included property taxes and home insurance only for the commission method. I excluded mortgage payments and interest, improvements, furniture, electronics, Internet setup and modem or router rental.\nI divided my share of the work area by the total finished area, including halls, bathrooms and kitchen. For a work-only room I used that percentage.\nFor common space I also multiplied by weekly work hours divided by 168. The T777 example uses 40 ÷ 168 × 12% to give 2.9%.\nI entered a percentage from 0 to 100 with up to two decimals. It applies to all my home costs. Answer no for upkeep of the work space alone or if any cost needs a different share.\nI entered only this job’s income from lines 10100 and 10400, including related tips and occasional earnings. I entered its deductions from lines 20700 and 21200. All my T777 line 15 costs relate to this job. BrightTax adds them itself.",
+      "EMPLOYMENT_EXPENSE_GROUPS.Commission method": "I sold goods or negotiated contracts for one employer. My commissions depended on the volume of sales or contracts.\nAll box 42 amounts I entered and all my claimed expenses relate to this job.\nMy contract required me to pay my own expenses. I normally had to work away from my employer’s place of business.\nI kept a completed and signed T2200 from my employer.\nI received no tax-free travel allowance. If I included a vehicle allowance in income voluntarily, I can show my work costs exceeded it.\nIf I claimed accounting fees, I paid a reasonable amount for help preparing and filing my return."
     },
     "fhsa": {
       "FHSA_ENTRY_QUESTIONS.openedFirstIn2025": "Did you open your first FHSA in 2025? Answer yes even if you made no contribution. This records the tick in Schedule 15 box 68930.",
@@ -15399,9 +17811,16 @@ const preview = {
       "rentalCcaFieldHelp.8.class": "Class 8 includes freestanding appliances such as stoves and fridges, furniture, phones and tools costing $500.00 or more each. Central heating such as a furnace, plumbing and wiring generally go in the building's class.",
       "rentalCcaFieldHelp.8.openingUcc": "For property you already rented before 2025, enter the confirmed rental-only opening balance in BrightTax. Use the rental-only closing balance from Area A, column 21 of your 2024 T776 if available. If that column is blank because you never claimed CCA, check the opening balance before entering it. If use was mixed or changed, leave out this class unless you confirmed the rental-only balance separately. Never enter a pre-2025 cost as a 2025 addition.",
       "rentalCcaFieldHelp.8.additions": "Enter only the rental part of equipment bought in 2025.",
-      "rentalCcaConditionsQuestion": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
-      "rentalCcaConditionsQuestion.opening": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.",
+      "rentalCcaConditionsQuestion": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.\n- If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than 90% rented by the end of 2025.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
+      "rentalCcaConditionsQuestion.opening": "Confirm each statement that applies. You can leave the CCA claim blank and still get an estimate.\n- I used the building’s class and its confirmed rental-only opening balance, adjusted for any investment tax credits. I still owned it on December 31, 2025.\n- I used the ordinary rate for this class and counted eligible costs only once. If I lived in this property, I checked the home and change-of-use rules before claiming.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.",
       "rentalConditionsQuestion.example": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.\n- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.\n- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I provided at most basic services such as heat, light, parking or laundry facilities.\n- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Insurance includes only the premiums for coverage in 2025.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Property taxes cover the time the property was available for rent.",
+      "rentalCcaConditionsQuestion.11.example": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I still owned something at year-end in each class I entered without a sale.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
+      "rentalConditionsQuestion.shared0": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.\n- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.\n- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I provided at most basic services such as heat, light, parking or laundry facilities.\n- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I used fair market value for any goods, services or crop shares received as rent.\n- I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Advertising covers rental ads or fees for finding tenants.\n- Insurance includes only the premiums for coverage in 2025.\n- I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.\n- I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.\n- For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.\n- I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is 20% a year for five years, reduced for a short fiscal period.\n- I checked the rules in Guide T4036 for any early repayment or fees deductible in full.\n- I did not also claim rental interest on line 22100.\n- Office expenses are small supplies such as stationery. I excluded equipment and furniture.\n- Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.\n- I excluded legal fees for buying the property.\n- Management fees are for managing the property, collecting rent or finding tenants.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Wages and benefits are for rental employees and can include eligible employer contributions.\n- Property taxes cover the time the property was available for rent.\n- Travel covers reasonable costs of getting to the property. I excluded meals, lodging and motor vehicle expenses.\n- If I have one rental property, it is in my area. I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.\n- If I have multiple properties, they are at two or more sites away from my home. In that case I can also count trips to collect rent, supervise repairs or manage them.\n- My rental agreement makes me responsible for the utilities I included.\n- I used Other expenses for eligible deductions with no separate expense line on Form T776. I left out amounts entered elsewhere.\n- For landscaping I used the amount paid in 2025. For condo fees I used only current costs.\n- I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.\n- I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.",
+      "rentalConditionsQuestion.shared1": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.\n- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.\n- On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share. I excluded loan principal and personal costs.\n- I left these costs out of the shared expenses. I did not claim them anywhere else, including line 22100.\n- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I provided at most basic services such as heat, light, parking or laundry facilities.\n- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I used fair market value for any goods, services or crop shares received as rent.\n- I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Advertising covers rental ads or fees for finding tenants.\n- Insurance includes only the premiums for coverage in 2025.\n- I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.\n- I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.\n- For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.\n- I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is 20% a year for five years, reduced for a short fiscal period.\n- I checked the rules in Guide T4036 for any early repayment or fees deductible in full.\n- I did not also claim rental interest on line 22100.\n- Office expenses are small supplies such as stationery. I excluded equipment and furniture.\n- Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.\n- I excluded legal fees for buying the property.\n- Management fees are for managing the property, collecting rent or finding tenants.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Wages and benefits are for rental employees and can include eligible employer contributions.\n- Property taxes cover the time the property was available for rent.\n- Travel covers reasonable costs of getting to the property. I excluded meals, lodging and motor vehicle expenses.\n- If I have one rental property, it is in my area. I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.\n- If I have multiple properties, they are at two or more sites away from my home. In that case I can also count trips to collect rent, supervise repairs or manage them.\n- My rental agreement makes me responsible for the utilities I included.\n- I used Other expenses for eligible deductions with no separate expense line on Form T776. I left out amounts entered elsewhere.\n- For landscaping I used the amount paid in 2025. For condo fees I used only current costs.\n- I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.\n- I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.",
+      "rentalCcaConditionsQuestion.true.true": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
+      "rentalCcaConditionsQuestion.true.false": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.\n- I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.\n- If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than 90% rented by the end of 2025.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
+      "rentalCcaConditionsQuestion.false.true": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
+      "rentalCcaConditionsQuestion.false.false": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.\n- If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than 90% rented by the end of 2025.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
       "coOwnerHelp.ownershipPercent": "Enter the percentage of the property you own, for example 50 for half or 33.333333 for one third. Use your share of ownership, not a different split you agreed on. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. Round to six decimal places if needed.",
       "coOwnerHelp.coOwnerExpenses": "Enter only your own extra deductible expenses on line 9945. Leave out anything already in the expenses for all owners or claimed elsewhere. Enter 0.00 if you have none.",
       "rentalSaleHelp.yearAcquired": "Enter the year you became the owner. For a pre-construction purchase, use the year ownership passed to you. For a building you built on your land, use the year you acquired the land. Check how long you owned the finished building separately.",
@@ -15508,7 +17927,10 @@ const preview = {
       "selfEmploymentConditionsQuestion.business": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
       "selfEmploymentConditionsQuestion.commission": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I earned commissions on my own account. I used either cash or accrual consistently for income and costs.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
       "selfEmploymentConditionsQuestion.professional": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I accounted for work in progress under Guide T4002, Chapter 2.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
-      "selfEmploymentConditionsQuestion.example": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I used the supplies to provide goods or services.\n- Rent was for property used in the business outside my home.",
+      "selfEmploymentConditionsQuestion.2.example": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I accounted for work in progress under Guide T4002, Chapter 2.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.",
+      "selfEmploymentConditionsQuestion.10.example": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I used the supplies to provide goods or services.\n- Rent was for property used in the business outside my home.",
+      "lateT4aConditionsQuestion.business": "Are these statements true? Answer no if any is false or you are unsure.\n- I had no activity in this business in 2025.\n- I reported the full amount of my T4A box 048 fees in an earlier year.\n- I checked the amount I reported earlier against my previous returns.",
+      "lateT4aConditionsQuestion.commission": "Are these statements true? Answer no if any is false or you are unsure.\n- I had no activity in this business in 2025.\n- I reported the full amount of my T4A box 020 commissions in an earlier year.\n- I checked the amount I reported earlier against my previous returns.",
       "commissionMethodQuestion": "Do you count commissions when you receive them (cash) or when you earn them (accrual)?",
       "t4aReportedEarlierQuestion": "How much of the fees in box 048 on your 2025 T4A slips did you report in an earlier year? Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure. Do not include fees you earned in an earlier year but did not report. Ask the CRA how to correct that year.",
       "commissionEarlier": "How much of the commissions in box 020 on your 2025 T4A slips did you report in an earlier year? Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure. Do not include commissions you earned in an earlier year but did not report. Ask the CRA how to correct that year."
@@ -15516,6 +17938,7 @@ const preview = {
     "businessCca": {
       "businessCcaConditionsQuestion.full": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form T2125, and the balance shown here for next year will not include it.\n- I own this equipment and use it in my business. I did not also claim its cost as another expense.\n- I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.\n- I did not file an election to put any of it in a separate class.\n- My business ran from January 1 to December 31, 2025.\n- Each opening balance comes from column 19 of Area A on my 2024 Form T2125. I still owned equipment in that class when my 2025 business year ended.\n- I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.\n- My business share of anything I also use personally has not changed.\n- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.\n- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.\n- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
       "businessCcaConditionsQuestion.partial": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form T2125, and the balance shown here for next year will not include it.\n- I own this equipment and use it in my business. I did not also claim its cost as another expense.\n- I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.\n- I did not file an election to put any of it in a separate class.\n- My business started or stopped in 2025. I counted every day it ran in 2025, including the first and last, not the days I owned the equipment. For example, June 1 to December 31 is 214 days.\n- Each opening balance comes from column 19 of Area A on my 2024 Form T2125. I still owned equipment in that class when my 2025 business year ended.\n- I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.\n- My business share of anything I also use personally has not changed.\n- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.\n- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.\n- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
+      "businessCcaConditionsQuestion.example": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. Report sales even if you claim no depreciation.\n- I checked the classes in Guide T4002. I owned the equipment and kept its cost out of other expenses.\n- For each class with a sale, trade-in or scrapped item, I included the whole class. I used everything in it only for this business.\n- I included no vehicles, buildings, land, quota or goodwill in these classes.\n- I did not file an election to put any of it in a separate class.\n- My business ran from January 1 to December 31, 2025.\n- Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025. I used zero only for a new or fully depreciated class or a confirmed zero balance.\n- If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.\n- I counted everything I still owned at year-end, including fully depreciated items.\n- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.\n- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.\n- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.\n- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.\n- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.\n- None of these sales included land, a building, quota or goodwill.\n- None of these disposals involved a gift, insurance payment, foreclosure or repossession.\n- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.\n- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.",
       "businessSaleHelp": "For a farm, use farm depreciation for the whole class. For a business, use one row per class and include every purchase, sale, trade-in and scrapped item in that class.\nClass 8 includes furniture, printers, phones and ordinary tools costing $500.00 or more each. Class 12 includes ordinary tools costing less than $500.00 each and purchased application software. Class 50 includes general-purpose computers and their operating systems.\nUse the class balance from Area A, column 19 of your 2024 Form T2125. If you never claimed depreciation on this class, enter the total cost of everything you owned in it at the start of 2025, after subtracting sales taxes you recovered, rebates and grants. Do this only if you never deducted that cost as an expense, used everything in the class only for this business since you bought it and got rid of nothing in the class before 2025. Otherwise, or if you cannot find the balance, ask the CRA. Do not assume it is zero.\nCount everything you still owned in that class at year-end, even fully depreciated items. If nothing was left, include everything you got rid of.\nFor each item, enter its cost before depreciation. Include buying costs and improvements. Subtract any sales taxes you recovered, rebates and grants.\nUse the full price before fees or loan payments, including amounts due later. Leave out any GST/HST or PST you charged the buyer. Enter selling costs separately. If you got nothing for a scrapped item, enter zero proceeds.\nFor a trade-in, enter the dealer allowance as the old item’s price. Include the full new cost in purchases before the trade-in.\nLeave these sales out of line 8000. BrightTax adds recapture to 8230, terminal losses to 9270 and gains to Schedule 3. Enter only other amounts on those lines.\nIf you are unsure about a sale, answer no to the equipment statements and ask the CRA. You cannot skip a sale by claiming zero depreciation.",
       "businessCcaConditionsQuestion.full.sale": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. Report sales even if you claim no depreciation.\n- I checked the classes in Guide T4002. I owned the equipment and kept its cost out of other expenses.\n- For each class with a sale, trade-in or scrapped item, I included the whole class. I used everything in it only for this business.\n- I included no vehicles, buildings, land, quota or goodwill in these classes.\n- I did not file an election to put any of it in a separate class.\n- My business ran from January 1 to December 31, 2025.\n- Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025. I used zero only for a new or fully depreciated class or a confirmed zero balance.\n- If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.\n- I counted everything I still owned at year-end, including fully depreciated items.\n- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.\n- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.\n- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.\n- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.\n- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.\n- None of these sales included land, a building, quota or goodwill.\n- None of these disposals involved a gift, insurance payment, foreclosure or repossession.\n- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.\n- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.\n- In classes without sales or disposals, I still owned equipment at year-end. I entered only the business share and that share has not changed for older items.\n- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.\n- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.\n- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.\n- I did not receive any of these purchases in a transfer that postponed tax.\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
       "businessCcaConditionsQuestion.partial.sale": "Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. Report sales even if you claim no depreciation.\n- I checked the classes in Guide T4002. I owned the equipment and kept its cost out of other expenses.\n- For each class with a sale, trade-in or scrapped item, I included the whole class. I used everything in it only for this business.\n- I included no vehicles, buildings, land, quota or goodwill in these classes.\n- I did not file an election to put any of it in a separate class.\n- My business started or stopped in 2025. I counted every day it ran in 2025, including the first and last, not the days I owned the equipment. For example, June 1 to December 31 is 214 days.\n- Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025. I used zero only for a new or fully depreciated class or a confirmed zero balance.\n- If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.\n- I counted everything I still owned at year-end, including fully depreciated items.\n- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.\n- For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.\n- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.\n- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.\n- For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.\n- None of these sales included land, a building, quota or goodwill.\n- None of these disposals involved a gift, insurance payment, foreclosure or repossession.\n- I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.\n- I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.\n- In classes without sales or disposals, I still owned equipment at year-end. I entered only the business share and that share has not changed for older items.\n- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.\n- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.\n- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.\n- I did not receive any of these purchases in a transfer that postponed tax.\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications."
@@ -15538,17 +17961,8 @@ const preview = {
       "businessVehicleConditionsQuestion.Class 54 other purchase": "Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, chapters 3 and 4. You can leave out the lease or depreciation claim and keep separate running costs.\n- I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.\n- I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.\n- I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.\n- For running costs, I took off refunds, rebates, grants and other assistance. I left out GST/HST I claimed back. I did not subtract an employer's payments for job trips.\n- I kept purchases, loan principal, improvements, depreciation, lease payments and costs bundled into them out of running costs.\n- My records show the business kilometres and total kilometres driven in this vehicle for the same period. The total includes personal and job trips in it, but no trips in other vehicles.\n- I entered the full running costs before dividing them by use. BrightTax works out the business share.\n- The electricity was for a zero-emission vehicle.\n- Other costs are eligible running expenses with no separate line on Chart A.\n- I entered only business parking fees in full. I left out parking fines.\n- I entered the extra premium for business use in full and kept it out of regular insurance.\n- I left vehicle depreciation and lease costs out of any job claim on Form T777, even if I also drove this vehicle for work.\n- I checked the vehicle definitions in Guide T4002 for the year I bought or leased it. Most cars and station wagons are passenger vehicles.\n- A pickup or van with up to three seats including the driver is outside that group if I used it more than 50% to carry goods or equipment to earn income.\n- A pickup, van or SUV is also outside that group if I used it 90% or more to carry goods, equipment or passengers to earn income. I checked any special rules that apply, including for pickups at remote or special work sites.\n- I still owned the vehicle at the end of my business year. I used it in my business and did not rent it out.\n- I entered amounts for the whole vehicle. BrightTax works out the business share by kilometres. If I share ownership, our combined claims stay within the limit for one owner.\n- My business ran from January 1 to December 31, 2025.\n- My vehicle is outside the passenger vehicle group.\n- I bought the vehicle new or used in 2025 to use in my business, even if I also use it personally. It was ready to use before my business year ended. If I first had it only for personal use, I can leave out this claim.\n- I entered the full price before tax and before any trade-in. For the full cost, I added the sales taxes I paid to that price.\n- I bought it from an unrelated seller in an ordinary sale. No one used a special transfer to defer tax. As far as I know, neither I nor a relative or connected business owned it before.\n- I received no government incentive, grant or rebate on the purchase price. GST/HST credits are covered separately.\n- It is not a taxi, a daily rental vehicle or a freight truck rated over 11788 kg.\n- I took any GST/HST I claimed back on this purchase off the full cost.\n- Class 54: My vehicle is fully electric, hydrogen powered or a plug-in hybrid with a battery of at least 7 kWh. I did not choose to give up Class 54 treatment.",
       "businessVehicleConditionsQuestion.example": "Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9281.\n- I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.\n- I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.\n- I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.\n- I removed any refunds, rebates, grants or other assistance for these costs. I did not subtract an employer's payments for job trips. If I claimed input tax credits on any of these costs, I entered those costs before GST/HST.\n- I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.\n- My records show the business kilometres and total kilometres driven in this vehicle for the same period. The total includes personal and job trips in it, but no trips in other vehicles.\n- I entered the full running costs before dividing them by use. BrightTax works out the business share.\n- Other costs are eligible running expenses with no separate line on Chart A."
     },
-    "minimumTaxCarryover": {
-      "minimumTaxQuestions.available": "How much unused alternative minimum tax do you have from 2018 to 2024?\n- Check your latest CRA notice of assessment or reassessment.\n- Leave this section blank if you did not pay alternative minimum tax for any of those years or have none left. If you paid it and cannot confirm the balance, answer yes to the minimum tax exceptions question.",
-      "minimumTaxQuestions.from2018": "How much of that balance is from 2018?\n- Enter 0.00 if none is from 2018. Check with the CRA if you are unsure.\n- BrightTax uses the 2018 balance first because it expires after 2025. This is a choice.",
-      "minimumTaxQuestions.claimed": "How much do you want to use in 2025?\n- You can claim up to your balance or Part 8 line 11 of Form T691, whichever is less.\n- Enter 0.00 if you owe minimum tax this year or want to save the balance. If unsure, try 0.00 to see your limit.",
-      "minimumTaxQuestions.meetsConditions": "Have you confirmed both your unused balance and how much is from 2018? Answer no if unsure.",
-      "minimumTaxQuestions.minimumTaxCarryingCharges": "How much of your rental expenses was interest or other carrying charges for Form T691?\n- Enter only your share for all your rentals after taking out personal use.\n- Include qualifying charges in lines 8710, 9270 and 9945 of Form T776. Count each charge once.\n- Include interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee.\n- Leave out routine bank account fees, loan principal and depreciation (CCA).\n- Enter 0.00 if none apply. If unsure, leave this blank and check Part 1, line 5 with the CRA."
-    },
-    "rdspRepayment": {
-      "RDSP_REPAYMENT": "Enter the RDSP income you repaid in 2025. Leave this blank if you repaid none.\nAre both statements true? Answer no if you are unsure.\n- I included this amount in RDSP income on my 2025 return or an earlier return.\n- I counted only what I paid back. I left out any grants or bonds the plan returned to the government."
-    },
     "farming": {
+      "lateT4aConditionsQuestion.farming": "Are these statements true? Answer no if any is false or you are unsure.\n- I had no activity on this farm in 2025.\n- I reported the full amount of my T4A box 048 fees in an earlier year.\n- I checked the amount I reported earlier against my previous returns.",
       "farmLossQuestion": "Which describes your farm in 2025? Choose Unsure if you hesitate.\n- Main. I made my living from farming. Any other source of income was secondary.\n- Restricted. I ran the farm to make a profit and can show that. Farming was not my main source of income.\n- Personal. I did not run the farm as a business. For example, the farm had no realistic chance of making a profit now or in the near future.\n- Unsure. I need help deciding which applies.\nA bad year or a side job does not rule out Main. After a bad year, think about how you usually make your living. Do not choose Main if you usually live on another job or business and it took most of your time and effort in 2025. If farming is usually your living but other work took most of your time and effort in 2025, choose Unsure. If you usually live on another job but spend most of your time on the farm, choose Unsure. Review these points each year.\nLook at your own work and income.\nThink about farm income before and after expenses, money invested, cash flow, how much of the work you did, past and possible profit, and what you did to carry out your plans.\nIf unsure, check Chapter 5 of Guide T4002 or ask the CRA. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
       "agriHelp": "Use the 2025 lists on pages 100 to 106 of Guide RC4060. Check each code there. If unsure, ask your program office before continuing.\n- List each commodity sale and each payment with a program code at its full amount. Leave out resales and payments on 9540 or 9544. Include crop insurance, even without an AGR-1. Round each entry to the nearest dollar and copy Total A to 9950.\n- For Total C on 9960, include purchases such as seed, feed and livestock. Include costs after the point of sale on 575, such as freight and elevation after delivery. Count them only once. Round each entry before adding.\n- If you were paid to feed other people's livestock, include that income in Total A under code 243, 246 or 576, not on 9601. Include custom feeding costs in Total C.\n- Include listed program repayments in Total C under the program code. Check AGR-1 boxes 16 and 17 for insurance proceeds and repayments.\n- Use 9544 for business risk and disaster payments, including AgriStability in AGR-1 box 14, interim payments and targeted advances. Use 9540 for other subsidies with no program code. Put repayments for either line, including negative box 14 amounts, on 9896 as positive costs.\n- Leave AgriInvest withdrawals off this form. Enter Fund 2 separately. If box 15 has an amount, answer yes to the other income question and ask the CRA about the debt settlement.\n- Both expense lists count for income tax. Include paid AgriStability fees and the administrative cost share on 9807. Use 9815 for unrelated employees and 9816 for related employees, including a spouse or common-law partner.\n- Enter other lines in cents. BrightTax rounds them to whole dollars. Use separate sections for road vehicles, depreciation and home costs. Leave recapture out of 9575 and terminal losses and home costs out of 9896. BrightTax adds them.",
       "t4aReportedEarlierQuestion": "How much of the fees in box 048 on your 2025 T4A slips did you report in an earlier year? Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure. Do not include fees you earned in an earlier year but did not report. Ask the CRA how to correct that year.",
@@ -15594,6 +18008,16 @@ const preview = {
       "farmingConditionsQuestion.9814": "- I excluded my own pay and unpaid work. Any wages for my children or spouse or common-law partner were reasonable for necessary work, paid, documented and reported on a T4. I excluded board and lodging for my spouse or common-law partner and dependent children.",
       "farmingConditionsQuestion.9820": "- Each tool on 9820 cost less than $500.00. I did not also claim depreciation on it.",
       "farmingConditionsQuestion.9790": "- I used 9790 only for other eligible costs with no separate line. I applied the limits in Guide T4002 first."
+    },
+    "minimumTaxCarryover": {
+      "minimumTaxQuestions.available": "How much unused alternative minimum tax do you have from 2018 to 2024?\n- Check your latest CRA notice of assessment or reassessment.\n- Leave this section blank if you did not pay alternative minimum tax for any of those years or have none left. If you paid it and cannot confirm the balance, answer yes to the minimum tax exceptions question.",
+      "minimumTaxQuestions.from2018": "How much of that balance is from 2018?\n- Enter 0.00 if none is from 2018. Check with the CRA if you are unsure.\n- BrightTax uses the 2018 balance first because it expires after 2025. This is a choice.",
+      "minimumTaxQuestions.claimed": "How much do you want to use in 2025?\n- You can claim up to your balance or Part 8 line 11 of Form T691, whichever is less.\n- Enter 0.00 if you owe minimum tax this year or want to save the balance. If unsure, try 0.00 to see your limit.",
+      "minimumTaxQuestions.meetsConditions": "Have you confirmed both your unused balance and how much is from 2018? Answer no if unsure.",
+      "minimumTaxQuestions.minimumTaxCarryingCharges": "How much of your rental expenses was interest or other carrying charges for Form T691?\n- Enter only your share for all your rentals after taking out personal use.\n- Include qualifying charges in lines 8710, 9270 and 9945 of Form T776. Count each charge once.\n- Include interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee.\n- Leave out routine bank account fees, loan principal and depreciation (CCA).\n- Enter 0.00 if none apply. If unsure, leave this blank and check Part 1, line 5 with the CRA."
+    },
+    "rdspRepayment": {
+      "RDSP_REPAYMENT": "Enter the RDSP income you repaid in 2025. Leave this blank if you repaid none.\nAre both statements true? Answer no if you are unsure.\n- I included this amount in RDSP income on my 2025 return or an earlier return.\n- I counted only what I paid back. I left out any grants or bonds the plan returned to the government."
     },
     "farmCca": {
       "farmCcaHelp": "Use one row per class. If you claimed depreciation before, use the class numbers on your 2024 Form T2042 or T1175. Include all purchases and disposals in that class, even if you claim zero depreciation.\nClass 6 includes frame buildings such as wood-frame barns, as well as log, stucco on frame, galvanized iron or corrugated metal buildings. Include only buildings used to earn farm income. It also includes wood or galvanized steel grain bins, fences and dugouts. Check the CRA class chart for portable buildings, fruit and vegetable storage and greenhouses. Leave out land and your home. Silos are Class 8.\nClass 8 includes drawn combines, drawn balers, drawn swathers, seed drills, cultivators, plows, sprayers, grain loaders, grain dryers and ordinary tools costing $500.00 or more each.\nClass 10 includes tractors, self-propelled combines, self-propelled balers and swathers, trailers and ordinary farm trucks. Check Class 16 for freight trucks rated above 11788 kg. Class 10.1 is a separate class for costlier passenger vehicles, including some pickups. Those go in the vehicle section.\nClass 12 includes ordinary tools costing less than $500.00 each and purchased software other than operating systems. Leave out subscriptions and tools already on line 9820.\nClass 16 here covers freight trucks rated above 11788 kg and acquired after December 6, 1991.\nClass 50 includes general-purpose computers and their operating systems. Leave out network equipment and equipment used mainly to control machinery or communications.\nFor Classes 8, 12 and 50, use this section if you used everything in the class only for the farm.\nThe opening balance is in Area A, column 19 of your 2024 form. If you cannot find it, ask whoever prepared your return. Enter zero only if that form shows zero, the class was fully depreciated or you owned nothing in it before 2025.\nIf you owned something in the class before 2025 but never claimed depreciation on it, do not enter zero. If you disposed of nothing in the class, you can leave it out. Otherwise enter the total cost of everything you owned in it at the start of 2025, after subtracting sales taxes you recovered, rebates and grants. Do this only if you never deducted that cost as an expense, used everything in the class only for the farm since you bought it and got rid of nothing in the class before 2025. If not, ask the CRA for the opening balance.\nWhen deciding whether anything was left at year-end, count everything you still owned in the class. Include fully depreciated items and any truck or pickup in that class that you entered only for running costs.\nFor cost, include delivery, installation and sales taxes paid, including PST. Subtract GST/HST claimed back and any grants, subsidies or rebates for the purchase. If you built something, leave out the value of your own labour.\nFor a trade-in, enter the full cost of the new machine before the trade-in. Enter the allowance for the old machine as sale proceeds. Enter selling costs separately.\nUse the full selling price before fees or loan payments, including any amount due later. Leave out any GST/HST or PST you charged the buyer. A sale above cost after fees can give both a capital gain and recapture. Enter the sale only here.\nFor a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.\nLeave recapture and terminal losses out of your entries. BrightTax adds them on lines 9600 and 9790 of T2042 or lines 9575 and 9896 of T1163.\nLeave out land, quota and property under the old Part XVII rules for purchases before 1972.\nLeave out a whole class here if you used anything in it personally, bought something in it from a relative in 2025, or bought something in it before 2025 that was first ready to use in 2025. If you used Class 8, 12 or 50 items personally and disposed of nothing in the class, you can enter the farm share of the whole class under equipment depreciation instead.\nYou can leave out a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.",

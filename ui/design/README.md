@@ -268,6 +268,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `EMPLOYMENT_EXPENSE_GROUPS.Other expenses` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Home office eligibility` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Home office amounts` | Employment expenses · T777 | Work selection |
+| `EMPLOYMENT_EXPENSE_GROUPS.Commission method` | Employment expenses · T777 | Work selection |
 | `FHSA_ENTRY_QUESTIONS.openedFirstIn2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
 | `FHSA_ENTRY_QUESTIONS.contributions2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
 | `FHSA_ENTRY_QUESTIONS.statement` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
@@ -476,6 +477,13 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `rentalCcaConditionsQuestion` | Rental income, co-ownership and sales · T776 | Business and rental selection |
 | `rentalCcaConditionsQuestion.opening` | Rental income, co-ownership and sales · T776 | Business and rental selection |
 | `rentalConditionsQuestion.example` | Rental income, co-ownership and sales · T776 | Fixed example with these costs |
+| `rentalCcaConditionsQuestion.11.example` | Rental income, co-ownership and sales · T776 | Fixed example with these costs |
+| `rentalConditionsQuestion.shared0` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalConditionsQuestion.shared1` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalCcaConditionsQuestion.true.true` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalCcaConditionsQuestion.true.false` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalCcaConditionsQuestion.false.true` | Rental income, co-ownership and sales · T776 | Business and rental selection |
+| `rentalCcaConditionsQuestion.false.false` | Rental income, co-ownership and sales · T776 | Business and rental selection |
 | `coOwnerHelp.ownershipPercent` | Rental income, co-ownership and sales · T776 | Business and rental selection |
 | `coOwnerHelp.coOwnerExpenses` | Rental income, co-ownership and sales · T776 | Business and rental selection |
 | `rentalSaleHelp.yearAcquired` | Rental income, co-ownership and sales · T776 | Business and rental selection |
@@ -546,12 +554,16 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `selfEmploymentConditionsQuestion.business` | Sole owner · T2125 | For business |
 | `selfEmploymentConditionsQuestion.commission` | Sole owner · T2125 | For commission |
 | `selfEmploymentConditionsQuestion.professional` | Sole owner · T2125 | For professional |
-| `selfEmploymentConditionsQuestion.example` | Sole owner · T2125 | Fixed example with these costs |
+| `selfEmploymentConditionsQuestion.2.example` | Sole owner · T2125 | Fixed example with these costs |
+| `selfEmploymentConditionsQuestion.10.example` | Sole owner · T2125 | Fixed example with these costs |
+| `lateT4aConditionsQuestion.business` | Sole owner · T2125 | Business and rental selection |
+| `lateT4aConditionsQuestion.commission` | Sole owner · T2125 | Business and rental selection |
 | `commissionMethodQuestion` | Sole owner · T2125 | Business and rental selection |
 | `t4aReportedEarlierQuestion` | Sole owner · T2125 | Business and rental selection |
 | `commissionEarlier` | Sole owner · T2125 | Business and rental selection |
 | `businessCcaConditionsQuestion.full` | Equipment depreciation and sales | For full |
 | `businessCcaConditionsQuestion.partial` | Equipment depreciation and sales | For partial |
+| `businessCcaConditionsQuestion.example` | Equipment depreciation and sales | Fixed example with these costs |
 | `businessSaleHelp` | Equipment depreciation and sales | Business and rental selection |
 | `businessCcaConditionsQuestion.full.sale` | Equipment depreciation and sales | For full.sale |
 | `businessCcaConditionsQuestion.partial.sale` | Equipment depreciation and sales | For partial.sale |
@@ -571,12 +583,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `businessVehicleConditionsQuestion.Class 54 other opening` | Business vehicle | For Class 54 other opening |
 | `businessVehicleConditionsQuestion.Class 54 other purchase` | Business vehicle | For Class 54 other purchase |
 | `businessVehicleConditionsQuestion.example` | Business vehicle | Fixed example with these costs |
-| `minimumTaxQuestions.available` | Minimum tax from previous years · T691 | Past years selection |
-| `minimumTaxQuestions.from2018` | Minimum tax from previous years · T691 | Past years selection |
-| `minimumTaxQuestions.claimed` | Minimum tax from previous years · T691 | Past years selection |
-| `minimumTaxQuestions.meetsConditions` | Minimum tax from previous years · T691 | Past years selection |
-| `minimumTaxQuestions.minimumTaxCarryingCharges` | Minimum tax from previous years · T691 | Past years selection |
-| `RDSP_REPAYMENT` | Disability savings plan repayments | Past years selection |
+| `lateT4aConditionsQuestion.farming` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `farmLossQuestion` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `agriHelp` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `t4aReportedEarlierQuestion` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
@@ -622,12 +629,71 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `farmingConditionsQuestion.9814` | Farming · T2042 | Amount on line 9814 |
 | `farmingConditionsQuestion.9820` | Farming · T2042 | Amount on line 9820 |
 | `farmingConditionsQuestion.9790` | Farming · T2042 | Amount on line 9790 |
+| `minimumTaxQuestions.available` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxQuestions.from2018` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxQuestions.claimed` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxQuestions.meetsConditions` | Minimum tax from previous years · T691 | Past years selection |
+| `minimumTaxQuestions.minimumTaxCarryingCharges` | Minimum tax from previous years · T691 | Past years selection |
+| `RDSP_REPAYMENT` | Disability savings plan repayments | Past years selection |
 | `farmCcaHelp` | Farm machinery and equipment sales | Business and rental selection |
 | `farmCcaConditionsQuestion.full.sale` | Farm machinery and equipment sales | Business and rental selection |
 | `farmCcaConditionsQuestion.full` | Farm machinery and equipment sales | Business and rental selection |
 | `farmCcaConditionsQuestion.partial.sale` | Farm machinery and equipment sales | Business and rental selection |
 | `farmCcaConditionsQuestion.partial` | Farm machinery and equipment sales | Business and rental selection |
 | `agriInvestQuestion` | AgriInvest withdrawals | Business and rental selection |
+| `T1163.income.9950` | Farming · T2042 | AgriStability or AgriInvest · Commodity sales |
+| `T1163.income.9540` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9544` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9574` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9575` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9601` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9605` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9607` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9610` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9611` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9612` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9613` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9614` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.income.9600` | Farming · T2042 | AgriStability or AgriInvest · Other income |
+| `T1163.expenses.9960` | Farming · T2042 | AgriStability or AgriInvest · Commodity purchases |
+| `T1163.expenses.9661` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9662` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9663` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9665` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9713` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9714` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9764` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9799` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9801` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9802` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9815` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9822` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9836` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9953` | Farming · T2042 | AgriStability or AgriInvest · Allowable expenses |
+| `T1163.expenses.9760` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9765` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9792` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9795` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9796` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9798` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9804` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9805` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9807` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9808` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9809` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9810` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9811` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9816` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9820` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9821` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9823` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9824` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9825` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9826` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9827` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9937` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9938` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
+| `T1163.expenses.9896` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
 | `t4Slips.repeat.box17` | T4 · Employment income | Work selection |
 | `t4Slips.repeat.box17A` | T4 · Employment income | Work selection |
 | `t4Slips.repeat.box30` | T4 · Employment income | Work selection |
@@ -1427,7 +1493,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.pensionContributionsNotInBox20` | Remaining questions · Your employer | T4 · Employment income or Other work payments, wage replacement or special deductions |
 | `questions.wageLossReplacement` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings or Wage-loss replacement plan |
 | `questions.otherLine10400Income` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings or Wage-loss replacement plan |
-| `questions.securityOptions` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits or Deferred stock options · T1212 |
+| `questions.securityOptions` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits or Deferred stock options · T1212 or T4 stock option boxes |
 | `questions.employmentExpenses` | Remaining questions · Expenses for your job | Employment expenses · T777 |
 | `questions.gstHstRebate` | Remaining questions · GST/HST rebate | Employee GST/HST rebate |
 | `questions.selfEmployment` | Remaining questions · Business income | Sole owner · T2125 or Farming · T2042 |
@@ -1475,7 +1541,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.journalismLabour` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.farmersFuelCharge` | Remaining questions · Farm fuel charges | Farming · T2042 or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.benefitsOutsideSlips` | Remaining questions · Other benefit income | Other government payments or repayments or T4E · Employment insurance or T5007 · Workers’ compensation and social assistance |
-| `questions.rdspIncome` | Remaining questions · Disability savings | Other government payments or repayments or Other investments, partnerships, foreign income or property or Disability savings plan repayments |
+| `questions.rdspIncome` | Remaining questions · Disability savings | Other government payments or repayments or Other investments, partnerships, foreign income or property or Disability savings plan repayments or T4A box 131 |
 | `questions.universalChildCareBenefit` | Remaining questions · Child payments | Dependent children |
 | `questions.childInfirmity` | Remaining questions · Child disability and age | eligible dependant claim for a child or child disability claim |
 | `questions.sharedCustodyDisagreement` | Remaining questions · Child claims | Saskatchewan child claim or eligible dependant claim for a child or eligible dependant for the workers benefit |
