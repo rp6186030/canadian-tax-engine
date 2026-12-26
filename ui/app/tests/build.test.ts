@@ -1,18 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
-import { ESTIMATE_NOTICE } from '../../../engine/return';
-import { toEntries } from '../entries';
-import { sample } from '../sample';
-import { reference } from './fixtures';
 
-test('the only example uses the exact inputs of 04-middle', () => {
-  const { draft, form } = sample();
-  expect(toEntries(draft, form)).toStrictEqual({ kind: 'ready', entries: reference('04-middle'), leftOut: [] });
-});
-
-test('build a standalone classic script with a CSP and display the hand-worked balance', () => {
+test('build a standalone classic script with a CSP and no samples', () => {
   const html = execFileSync(process.execPath, ['ui/app/build.mjs', '--stdout'], { encoding: 'utf8', maxBuffer: 4_000_000 });
   expect(html.match(/<script\b/gi)).toHaveLength(1);
   expect(html).not.toMatch(/<link\b|<iframe\b|tests\/returns|ui\/design|snapshotExamples|readFileSync|7,004\.09/);
@@ -24,10 +14,7 @@ test('build a standalone classic script with a CSP and display the hand-worked b
     "default-src 'none'", "connect-src 'none'", "frame-src 'none'", "base-uri 'none'", "form-action 'none'",
     'script-src ' + hash(script), 'style-src ' + hash(css),
   ]);
-  const dom = { h1: {}, output: {}, '#notice': {} };
-  runInNewContext(script, { document: { querySelector: (key: keyof typeof dom) => dom[key] } });
-  expect(dom).toEqual({
-    h1: { textContent: 'Estimated balance owing' }, output: { textContent: '$7,004.09' },
-    '#notice': { textContent: ESTIMATE_NOTICE },
-  });
+  expect(html).toContain('<template id="desk">');
+  expect(script).toContain('Will you get money back or owe?');
+  expect(script).not.toMatch(/140123\.45|04-middle|preview\.js|sample\.input|fixture\(|innerHTML/);
 });

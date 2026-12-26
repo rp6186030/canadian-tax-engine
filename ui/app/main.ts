@@ -1,21 +1,304 @@
-import { formatDollars } from '../../engine/money';
-import { session } from './estimate';
-import { sample } from './sample';
+import { answerNone, finish, type Page } from './answers';
+import { checks, choose, employeeResult, form, fresh, issues, order, pending, resize, slipSignature, steps, validEmployee, type Step } from './employee';
+import { listSignature } from './scope';
+import { localCopy } from './storage';
+import { aboutYou, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
+import { btn, div, el, p } from './elements';
+import { nextSteps, resultPage } from './result';
+import type { ScreenResult } from './estimate';
+import type { Problem } from '../../engine/input/types';
 
-const { draft, form } = sample();
-const result = session(draft, () => form).run();
-const title = document.querySelector('h1')!;
-const amount = document.querySelector('output')!;
-const note = document.querySelector('#notice')!;
-
-if (result.status === 'estimate') {
-  const { outcome } = result;
-  title.textContent = outcome.kind === 'zero' ? 'No refund or balance owing' :
-    outcome.kind === 'refund' ? 'Estimated refund' : 'Estimated balance owing';
-  amount.textContent = outcome.kind === 'zero' ? '' : formatDollars(outcome.amount);
-  note.textContent = result.notice;
-} else {
-  title.textContent = 'No estimate available';
-  note.textContent = result.status === 'error' ? result.message :
-    (result.status === 'unsupported' ? result.reasons : result.problems).map(p => p.message).join(' ');
+const app = document.querySelector('main')!;
+const store = localCopy(() => window.localStorage, validEmployee);
+const loaded = store.load();
+let s = loaded.status === 'loaded' ? loaded.draft : fresh();
+let started = loaded.status === 'loaded';
+let incompatible = loaded.status === 'incompatible';
+let saving = !incompatible && loaded.status !== 'unavailable';
+let warning = incompatible ? 'The saved answers are unreadable or from another version. They have not been overwritten.' :
+  saving ? '' : 'Saving is unavailable in this browser. Closing this file will lose these answers.';
+let result: ScreenResult | undefined;
+let page: Step | 'home' = 'home';
+let part = 0;
+let editing = false;
+let opened = false;
+let generation = 0;
+const byName = (key: string) => document.getElementsByName(key)[0] as HTMLInputElement | undefined;
+const status = el('div', { role: 'alert', class: 'wrap screen' });
+app.before(status);
+function save() {
+  if (started && saving && !incompatible && !store.save(s)) {
+    saving = false;
+    warning = 'Your latest answers could not be saved. The earlier copy was kept. Keep this page open.';
+    const control = byName('save');
+    if (control) control.checked = false;
+  }
+  status.textContent = warning;
 }
+
+function focusBox(key: string) {
+  const node = byName(key) ?? document.getElementById(key) ?? app.querySelector<HTMLElement>('h1')!;
+  for (let parent = node.parentElement; parent; parent = parent.parentElement)
+    if (parent instanceof HTMLDetailsElement) parent.open = true;
+  node.focus();
+}
+
+function showErrors(problems: Problem[]) {
+  app.querySelectorAll('.error,.mistakes').forEach(node => node.remove());
+  app.querySelectorAll('[aria-invalid]').forEach(node => {
+    node.removeAttribute('aria-invalid');
+    node.removeAttribute('aria-describedby');
+  });
+  if (!problems.length) return;
+  const summary = div('mistakes', el('b', {}, 'Check these entries'));
+  summary.setAttribute('role', 'alert');
+  for (const { field, message } of problems) {
+    const key = field === 'list' ? 'listReviewed' : field;
+    const input = byName(key);
+    if (!input) continue;
+    const id = 'err-' + key;
+    const parent = input.closest('fieldset,.field,.check') ?? input;
+    parent.after(el('span', { id, class: 'error' }, message));
+    for (const node of document.getElementsByName(key)) {
+      node.setAttribute('aria-invalid', 'true');
+      node.setAttribute('aria-describedby', id);
+    }
+    summary.append(btn(message, 'focus:' + key));
+  }
+  app.querySelector('h1')!.after(summary);
+  const key = problems[0]!.field;
+  if (key === 'list' && byName('listReviewed')?.disabled) app.querySelector('summary')?.focus();
+  else focusBox(key);
+}
+
+function parts(step: Step) {
+  return step === 'year' ? 2 : step === 'scope' ? checks(s).length : 1;
+}
+
+function draw(box = '') {
+  const clear = div('screen clear', btn('Clear my answers', 'clear'));
+  if (page === 'home') {
+    app.replaceChildren(...welcome(started, incompatible), ...(!incompatible && started ? [clear] : []));
+  } else {
+    const index = order.indexOf(page);
+    const aside = el('aside', {}, div('kicker', nameOf(s) ? nameOf(s) + '’s 2025 estimate' : '2025 estimate'),
+      ...order.map((step, i) => el('div', { class: 'step', 'aria-current': step === page ? 'step' : false },
+        el('span', {}, String(i + 1)), div('', steps[step], step === 't4Slips' && el('small', { class: 'status' },
+          s.draft.finished.t4Slips ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith('t4Slips.')) ? 'In progress' : 'Not started')))));
+    const body = {
+      about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
+      t4Slips: () => slips(s), scope: () => last(s, part), review: () => reviewPage(s),
+      result: () => resultPage(result!, nameOf(s)), next: nextSteps,
+    }[page]();
+    const next = page === 'review' ? pending(s).length ? 'Finish next item' : 'See estimate' :
+      page === 'result' ? 'What to do next' : editing && part === parts(page)-1 ? 'Back to review' : 'Continue';
+    const nav = div('bottom screen', btn('← Back', 'back'), page === 't4Slips' && btn('Skip for now', 'skip'),
+      page === 'next' || (page === 'result' && result?.status !== 'estimate') ? btn('Review', 'review', 'outline') :
+      !(page === 'about' && s.province !== 'Saskatchewan') && btn(next + ' →', 'next', 'primary'));
+    app.replaceChildren(div('layout', aside, el('form', { autocomplete: 'off', novalidate: true },
+      div('mobile', 'Step ' + (index+1) + ' of ' + order.length + ' · ' + steps[page]), ...body, nav)), clear);
+    if (page === 'pick') {
+      const more = app.querySelector('details')!;
+      more.ontoggle = () => {
+        if (!more.open || page !== 'pick') return;
+        opened = true;
+        byName('listReviewed')!.disabled = false;
+        document.getElementById('confirmHelp')!.textContent = 'Check this only after reading every topic.';
+      };
+    }
+  }
+  document.title = (page === 'home' ? 'Canada 2025' : steps[page]) + ' · BrightTax';
+  window.scrollTo(0, 0);
+  if (box) focusBox(box);
+  else app.querySelector('h1')!.focus({ preventScroll: true });
+  status.textContent = warning;
+}
+
+function go(to: Step | 'home', index = 0, box = '', push = true) {
+  if (incompatible || !started) to = 'home';
+  if ((to === 'result' || to === 'next') && !result) to = 'review';
+  if (to === 't4Slips' && !s.chosen.includes('t4Slips')) to = 'pick';
+  page = to;
+  part = page === 'home' ? 0 : Math.min(index, parts(page) - 1);
+  if (page === 'pick') opened = s.list === listSignature(s.chosen) || box.startsWith('topic-');
+  if (page === 'home' || page === 'review') editing = false;
+  if (page !== 'home') {
+    s.place = page === 'result' || page === 'next' ? 'review' : page;
+    s.part = part;
+    save();
+  }
+  if (push) history.pushState({ page, part, editing, generation }, '');
+  draw(box);
+}
+
+function edit(step: Step, box = '') {
+  editing = true;
+  const i = step === 'scope' ? checks(s).findIndex(groups => groups.some(g => g.ids.some(id => 'questions.' + id === box))) : -1;
+  go(step, Math.max(i, 0), box);
+}
+
+function advance() {
+  if (page === 'home' || page === 'next') return;
+  if (page === 'result') return go('next');
+  if (page === 'review') {
+    const todo = pending(s)[0];
+    if (todo) return edit(todo.step, todo.box);
+    result = employeeResult(s);
+    if (!result) return go('pick');
+    if (result.status === 'invalid' && result.problems.length) {
+      const first = result.problems[0]!;
+      if (Object.hasOwn(steps, first.page) && first.page !== 'review') {
+        edit(first.page as Step, first.box);
+        return showErrors(result.problems.filter(p => p.page === first.page).map(p => ({ field: p.box, message: p.message })));
+      }
+    }
+    return go('result');
+  }
+  const problems = issues(s, page);
+  const visible = problems.filter(p => p.field === 'list' || byName(p.field));
+  if (visible.length) return showErrors(visible);
+  if (part + 1 < parts(page)) return go(page, part + 1);
+  if (problems.length) return edit(page, problems[0]!.field);
+  if (page === 'scope') s.checked = JSON.stringify(checks(s));
+  finish(s.draft, page, form(s));
+  go(editing ? 'review' : order[order.indexOf(page) + 1]!);
+}
+
+function change(input: HTMLInputElement | HTMLSelectElement) {
+  const { name, value } = input;
+  const checked = input instanceof HTMLInputElement && input.checked;
+  if (input.type === 'search') {
+    const query = value.trim().toLowerCase();
+    for (const item of app.querySelectorAll<HTMLElement>('#list .item'))
+      item.hidden = !(item.textContent + ' ' + item.querySelector('input')!.name).toLowerCase().includes(query);
+    for (const section of app.querySelectorAll<HTMLElement>('#list section'))
+      section.hidden = !section.querySelector('.item:not([hidden])');
+    byName('listReviewed')!.disabled = !!query || !opened;
+    document.getElementById('confirmHelp')!.textContent = query ? 'Clear your search to read the full list.' : 'Read every topic before confirming.';
+    return;
+  }
+  if (name === 'full') return;
+  if (name === 'save') {
+    saving = checked;
+    warning = saving || store.clear() ? '' : 'This browser could not remove the saved copy.';
+    return save();
+  }
+  result = undefined;
+  const d = s.draft;
+  delete d.finished[page as Page];
+  if (name === 'first' || name === 'last') d.displayNames[name] = value;
+  else if (name === 'province' || name === 'children') s[name] = value;
+  else if (name === 'listReviewed') s.list = checked && opened ? listSignature(s.chosen) : '';
+  else if (name.startsWith('slip-')) s.slips[Number(name.slice(5))] = checked ? slipSignature : '';
+  else if (/^(year|topic|suggest)-/.test(name)) {
+    choose(s, name.split('-')[1]!, checked);
+    if (page === 'pick') {
+      const search = app.querySelector('input[type=search]') as HTMLInputElement;
+      const query = search.value;
+      draw();
+      const current = app.querySelector('input[type=search]') as HTMLInputElement;
+      current.value = query;
+      change(current);
+      focusBox(byName(name) ? name : name.replace('suggest-', 'topic-'));
+    }
+  } else {
+    d.values[name] = input.type === 'checkbox' ? String(checked) : value;
+    if (name.startsWith('t4Slips.')) {
+      const index = Number(name.split('.')[1]);
+      s.slips[index] = '';
+      byName('slip-' + index)!.checked = false;
+    }
+  }
+  if (s.checked && s.checked !== JSON.stringify(checks(s))) {
+    s.checked = '';
+    delete d.finished.scope;
+  }
+  if (name === 'province') draw(name);
+  save();
+}
+
+function handle(action: string) {
+  const [op, arg = '', box = ''] = action.split(':');
+  switch (op) {
+    case '0': return go('home');
+    case 'start': started = true; return go(s.place, s.part);
+    case 'next': return advance();
+    case 'review': return go('review');
+    case 'edit': return edit(arg as Step, box);
+    case 'focus': return focusBox(arg);
+    case 'back': {
+      if (page === 'home') return;
+      if (part) return go(page, part - 1);
+      if (editing) return go('review');
+      const prev = order[order.indexOf(page)-1];
+      return go(prev ?? 'home', prev ? parts(prev)-1 : 0);
+    }
+    case 'skip':
+      delete s.draft.finished.t4Slips;
+      return go(editing ? 'review' : 'scope');
+    case 'none': {
+      const group = checks(s)[part]![Number(arg)]!;
+      answerNone(s.draft, group.ids);
+      result = undefined;
+      save();
+      draw('questions.' + group.ids[0]);
+      return;
+    }
+    case 'add':
+    case 'remove': {
+      result = undefined;
+      const count = s.slips.length + (op === 'add' ? 1 : -1);
+      resize(s, count);
+      save();
+      return draw('t4Slips.' + (count-1) + '.box10');
+    }
+    case 'clear': {
+      if (byName('keep')) return;
+      const keep = btn('Keep my answers', 'keep', 'outline');
+      keep.name = 'keep';
+      const prompt = div('notice screen', p('Remove all your answers and names from this browser, including any saved copy?'), keep, btn('Clear everything', 'erase', 'primary'));
+      app.append(prompt);
+      return keep.focus();
+    }
+    case 'keep':
+      byName('keep')!.parentElement!.remove();
+      return app.querySelector<HTMLButtonElement>('[data-go=clear]')!.focus();
+    case 'erase':
+      if (!store.clear()) {
+        warning = 'This browser could not remove the saved copy. Your answers have not been cleared.';
+        return draw();
+      }
+      s = fresh();
+      warning = '';
+      result = undefined;
+      incompatible = started = false;
+      saving = true;
+      generation++;
+      return go('home');
+    case 'print': {
+      const full = byName('full')?.checked ?? false;
+      document.body.classList.toggle('full', full);
+      const closed = app.querySelectorAll<HTMLDetailsElement>('.workings details:not([open])');
+      if (full) closed.forEach(d => d.open = true);
+      window.print();
+      closed.forEach(d => d.open = false);
+    }
+  }
+}
+
+document.addEventListener('click', e => {
+  const button = (e.target as Element).closest<HTMLButtonElement>('button[data-go]');
+  if (button) handle(button.dataset.go!);
+});
+app.addEventListener('submit', e => { e.preventDefault(); advance(); });
+app.addEventListener('input', e => {
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) change(e.target);
+});
+window.addEventListener('popstate', e => {
+  const target = e.state;
+  if (!target || target.generation !== generation) return go('home', 0, '', false);
+  editing = target.editing;
+  go(target.page, target.part, '', false);
+});
+history.replaceState({ page, part, editing, generation }, '');
+draw();
