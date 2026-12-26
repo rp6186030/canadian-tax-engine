@@ -3,9 +3,10 @@ import { QUESTIONS } from '../../engine/input/scope';
 import { deductionQuestions, farmLandConditions, farmLandQuestions } from '../../engine/input/sections/farmLandQuestions';
 
 test('Schedule 3 p.3, T4037 and T4002 ch.6 distinguish the sale price from the costs and the type of use', () => {
-  expect(QUESTIONS.capitalGainsDeduction.message).toBe('BrightTax covers only the capital gains deduction for qualified farm land and farm buildings sold with it. Check Form T2048 for a transfer or conversion and Form T657 for other qualified property.');
-  expect(QUESTIONS.capitalGainsDeduction.ask).toBe('Do you want a deduction for a qualifying business transfer or cooperative conversion on line 25395, or a capital gains deduction other than one for land or buildings you entered under farm land sales or farm depreciation? Answer yes if unsure.');
+  expect(QUESTIONS.capitalGainsDeduction.message).toBe('BrightTax covers only the capital gains deduction for qualified farm land and qualifying farm buildings or structures sold with it. Check Form T2048 for a transfer or conversion and Form T657 for other qualified property.');
+  expect(QUESTIONS.capitalGainsDeduction.ask).toBe('Do you want a deduction for a qualifying business transfer or cooperative conversion on line 25395, or a capital gains deduction other than one for land, buildings or structures you entered under farm land sales or farm depreciation? Answer yes if unsure.');
   expect(farmLandQuestions).toEqual({
+    structures: 'Did the sale include fences, dugouts, dikes, lagoons, silos, well equipment such as pumps and casing, or other structures? Count old ones even if you never claimed depreciation. If unsure, check with the CRA.',
     sales: 'Enter each parcel of farm land you sold in 2025 once. Use only your share in Canadian dollars. Leave the sale out of farm income, rent and other sales.',
     yearAcquired: 'When did you become an owner? Enter the year.',
     proceeds: 'What was your share of the full price before selling costs or mortgage payments? Leave out sales taxes charged to the buyer.',
@@ -37,7 +38,7 @@ If you rely on different people or years for the income and farming tests, or yo
 test('T4037 gift, inheritance, special sale and superficial loss rules. Ask about loss restrictions only on a loss', () => {
   const common = `Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.
 - I sold Canadian farm land I owned directly as capital property. I did not hold it mainly for personal use or for resale.
-- The price was for land alone. It included no home, building, bins, quota or other property. No part was my principal residence.
+- The price was for land alone. It included no home, building, fences, dugouts, dikes, lagoons, silos, well equipment, bins, quota or other property. No part was my principal residence.
 - I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.
 - I received the full price by the end of 2025. I have no reserve to claim or report.
 - I did not sell this land to a current or former spouse or common-law partner. I did not get it from one, unless I inherited it when they died.

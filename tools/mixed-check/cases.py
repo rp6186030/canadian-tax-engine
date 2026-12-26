@@ -29,7 +29,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
          "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP",
          "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension", "farm land sale", "T5013",
-         "farm building sale")
+         "farm building sale", "farm structure sale")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -1260,7 +1260,7 @@ def sample_rental_sale(inputs, parts, index):
     def asset(cost, price, fees, land=None, **answers):
         return rental_asset_sale(own(cost), own(price), own(fees), land=None if land is None else tuple(map(own, land)), **answers)
 
-    profile = index // 3 % 8
+    profile = index // 3 % 12
     kept, total_cost = False, None
     if profile == 0:
         number, opening, additions = "1", 16500001, 0
@@ -1270,22 +1270,34 @@ def sample_rental_sale(inputs, parts, index):
         sales = [asset(4500000, 4100200, 270003, (4800000, 4900001, 1003))]
     elif profile == 2:
         number, opening, additions = "6", 3900000, 100001
-        sales = [asset(4200001, 3500000, 0, (1000000, 1710001, 12547))]
+        sales = [asset(4200001, 3500000, 190003, (1000000, 1710001, 12547))]
     elif profile == 3:
         number, opening, additions = "1", 19000001, 0
         sales = [asset(20000001, 18000000, 300003, (5000001, 4600003, 82019))]
     elif profile == 4:
         number, opening, additions, kept, total_cost = "3", 4400000, 730001, True, 6200002
-        sales = [asset(1750001, 1400000, 0, (936871, 1510001, 35001), housing=False)]
+        sales = [asset(1750001, 1400000, 97003, (936871, 1510001, 35001), housing=False)]
     elif profile == 5:
         number, opening, additions, kept = "8", 450007, 712013, True
         sales = [asset(350001, 170005, 13001), asset(80007, 118001, 16001)]
     elif profile == 6:
         number, opening, additions = "12", (0, 180001)[index % 2], 0
         sales = [asset(85001, 68029, 1203), asset(65000, 98909, 10007)]
-    else:
+    elif profile == 7:
         number, opening, additions = "1", 0, 17000000
         sales = [asset(17000000, 18900000, 300000, (3400000, 3800000, 90000), year=2025, held=False, events=(6,))]
+    elif profile == 8:
+        number, opening, additions = "1", 2500001, 0
+        sales = [asset(3200001, 700001, 920003, (1300001, 2300001, 29003))]
+    elif profile == 9:
+        number, opening, additions = "3", 3400003, 0
+        sales = [asset(4100001, 3000001, 97007, (2000000, 2100000, 10007))]
+    elif profile == 10:
+        number, opening, additions, kept, total_cost = "6", 3900009, 850001, True, 6200001
+        sales = [asset(2400000, 1250001, 75003, (358001, 1200007, 20001), housing=False)]
+    else:
+        number, opening, additions = "1", 12000001, 0
+        sales = [asset(14000001, 8300003, 630003, (4500001, 10300007, 430001))]
     sale_class = rental_class_sale(number, own(opening), own(additions), *sales, retained=kept,
                                   group=group + 1 if len(groups) > 1 else None,
                                   class_cost=own(total_cost) if total_cost is not None else None)
@@ -1296,6 +1308,9 @@ def sample_rental_sale(inputs, parts, index):
 
 
 COUPLE_RENTAL_SALE = (24400002, 25200003, 500003, 4900002, 5500001, 59993, 23800001)
+# Keep the combined gross price identical so both allocations use the same
+# whole-property Schedule 3 proceeds in the linked-return check.
+COUPLE_RENTAL_MOVED_PRICE = (24400002, 19600003, 500003, 4900002, 11100001, 59993, 23800001)
 
 
 def add_couple_rental_sale(inputs, index, owner):
@@ -1307,7 +1322,8 @@ def add_couple_rental_sale(inputs, index, owner):
         first = rounded(value * left_share)
         return value - first if owner else first
 
-    cost, price, fees, land_basis, land_price, land_fees, opening = map(own, COUPLE_RENTAL_SALE)
+    whole = COUPLE_RENTAL_MOVED_PRICE if index % 2 else COUPLE_RENTAL_SALE
+    cost, price, fees, land_basis, land_price, land_fees, opening = map(own, whole)
     sale = rental_asset_sale(cost, price, fees, land=(land_basis, land_price, land_fees), year=2024,
                              held=index % 2 == 0, events=(6,))
     entry = inputs["rentalIncome"]
@@ -2694,6 +2710,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         sample_farm_land(inputs, parts, index)
         sample_t5013(inputs, parts, index)
         sample_farm_buildings(inputs, parts, index)
+        sample_farm_structures(inputs, parts, index)
         sample_net_capital_losses(inputs, parts, index, net_capital_losses)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
@@ -2756,6 +2773,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
     sample_farm_land(inputs, parts, index)
     sample_t5013(inputs, parts, index)
     sample_farm_buildings(inputs, parts, index)
+    sample_farm_structures(inputs, parts, index)
     sample_net_capital_losses(inputs, parts, index, net_capital_losses)
     return inputs, sorted(parts, key=PARTS.index)
 
@@ -4689,8 +4707,29 @@ def rental_sale_boundaries():
         yield f"Calculation A additions {additions}, land price {land_price}, building costs {fees}", selling(row), parts
     for price in (1599999, 1600000, 1600001):
         pooled = rental_class_sale("3", 3600000, 400000, rental_asset_sale(
-            2000000, price, 0, land=(503001, 1000031, 1203), housing=False), retained=True, class_cost=5000000)
+            2000000, price, 15003, land=(503001, 1000031, 1203), housing=False), retained=True, class_cost=5000000)
         yield f"Pooled rental building gross price {price} against 1600000 attributed UCC", selling(pooled), parts
+
+    for opening, additions in ((2100000, 0), (2300000, 50000)):
+        # In each class only one limit can bind. Let the yard gain move
+        # the price to that limit on a one-cent shortfall.
+        limit = min(2200000, opening + additions)
+        for delta in (-1, 0, 1):
+            sale = rental_asset_sale(2200000, limit + delta, 10003,
+                                     land=(600000, 655001, 9701), housing=False)
+            row = rental_class_sale("6", opening, additions, sale)
+            yield f"Rental price against governing limit {limit}, delta {delta:+d}", selling(row), parts
+    raw, deemed = 850000, 2100000
+    for limit in (raw, deemed):
+        for delta in (-1, 0, 1):
+            sale = rental_asset_sale(2800000, raw, limit + delta, land=(1300000, 2850000, 7001))
+            row = rental_class_sale("1", deemed, 0, sale)
+            yield f"Rental selling costs near {limit}, delta {delta:+d}", selling(row), parts
+    for land_delta, confirmed in ((-1, True), (0, True), (1, True), (0, False)):
+        sale = rental_asset_sale(2200000, 1800000, 10003, land=(600000, 650000, 10000 - land_delta))
+        sale["meetsConditions"] = confirmed
+        row = rental_class_sale("3", 1840000, 0, sale)
+        yield f"Rental deemed land gain {land_delta:+d} cents, conditions {confirmed}", selling(row), parts
 
     first = co_owned(rental(870003, interestAndBankCharges=1130001), "50", 380001)
     first["additionalProperties"] = [rental(1800001, repairs=850003)]
@@ -4698,6 +4737,15 @@ def rental_sale_boundaries():
         11200001, 11000001, 200001, land=(3700003, 5300003, 100001)), group=1)
     kept = cca_class("1", 17400003)
     yield "Co-owner sells the loss rental and keeps a separate class", selling(sold, kept, entry=first), [*parts, "co-owned rental"]
+    equipment = rental_class_sale("8", 350003, 120001, rental_asset_sale(180001, 200003, 9001),
+                                  retained=True, group=2)
+    mixed = selling(sold, kept, equipment, entry=first, birthYear=1956, t4aOas=oas(820003),
+                    farming=farm({"9371": 1000001}, {"9662": 250003}),
+                    farmLandSales=[farm_land_parcel(5000001, use="rental", qualified="no")],
+                    dependentChildren=[dependent_child(claim="none")])
+    mixed["benefits"] = benefit_request(mixed, [benefit_child(2021, 4)])
+    yield "Rental yard and extra farm land with co-owner, equipment, farm operations and benefits", mixed, [
+        *parts, "co-owned rental", "farm land sale", "farming", "OAS", "benefits"]
     for housing, held, events in ((False, None, ()), (True, False, (6,)), (True, False, ()), (True, True, ())):
         year = 2025 if held is False else 2024
         row = rental_class_sale("1", 0 if year == 2025 else 19000001, 19000001 if year == 2025 else 0, rental_asset_sale(
@@ -4738,13 +4786,14 @@ def rental_sale_boundaries():
         inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 4)])
         yield f"Rental sale and benefits at OAS threshold {delta:+d} cents", inputs, [*parts, "OAS", "benefits"]
 
-    for land_price in (2000000, 2080000, 3000000):
+    for land_price, building_price in ((2000000, 12001000), (2080000, 12001000),
+                                       (3000000, 12001000), (5300000, 10001000)):
         inputs, _ = minimum_tax_profile(12)
         # Terminal loss with a positive, nil or negative rental-only
         # gain to vary T691 row 6 independently of the large share gain.
         entry = rental(1200000, interestAndBankCharges=1195000)
         row = rental_class_sale("1", 12000000, 0, rental_asset_sale(
-            13500000, 12001000, 21000, land=(2080000, land_price, 0)))
+            13500000, building_price, 21000, land=(2080000, land_price, 0)))
         inputs["rentalIncome"] = entry | {"cca": rental_cca_entry(row)}
         found = set()
         for expense in minimum_tax_sweep(inputs, 12):
@@ -5483,6 +5532,137 @@ def sample_farm_buildings(inputs, parts, index, *, paired=False):
     if "farm land sale" not in parts:
         parts.append("farm land sale")
     parts.append("farm building sale")
+
+
+def farm_structure(kind, cost, proceeds, expenses=0, **options):
+    return farm_building(cost, proceeds, expenses, **options) | {"structure": kind}
+
+
+def sample_farm_structures(inputs, parts, index, *, paired=False):
+    parcels = inputs.get("farmLandSales") or ()
+    links = [i for i, parcel in enumerate(parcels, 1) if parcel["use"] == "farm"]
+    profile = index % 13
+    if not links or not inputs.get("farming") or profile >= 9:
+        return
+    machinery = inputs.get("farmCca") or {}
+    equipment = inputs.get("businessCca") or {}
+    vehicle = (inputs.get("businessVehicle") or {}).get("cca") or {}
+    classes = list(machinery.get("classes") or ())
+    number = "8" if profile in (2, 4, 7, 8) and not any(row["class"] == "8" for row in equipment.get("classes", ())) else "6"
+    kinds = ("silo", "wellEquipment") if number == "8" else ("fence", "dugout", "dike", "lagoon", "irrigationPond", "waterTower")
+    kind = kinds[(index // 13) % len(kinds)]
+    days = machinery.get("days", equipment.get("days", vehicle.get("days", 365)))
+    row_index = next((i for i, row in enumerate(classes) if row["class"] == number), len(classes))
+    cost = (75007 + index % 70001) * (1 if paired else 9)
+    year = max(1972, inputs["birthYear"] + 1, 2013)
+    added = cost if profile == 4 else 0
+    sale = farm_structure(kind, cost, cost + 2103 if profile % 3 == 1 else cost // 2, 901,
+        link=links[-1 if profile % 2 else 0], year=2025 if added else year,
+        qualified="yes" if not added and profile % 3 == 1 and inputs.get("capitalGainsDeduction") else "no")
+    if row_index == len(classes):
+        row = farm_building_class(number, cost // 2 if not added else 0, [sale], additions=added, retained=profile % 2 == 1)
+        classes.append(row)
+    else:
+        row = classes[row_index]
+        updated = row | {"dispositions": [*row["dispositions"], sale], "claim": None,
+                         **amounts(additions=money(row, "additions") + added)}
+        if row.get("classCapitalCost") is not None:
+            updated.update(amounts(classCapitalCost=money(row, "classCapitalCost") + cost))
+        classes[row_index] = updated
+    inputs["farmCca"] = cca_entry(*classes, days=days)
+    parts.append("farm structure sale")
+
+
+def farm_structure_worked_cases():
+    base = {"birthYear": 1980, "birthMonth": 6, "farming": farm({"9371": 7500000})}
+    parts = ["farming", "farm land sale", "farm structure sale"]
+    for linked_gain in (0, 400000):
+        for delta in (-1, 0, 1):
+            price = 3000000 + delta
+            moved = min(linked_gain, positive(-delta))
+            terminal = 5000000 - (price + moved - 100000 + 700000)
+            # The fence raises the denominator from $60,000 to $100,000.
+            # The only amount eligible to move comes from the yard in row 2.
+            expectations = {
+                ("T2042", "Area E"): {9928: 5000000 - terminal},
+                ("T2042", "Area A, Class 6"): {5: 5000000 - terminal, 7: terminal, 21: 0, 22: 0},
+                ("T2042", "Area F"): {9924: 19000000 + linked_gain - moved},
+                ("T2042", ""): {9790: terminal},
+                ("Schedule 3", ""): {10999: 14000000, 11000: 3800000,
+                                      13599: 5750000 + linked_gain + price, 13800: linked_gain - moved},
+                ("T1", ""): {14100: 7500000 - terminal, 25400: 1900000},
+            }
+            if delta < 0:
+                expectations["T2042", "Calculation A, Class 6"] = {
+                    2: 5000000 + linked_gain, 9: 3000000, 13: price + moved, 16: 5000000 + linked_gain - moved,
+                }
+            yield f"Class 6 fence in the barn share, yard gain {linked_gain}, price change {delta:+d} cent", base | {
+                "farmLandSales": [farm_land_parcel(3800000, use="farm", basis=10000000, outlays=200000),
+                                  farm_land_parcel(linked_gain, use="farm", qualified="no", basis=5000000, outlays=0)],
+                "capitalGainsDeduction": farm_land_claim(),
+                "farmCca": cca_entry(farm_building_class("6", 5000000, [
+                    farm_structure("fence", 4000000, 750000, 50000, link=2),
+                    farm_building(6000000, price, 100000, link=2)])),
+            }, parts + ["farm building sale"], expectations
+    for agri in (False, True):
+        form = "T1175" if agri else "T2042"
+        summary = "T1163" if agri else "T2042"
+        # Shed share $24,000. Only that item's $2,000 increase moves.
+        # Three CCA caps round individually on T1175, then enter the same pool.
+        area_d, area_e, opening = (800100, 3864000, 6000000) if agri else (800052, 3864001, 6000000)
+        additions = 300000
+        ucc = opening + additions - area_d - area_e
+        first_year = 0
+        claim = (100 * times(ucc, 20, 10000)) if agri else times(ucc, 20)
+        original_cost = 15750000  # $63,000 × $60,000 / $157,500 = $24,000.
+        yield f"Class 8 building, silo and auger in one continuing pool on {form}", base | {
+            "farming": agri_farm({"9950": 7500000}) if agri else base["farming"],
+            "farmLandSales": [farm_land_parcel(500000, use="farm", qualified="no", basis=3000000, outlays=0)],
+            "farmCca": cca_entry(farm_building_class("8", 6000000, [
+                amounts(capitalCost=800052, proceeds=1100052, sellingExpenses=10000),
+                farm_structure("silo", 2500000, 1554001, 80000),
+                farm_structure("building", 6000000, 2200000, 10000)],
+                additions=additions, retained=True, pool_cost=original_cost)),
+        }, parts + ["farm building sale", "equipment sale"], {
+            (form, "Calculation A, Class 8"): {9: 2400000, 13: 2400000, 16: 3300000},
+            (form, "Area B"): {9925: additions}, (form, "Area D"): {9926: area_d},
+            (form, "Area E"): {9928: area_e}, (form, "Area F"): {9924: 3300000},
+            (form, "Area A, Class 8"): {5: area_d + area_e, 7: ucc, 17: first_year, 21: claim, 22: ucc - claim},
+            (summary, ""): {9936: claim},
+            ("Schedule 3", ""): {13599: 8354053, 13800: 590000},
+            ("T1", ""): {14100: 7500000 - claim, 12700: 295000},
+        }
+
+
+def farm_structure_boundaries():
+    parts = ["farming", "farm land sale", "farm structure sale"]
+    base = {"birthYear": 1980, "birthMonth": 6, "farming": farm({"9371": 7500000}),
+            "farmLandSales": [farm_land_parcel(4000000, use="farm")]}
+    for number, kinds in (("6", ("fence", "dugout", "dike", "lagoon", "irrigationPond", "waterTower")),
+                          ("8", ("silo", "wellEquipment"))):
+        for i, kind in enumerate(kinds):
+            for retained in (False, True):
+                added = 500003 if i % 2 else 0
+                sale = farm_structure(kind, 500003, 550050 if i % 3 else 280003, 10001,
+                                      year=2025 if added else 2013, qualified="yes" if not added else "no")
+                row = farm_building_class(number, 640002 if not added else 0, [sale], additions=added, retained=retained)
+                inputs = base | {"farmCca": cca_entry(row, days=365 if retained else 245),
+                                 "capitalGainsDeduction": farm_land_claim()}
+                if retained:
+                    inputs["farming"] = agri_farm({"9950": 7500000})
+                yield f"Class {number} {kind}, retained {retained}", inputs, parts
+    for cost, price in ((0, 0), (2400000, 0), (2400000, 67000001)):
+        # A wholly depreciated structure has a cost even when the proceeds
+        # or class balance are zero. The high gain exercises T691 line 87.
+        row = farm_building_class("8", 0, [farm_structure("silo", cost, price, qualified="yes")], claim=0)
+        inputs = base | {"farmCca": cca_entry(row), "capitalGainsDeduction": farm_land_claim(),
+                        "t5013Slips": [t5013_slip(**amounts(box104=850003, box151=135001))], "t5013Conditions": True}
+        yield f"Silo cost {cost} and proceeds {price}, T5013", inputs, parts + ["T5013", "minimum tax"]
+    yield "Terminal structure loss with a job and qualified land", base | {
+        "farming": farm({"9371": 560000}, {"9664": 500000}, stock=farm_stock(), loss_type="main"),
+        "farmCca": cca_entry(farm_building_class("6", 680003, [farm_structure("dugout", 900000, 87003, 3301)])),
+        "capitalGainsDeduction": farm_land_claim(), "t4Slips": [t4(4400000)],
+    }, parts + ["farm loss", "employment"]
 
 
 def farm_building_boundaries():
@@ -6298,6 +6478,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_farm_land(data, [], index * 2 + i, paired=True)
         sample_t5013(data, [], index * 2 + i, paired=True)
         sample_farm_buildings(data, [], index * 2 + i, paired=True)
+        sample_farm_structures(data, [], index * 2 + i, paired=True)
         if claim := data.get("netCapitalLosses"):
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)

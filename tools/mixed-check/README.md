@@ -29,13 +29,15 @@ independently of OAS. Each random return has at least three parts. The default
 run includes each year-end age from 17 to 90. The calculator and generator use
 their own 2025 rates and amounts.
 
-The defaults are 12,000 random returns, seed 20251223 and five worker processes
-running 750-return batches side by side. Each worker prepares oracle rows and
-runs the same public comparison. The runner generates later batches while
-workers compare earlier ones and collects results in order for the couple
-checks. Vite bundles the public entry point once
-in a temporary directory for all batches. Use `--worker-mode thread` to
-benchmark thread scheduling with the same checks. Some random cases vary interest to reach the
+The defaults are 12,000 random returns, seed 20251223 and up to eight worker
+processes running 750-return batches side by side. Each worker prepares oracle
+rows and runs the same public comparison, including any invariant checks for
+the return. The hand-worked check starts while Vite bundles the public entry
+point. Random and directed batches share the pool, and couples join the queue
+once the random generator reaches the state used to draw the pairs. Results
+still reach the report in case order. Use `--workers` to set a lower limit or
+`--worker-mode thread` to benchmark thread scheduling with the same checks.
+Some random cases vary interest to reach the
 age and social benefit thresholds, or job expenses to reach the minimum-tax
 comparison by a few cents. Directed business cases also vary capital gains
 across the minimum-tax boundary with CPP payable.
@@ -326,6 +328,19 @@ loss. The T1175 entries use whole dollars. The proceeds check
 reconciles the combined equipment, rental and investment-land amounts.
 [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
 
+### Farm structures sold with land
+
+The #259 check covers fixed Class 6 and 8 structures sold alone or with
+a building. Only a building can move the price on Calculation A. When
+it does, the class share includes the other property in the same pool
+and the land calculation uses the linked parcel. The fixed structures
+go through Area E under the approved display convention. Machines
+in the same Class 8 pool go through Area D. The check reconciles their
+capped net amounts to a single Area A column 5 and follows recapture,
+terminal loss, capital gains, the deduction and minimum tax through the
+return. For T1175, each capped price rounds before the two areas are added.
+[Farm structure scope and CRA sources](../../docs/farm-structures-2025.md)
+
 ### Farm buildings sold with land
 
 The default #257 check uses Calculation A to divide gross proceeds
@@ -467,16 +482,18 @@ then reconcile the combined T1 12600 after both owners' expenses and
 chosen CCA. The benefit checks use each owner's resulting net income.
 [T776 (25), pages 1, 2 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, chapters 2 and 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
 
-The rental-sale check sends capped net proceeds from Areas D and E to
-Area A column 5. Column 7 determines recapture at 9947 or a terminal
-loss at 9948 when the class is empty. Calculation A reallocates eligible
-gross land proceeds to a building with a loss. Area F carries the
-resulting gross land proceeds, and Schedule 3 combines the resulting
-capital gain or loss with other real-estate sales. For every estimate
-with a sale, the checker reconciles capped CCA proceeds and the
-rental-only capital result to total net sale proceeds less land basis.
+The default rental-sale check includes #258. Calculation A reallocates
+gross proceeds between the building and the land needed to use it.
+Area E subtracts building selling costs from the adjusted price before
+applying the capital-cost cap. Costs can exceed the actual building
+price up to and including the adjusted price. Area A column 5 takes
+the capped proceeds, and column 7 determines recapture on 9947 or
+a terminal loss on 9948 for an empty class. Area F carries the gross
+adjusted land proceeds. Schedule 3 deducts each property's selling
+costs from its own proceeds. The checker reconciles the CCA proceeds
+and Schedule 3 result to net sale proceeds less the land basis.
 Linked co-owners also reconcile their shares of the sale and T1 12600.
-[T776 (25), Areas A, D, E and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Calculation A](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+[T776 (25), Areas A, D, E and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Calculation A](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) · [Guide T4037, UCC definition](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
 
 The oracle works T691 Part 1 rows 5 to 7 with rental CCA and the
 rental-only taxable capital gain included.

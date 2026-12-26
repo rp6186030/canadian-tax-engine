@@ -3,10 +3,11 @@
 
 import argparse
 from collections import Counter, deque
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
 from fractions import Fraction
 from itertools import combinations, count, islice
 import json
+from os import cpu_count
 from pathlib import Path
 from random import Random
 import subprocess
@@ -25,6 +26,7 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    foreign_pension_boundaries, foreign_pension_variants,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
                    farm_building_boundaries, farm_building_worked_cases,
+                   farm_structure_boundaries, farm_structure_worked_cases,
                    farm_land_boundaries, farm_land_variants, farm_land_worked_cases,
                    fhsa_support_boundaries,
                    net_capital_loss_boundaries,
@@ -43,7 +45,7 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    t5013_boundaries, t5013_variants, t5013_worked_cases,
                    zero_capital_loss_variants)
 from oracle import (JOINT_SLIP_CODES, LIMITS, ROOT, T3_AMOUNTS, T5_AMOUNTS, Ledger, Refusal, boxes, calculate,
-                    check_fixtures, dividend_box_error, farm_building_sales, joint_investment_activity, joint_slip, money, partner_rdsp,
+                    check_fixtures, dividend_box_error, farm_is_building, farm_linked_sales, joint_investment_activity, joint_slip, money, partner_rdsp,
                     printed_minimum_tax, rental_groups, rental_ownership,
                     transferred_amounts, whole_dollars)
 
@@ -145,7 +147,6 @@ REFUSALS = {
     "rental exceptions": {"RENTAL_EXCEPTIONS"},
     "rental sale conditions": {"RENTAL_SALE_CONDITIONS"},
     "rental sale selling costs": {"RENTAL_SALE_COSTS"},
-    "rental sale Calculation A selling costs": {"RENTAL_DEEMED_COSTS"},
     "rental sale multiple pooled buildings": {"RENTAL_BUILDING_POOL"},
     "rental sale flipped property": {"FLIPPED_PROPERTY"},
     "rental negative total income": {"RENTAL_LOSS_CARRY"},
@@ -308,7 +309,7 @@ def rental_sale_check(inputs):
     sales = [sale for row in classes for sale in row.get("dispositions", ())]
     equipment = [sale for key in ("businessCca", "farmCca") for row in (inputs.get(key) or {}).get("classes", ())
                  for sale in row.get("dispositions") or () if "landSale" not in sale]
-    farm_sale = farm_building_sales(inputs)
+    farm_sale = farm_linked_sales(inputs)
     if not sales and not equipment and not farm_sale.classes:
         return None
     net = sum(money(sale, "proceeds") - money(sale, "sellingExpenses")
@@ -353,7 +354,7 @@ def prepare(case, invariant_stride, **features):
         alternatives = error.alternatives
     if kind == "couple setup stop" and refusal != facts[0]:
         raise ValueError(f"Couple {name} setup stop did not reproduce: {refusal}")
-    if kind in ("farm land worked", "T5013 worked", "farm building worked"):
+    if kind in ("farm land worked", "T5013 worked", "farm building worked", "farm structure worked"):
         if isinstance(facts[0], str):
             if refusal != facts[0]:
                 raise ValueError(f"{name}: expected {facts[0]}, got {refusal}")
@@ -699,6 +700,8 @@ def prepare(case, invariant_stride, **features):
                     "rental sale has additions": any(money(row, "additions") for row in sold_classes),
                     "rental sale with another rental kept": len(rental_groups(inputs["rentalIncome"])) > 1,
                     "rental sale with home or land sale": bool(inputs.get("homeSales")),
+                    "rental sale with separate farm land": bool(inputs.get("farmLandSales")),
+                    "rental sale with operating farm": bool(inputs.get("farming")),
                     "rental sale with OAS repayment": oas_chart,
                     "rental sale with benefits": inputs.get("benefits") is not None,
                 })
@@ -706,6 +709,17 @@ def prepare(case, invariant_stride, **features):
                     if form == "T776" and part.startswith("Calculation A,") and row == "13":
                         label = "changes" if ledger[form, part, row] != ledger[form, part, "1"] else "leaves"
                         threshold_signals[f"rental Calculation A {label} building proceeds"] = True
+                        if label == "changes":
+                            number = part.split("Class ", 1)[1].split(",", 1)[0]
+                            for sale_class in sold_classes:
+                                if sale_class["class"] != number:
+                                    continue
+                                sale = sale_class["dispositions"][0]
+                                fees = money(sale, "sellingExpenses")
+                                if fees:
+                                    threshold_signals["moved rental price with building selling costs"] = True
+                                if fees > money(sale, "proceeds"):
+                                    threshold_signals["accepted rental building costs above raw price"] = True
         trusts = inputs.get("t3Slips") or []
         t3_tax = boxes(trusts, "box34")
         if trusts:
@@ -771,20 +785,27 @@ def prepare(case, invariant_stride, **features):
             recapture_line, terminal_line = ("9575", "9896") if farm_form == "T1163" else ("9600", "9790")
             allocations = [part for form, part, row in ledger
                            if form == building_form and row == "13" and part.startswith("Calculation A, Class ")]
-            threshold_signals.update({
-                "farm building sale on " + building_form: True,
-                "farm building sale with recapture": ledger.get((farm_form, "", recapture_line), 0) > 0,
-                "farm building sale with terminal loss": ledger.get((farm_form, "", terminal_line), 0) > 0,
-                "farm building sale with Calculation A": bool(allocations),
-                "farm building sale with proceeds moved": any(
-                    ledger[building_form, part, "13"] != ledger[building_form, part, "1"] for part in allocations),
-                "farm building sale with equipment disposal": (building_form, "Area D", "9926") in ledger,
-                "farm building sale with OAS repayment": oas_chart > 0,
-                "farm building sale with T5013": bool(inputs.get("t5013Slips")),
-                "farm building sale with farm loss": ledger.get(("T1", "", "14100"), 0) < 0,
-                "farm building sale with benefits": bool(inputs.get("benefits")),
-                "farm building sale with tax owed on T691": threshold_signals["minimum tax owed and calculated"],
-            })
+            dispositions = [sale for row in (inputs.get("farmCca") or {}).get("classes", ())
+                            for sale in row.get("dispositions") or ()]
+            for asset, present in (("building", any(farm_is_building(sale) for sale in dispositions)),
+                                   ("structure", any(sale.get("structure") for sale in dispositions))):
+                if not present:
+                    continue
+                prefix = f"farm {asset} sale"
+                threshold_signals.update({
+                    f"{prefix} on {building_form}": True,
+                    f"{prefix} with recapture": ledger.get((farm_form, "", recapture_line), 0) > 0,
+                    f"{prefix} with terminal loss": ledger.get((farm_form, "", terminal_line), 0) > 0,
+                    f"{prefix} with Calculation A": bool(allocations),
+                    f"{prefix} with proceeds moved": any(
+                        ledger[building_form, part, "13"] != ledger[building_form, part, "1"] for part in allocations),
+                    f"{prefix} with equipment disposal": (building_form, "Area D", "9926") in ledger,
+                    f"{prefix} with OAS repayment": oas_chart > 0,
+                    f"{prefix} with T5013": bool(inputs.get("t5013Slips")),
+                    f"{prefix} with farm loss": ledger.get(("T1", "", "14100"), 0) < 0,
+                    f"{prefix} with benefits": bool(inputs.get("benefits")),
+                    f"{prefix} with tax owed on T691": threshold_signals["minimum tax owed and calculated"],
+                })
         pensions = [entry for entry in inputs.get("foreignPensions", ()) if money(entry, "amount")]
         if pensions:
             treaty = ledger.get(("T1", "", "25600"), 0)
@@ -1610,9 +1631,8 @@ def couple_differences(giver, receiver):
     return differences
 
 
-def generated_cases(args, features):
+def random_cases(args, features, split_rng):
     rng = Random(args.seed)
-    split_rng = Random(args.seed + 1)
     for index in range(args.count):
         inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
         sample_equipment_sales(inputs, parts, index)
@@ -1621,6 +1641,9 @@ def generated_cases(args, features):
         if args.benefits:
             sample_benefits(inputs, parts, index)
         yield ("random", index, inputs, parts)
+
+
+def directed_cases(args):
     if args.benefits:
         yield from (("targeted", *case) for case in benefit_boundaries())
         for path in sorted((ROOT / "tests" / "returns" / "benefits").glob("*.json")):
@@ -1651,6 +1674,8 @@ def generated_cases(args, features):
     yield from (("farm land worked", *case) for case in farm_land_worked_cases())
     yield from (("targeted", *case) for case in farm_building_boundaries())
     yield from (("farm building worked", *case) for case in farm_building_worked_cases())
+    yield from (("targeted", *case) for case in farm_structure_boundaries())
+    yield from (("farm structure worked", *case) for case in farm_structure_worked_cases())
     yield from (("property", name, inputs, ["farm land sale"], transformed)
                 for name, inputs, transformed in farm_land_variants())
     yield from (("targeted", *case) for case in foreign_pension_boundaries())
@@ -1664,7 +1689,7 @@ def generated_cases(args, features):
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
                       "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse", "rental-sale",
                       "spousal-plan", "rdsp-income", "minimum-tax-owed", "equipment-sale", "foreign-pension",
-                      "farm-land", "partnership-slip", "farm-building"):
+                      "farm-land", "partnership-slip", "farm-building", "farm-structure", "rental-price"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1717,6 +1742,9 @@ def generated_cases(args, features):
     yield from (("allocation", *case) for case in allocation_cases())
     yield from (("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
     yield ("rental bound", *rental_carrying_case())
+
+
+def couple_cases(args, features, split_rng):
     prepared = 0
     for index in count():
         if prepared == args.couples:
@@ -1736,9 +1764,12 @@ def generated_cases(args, features):
                 parts.append("foreign pension")
             if inputs.get("farmLandSales"):
                 parts.append("farm land sale")
-            if any("landSale" in sale for row in (inputs.get("farmCca") or {}).get("classes", ())
-                   for sale in row.get("dispositions") or ()):
+            dispositions = [sale for row in (inputs.get("farmCca") or {}).get("classes", ())
+                            for sale in row.get("dispositions") or ()]
+            if any(farm_is_building(sale) for sale in dispositions):
                 parts.append("farm building sale")
+            if any(sale.get("structure") for sale in dispositions):
+                parts.append("farm structure sale")
             if inputs.get("spousalPlan"):
                 parts.append("spousal plan")
             if boxes(inputs.get("t4aSlips", ()), "box131") or inputs.get("rdspRepayment") or any(partner_rdsp(inputs["partner"])):
@@ -1821,21 +1852,53 @@ def generated_cases(args, features):
             yield ("couple", index, inputs, parts, tax)
 
 
-def compared_batches(workers, cases, batch_size, worker_count, *batch_args):
-    """Generate cases while earlier batches run, keeping result order for couples."""
-    pending = deque()
+def compared_batches(workers, args, features, batch_runner):
+    """Schedule independent case streams, then report them in their original order."""
+    split_rng = Random(args.seed + 1)
+    sources = deque(((0, random_cases(args, features, split_rng)), (1, directed_cases(args))))
+    pending = {}
+    finished = set()
+    submitted = [0, 0, 0]
+    emitted = [0, 0, 0]
+    ready = [{}, {}, {}]
+    capacity = 2 * args.workers
 
     def submit_next():
-        batch = list(islice(cases, batch_size))
-        if batch:
-            pending.append(workers.submit(run_batch, batch, *batch_args))
+        for _ in range(len(sources)):
+            section, cases = sources.popleft()
+            if submitted[section] - emitted[section] >= capacity:
+                sources.append((section, cases))
+                continue
+            batch = list(islice(cases, args.batch_size))
+            if batch:
+                future = workers.submit(run_batch, batch, args.invariant_stride, features, batch_runner, args.engine_node)
+                pending[future] = section, submitted[section]
+                submitted[section] += 1
+                sources.append((section, cases))
+                return
+            finished.add(section)
+            if section == 0:
+                # Couples start from the RNG state left by the random returns.
+                sources.append((2, couple_cases(args, features, split_rng)))
 
-    for _ in range(2 * worker_count):
-        submit_next()
-    while pending:
-        batch = pending.popleft().result()
-        submit_next()
-        yield batch
+    report_section = 0
+    while report_section < len(ready):
+        while emitted[report_section] in ready[report_section]:
+            batch = ready[report_section].pop(emitted[report_section])
+            emitted[report_section] += 1
+            yield batch
+        if report_section in finished and emitted[report_section] == submitted[report_section]:
+            report_section += 1
+            continue
+        # Refill on completion, even when an earlier batch is still running.
+        # The per-section window bounds completed results waiting for output.
+        for _ in range(capacity - len(pending)):
+            submit_next()
+        if pending:
+            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in done:
+                section, sequence = pending.pop(future)
+                ready[section][sequence] = future.result()
 
 
 def main():
@@ -1843,7 +1906,7 @@ def main():
     parser.add_argument("--count", type=int, default=12000, help="number of random returns")
     parser.add_argument("--seed", type=int, default=20251223)
     parser.add_argument("--engine-ref", default="origin/main", help="revision whose engine is under review")
-    parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--workers", type=int, default=min(8, cpu_count() or 1))
     parser.add_argument("--engine-node", default="node", help="Node executable for the engine bundle and comparisons")
     parser.add_argument("--benefits", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--worker-mode", choices=("process", "thread"), default="process",
@@ -1900,15 +1963,6 @@ def main():
                 "foreign_income": args.foreign_income, "t3_slips": args.t3_slips, "business_cca": args.business_cca,
                 "support_payments": args.support_payments, "non_capital_losses": args.non_capital_losses,
                 "vehicle_cca_lease": args.vehicle_cca_lease, "rental_depreciation": args.rental_depreciation}
-    fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
-    print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
-          flush=True)
-    if fixture_only or fixture_diffs:
-        for difference in fixture_diffs:
-            print(*difference)
-        print("Unimplemented fixture rows:", sorted(fixture_only))
-        return 2
-
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
     statuses = Counter()
     refusals, refusal_judgments, checks, check_failures = Counter(), Counter(), Counter(), Counter()
@@ -1920,9 +1974,17 @@ def main():
     compared = 0
     executor = ProcessPoolExecutor if args.worker_mode == "process" else ThreadPoolExecutor
     with TemporaryDirectory(prefix="brighttax-mixed-") as directory, executor(max_workers=args.workers) as workers:
+        fixtures = workers.submit(check_fixtures, **features)
         batch_runner = build_batch_runner(directory, args.engine_node)
-        results = compared_batches(workers, generated_cases(args, features), args.batch_size, args.workers,
-                                   args.invariant_stride, features, batch_runner, args.engine_node)
+        fixture_count, fixture_rows, fixture_only, fixture_diffs = fixtures.result()
+        print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
+              flush=True)
+        if fixture_only or fixture_diffs:
+            for difference in fixture_diffs:
+                print(*difference)
+            print("Unimplemented fixture rows:", sorted(fixture_only))
+            return 2
+        results = compared_batches(workers, args, features, batch_runner)
         for batch in results:
             for case, answer in batch:
                 kind = case["kind"]
@@ -2027,6 +2089,8 @@ def main():
                                     pair_checks["couples with two foreign pensions"] += 1
                             if any("farm building sale" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with a farm building sale"] += 1
+                            if any("farm structure sale" in person[0]["parts"] for person in (previous_half, half)):
+                                pair_checks["couples with a farm structure sale"] += 1
                             if all("RDSP" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with RDSP"] += 1
                             if any("T778||25" in rows for rows in pair_rows):
