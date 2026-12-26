@@ -591,6 +591,21 @@ reminder for fees reported in an earlier year. The program pages and payment
 calculations are outside this check.
 [T1163 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1163/t1163-25e.pdf) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [AGR-1 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/agr-1/agr-1-fill-25e.pdf) · [Guide RC4060, chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-05.html)
 
+## T4A fees reported in an earlier year
+
+The default check covers box 020 on a commission business and box 048
+on a business, profession or ordinary farm. A positive earlier amount
+requires accrual accounting and matching slips. The fees still to be
+accounted for are checked against T2125 sales or T2042 line 9601. The
+separate T1163 accrual reminder is checked too.
+
+When the same entries are accepted with and without the earlier amount,
+the checker compares the complete set of form lines and benefit estimates.
+It also checks when the CRA letter reminder appears. When all fees on a
+slip were reported earlier, a separate comparison removes those fees
+while keeping box 022 withholding and the other boxes.
+[T4A (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf) · [Guide T4002, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html) · [Guide RC4060, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-03.html)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
