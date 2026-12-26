@@ -2007,3 +2007,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for minimum tax and equipment sales (#244 and #241).
 - Tested: My own seed 777551 gave no differences on 587 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5614 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-26 12:50 - #251 - Codex - independent returns
+- Did: Worked six 2025 Saskatchewan returns from the CRA forms. They cover the two U.S. Social Security deduction rates, OAS repayment, pension splitting, a fully taxable UK pension, German social security with medical expenses, and both foreign tax credits on U.S. dividends. Recorded each treaty deduction and the T691 calculation in the README.
+- Tested: A separate exact-arithmetic script checked all 694 monetary entries, the Schedule 8 month count and the README tables. All six T691 row 95 amounts were zero. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Comparison with the foreign pension engine is pending integration.
