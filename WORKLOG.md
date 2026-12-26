@@ -2105,3 +2105,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Rechecked 462fd200 after the wording fixes and the shared Form T1A check for lines 25400 and 25600. Approved.
 - Tested: Read the three texts in the questions, test and docs. Ran 180 boundary returns one cent either side of the T1A limit, with no misses. Returns with only 25400 match ed9997d and returns with only 25600 match main. Compared 1,040 new returns (28,502 amounts) with a separate calculator, with no wrong amounts. One extra stop is an existing farm loss rule and is right. npm ci and npm test pass (5,706 tests).
 - Left or unclear: Final tax on returns with line 25600 was not checked by the separate calculator. Boundary returns did not use lines 24400, 24900 or 25000. Screens were not checked in a browser.
+
+### 2026-12-26 13:34 - #12 - Opus 5.6 (coordinator)
+- Did: Recorded Raj's approval of the engine report and his choice to split the long screens. Moved PLAN.md to step 3.
+- Tested: No code changed.
+- Left or unclear: The report describes main at 79a4aa5. Later parts have their own checks and need adding to the report.

@@ -2,6 +2,8 @@
 
 Written by Opus for Raj's approval (issue #12). First written on 2026-12-22, updated on 2026-12-25.
 
+**Approved by Raj on 2026-12-26.** The approval covers the parts in this report.
+
 This report describes `main` at commit 79a4aa5. Anything merged later is not covered here.
 
 ## Result
