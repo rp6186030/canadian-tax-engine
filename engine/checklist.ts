@@ -236,8 +236,8 @@ export function buildChecklist({
   items.push({
     code: 'CREDITS_AFTER_FILING', cra: 'Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit', field: null,
     message: estimatedCgeb
-      ? 'The Canada Groceries and Essentials Benefit is shown separately. The Saskatchewan low-income tax credit is left out. The CRA works out both after you file.'
-      : 'The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file.',
+      ? 'The Canada Groceries and Essentials Benefit (the former GST/HST credit) is shown separately. The Saskatchewan low-income tax credit is left out. The CRA works out both after you file.'
+      : 'The Canada Groceries and Essentials Benefit (the former GST/HST credit) and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file.',
   });
   if (owes) {
     items.push({

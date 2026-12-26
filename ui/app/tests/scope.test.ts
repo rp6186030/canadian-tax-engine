@@ -1,0 +1,111 @@
+import { test, expect } from 'vitest';
+import { QUESTIONS } from '../../../engine/input/scope';
+import { newDraft, ids } from '../answers';
+import { help } from '../topic-help';
+import { confirmList, lastChecks, listSignature, reviewed, scopeValues, topicText } from '../scope';
+import report from '../scope-review.json';
+
+test('every live question and its covering topic match the line-by-line review', () => {
+  expect(Object.keys(report).sort()).toEqual([...ids].sort());
+  for (const id of ids) {
+    const row = report[id];
+    expect(row.ask, id).toBe(QUESTIONS[id].ask);
+    if ('id' in row) expect(row.topic, id).toBe(topicText(row.id));
+  }
+  expect(reviewed()).toBe(true);
+});
+
+test('a changed scope question about farm deductions blocks even a confirmed T4 list', () => {
+  const chosen = ['t4Slips'];
+  const signature = listSignature(chosen);
+  const row = report.capitalGainsDeduction;
+  expect(row.topic).toContain('farm structures');
+  expect(topicText('farmCca')).toContain('structures');
+  const current = row.ask;
+  try {
+    row.ask = current.replace('land, buildings or structures', 'land or buildings');
+    expect(scopeValues(newDraft(), chosen, signature)).toBeUndefined();
+  } finally { row.ask = current; }
+});
+
+test('only the exact confirmed list covers inapplicable questions, without changing the draft', () => {
+  const chosen = ['t4Slips'];
+  const draft = newDraft();
+  const signature = listSignature(chosen);
+  expect(scopeValues(draft, chosen, '')).toBeUndefined();
+  expect(scopeValues(draft, chosen, signature.replace('Wage-loss', 'Replacement'))).toBeUndefined();
+  expect(scopeValues(draft, [...chosen, 'rrsp'], signature)).toBeUndefined();
+  const values = scopeValues(draft, chosen, signature)!;
+  expect(lastChecks(draft, chosen)).toHaveLength(4);
+  expect(Object.keys(values)).toHaveLength(83);
+  expect(values['questions.foreignPropertyReporting']).toBeUndefined();
+  expect(values['questions.otherIncome']).toBeUndefined();
+  expect(values['questions.livedOutsideSaskatchewanAtEndOf2024']).toBeUndefined();
+  expect(draft.values).toEqual({});
+  const prior = report.rrspTransfer.ask;
+  try {
+    report.rrspTransfer.ask = 'changed';
+    expect(scopeValues(draft, chosen, signature)).toBeUndefined();
+  } finally { report.rrspTransfer.ask = prior; }
+});
+
+test('every employee has to answer the T1135 question separately', () => {
+  const groups = lastChecks(newDraft(), ['t4Slips']).flat();
+  expect(groups.filter(group => group.ids.includes('foreignPropertyReporting')).map(group => group.ids))
+    .toEqual([['foreignPropertyReporting']]);
+});
+
+test('a direct answer survives removal of the box that first triggered its question', () => {
+  const draft = newDraft();
+  const chosen = ['t4Slips'];
+  draft.values['t4Slips.0.box46'] = '100';
+  draft.values['questions.donations'] = 'true';
+  delete draft.values['t4Slips.0.box46'];
+  expect(lastChecks(draft, chosen).flat().flatMap(group => group.ids)).toContain('donations');
+  expect(scopeValues(draft, chosen, listSignature(chosen))!['questions.donations']).toBe('true');
+});
+
+test('the list requires More and an empty search, including after a reviewed wording change', () => {
+  const chosen = ['t4Slips'];
+  const signature = confirmList(chosen, true, true, '');
+  expect(confirmList(chosen, true, false, '')).toBe('');
+  expect(confirmList(chosen, true, true, 'rrsp')).toBe('');
+  const row = report.rdspIncome;
+  const before = help.rdspRepayment!;
+  const old = row.topic;
+  try {
+    help.rdspRepayment = 'New wording';
+    expect(reviewed()).toBe(false);
+    row.topic = topicText(row.id);
+    expect(reviewed()).toBe(true);
+    expect(scopeValues(newDraft(), chosen, signature)).toBeUndefined();
+  } finally { row.topic = old; help.rdspRepayment = before; }
+});
+
+test('age, expenses and rebate answers trigger direct checks', () => {
+  const d = newDraft();
+  const direct = (...chosen: string[]) => lastChecks(d, chosen).flat().flatMap(g => g.ids);
+  for (const year of ['1955', '1958', '1960']) {
+    d.values.birthYear = year;
+    expect(direct('t4Slips')).toContain('cpt30ElectionOrRevocation');
+  }
+  for (const topic of ['otherDues', 'employmentExpenses', 't5013Slips', 'employeeGstRebate'])
+    expect(direct('t4Slips', topic)).toContain('gstHstRebate');
+  d.values['questions.otherLine10400Income'] = 'true';
+  expect(direct('t4Slips')).toContain('gstHstRebate');
+});
+
+test.each([
+  ['box86', 'securityOptions'], ['box42', 'gstHstRebate'], ['box77', 'gstHstRebate'],
+  ['box46', 'donations'], ['box52', 'pensionIncome'], ['box38', 'securityOptions'],
+  ['box44', 'gstHstRebate'], ['box67', 'rrspTransfer'], ['box77', 'employmentExpenses'],
+  ['box28.cppQpp', 'cpt20Election'], ['birthYear', 'minorT5Dividends'], ['maritalStatus', 'partnerApart'],
+])('%s needs a direct answer for %s', (key, question) => {
+  const draft = newDraft();
+  if (key === 'birthYear') draft.values.birthYear = '2010';
+  else if (key === 'maritalStatus') draft.values.maritalStatus = 'married';
+  else draft.values['t4Slips.1.' + key] = key.includes('.') ? 'true' : '0.00';
+  const list = ['t4Slips'];
+  expect(lastChecks(draft, list).flat().flatMap(g => g.ids)).toContain(question);
+  expect(scopeValues(draft, list, listSignature(list))!['questions.' + question]).toBeUndefined();
+});
