@@ -403,6 +403,7 @@ try {
     ['01-no-tax', 390], ['04-middle', 768], ['07-multiple-overpaid', 1280],
     ['08-cpp-short', 768], ['10-ei-under-2000', 1280], ['11-ei-one-dollar', 390],
     ['03-federal-boundary', 390, true],
+    ['app-slips/01-mixed', 390], ['app-slips/02-t4e-only', 768], ['app-slips/03-t5-t3-only', 1280],
     ['12-rrsp-limit', 390], ['14-rrsp-partial', 768], ['no-t4/01-no-income', 390],
     ['no-t4/02-interest-under-basic', 390], ['foreign-income/02-saskatchewan-credit', 768],
     ['t3-slips/01-ordinary-fund', 1280], ['t3-slips/02-three-t3-and-t5', 390],
