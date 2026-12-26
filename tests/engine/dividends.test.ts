@@ -206,7 +206,7 @@ describe('excluded dividends give a reason and no number', () => {
   });
 
   test('the no-slip question specifies actual amounts and no double counting', () => {
-    expect(DIVIDENDS_WITHOUT_SLIP_QUESTION).toBe('Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it.');
+    expect(DIVIDENDS_WITHOUT_SLIP_QUESTION).toBe('Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. For joint investments, include your share only. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it.');
   });
 
   test.each(['box17', 'box19'])('unsupported T5 %s still stops even alongside supported dividend boxes', box => {
@@ -221,9 +221,17 @@ describe('each complete dividend screening question', () => {
   const questions = {
     dividends: 'Did you receive dividends on a T4PS or T5013 slip? Did you receive capital gains dividends outside T5 box 18? Leave out gains in T3 box 21. Answer yes if either applies or you are unsure.',
     dividendType: 'Leave out T3 slips, T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
-    familyDividendTransfers: 'Did any dividends come from money or property a family member lent or gave you? Did any dividends come from money or property you lent or gave a family member? Include transfers through a trust. Answer yes if either applies.',
+    familyDividendTransfers: 'Apart from investments covered by the joint investment question, did any dividends come from money or property lent or given between you and a family member? Check both directions. Include transfers through a trust and anything bought with the money. Answer yes if unsure.',
     relatedBusinessDividends: 'Did any dividends come directly or indirectly from a business involving a relative? Answer yes only for shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation. Listed shares are shares traded on such a stock exchange.',
-    sharedDividends: 'Did you receive dividends from an investment you own jointly with someone else? Did you receive dividends that must be shared or allocated to someone else? Include dividends received without a slip. Answer yes if either applies.',
+    sharedDividends: [
+      'Does any of this apply to your investments outside registered plans? Answer yes if any point applies or you are unsure.',
+      '- For a joint investment, you cannot work out what share to report.',
+      '- You entered a joint investment without marking it as joint, entered more or less than your share or left out a share you must report. Check income and sales even if you had no slip or the joint code was missing.',
+      '- You entered an amount from an investment you held for someone else, or an estate or trust was a co-owner. If your name is on an account only to help its owner and none of the money is yours, leave its income out, check that the owner reports it and answer no for this point. A fund that issued your T3 does not count as a co-owner just for issuing the slip.',
+      '- You owned private company shares jointly, even if you got them through employee options.',
+      '- You have dividends to share with someone else outside the joint amounts entered here.',
+      'Answer no if none apply. For joint interest, generally report your share based on how much you contributed. If only one person funded the account, do not split the interest.',
+    ].join('\n'),
     minorT5Dividends: 'Were you under 18 at the end of 2025, and did any amount in box 13 or box 14 of a T5 include dividends? Count dividends from a credit union or a mortgage investment corporation. Do not count ordinary interest. Answer no if you were 18 or older, or if these boxes contain no dividends.',
     splitIncomeReserve: 'Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025.',
     interestFromPrivateDebtor: 'Was any amount you enter from a T5 slip or without a slip (interest, a dividend or other income) paid by a private company, a partnership or a trust (not a mutual fund)? Do not count bank or credit union deposits, government debt or publicly traded debt. If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it.',

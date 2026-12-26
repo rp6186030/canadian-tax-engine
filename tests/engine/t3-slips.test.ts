@@ -232,11 +232,11 @@ test('T3 questions cover the ordinary case, conditional checks and what to do wh
   };
   const ordinary = [
     'Are these your own 2025 T3 slips from Canadian mutual funds, exchange-traded funds or other Canadian investment trusts? Answer yes only if all these points are true. Answer no if unsure.',
-    '- Each slip is in your name. You were the only owner. The units were not in a registered plan or a joint account.',
-    '- None came from an estate, a family trust or a trust linked to a business that you or a relative own or take part in. You do not have to share the income with anyone else.',
+    '- Each slip is in your name alone or with the other owners. You held the units outside a registered plan. For a joint T3, enter your share only of every amount.',
+    '- None came from an estate, a family trust or a trust linked to a business that you or a relative own or take part in.',
     '- You used only the latest valid slips. You entered each amount once in Canadian dollars. Do not add reinvested distributions again if they are already on the slip.',
   ];
-  const gain = '- Enter box 21 only on the T3. For foreign gains, copy the taxable amount printed in the footnote. It is already half the foreign gain. Do not halve it again.';
+  const gain = '- Enter box 21 only on the T3. For foreign gains, enter your share of the taxable amount in the footnote. It is already half the foreign gain. Do not halve it again.';
   const cost = '- Box 42 did not bring the cost of your units below zero in 2025. If you sold any of them, you first adjusted their cost using box 42 from every year you owned them.';
   const foreign = [
     '- Enter the source country in three capital letters. You are not claiming expenses for this foreign income, such as fees or loan interest.',
@@ -254,7 +254,7 @@ test('T3 questions cover the ordinary case, conditional checks and what to do wh
     ...foreign,
     '- Outside registered plans, you did not sell anything on a stock exchange outside Canada and the United States in 2025.',
   ].join('\n'));
-  expect(T3_OTHER_BOX_QUESTION).toBe('Does this T3 have any other amount, code or special instruction you have not covered here? Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you as an individual. Answer yes if unsure.');
+  expect(T3_OTHER_BOX_QUESTION).toBe('Does this T3 have any other amount, code or special instruction you have not covered here? Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you alone or jointly. Answer yes if unsure.');
 });
 
 test('T691 Part 4 row 3 follows the last cent left after Schedule 3 losses', () => {
@@ -434,10 +434,10 @@ test('two VARIOUS funds with only one taxed need no treaty answer', () => {
     foreignIncome: [{ country: 'VARIOUS', interest: '1.00', dividends: zero, taxPaid: zero }] }, 'foreignIncome[0].treatyExempt');
 });
 
-test('the T3 scope reason identifies joint accounts', () => {
+test('the T3 scope reason explains which conditions to review', () => {
   expect(run({ ...one({ box42: '12.00' }), t3Conditions: false })).toEqual({ status: 'unsupported', reasons: [{
     code: 'T3_CONDITIONS', field: 't3Conditions', cra: 'T3 slip, Schedule 3 and Form T2209',
-    message: 'BrightTax cannot cover T3 slips from joint accounts. Check the ownership, trust, cost base and foreign income conditions. All applicable conditions must be met for an estimate.',
+    message: 'Check the ownership, trust, cost base and foreign income conditions for your T3 slips. All applicable conditions must be met for an estimate.',
   }] });
 });
 

@@ -162,6 +162,19 @@ describe('every printed line has an owner', () => {
     }
     expect(words('9 14 15 16 17 67990 19 20 21 22 23 24 25').filter(line => !used.has(line))).toEqual([]);
   });
+  // Joint shares reuse existing rows. A sole owner's return cannot show this coverage.
+  test('the hand-worked joint investment returns exercise the income and credit lines', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('joint-investments/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    const expected = ['T1 12000', 'T1 12010', 'T1 12100', 'T1 12700', 'T1 13000', 'T1 40425', 'T1 40500',
+      'Schedule 3 17400', 'Schedule 3 17600', 'SK428 61520'];
+    expect(expected.filter(line => !used.has(line))).toEqual([]);
+  });
   // Post-filing benefit rows have their own result, outside the printed return above.
   test('the hand-worked benefit returns cover both annual entitlements', () => {
     const folder = new URL('../../returns/', import.meta.url);

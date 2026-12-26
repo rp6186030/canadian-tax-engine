@@ -68,10 +68,9 @@ test('T5007 page 2, T5 box 23, 5000-G property transfers, line 30300 dividend ch
   ]);
   expect(QUESTIONS.partnerInvestments.ask.split('\n')).toEqual([
     'Does any of this apply to your investments? Answer yes if you are unsure.',
-    '- A joint T5 shows amounts other than Canadian interest in box 13, or you cannot work out your share of the interest. Check even if box 23 is blank.',
-    '- Either of you may have to report income, losses or capital gains from money or property lent or transferred between you. Include replacement property and transfers through a trust.',
+    '- A loan, gift or transfer between you could change who reports investment income, losses or capital gains. Include anything bought with the money and transfers through a trust. Skip only amounts you already checked in the joint investment question.',
     '- You want to report your partner’s taxable Canadian dividends, or they want to report yours, to increase the spouse or common-law partner amount.',
-    'For a joint T5 with only Canadian interest, enter only your share in box 13. Generally, use the share each person contributed. Answer no if none of the statements apply.',
+    'Putting both paycheques in one account does not by itself mean either of you gave the other money. If one of you put in all the money and reports all of its income, gains and losses, answer no to the first point for that account. Answer no if neither point applies.',
   ]);
 });
 

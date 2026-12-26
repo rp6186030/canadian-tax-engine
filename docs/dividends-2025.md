@@ -45,7 +45,7 @@ Canadian corporations, and an unknown dividend type. It also conservatively refu
 from related businesses on unlisted, non-mutual-fund shares: the engine does not determine TOSI
 exceptions. Existing split-income and private-debtor questions remain. Any positive dividend box
 or actual no-slip dividend for a person under 18 at year end is refused, as required by issue #55.
-Existing joint-account, foreign-currency, cancelled-slip, unidentified-box and non-individual T5
+[Joint investments](joint-investments-2025.md) now use the owner’s share. Existing foreign-currency, cancelled-slip, unidentified-box and non-individual T5
 restrictions remain. Private identifiers and unknown fields are invalid, with no entered content
 repeated in messages. All unsupported answers contain reasons and no numbers.
 
@@ -114,7 +114,7 @@ Chapter 4, printed pages 9 and 11, was read as rendered PDF pages and checked on
   even at 100%; `applyGrossUp` rejects ordinary rates at 100%. Type-error tests and runtime tests
   protect both directions. Ordinary outputs and all numeric calculations are unchanged.
 - **Screening by topic:** separate questions now cover slip/source exclusions, uncertain dividend
-  types, family transfers including trusts, related businesses, jointly owned or shared dividends
+  types, family transfers including trusts, related businesses, shares that cannot be allocated
   including no-slip amounts, under-18 dividends in T5 boxes 13/14, and a 2024 T1206 line C reserve.
   The minor question expressly excludes ordinary interest; zero dividend entries remain supported.
   The reserve question applies even without 2025 dividends or a sale. Tests compare the complete
