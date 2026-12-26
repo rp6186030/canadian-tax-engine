@@ -1,5 +1,70 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #231 Selling a rental property
+
+The oracle follows the printed 2025 T776 Areas A, D, E and F,
+Schedule 3, and T691 note 3. Guide T4036 chapter 4 and Calculation A
+were checked December 25, 2026, before comparing with the engine.
+The directed cases cross opening UCC and capital cost at the cent,
+with and without sale costs, for Classes 1, 3, 6, 8 and 12.
+[T776 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+- In fixture 01, gross proceeds of $336,000.00 go to 13599. The
+  $250,000.00 capped building proceeds go through Area E to Area A,
+  with $20,000.00 of recapture at 9947. Schedule 3 line 13800 takes
+  the $4,000.00 building gain and $24,100.00 land gain. T1 12600 is
+  $28,400.00 and T1 12700 is $14,050.00. Across accepted cases, the
+  public Areas D and E totals plus the rental-only result on 13800
+  reconcile to gross proceeds less selling expenses and land basis.
+- The Calculation A grid includes a $90,000.00 opening UCC and
+  $10,000.00 of additions. Line 9 is $100,000.00. With gross prices
+  of $80,000.00 for the building and $45,000.00 for the land,
+  line 13 assigns $100,000.00 to the building and line 16 leaves
+  $25,000.00 for the land. A $20,000.00 land basis leaves a
+  $5,000.00 land gain. When the land price equals its basis, line 13
+  keeps the original building price. The form contract sends a
+  changed allocation with building selling costs for review. The
+  guide provides no method for those costs in Calculation A.
+- A pooled building gets its proportionate share of opening UCC plus
+  additions, based on capital cost, for Calculation A. A retained
+  class can take CCA subject to the combined amount 5. A closed class
+  uses 9947 or 9948 when column 7 is negative or positive,
+  respectively. The shared-rental checks reconcile each owner's
+  post-sale rental income, property shares and combined sale proceeds.
+- T691 note 3 brings the taxable gain from rental dispositions into
+  row 6. The directed boundaries vary the signed rental-only gain
+  beside a share gain and compare the public result at one cent
+  below, at and above minimum tax payable. The checker calculates the
+  worksheet internally because the estimate does not publish it.
+  [T691 (25), Part 1 and note 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+Both seeds exited 0 against `a860efa` using Node 26.10.0 and five
+workers. Each checked all 563 hand-worked returns and 65,026 values,
+including all six rental-sale fixtures. There were no amount, status,
+benefit or couple differences. Rental sales paired with every other
+reported part in both seeds. The expected stops and entry errors for
+this part covered missing sale conditions, a flipped property,
+building or equipment costs above the price, building costs when
+Calculation A moves proceeds, a missing property-left answer and a
+missing rental-group number.
+Both type checks and all 5,357 tests passed.
+
+| Check | Seed 777479 | Seed 777480 |
+| --- | ---: | ---: |
+| Random / directed returns | 12,000 / 5,582 | 12,000 / 5,582 |
+| Shared tax rows / benefit rows | 6,915,412 / 519,895 | 6,935,065 / 523,100 |
+| Random returns with a rental sale | 5,071 | 4,985 |
+| Estimates with sale in Class 1 / 3 / 6 / 8 / 12 | 2,187 / 1,028 / 333 / 466 / 310 | 2,181 / 1,070 / 298 / 449 / 309 |
+| Estimates with recapture / terminal loss | 1,380 / 1,120 | 1,382 / 1,124 |
+| Estimates with property left / additions in the sale class | 952 / 1,813 | 974 / 1,790 |
+| Calculation A changed / unchanged building proceeds | 808 / 472 | 812 / 478 |
+| Estimates with a rental sale and another rental / home or land sale | 2,556 / 3,595 | 2,573 / 3,575 |
+| Rental sale with benefit request / OAS repayment | 1,212 / 635 | 1,257 / 611 |
+| Sale proceeds reconciled between T776 and Schedule 3 | 4,042 | 4,031 |
+| Couples reconciled / couples with a shared rental sale | 1,200 / 342 | 1,200 / 341 |
+| Couple setup stops checked and redrawn | 65 | 69 |
+| Elapsed time | 58.52 s | 56.19 s |
+
 ## December 25, 2026 · #230 Homes received from a spouse or partner
 
 The oracle uses the printed 2025 T2091(IND) and Schedule 3 and

@@ -126,6 +126,8 @@ async function compareReturns() {
     key === 'Schedule 3||17800' ||
     /^Schedule 3\|[^|]*\|(?:13599|13800|15800|17900|17905|17906)$/.test(key) || key.startsWith('T2091(IND)|') ||
     key === 'T1A|Part 4|P' ||
+    /^T776\|(?:Calculation A, |Area [DE](?:\||, )|Area F\|9924$)/.test(key) ||
+    /^T776\|[^|]*\|994[78]$/.test(key) ||
     /^T1163\|\|(?:9950|Total [BDE]|9959|996[089]|[ABC]|994[46])$/.test(key) ||
     /^T1175\|\|(?:9|10|Total)$/.test(key) ||
     /^T778\|\|(?:1[5-79]|2[0-5]|67990)$/.test(key) ||
@@ -167,7 +169,7 @@ async function compareReturns() {
   }
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
-    const { input, expected, counts, variants, joint, expectedBenefits } = JSON.parse(line);
+    const { input, expected, counts, variants, joint, expectedBenefits, rentalSaleCheck } = JSON.parse(line);
     const hasBenefitRequest = input.benefits != null;
     const hasEarlierFeeComparison = Object.keys(variants).some(name => name.startsWith('earlier T4A:'));
     const jointShareComparison = 'joint investments as sole-owner shares';
@@ -242,6 +244,14 @@ async function compareReturns() {
     }
     const checks = {};
     const zeroRows = {};
+    if (rentalSaleCheck && result.status === 'estimate') {
+      const capped = (result.rows['T776|Area D|9926'] ?? 0) + (result.rows['T776|Area E|9928'] ?? 0);
+      const gain = (result.rows['Schedule 3||13800'] ?? 0) - rentalSaleCheck.otherLandGain;
+      const net = rentalSaleCheck.netProceedsMinusLandBasis;
+      checks['rental proceeds split once'] = capped + gain === net ? [] : [
+        ['net sale proceeds less land basis', net, capped + gain],
+      ];
+    }
     if (hasBenefitRequest) {
       const { benefits, ...withoutBenefits } = input;
       const without = safeRun(withoutBenefits, true);

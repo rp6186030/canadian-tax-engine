@@ -336,8 +336,9 @@ benefit, both returns of couples, OAS, foreign tax and current losses.
 
 ### Business vehicle and rental depreciation
 
-The #166 and #169 checks run by default. Use `--no-vehicle-cca-lease`
-or `--no-rental-depreciation` to disable the corresponding part.
+The #166, #169 and #231 checks run by default. Use `--no-vehicle-cca-lease`
+to disable business vehicle CCA and leasing, or `--no-rental-depreciation`
+to disable rental CCA and sales.
 T2125 Area A keeps the full Class 10, 10.1 or 54 claim in column 21.
 Line 9936 takes its business kilometre share plus the equipment claim.
 For a leased vehicle, Chart C uses the limits for the lease's starting
@@ -367,7 +368,19 @@ then reconcile the combined T1 12600 after both owners' expenses and
 chosen CCA. The benefit checks use each owner's resulting net income.
 [T776 (25), pages 1, 2 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, chapters 2 and 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
 
-The oracle works T691 Part 1 rows 5 to 7 with rental CCA included.
+The rental-sale check sends capped net proceeds from Areas D and E to
+Area A column 5. Column 7 determines recapture at 9947 or a terminal
+loss at 9948 when the class is empty. Calculation A reallocates eligible
+gross land proceeds to a building with a loss. Area F carries the
+resulting gross land proceeds, and Schedule 3 combines the resulting
+capital gain or loss with other real-estate sales. For every estimate
+with a sale, the checker reconciles capped CCA proceeds and the
+rental-only capital result to total net sale proceeds less land basis.
+Linked co-owners also reconcile their shares of the sale and T1 12600.
+[T776 (25), Areas A, D, E and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Calculation A](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+The oracle works T691 Part 1 rows 5 to 7 with rental CCA and the
+rental-only taxable capital gain included.
 A permitted positive rental CCA claim leaves row 7 at zero because
 post-CCA net rent is nonnegative. The public comparison checks the
 minimum-tax estimate or refusal within one cent, including with
