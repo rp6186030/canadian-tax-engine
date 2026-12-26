@@ -71,7 +71,7 @@ function controls(page, keyboard = false) {
 
 async function run(file, width, stop = false) {
   const page = await open(width);
-  const keyboard = file === '01-no-tax';
+  const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only';
   const { field, radio, go, next, type, fit, select, activate } = controls(page, keyboard);
   const { input, lines, compare } = read(file);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
@@ -101,7 +101,7 @@ async function run(file, width, stop = false) {
     await next();
     for (const id of topics) {
       if (id === 't5Slips' && file === 'no-t4/02-interest-under-basic') {
-        // Insert a discarded row before the real T5. Its unsupported amount must disappear.
+        // Remove the middle row and check the final T5 with and without a royalty.
         await type('t5Slips.0.box13', '10000.00');
         await radio('t5Slips.0.joint');
         await radio('t5Slips.0.hasOtherBoxesOrCodes');
@@ -222,6 +222,8 @@ async function run(file, width, stop = false) {
       assert.equal(onPage.get(key) ?? '0.00', onPaper.get(key) ?? '0.00', file + ' ' + key);
     }
     assert.ok(shared > 0 && (file.includes('/') || shared > 130));
+    if (file === 'no-t4/01-no-income')
+      assert.match(await page.locator('main').innerText(), /BrightTax found no tax, refund or balance/);
     await next();
     await fit();
     assert.equal(await page.locator('h1').innerText(), 'What to do next');

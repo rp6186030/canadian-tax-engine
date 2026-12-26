@@ -4,21 +4,35 @@
 2. Choose **Get started** or **Resume my answers**.
 3. Keep the file in the same folder and use the same browser profile to find saved answers.
 
-The file works offline. Use it for one person who lived in Saskatchewan and has
-one or more T4s. Other slips, partner and dependant entries, and separate benefit
-claims are still to come. BrightTax is not certified by the CRA and cannot file a return.
+The file works offline for one person who lived in Saskatchewan all year and
+on December 31, 2024. You can enter T4, T5, T3 and T4E slips and RRSP
+contributions in any combination. If you have nothing to enter, confirm an
+empty list and answer Last checks. BrightTax is not certified by the CRA and
+cannot file a return.
 
 Open **More** on Your slips and read the whole list. Select every topic that applies,
 including topics marked **Not in the app yet**. If you need one of those, BrightTax
-will tell you why it cannot give an estimate. On each T4, copy every amount, code
-and check mark. Leave empty boxes blank. Enter a printed zero as `0.00`.
-A code in box 29 stops the estimate. If box 85 is filled, choose whether
+will tell you why it cannot give an estimate. On each slip, copy every amount, code
+and check mark. Check More and the listed unsupported boxes before confirming. Leave empty boxes blank. Enter a printed zero as `0.00`.
+On a T4, a code in box 29 stops the estimate. If box 85 is filled, choose whether
 to claim those premiums. A claim needs the medical form, which is still to come.
 If you leave the claim out, the estimate excludes the refundable medical expense
 supplement on line 45200. The Canada Child Benefit is separate from your refund.
 
+On a joint T5 or T3, enter only your share. Include the box 21 footnote on a
+T3. Check the investment statements after entering all slips. Changing an
+investment can require another review. Use Add slip for each extra copy and
+Remove slip to delete just that row. Unticking a topic keeps the entries for
+later and leaves them out of the estimate.
+
+For RRSPs, enter your unused contributions, both periods and your deduction
+limit. Choose the maximum or type a specific amount, including zero.
+
 Answer the foreign property question even if you only invest through a Canadian
 broker. Your total appears only after Review. An edit clears it.
+
+The app can read your earlier T4 draft. It keeps the original copy until your
+first edit. Check the list and confirm each slip again before getting an estimate.
 
 Your browser can keep names and answers on this device. On a shared computer,
 untick **Save my answers on this device**. **Clear my answers** asks before it
@@ -43,12 +57,14 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 33 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 43 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic
 
-Register its controls and companion questions in [forms.ts](forms.ts). The
+For another slip, start with the reviewed box groups, labels and choices in
+[slips.ts](slips.ts). Register its controls in [forms.ts](forms.ts) and any
+live cross-slip checks in [entries.ts](entries.ts). The
 adapter decides which controls apply. Tests can supply definitions for the
 other hand-worked returns. The production app cannot use those definitions.
 Keep optional names in `displayNames` and never ask for a SIN.

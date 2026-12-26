@@ -125,6 +125,8 @@ test('joint interest alone gets help, while other joint amounts need a fresh sta
   finish(withBlanks(s),'t5Slips');
   expect(employeeResult(s)?.status).toBe('estimate');
   resetInvestments(s);
+  expect(s.draft.ticks[c.path]).toBeUndefined();
+  expect(issues(s,'t5Slips').some(p => p.field === c.path + '-0')).toBe(true);
   expect(employeeResult(s)).toBeUndefined();
 });
 
@@ -156,4 +158,39 @@ test('version 2 migration retains the exact T4 text and refuses missing rows', (
   expect(next.slips.t4Slips).toEqual(['']);
   expect(next.deduction).toBe(deduction);
   expect(employeeResult(next)).toBeUndefined();
+});
+
+test('removing the middle slip moves its successor and confirmation, without keeping a stale result', () => {
+  const s = typed('t3-slips/02-three-t3-and-t5');
+  s.slips.t3Slips[1] = '';
+  resize(s,2,'t3Slips',1);
+  expect(s.draft.values['t3Slips.0.box21']).toBe('1250.50');
+  expect(s.draft.values['t3Slips.1.box21']).toBe('849.51');
+  expect(s.draft.values['t3Slips.1.box26']).toBeUndefined();
+  expect(s.draft.values['t3Slips.2.box21']).toBeUndefined();
+  expect(s.slips.t3Slips[1]).toBe(signature('t3Slips'));
+  expect(employeeResult(s)).toBeUndefined();
+});
+
+test('each stopping amount and flag keeps its own engine reason at the box', () => {
+  for (const id of ['t5Slips','t3Slips','t4eSlips'] as const) {
+    for (const key of [...spec(id).stops,spec(id).check]) {
+      const s = typed('app-slips/01-mixed');
+      const field = id + '.0.' + key;
+      s.draft.values[field] = key === spec(id).check ? 'true' : '1';
+      expect(issues(s,id).some(p => p.field === field),field).toBe(true);
+      expect(employeeResult(s)).toBeUndefined();
+    }
+  }
+});
+
+test('an investment answer cannot come from an invisible or unreviewed condition', () => {
+  const s = typed('app-slips/03-t5-t3-only');
+  for (const path of ['t3Conditions','foreignIncomeConditions','foreignTaxConditions']) {
+    const copy = structuredClone(s);
+    delete copy.draft.ticks[path];
+    expect(employeeResult(copy)).toBeUndefined();
+    copy.draft.values[path] = 'true';
+    expect(employeeResult(copy)).toBeUndefined();
+  }
 });
