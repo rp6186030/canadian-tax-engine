@@ -1674,3 +1674,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked each filer’s ownership and entries. All six answer No because they entered their known shares and marked the joint investments. Corrected five answers and brought over the agreed Schedule 8 row names.
 - Tested: Verified every expected amount and working against the original fixtures. The separate arithmetic check and all 29 format tests passed.
 - Left or unclear: The engine comparison awaits integration.
+
+### 2026-12-25 19:11 - #227 - Codex - hand-worked return follow-up
+- Did: Removed rows B and 1 of the Saskatchewan dividend credit worksheet in returns 01 and 02. Both filers received only eligible dividends, so T1 line 12010 and its two worksheet entries are blank.
+- Tested: Confirmed only the four blank rows were removed. The separate arithmetic check and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
