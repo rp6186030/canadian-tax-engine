@@ -310,9 +310,10 @@ Ignore box 37. The slip says to leave this annuity purchase out of income and de
 - Box 22 shows a deduction in brackets.`);
   expect(QUESTIONS.rdspIncome.ask).toBe(`Does any of this apply to your 2025 return? Answer yes if you are unsure. Answer no if none apply.
 - You are missing a T4A for taxable income from a registered disability savings plan (RDSP).
-- The RDSP paid out after the beneficiary died or the plan lost its registration.
-- You rolled money into an RDSP from an RRSP or another plan.
-- You have a T4A for an earlier year to report or a T1204 slip.
+- The RDSP paid out after the beneficiary died.
+- You received a payment when the RDSP closed, or the plan lost its registration in 2025.
+- In 2025 you rolled money into an RDSP from an RRSP or another retirement or education savings plan.
+- You need to report a late T4A for an earlier year or a T1204 slip.
 For an ordinary 2025 RDSP payment, enter T4A box 131. Enter any RDSP income you repaid separately.`);
 });
 

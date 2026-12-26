@@ -5,7 +5,7 @@ import { reasonAt, type Section } from '../section';
 export const RDSP_REPAYMENT = [
   'Enter the RDSP income you repaid in 2025. Leave this blank if you repaid none.',
   'Are both statements true? Answer no if you are unsure.',
-  '- I reported this amount as income on line 12500 for 2025 or an earlier year.',
+  '- I included this amount in RDSP income on my 2025 return or an earlier return.',
   '- I counted only what I paid back. I left out any grants or bonds the plan returned to the government.',
 ].join('\n');
 

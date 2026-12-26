@@ -98,7 +98,7 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
     : w.money('14', 'Line 12 plus line 13', ZERO, 'No UCCB or RDSP repayment', [uccb, deductions]);
   const fifteen = w.money('15', 'Adjusted net income', add(eleven.amount, fourteen.amount), 'Line 11 plus line 14', [eleven, fourteen]);
   const sixteen = w.money('16', 'OAS benefits base amount', base.amount, 'Printed base amount', [base]);
-  const seventeen = w.money('17', 'Line 15 minus line 16 (if negative, enter "0")', floorAtZero(subtract(fifteen.amount, sixteen.amount)),
+  const seventeen = w.money('17', 'Line 15 minus line 16 (if negative, enter "0")', fifteen.amount > sixteen.amount ? subtract(fifteen.amount, sixteen.amount) : ZERO,
     `${show(fifteen.amount)} minus ${show(sixteen.amount)}, not below zero`, [fifteen, sixteen]);
   const rate = rates.rate('oasRepaymentRate');
   const eighteen = w.money('18', 'Amount from line 17', applyRate(seventeen.amount, rate.rate),

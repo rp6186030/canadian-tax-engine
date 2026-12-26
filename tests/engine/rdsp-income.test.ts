@@ -78,7 +78,7 @@ test('blank, omitted and zero, including a repayment from an earlier year withou
 test('CRA line 23200 requires a repayment of reported income, separate from a plan’s return of assistance', () => {
   expect(RDSP_REPAYMENT).toBe(`Enter the RDSP income you repaid in 2025. Leave this blank if you repaid none.
 Are both statements true? Answer no if you are unsure.
-- I reported this amount as income on line 12500 for 2025 or an earlier year.
+- I included this amount in RDSP income on my 2025 return or an earlier return.
 - I counted only what I paid back. I left out any grants or bonds the plan returned to the government.`);
   expect(run({ rdspRepayment: claim('0.01', false) })).toEqual({ status: 'unsupported', reasons: [{
     code: 'RDSP_REPAYMENT', field: 'rdspRepayment.meetsConditions', cra: 'T1 line 23200',
@@ -86,7 +86,7 @@ Are both statements true? Answer no if you are unsure.
   }] });
   expect(run({ questions: { ...questions, rdspIncome: true } })).toEqual({ status: 'unsupported', reasons: [{
     code: 'RDSP_INCOME', field: 'questions.rdspIncome', cra: 'T1 line 12500',
-    message: 'BrightTax needs the taxable amount on a 2025 T4A. It cannot handle an RDSP payment after death or deregistration, a rollover into an RDSP, a T4A from another year or a T1204.',
+    message: 'BrightTax needs the taxable amount on a 2025 T4A. It cannot handle an RDSP payment after death, a closed or deregistered plan, a rollover into an RDSP, a T4A from another year or a T1204.',
   }] });
 });
 
@@ -306,4 +306,28 @@ test('partner zero may hide a loss. Only a positive adjustment needs the unknown
 test('benefit-only overflow leaves tax intact', () => {
   const { benefits: b } = estimate({ ...couple('1.00', null, max), benefits });
   expect(b).toMatchObject({ status: 'unsupported', reasons: [{ code: 'BENEFITS_INCOME', field: 'benefits' }] });
+});
+
+// CWB Step 2 stops at $37,742 even though 15% of the excess already rounds to the
+// maximum just below the limit. Check whether the worksheet actually ran.
+test.each([['37741.99', true], ['37742.00', false], ['37742.01', false]] as const)('Schedule 6 gate at adjusted %s', (pay, eligible) => {
+  const { result } = estimate({ otherEmploymentIncome: tips(pay), t4aSlips: [slip('5000.00')], canadaWorkersBenefit: basic });
+  expect(result.lines.some(l => l.ref.form === 'Schedule 6' && l.ref.line === '28')).toBe(eligible);
+});
+
+// D1 p. 9 requires less than $63,374. $1,000 repaid reduces reported income only.
+// $4,390 in tips plus interest gives the adjusted amount. The $1,504 cap is fully phased out here.
+test.each([['58983.99', true], ['58984.00', false], ['58984.01', false]] as const)('supplement limit at %s interest', (amount, eligible) => {
+  const { result } = estimate({ otherEmploymentIncome: tips('4390.00'), otherInterest: interest(amount),
+    rdspRepayment: claim('1000.00'), medicalExpenses });
+  expect(result.lines.some(l => l.ref.part === 'Line 45200 worksheet')).toBe(eligible);
+  expect(moneyAt(result, t('45200'))).toBe(0);
+});
+
+test('a large negative adjusted amount floors at D1 page 2 row 17 before conversion to cents', () => {
+  // Total income is MAX_SAFE_INTEGER cents. Dues leave $82,126 on 23400, so D1 runs.
+  // Subtracting 12500 and then $93,454 would exceed the negative range before the zero floor.
+  // Half the dues still cause minimum tax, which must give a reason rather than throw.
+  const data = { t4eSlips: [ei], t4aSlips: [slip('90071992542409.91')], otherDues: claim('90071992465283.91') };
+  expect(run(data)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
 });

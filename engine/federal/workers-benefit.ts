@@ -45,7 +45,7 @@ function partnerAdjusted(input: SupportedTaxInput, draft: Draft) {
   const amounts = rdsp(input, draft, true);
   if (amounts.sources.length) {
     const seven = net.amount ? column.money('7', netLabel, net.amount, 'Partner’s net income from T1 page 1', [net]) : net;
-    return adjustedColumn(column, amounts, seven, null, adjustments, adjustedLabel, !!net.amount);
+    return adjustedColumn(column, amounts, seven, null, adjustments, adjustedLabel);
   }
   // With lines 8, 9 and 11 blank, a loss hidden by line 23600 cannot change line 12.
   // Skip the unknown signed lines 7 and 10 in that case.

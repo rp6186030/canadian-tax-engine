@@ -233,12 +233,13 @@ export const INCOME_QUESTIONS = {
     ask: [
       'Does any of this apply to your 2025 return? Answer yes if you are unsure. Answer no if none apply.',
       '- You are missing a T4A for taxable income from a registered disability savings plan (RDSP).',
-      '- The RDSP paid out after the beneficiary died or the plan lost its registration.',
-      '- You rolled money into an RDSP from an RRSP or another plan.',
-      '- You have a T4A for an earlier year to report or a T1204 slip.',
+      '- The RDSP paid out after the beneficiary died.',
+      '- You received a payment when the RDSP closed, or the plan lost its registration in 2025.',
+      '- In 2025 you rolled money into an RDSP from an RRSP or another retirement or education savings plan.',
+      '- You need to report a late T4A for an earlier year or a T1204 slip.',
       'For an ordinary 2025 RDSP payment, enter T4A box 131. Enter any RDSP income you repaid separately.',
     ].join('\n'),
-    message: 'BrightTax needs the taxable amount on a 2025 T4A. It cannot handle an RDSP payment after death or deregistration, a rollover into an RDSP, a T4A from another year or a T1204.',
+    message: 'BrightTax needs the taxable amount on a 2025 T4A. It cannot handle an RDSP payment after death, a closed or deregistered plan, a rollover into an RDSP, a T4A from another year or a T1204.',
   },
   rentalExceptions: {
     code: 'RENTAL_EXCEPTIONS', cra: 'Forms T776 and T691; Guide T4036',

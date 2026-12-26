@@ -159,7 +159,7 @@ function partnerColumn(input: SupportedTaxInput, draft: Draft) {
   const label = 'Line 3 minus line 4 (if negative, enter "0")';
   const adjustments = { input: 'questions.partnerMedicalAdjustments' };
   const amounts = rdsp(input, draft, true);
-  if (!net.amount && amounts.sources.length) return adjustedColumn(s, amounts, net, null, [adjustments], label, false);
+  if (!net.amount && amounts.sources.length) return adjustedColumn(s, amounts, net, null, [adjustments], label);
   // At zero the exact signed value for rows 1 and 3 is unknown. Do not invent it.
   if (net.amount === ZERO) return s.money('5', label, ZERO,
     'Partner’s line 23600 is zero. With no adjustments, zero or a loss gives zero on line 5', [net, adjustments]);

@@ -36,7 +36,7 @@ export const partnerLoss = {
 
 // The two worksheets add repayments before subtracting income, then floor each column separately.
 export function adjustedColumn(s: Worksheet, amounts: ReturnType<typeof rdsp>, net: LineAmount,
-  exempt: LineAmount | null, checks: Source[], label: string, signedKnown = true) {
+  exempt: LineAmount | null, checks: Source[], label: string) {
   const { income, repaid, incomeSource, repaymentSource, partner } = amounts;
   const medical = s.form === '5000-D1';
   const last = medical ? '5' : partner ? '38110' : '12';
@@ -44,16 +44,16 @@ export function adjustedColumn(s: Worksheet, amounts: ReturnType<typeof rdsp>, n
   const repayment = repaid ? s.money(medical ? '2' : '9', medical
     ? 'Total of the universal child care benefit (UCCB) repayment (line 21300 of the return) and the registered disability savings plan (RDSP) income repayment (included in the amount on line 23200 of the return)'
     : 'Total of universal child care benefit (UCCB) repayment (line 21300 of the return) and registered disability savings plan (RDSP) income repayment (included on line 23200 of the return)',
-  repaid, who + 'RDSP repayment on line 23200. Line 21300 is blank', [repaymentSource, ...checks]) : null;
+    repaid, who + 'RDSP repayment on line 23200. Line 21300 is blank', [repaymentSource, ...checks]) : null;
   const parts = [net, exempt, repayment].filter(row => row !== null);
   rdspCents(parts.reduce((sum, row) => sum + BigInt(row.amount), 0n),
     partner ? 'partner.rdspRepayment' : exempt ? 'canadaWorkersBenefit.includeExemptIncome' : 'rdspRepayment.amount');
-  const total = !signedKnown ? null : medical ? addLines(s, '3', 'Line 1 plus line 2', parts)
+  const total = partner && !net.amount ? null : medical ? addLines(s, '3', 'Line 1 plus line 2', parts)
     : addLines(s, '10', 'Add lines 7 to 9.', parts);
   const received = income ? s.money(medical ? '4' : '11', medical
     ? 'Total of the UCCB income (line 11700 of the return) and the RDSP income (line 12500 of the return)'
     : 'Total of UCCB (line 11700 of the return) and RDSP income (line 12500 of the return)',
-  income, who + 'RDSP income on line 12500. Line 11700 is blank', [incomeSource, ...checks]) : null;
+    income, who + 'RDSP income on line 12500. Line 11700 is blank', [incomeSource, ...checks]) : null;
   if (!total) return s.money(last, label, ZERO,
     'Partner’s line 23600 is zero and RDSP income covers the repayment, so zero or a loss gives zero',
     [net, ...[repayment, received].filter(row => row !== null)]);
