@@ -1,6 +1,6 @@
 // T776 E (25), Schedule 3 Parts 1 and 3, T4036 Chapter 4. See docs/rental-sale-2025.md.
 import { calculationAAmounts } from '../../federal/building-sale';
-import { connectedLandSale, earlierLandGains } from './buildingSaleQuestions';
+import { classCostStatement, connectedLandSale, earlierLandGains } from './buildingSaleQuestions';
 import { belowClassBalance, costAmount } from './farmBuildings';
 import type { Property } from './rentalCca';
 import federal from '../../../data/2025/federal.json';
@@ -200,7 +200,7 @@ export function rentalSaleConditions(item: Property | boolean) {
       '- I split the price using the market value of each part. I made any additions in this class before the sale.',
       '- I counted repairs made only to sell the property once, in selling costs. I left them out of improvements and rental expenses. Repairs I would have made anyway can still qualify as rental expenses.',
       '- I left any penalty for paying off the mortgage early because of this sale out of both selling costs and rental expenses.',
-      ...pool && !preview ? ["- Class " + item.class + ". I checked whether the depreciation cost of any item in this class was limited because I got it from a relative, a connected business or anyone else I did not deal with at arm's length, or because I changed how I used it. I checked items I sold and items I kept. None of those limits applies."] : [],
+      ...pool && !preview ? ['- ' + classCostStatement(item.class)] : [],
       ...calculationA || preview ? ['- ' + earlierLandGains('T4036')] : [],
       ...calculationA ? [
         '- ' + connectedLandSale,

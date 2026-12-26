@@ -4,7 +4,7 @@ import federal from '../../../data/2025/federal.json';
 export const connectedLandSale = 'No one connected to me sold any of the land needed to use the building in 2025.';
 
 export function classCostStatement(number: string) {
-  return 'Class ' + number + '. No item in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
+  return 'Class ' + number + ". I checked whether the depreciation cost of any item in this class was limited because I got it from a relative, a connected business or anyone else I did not deal with at arm's length, or because I changed how I used it. I checked items I sold and items I kept. None of those limits applies.";
 }
 
 // Calculation A, line 5 is the same test for a rental or farm building.

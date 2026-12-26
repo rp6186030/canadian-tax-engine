@@ -24,9 +24,9 @@ test('T4037 sale split, RC4060 pp.84–85, 95–96 and 107, T4002 Chapters 4 and
     proceeds: 'What was your share of the full building price before selling costs or mortgage payments? Leave out sales taxes charged to the buyer.',
     sellingExpenses: 'What did you spend to sell this building? Include its share of commissions and legal fees and any repairs made only to sell it. Count each cost once. Enter zero if none.',
     hasPropertyAtYearEnd: 'Did you still own anything in this class at year-end? Count fully depreciated items, including fences in Class 6. If unsure, check your records before answering.',
-    classCapitalCost: 'What was the total capital cost of everything in this class just before the sale? Include the buildings sold, improvements and anything you kept. Leave out land. Use costs before depreciation.',
+    classCapitalCost: 'What was your share of the total capital cost of this class just before the sale? Use only your share of each item’s cost before depreciation. Include everything you sold, improvements and anything you kept. Leave out land. If you inherited or were given any of these items, confirm the capital cost and depreciation balance that apply to you with the CRA or your tax preparer.',
     help: 'Leave land out of the opening balance even if you never claimed depreciation. Class 1 covers most buildings bought after 1987 unless another class applies. For Class 3, check the dates and improvement limits in Guide T4002. Wood or galvanized steel grain storage buildings are Class 6. Other grain storage buildings are Class 1. If unsure whether a bin counts as a building or real estate, answer no and check with the CRA.',
-    specialAcquisition: 'Did you inherit any of this land or anything in these classes, receive any of it as a gift, or get any of it from a relative or connected business? Count items you sold and items you kept. Answer yes if unsure.',
+    specialAcquisition: "Did you inherit any of this land or anything in these classes, receive any of it as a gift, or get any of it from a relative, a connected business or anyone else you did not deal with at arm's length? Count items you sold and items you kept. Answer yes if unsure.",
     inheritedThisYear: 'Did you inherit any of these buildings in 2025 and sell it in 2025 with nothing left in its class?',
     qualified: `Does this building qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes if it meets the test, No if you know it does not, or Unsure if you need to check.
 Who counts
@@ -89,7 +89,7 @@ const linked = `Are these statements true for this sale? Answer no if any applic
 - There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.`;
 const split = linked + '\n- The linked parcel is only the land needed to use the building. I entered any extra land as a separate farm land sale and split the price, cost and selling costs reasonably between them.';
 const connected = '- No one connected to me sold any of the land needed to use the building in 2025.';
-const limited = '- Class 6. No item in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
+const limited = "- Class 6. I checked whether the depreciation cost of any item in this class was limited because I got it from a relative, a connected business or anyone else I did not deal with at arm's length, or because I changed how I used it. I checked items I sold and items I kept. None of those limits applies.";
 const prior = '- In the 3 years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4002, Calculation A, line 5 if unsure.';
 
 test('ordinary sale at UCC omits Calculation A and asks only the applicable questions', () => {
@@ -103,6 +103,17 @@ test('ordinary sale at UCC omits Calculation A and asks only the applicable ques
   // Market proceeds cover the fees. After Calculation A the $1 fee produces a land loss.
   expect(questions([row()], 'ordinary', 365, [{ ...land, outlaysAndExpenses: '1.00' }, land]).sales)
     .toEqual([split + '\n' + farmLandConditions(true).split('\n').slice(-4).join('\n'), farmLandConditions(false)]);
+});
+
+test('the farm land loss check uses the price after Calculation A and selling costs', () => {
+  // Lines 13 and 16 move $3,000 from the $25,000 land price to bring $87,000 up to $90,000.
+  // The $22,000 left covers the $20,000 land cost and exactly $2,000 of selling costs.
+  const sale = row({ proceeds: '87000.00' });
+  for (const outlaysAndExpenses of ['1999.99', '2000.00', '2000.01']) {
+    const { sales } = questions([sale], 'ordinary', 365, [{ ...land, outlaysAndExpenses }]);
+    expect(sales).toEqual([farmLandConditions(outlaysAndExpenses === '2000.01',
+      { building: true, specialAcquisition: false, split: true })]);
+  }
 });
 
 test('show both cost checks by default, and hide them only after an explicit no', () => {
@@ -141,7 +152,7 @@ test('only a price below both cost and the whole pre-sale balance can make timin
 });
 
 test('special costs, inherited additions in a closed pool, and timing when relevant', () => {
-  const special = '- If I inherited anything in these classes, received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer. I checked items I sold and items I kept.';
+  const special = "- If I inherited anything in these classes, received it as a gift or got it from a relative, a connected business or anyone else I did not deal with at arm's length, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer. I checked items I sold and items I kept.";
   const inherited = '- If I inherited a building in 2025 and sold it in 2025 with nothing left in its class, the purchase conditions above do not apply to it. I included its confirmed cost in additions. Its cost and starting depreciation balance were equal and no tax was deferred on the transfer.';
   const older = questions([row()], 'special');
   expect(older.conditions).toBe(ordinary.replace('- I received', special + '\n- I received') + '\n' + prior + '\n' + connected);
