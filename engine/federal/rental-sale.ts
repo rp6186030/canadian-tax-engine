@@ -3,10 +3,11 @@ import type { Parcel } from '../input/sections/farmLandSales';
 import { EntryError } from '../entry-error';
 import { equipment, type Property, type RentalCca } from '../input/sections/rentalCca';
 import type { RentalSale } from '../input/sections/rentalSales';
-import { cents, floorAtZero, maxCents, minCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
+import { cents, multiplyDivide, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { UnsupportedError } from '../unsupported-error';
+import { calculationA } from './building-sale';
 import { ccaOpening, ccaTotal, depreciableGain, dispositionAmount, dispositionBalance } from './cca';
 import { show, worksheet, type LineAmount, type Source, type Worksheet } from './worksheet';
 
@@ -43,43 +44,12 @@ function prices(s: RentalSale, row: Property, field: string, sheet: Worksheet) {
   const cost = pool ? multiplyDivide(ucc, s.capitalCost, pool) : ucc;
   if (s.proceeds >= cost) return ordinary;
 
-  // T4036 Calculation A. The sale conditions confirm market values and a zero on line 5.
-  const confirmed = input('meetsConditions');
-  const a = sheet.money('1', 'FMV of the building when you disposed of it', s.proceeds,
-    'Your share of the building price at market value', [input('proceeds'), confirmed]);
-  const b = sheet.money('2', 'FMV of the land just before you disposed of it', s.land.proceeds,
-    'Your share of the land price at market value', [input('land.proceeds'), confirmed]);
-  const total = sheet.money('3', 'Line 1 plus line 2', ccaTotal([a, b], s.path),
-    show(a.amount) + ' + ' + show(b.amount), [a, b]);
-  const acb = sheet.money('4', "Seller's adjusted cost base of the land", s.land.adjustedCostBase,
-    'Your share of the land cost after adjustments', [input('land.adjustedCostBase')]);
-  const prior = sheet.money('5', 'Total capital gains (without reserves) from any disposition of the land (such as a change in use) by you, or by a person not dealing at arm’s length with you, in the three-year period before you disposed of the building, to you or to another person not dealing at arm’s length with you',
-    ZERO, 'No earlier gains covered by this rule', [confirmed, { jurisdiction: 'federal', rateId: 'rentalLandGainYears' }]);
-  const six = sheet.money('6', 'Line 4 minus line 5 (if negative, enter "0")', acb.amount, 'Line 5 is zero', [acb, prior]);
-  const seven = sheet.money('7', 'Line 2 or line 6, (whichever amount is less)', minCents(b.amount, six.amount),
-    'Lesser of the land price and line 6', [b, six]);
-  const eight = sheet.money('8', 'Line 3 minus line 7 (if negative, enter "0")', floorAtZero(subtract(total.amount, seven.amount)),
-    'Combined price minus line 7, not below zero', [total, seven]);
-  const nine = sheet.money('9', 'Cost amount of the building just before you disposed of it', cost,
-    pool ? 'Opening UCC plus additions, times building cost divided by class cost, rounded to cents' : 'Opening UCC plus additions',
-    [{ input: field + '.openingUcc' }, { input: field + '.additions' }, { input: field + '.hasPropertyAtYearEnd' },
-      ...pool ? [input('capitalCost'), { input: field + '.classCapitalCost' }] : []]);
-  const ten = sheet.money('10', 'Capital cost of the building just before you disposed of it', s.capitalCost,
-    'Building cost before depreciation', [input('capitalCost')]);
-  const eleven = sheet.money('11', 'Line 9 or line 10, whichever amount is less', minCents(cost, s.capitalCost),
-    'Lesser of cost amount and capital cost', [nine, ten]);
-  const twelve = sheet.money('12', 'Line 1 or line 11, whichever amount is more', maxCents(a.amount, eleven.amount),
-    'Greater of building price and line 11', [a, eleven]);
-  const asset = sheet.money('13', 'Deemed proceeds of disposition of the building', minCents(eight.amount, twelve.amount),
-    'Lesser of lines 8 and 12', [eight, twelve]);
-  if (asset.amount > a.amount && s.sellingExpenses) throw new UnsupportedError({
+  const { asset, land } = calculationA(sheet, s, s.land, s.path + '.land', field, cost,
+    pool ? [input('capitalCost'), { input: field + '.classCapitalCost' }] : []);
+  if (asset.amount > s.proceeds && s.sellingExpenses) throw new UnsupportedError({
     code: 'RENTAL_DEEMED_COSTS', field: s.path + '.sellingExpenses', cra: 'Guide T4036, Calculation A line 13 and Area E',
     message: 'The CRA calculation moves part of the land price to the building. Ask the CRA how to treat the building selling costs in this case.',
   });
-  const combined = sheet.money('14', 'Proceeds of disposition of the land and building', total.amount, 'Combined price at market value', [total]);
-  const moved = sheet.money('15', 'Amount from line 13', asset.amount, 'Deemed building price', [asset]);
-  const land = sheet.money('16', 'Deemed proceeds of disposition of the land', subtract(combined.amount, moved.amount),
-    'Line 14 minus line 15', [combined, moved]);
   return { asset: { amount: asset.amount, source: asset }, land: { amount: land.amount, source: land } };
 }
 
