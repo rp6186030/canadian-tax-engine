@@ -6,7 +6,7 @@ Six invented 2025 Saskatchewan returns for [issue #234](https://github.com/rp618
 | --- | --- | --- |
 | [01 Employee with a spousal RRSP](01-employee-rrsp.json) | $5,200.00 at T1 12900 | $1,347.30 refund |
 | [02 RRSP contributor](02-rrsp-contributor.json) | $3,600.00 at T1 12900 | $986.96 owing |
-| [03 Senior using both parts of T2205](03-senior-both-parts.json) | $0.00 at T1 12900 and $12,250.00 at T1 11500 | $317.19 refund |
+| [03 Senior using both parts of T2205](03-senior-both-parts.json) | Nothing at T1 12900 and $12,250.00 at T1 11500 | $317.19 refund |
 | [04 RRIF contributor](04-rrif-contributor.json) | $1,750.00 at T1 11500 and $2,700.00 at T1 12900 | $4,830.05 owing |
 | [05 Prior attribution and child benefits](05-prior-attribution-and-child-benefits.json) | $3,600.00 at T1 12900 | $1,784.65 refund |
 | [06 Widowed senior with a RRIF](06-widowed-senior-rrif.json) | $24,800.00 at T1 11500 | $2,363.18 owing |
