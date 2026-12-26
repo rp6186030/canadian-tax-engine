@@ -93,7 +93,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "36000.00",
       "working": "Total T4 box 26 pensionable earnings."
     },
@@ -142,7 +142,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "1933.75",
       "working": "Actual base and first additional contributions from T4 box 16."
     },
@@ -233,7 +233,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Actual second additional contributions from T4 box 16A."
     },
