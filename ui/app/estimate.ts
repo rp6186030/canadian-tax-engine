@@ -63,9 +63,17 @@ export function session(draft: Draft, describe: (draft: Draft) => Form) {
     edit(page: Page, change: (draft: Draft) => void) {
       result = undefined;
       delete draft.finished[page];
-      change(draft);
-      const form = describe(draft);
-      for (const topic of unfinished(draft, form)) delete draft.finished[topic];
+      const selected = [...draft.selected];
+      try {
+        change(draft);
+        if (JSON.stringify(selected) !== JSON.stringify(draft.selected)) {
+          delete draft.values.pickedAll;
+          delete draft.finished.pick;
+          for (const id of selected) if (!draft.selected.includes(id)) delete draft.finished[id];
+        }
+        const form = describe(draft);
+        for (const topic of unfinished(draft, form)) delete draft.finished[topic];
+      } catch { result = failure; }
     },
   };
 }

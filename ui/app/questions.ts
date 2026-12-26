@@ -14,7 +14,7 @@ import { farmCcaConditionsQuestion } from '../../engine/input/sections/farmCca';
 import { farmEntry, farmingConditionsQuestion } from '../../engine/input/sections/farming';
 import { checkFarmLand } from '../../engine/input/sections/farmLandSales';
 import { buildingPrompts, linkedLandConditions } from '../../engine/input/sections/farmBuildingQuestions';
-import { checkForeignIncome } from '../../engine/input/sections/foreignIncome';
+import { checkForeignIncome, FOREIGN_INCOME_QUESTION, FOREIGN_TAX_QUESTION, TREATY_EXEMPT_QUESTION } from '../../engine/input/sections/foreignIncome';
 import { FOREIGN_PENSION_QUESTIONS, pensionCreditCountries, usSocialSecurity } from '../../engine/input/sections/foreignPensions';
 import { designationConditions, homeTransferQuestions, saleConditions } from '../../engine/input/sections/homeSaleQuestions';
 import { JOINT_INVESTMENT_QUESTION, needsJointAnswer } from '../../engine/input/sections/jointInvestments';
@@ -76,6 +76,7 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
   const b = s.benefits;
   if (b?.stable === true) {
     const children = b.children.length > 0;
+    if (b.cgeb === 'yes') ask('benefits.newcomerInfo', BENEFIT_QUESTIONS.newcomerInfo);
     ask('benefits.ccb', ccbConditions(partner, children));
     ask('benefits.cgeb', cgebConditions(partner, children));
     const required = householdQuestions(input, b);
@@ -112,7 +113,24 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
   if (stop) result.problems.push({ field: stop.field, message: stop.message });
   result.problems.push(...land.problems);
   result.problems.push(...cross.problems);
-  if (s.t3Slips.length) ask('t3Conditions', t3ConditionsQuestion(s.t3Slips));
+  // Ask the engine which confirmations are needed, even after the person
+  // answers them. Only remove the answers under test, never a slip or amount.
+  const required = new Reader();
+  checkT3(required, { ...input, t3Conditions: null });
+  const withoutTreaty = <T>(entry: T) => ({ ...entry, treatyExempt: null });
+  checkForeignIncome(required, {
+    ...input, foreignIncomeConditions: null, foreignTaxConditions: null,
+    t5Slips: s.t5Slips.map(withoutTreaty),
+    t3Slips: s.t3Slips.map(withoutTreaty),
+    foreignIncome: s.foreignIncome.map(withoutTreaty),
+    t5013Slips: s.t5013Slips.map(slip => ({ ...slip, foreign: slip.foreign.map(withoutTreaty) })),
+  });
+  for (const { field, message } of required.problems) {
+    if (field === 't3Conditions') ask(field, t3ConditionsQuestion(s.t3Slips));
+    if (field === 'foreignIncomeConditions') ask(field, FOREIGN_INCOME_QUESTION);
+    if (field === 'foreignTaxConditions') ask(field, FOREIGN_TAX_QUESTION);
+    if (message === TREATY_EXEMPT_QUESTION) ask(field, message);
+  }
   if (needsT5013Answer(input)) ask('t5013Conditions', t5013ConditionsQuestion(s.t5013Slips));
   if (needsJointAnswer(input)) ask('jointInvestmentConditions', JOINT_INVESTMENT_QUESTION);
   s.foreignPensions.forEach((p, i) => {
@@ -123,7 +141,8 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
   for (const p of pensionCreditCountries(input)) ask(p.path + '.sourceExempt', FOREIGN_PENSION_QUESTIONS.sourceExempt);
 
   const selfEmployment = businessEntry(reader, s);
-  const farming = s.farmCca ? s.farming : farmEntry(s.farming);
+  const farming = s.farmCca || (!selfEmployment && (s.businessCca || s.businessVehicle))
+    ? s.farming : farmEntry(s.farming);
   const late = lateT4aConditionsQuestion({ ...input, selfEmployment, farming, lateT4a: {
     ...(!selfEmployment && s.selfEmployment?.t4aReportedEarlier && { selfEmployment: s.selfEmployment }),
     ...(!farming && s.farming && 'method' in s.farming && s.farming.t4aReportedEarlier && { farming: s.farming }),

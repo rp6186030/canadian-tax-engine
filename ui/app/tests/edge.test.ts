@@ -195,3 +195,21 @@ test('damaged or unknown saved data cannot inject keys or an old amount', () => 
   ]) expect(restore(JSON.stringify({ ...draft, ...change }))).toBeUndefined();
   expect(restore(JSON.stringify(draft).replace('"values":{', '"values":{"__proto__":"bad",'))).toBeUndefined();
 });
+
+test('removing and restoring a topic needs both list confirmation and a fresh page review', () => {
+  const { draft, form } = fixture('14-rrsp-partial');
+  const app = session(draft, () => form);
+  expect(app.run().status).toBe('estimate');
+  app.edit('year', d => { d.selected = ['t4Slips']; });
+  expect(draft.values.pickedAll).toBeUndefined();
+  app.edit('year', d => { d.selected.push('rrsp'); });
+  draft.values.pickedAll = 'true';
+  finish(draft, 'pick', form);
+  finish(draft, 'year', form);
+  expect(app.run()).toMatchObject({ status: 'invalid', problems: [{ page: 'rrsp' }] });
+  finish(draft, 'rrsp', form);
+  expect(app.run().status).toBe('estimate');
+  app.edit('about', () => { throw Error('private'); });
+  expect(app.result?.status).toBe('error');
+  expect(JSON.stringify(app.result)).not.toContain('private');
+});

@@ -97,18 +97,23 @@ export function tick(draft: Draft, path: string, sentence: string, checked: bool
   delete draft.finished[pageFor(path, draft.selected) as Page];
 }
 
-function signature(draft: Draft, page: Page, form: Form): string {
+function signature(draft: Draft, page: Page, current: ReturnType<typeof controls>): string {
   if (page === 'pick') return JSON.stringify(draft.selected);
-  return JSON.stringify(controls(draft, form).filter(c => c.page === page)
+  return JSON.stringify(current.filter(c => c.page === page)
     .map(c => [c.path, c.prompt, c.statements, c.group, c.nullable, c.whenOff, draft.parts[c.path], draft.counts[c.path]]));
 }
 
 export function finish(draft: Draft, page: Page, form: Form = []) {
-  draft.finished[page] = signature(draft, page, form);
+  const current = controls(draft, form);
+  const unseen = current.some(c => c.page === page && c.statements &&
+    (!c.statements.length || c.statements.some(s => !Object.hasOwn(draft.ticks[c.path] ?? {}, s))));
+  if (unseen) delete draft.finished[page];
+  else draft.finished[page] = signature(draft, page, current);
 }
 
 export function unfinished(draft: Draft, form: Form): Page[] {
-  return pages(draft).filter(page => draft.finished[page] !== signature(draft, page, form));
+  const current = controls(draft, form);
+  return pages(draft).filter(page => draft.finished[page] !== signature(draft, page, current));
 }
 
 const record = (value: unknown): value is Record<string, unknown> =>

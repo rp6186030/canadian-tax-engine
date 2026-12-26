@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { FOREIGN_INCOME_QUESTION, FOREIGN_TAX_QUESTION, TREATY_EXEMPT_QUESTION } from '../../../engine/input/sections/foreignIncome';
 import { farmConfirmation } from '../questions';
 import { earlierLandGains } from '../../../engine/input/sections/buildingSaleQuestions';
 import { linkedLandConditions } from '../../../engine/input/sections/farmBuildingQuestions';
@@ -90,6 +91,11 @@ test('unseen, unticked, unfinished and replaced statements differ across steps',
   tick(draft, path, items[0]!, true);
   finish(draft, 't3Slips', form);
   expect(read()).toBe('invalid');
+  expect(unfinished(draft, form)).toContain('t3Slips');
+  expect(estimate(draft, form)).toMatchObject({ problems: [
+    { box: path, message: 'Review every statement before continuing.' },
+    { page: 't3Slips', message: 'Finish this page before continuing.' },
+  ] });
   tick(draft, path, items[1]!, false);
   expect(read()).toBe('invalid');
   finish(draft, 't3Slips', form);
@@ -173,4 +179,23 @@ test('the building acquisition choices change both confirmations and stay out of
   expect(ready.kind === 'ready' && ready.entries).toStrictEqual(reference(file));
   draft.values['farmCca.specialAcquisition'] = 'false';
   expect(toEntries(draft, form).leftOut).toContain('farmCca.inheritedThisYear');
+});
+
+test('foreign confirmations and treaty questions track other slips in the same country', () => {
+  const { draft, form } = fixture('foreign-income/03-two-country-sheets');
+  const treaty = 't5Slips.1.treatyExempt';
+  const prompts = () => forQuestions(draft, form).prompts;
+  expect(prompts().foreignIncomeConditions).toBe(FOREIGN_INCOME_QUESTION);
+  expect(prompts().foreignTaxConditions).toBe(FOREIGN_TAX_QUESTION);
+  draft.values['t5Slips.1.box16'] = '';
+  expect(prompts()[treaty]).toBeUndefined();
+  draft.values['t5Slips.1.foreignCountry'] = 'USA';
+  expect(prompts()[treaty]).toBe(TREATY_EXEMPT_QUESTION);
+  expect(estimate(draft, form)).toMatchObject({ status: 'invalid', problems: [{ box: treaty }] });
+  draft.values[treaty] = 'false';
+  form.push({ path: treaty });
+  expect(prompts()[treaty]).toBe(TREATY_EXEMPT_QUESTION);
+  draft.values['t5Slips.0.box16'] = '';
+  expect(prompts()[treaty]).toBeUndefined();
+  expect(prompts().foreignTaxConditions).toBeUndefined();
 });
