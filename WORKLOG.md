@@ -1718,3 +1718,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked `6750be5` against `b95f41e`. The four wording fixes are right. Requested one change to the opening balance help so co-owners who bought in 2025 do not enter the cost there. Approved once that exact text is in and tests pass.
 - Tested: 1,600 returns matched a separate calculator and 1,650 with no co-owner entries equalled main. Both type checks and all 5,193 tests passed.
 - Left or unclear: That one sentence and its test. Limits from the first review still apply.
+
+### 2026-12-25 19:07 - #224 - Opus 5.6 (coordinator) - builder
+- Did: Added the reviewer's exact sentence to the rental question for a co-owned home sold in 2025.
+- Tested: Both type checks and all tests.
+- Left or unclear: Nothing.
