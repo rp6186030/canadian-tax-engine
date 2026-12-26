@@ -510,3 +510,33 @@ test('only eligible dividends leave line 12010 blank', () => {
   const a = ledger({ ...carry(), t3Conditions: true, t3Slips: [{ hasOtherBoxesOrCodes: false, box49: '100.00', box50: '138.00', box51: '20.73' }] });
   a.part(1)('B', 0, 'Line 12010 of your return', 'All dividends are eligible', p(1, 'A'));
 });
+
+test('Part 2 line 7 at zero and a cent below it with minimum tax due', () => {
+  // At $16,129 the 14.5% tax matches $2,338.71. A cent less gives $2,338.70.
+  // Half of $400,000 interest brings the minimum to
+  // ($216,129 − $177,882) × 20.5% − $1,169.36 = $6,671.28.
+  const a = estimate({ ...interest('416129.00'), ...fees('400000.00') });
+  expect(a.row(2, 7)).toBe(0);
+  expect(a.amount('41700')).toBe(667128);
+  blocked({ ...interest('416128.99'), ...fees('400000.00') }, 'MINIMUM_TAX_NEGATIVE_BASIC', 'input');
+  // No tax due, only a balance. Keep the loss in Part 2 and floor the room in Part 8.
+  const low = estimate({ ...interest('16128.99'), ...carry() });
+  expect([low.row(2, 7), low.row(8, 9), low.row(8, 11), low.amount('42900')]).toEqual([-1, -1, 0, 0]);
+});
+
+test('actual rental interest can clear the screen or lead to a bill', () => {
+  // Net rent −$200,000. With $25,000 of net income the full add-back
+  // gives ($225,000 − $177,882) × 20.5% − $1,169.36 = $8,489.83.
+  // $8,489.83 − $1,286.29 = $7,203.54. SK428 takes half of that.
+  const fields = (minimumTaxCarryingCharges?: string) => ({ ...interest('225000.00'), rentalIncome: {
+    grossRents: z, otherIncome: z, personalPortion: z, meetsConditions: true, minimumTaxCarryingCharges,
+    expenses: { ...expenses, interestAndBankCharges: '200000.00', other: z },
+  } });
+  blocked(fields(), 'RENTAL_MINIMUM_TAX', 'rentalIncome.minimumTaxCarryingCharges');
+  expect(estimate(fields('100.00')).parts).toEqual([]);
+  const a = estimate(fields('200000.00'));
+  expect(a.row(1, 6)).toBe(0);
+  expect(a.row(1, 7)).toBe(20000000);
+  expect(a.row(5, 11)).toBe(720354);
+  expect(a.amount('68', 'SK428')).toBe(360177);
+});
