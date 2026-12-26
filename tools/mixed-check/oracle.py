@@ -3841,8 +3841,11 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     if capital_deduction:
         t1[25400] = capital_deduction
     carry_reasons = ()
-    if (t1[12600] < 0 or business < 0 or allowable_loss) and noncapital_loss(t1):
-        if farm_profit < 0:
+    remaining_loss = noncapital_loss(t1) if t1[12600] < 0 or business < 0 or allowable_loss else 0
+    if remaining_loss:
+        if capital_deduction >= remaining_loss:
+            carry_reasons = ("farm land loss carry",)
+        elif farm_profit < 0:
             carry_reasons = ("farm loss carry",)
         elif allowable_loss:
             # These losses share T1A Part 2 B and produce the same

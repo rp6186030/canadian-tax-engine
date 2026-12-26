@@ -2081,3 +2081,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main and kept both sides of the only conflict, in WORKLOG.md. Checked line 25400 and the treaty part of 25600 together for T1A, line 25700 and loss reminders. Clarified why regular foreign pensions stay off T936.
 - Tested: Both type checks and all 5,706 tests passed. With a $100 farm gain and $100 of U.S. Social Security, an $85 rental loss passes and $85.01 stops. Checked the excess reminders and the last safe cent on 25700.
 - Left or unclear: Review is in progress. No existing expected amounts changed.
+
+### 2026-12-26 13:26 - #250 and #251 - Codex - reviewer
+- Did: Joined the corrected engine at 95951960, kept both work logs, and verified the combined T1A loss boundary. Updated the paired Schedule 3 check for separate non-qualified land parcels.
+- Tested: Seeds 777571 and 777572 exited zero in 55.40 and 52.16 seconds. Each checked 599 hand-worked returns, 12,000 random returns and 1,200 reconciled couples. They included 4,308 and 4,287 random returns with both a farm land sale and a foreign pension. Both type checks and all 5,706 tests passed.
+- Left or unclear: The engine matches the supported cases. The Saskatchewan credit on T1237 remains outside the calculation.

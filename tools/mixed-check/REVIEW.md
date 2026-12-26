@@ -1,12 +1,12 @@
 # Independent mixed-return review
 
-## December 26, 2026 · #250 Farm land, integration checkpoint
+## December 26, 2026 · #250 Farm land and the capital gains deduction
 
 The join of round 36 with the farm-land branch is `0f39f1e`. Both work
 logs were retained. The first oracle pass agrees with all 599 hand-worked
 returns and 73,501 values. Both type checks and all 5,702 npm tests passed
-on the join. The targeted smoke run exposed an integration conflict.
-The full seeds and remaining mixed-run differences await resolution.
+on the join. The targeted smoke run exposed an integration problem
+before the full seeds.
 
 In the directed cross-feature return the U.S. Social Security pension
 is $100.00, the qualified land gain is $100.00 ($50.00 taxable), and
@@ -18,6 +18,13 @@ Amount G is therefore $0.01, which requires the rental non-capital
 loss carryover stop. With a rental loss of $85.00, G is zero and
 the estimate can proceed. The engine's 25400 claim check omits the
 treaty deduction and its later loss-column calculation omits 25400.
+[Form T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+The corrected engine at `95951960` now includes both deductions in
+the T1A check. At an $84.99 rental loss, the engine and oracle show
+$0.01 on 26000. At $85.00 they show zero. At $85.01 both require
+a carryover review. The engine reports `FARM_LAND_LOSS_CARRY` because
+reducing the land deduction by one cent is enough to clear the loss.
 [Form T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
 
 ### Worked T936, T657 and T691 controls
@@ -36,8 +43,8 @@ December 26, 2026.
   income. Earlier expenses of $700.00 and earlier income of
   $200.00 give a $970.00 cumulative net investment loss. The
   annual limit is $9,500.00 and the cumulative limit is
-  $8,855.00. With one earlier gain answer and earlier investment
-  income left blank, the cumulative limit falls to $8,155.00.
+  $8,855.00. With earlier gain and investment income values left
+  blank, the cumulative limit falls to $8,155.00.
   T4A box 024 can report different kinds of annuities. It does
   not identify the part, if any, taxable under paragraph
   56(1)(d) for line 68100.
@@ -60,8 +67,46 @@ December 26, 2026.
 A focused comparison against `0f39f1e` checked 60 returns, with
 13,965 return rows and 706 T691 rows. The only difference in that
 comparison was the one-cent T1A integration witness above. All
-599 hand-worked fixtures still agree with the oracle. Full seeds
-remain pending the fixed engine.
+599 hand-worked fixtures agreed with the oracle on that run.
+
+The initial mixed smoke also caught issues in the checker. Its T936
+preview treated every T4A box 024 payment as a paragraph 56(1)(d)
+annuity, and its rental and equipment reconciliation counted the
+gain from a separate non-qualified parcel. T936 line 68100 requires
+the applicable property-income component, and Schedule 3 combines
+the non-qualified parcel with other real estate sales on 13800.
+The generator also created odd-cent T1436 earlier deductions that
+could not equal twice the same T657 Chart 2 amount. Those random
+entries now use a consistent history. Dedicated cases retain the
+blank-row and one-cent boundaries.
+[T936 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t936/t936-25e.pdf) · [Schedule 3 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [T1436 (2025)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf)
+
+Both first full runs on `95951960` agreed on every return amount,
+refusal and benefit. The couples reconciliation omitted separate
+non-qualified farm land proceeds on Schedule 3 line 13599 in
+177 pairs on seed 777571 and 175 on 777572. For pair 0 it expected
+$307,008.88 but the line showed $372,743.90. The $65,735.02
+difference is the separate parcel correctly reported on 13599.
+Each flagged pair reconciles exactly after adding the proceeds
+from its separate parcels. The checker now uses the same list of
+other dispositions in its single and paired sale checks.
+[Schedule 3 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+Both final seeds exited zero against `95951960`. Each checked
+599 hand-worked returns and 73,501 fixture values, 12,000 random
+returns, 5,912 other directed returns, seven worked cases, and
+1,200 reconciled couples. The runs included 1,345 and 1,377 land
+sale estimates owing minimum tax. Node 26.10.0 used four workers
+and ran one seed at a time.
+
+| Seed | Seconds | Base returns | Return rows | T691 rows | Benefit rows | Random land sales | Random land sales with foreign pension | Matched couple setup stops |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777571 | 55.40 | 20,855 | 6,539,549 | 271,222 | 429,058 | 6,765 | 4,308 | 312 |
+| 777572 | 52.16 | 20,852 | 6,624,625 | 272,911 | 433,201 | 6,734 | 4,287 | 309 |
+
+Both type checks and all 5,706 npm tests passed. The estimator
+leaves the Saskatchewan farm and small business credit on T1237
+for separate calculation.
 
 ## December 26, 2026 · #251 Foreign pensions
 

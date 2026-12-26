@@ -73,6 +73,7 @@ REFUSALS = {
     "farming Agri programs": {"FARM_PROGRAMS"},
     "agri conditions": {"AGRI_CONDITIONS"},
     "negative Fund 2 withdrawal": {"AGRI_INVEST_NEGATIVE"},
+    "farm land loss carry": {"FARM_LAND_LOSS_CARRY"},
     "farm land pre-1972": {"FARM_LAND_EARLY"},
     "farm land sale conditions": {"FARM_LAND_CONDITIONS"},
     "farm land qualification unknown": {"FARM_LAND_QUALIFICATION"},
@@ -275,6 +276,12 @@ def sole_owner_investment_variant(inputs, ledger, **features):
     return {"joint investments as sole-owner shares": variant}
 
 
+def other_real_estate_sales(inputs):
+    """Other land dispositions which share Schedule 3 line 13599."""
+    yield from (sale for sale in inputs.get("homeSales") or () if sale["type"] == "investmentLand")
+    yield from (parcel for parcel in inputs.get("farmLandSales") or () if parcel["qualified"] == "no")
+
+
 def rental_sale_check(inputs):
     rental = inputs.get("rentalIncome") or {}
     classes = (rental.get("cca") or {}).get("classes", ())
@@ -286,10 +293,8 @@ def rental_sale_check(inputs):
     net = sum(money(sale, "proceeds") - money(sale, "sellingExpenses")
               + money(sale.get("land"), "proceeds") - money(sale.get("land"), "adjustedCostBase", "sellingExpenses")
               for sale in sales)
-    ordinary_land = [sale for sale in inputs.get("homeSales", ()) if sale["type"] == "investmentLand"]
-    ordinary_land.extend(parcel for parcel in inputs.get("farmLandSales", ()) if parcel["qualified"] == "no")
     other_land = sum(money(sale, "proceeds") - money(sale, "adjustedCostBase", "outlaysAndExpenses")
-                     for sale in ordinary_land)
+                     for sale in other_real_estate_sales(inputs))
     for sale in equipment:
         proceeds = money(sale, "proceeds") - money(sale, "sellingExpenses")
         net += proceeds
@@ -1447,7 +1452,7 @@ def couple_differences(giver, receiver):
                   combined_net, give.get("T1||12600", 0) + receive.get("T1||12600", 0))
         if all("rental sale" in case["parts"] for case in (give_case, receive_case)):
             other_gross = sum(money(sale, "proceeds") for case in (give_case, receive_case)
-                              for sale in case["input"].get("homeSales", ()) if sale["type"] == "investmentLand")
+                              for sale in other_real_estate_sales(case["input"]))
             other_gross += sum(boxes(row.get("dispositions") or (), "proceeds")
                                for case in (give_case, receive_case) for key in ("businessCca", "farmCca")
                                for row in (case["input"].get(key) or {}).get("classes", ()))
