@@ -1792,3 +1792,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Applied the seven review changes. A home a partner bought alone before the seller was born now gets a reason and no estimate. A joint purchase before birth remains invalid. Clarified whose years, costs and gain to report, including the exception for spouses living apart all year under a court order or written separation agreement.
 - Tested: Both type checks and all 5,303 tests passed. The new tests cover both rollover answers, a joint purchase before birth and a purchase in the birth year. No expected amount changed.
 - Left or unclear: The reviewer will recheck the birth-year rule and the separation exception.
+
+### 2026-12-25 19:36 - #227 - Codex - reviewer
+- Did: Added independent joint-investment entry checks, complete comparisons with the same amounts entered as a sole-owner share, and reconciliation of each couple’s slips to the issuer totals.
+- Tested: Seeds 777475 and 777476 passed against 44c8d35 in 57.05 and 50.73 seconds. Each checked 551 hand-worked returns, 12,000 random returns, 5,445 directed returns and 1,200 couples, including 460 couples whose joint slips reconciled. Both type checks and all 5,277 tests passed.
+- Left or unclear: No differences remain. The comparison uses the ownership shares supplied in the entries.
+
+### 2026-12-25 19:37 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for joint investments (#227).
+- Tested: My own seed 777501 gave no differences on 551 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5277 tests passed.
+- Left or unclear: Nothing.

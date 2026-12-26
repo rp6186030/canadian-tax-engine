@@ -297,6 +297,71 @@ def cpp_part5(profit, months, out, employee):
 
 T3_AMOUNTS = ("box21", "box23", "box25", "box26", "box32", "box34", "box39",
               "box42", "box49", "box50", "box51", "foreignCapitalGains")
+T5_AMOUNTS = ("box10", "box11", "box12", "box13", "box14", "box15", "box16", "box18",
+              "box24", "box25", "box26", "box30")
+DIVIDEND_BOXES = {"t5Slips": (("box10", "box11", "box12"), ("box24", "box25", "box26")),
+                  "t3Slips": (("box23", "box32", "box39"), ("box49", "box50", "box51"))}
+JOINT_SLIP_CODES = {"t5Slips": "box23", "t3Slips": "box18"}
+
+
+def joint_slip(slip, collection):
+    return slip.get(JOINT_SLIP_CODES[collection]) == "2" or slip.get("joint") is True
+
+
+def dividend_box_error(slip, collection):
+    """Check the issuer's three boxes without recomputing their amounts."""
+    allowance = int(joint_slip(slip, collection))
+    for actual_box, taxable_box, credit_box in DIVIDEND_BOXES[collection]:
+        actual, taxable, credit = (money(slip, box) for box in (actual_box, taxable_box, credit_box))
+        if (actual or taxable or credit) and slip.get(credit_box) is None:
+            return credit_box
+        if taxable < actual or taxable > 2 * actual + allowance:
+            return taxable_box
+        if credit > actual or credit > taxable - actual + allowance:
+            return credit_box
+    return None
+
+
+def joint_investment_activity(data):
+    """The two sets are active joint sources and the interest-only subset."""
+    active, interest_only = set(), set()
+    for collection, fields in (("t5Slips", T5_AMOUNTS), ("t3Slips", T3_AMOUNTS)):
+        for slip in data.get(collection) or ():
+            if joint_slip(slip, collection) and any(money(slip, box) for box in fields):
+                if collection == "t5Slips" and not any(money(slip, box) for box in fields if box != "box13"):
+                    interest_only.add("T5 interest")
+                else:
+                    active.add("T5" if collection == "t5Slips" else "T3")
+    for name, entries, fields in (
+        ("foreign income", data.get("foreignIncome") or (), ("interest", "dividends", "taxPaid")),
+        ("dividends without a slip", (data.get("dividendsWithoutSlip") or {},), ("eligible", "other")),
+        ("sales", (data.get("capitalGains") or {}).get("dispositions", ()), ("proceeds", "adjustedCostBase", "outlaysAndExpenses")),
+    ):
+        if any(entry.get("joint") and any(money(entry, field) for field in fields) for entry in entries):
+            active.add(name)
+    interest = data.get("otherInterest") or {}
+    if interest.get("joint") and money(interest, "creditedNotReceived", "noSlip"):
+        interest_only.add("Canadian interest without a slip")
+    return active, interest_only
+
+
+def validate_joint_investments(data):
+    for collection, code_box in JOINT_SLIP_CODES.items():
+        for index, slip in enumerate(data.get(collection) or ()):
+            code = slip.get(code_box)
+            marker = slip.get("joint")
+            if code in ("1", "2") and marker is not None and marker != (code == "2"):
+                raise Refusal(f"{collection}[{index}].joint")
+            if field := dividend_box_error(slip, collection):
+                raise Refusal(f"{collection}[{index}].{field}")
+            if code in ("3", "4", "5"):
+                raise Refusal(f"{collection} recipient type")
+    if (data.get("questions") or {}).get("sharedDividends"):
+        raise Refusal("shared investments")
+    active, interest_only = joint_investment_activity(data)
+    confirmed = data.get("jointInvestmentConditions")
+    if (active and confirmed is not True) or (interest_only and confirmed is False):
+        raise Refusal("joint investment conditions")
 
 
 class ForeignPosition(NamedTuple):
@@ -549,7 +614,8 @@ def home_sales(sales, out):
 
 def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0):
     entry = data.get("capitalGains") or {}
-    dispositions = entry.get("dispositions", [])
+    dispositions = [item for item in entry.get("dispositions", [])
+                    if money(item, "proceeds", "adjustedCostBase", "outlaysAndExpenses")]
     if dispositions and not entry.get("meetsConditions"):
         raise Refusal("capital gains conditions")
     amounts = home_sales(data.get("homeSales") or (), out)
@@ -2766,6 +2832,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
               infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True, business_cca=True,
               support_payments=True, non_capital_losses=True, vehicle_cca_lease=True, rental_depreciation=True):
     out = Ledger()
+    validate_joint_investments(data)
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
     farm = data.get("farming")

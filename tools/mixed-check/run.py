@@ -27,19 +27,25 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    net_capital_loss_boundaries,
                    non_capital_loss_boundaries,
                    northern_boundaries, other_dependant_boundaries,
-                   home_sale_boundaries, home_sale_variants, paired_pension_returns, pension_split_boundaries,
+                   couple_joint_issuer_slips, home_sale_boundaries, home_sale_variants, joint_investment_boundaries,
+                   paired_pension_returns, pension_split_boundaries,
                    refusal_probes, rental_carrying_case,
                    rental_depreciation_boundaries, sole_rental_variant,
                    sample_benefits, sample_northern_residents, sampled_return, security_options_boundaries,
                    split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
                    t4_amount_boundaries, targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
-from oracle import (LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, rental_groups,
-                    rental_ownership, transferred_amounts, whole_dollars)
+from oracle import (JOINT_SLIP_CODES, LIMITS, ROOT, T3_AMOUNTS, T5_AMOUNTS, Ledger, Refusal, boxes, calculate,
+                    check_fixtures, dividend_box_error, joint_investment_activity, joint_slip, money, rental_groups, rental_ownership,
+                    transferred_amounts, whole_dollars)
 
 
 BATCH_RUNNER = Path(__file__).with_name("engine-batch.mjs")
 REFUSALS = {
+    "joint investment conditions": {"JOINT_INVESTMENT_CONDITIONS"},
+    "shared investments": {"SHARED_DIVIDENDS"},
+    "t5Slips recipient type": {"T5_NOT_AN_INDIVIDUAL"},
+    "t3Slips recipient type": {"T3_NOT_AN_INDIVIDUAL"},
     "home sale conditions": {"EARLY_PROPERTY", "HOME_SALE_CONDITIONS"},
     "home sale designation conditions": {"RESIDENCE_DESIGNATION"},
     "home sale flipped property": {"FLIPPED_PROPERTY"},
@@ -202,6 +208,36 @@ def earlier_t4a_variants(inputs, ledger, **features):
     return results
 
 
+def sole_owner_investment_variant(inputs, ledger, **features):
+    active, interest = joint_investment_activity(inputs)
+    if not (active or interest):
+        return {}
+
+    def unmark(entry, code=None):
+        return {key: value for key, value in entry.items() if key not in ("joint", code)}
+
+    variant = {key: value for key, value in inputs.items() if key != "jointInvestmentConditions"}
+    for collection, code in JOINT_SLIP_CODES.items():
+        if slips := inputs.get(collection):
+            variant[collection] = [unmark(slip, code) if joint_slip(slip, collection) else slip for slip in slips]
+    for section in ("dividendsWithoutSlip", "otherInterest"):
+        if entry := inputs.get(section):
+            variant[section] = unmark(entry)
+    if entries := inputs.get("foreignIncome"):
+        variant["foreignIncome"] = [unmark(entry) for entry in entries]
+    if gains := inputs.get("capitalGains"):
+        variant["capitalGains"] = gains | {"dispositions": [unmark(sale) for sale in gains.get("dispositions", [])]}
+    # The marked slip can have one cent of extra rounding room. Some
+    # directed shares are valid only when the joint marker is present.
+    if any(dividend_box_error(slip, collection) for collection in JOINT_SLIP_CODES
+           for slip in variant.get(collection) or ()):
+        return {}
+    other, refusal = calculate(variant, **features)
+    if refusal or ledger != other:
+        raise ValueError("The same investment amounts changed the oracle return when the joint markers were removed")
+    return {"joint investments as sole-owner shares": variant}
+
+
 def prepare(case, invariant_stride, **features):
     kind, name, inputs, parts, *facts = case
     # Compare the engine only with what can be inferred from the same entries.
@@ -243,6 +279,7 @@ def prepare(case, invariant_stride, **features):
         transformed = facts[0]
     if not refusal:
         transformed.update(earlier_t4a_variants(inputs, ledger, **features))
+        transformed.update(sole_owner_investment_variant(inputs, ledger, **features))
     if ledger:
         amt = ledger[(*amt_part, "3")] - ledger[(*amt_part, "4")]
         repayment = inputs.get("rrspRepayments")
@@ -408,6 +445,16 @@ def prepare(case, invariant_stride, **features):
         lease = vehicle.get("lease")
         rental_cca = (inputs.get("rentalIncome") or {}).get("cca")
         rental_claim = ledger.get(("T776", "Area A", "ii"), 0)
+        joint_sources, joint_interest = joint_investment_activity(inputs)
+        if joint_sources or joint_interest:
+            threshold_signals.update({f"joint source {label}": True for label in joint_sources | joint_interest})
+            threshold_signals.update({
+                "joint interest only without confirmation": bool(joint_interest) and not joint_sources
+                    and inputs.get("jointInvestmentConditions") is None,
+                "joint investments with benefits requested": bool(inputs.get("benefits")),
+                "joint investments with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+                "joint investments with OAS repayment": oas_chart > 0,
+            })
         if inputs.get("homeSales"):
             designation = ledger.get(("Schedule 3", "", "17900"))
             holding = ledger.get(("Schedule 3", "", "17905"))
@@ -985,6 +1032,7 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "joint investment conditions": {"jointInvestmentConditions"},
     "home sale acquisition year": {"homeSales[0].yearAcquired"},
     "home sale holding period": {"homeSales[0].held365Days"},
     "home sale missing costs": {"homeSales[0].adjustedCostBase", "homeSales[0].outlaysAndExpenses"},
@@ -1082,7 +1130,7 @@ def match_refusal(oracle, answer, alternatives=()):
     if answer["status"] == "invalid":
         return any(
             reason.get("field") in INVALID_FIELDS.get(expected, ())
-            or (expected.startswith(("otherDependants[", "farmCca.classes[", "businessCca.classes[", "t4Slips[", "farming.income.",
+            or (expected.startswith(("otherDependants[", "farmCca.classes[", "businessCca.classes[", "t4Slips[", "t5Slips[", "t3Slips[", "farming.income.",
                                      "farming.expenses.")) and reason.get("field") == expected)
             for reason in answer.get("reasons", ()) for expected in reasons
         )
@@ -1098,6 +1146,31 @@ def couple_differences(giver, receiver):
     def reconcile(label, left, right):
         if left != right:
             differences.append((label, left, right))
+
+    if give_case["name"] % 5 in (0, 1):
+        dividend_rows = "5000-D1|Lines 12000 and 12010 worksheet|"
+        credit_rows = "5000-D1|Line 40425 worksheet|"
+        fields_by_collection = (T5_AMOUNTS, T3_AMOUNTS)
+        carry_rows = (
+            ((dividend_rows + "3", ("box11",)), (dividend_rows + "8", ("box11", "box25")),
+             (credit_rows + "3", ("box12", "box26")), ("Schedule 3||17400", ("box18",))),
+            ((dividend_rows + "1", ("box32",)), (dividend_rows + "6", ("box32", "box50")),
+             (credit_rows + "1", ("box39", "box51")), ("Schedule 3||17600", ("box21",))),
+        )
+        for collection, original, fields, rows in zip(
+                JOINT_SLIP_CODES, couple_joint_issuer_slips(give_case["name"]), fields_by_collection, carry_rows):
+            slips = [tuple(case["input"].get(collection, ())) for case in (give_case, receive_case)]
+            joint = [[slip for slip in entries if joint_slip(slip, collection)] for entries in slips]
+            if collection == "t3Slips" and not any(joint):
+                continue
+            reconcile(f"{collection} owners have one share each", [1, 1], [len(shares) for shares in joint])
+            for box in fields:
+                reconcile(f"{collection} owners' shares of {box}", money(original, box),
+                          sum(boxes(shares, box) for shares in joint))
+            unmarked = [slip for entries in slips for slip in entries if not joint_slip(slip, collection)]
+            for row, fields in rows:
+                reconcile(f"couple carries its slip amounts to {row}", boxes([original, *unmarked], *fields),
+                          give.get(row, 0) + receive.get(row, 0))
 
     reconcile("T1 21000 and 11600", give.get("T1||21000"), receive.get("T1||11600"))
     reconcile("T1032 row 36", give.get("T1032||36"), receive.get("T1032||36"))
@@ -1218,11 +1291,12 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in t4_amount_boundaries())
     yield from (("targeted", *case) for case in co_owned_rental_boundaries())
     yield from (("targeted", *case) for case in home_sale_boundaries())
+    yield from (("targeted", *case) for case in joint_investment_boundaries())
     yield from (("property", *case) for case in home_sale_variants())
     yield ("property", *sole_rental_variant())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
-                      "co-owned-rental", "home-sale"):
+                      "co-owned-rental", "home-sale", "joint-investments"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1287,6 +1361,8 @@ def generated_cases(args, features):
         prepared += 1
         for role, inputs in (("transferring", give), ("receiving", receive)):
             parts = ["partner", f"pension split {role}"]
+            if any(joint_investment_activity(inputs)):
+                parts.append("joint investments")
             if inputs.get("homeSales"):
                 parts.append("home sale")
             if inputs.get("clergyResidence"):
@@ -1545,6 +1621,7 @@ def main():
                             pair_rows = (previous_half[1], half[1])
                             if case["name"] % 5 in (0, 1):
                                 pair_checks["couples with a shared home sale"] += 1
+                                pair_checks["couples with reconciled joint slips"] += 1
                             if all("co-owned rental" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with a shared rental"] += 1
                                 if "T776|Rental 2|2" in half[1]:
