@@ -1660,6 +1660,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Canadian home, cottage and land sales to Schedule 3 and Form T2091(IND). Used each owner's share, kept personal losses out of gains and added filing reminders. The printed form puts Section 1 on page 2, which resolves the guide's page 1 wording for this estimate.
 - Tested: Both type checks and 5,207 tests passed, including the refund, workers benefit and one cent of minimum tax. A separate calculation matched all five gain lines across 1,500 invented cases. Used six CRA web lookups.
 - Left or unclear: Only the expected home-sale coverage test fails. The independent returns and review are still pending.
+
 ### 2026-12-25 18:50 - #225 - Codex GPT-6.3 Astra - builder
 - Did: Added [co-owned rentals](docs/co-owned-rental-2025.md) on T776. Each owner reports the whole gross rent and their share of net income. Separate expenses and losses reduce the income available for CCA.
 - Tested: Both type checks and 5,186 tests passed. Checked two spouses, unchanged sole owners, multiple rental groups, rounding, all five CCA classes, the workers benefit, minimum tax, refunds, balances and oversized amounts.
@@ -1674,6 +1675,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for T4A fees reported in an earlier year (#217).
 - Tested: My own seed 777461 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5173 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-25 18:48 - #224 - Codex gpt-6.2-sol - returns
 - Did: Added six hand-worked 2025 Saskatchewan home and land sales through the refund or balance owing. Documented the T691 proof for each and the sale's effect on three benefits for the parent.
 - Tested: An exact-arithmetic check rebuilt 1,226 money rows and 45 count rows from the inputs and checked all six T691 proofs. npm ci, both type checks and all 29 format tests passed.
@@ -1723,3 +1725,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the reviewer's exact sentence to the rental question for a co-owned home sold in 2025.
 - Tested: Both type checks and all tests.
 - Left or unclear: Nothing.
+
+### 2026-12-25 19:03 - #224 - Claude Opus 5.6 - reviewer
+- Did: Reviewed selling a home, cottage or land at c967984 and requested five wording changes. They cover transfers involving a former spouse, selling costs also claimed as moving expenses, line 17905 for homes built on land already owned or bought before they were built, the rental question for a home with minor rental use, and the message for an acreage or a December 31 purchase.
+- Tested: My own calculator matched 4,192 returns, 3,386 of them through T1 row 167 and the rest on the reason they stopped. Another 1,340 returns matched main with the same gain entered as shares, and 1,650 returns without home sales matched main. Tests caught 19 of 20 deliberate code breaks, and the other cannot change an amount. 5,213 tests passed and only the known CCB row of return 06 failed.
+- Left or unclear: Recheck the five wordings and return 06. The CRA pages I read do not say when the 365 days start for a home someone builds.
+
+### 2026-12-25 19:07 - #224 - Claude Opus 5.6 - reviewer
+- Did: Rechecked the home sale changes at aadaf31 beside the new co-owned rental questions. Requested one sentence so co-owners who sold their whole home are not stopped as an ownership change. It counts as approval once added.
+- Tested: 1,048 earlier returns were unchanged and 1,048 new ones matched my own calculator. 500 returns matched main with the same gain entered as shares, 300 of them with a co-owned rental. All 5,234 tests passed.
+- Left or unclear: Add the sentence and its exact-text test. The limit for widowed co-owners stays for a separate issue.
