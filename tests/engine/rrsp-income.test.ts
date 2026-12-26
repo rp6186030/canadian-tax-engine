@@ -197,7 +197,7 @@ Mark a spousal plan separately. Boxes 24 and 36 alone do not count here. Never e
 - You used the GST/HST quick method or a tax shelter.
 - Your business claimed carrying charges on certified film property covered by Form T691.
 - You want to claim depreciation (CCA) on your home workspace, leasehold improvements, goodwill, farm quota, a building or anything outside Classes 8, 10, 10.1, 12, 50 and 54. These cover most furniture, tools, computers, phones, software and ordinary cars, vans and pickups. Do not count anything you entered under farm depreciation. If you leave out the claim, answer no.
-- You want to claim depreciation (CCA) on equipment you owned before using it in the business, bought from a relative, or bought before 2025 but first had ready to use in 2025. If you leave this claim out, answer no.
+- You want to claim depreciation (CCA) on equipment you owned before using it in the business, bought from a relative, a connected business or anyone else you did not deal with at arm's length, or bought before 2025 but first had ready to use in 2025. If you leave this claim out, answer no.
 - You want to claim lease costs for a vehicle outside the passenger vehicle group. You can leave out the lease claim and still enter separate running costs.
 - You want to claim costs for more than one business vehicle. Count only vehicles that need their own chart. Leave out trucks if you claim only farm depreciation on them. You can leave out the extra claims.
 - You want to claim interest on a passenger vehicle bought before 2001. You can leave out the interest claim.

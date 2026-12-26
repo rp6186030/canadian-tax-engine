@@ -242,7 +242,7 @@ test('opening only, empty class, additions only and multiple sources', () => {
 test('ask about the fiscal period and only the classes with additions', () => {
   const purchases = `
 - I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.
-- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.
+- I dealt at arm's length with each seller. We were unrelated for tax purposes and each acted independently. No transfer postponed tax. As far as I know, neither I nor a relative, a connected business, a partnership or anyone else I did not deal with at arm's length owned or acquired any of these items before.
 - I took off any GST/HST I claimed back and any rebate or grant before working out the business share.`;
   const general = '\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.';
   const small = '\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.';

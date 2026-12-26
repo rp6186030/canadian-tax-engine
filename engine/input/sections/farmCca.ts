@@ -7,6 +7,7 @@ import type { TaxInput } from '../types';
 import { activeClass, readEquipmentClass, saleReminder, saleStatements, separateSale, type EquipmentClass } from './equipmentSales';
 import { buildingStatements, type Acquisition } from './farmBuildingQuestions';
 import { buildingClasses, buildingEntry, buildingReason, isLinked, readBuildingClass, type BuildingClass } from './farmBuildings';
+import { independentSeller, previousOwnership } from './purchaseQuestions';
 
 const numbers = [...buildingClasses, '8', '10', '12', '16', '50'] as const;
 const hasMachineSale = (c: FarmClass) => c.dispositions.some(s => !('landSale' in s));
@@ -124,7 +125,7 @@ export const farmCcaHelp = [
   'For a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.',
   'Leave recapture and terminal losses out of your entries. BrightTax adds them on lines 9600 and 9790 of T2042 or lines 9575 and 9896 of T1163.',
   'Leave out land, quota and property under the old Part XVII rules for purchases before 1972.',
-  'Leave out a whole class here if you used anything in it personally, bought something in it from a relative in 2025, or bought something in it before 2025 that was first ready to use in 2025. If you used Class 8, 12 or 50 items personally and disposed of nothing in the class, you can enter the farm share of the whole class under equipment depreciation instead.',
+  "Leave out a whole class here if you used anything in it personally, bought something in it in 2025 from a relative, a connected business or anyone else you did not deal with at arm's length, or bought something in it before 2025 that was first ready to use in 2025. If you used Class 8, 12 or 50 items personally and disposed of nothing in the class, you can enter the farm share of the whole class under equipment depreciation instead.",
   'You can leave out a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.',
 ].join('\n');
 
@@ -153,7 +154,7 @@ export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meet
   );
   if (active.some(c => c.additions)) statements.push(
     'I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.',
-    'For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.',
+    'For anything I bought, ' + independentSeller + ' No transfer postponed tax. ' + previousOwnership('any of these purchases'),
   );
   if (buildings.length) statements.push(...buildingStatements(buildings, acquisition));
   if (active.some(hasMachineSale)) {

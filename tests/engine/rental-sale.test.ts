@@ -909,8 +909,8 @@ test('ask the building questions only for buildings, and keep a sale even withou
 - I still owned something at year-end in each class I entered without a sale.
 - I grouped equipment by class. I did not choose a separate class for any of it.`);
   expect(question([{ ...sold, additions: '10.00' }])).toBe(sale + `
-- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.
-- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.
+- I bought the items or paid for the eligible improvements in 2025. For purchases, I dealt at arm's length with each seller. We were unrelated for tax purposes and each acted independently. A previous landlord can have claimed CCA.
+- No purchase involved a transfer that postponed tax. As far as I know, neither I nor a relative, a connected business, a partnership or anyone else I did not deal with at arm's length owned or acquired any of these purchases before.
 - If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.
 - I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.
 - I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.

@@ -2374,3 +2374,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Approved the farm-sale wording at f73968a9 against T4002, T4036 and Folio S3-F4-C1, with five seller scenarios.
 - Tested: 625 hand-worked returns, 469 controls, the class-price and adjusted land-loss boundaries, farm and rental prompt comparisons, both type checks and all 5,865 tests.
 - Left or unclear: Browser rendering was outside this review. The first-year purchase wording is tracked in #274.
+
+### 2026-12-26 16:03 - #274 - Codex GPT-6.3 Astra - builder
+- Did: Updated the self-employment exception, purchase and earlier ownership checks, equipment sale price check and inventory help. Documented the stricter BrightTax limit and worked examples. Kept the inheritance and built-item wording.
+- Tested: npm ci, both type checks and all 5,865 tests passed. All 625 hand-worked results, including 97,132 lines and one stop, matched c59dcf04. Checked all 95 scope questions, applicable section prompts and 24 extra cases with both an equipment purchase and a sale. Only approved wording changed.
+- Left or unclear: Independent review remains. The app team needs the updated selfEmployment bullet for #263.

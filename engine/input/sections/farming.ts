@@ -195,7 +195,7 @@ export const farmInventoryHelp = [
   '- For purchased stock, count feed, seed, fertilizer, fuel, cattle and other animals that you bought, paid for and still had at year-end, whatever year you bought them. Except for the animals in the last point, use the lower of what you paid and market value for each item or group. Add them up. Leave out seed already planted and fertilizer already applied. Enter zero if none.',
   '- For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.',
   '- Enter any optional amount to add to income, or zero. It cannot be more than the total market value less the mandatory amount. If the mandatory amount is the same or higher, enter zero.',
-  '- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 and Guide RC4060 also allow a lower value using their charts. If you bought the animal from a relative, check the guide first.',
+  "- Horses are valued differently. So are cattle registered under the Animal Pedigree Act if you chose this treatment on your return. If you bought one of these animals from a relative, a connected business or anyone else you did not deal with at arm's length, use the year the seller bought it and the price they paid. Otherwise use your own purchase year and price. You can use the cash cost even if the animal is now worth less. For a lower value or if you are unsure, check the charts in Guide T4002 or RC4060.",
 ].join('\n');
 
 export function farmingConditionsQuestion(entry: Omit<Farm, 'meetsConditions'>, slips: BusinessSlips) {
