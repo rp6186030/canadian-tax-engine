@@ -2232,6 +2232,10 @@ All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, fo
 - Tested: Added the reviewer's kept shed example. No calculation changed. Type checks and all 5,815 tests passed.
 - Left or unclear: The reviewer looks at this line before the merge.
 
+### 2026-12-26 14:52 - #259 - Codex gpt-6.3-astra high - builder
+- Did: Added farm structures sold with land. Kept machines and fixed structures separate on the form and counted them together once per class. Only buildings can take part of the land price. Documented the old fence questions and CRA checks.
+- Tested: Both type checks and 5,832 tests passed. Checked minimum tax with and without a deduction. All 94,878 rows on 612 existing returns matched 37f1512d, as did 2,000 more cases without a sale. No crashes in 3,000 large Class 8 cases.
+- Left or unclear: One coverage test awaits the hand-worked returns. Independent review is pending. The guides leave placement open for fixed non-buildings. The checklist explains Area E and Class 8 additions in Area B.
 ### 2026-12-26 14:31 - #262 - Opus 5.6 (coordinator)
 - Did: Recorded Raj's approval of the screen design. Split the real app into four tasks: the engine in the page, one T4 from start to estimate, the other slips and claims, and typing real returns into the page to compare.
 - Tested: No code changed.
@@ -2276,3 +2280,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Looked at the new farm building screens and merged the approved design. Raj approved the design on 2026-12-26.
 - Tested: Type checks and all 5,816 tests passed after joining main. The preview matches the engine's current questions exactly (82 sections, 95 scope checks).
 - Left or unclear: Fences and similar structures get their screens with #259. The preview does no tax math. The app is #262.
+### 2026-12-26 14:40 - #259 - Codex - independent returns
+- Did: Worked six Saskatchewan farm structure sale returns from the 2025 CRA forms through settlement. Documented the yard split, the T1175 equipment and structure proceeds, and the T691 exemption in the README.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic calculation checked 1,026 listed amounts, six CPP month counts and 138 T691 amounts. T691 row 95 was zero in all six cases.
+- Left or unclear: Engine comparison remains for integration.

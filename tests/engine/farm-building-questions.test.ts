@@ -89,7 +89,7 @@ const linked = `Are these statements true for this sale? Answer no if any applic
 - There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.`;
 const split = linked + '\n- The linked parcel is only the land needed to use the building. I entered any extra land as a separate farm land sale and split the price, cost and selling costs reasonably between them.';
 const connected = '- No one connected to me sold any of the land needed to use the building in 2025.';
-const limited = '- Class 6. No building in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
+const limited = '- Class 6. No item in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
 const prior = '- In the 3 years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4002, Calculation A, line 5 if unsure.';
 
 test('ordinary sale at UCC omits Calculation A and asks only the applicable questions', () => {
