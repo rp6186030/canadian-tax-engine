@@ -50,6 +50,22 @@ function numbers(reader: Reader, raw: unknown, field: string, first: number, las
   return values;
 }
 
+// Schedule 3 Part 1 applies to personal homes and rental housing alike.
+export function readHolding(reader: Reader, obj: Readonly<Record<string, unknown>>, at: string, yearAcquired: number,
+  housing: boolean, otherYear: boolean) {
+  const recent = housing && yearAcquired >= year - 1;
+  const held365Days = !recent || reader.boolean(obj, 'held365Days', at);
+  if (!otherYear && yearAcquired === year && housing && held365Days) {
+    reader.fail(at + '.held365Days', 'A home bought and sold in 2025 cannot have been held for 365 consecutive days before the sale.');
+  }
+  const lifeEvents = held365Days === false
+    ? numbers(reader, reader.get(obj, 'lifeEvents'), at + '.lifeEvents', 1, 9, new Set()) : [];
+  for (const [key, applies] of Object.entries({ held365Days: recent, lifeEvents: held365Days === false })) {
+    if (!applies && Object.hasOwn(obj, key)) reader.fail(at + '.' + key, 'Leave this field out. It does not apply to this sale.');
+  }
+  return { held365Days, lifeEvents };
+}
+
 const keys = ['type', 'yearAcquired', 'proceeds', 'adjustedCostBase', 'outlaysAndExpenses', 'meetsConditions'];
 function read(reader: Reader, raw: unknown, path: string, otherYear: boolean): HomeSale[] | undefined {
   if (raw === undefined) return [];
@@ -71,15 +87,8 @@ function read(reader: Reader, raw: unknown, path: string, otherYear: boolean): H
     const designatedYears = home ? numbers(reader, reader.get(obj, 'designatedYears'), at + '.designatedYears', yearAcquired, year, years) : [];
     const designated = designatedYears.length > 0;
     const designationConfirmed = designated && reader.boolean(obj, 'designationConfirmed', at);
-    const recent = home && yearAcquired >= year - 1;
-    const held365Days = !recent || reader.boolean(obj, 'held365Days', at);
-    if (!otherYear && yearAcquired === year && home && held365Days) {
-      reader.fail(at + '.held365Days', 'A home bought and sold in 2025 cannot have been held for 365 consecutive days before the sale.');
-    }
-    const lifeEvents = held365Days === false
-      ? numbers(reader, reader.get(obj, 'lifeEvents'), at + '.lifeEvents', 1, 9, new Set()) : [];
-    for (const [key, applies] of Object.entries({ designatedYears: home, designationConfirmed: designated,
-      held365Days: recent, lifeEvents: held365Days === false })) {
+    const { held365Days, lifeEvents } = readHolding(reader, obj, at, yearAcquired, home, otherYear);
+    for (const [key, applies] of Object.entries({ designatedYears: home, designationConfirmed: designated })) {
       if (!applies && Object.hasOwn(obj, key)) reader.fail(at + '.' + key, 'Leave this field out. It does not apply to this sale.');
     }
     const cost = (key: string) => {
