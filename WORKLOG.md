@@ -1816,6 +1816,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: A separate exact-arithmetic calculation matched 1,069 tax amounts, 11 counts, 330 benefit amounts and 150 T691 entries. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The engine comparison remains for integration.
 
+### 2026-12-25 19:58 - #237 - Codex GPT-6.3 Astra - builder
+- Did: Added T4A box 131 and RDSP repayments. Updated the EI, OAS, medical, workers and family benefit calculations for RDSP amounts. Kept RDSP tax separate when splitting a pension.
+- Tested: Both type checks and 5,323 tests passed. Checked income limits, losses, large totals, refunds and balances. One cent of minimum tax still stops the estimate.
+- Left or unclear: Only the coverage test for 12500 is waiting for the separate hand-worked return. The CRA page and printed worksheet use different income tests for 23500. As agreed on #237, either test can start the worksheet.
+
 ### 2026-12-25 19:39 - #230 - Claude Opus 5.6 - reviewer
 - Did: Reviewed homes received from a partner at a3fb3f0 and asked for changes. The numbers are right. One birth-year check and several questions wrongly stop people or lose exempt years, such as a widow who had her own home before the relationship. The exact changes are on the issue and count as approval once they are in and tests pass.
 - Tested: 3,400 returns with my own calculator, including 100 homes at the minimum tax limit. The only mismatch was the birth-year check, which wrongly refused 43. 1,500 returns without a partner transfer kept the same amounts and status as main. All 14 deliberate breaks were caught and all 5,299 tests passed.
@@ -1840,6 +1845,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for homes received from a partner (#230).
 - Tested: My own seed 777511 gave no differences on 557 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5303 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 19:55 - #237 - Codex - hand-worked returns
+- Did: Worked six Saskatchewan RDSP returns from the 2025 CRA forms. Showed the income used for each benefit and repayment, the tax settlement and the T691 proof for each return.
+- Tested: A separate integer-cent script matched 854 tax amounts, three CPP month counts, 460 benefit amounts and 36 T691 table cells. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison awaits integration.
 
 ### 2026-12-25 19:53 - #231 - Claude Opus 5.6 - reviewer
 - Did: Reviewed rental sales at 206eba6 against Form T776, Schedule 3, Form T691 and Guides T4036 and T4037. Requested three text fixes: enter the full price even if part is paid after 2025, leave land out of the opening balance, and do not refuse a property inherited and sold in 2025 with a confirmed cost.
@@ -1880,3 +1890,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked spousal RRSP and RRIF withdrawals at 7b7639b after the three fixes and the join with main. Approved.
 - Tested: Of 4,750 returns rerun since 266ad77, only 15 pension splits before 65 changed, as intended. 600 returns with rental or home amounts and 1,500 others, many with wages and benefits, matched main with the shares entered as ordinary slips. 2,063 returns without a spousal slip matched main. All 5,449 tests passed.
 - Left or unclear: A pension split at 65 or older still stops when tax was deducted on a shared RRIF slip, because T1032 does not say how to divide it.
+
+### 2026-12-25 20:10 - #237 - Codex GPT-6.3 Astra - builder
+- Did: Joined main through #234 and applied the exact RDSP wording from the review. Added tests for a loss with a large repayment and a spousal RRIF share alongside RDSP income.
+- Tested: Both type checks and all 5,504 tests passed. In a separate copy, using zero from line 23600 instead of the loss for the supplement made the new test fail. No existing expected amount changed.
+- Left or unclear: The partner loss rule stays as agreed. No open questions.
+
+### 2026-12-25 20:07 - #237 - Claude Opus 5.6 - reviewer
+- Did: Reviewed RDSP income and repayments at 004cc56 and asked for changes. The numbers are right. The RDSP question wrongly stops people with a T1204, a plan the holder closed, an RESP rollover or an inheritance, and does not tell a parent that the income belongs on the beneficiary's return. The exact wording is on the issue and counts as approval once it is in and tests pass.
+- Tested: 3,520 returns with my own calculator, with no differences. 1,600 returns without RDSP amounts and 557 hand-worked returns matched the main it was joined with. Tests caught 14 of 15 deliberate breaks, and all 5,356 tests passed.
+- Left or unclear: The question, its message and the docs. Main has moved on and conflicts in three files. One optional test for a loss with a large repayment. The CRA pages I read do not cover box 131 for a plan that loses its registration.

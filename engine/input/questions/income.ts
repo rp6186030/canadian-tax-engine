@@ -228,9 +228,17 @@ export const INCOME_QUESTIONS = {
   },
   rdspIncome: {
     code: 'RDSP_INCOME', cra: 'T1 line 12500',
-    lines: ['T1 12500'],
-    ask: 'Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?',
-    message: 'Registered disability savings plan income is not covered yet.',
+    lines: [],
+    ask: [
+      'Does any of this apply to your 2025 return? Answer yes if you are unsure. Answer no if none apply.',
+      '- You are the beneficiary of a registered disability savings plan (RDSP) and are missing a T4A for taxable income from it.',
+      '- You received a T4A in your own name for an RDSP payment made after the beneficiary died.',
+      '- You are the beneficiary and the RDSP lost its registration in 2025. Answer no for this point if the holder chose to close the plan.',
+      '- In 2025, money from the RRSP, RRIF or pension plan of a parent or grandparent who died was rolled into your RDSP. Leave out a rollover from a registered education savings plan (RESP).',
+      '- You want to include an RDSP T4A for another year on this return.',
+      'RDSP income belongs on the beneficiary’s return, even if you hold the plan or the slip was sent to you. If you are the beneficiary, enter box 131 from each 2025 T4A, including a payment when the plan was closed. Enter any RDSP income you repaid separately.',
+    ].join('\n'),
+    message: 'BrightTax needs the taxable amount on your 2025 T4A. It cannot handle a T4A in your own name for an RDSP payment made after the beneficiary died, a plan that lost its registration, retirement savings rolled into your RDSP or a T4A for another year.',
   },
   rentalExceptions: {
     code: 'RENTAL_EXCEPTIONS', cra: 'Forms T776 and T691; Guide T4036',

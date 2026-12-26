@@ -137,11 +137,11 @@ describe('the list of T1 lines that Form T691 names', () => {
       expect(() => check({ [line]: '0.00' })).toThrow(`T1 line ${line}`);
     });
 
-  test.each(['0.00', '1.00'])('line 23200 without an OAS box 20 source stops even at %s', amount => {
+  test.each(['0.00', '1.00'])('line 23200 without a supported source stops even at %s', amount => {
     expect(() => check({ '23200': amount })).toThrow('T1 line 23200 outside T4A(OAS) box 20');
   });
 
-  // Line 23200 is restricted to a recovery already taken off at 23400, with no add-back.
+  // Line 23200 is restricted to repayments already taken off at 23400, with no add-back.
   // Lines 23600 and 26000 are rebuilt by row 1 without their floors, so they are not read.
   test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '23200' && line !== '23600' && line !== '26000').map(([line]) => line))(
     'line %s is used', line => {
@@ -214,19 +214,23 @@ describe('whole returns', () => {
   });
 });
 
-test('T691 Part 1 row 2 and Part 9 row 1 exclude OAS recovery alone and no other 23200 source', () => {
+test('T691 Part 1 row 2 and Part 9 row 1 exclude only OAS and RDSP repayments on 23200', () => {
   // The recovery of 100 is already deducted on line 23400. No film or resource costs.
-  function withRecovery(field: string, amount: string, extra = false) {
+  function withRecovery(field: string, amount: string, extra = false, source = 't4aOas.box20') {
     const draft = createDraft(2025, [{ line: '23200', input: field, amount: $('100.00') },
       ...(extra ? [{ line: '23200' as const, input: 'unrelated', amount: $('0.00') }] : [])]);
     const t1 = worksheet(2025, 'T1', undefined, draft.lines);
-    t1.money('23200', 'Other deductions (specify):', $(amount), 'Recovery', [{ input: 't4aOas.box20' }]);
+    t1.money('23200', 'Other deductions (specify):', $(amount), 'Recovery', [{ input: source }]);
     for (const line of ['23400', '23500', '33800', '35000', '40400']) {
       t1.money(line, 'Invented', $(line === '23400' ? '299900.00' : '0.00'), 'Invented', [{ input: 'test' }]);
     }
     return checkMinimumTax(draft, federal, false);
   }
   expect(withRecovery('t4aOas.box20', '100.00').part1).toMatchObject({ 1: 29990000, 12: 29990000, 27: 29990000, 93: 29990000 });
+  expect(withRecovery('rdspRepayment.amount', '100.00', false, 'rdspRepayment.amount').part1)
+    .toMatchObject({ 1: 29990000, 12: 29990000, 27: 29990000, 93: 29990000 });
+  expect(() => withRecovery('unrelated', '100.00', false, 'unrelated')).toThrow('T1 line 23200');
+  expect(() => withRecovery('rdspRepayment.amount', '100.00')).toThrow('T1 line 23200');
   expect(() => withRecovery('unrelated', '100.00')).toThrow('T1 line 23200');
   expect(() => withRecovery('t4aOas.box20', '100.01')).toThrow('T1 line 23200');
   expect(() => withRecovery('t4aOas.box20', '100.00', true)).toThrow('T1 line 23200');

@@ -52,9 +52,9 @@ export const PARTNER_SCOPE = {
   partnerMedicalAdjustments: {
     code: 'PARTNER_MEDICAL_ADJUSTMENTS', cra: '5000-D1 line 45200, column 2, rows 2 and 4', lines: [],
     ask: [
-      'Did your partner have either of these amounts in 2025? Answer yes if you are unsure. Answer no if you had no partner.',
-      '- Universal child care benefit income or repayments on line 11700 or 21300.',
-      '- Registered disability savings plan income on line 12500 or a repayment included on line 23200.',
+      'Does either statement apply to your partner for 2025? Answer yes if you are unsure. Answer no if neither applies or you had no partner.',
+      '- They had universal child care benefit income or repayments on line 11700 or 21300.',
+      '- You could not enter all their registered disability savings plan income from line 12500 or repayments from line 23200.',
     ].join('\n'),
     message: 'To calculate the medical expense supplement, BrightTax needs your partner’s benefit or savings plan amounts as well as their net income.',
   },
