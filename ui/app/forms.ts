@@ -12,7 +12,7 @@ export function slipControls(d: Draft, id: SlipId): Control[] {
     const prefix = id + '.' + i + '.';
     for (const key of fieldsFor(id)) {
       const path = prefix + key;
-      result.push({ path, nullable: fieldAt(path) === 'string' && key !== 'box10',
+      result.push({ path, nullable: fieldAt(path) === 'string' && !(id === 't4Slips' && key === 'box10'),
         ...(key === spec(id).check && { prompt: spec(id).prompt }) });
     }
     if (id === 't4Slips' && d.values[prefix + 'box85'] && !d.selected.includes('medicalExpenses'))

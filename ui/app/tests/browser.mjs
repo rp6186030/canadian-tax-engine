@@ -73,7 +73,8 @@ async function run(file, width, stop = false) {
   const page = await open(width);
   const keyboard = file === '01-no-tax';
   const { field, radio, go, next, type, fit, select, activate } = controls(page, keyboard);
-  const { input, lines } = read(file);
+  const { input, lines, compare } = read(file);
+  const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
     await fit();
     await go('start');
@@ -86,9 +87,10 @@ async function run(file, width, stop = false) {
     for (const key of ['statusChangedIn2025', 'children', 'hasDependants']) await radio(key);
     await fit();
     await next();
-    await activate(field('year-t4Slips'));
+    for (const id of topics) await activate(field('year-' + id));
     await fit();
     await next();
+    if (input.rrsp) await activate(field('year-rrsp'));
     await fit();
     await next();
     assert.ok(await field('listReviewed').isDisabled());
@@ -97,21 +99,42 @@ async function run(file, width, stop = false) {
     await fit();
     await activate(field('listReviewed'));
     await next();
-    for (const [i, slip] of input.t4Slips.entries()) {
-      if (i) await go('add');
-      const at = 't4Slips.' + i + '.';
-      for (const [key, value] of Object.entries(slip)) {
-        if (key === 'box10') await select(at + key, stop ? 'QC' : value);
-        else if (key === 'box28') {
-          for (const [kind, checked] of Object.entries(value)) if (checked) await activate(field(at + key + '.' + kind));
-        } else if (key === 'hasOtherBoxesOrCodes') assert.equal(value, false);
-        else if (value !== null) await type(at + key, value);
+    for (const id of topics) {
+      for (const [i, slip] of input[id].entries()) {
+        if (i) await go('add');
+        const at = id + '.' + i + '.';
+        if (id === 't5Slips' || id === 't3Slips') await radio(at + 'joint', slip.joint ?? (slip[id === 't3Slips' ? 'box18':'box23'] === '2'));
+        if (id !== 't4Slips') {
+          const groups = await page.locator('section > details:first-of-type > summary').all();
+          await activate(groups[i]);
+        }
+        for (const [key, value] of Object.entries(slip)) {
+          if (value == null || ['joint','treatyExempt'].includes(key)) continue;
+          if (key === 'box28') {
+            for (const [kind, checked] of Object.entries(value)) if (checked) await activate(field(at + key + '.' + kind));
+          } else if (key.startsWith('has')) assert.equal(value, false);
+          else if (await field(at+key).evaluate(el => el?.tagName) === 'SELECT') await select(at+key, stop && key === 'box10' ? 'QC' : value);
+          else await type(at + key, value);
+        }
+        await radio(at + (id === 't4eSlips' ? 'hasStoppingBoxes' : 'hasOtherBoxesOrCodes'));
+        await activate(field('slip-' + i));
       }
-      await radio(at + 'hasOtherBoxesOrCodes');
-      await activate(field('slip-' + i));
+      for (const box of await page.locator('#investment-checks input[type=checkbox]').all()) await activate(box);
+      for (const q of await page.locator('#investment-checks input[value=false]').all()) {
+        const path = await q.getAttribute('name');
+        const [topic, index] = path.split('.');
+        await radio(path, input[topic][index].treatyExempt);
+      }
+      await fit();
+      await next();
     }
-    await fit();
-    await next();
+    if (input.rrsp) {
+      const chosen = input.rrsp.amountToDeduct != null;
+      await activate(page.locator('[name=deduction][value=' + (chosen ? 'amount':'maximum') + ']'));
+      for (const [key,value] of Object.entries(input.rrsp)) if (value != null) await type('rrsp.' + key, value);
+      await fit();
+      await next();
+    }
     await radio('questions.employmentIncomeNotOnT4');
     for (let step = 0; await page.locator('.scope-group').count(); step++) {
       assert.ok(step < 32, 'Last checks did not advance');
@@ -119,6 +142,10 @@ async function run(file, width, stop = false) {
       if (await field('questions.foreignPropertyReporting').count()) {
         assert.match(await page.locator('main').innerText(), /foreign bank accounts.*non-registered foreign shares.*Canadian broker/);
         await radio('questions.foreignPropertyReporting');
+      }
+      for (const group of await page.locator('.scope-group').all()) {
+        const single = await group.evaluate(node => !node.querySelector('button') && node.querySelector('input').name);
+        if (single && !await page.locator('[name="' + single + '"]:checked').count()) await radio(single);
       }
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
       await next();
@@ -145,8 +172,8 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('.result-list li').evaluate(n => getComputedStyle(n, '::before').content), '"•"');
     assert.match(await page.locator('main').innerText(), /the former GST\/HST credit/);
     const summaries = await page.locator('.workings .form > summary').evaluateAll(nodes => nodes.map(n => n.textContent));
-    assert.ok(summaries.every(text => text.includes(' · ')));
-    assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
+    assert.ok(summaries.every(text => text.includes(' · ')), summaries.join(', '));
+    if (input.t4Slips?.length) assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
     const actual = await page.locator('.workings [data-line]').evaluateAll(rows => rows.map(row =>
       [row.dataset.form, row.dataset.part, row.dataset.line, row.querySelector('strong').textContent.replace(/[$,]/g, '')]));
     // Same convention as tests/returns/engine.test.ts. The handwritten
@@ -157,15 +184,17 @@ async function run(file, width, stop = false) {
     assert.equal(onPage.size, actual.length);
     let shared = 0;
     for (const key of new Set([...onPage.keys(), ...onPaper.keys()])) {
+      if (compare === 'listed' && !onPaper.has(key)) continue;
       if (onPage.has(key) && onPaper.has(key)) shared++;
       assert.equal(onPage.get(key) ?? '0.00', onPaper.get(key) ?? '0.00', file + ' ' + key);
     }
-    assert.ok(shared > 130);
+    assert.ok(shared > 0 && (file.includes('/') || shared > 130));
     await next();
     await fit();
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
+    if (!input.t4Slips?.length) return console.log(file, width, heading, outcome, shared, 'shared lines');
     await go('back');
     await go('edit:t4Slips');
     if (keyboard) await page.key('End');
@@ -297,15 +326,15 @@ async function corrections() {
     assert.match(await page.locator('#list').innerText(), /Tips and occasional pay missing from your T4/);
     assert.match(await page.locator('#list').innerText(), /T3 box 38 or T5013 box 209/);
     const search = page.locator('input[type=search]');
-    await search.fill('rrsp');
-    await field('topic-rrsp').click();
+    await search.fill('medical');
+    await field('topic-medicalExpenses').click();
     assert.ok(await field('listReviewed').isDisabled());
     await search.fill('');
     assert.equal(await search.inputValue(), '');
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await field('listReviewed').click();
-    await invalid('topic-rrsp');
-    await field('topic-rrsp').click();
+    await invalid('topic-medicalExpenses');
+    await field('topic-medicalExpenses').click();
     assert.ok(!await field('listReviewed').isChecked());
     await field('listReviewed').click();
     await next();
@@ -331,10 +360,10 @@ async function corrections() {
     await field('t4Slips.0.box14').fill('$1,234.50');
     await invalid('t4Slips.0.hasOtherBoxesOrCodes');
     await go('add');
-    await go('remove');
+    await go('remove:1');
     await go('cancel-removal');
     assert.equal(await field('t4Slips.1.box14').count(), 1);
-    await go('remove');
+    await go('remove:1');
     await go('confirm-removal');
     assert.equal(await field('t4Slips.1.box14').count(), 0);
     await go('back');
@@ -374,8 +403,17 @@ try {
     ['01-no-tax', 390], ['04-middle', 768], ['07-multiple-overpaid', 1280],
     ['08-cpp-short', 768], ['10-ei-under-2000', 1280], ['11-ei-one-dollar', 390],
     ['03-federal-boundary', 390, true],
+    ['12-rrsp-limit', 390], ['14-rrsp-partial', 768], ['no-t4/01-no-income', 390],
+    ['no-t4/02-interest-under-basic', 390], ['foreign-income/02-saskatchewan-credit', 768],
+    ['t3-slips/01-ordinary-fund', 1280], ['t3-slips/02-three-t3-and-t5', 390],
+    ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
-  const results = await Promise.allSettled([...cases.map(args => run(...args)), device(), corrections()]);
+  // Bound simultaneous Chrome contexts and keep all workers busy.
+  const jobs = [device, corrections, ...cases.map(args => () => run(...args))];
+  const results = [];
+  await Promise.all(Array.from({length: 7}, async () => {
+    while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));
+  }));
   assert.deepEqual(errors, []);
   for (const result of results) if (result.status === 'rejected') { console.error(result.reason); process.exitCode = 1; }
 } finally { await browser.close(); rmSync(folder, { recursive: true, force: true }); }
