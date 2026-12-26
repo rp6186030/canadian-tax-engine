@@ -23,7 +23,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "farm machinery", "T4 commissions", "commission expenses", "workers compensation repayment",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
-         "farm programs", "AgriInvest Fund 2", "child care study")
+         "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -97,6 +97,88 @@ def farm(income=None, expenses=None, *, method="cash", stock=None, home=None, co
     return {"agriPrograms": False, "method": method, "income": amounts(**(income or {})),
             "expenses": amounts(**(expenses or {})), "inventory": stock, "homeOffice": home,
             "meetsConditions": confirmed} | ({"lossType": loss_type} if loss_type is not None else {})
+
+
+def sample_earlier_t4a_fees(inputs, parts, index):
+    if index // 5 % 5 == 4:
+        return
+    if entry := inputs.get("selfEmployment"):
+        commission = entry["kind"] == "commission"
+        box = "box020" if commission else "box048"
+        current = money(entry, "sales")
+        if commission:
+            entry["commissionMethod"] = "accrual"
+    elif (entry := inputs.get("farming")) and not entry["agriPrograms"] and entry["method"] == "accrual":
+        box, current = "box048", money(entry.get("income"), "9601")
+    else:
+        return
+    slips = inputs.setdefault("t4aSlips", [])
+    available = positive(current - boxes(slips, box))
+    earlier = (1, 9307, 310050)[index // 3 % 3]
+    current_part = min(available, (0, 193, 43001)[index // 7 % 3])
+    slips.append(t4a(withholding=times(earlier + current_part, 10),
+                     **amounts(**{box: earlier + current_part})))
+    entry["t4aReportedEarlier"] = dollars(earlier)
+    parts.append("earlier T4A fees")
+
+
+def earlier_t4a_boundaries():
+    parts = ["earlier T4A fees", "T4A"]
+    base = {"birthYear": 1990, "birthMonth": 6, "t4Slips": [t4(1500000)]}
+    for label in ("business", "professional", "commission accrual", "commission cash", "commission blank",
+                  "farm accrual", "farm cash", "T1163 accrual", "T1163 cash"):
+        is_farm = label.startswith(("farm", "T1163"))
+        section = "farming" if is_farm else "selfEmployment"
+        commission = label.startswith("commission")
+        box = "box020" if commission else "box048"
+        for earlier in ("omit", None, 0, 1, 5001, 20001, 20002):
+            for current in (0, 14999, 15000, 15001, 20001):
+                if is_farm:
+                    entry = farm({"9601": current}, method=label.split()[-1])
+                    if label.startswith("T1163"):
+                        entry.update(agriPrograms=True)
+                else:
+                    entry = business(current, "commission" if commission else label)
+                    if commission and not label.endswith("blank"):
+                        entry["commissionMethod"] = label.split()[-1]
+                if earlier != "omit":
+                    entry["t4aReportedEarlier"] = None if earlier is None else dollars(earlier)
+                inputs = base | {section: entry, "t4aSlips": [
+                    t4a(withholding=1007, **amounts(**{box: 12000})),
+                    t4a(withholding=300, **amounts(**{box: 8001}))]}
+                yield f"Earlier T4A {label}, prior {earlier}, current {current}", inputs, parts
+    yield "Earlier fees without any T4A", base | {"selfEmployment": business() | amounts(t4aReportedEarlier=1)}, parts
+    yield "Earlier fees with only box 022", base | {"farming": farm(method="accrual") | amounts(t4aReportedEarlier=1),
+                                                   "t4aSlips": [t4a(withholding=300)]}, parts
+    yield "Earlier commissions with fees only in box 048", base | {
+        "selfEmployment": business(20001, "commission")
+        | {"commissionMethod": "accrual", **amounts(t4aReportedEarlier=1)},
+        "t4aSlips": [t4a(**amounts(box048=20001))]}, parts
+    yield "Earlier farm fees with commissions only in box 020", base | {
+        "farming": farm({"9601": 20001}, method="accrual") | amounts(t4aReportedEarlier=1),
+        "t4aSlips": [t4a(**amounts(box020=20001))]}, parts
+    for prior in (4500, 5000):
+        yield f"Current farm and earlier business, prior {prior}", base | {
+            "farming": farm({"9371": 500000}), "selfEmployment": business(5000 - prior) | amounts(t4aReportedEarlier=prior),
+            "t4aSlips": [t4a(**amounts(box048=5000))]}, [*parts, "farming", "self-employment"]
+        yield f"Current business and earlier farm, prior {prior}", base | {
+            "farming": farm({"9601": 5000 - prior}, method="accrual") | amounts(t4aReportedEarlier=prior),
+            "selfEmployment": business(500000), "t4aSlips": [t4a(**amounts(box048=5000))]}, [*parts, "farming", "self-employment"]
+    for section in ("farming", "selfEmployment"):
+        entry = farm(method="accrual", confirmed=False) if section == "farming" else business(confirmed=False)
+        yield f"Unconfirmed former activity in {section}", base | {
+            section: entry | amounts(t4aReportedEarlier=5000),
+            "t4aSlips": [t4a(withholding=300, **amounts(box048=5000))]}, parts
+    inputs = base | {
+        "maritalStatus": "married", "partner": partner(1500000, claim=False),
+        "dependentChildren": [dependent_child(claim="none")],
+        "selfEmployment": business(750001, "commission", supplies=120003)
+        | {"commissionMethod": "accrual", **amounts(t4aReportedEarlier=50001)},
+        "t4aSlips": [t4a(withholding=13001, **amounts(box020=350003))],
+        "canadaWorkersBenefit": worker() | {"partner": cwb_partner(1500000), "hasEligibleDependant": True},
+    }
+    inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 4)])
+    yield "Earlier commissions beside couple CWB and benefits", inputs, [*parts, "partner", "couple CWB", "benefits"]
 
 
 def agri_farm(income=None, expenses=None, **options):
@@ -1131,6 +1213,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
     sample_t4_other_amounts(inputs, parts, index)
     sample_farm_losses(inputs, parts, index)
     sample_agri_programs(inputs, parts, index)
+    sample_earlier_t4a_fees(inputs, parts, index)
     sample_business_investment_loss(inputs, parts, index)
     sample_clergy_residence(inputs, parts, index)
     if child_disability and inputs.get("dependentChildren") and index % 4 != 3:
@@ -4554,6 +4637,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_t4_other_amounts(data, [], index * 2 + i, paired=True)
         sample_farm_losses(data, [], index * 2 + i, paired=True)
         sample_agri_programs(data, [], index * 2 + i)
+        sample_earlier_t4a_fees(data, [], index * 2 + i)
         sample_business_investment_loss(data, [], index * 2 + i, paired=True)
         if claim := data.get("netCapitalLosses"):
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))

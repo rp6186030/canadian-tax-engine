@@ -36,6 +36,7 @@ async function compareReturns() {
         northernLaterReminder: answer.checklist.some(item => item.code === 'NORTHERN_LATER'),
         step4LossReminder: answer.checklist.some(item => item.code === 'EMPLOYMENT_DEDUCTION_LOSS'),
         agriAccruedFeesReminder: answer.checklist.some(item => item.code === 'FARM_ACCRUED_FEES'),
+        earlierT4aFeesReminder: answer.checklist.some(item => item.code === 'T4A_REPORTED_EARLIER'),
         childCareStudyReminder: answer.checklist.some(item => item.code === 'CHILD_CARE_STUDY'),
         t3CostBaseReminder: answer.checklist.some(item => item.code === 'T3_COST_BASE'),
         childDisabilityCareReminder: answer.checklist.some(
@@ -167,8 +168,9 @@ async function compareReturns() {
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
     const { input, expected, counts, variants, joint, expectedBenefits } = JSON.parse(line);
     const hasBenefitRequest = input.benefits != null;
+    const hasEarlierFeeComparison = Object.keys(variants).some(name => name.startsWith('earlier T4A:'));
     const expectedCounts = new Set(counts);
-    const result = safeRun(input, hasBenefitRequest);
+    const result = safeRun(input, hasBenefitRequest || hasEarlierFeeComparison);
     const benefitCheck = checkBenefits(expectedBenefits, result.benefits);
     let shared = 0;
     const differences = [];
@@ -246,7 +248,14 @@ async function compareReturns() {
       }
     }
     for (const [name, variant] of Object.entries(variants)) {
-      const differences = changes(result, safeRun(variant), name);
+      const earlierFeeComparison = name.startsWith('earlier T4A:');
+      const other = safeRun(variant, earlierFeeComparison);
+      const differences = changes(result, other, name);
+      if (earlierFeeComparison && result.status === 'estimate' && other.status === 'estimate') {
+        if (!isDeepStrictEqual(result.taxLines, other.taxLines)) differences.push(['complete tax lines changed']);
+        if (!isDeepStrictEqual(result.benefits, other.benefits)) differences.push(['benefit estimates changed']);
+        if (other.earlierT4aFeesReminder) differences.push(['earlier fees reminder without an earlier amount']);
+      }
       checks[name] = [];
       for (const change of differences) {
         if (zeroEquivalent.has(name) && change.length === 3 &&
@@ -268,6 +277,7 @@ async function compareReturns() {
       northernLaterReminder: result.northernLaterReminder ?? false,
       step4LossReminder: result.step4LossReminder ?? false,
       agriAccruedFeesReminder: result.agriAccruedFeesReminder ?? false,
+      earlierT4aFeesReminder: result.earlierT4aFeesReminder ?? false,
       childCareStudyReminder: result.childCareStudyReminder ?? false,
     })}\n`);
   }
