@@ -127,7 +127,8 @@ export function ccaAdjusted(sheet: Worksheet, file: RateFile, balance: LineAmoun
     }
     adjusted.push(column17(sheet, file, factorId, riip, proceeds));
     if (sale !== undefined) {
-      const half = federalRates(file, file.year).rate(sheet.form === 'T776' ? 'rentalCcaHalfYear' : 'farmCcaHalfYear');
+      const half = federalRates(file, file.year).rate(sheet.form === 'T776' ? 'rentalCcaHalfYear'
+        : sheet.form === 'T2125' ? 'businessCcaHalfYear' : 'farmCcaHalfYear');
       const net = floorAtZero(subtract(subtract(remaining.amount, riip.amount), sale?.amount ?? ZERO));
       reduction = sheet.money('18', 'Adjustment for current-year additions subject to the half-year rule', applyRate(net, half.rate),
         `Column 10 minus columns 11, 12 and 5, not below zero, then multiply by ${half.rate.text}. All additions qualify as RIIPs`,
