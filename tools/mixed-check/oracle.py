@@ -465,13 +465,95 @@ def business_investment_loss(entry, out):
     return {21699: gross, 21700: allowable}, capital_loss
 
 
+def principal_residence_rows(sale, box):
+    acquired = sale["yearAcquired"]
+    designated = len(sale["designatedYears"])
+    proceeds, basis, costs = (money(sale, field) for field in ("proceeds", "adjustedCostBase", "outlaysAndExpenses"))
+    rows = {9955: acquired, 9954: proceeds, 1: designated, 9956: designated}
+    if box == 1:
+        return rows
+    owned = 2025 - acquired + 1
+    # Folio S1-F3-C2 paragraph 2.31 deems a loss on the personal-use
+    # residence nil. Only a gain can enter the exemption calculation.
+    gain = positive(proceeds - basis - costs)
+    product = gain * (designated + 1)
+    exemption = rounded(Fraction(product, owned))
+    net = positive(gain - exemption)
+    return rows | {4: designated, 5: owned, 7: owned, 8: proceeds, 9: costs, 10: basis,
+                   14: proceeds, 15: basis, 16: costs, 17: basis + costs, 18: gain, 19: gain,
+                   20: designated + 1, 21: product, 22: owned, 23: exemption, 24: net, 54: net}
+
+
+def home_sales(sales, out):
+    """Schedule 3 Parts 1–3 and T2091, using each seller's own amounts."""
+    active = [(index, sale) for index, sale in enumerate(sales, 1)
+              if money(sale, "proceeds", "adjustedCostBase", "outlaysAndExpenses") or sale.get("designatedYears")]
+    designated = [sale for _, sale in active if sale.get("designatedYears")]
+    if len(designated) > 1:
+        box = 3
+    elif designated:
+        sale = designated[0]
+        box = 1 if len(sale["designatedYears"]) >= 2025 - sale["yearAcquired"] else 2
+    else:
+        box = 0
+    years_used, life_events = set(), set()
+    amounts = {"17900": box} if box else {}
+    for index, sale in active:
+        kind, acquired = sale["type"], sale["yearAcquired"]
+        proceeds, basis, costs = (money(sale, field) for field in ("proceeds", "adjustedCostBase", "outlaysAndExpenses"))
+        if acquired > 2025:
+            raise Refusal("home sale acquisition year")
+        if acquired < 1982 or not sale.get("meetsConditions"):
+            raise Refusal("home sale conditions")
+        years = sale.get("designatedYears") or []
+        if years:
+            if kind != "home" or len(set(years)) != len(years) or years_used.intersection(years) or any(
+                    not acquired <= year <= 2025 for year in years):
+                raise Refusal("home sale designation years")
+            if not sale.get("designationConfirmed"):
+                raise Refusal("home sale designation conditions")
+            years_used.update(years)
+        if kind == "home":
+            amounts.setdefault("17905", 0)
+            if acquired >= 2024:
+                held = sale.get("held365Days")
+                if held is None or (held and acquired == 2025):
+                    raise Refusal("home sale holding period")
+                if not held:
+                    events = sale.get("lifeEvents") or []
+                    if not events:
+                        raise Refusal("home sale flipped property")
+                    amounts["17905"] = 1
+                    life_events.update(events)
+        if not (box == 1 and years) and any(sale.get(field) is None for field in ("adjustedCostBase", "outlaysAndExpenses")):
+            raise Refusal("home sale missing costs")
+        if years:
+            residence = principal_residence_rows(sale, box)
+            out.rows("T2091(IND)", residence, f"Property {index}")
+            if box == 1:
+                continue
+            gain = residence[54]
+        elif kind == "investmentLand":
+            amounts["13599"] = amounts.get("13599", 0) + proceeds
+            amounts["13800"] = amounts.get("13800", 0) + proceeds - basis - costs
+            continue
+        else:
+            # T4037 chapter 2 gives the floors separately. Each sale's
+            # personal loss is nil before adding the gains on row 9.
+            gain = positive(max(proceeds, 100000) - max(basis, 100000) - costs)
+        amounts["15800"] = amounts.get("15800", 0) + gain
+    for event in sorted(life_events):
+        out.rows("Schedule 3", {17906: 1}, f"Box {event}")
+    return amounts
+
+
 def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0):
     entry = data.get("capitalGains") or {}
     dispositions = entry.get("dispositions", [])
     if dispositions and not entry.get("meetsConditions"):
         raise Refusal("capital gains conditions")
-    amounts = {}
-    subtotal = 0
+    amounts = home_sales(data.get("homeSales") or (), out)
+    subtotal = amounts.get("13800", 0) + amounts.get("15800", 0)
     for category, gross_field, net_field in (("shares", "13199", "13200"),
                                              ("bonds", "15199", "15300"),
                                              ("crypto", "15200", "15301")):
@@ -486,7 +568,7 @@ def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0):
     before_reduction = subtotal + distributed + trust_gain
     total = before_reduction - business_loss_reduction
     taxable = times(total, LIMITS["capital_inclusion"])
-    if dispositions or distributed or trust_gain or business_loss_reduction:
+    if amounts or distributed or trust_gain or business_loss_reduction:
         amounts.update({11: subtotal, 12: subtotal, 14: subtotal, "17400": distributed,
                         17: before_reduction, "19100": total, 22: total, "19700": total,
                         24: taxable, "19900": taxable})

@@ -1,5 +1,92 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #224 Home, cottage and land sales
+
+The oracle uses the printed 2025 T2091(IND) and Schedule 3 and
+the 2025 Guide T4037, checked December 25, 2026. The year count
+includes both the acquisition year and 2025 in the supported cases.
+The designation confirmation covers the family and any December 31
+acquisition. Line 17900 selects box 1 for one designation leaving
+at most one year, box 2 for one leaving more years, and box 3 for
+several designated properties. A second sale without a designation
+leaves the first selection in place.
+[T2091(IND) (25), pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf) · [Schedule 3 (25), pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+- Box 1 completes Section 1 of T2091 and omits a gain for that
+  property on 15800. In fixture 02, the cottage's $50,000.00 gain
+  and three designated years give $20,000.00 on line 23 after the
+  extra year. The remaining $30,000.00 enters Schedule 3 via line 54.
+  Fixture 03 works both property sheets separately before combining
+  their lines 54.
+- The $1,000.00 floors apply to proceeds and basis separately for
+  undesignated personal-use sales. $1,000.01 of proceeds and $999.99
+  of basis give a $0.01 gain before selling costs. A $0.01 selling
+  cost leaves zero. A second personal loss cannot offset the gain.
+  The investment land controls combine signed 13800 with 15800 and
+  the gain or loss on shares before the 50% inclusion calculation.
+  [Guide T4037, chapter 2](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html)
+- The short-hold controls check each box on 17906 and combine the
+  applicable events when more than one home was held for less than
+  365 days. Without an exception, the flipped-property rule stops
+  the estimate. A 2025 acquisition cannot be held for 365 days
+  for a covered 2025 sale under the entry contract.
+- The partial-exemption and other gains enter the T691 minimum-tax
+  comparison through Schedule 3 19700 and T1 12700. The OAS controls
+  include a $6,535.00 taxable gain. At net income before adjustments
+  of $93,454.03, repayment rounds to $0.00. At $93,454.04, it rounds
+  to $0.01 on T1 line 23500. The linked cases work both partners'
+  benefits from their own and their partner's income after the gain.
+  [T691 (25), Part 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### First comparison and corrections
+
+Both first runs flagged `Schedule 3 box 3 with cottage basis 220001`.
+The cottage's $1,800.01 proceeds less $2,200.01 basis give an economic
+loss of $400.00. Folio S1-F3-C2 paragraph 2.31 deems that loss nil.
+The engine's zero is correct before applying the extra year. The
+first oracle carried the loss through the exemption formula and
+invented a $133.33 gain. The table shows the original comparison.
+[Folio S1-F3-C2, paragraph 2.31](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html)
+
+| Row | First oracle | Engine and corrected oracle |
+| --- | ---: | ---: |
+| Cottage T2091 lines 18 and 19 | −$400.00 | $0.00 |
+| Cottage T2091 line 21 | −$1,600.00 | $0.00 |
+| Cottage T2091 line 23 | −$533.33 | $0.00 |
+| Cottage T2091 lines 24 and 54 | $133.33 | $0.00 |
+| Combined Schedule 3 15800 | $7,915.36 | $7,782.03 |
+| T1 12700 | $3,957.68 | $3,891.02 |
+| T1 48500 | $8,524.52 | $8,500.02 |
+
+The five OAS and benefits controls at −1, 0, +1, +3 and +4 cents
+relative to the 23400 threshold initially omitted the two required
+zero fields for interest credited but not received and interest on
+a tax refund. The engine correctly returned entry errors before it
+could produce an estimate. The controls now enter both zeros.
+
+### Final comparison
+
+Both seeds exited 0 against `d4e5a33` using Node 26.10.0 and five
+workers. Each checked all 545 hand-worked returns and 61,056 values
+with zero differences in amounts, stops, benefits or linked returns.
+Both type checks and all 5,234 tests passed. The random sales mixed
+with every other reported part in both seeds.
+
+| Check | Seed 777473 | Seed 777474 |
+| --- | ---: | ---: |
+| Base returns | 19,870 | 19,875 |
+| Random / directed returns | 12,000 / 5,270 | 12,000 / 5,270 |
+| Shared tax rows / benefit rows | 6,708,994 / 522,935 | 6,678,679 / 524,722 |
+| Random returns with sales | 10,286 | 10,286 |
+| 17900 boxes 1 / 2 / 3 | 3,392 / 1,533 / 985 | 3,394 / 1,519 / 963 |
+| 17905 yes / no | 1,403 / 5,495 | 1,415 / 5,449 |
+| With OAS repayment / a benefit request | 1,248 / 1,942 | 1,259 / 1,926 |
+| With investment land loss / positive 15800 | 1,334 / 4,829 | 1,328 / 4,779 |
+| Within one cent of minimum tax | 3 | 3 |
+| Couples reconciled / sharing a home sale | 1,200 / 492 | 1,200 / 491 |
+| Couple setup stops checked and redrawn | 33 | 38 |
+| Elapsed time | 35.44 s | 37.62 s |
+
 ## December 25, 2026 · #225 Co-owned rental property
 
 The oracle uses the saved T776 E (25) and Guide T4036 Rev. 25,
