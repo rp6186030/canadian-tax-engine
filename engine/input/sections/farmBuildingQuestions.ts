@@ -10,7 +10,7 @@ const test = farmLandQuestions.qualified.slice(farmLandQuestions.qualified.index
 export const farmBuildingQuestions = {
   sales: 'Enter the land once under farm land sales. Enter each building separately under farm depreciation. Split the full price and the selling costs between the land and each building. Use their market values at sale for shared amounts. Keep the records you used. If unsure, check with the CRA before answering.',
   landSale: 'Which parcel did you sell this building with? The first farm land sale is 1.',
-  parcelHelp: 'If you sell a quarter with a shop and need only the yard to use it, link just the yard and enter the rest separately (see Folio S3-F4-C1, paragraph 1.93, https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plans-folio-4-capital-cost-allowance/income-tax-folio-s3-f4-c1-general-discussion-capital-cost-allowance.html).',
+  parcelHelp: 'You only need to do this if part of the land price moves to the building. If you sell a quarter with a shop and need only the yard to use it, link just the yard and enter the rest separately (see Folio S3-F4-C1, paragraph 1.93, https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plans-folio-4-capital-cost-allowance/income-tax-folio-s3-f4-c1-general-discussion-capital-cost-allowance.html).',
   yearAcquired: 'In what year did you acquire this building? If you built it and are unsure which year to use, check with the CRA.',
   capitalCost: 'What was the building’s capital cost before depreciation? Include its share of buying costs and improvements. Leave out land and your own labour.',
   proceeds: 'What was your share of the full building price before selling costs or mortgage payments? Leave out sales taxes charged to the buyer.',
@@ -37,7 +37,7 @@ export const farmStructureQuestions = {
   hasPropertyAtYearEnd: farmBuildingQuestions.hasPropertyAtYearEnd,
   specialAcquisition: 'Did you inherit any of this land or these structures, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
   inheritedThisYear: 'Did you inherit any of these structures in 2025 and sell it in 2025 with nothing left in its class?',
-  qualified: 'Does this structure qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes only if it is fixed real estate and meets the test, No if it is movable or fails the test, or Unsure if you need to check.\\n' + test.replace('for land you got', 'for a structure you got').replaceAll(/\bland\b/g, 'structure'),
+  qualified: 'Does this structure qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes only if it is fixed real estate and meets the test, No if it is movable or fails the test, or Unsure if you need to check.\n' + test.replace('for land you got', 'for a structure you got').replaceAll(/\bland\b/g, 'structure'),
 };
 
 // Pass original, one-based farm parcel numbers, including any gaps from unused rows.
@@ -88,7 +88,7 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
     ] : [],
     'I left land out of the opening balance and additions. I used the same cost before depreciation for Schedule 3 and the depreciation calculation.',
     ...acquisition === 'ordinary' ? [] : [
-      'If I inherited ' + item + ', received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation, including the market value to use for its share of the class balance, with the CRA or my tax preparer.',
+      'If I inherited ' + item + ', received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer.',
     ],
     ...sameYear && acquisition === 'inheritedThisYear' ? [
       'If I inherited ' + item + ' in 2025 and sold it in 2025 with nothing left in its class, the purchase conditions above do not apply to it. I included its confirmed cost in additions. Its cost and starting depreciation balance were equal and no tax was deferred on the transfer.',
@@ -100,6 +100,8 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
   for (const row of rows) {
     const balance = BigInt(row.openingUcc) + BigInt(row.additions);
     const matters = row.dispositions.some(s => isBuilding(s) && s.proceeds < s.capitalCost && BigInt(s.proceeds) < balance);
+    if (acquisition !== 'ordinary' && matters && (row.hasPropertyAtYearEnd || row.dispositions.length > 1)) statements.push(
+      'Class ' + row.class + '. No building in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.');
     if (!matters || (!row.additions && row.dispositions.length === 1)) continue;
     const timing = [
       ...row.additions ? ['I made all additions to this class before the sale.'] : [],
@@ -109,6 +111,8 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
     ];
     statements.push('Class ' + row.class + '. ' + timing.join(' '));
   }
-  if (rows.some(c => c.dispositions.some(s => costAmount(c, s) !== null))) statements.push(earlierLandGains('T4002'));
+  if (rows.some(c => c.dispositions.some(s => costAmount(c, s) !== null))) statements.push(
+    earlierLandGains('T4002'),
+    'No one connected to me sold any of the land needed to use the building in 2025.');
   return statements;
 }
