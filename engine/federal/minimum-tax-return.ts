@@ -135,8 +135,14 @@ export function minimum41700(draft: Draft, input: SupportedTaxInput, file: RateF
   return row?.ref.part === 'Part 6' ? row : null;
 }
 
-export function minimumTaxNotes(draft: Draft, file: RateFile): Warning[] {
-  if (!draft.lines.some(l => l.ref.form === 'T691')) return [];
+export function minimumTaxNotes(draft: Draft, file: RateFile, input: SupportedTaxInput): Warning[] {
+  if (!draft.lines.some(l => l.ref.form === 'T691')) {
+    // An unclaimed balance can be left unused when the upper bound rules out tax.
+    return input.minimumTaxCarryover ? [{
+      code: 'T5013_UNUSED_CARRYOVER', field: claim,
+      message: 'You may be able to use some of your earlier minimum tax balance. Confirm the T5013 details with the issuer before claiming it on Form T691.',
+    }] : [];
+  }
   const years = file.values['minimumTaxCarryforwardYears'];
   if (years?.kind !== 'multiplier') throw new Error('Missing minimum tax carry-forward period');
   const amount = (n: number) => line(draft, 8, n).amount;

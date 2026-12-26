@@ -84,9 +84,9 @@ function readSlip(reader: Reader, raw: unknown, path: string) {
     if (BigInt(amounts.box210 ?? 0) !== BigInt(amounts.box211 ?? 0) + BigInt(amounts.box212 ?? 0) + BigInt(amounts.box215 ?? 0)) {
       reader.fail(path + '.box210', 'Check box 210 against boxes 211, 212 and 215. If there are other charges, answer yes to the other boxes question.');
     }
-    if (rentalCapitalGain && amounts.box151 === null) reader.fail(path + '.rentalCapitalGain', 'Check the rental gain or loss against box 151.');
-    if (incomeForBox215 && !amounts.box215) reader.fail(path + '.incomeForBox215', 'Enter this amount only for charges in box 215.');
   }
+  if (rentalCapitalGain && amounts.box151 === null) reader.fail(path + '.rentalCapitalGain', 'Check the rental gain or loss against box 151.');
+  if (incomeForBox215 && !amounts.box215) reader.fail(path + '.incomeForBox215', 'Enter this amount only for charges in box 215.');
   return { ...amounts, ...owner, box002, box003: typeof box003 === 'string' ? box003 : null, box004, box147,
     foreign, hasOtherBoxesOrCodes, box211Type, incomeForBox215, rentalCapitalGain } as const;
 }

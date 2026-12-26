@@ -37,6 +37,15 @@ test('D1, Schedule 3, T2209 and withholding copy the issuer amounts once', () =>
   expect(outcome).toEqual({ kind: 'refund', amount: 7000 });
 });
 
+test('T1032 adds transferred withholding to box 168 without changing the pension split', () => {
+  const a = estimate({ ...one({ box168: '70.00' }), maritalStatus: 'married',
+    partner: { netIncome: '35000.00', claimPartnerAmount: false, meetsConditions: false },
+    pensionSplit: { role: 'receiving', splitAmount: '1000.00', taxDeducted: '100.00', pensionAmountFromSplit: z, meetsConditions: true } });
+  // T1032 Step 5, receiving spouse. $70 of own tax plus $100 transferred on line 36.
+  expect(a.amount('43700')).toBe(17000);
+  expect(a.outcome).toEqual({ kind: 'refund', amount: 17000 });
+});
+
 test('T2209 groups countries through $200 of tax, caps before grouping and requires treaty answers', () => {
   const two = (box171: string) => one({ box128: '50000.00', foreign: [usa, { country: 'GBR', box135: '2000.00', box171 }] });
   // 16 + 184 = 200. Allowed 15 + 184. One cent more needs separate forms.
@@ -44,6 +53,7 @@ test('T2209 groups countries through $200 of tax, caps before grouping and requi
   const split = estimate(two('184.01'));
   expect(split.amount('43100', 'T2209', 'Country 1')).toBe(1500);
   expect(split.amount('43100', 'T2209', 'Country 2')).toBe(18401);
+  expect(split.checklist.map(x => x.message)).toContain('Some foreign tax was left out of your credits. Check with the CRA whether you can deduct any unused tax, including T5013 box 171, on line 23200. Exclude tax in T3 box 34. BrightTax did not claim this deduction.');
   const same = { country: 'USA', box135: '1.00' };
   invalid(one({ foreign: [usa, same] }), 't5013Slips[0].foreign[1].treatyExempt');
   for (const treatyExempt of [true, false]) expect(estimate(one({ foreign: [usa, { ...same, treatyExempt }] })).amount('43300', 'T2209'))
@@ -99,7 +109,8 @@ test('excluded partners, special instructions, uncertain investments, split inco
 
 test('invalid entries never quote the typed value', () => {
   for (const t5013Slips of [null, {}, [null], Array(1), [{}]]) invalid({ t5013Slips });
-  for (const fields of [{ PrivateText: 'PrivateText' }, { box101: z }, { box002: undefined, box128: '1.00' }, { box002: '7' },
+  for (const fields of [{ box002: undefined, rentalCapitalGain: '1.00' }, { box002: undefined, incomeForBox215: '1.00' },
+    { PrivateText: 'PrivateText' }, { box101: z }, { box002: undefined, box128: '1.00' }, { box002: '7' },
     { box003: 'PrivateText' }, { box004: '2' }, { box104: 'PrivateText' }, { box128: '-0.01' }, { box146: '1.00' },
     { box010: '1.00' }, { box020: '1.00' }, { box030: '-1.00' }, { box116: '1.00' }, { box110: '1.00' },
     { box002: '1', box104: '1.00' }, { box040: z, box220: '0.01' }, { box210: '1.00' }, { box211: '1.00' },

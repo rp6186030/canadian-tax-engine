@@ -33,6 +33,20 @@ test('a limited and a non-active partner report only the allocated net for CPP a
   expect(gross.amount('13499')).toBe(100);
 });
 
+test('Schedule 8 uses the exemption and both annual ceilings on line 12200', () => {
+  // Row 9 starts above 3500. At 71300 it reaches 67800. At 81200 row 6 reaches 9900.
+  // 67800 x (9.9% + 2%) = 8068.20. The next 9900 x 8% adds 792.
+  for (const [box104, base, second, payable] of [
+    ['3499.99', 0, 0, 0], ['3500.00', 0, 0, 0], ['3500.01', 1, 0, 0],
+    ['71299.99', 6779999, 0, 806820], ['71300.00', 6780000, 0, 806820], ['71300.01', 6780000, 1, 806820],
+    ['81199.99', 6780000, 989999, 886020], ['81200.00', 6780000, 990000, 886020], ['81200.01', 6780000, 990000, 886020],
+  ] as const) {
+    const a = estimate(one({ box104 }));
+    expect([a.amount('9', 'S8', 'Part 4'), a.amount('6', 'S8', 'Part 4'), a.amount('42100')]).toEqual([base, second, payable]);
+  }
+  invalid({ ...one({ box104: '1.00' }), t4Slips: [{ ...t4, box16: '90071992547409.91', box16A: '0.01' }] }, 't4Slips[0].box16A');
+});
+
 test('Schedule 8 prorates the combined net once, with and without T4 earnings', () => {
   // 18th birthday in June. (8000.01 + 1000.01) x 6/12 = 4500.01, not 4500.02.
   for (const job of [true, false]) {
@@ -108,6 +122,17 @@ test('own CCA uses net rent after partnership CCA and tests both possible box 21
   expect(estimate({ ...adjusted, ...own('75.00') }).amount('12600')).toBe(500);
   blocked({ ...adjusted, ...own('75.01') }, 'T5013_RENTAL_CCA');
   expect(estimate({ ...one({ box107: '20.00' }), ...own(null) }).amount('9936', 'T776')).toBe(12000);
+});
+
+test('the second automatic CCA claim keeps both rental shares and the first claim in its sources', () => {
+  // Room $100 + $20 - $10. Class 8 uses $20 of that. Class 12 can claim the remaining $90.
+  const a = estimate({ rentalIncome: { ...rent('100.00').rentalIncome, cca: { landAdditions: z, meetsConditions: true,
+    classes: ['8', '12'].map(number => ({ class: number, openingUcc: '100.00', additions: z, claim: null })) } },
+    t5013Slips: [slip({ box107: '20.00' }), slip({ box107: '-10.00' })] });
+  expect(a.amount('23', 'T776', 'Area A, Class 12')).toBe(9000);
+  const row = a.result.lines.find(r => r.ref.part === 'Area A, Class 12' && r.ref.line === '21');
+  expect(row?.basis.slice(-5)).toEqual([prior('T776', '5'), prior('T776', '9946', 'Partnership 1'),
+    prior('T776', '9946', 'Partnership 2'), input('rentalIncome.cca.classes'), prior('T776', '23', 'Area A, Class 8')]);
 });
 
 test('T936 uses the signed total on 12200. Chart A and T657 keep box 151 outside T3', () => {

@@ -96,7 +96,7 @@ export const T691_T1_LINES = {
   // T2042 (sole owner only). 14100 enters signed row 1 through 23400. Row 8
   // note 4 only adds back partnership tax shelter losses. See docs/farming-2025.md.
   '14100': 'used',
-  '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
+  '22100': 'used', // T5013 boxes 212 and 215 go to 5 and 10. Box 211 goes to 64, 66 or 67.
   // OAS and CPP enter row 1 via 23400, 23500 and 25700. The age credit reaches
   // row 98 via 33800. OAS recovery is neither film nor resource costs. See docs/seniors-2025.md.
   '23200': 'used', // Part 1 row 2 and Part 9 row 1: exclude only OAS recovery and RDSP income repayment
@@ -237,7 +237,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
     throw new EntryError('rentalIncome', 'The rental loss and other income make the minimum tax total too large. Check the entries.');
   }
   // Note 4 names 14100 only for losses from tax shelter partnerships.
-  // A covered farm has neither a partnership loss nor other shelter costs.
+  // Covered T5013 slips and sole farms have no tax shelter costs.
   const farming = written('14100');
   const shelter = partners.details.length ? { 10: partners.excess, 11: partners.excess } : farming ? { 8: ZERO, 11: ZERO } : undefined;
   if (BigInt(row1) + BigInt(row7) + BigInt(partners.excess) > limit) throw new EntryError('t5013Slips',

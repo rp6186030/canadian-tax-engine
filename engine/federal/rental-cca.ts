@@ -65,7 +65,7 @@ export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, befo
     if (automatic) {
       room = subtract(room, claim.amount);
       // The preceding allocation already depends on all earlier ones.
-      allocation[2] = claim;
+      allocation[limitSources.length + 1] = claim;
     }
     sheet.money('24', 'UCC at the end of the year', subtract(balance.amount, claim.amount),
       `${show(balance.amount)} minus ${show(claim.amount)}`, [balance, claim]);

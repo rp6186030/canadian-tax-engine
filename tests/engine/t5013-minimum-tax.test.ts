@@ -83,7 +83,9 @@ test('the highest possible tax can clear a return, but no uncertain figure is pr
   ] as const) {
     const small = one({ ...income, ...fields });
     estimate(small).blank('1', 'T691', part);
-    estimate({ ...balance(), ...small }).blank('1', 'T691', part);
+    const unused = estimate({ ...balance(), ...small });
+    unused.blank('1', 'T691', part);
+    expect(unused.checklist.map(x => x.message)).toContain('You may be able to use some of your earlier minimum tax balance. Confirm the T5013 details with the issuer before claiming it on Form T691.');
     blocked({ ...balance('0.01'), ...small }, 'T5013_MINIMUM_TAX');
     const large = one({ ...fields, box151: '500000.00', ...(number === '151' ? {} : { rentalCapitalGain: z }) });
     blocked(large, 'T5013_MINIMUM_TAX');

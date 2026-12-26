@@ -18,6 +18,7 @@ test.each([
   ['eiInsurableEarningsThreshold', '2000.00', 't2204', 'Page 1, line 7 and footnote (1)'],
   ['foreignPropertyTaxRate', '15%', 't2209', 'Page 1, note on property income'],
   ['minimumTaxBasicExemption', '177882.00', 't691', 'Page 5, Part 1, line 94'],
+  ['minimumTaxRate', '50%', '5008-c', 'Page 3, Part C, lines 65 and 68'],
   ['minimumTaxRate', '20.5%', 't691', 'Page 5, Part 1, line 96'],
   ['minimumTaxAddBackRate', '50%', 't691', 'Page 4, Part 1, line 79'],
   ['minimumTaxCreditRate', '50%', 't691', 'Page 5, Part 1, line 98'],
@@ -31,7 +32,7 @@ test.each([
   ['minimumTaxForeignIncomeRate', '20.5%', 't691', 'Page 7, Part 4, line 5'],
   ['minimumTaxForeignTaxRate', '66.6666%', 't691', 'Page 7, Part 4, line 7'],
 ])('%s comes from the printed worksheet', (id, value, form, location) => {
-  expect(parseRateFile(form === '5008-d' ? sk : federal).values[id]).toMatchObject({
+  expect(parseRateFile(form.startsWith('5008-') ? sk : federal).values[id]).toMatchObject({
     ...(value.endsWith('%') ? { kind: 'rate', rate: parseRate(value) } : { kind: 'amount', amount: parseDollars(value) }),
     source: { url: `https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/${form}/${form}-25e.pdf`,
       form: form.toUpperCase() + ' E (25)', location },
