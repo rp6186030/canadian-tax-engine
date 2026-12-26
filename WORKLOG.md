@@ -1850,3 +1850,33 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Approved rental sales at f713cc9. The three text fixes and four optional items are in, and the joins with homes received from a partner kept both sides.
 - Tested: 1,200 returns with a rental sale and a home from a partner matched my own calculator, including lines 17905, 13599, 13800 and 15800. 1,100 earlier rental sale returns kept every amount and status since 206eba6. 1,457 returns without a rental sale were identical to main. npm ci, both type checks and 5,357 tests passed.
 - Left or unclear: How the CRA treats a mortgage penalty paid because of a sale. The estimate leaves it out and tells people to ask the CRA. Calculation A with building selling costs still stops because the guide does not explain it.
+
+### 2026-12-25 19:44 - #234 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T2205 for spousal RRSP and RRIF withdrawals. Each partner reports their share. The slip holder keeps the tax deducted before any pension split.
+- Tested: Checked the printed 2025 forms, earlier contributions, both returns, credits, benefits, pension splitting and a one-cent minimum tax bill. Both type checks and 5,360 tests passed. A separate check matched 1,000 examples.
+- Left or unclear: One coverage test awaits the independent returns. Review is pending. The CRA example calls line 7 line 5. We followed page 1 as agreed in #234. A split with tax withheld on a shared RRIF slip still needs CRA guidance.
+
+### 2026-12-25 19:42 - #234 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the 2025 CRA forms. The examples cover both sides of spousal RRSP and RRIF withdrawals, prior attribution, child benefits and a widowed senior. The README follows the contributions by year and shows zero minimum tax in all six cases.
+- Tested: A separate exact-arithmetic script checked 743 return amounts, four counts, 327 benefit amounts and 102 T691 table cells. The two pairs of partner returns reconcile. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the saved returns with the engine when the spousal plan work is integrated.
+
+### 2026-12-25 19:45 - #234 - Codex - hand-worked return correction
+- Did: Removed T1 line 12900 from return 03. The recipient has no RRSP withdrawal income to report after T2205 row 10 allocates the full withdrawal to the partner. T2205 row 11 shows $0.00.
+- Tested: All 29 format tests passed. Checked that the fixture diff removes only T1 line 12900.
+- Left or unclear: The engine comparison remains for integration.
+
+### 2026-12-25 20:05 - #234 - Codex GPT-6.3 Astra - builder
+- Did: Joined the home and rental sale changes. Allowed pension splitting before age 65 when a spousal RRIF has tax withheld. Clarified who paid into the plan, which transfers count, what the partner reports and where to check earlier amounts.
+- Tested: Both type checks and all 5,449 tests passed with npm test. Added cases for age 64 and a plan funded only by a former partner. No existing expected amount changed.
+- Left or unclear: Review of the fixes is pending. The withholding check still stops affected pension splits at 65 or older.
+
+### 2026-12-25 20:00 - #234 - Claude Opus 5.6 - reviewer
+- Did: Reviewed spousal RRSP and RRIF withdrawals (Form T2205) at 266ad77 against the printed 2025 forms and Guide T4040. Asked for three changes: allow pension splitting before 65 when a taxed RRIF share moves to the partner, keep plans only a former partner paid into out of the calculation, and stop treating an RRSP moved into a RRIF as a withdrawal.
+- Tested: 3,250 returns against my own calculator and 171 at one-cent edges with no amount different. 1,500 returns with wages and benefits matched main with the shares entered as ordinary slips. 2,051 returns without a spousal slip matched main. Tests caught all 16 deliberate breaks. 5,366 of 5,367 tests pass, and the known spousal-plan/03 failure is fixed at 46643e5.
+- Left or unclear: The three changes and a test for someone aged 64. The join with main after #238 is untested. T1032 does not say how to divide tax on a shared RRIF slip at 65 or older, so that case still stops.
+
+### 2026-12-25 20:07 - #234 - Claude Opus 5.6 - reviewer
+- Did: Re-checked spousal RRSP and RRIF withdrawals at 7b7639b after the three fixes and the join with main. Approved.
+- Tested: Of 4,750 returns rerun since 266ad77, only 15 pension splits before 65 changed, as intended. 600 returns with rental or home amounts and 1,500 others, many with wages and benefits, matched main with the shares entered as ordinary slips. 2,063 returns without a spousal slip matched main. All 5,449 tests passed.
+- Left or unclear: A pension split at 65 or older still stops when tax was deducted on a shared RRIF slip, because T1032 does not say how to divide it.

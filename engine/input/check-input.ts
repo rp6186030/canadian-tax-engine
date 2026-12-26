@@ -14,6 +14,7 @@ import { childReasons } from './sections/dependentChildren';
 import { splitReasons } from './sections/pensionSplit';
 import { checkPartnerTransfers } from './sections/partnerTransfers';
 import { checkBenefitAnswers } from './sections/benefits';
+import { checkSpousalPlan } from './sections/spousalPlan';
 import { checkPartner } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
@@ -210,6 +211,7 @@ export function checkInput(raw: unknown): InputCheck {
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkEligibleAdults(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkSpousalPlan(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkBenefitAnswers(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);

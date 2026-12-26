@@ -1,6 +1,6 @@
 # Splitting pension income for 2025
 
-Checked December 24, 2026. The saved forms print (25). BrightTax estimates one return at a time. Use the same election on both returns and enter the other person’s **line 23600 after the split**. BrightTax does not choose the split.
+Checked December 24, 2026. The saved forms print (25). BrightTax estimates one return at a time. Use the same election on both returns and enter the other person’s **line 23600 after the split**. BrightTax does not choose the split. Apply [Form T2205](spousal-plan-2025.md) first. If the transferring person is 65 or older and reports part of a RRIF on their partner's return and tax was withheld on the affected slip, line 35 needs a separate review.
 
 ## What to enter
 
