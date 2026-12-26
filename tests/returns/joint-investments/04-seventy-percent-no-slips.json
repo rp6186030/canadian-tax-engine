@@ -176,7 +176,7 @@
     },
     {
       "form": "S8",
-      "line": "50339",
+      "line": "1",
       "amount": "36000.00",
       "working": "Take T4 box 26, subject to the 81,200.00 per-slip limit (printed row 1).",
       "part": "Part 3"
@@ -225,7 +225,7 @@
     },
     {
       "form": "S8",
-      "line": "50340",
+      "line": "8",
       "amount": "1933.75",
       "working": "Copy T4 box 16 (printed row 8).",
       "part": "Part 3"
@@ -316,7 +316,7 @@
     },
     {
       "form": "S8",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Copy T4 box 16A (printed row 21).",
       "part": "Part 3"
