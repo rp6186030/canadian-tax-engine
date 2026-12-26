@@ -145,6 +145,11 @@ export function rentalCcaConditionsQuestion(
   if (active.some(c => c.additions)) statements.push(
     'I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.',
     'For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.',
+  );
+  if (active.some(c => c.additions && c.sales && !c.sales.hasPropertyAtYearEnd)) statements.push(
+    'If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.',
+  );
+  if (active.some(c => c.additions)) statements.push(
     'I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.',
   );
   if (landAdditions) statements.push('I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.');

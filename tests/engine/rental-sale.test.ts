@@ -512,7 +512,8 @@ test('the person sees sale costs, rent, pooling and holding instructions separat
     rent: 'Enter rent and expenses for the time you rented the property in 2025. Use zero if you had none. Keep reporting rent and shared expenses for all owners. Leave out sale proceeds, recapture and terminal losses.',
     amounts: 'For the sale, enter only your share in Canadian dollars. Split the price and selling costs reasonably between land, building and any equipment. Keep records supporting the split. Include the land that comes with a condo.',
     capitalCost: 'Use the cost before depreciation. Include buying costs and capital improvements. Keep land separate. Enter selling costs such as commissions and legal fees separately.',
-    openingUcc: 'Use your confirmed balance for the whole class. For a building in its own class that you rented before 2025 with no other adjustments, use your share of its cost before 2025 less the depreciation you claimed. If you never claimed any, use that cost. Use zero for a fully depreciated class. If unsure, ask the CRA for the balance.',
+    proceeds: 'Enter your share of the full sale price, before selling costs and before paying off any mortgage. Include any part the buyer will pay after 2025. Enter the building, land and any equipment separately.',
+    openingUcc: 'Use your confirmed balance for the whole class. Leave out land. For a building in its own class that you rented before 2025 with no other adjustments, use your share of the building cost before 2025, without land, less the depreciation you claimed. If you never claimed any, use that building cost. Use zero for a fully depreciated class. If unsure, ask the CRA for the balance.',
     claim: 'Leave the claim blank for the maximum or choose a smaller amount. Enter zero for a class with recapture or a terminal loss. Keep every sale even if you choose zero.',
     classCapitalCost: 'Add the costs before depreciation of all buildings in this pool just before the sale. Include the building you sold and any improvements. Leave out land.',
     hasPropertyAtYearEnd: 'Did you still own anything in this class on December 31, 2025? Count fully depreciated items. Leave out buildings in separate classes. If unsure, check your records before answering.',
@@ -541,7 +542,8 @@ test('ask the building questions only for buildings, and keep a sale even withou
 - I used the same cost before depreciation for both the capital gain and the depreciation calculation. No special valuation or earlier capital gains election applies.
 - If I inherited the property or received it as a gift, I confirmed my cost and depreciation balance with the CRA or my tax preparer.
 - For any family sale I confirmed market value. No special transfer, attribution or loss restriction applies.
-- This sale did not involve a gift to the buyer, foreclosure, repossession, insurance proceeds, replacement property, reserve or tax deferral.
+- This sale did not involve a gift to the buyer, foreclosure, repossession, insurance proceeds, replacement property or tax deferral.
+- I entered the full price, even if the buyer pays part of it after 2025. I am not claiming a reserve, which can spread the gain over later years when part of the price is still unpaid.
 - I included this sale only here, even if I never claimed depreciation.`;
   expect(rentalSaleConditions(false)).toBe(common);
   expect(rentalSaleConditions(true)).toBe(common + `
@@ -572,6 +574,7 @@ test('ask the building questions only for buildings, and keep a sale even withou
   expect(question([{ ...sold, additions: '10.00' }])).toBe(sale + `
 - I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.
 - For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.
+- If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.
 - I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.
 - I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.
 - If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.
