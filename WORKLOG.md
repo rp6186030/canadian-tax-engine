@@ -2036,3 +2036,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the three wording fixes and the corrected guides at 2513a92 and approved them.
 - Tested: Read every change since 1861346. No calculation or expected amount changed. Both type checks and all 5,651 tests passed.
 - Left or unclear: I did not read the treaties with India, the Philippines, Italy or the UK, or Form T1A. I did not test two taxed countries while minimum tax is owed.
+
+### 2026-12-26 13:13 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for foreign pensions (#251).
+- Tested: My own seed 777565 gave no differences on 593 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5651 tests passed.
+- Left or unclear: Nothing.
