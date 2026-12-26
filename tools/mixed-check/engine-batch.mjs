@@ -124,6 +124,7 @@ async function compareReturns() {
     key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') ||
     key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' || key.startsWith('T1223|') ||
     key === 'Schedule 3||17800' ||
+    /^Schedule 3\|[^|]*\|(?:13599|13800|15800|17900|17905|17906)$/.test(key) || key.startsWith('T2091(IND)|') ||
     key === 'T1A|Part 4|P' ||
     /^T1163\|\|(?:9950|Total [BDE]|9959|996[089]|[ABC]|994[46])$/.test(key) ||
     /^T1175\|\|(?:9|10|Total)$/.test(key) ||
@@ -169,8 +170,9 @@ async function compareReturns() {
     const { input, expected, counts, variants, joint, expectedBenefits } = JSON.parse(line);
     const hasBenefitRequest = input.benefits != null;
     const hasEarlierFeeComparison = Object.keys(variants).some(name => name.startsWith('earlier T4A:'));
+    const jointShareComparison = 'joint investments as sole-owner shares';
     const expectedCounts = new Set(counts);
-    const result = safeRun(input, hasBenefitRequest || hasEarlierFeeComparison);
+    const result = safeRun(input, hasBenefitRequest || hasEarlierFeeComparison || Object.hasOwn(variants, jointShareComparison));
     const benefitCheck = checkBenefits(expectedBenefits, result.benefits);
     let shared = 0;
     const differences = [];
@@ -250,12 +252,13 @@ async function compareReturns() {
     }
     for (const [name, variant] of Object.entries(variants)) {
       const earlierFeeComparison = name.startsWith('earlier T4A:');
-      const other = safeRun(variant, earlierFeeComparison);
+      const compareFullReturn = earlierFeeComparison || name === jointShareComparison;
+      const other = safeRun(variant, compareFullReturn);
       const differences = changes(result, other, name);
-      if (earlierFeeComparison && result.status === 'estimate' && other.status === 'estimate') {
+      if (compareFullReturn && result.status === 'estimate' && other.status === 'estimate') {
         if (!isDeepStrictEqual(result.taxLines, other.taxLines)) differences.push(['complete tax lines changed']);
         if (!isDeepStrictEqual(result.benefits, other.benefits)) differences.push(['benefit estimates changed']);
-        if (other.earlierT4aFeesReminder) differences.push(['earlier fees reminder without an earlier amount']);
+        if (earlierFeeComparison && other.earlierT4aFeesReminder) differences.push(['earlier fees reminder without an earlier amount']);
       }
       checks[name] = [];
       for (const change of differences) {

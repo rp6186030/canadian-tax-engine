@@ -1,5 +1,156 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #227 Joint investments
+
+The oracle uses the 2025 T5, T3, federal worksheet, Schedule 3,
+T2209 and T2036 and the CRA reporting instructions checked December
+25, 2026. T5 box 23 and T3 box 18 identify a joint recipient with
+code 2. The project also accepts a manual marker when the slip code
+is absent. It applies the worksheet rates and limits to the amounts
+the owner enters. There is no further split. CRA line 12100 generally
+allocates joint interest by contributions, and T4015 asks each holder
+to report their fair share of the T5 amounts.
+[T5 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf) · [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [Guide T4015](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html) · [Guide T4013, box 18](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [CRA line 12100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html)
+
+- The project allows one cent for the separately rounded taxable
+  and credit boxes on a joint slip. An actual amount of $0.00 can
+  have $0.01 taxable with a $0.00 credit. If actual and taxable are
+  both $0.02, the maximum credit is $0.01. The respective limits
+  for a sole-owner slip are $0.00 taxable and $0.00 credit. The
+  controls check the limit and the cent above it on both dividend
+  groups of each slip. The allowance does not let the taxable
+  amount fall below actual or let the credit exceed actual.
+  [Issue #227](https://github.com/rp6186030/canadian-tax-engine/issues/227) · [5000-D1 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- With $60.01 in T5 box 13 and $30.01 of ordinary unslipped joint
+  interest, line 12100 is $90.02 without the joint confirmation.
+  A declined confirmation stops active joint interest. Joint marks
+  on blank or zero shares leave the estimate available. Interest
+  on a tax refund remains personal.
+- Each linked owner reports a separate slip share. The sum of those
+  boxes agrees with the issuer amounts even if an odd cent goes to
+  only one owner. The check reconciles the federal dividend and
+  credit worksheets and Schedule 3 rows 17400 and 17600. It also
+  compares the final form lines and benefits with the same amounts
+  entered without the joint markers where both entries are valid.
+- The foreign controls test $149.99, $150.00 and $150.01 of tax on
+  $1,000.00 of income, and $200.00 and $200.01 of tax around the
+  country-detail threshold. T2209 line 43100 is $150.00 when the
+  owner enters $200.00 from various countries. One cent more
+  requires the country breakdown. Direct and T5 tax use the 15%
+  limit, while T3 box 34 uses the reported share.
+  [T2209 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `44c8d35` using Node 26.10.0 and five
+workers. Each checked all 551 hand-worked returns and 62,342 values.
+There were no differences. The random cases paired joint investments
+with every other reported part in each seed. Both type checks and
+all 5,277 tests passed.
+
+| Check | Seed 777475 | Seed 777476 |
+| --- | ---: | ---: |
+| Base returns | 20,110 | 20,110 |
+| Random / directed returns | 12,000 / 5,445 | 12,000 / 5,445 |
+| Shared tax rows / benefit rows | 6,709,624 / 517,857 | 6,714,243 / 519,167 |
+| Random returns with joint investments | 10,286 | 10,286 |
+| Complete comparisons with the same amounts entered without markers | 7,803 | 7,775 |
+| Joint T5 other than interest only / joint T3 | 8,221 / 5,343 | 8,236 / 5,296 |
+| Joint direct foreign income / sales | 4,673 / 5,195 | 4,689 / 5,200 |
+| Joint unslipped dividends / interest | 7,636 / 8,320 | 7,635 / 8,320 |
+| Joint interest only with confirmation left out | 13 | 10 |
+| Joint investments with benefit requests / OAS repayment | 1,869 / 1,208 | 1,880 / 1,152 |
+| Couples reconciled / couples reconciling joint slips | 1,200 / 460 | 1,200 / 460 |
+| Couple setup stops checked and redrawn | 92 | 92 |
+| Elapsed time | 57.05 s | 50.73 s |
+
+## December 25, 2026 · #224 Home, cottage and land sales
+
+The oracle uses the printed 2025 T2091(IND) and Schedule 3 and
+the 2025 Guide T4037, checked December 25, 2026. The year count
+includes both the acquisition year and 2025 in the supported cases.
+The designation confirmation covers the family and any December 31
+acquisition. Line 17900 selects box 1 for one designation leaving
+at most one year, box 2 for one leaving more years, and box 3 for
+several designated properties. A second sale without a designation
+leaves the first selection in place.
+[T2091(IND) (25), pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf) · [Schedule 3 (25), pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+- Box 1 completes Section 1 of T2091 and omits a gain for that
+  property on 15800. In fixture 02, the cottage's $50,000.00 gain
+  and three designated years give $20,000.00 on line 23 after the
+  extra year. The remaining $30,000.00 enters Schedule 3 via line 54.
+  Fixture 03 works both property sheets separately before combining
+  their lines 54.
+- The $1,000.00 floors apply to proceeds and basis separately for
+  undesignated personal-use sales. $1,000.01 of proceeds and $999.99
+  of basis give a $0.01 gain before selling costs. A $0.01 selling
+  cost leaves zero. A second personal loss cannot offset the gain.
+  The investment land controls combine signed 13800 with 15800 and
+  the gain or loss on shares before the 50% inclusion calculation.
+  [Guide T4037, chapter 2](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html)
+- The short-hold controls check each box on 17906 and combine the
+  applicable events when more than one home was held for less than
+  365 days. Without an exception, the flipped-property rule stops
+  the estimate. A 2025 acquisition cannot be held for 365 days
+  for a covered 2025 sale under the entry contract.
+- The partial-exemption and other gains enter the T691 minimum-tax
+  comparison through Schedule 3 19700 and T1 12700. The OAS controls
+  include a $6,535.00 taxable gain. At net income before adjustments
+  of $93,454.03, repayment rounds to $0.00. At $93,454.04, it rounds
+  to $0.01 on T1 line 23500. The linked cases work both partners'
+  benefits from their own and their partner's income after the gain.
+  [T691 (25), Part 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### First comparison and corrections
+
+Both first runs flagged `Schedule 3 box 3 with cottage basis 220001`.
+The cottage's $1,800.01 proceeds less $2,200.01 basis give an economic
+loss of $400.00. Folio S1-F3-C2 paragraph 2.31 deems that loss nil.
+The engine's zero is correct before applying the extra year. The
+first oracle carried the loss through the exemption formula and
+invented a $133.33 gain. The table shows the original comparison.
+[Folio S1-F3-C2, paragraph 2.31](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html)
+
+| Row | First oracle | Engine and corrected oracle |
+| --- | ---: | ---: |
+| Cottage T2091 lines 18 and 19 | −$400.00 | $0.00 |
+| Cottage T2091 line 21 | −$1,600.00 | $0.00 |
+| Cottage T2091 line 23 | −$533.33 | $0.00 |
+| Cottage T2091 lines 24 and 54 | $133.33 | $0.00 |
+| Combined Schedule 3 15800 | $7,915.36 | $7,782.03 |
+| T1 12700 | $3,957.68 | $3,891.02 |
+| T1 48500 | $8,524.52 | $8,500.02 |
+
+The five OAS and benefits controls at −1, 0, +1, +3 and +4 cents
+relative to the 23400 threshold initially omitted the two required
+zero fields for interest credited but not received and interest on
+a tax refund. The engine correctly returned entry errors before it
+could produce an estimate. The controls now enter both zeros.
+
+### Final comparison
+
+Both seeds exited 0 against `d4e5a33` using Node 26.10.0 and five
+workers. Each checked all 545 hand-worked returns and 61,056 values
+with zero differences in amounts, stops, benefits or linked returns.
+Both type checks and all 5,234 tests passed. The random sales mixed
+with every other reported part in both seeds.
+
+| Check | Seed 777473 | Seed 777474 |
+| --- | ---: | ---: |
+| Base returns | 19,870 | 19,875 |
+| Random / directed returns | 12,000 / 5,270 | 12,000 / 5,270 |
+| Shared tax rows / benefit rows | 6,708,994 / 522,935 | 6,678,679 / 524,722 |
+| Random returns with sales | 10,286 | 10,286 |
+| 17900 boxes 1 / 2 / 3 | 3,392 / 1,533 / 985 | 3,394 / 1,519 / 963 |
+| 17905 yes / no | 1,403 / 5,495 | 1,415 / 5,449 |
+| With OAS repayment / a benefit request | 1,248 / 1,942 | 1,259 / 1,926 |
+| With investment land loss / positive 15800 | 1,334 / 4,829 | 1,328 / 4,779 |
+| Within one cent of minimum tax | 3 | 3 |
+| Couples reconciled / sharing a home sale | 1,200 / 492 | 1,200 / 491 |
+| Couple setup stops checked and redrawn | 33 | 38 |
+| Elapsed time | 35.44 s | 37.62 s |
+
 ## December 25, 2026 · #225 Co-owned rental property
 
 The oracle uses the saved T776 E (25) and Guide T4036 Rev. 25,
