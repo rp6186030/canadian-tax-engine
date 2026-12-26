@@ -2016,3 +2016,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan farm land returns from the 2025 CRA forms. Wrote out the parcel sales, the three deduction limits, the Saskatchewan credit note, and the two minimum tax calculations through federal and Saskatchewan tax.
 - Tested: npm ci, both type checks and all 29 format tests passed. The format test checks the top-level returns. A separate integer-cent script checked the six new files directly, including 1,605 amounts and six CPP month counts.
 - Left or unclear: The returns are ready for the builder's engine comparison. The Saskatchewan farm and small business credit is outside the calculation scope.
+
+### 2026-12-26 13:11 - #250 - Codex (gpt-6.3-astra, high) - builder
+- Did: Updated the question to allow farm land inherited when a spouse or common-law partner died. Documented the usual cost and the election to use market value.
+- Tested: Checked the full wording and a widow’s sale using the cost carried over from her spouse. Both type checks and all 5,666 tests passed.
+- Left or unclear: Review is in progress. The calculation and ownership year are unchanged.

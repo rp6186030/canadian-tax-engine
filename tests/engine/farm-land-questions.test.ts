@@ -39,7 +39,7 @@ test('T4037 gift, inheritance, special sale and superficial loss rules. Ask abou
 - The price was for land alone. It included no home, building, bins, quota or other property. No part was my principal residence.
 - I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.
 - I received the full price by the end of 2025. I have no reserve to claim or report.
-- I did not get this land from, or sell it to, a current or former spouse or common-law partner.
+- I did not sell this land to a current or former spouse or common-law partner. I did not get it from one, unless I inherited it when they died.
 - If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA. It can be the value on the day I got it, or the cost of the person who had it before me if the land was transferred without tax.
 - I sold the land for its market value. I did not give it away or transfer it under special farm rules.
 - There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.`;
