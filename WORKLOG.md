@@ -2349,3 +2349,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the four fixes from e2b407ce to a703d994 and approved. Confirmed both callers use the same Calculation A arithmetic.
 - Tested: 74 directed cases, the original 3,000 returns and 1,770 controls including farm prompts, both type checks and all 5,864 tests.
 - Left or unclear: Browser rendering was outside this recheck. The farm class wording is the separate follow-up recorded above.
+
+### 2026-12-26 15:52 - #272 - Codex GPT-6.3 Astra - builder
+- Did: Shared the rental class statement with farms. It now covers anyone the farmer did not deal with at arm’s length. The farm class cost help asks for the owner’s share and explains what to confirm for gifts and inheritances.
+- Tested: npm ci, both type checks and all 5,865 tests passed. All 625 hand-worked results matched baccf1e4, including 97,132 lines. All 72 rental prompts matched. Only the class statement and class cost help changed across 222 farm prompts. The farm land check caught the first cent of loss after the price moved.
+- Left or unclear: The acquisition question and its follow-up still name only relatives and connected businesses. Reported those and other wording to the coordinator for separate review.

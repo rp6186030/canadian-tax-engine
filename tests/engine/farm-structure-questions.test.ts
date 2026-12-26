@@ -73,7 +73,7 @@ test('special costs, an inherited fence, class timing and connected land in mixe
   const mixed = (proceeds: string, left = false) => row({}, { openingUcc: '180000.00', hasPropertyAtYearEnd: left,
     ...left ? { classCapitalCost: '300000.00' } : {}, dispositions: [{ ...building, proceeds }, fence] });
   const connected = '- No one connected to me sold any of the land needed to use the building in 2025.';
-  const limited = '- Class 6. No item in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
+  const limited = "- Class 6. I checked whether the depreciation cost of any item in this class was limited because I got it from a relative, a connected business or anyone else I did not deal with at arm's length, or because I changed how I used it. I checked items I sold and items I kept. None of those limits applies.";
   expect(ask([mixed('90000.00')]).conditions).not.toContain(connected);
   const below = ask([mixed('89999.99')]).conditions;
   expect(below).toContain(connected);
