@@ -9,9 +9,11 @@ export function equipmentSales(input: Pick<TaxInput, 'farmCca' | 'businessCca'>)
   const list = section + '.classes';
   const field = classes.length === 1 ? list + '[0].dispositions' : list;
   const parts = classes.flatMap((row, i) => {
-    if (!activeClass(row) || 'classCapitalCost' in row) return [];
-    return row.dispositions.map(({ proceeds, sellingExpenses, capitalCost }, j) => {
-      const path = `${list}[${i}].dispositions[${j}].`;
+    if (!activeClass(row)) return [];
+    return row.dispositions.flatMap((sale, j) => {
+      if ('landSale' in sale) return [];
+      const { proceeds, sellingExpenses, capitalCost } = sale;
+      const path = 'path' in sale ? sale.path + '.' : `${list}[${i}].dispositions[${j}].`;
       return { proceeds, adjustedCostBase: capitalCost, outlaysAndExpenses: sellingExpenses,
         gain: depreciableGain(capitalCost, proceeds, sellingExpenses), depreciable: true,
         priceSources: [{ input: path + 'proceeds' }],

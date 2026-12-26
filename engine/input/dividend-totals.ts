@@ -301,6 +301,8 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
+  // A mixed Class 8 contributes machinery through equipmentSales and linked
+  // structures through farmSales. The farm form below uses the same adjusted prices.
   const equipment = equipmentSales(input);
   const sales = farmSales(input);
   const rentals = rentalPrices(rental?.cca, file);

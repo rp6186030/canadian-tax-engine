@@ -52,13 +52,14 @@ export function readEquipmentClass<N extends string>(reader: Reader, raw: unknow
 
 export const saleReminder = ' List each item on Schedule 3 with its description and the year you acquired it. If part of the price is still unpaid, check whether a reserve could defer tax on a gain.';
 
+export const separateSale = 'None of these sales included land, a building, quota or goodwill.';
 export const saleStatements = [
   'I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.',
   `For each item I sold, traded in or scrapped, the year I acquired it was ${federal.values.equipmentSaleFirstYear.multiplier} or later. I use the same cost before depreciation to work out any gain on Schedule 3.`,
   'I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.',
   'For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.',
   'For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.',
-  'None of these sales included land, a building, quota or goodwill.',
+  separateSale,
   'None of these disposals involved a gift, insurance payment, foreclosure or repossession.',
   'I used no special rules for transferring or replacing property. I am not putting off any gain or recapture, including through a reserve for unpaid amounts.',
   'I left the prices, selling costs, gains, recapture and terminal losses out of my other income and expense entries.',
