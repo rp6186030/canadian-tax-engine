@@ -4,6 +4,7 @@ import { checkVolunteer, VOLUNTEER_EXEMPT_PAY_REASON } from './sections/voluntee
 import { checkPlan } from './sections/wageLossReplacement';
 import { checkClergy } from './sections/clergyResidence';
 import { checkNorthern } from './sections/northernResidents';
+import { jointReasons, jointWarnings, needsJointAnswer } from './sections/jointInvestments';
 import { checkT3, t3Reasons } from './sections/t3';
 import { checkEligibleAdults } from './sections/adultCare';
 import { checkForeignIncome, foreignReasons } from './sections/foreignIncome';
@@ -135,7 +136,7 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
     return reasons.map(reason => ({ ...reason, cra: id === 'businessVehicle'
       ? 'Form T2042, lines 9819 and 9936 and Guide T4002' : 'Form T2042, Area A and Guide T4002, Chapter 4' }));
   }).filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
-  found.push(...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(statements));
+  found.push(...jointReasons(input), ...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(statements));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
   if (input.volunteer?.receivedExemptPay && !input.t4Slips.some(slip => slip.box87)) {
@@ -168,6 +169,7 @@ function findWarnings(input: TaxInput): Warning[] {
       ? { ...note, message: 'This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.' } : note);
     return notices;
   }),
+    ...jointWarnings(input),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
     .filter(warning => warning.code !== 'CHILD_CARE_OMITTED' || !input.childCare?.expenses)
@@ -196,6 +198,9 @@ export function checkInput(raw: unknown): InputCheck {
   if (input !== undefined && reader.problems.length === 0) checkPlan(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkClergy(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkNorthern(reader, input);
+  if (input?.taxYear === TAX_YEAR && input.jointInvestmentConditions === null && needsJointAnswer(input)) {
+    reader.fail('jointInvestmentConditions', 'Answer the question about your joint investments.');
+  }
   if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);

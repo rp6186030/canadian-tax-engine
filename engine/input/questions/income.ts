@@ -159,7 +159,7 @@ export const INCOME_QUESTIONS = {
   },
   familyDividendTransfers: {
     code: 'FAMILY_DIVIDEND_TRANSFERS', cra: 'T1 lines 12000 and 12010', lines: [],
-    ask: 'Did any dividends come from money or property a family member lent or gave you? Did any dividends come from money or property you lent or gave a family member? Include transfers through a trust. Answer yes if either applies.',
+    ask: 'Apart from investments covered by the joint investment question, did any dividends come from money or property lent or given between you and a family member? Check both directions. Include transfers through a trust and anything bought with the money. Answer yes if unsure.',
     message: 'Dividends from money or property lent or given within a family may belong on another return. That allocation is not covered yet.',
   },
   relatedBusinessDividends: {
@@ -168,9 +168,17 @@ export const INCOME_QUESTIONS = {
     message: 'Dividends from a related business may be split income. The exceptions need a check that is not covered yet.',
   },
   sharedDividends: {
-    code: 'SHARED_DIVIDENDS', cra: 'T1 lines 12000 and 12010; T5 box 23', lines: [],
-    ask: 'Did you receive dividends from an investment you own jointly with someone else? Did you receive dividends that must be shared or allocated to someone else? Include dividends received without a slip. Answer yes if either applies.',
-    message: 'Jointly owned or shared dividends need an allocation that is not covered yet.',
+    code: 'SHARED_DIVIDENDS', cra: 'T1 lines 12000, 12100, 12700 and 13000; T5 box 23 and T3 box 18', lines: [],
+    ask: [
+      'Does any of this apply to your investments outside registered plans? Answer yes if any point applies or you are unsure.',
+      '- For a joint investment, you cannot work out what each owner contributed or what share to report.',
+      '- You left a joint investment unmarked, even if you had no slip or the joint code was missing. Check interest, dividends, other income and sales.',
+      '- You held an investment for someone else, or an estate or trust was a co-owner. A fund issuing a T3 is not a co-owner just because it issued the slip.',
+      '- You owned private company shares jointly, even if you got them through employee options.',
+      '- You have dividends to share with someone else outside the joint amounts entered here.',
+      'Answer no if none apply. For joint interest, generally report your share based on how much you contributed. If only one person funded the account, do not split the interest.',
+    ].join('\n'),
+    message: 'Mark each joint investment and enter your share only. BrightTax cannot divide unknown shares or cover other shared dividends, joint private company shares or investments held for someone else, an estate or a trust.',
   },
   // T4015 E (25), chapter 4, page 9: credit-union and mortgage-investment-corporation
   // dividends in box 13 and other dividends in box 14 are not grossed up. Issue #55 still
@@ -205,7 +213,12 @@ export const INCOME_QUESTIONS = {
   familyTransferInterest: {
     code: 'FAMILY_TRANSFER_INTEREST', cra: 'T1 line 12100',
     lines: [],
-    ask: 'Did you lend or give money or property to a relative under 18 that earned interest? Or, if you were under 18 at the end of 2025, is any of your interest from money a relative lent or gave you (not counting Canada child benefit payments)?',
+    ask: [
+      'Could either of these apply to interest outside the joint investment question? Answer yes if unsure. Include joint Canadian interest if you skipped that question.',
+      '- You lent or gave money or property that earned interest to a relative under 18 at the end of 2025.',
+      '- You were under 18 at the end of 2025 and earned interest on money or property a relative lent or gave you.',
+      'Include transfers through a trust and anything bought with the money. Leave out Canada child benefit payments. Answer no if neither applies.',
+    ].join('\n'),
     message: 'Interest from money lent or given within a family may belong on another person\'s return, which is not covered yet.',
   },
   limitedPartnership: {

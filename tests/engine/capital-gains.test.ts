@@ -277,7 +277,7 @@ describe('entries and refusals', () => {
   });
 
   test('box 18 keeps the slip checks', () => {
-    for (const changes of [{ box21: 'C' }, { box23: '2' }, { box27: secret }, { hasOtherBoxesOrCodes: true }]) {
+    for (const changes of [{ box21: 'C' }, { box23: '3' }, { box27: secret }, { hasOtherBoxesOrCodes: true }]) {
       const answer = run(null, { t5Slips: [t5('1.00', changes)] });
       expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ message: expect.any(String) })] });
       expect(JSON.stringify(answer)).not.toContain(secret);
@@ -311,13 +311,14 @@ describe('complete questions, including the direction for uncertainty', () => {
       'Do all your dispositions meet these conditions? Answer no if you are unsure.',
       '- You disposed of each investment in 2025. Include exchanges of one crypto-asset for another.',
       '- You held it as an investment. You did not trade it as a business or buy it for quick resale. Selling shares or units soon after using employee options to buy them does not count as quick resale by itself.',
-      '- You owned it alone and held it outside a registered account.',
+      '- You held it outside a registered account. For a joint sale, enter your share only of the proceeds, adjusted cost base and selling expenses.',
       '- You sold or exchanged it at fair market value with someone you dealt with at arm’s length. This generally means you were unrelated and each acted in your own interest.',
       '- Enter all amounts in Canadian dollars. Report interest separately. Answer no for Treasury bills (T-bills) or stripped bonds.',
       '- For foreign amounts, use the exchange rate on the sale date for proceeds. Convert each purchase cost at the rate on the purchase date. Convert each selling expense at the rate on the date you incurred it.',
       '- If you have a T5008, check the proceeds in box 21. Check the adjusted cost base against your records. Box 20 may need adjusting.',
-      '- You followed the CRA rules for identical properties. Use the average cost at each purchase when those rules apply.',
-      '- You included no superficial loss. This applies only to a sale at a loss. A loss is superficial only if both of these happened:',
+      '- You followed the CRA rules for identical properties. Use your own average cost at each purchase when those rules apply. Include identical investments you own separately and your share of those you own jointly.',
+      '- You included no superficial loss. For a sale at a loss, check your own accounts, joint accounts and those of affiliated persons, including your spouse or common-law partner.',
+      '- A loss is superficial only if both of these happened:',
       '  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it.',
       '  2. You or an affiliated person still owned that property or had the right to buy it 30 calendar days after the sale.',
       '- If only one or neither happened, the loss is not superficial. If both happened, check the exceptions in Guide T4037.',
