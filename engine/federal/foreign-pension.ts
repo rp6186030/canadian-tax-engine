@@ -46,11 +46,17 @@ export function treatyDeduction(input: SupportedTaxInput, federal: RateFile) {
 
 export const foreignPensionDeduction: AddedLine = (input, { federal }) => draft => {
   const deduction = treatyDeduction(input, federal);
-  if (!deduction?.applies) return null;
+  // Last deduction in Step 4. Check 25700 even when only 25400 applies.
+  if (!deduction?.applies && !draft.find('T1', '25400')) return null;
   const total = ['24400', '24900', '25000', '25100', '25200', '25300', '25395', '25400', '25500']
-    .reduce((sum, id) => sum + BigInt(draft.find('T1', id)?.amount ?? ZERO), BigInt(deduction.amount));
-  if (total > BigInt(Number.MAX_SAFE_INTEGER)) throw new EntryError('foreignPensions',
-    'The deductions on line 25700 are too large together. Check the treaty amount and your other deductions.');
+    .reduce((sum, id) => sum + BigInt(draft.find('T1', id)?.amount ?? ZERO), BigInt(deduction?.amount ?? ZERO));
+  if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
+    if (deduction?.amount) throw new EntryError('foreignPensions',
+      'The deductions on line 25700 are too large together. Check the treaty amount and your other deductions.');
+    throw new EntryError('capitalGainsDeduction',
+      'The deductions on line 25700 are too large together. Check the capital gains deduction and your other deductions.');
+  }
+  if (!deduction?.applies) return null;
   return worksheet(input.taxYear, 'T1', undefined, draft.lines).money('25600', 'Additional deductions (specify):',
     deduction.amount, deduction.working, [draft.get('T1', '11500'), ...deduction.sources]);
 };

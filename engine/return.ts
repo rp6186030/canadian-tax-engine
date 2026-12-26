@@ -17,6 +17,7 @@ import { employmentTotal, hasEmployment, hasEmploymentCpp } from './federal/empl
 import { foreignTotals } from './federal/foreign-income';
 import { calculateIncome } from './federal/income';
 import { minimumTaxNotes } from './federal/minimum-tax-return';
+import { farmLandNotes } from './federal/farm-land-notes';
 import { farmLossWarnings } from './federal/farm-loss';
 import { t4Warnings } from './federal/t4-amounts';
 import { optionWarnings } from './federal/security-options';
@@ -199,7 +200,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
       hasEquipmentRecapture: !!(input.farmCca || input.businessCca) && draft.lines.some(({ ref, value }) =>
         (ref.form === 'T2125' || ref.form === 'T2042' || ref.form === 'T1175') && ref.part?.startsWith('Area A, Class ')
         && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
-      warnings: [...check.warnings, ...minimumTaxNotes(draft, rateFiles.federal), ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines, input.rentalIncome?.cca)],
+      warnings: [...check.warnings, ...farmLandNotes(input, draft, rateFiles), ...minimumTaxNotes(draft, rateFiles.federal), ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines, input.rentalIncome?.cca)],
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add((draft.lines.some(l => l.ref.form === 'T691' && l.ref.part === 'Part 4')
         ? draft.get('T691', '11', 'Part 4') : draft.find('T1', '40500'))?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
