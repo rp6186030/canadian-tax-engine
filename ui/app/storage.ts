@@ -1,4 +1,4 @@
-import { restore, storageKey, validDraft, type Draft } from './answers';
+import { storageKey, validDraft } from './answers';
 
 type Store = {
   getItem(key: string): string | null;
@@ -9,17 +9,22 @@ type Store = {
 // Getting window.localStorage itself may throw for a local file. A failed
 // load must not turn into a fresh draft that overwrites the existing copy.
 export function localDraft(getStore: () => Store) {
+  return localCopy(getStore, validDraft);
+}
+
+export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T) {
   function load() {
     try {
       const raw = getStore().getItem(storageKey);
       if (raw === null) return { status: 'empty' } as const;
-      const draft = restore(raw);
-      return draft ? { status: 'loaded', draft } as const : { status: 'incompatible' } as const;
+      let draft: unknown;
+      try { draft = JSON.parse(raw); } catch { return { status: 'incompatible' } as const; }
+      return valid(draft) ? { status: 'loaded', draft } as const : { status: 'incompatible' } as const;
     } catch { return { status: 'unavailable' } as const; }
   }
-  function save(draft: Draft) {
+  function save(draft: T) {
     try {
-      if (!validDraft(draft)) return false;
+      if (!valid(draft)) return false;
       getStore().setItem(storageKey, JSON.stringify(draft));
       return true;
     } catch { return false; }
