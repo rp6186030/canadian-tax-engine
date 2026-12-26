@@ -9,7 +9,7 @@ export function equipmentSales(input: Pick<TaxInput, 'farmCca' | 'businessCca'>)
   const list = section + '.classes';
   const field = classes.length === 1 ? list + '[0].dispositions' : list;
   const parts = classes.flatMap((row, i) => {
-    if (!activeClass(row)) return [];
+    if (!activeClass(row) || 'classCapitalCost' in row) return [];
     return row.dispositions.map(({ proceeds, sellingExpenses, capitalCost }, j) => {
       const path = `${list}[${i}].dispositions[${j}].`;
       return { proceeds, adjustedCostBase: capitalCost, outlaysAndExpenses: sellingExpenses,

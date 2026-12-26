@@ -107,7 +107,7 @@ function maximum(draft: Draft, rates: Rates, gain: LineAmount, annualLimit: Line
 
 export const farmLandDeduction: AddedLine = (input: SupportedTaxInput, files) => draft => {
   const claim = input.capitalGainsDeduction;
-  if (!claim?.meetsConditions || claim.history === 'unsure' || !input.farmLandSales.some(s => s.qualified === 'yes')) return null;
+  if (!claim?.meetsConditions || claim.history === 'unsure' || !draft.lines.some(l => l.ref.form === 'Schedule 3' && l.ref.line === '11000')) return null;
   const rates = federalRates(files.federal, draft.taxYear);
   const gain = draft.get('Schedule 3', '11000');
   const total = draft.get('Schedule 3', '19900');

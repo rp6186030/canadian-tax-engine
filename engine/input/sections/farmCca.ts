@@ -1,4 +1,4 @@
-// T2042 E (25) Areas A–D and T4002 chapter 4. See docs/farm-cca-2025.md.
+// T2042 E (25) Areas A–F and T4002 chapter 4. See docs/farm-cca-2025.md.
 import federal from '../../../data/2025/federal.json';
 import { formatDollars, parseDollars, ZERO } from '../../money';
 import { join, type Reader } from '../reader';
@@ -6,9 +6,11 @@ import { reasonAt, type Person, type Section } from '../section';
 import type { TaxInput } from '../types';
 import { activeClass, readEquipmentClass, saleReminder, saleStatements, type EquipmentClass } from './equipmentSales';
 
+import { buildingEntry, buildingReason, structureStop, readBuildingClass, type BuildingClass } from './farmBuildings';
+
 const numbers = ['6', '8', '10', '12', '16', '50'] as const;
 const year = Number(federal.values.businessCcaYearDays.multiplier);
-export type FarmClass = EquipmentClass<typeof numbers[number]>;
+export type FarmClass = EquipmentClass<typeof numbers[number]> | BuildingClass;
 export type FarmCca = {
   readonly days: number;
   readonly classes: readonly FarmClass[];
@@ -26,11 +28,13 @@ export const farmCca: Section<FarmCca | null> = {
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
     const rows = reader.get(obj, 'classes');
     const list = join(path, 'classes');
-    if (!Array.isArray(rows) || rows.length > numbers.length) return reader.fail(list, 'Enter at most one row for each farm class.');
+    if (!Array.isArray(rows) || rows.length > numbers.length + 2 || (rows.length > numbers.length && !rows.some(buildingEntry))) return reader.fail(list, 'Enter at most one row for each farm class.');
     const classes: FarmClass[] = [];
     for (let i = 0; i < rows.length; i++) {
       const at = `${list}[${i}]`;
-      const row = readEquipmentClass(reader, Object.hasOwn(rows, i) ? rows[i] : undefined, at, numbers, true);
+      const rawClass = Object.hasOwn(rows, i) ? rows[i] : undefined;
+      const row = buildingEntry(rawClass) ? readBuildingClass(reader, rawClass, at, otherYear)
+        : readEquipmentClass(reader, rawClass, at, numbers, true);
       if (!row) return undefined;
       if (classes.some(c => c.class === row.class)) return reader.fail(join(at, 'class'), 'Enter each class only once.');
       classes.push(row);
@@ -47,19 +51,26 @@ export const farmCca: Section<FarmCca | null> = {
     for (const [i, row] of entry.classes.entries()) {
       if (!activeClass(row)) continue;
       const list = `${path}.classes[${i}].dispositions`;
-      if (row.class === '6' && row.dispositions.length) return [reasonAt(list, { code: 'FARM_BUILDING_SALE', cra,
-        message: 'BrightTax cannot handle Class 6 disposals, including fences and dugouts. A farm building sale can change the proceeds for both the building and the land. Check Chapter 4 of Guide T4002 or ask the CRA how to report the disposal.' })];
+      if ('classCapitalCost' in row) {
+        const problem = buildingReason(row, list);
+        if (problem) return [problem];
+        continue;
+      }
       for (const [j, sale] of row.dispositions.entries()) {
         if (sale.sellingExpenses > sale.proceeds) return [reasonAt(`${list}[${j}].sellingExpenses`, { code: 'FARM_SALE_COSTS', cra,
           message: 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form ' + (agri ? 'T1175.' : 'T2042.') })];
       }
+    }
+    if (!entry.meetsConditions && entry.classes.some(c => 'classCapitalCost' in c && c.dispositions.length)) {
+      return [reasonAt(path + '.meetsConditions', { code: 'FARM_BUILDING_CONDITIONS', cra: 'Guide T4002, Chapter 4 and Schedule 3',
+        message: structureStop + ' Check the price split, ownership, class and sale conditions with the CRA before estimating tax.' })];
     }
     return entry.meetsConditions ? [] : [reasonAt(join(path, 'meetsConditions'), { code: 'FARM_CCA_CONDITIONS', cra,
       message: 'Check the class, costs and sales with the CRA. You can leave out a class if you disposed of nothing in it. A sale or trade-in still needs to be reported even if you claim no depreciation.' })];
   },
   warnings: (entry, field) => entry ? [{ field, code: 'FARM_CCA_BALANCES',
     message: 'Keep column 22 for next year. Claiming less depreciation than allowed may mean paying more tax or CPP now and leaves more to claim later.'
-      + (entry.classes.some(c => activeClass(c) && c.dispositions.length) ? saleReminder : ''),
+      + (entry.classes.some(c => !('classCapitalCost' in c) && activeClass(c) && c.dispositions.length) ? saleReminder : ''),
   }] : [],
   feeds: () => [],
 };

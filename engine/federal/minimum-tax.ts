@@ -79,6 +79,8 @@ export const T691_T1_LINES = {
   // through ordinary tax and credits. Neither 43700 nor Schedule 6 enters T691.
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
+  // #257: Farm building gains join land on 19700 and 12700, never row 6.
+  // Farm adjustments reach 14100 and CPP. Only the 25400 claim enters row 87.
   // #241: Equipment enters 19700 and 12700 (rows 15 and 21), never rental row 6.
   // Recapture and terminal losses change signed row 1 and CPP rows 57–58.
   // #231: 9947 less 9948 changes 12600. Note 3 adds net taxable rental gains

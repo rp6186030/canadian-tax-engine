@@ -6,6 +6,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { cents, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import type { RateFiles } from '../rate-file';
+import { farmSales } from './farm-building';
 import { equipmentSales } from './equipment-sale';
 import { rentalPrices } from './rental-sale';
 import { homeSaleRows } from './home-sale';
@@ -36,7 +37,7 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   if (!input.farmLandSales.length && !equipment.parts.length && !rentals.length && !input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
   const field = input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
   const sheet = worksheet(input.taxYear, 'Schedule 3', undefined, draft.lines);
-  const totals = homeSaleRows(input.homeSales, files.federal, sheet, rentals, equipment, input.farmLandSales);
+  const totals = homeSaleRows(input.homeSales, files.federal, sheet, rentals, equipment, farmSales(input, draft.lines).properties);
   for (const [type, proceedsLine, gainLine] of groups) {
     const sales = entries.flatMap((d, i) => {
       if (d.type !== type) return [];

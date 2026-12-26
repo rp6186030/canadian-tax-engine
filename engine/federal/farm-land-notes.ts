@@ -12,6 +12,11 @@ export function farmLandNotes(input: SupportedTaxInput, draft: Draft, files: Rat
   if (!sales.length) return [];
   const notes: Warning[] = [];
   const note = (code: string, message: string, field = 'capitalGainsDeduction') => notes.push({ code, message, field });
+  const buildings = input.farmCca?.classes.flatMap(c => 'classCapitalCost' in c ? c.dispositions : []) ?? [];
+  if (buildings.length) note('FARM_BUILDING_RECORDS',
+    'List each building separately on Schedule 3. Keep the acquisition year, class records, market values and price and cost split. If you replace a building, ask the CRA about deferring a gain or recapture. Check any mortgage penalty separately.', 'farmCca');
+  if (buildings.some(s => s.qualified === 'no')) note('FARM_BUILDING_QUALIFICATION',
+    'You treated a building as unqualified. Check its ownership and farm use separately from the land. If it qualifies, you may be able to deduct part of a gain.', 'farmCca');
   note('FARM_LAND_RECORDS', 'List each parcel separately on Schedule 3. Keep the legal description, province, year you became an owner and proof of your share of the price and costs. If you have unused restricted farm losses, check Guide T4002 before filing. They may reduce the gain.', 'farmLandSales');
   if (sales.some(s => s.use !== 'other' && s.yearAcquired === input.taxYear)) note('FARM_LAND_PURCHASE',
     'Check land purchases for line 9923 of your farm or rental statement. Your purchase cost can differ from the adjusted cost base at sale.', 'farmLandSales');
@@ -19,7 +24,7 @@ export function farmLandNotes(input: SupportedTaxInput, draft: Draft, files: Rat
     'Include the proceeds for rented land on line 9924 of Form T776. With no other rental entries, BrightTax has left out that statement.', 'farmLandSales');
   const taxable = draft.find('T1', '12700')?.amount ?? ZERO;
   if (taxable) note('FARM_LAND_NET_INCOME', 'The full taxable gain counts in net income even if you deduct it on line 25400. It can change benefits, credits and your Old Age Security repayment.', 'farmLandSales');
-  if (!sales.some(s => s.qualified === 'yes')) return notes;
+  if (!draft.lines.some(l => l.ref.form === 'Schedule 3' && l.ref.line === '11000')) return notes;
 
   const rates = federalRates(files.federal, draft.taxYear);
   const gain = applyRate(floorAtZero(draft.get('Schedule 3', '11000').amount), rates.rate('capitalGainsInclusionRate').rate);
