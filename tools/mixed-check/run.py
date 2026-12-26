@@ -20,7 +20,7 @@ from benefits import estimate_benefits
 from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries, allocation_cases, benefit_boundaries,
                    business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
-                   child_care_study_boundaries, clergy_boundaries, couple_boundaries,
+                   child_care_study_boundaries, clergy_boundaries, couple_boundaries, earlier_t4a_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
                    fhsa_support_boundaries,
@@ -169,6 +169,33 @@ REFUSALS = {
 }
 
 
+def earlier_t4a_variants(inputs, ledger, **features):
+    results = {}
+    for section in ("selfEmployment", "farming"):
+        entry = inputs.get(section) or {}
+        if "t4aReportedEarlier" not in entry:
+            continue
+        without = inputs | {section: {key: value for key, value in entry.items() if key != "t4aReportedEarlier"}}
+        candidates = {"earlier T4A: omit the entry": without}
+        box = "box020" if entry.get("kind") == "commission" else "box048"
+        earlier = money(entry, "t4aReportedEarlier")
+        if earlier and earlier == boxes(inputs.get("t4aSlips", ()), box):
+            # The late slip has no current fees. Retain any withholding
+            # and every unrelated box, even on the same slip.
+            candidates["earlier T4A: retain withholding with no current fees"] = without | {
+                "t4aSlips": [slip | {box: "0.00"} for slip in inputs["t4aSlips"]]}
+        for name, candidate in candidates.items():
+            try:
+                other, refusal = calculate(candidate, **features)
+            except Refusal:
+                continue
+            if not refusal:
+                if ledger != other:
+                    raise ValueError(f"Oracle amounts changed in {name}")
+                results[name] = candidate
+    return results
+
+
 def prepare(case, invariant_stride, **features):
     kind, name, inputs, parts, *facts = case
     # Compare the engine only with what can be inferred from the same entries.
@@ -208,6 +235,8 @@ def prepare(case, invariant_stride, **features):
                            rental_depreciation=features.get("rental_depreciation", True)) if check_properties else {}
     if kind == "property":
         transformed = facts[0]
+    if not refusal:
+        transformed.update(earlier_t4a_variants(inputs, ledger, **features))
     if ledger:
         amt = ledger[(*amt_part, "3")] - ledger[(*amt_part, "4")]
         repayment = inputs.get("rrspRepayments")
@@ -618,6 +647,20 @@ def prepare(case, invariant_stride, **features):
             )})
         elif money(inputs.get("agriInvest"), "fund2") > 0:
             threshold_signals["Fund 2 without T1163"] = True
+        for section, form in (("selfEmployment", "T2125"), ("farming", "T2042")):
+            activity = inputs.get(section) or {}
+            earlier = money(activity, "t4aReportedEarlier")
+            if not earlier:
+                continue
+            box = "box020" if activity.get("kind") == "commission" else "box048"
+            threshold_signals.update({f"earlier T4A fees with {label}": bool(active) for label, active in (
+                (box, True), (form, True), ("all matching fees reported earlier",
+                                           earlier == boxes(inputs.get("t4aSlips", ()), box)),
+                ("no activity form", (form, "", "9946") not in ledger),
+                ("a partner", inputs.get("partner")), ("benefits requested", inputs.get("benefits")),
+                ("child care", ledger["T1", "", "21400"]), ("a study child care claim", ("T778", "", "25") in ledger),
+                ("an OAS or EI repayment", oas_chart or ei_chart), ("CWB", ledger["T1", "", "45300"]),
+            )})
         if months is not None and 65 <= age <= 70:
             threshold_signals[f"CPP months {months}, age 65–70"] = True
             if money(inputs.get("t4aP"), "box14"):
@@ -643,6 +686,8 @@ def prepare(case, invariant_stride, **features):
     metadata["northern_later_reminder"] = not refusal and (inputs.get("northernResidents") or {}).get("qualifies") is False
     metadata["step4_loss_reminder"] = not refusal and ledger.step4_payments_excess
     farm = inputs.get("farming") or {}
+    metadata["earlier_t4a_fees_reminder"] = bool(
+        not refusal and (money(farm, "t4aReportedEarlier") or money(inputs.get("selfEmployment"), "t4aReportedEarlier")))
     metadata["agri_accrued_fees_reminder"] = bool(not refusal and farm.get("agriPrograms")
                                                  and farm.get("method") == "accrual"
                                                  and boxes(inputs.get("t4aSlips", ()), "box048"))
@@ -901,6 +946,11 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "earlier T4A fees exceed matching slips": {"selfEmployment.t4aReportedEarlier", "farming.t4aReportedEarlier"},
+    "earlier T4A fees require accrual": {"selfEmployment.commissionMethod", "selfEmployment.t4aReportedEarlier",
+                                        "farming.t4aReportedEarlier"},
+    "earlier T4A fees on T1163": {"farming.t4aReportedEarlier"},
+    "commission method outside commission business": {"selfEmployment.commissionMethod"},
     "FHSA after qualifying": {"fhsa.withdrawals.contributionsAfterFirstQualifying"},
     "FHSA deduction exceeds limit": {"fhsa.amountToDeduct"},
     "disability supports reimbursement": {"disabilitySupports.reimbursed"},
@@ -1094,6 +1144,7 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in business_investment_loss_boundaries())
     yield from (("targeted", *case) for case in clergy_boundaries())
     yield from (("targeted", *case) for case in agri_boundaries())
+    yield from (("targeted", *case) for case in earlier_t4a_boundaries())
     yield from (("targeted", *case) for case in t4_amount_boundaries())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study"):
@@ -1163,6 +1214,8 @@ def generated_cases(args, features):
             parts = ["partner", f"pension split {role}"]
             if inputs.get("clergyResidence"):
                 parts.append("clergy residence")
+            if any(money(inputs.get(section), "t4aReportedEarlier") for section in ("selfEmployment", "farming")):
+                parts.append("earlier T4A fees")
             if (inputs.get("questions") or {}).get("childCareStudy"):
                 parts.append("child care study")
             if inputs.get("otherDependants"):
@@ -1379,6 +1432,9 @@ def main():
                 accrued_fees_mismatch = case["agri_accrued_fees_reminder"] != answer["agriAccruedFeesReminder"]
                 counts["Agri accrued fees reminder discrepancies"] += accrued_fees_mismatch
                 counts["Agri accrued fees reminders"] += answer["agriAccruedFeesReminder"]
+                earlier_fee_mismatch = case["earlier_t4a_fees_reminder"] != answer["earlierT4aFeesReminder"]
+                counts["earlier T4A fees reminder discrepancies"] += earlier_fee_mismatch
+                counts["earlier T4A fees reminders"] += answer["earlierT4aFeesReminder"]
                 study_reminder_mismatch = case["child_care_study_reminder"] != answer["childCareStudyReminder"]
                 counts["child care study reminder discrepancies"] += study_reminder_mismatch
                 counts["child care study reminders"] += answer["childCareStudyReminder"]
@@ -1417,6 +1473,10 @@ def main():
                                 pair_checks["couples with at least one T1163"] += 1
                             if agri_filers == 2:
                                 pair_checks["couples with two T1163 returns"] += 1
+                            if any(person[0]["earlier_t4a_fees_reminder"] for person in (previous_half, half)):
+                                pair_checks["couples with earlier T4A fees"] += 1
+                                if agri_filers:
+                                    pair_checks["couples with earlier T4A fees and T1163"] += 1
                             for feature_name in ("vehicle CCA", "vehicle lease", "rental CCA", "farm machinery CCA"):
                                 if any(f"positive {feature_name}" in half_case["thresholds"]
                                        for half_case in (previous_half[0], half[0])):
@@ -1469,7 +1529,8 @@ def main():
                     if changes:
                         check_failures[name] += 1
                 if (mismatch or reminder_mismatch or t3_reminder_mismatch or disability_mismatch or northern_mismatch
-                        or step4_mismatch or accrued_fees_mismatch or study_reminder_mismatch or answer["differences"]
+                        or step4_mismatch or accrued_fees_mismatch or study_reminder_mismatch or earlier_fee_mismatch
+                        or answer["differences"]
                         or benefit_check["differences"] or any(answer["checks"].values())):
                     # Preserve input and differences but drop rows that are merely not displayed.
                     actual = {key: value for key, value in answer.items()

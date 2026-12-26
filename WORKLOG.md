@@ -1659,3 +1659,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added [co-owned rentals](docs/co-owned-rental-2025.md) on T776. Each owner reports the whole gross rent and their share of net income. Separate expenses and losses reduce the income available for CCA.
 - Tested: Both type checks and 5,186 tests passed. Checked two spouses, unchanged sole owners, multiple rental groups, rounding, all five CCA classes, the workers benefit, minimum tax, refunds, balances and oversized amounts.
 - Left or unclear: Only the coverage test waiting for independent co-owned returns failed. Review is pending. The guide specifies the owner's share on 9936. Keeping that share throughout the CCA worksheets is our calculation method.
+### 2026-12-25 18:42 - #217 - Codex - reviewer
+- Did: Added the independent checks for T4A fees reported in an earlier year, coverage across commission, business and farm entries, and complete comparisons with the entry omitted when both versions give an estimate.
+- Tested: Seeds 777451 and 777452 passed against 611d0f3 in 35.88 and 35.42 seconds with zero differences. Each checked 533 hand-worked returns, 12,000 random returns, 5,083 directed returns and 1,200 reconciled couples. Both type checks and all 5,173 tests passed.
+- Left or unclear: No differences remain. The check verifies when the checklist reminder appears. Preparing the CRA letter is outside the estimate.
+
+### 2026-12-25 18:43 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for T4A fees reported in an earlier year (#217).
+- Tested: My own seed 777461 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5173 tests passed.
+- Left or unclear: Nothing.

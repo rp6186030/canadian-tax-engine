@@ -1,5 +1,58 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #217 T4A fees reported in an earlier year
+
+The oracle uses the saved 2025 T4A, T2125, T2042 and T1163 and the
+CRA guides, checked December 25, 2026. With accrual accounting, the
+fees belong to the year earned. The amount already reported changes
+the slip comparison and triggers a reminder to explain the difference
+to the CRA. T2125 gross sales and T2042 line 9601 still take the entered
+current-year amount. T1163 uses its existing accrual question and letter
+reminder.
+[T4A (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf) · [T2125 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Guide T4002, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html) · [Guide RC4060, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-03.html)
+
+- Two matching slips with $120.00 and $80.01 leave $150.00 of
+  current fees when $50.01 was reported earlier. The directed cases
+  check this exact amount and one cent on each side. Entering $200.02
+  or reporting an earlier amount without a matching slip stops the
+  return, including when the only slip has the other fee box.
+- Reporting the full $200.01 earlier with no current activity leaves
+  $13.07 of slip withholding on T1 line 43700. There is no current
+  business or farm income and no self-employment CPP on those fees.
+- The comparisons include omitted, null and zero amounts, cash and
+  accrual methods for commissions and farms, and a former business
+  alongside a current farm and vice versa. An early probe found four
+  cases with both an unconfirmed commission method and an amount above
+  the slips. The checker now expects the method question first. Both
+  answers independently prevent the estimate. No form amount changed.
+
+### Comparison
+
+Both seeds exited 0 against `611d0f3` using Node 26.10.0 and five
+workers. Each checked all 533 hand-worked returns and their 58,493
+values. Both type checks and all 5,173 tests passed. There were zero
+differences in amounts, stops, reminders, benefits or coupled returns.
+
+| Check | Seed 777451 | Seed 777452 |
+| --- | ---: | ---: |
+| Base returns | 19,647 | 19,645 |
+| Random / directed returns | 12,000 / 5,083 | 12,000 / 5,083 |
+| Shared tax rows / benefit rows | 6,909,442 / 555,122 | 6,882,752 / 553,116 |
+| Random returns with an earlier amount | 3,743 | 3,843 |
+| Accepted returns compared with the entry omitted | 1,814 | 1,855 |
+| Accepted returns compared with fully earlier fees removed and withholding retained | 1,006 | 1,038 |
+| Earlier-fee reminders / entry stops | 3,297 / 124 | 3,383 / 124 |
+| Couples reconciled / with an earlier amount | 1,200 / 290 | 1,200 / 291 |
+| Couples with an earlier amount on one return and T1163 on the other | 45 | 45 |
+| Couple setup stops checked and redrawn | 12 | 10 |
+| Elapsed time | 35.88 s | 35.42 s |
+
+The random returns paired an earlier amount with every other part
+available on the same return. The AgriStability combination was checked
+as a stop for one filer and as an estimate with separate filers in a
+couple. The checker verifies the CRA letter reminder's presence. The
+letter itself is prepared outside the estimate.
+
 ## December 25, 2026 · #215 Child care while studying
 
 The oracle uses the saved T778 E (25) and CRA Folio S1-F3-C1,
