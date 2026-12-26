@@ -105,7 +105,7 @@ test('line 35 cannot allocate positive withholding across pension and non-pensio
     }]) });
     expect(JSON.stringify(answer)).not.toContain('876.54');
   };
-  for (const key of ['box020', 'box028', 'box042', 'box048', 'box105', 'box130']) {
+  for (const key of ['box020', 'box028', 'box042', 'box048', 'box105', 'box130', 'box131']) {
     blocked({ t4aSlips: [{ ...slip, [key]: '876.54', box022: '0.01' }] }, 't4aSlips[0].box022');
   }
   for (const key of ['box22', 'box26', 'box28']) {

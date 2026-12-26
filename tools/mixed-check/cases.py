@@ -1,6 +1,7 @@
 """Invented 2025 returns. The oracle chooses boundary inputs before the engine runs."""
 
 from copy import deepcopy
+from fractions import Fraction
 from random import Random
 
 from benefits import CCB_LOWER, CCB_UPPER, CGEB_PHASE_IN, CGEB_PHASE_OUT
@@ -12,7 +13,7 @@ from oracle import (AGRI_ALLOWABLE_LINES, AGRI_INCOME_LINES, AGRI_OTHER_LINES,
                     calculate, cents, clergy_residence, cpp_months,
                     cca_columns, dividend_box_error, eligible_pension_withholding, equipment_cca_columns,
                     joint_investment_activity, joint_slip, money, pension_split_limit, positive,
-                    rental_groups, rental_ownership, rental_property_rows, rounded, schedule_3, t777, times)
+                    RENTAL_BUILDINGS, rental_groups, rental_ownership, rental_property_rows, rounded, schedule_3, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
@@ -26,7 +27,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
-         "joint investments", "home from spouse")
+         "joint investments", "home from spouse", "rental sale")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -1087,6 +1088,97 @@ def rental_cca_entry(*classes, land=0, confirmed=True):
     return {"classes": list(classes), "landAdditions": dollars(land), "meetsConditions": confirmed}
 
 
+def rental_asset_sale(cost, price, fees=0, *, year=2018, land=None, housing=True, held=None, events=()):
+    sale = {"yearAcquired": year, **amounts(capitalCost=cost, proceeds=price, sellingExpenses=fees), "meetsConditions": True}
+    if land is not None:
+        sale.update(housingUnit=housing, land=amounts(adjustedCostBase=land[0], proceeds=land[1], sellingExpenses=land[2]))
+    if held is not None:
+        sale["held365Days"] = held
+        if not held:
+            sale["lifeEvents"] = list(events)
+    return sale
+
+
+def rental_class_sale(number, opening, additions, *sales, retained=False, group=None, class_cost=None, claim=None):
+    entry = cca_class(number, opening, additions, claim) | {"dispositions": list(sales), "hasPropertyAtYearEnd": retained}
+    if group is not None:
+        entry["rentalGroup"] = group
+    if class_cost is not None:
+        entry.update(amounts(classCapitalCost=class_cost))
+    return entry
+
+
+def sample_rental_sale(inputs, parts, index):
+    if not (groups := rental_groups(inputs.get("rentalIncome"))) or index % 5 == 4:
+        return
+    group = (index // 7) % len(groups)
+    share = rental_ownership(groups[group])
+    if share < Fraction(1, 100):
+        return
+
+    def own(value):
+        return rounded(value * share)
+
+    def asset(cost, price, fees, land=None, **answers):
+        return rental_asset_sale(own(cost), own(price), own(fees), land=None if land is None else tuple(map(own, land)), **answers)
+
+    profile = index // 3 % 8
+    kept, total_cost = False, None
+    if profile == 0:
+        number, opening, additions = "1", 16500001, 0
+        sales = [asset(21000001, 25500003, 700005, (4900001, 5800003, 200001))]
+    elif profile == 1:
+        number, opening, additions = "3", 4100003, 0
+        sales = [asset(4500000, 4100200, 270003, (4800000, 4900001, 1003))]
+    elif profile == 2:
+        number, opening, additions = "6", 3900000, 100001
+        sales = [asset(4200001, 3500000, 0, (1000000, 1710001, 12547))]
+    elif profile == 3:
+        number, opening, additions = "1", 19000001, 0
+        sales = [asset(20000001, 18000000, 300003, (5000001, 4600003, 82019))]
+    elif profile == 4:
+        number, opening, additions, kept, total_cost = "3", 4400000, 730001, True, 6200002
+        sales = [asset(1750001, 1400000, 0, (936871, 1510001, 35001), housing=False)]
+    elif profile == 5:
+        number, opening, additions, kept = "8", 450007, 712013, True
+        sales = [asset(350001, 170005, 13001), asset(80007, 118001, 16001)]
+    elif profile == 6:
+        number, opening, additions = "12", (0, 180001)[index % 2], 0
+        sales = [asset(85001, 68029, 1203), asset(65000, 98909, 10007)]
+    else:
+        number, opening, additions = "1", 0, 17000000
+        sales = [asset(17000000, 18900000, 300000, (3400000, 3800000, 90000), year=2025, held=False, events=(6,))]
+    sale_class = rental_class_sale(number, own(opening), own(additions), *sales, retained=kept,
+                                  group=group + 1 if len(groups) > 1 else None,
+                                  class_cost=own(total_cost) if total_cost is not None else None)
+    rental_entry = inputs["rentalIncome"]
+    retained = [row | {"claim": None} for row in (rental_entry.get("cca") or {}).get("classes", []) if row["class"] != number]
+    rental_entry["cca"] = rental_cca_entry(sale_class, *retained)
+    parts.append("rental sale")
+
+
+COUPLE_RENTAL_SALE = (24400002, 25200003, 500003, 4900002, 5500001, 59993, 23800001)
+
+
+def add_couple_rental_sale(inputs, index, owner):
+    groups = rental_groups(inputs["rentalIncome"])
+    share = rental_ownership(groups[0])
+    left_share = 1 - share if owner else share
+
+    def own(value):
+        first = rounded(value * left_share)
+        return value - first if owner else first
+
+    cost, price, fees, land_basis, land_price, land_fees, opening = map(own, COUPLE_RENTAL_SALE)
+    sale = rental_asset_sale(cost, price, fees, land=(land_basis, land_price, land_fees), year=2024,
+                             held=index % 2 == 0, events=(6,))
+    entry = inputs["rentalIncome"]
+    kept = (entry.get("cca") or {}).get("classes", []) if len(groups) > 1 else []
+    entry["cca"] = rental_cca_entry(
+        rental_class_sale("1", opening, 0, sale, group=1 if len(groups) > 1 else None),
+        *(row | {"claim": None} for row in kept))
+
+
 def sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_depreciation, *, paired=False):
     if vehicle_cca_lease and (inputs.get("selfEmployment") or inputs.get("farming")) and index % 7 != 6:
         vehicle = inputs.setdefault("businessVehicle", vehicle_claim())
@@ -1389,6 +1481,8 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
         parts.append("business vehicle")
     sample_co_owned_rental(inputs, parts, index)
     sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_depreciation)
+    if rental_depreciation:
+        sample_rental_sale(inputs, parts, index)
     sample_farm_machinery(inputs, parts, index)
     sample_t4_other_amounts(inputs, parts, index)
     sample_farm_losses(inputs, parts, index)
@@ -4324,6 +4418,101 @@ def sole_rental_variant():
     return "explicit 100% has sole-owner rows", inputs, ["rental"], {"explicit 100%": inputs | {"rentalIncome": entry}}
 
 
+def rental_sale_boundaries():
+    base = {"birthYear": 1985, "birthMonth": 6, "t4Slips": [t4(6350000)], "rentalIncome": rental(1200000, propertyTaxes=300000)}
+    parts = ["rental", "rental sale"]
+
+    def selling(*classes, entry=None, **other):
+        return base | {"rentalIncome": (entry if entry is not None else base["rentalIncome"]) | {
+            "cca": rental_cca_entry(*classes)}} | other
+
+    for number in sorted(RENTAL_BUILDINGS):
+        for price in (8999999, 9000000, 9000001, 9999999, 10000000, 10000001):
+            for fees in (0, 1):
+                sale = rental_asset_sale(10000000, price, fees, land=(2000000, 1950000, 731))
+                yield f"Rental Class {number} sold for {price} cents with fees {fees}", (
+                    selling(rental_class_sale(number, 9000000, 0, sale))), parts
+    for number in ("8", "12"):
+        for opening in (0, 90001, 270003):
+            for retained in (False, True):
+                equipment = (rental_asset_sale(120000, 140001, 2001), rental_asset_sale(85001, 59999, 931))
+                row = rental_class_sale(number, opening, 180005 if retained else 0, *equipment, retained=retained)
+                yield f"Rental equipment Class {number}, opening {opening}, property left {retained}", selling(row), parts
+    for additions, land_price, fees in ((1000000, 4500000, 0), (1000000, 2000000, 10000),
+                                        (1000000, 4500000, 10000), (0, 4500000, 0)):
+        asset = rental_asset_sale(10000000, 8000000, fees, land=(2000000, land_price, 0))
+        row = rental_class_sale("1", 9000000, additions, asset)
+        yield f"Calculation A additions {additions}, land price {land_price}, building costs {fees}", selling(row), parts
+    for price in (1599999, 1600000, 1600001):
+        pooled = rental_class_sale("3", 3600000, 400000, rental_asset_sale(
+            2000000, price, 0, land=(503001, 1000031, 1203), housing=False), retained=True, class_cost=5000000)
+        yield f"Pooled rental building gross price {price} against 1600000 attributed UCC", selling(pooled), parts
+
+    first = co_owned(rental(870003, interestAndBankCharges=1130001), "50", 380001)
+    first["additionalProperties"] = [rental(1800001, repairs=850003)]
+    sold = rental_class_sale("1", 10500001, 0, rental_asset_sale(
+        11200001, 11000001, 200001, land=(3700003, 5300003, 100001)), group=1)
+    kept = cca_class("1", 17400003)
+    yield "Co-owner sells the loss rental and keeps a separate class", selling(sold, kept, entry=first), [*parts, "co-owned rental"]
+    for housing, held, events in ((False, None, ()), (True, False, (6,)), (True, False, ()), (True, True, ())):
+        year = 2025 if held is False else 2024
+        row = rental_class_sale("1", 0 if year == 2025 else 19000001, 19000001 if year == 2025 else 0, rental_asset_sale(
+            19000001, 25000003, 620001, year=year, land=(3770001, 5500003, 95001), housing=housing, held=held, events=events))
+        yield f"Rental housing {housing}, acquired {year}, held {held}, events {events}", selling(row), parts
+    rental_short = rental_class_sale("1", 10000001, 0, rental_asset_sale(
+        12000001, 17000001, 100000, year=2024, land=(1200000, 2500001, 100000), held=False, events=(6,)))
+    for home_short in (False, True):
+        residence = transferred_home(2018, 2024 if home_short else 2021, 19000000,
+                                     range(2018, 2024 if home_short else 2021),
+                                     (2024, 2025) if home_short else range(2021, 2026),
+                                     held=False if home_short else None, events=(1, 6) if home_short else ())
+        inputs = selling(rental_short, homeSales=[residence, land_sale("investmentLand", 2016, 1800000, 2000000, 100003)],
+                         maritalStatus="widowed")
+        yield f"Rental 17905 with transferred home short ownership {home_short} and investment land loss", (
+            inputs), [*parts, "home sale", "home from spouse"]
+    home_short = home_sale(2024, 20000003, (2024, 2025), held=False, events=(2,))
+    nonhousing = rental_class_sale("6", 3800000, 0, rental_asset_sale(
+        4000000, 3900000, 50003, land=(1500000, 1250000, 9001), housing=False))
+    yield "Schedule 3 short home next to a non-housing rental sale", selling(nonhousing, homeSales=[home_short]), [*parts, "home sale"]
+
+    for label, change in (("unsupported facts", {"meetsConditions": False}),
+                          ("selling expenses greater than price", amounts(sellingExpenses=19000002))):
+        sale = rental_asset_sale(12000001, 19000001, land=(1200000, 2500001, 100000)) | change
+        yield f"Rental sale stops for {label}", selling(rental_class_sale("1", 10000001, 0, sale)), parts
+    no_retained_answer = rental_short.copy()
+    no_retained_answer.pop("hasPropertyAtYearEnd")
+    yield "Rental sale requires property-left answer", selling(no_retained_answer), parts
+    yield "Rental sale on multiple groups requires group number", selling(rental_short, entry=first), parts
+
+    senior = base | {"birthYear": 1955, "t4Slips": [t4(4600000)], "t4aOas": oas(810001),
+                     "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=0),
+                     "dependentChildren": [dependent_child(claim="none")]}
+    for delta in (-1, 0, 1, 4):
+        row = rental_class_sale("1", 20800000, 0, rental_asset_sale(21400000, 22000000, 300000, land=(4900000, 5300000, 100000)))
+        inputs = selling(row, **{key: deepcopy(value) for key, value in senior.items() if key != "rentalIncome"})
+        aim_with_interest(inputs, LIMITS["oas_repayment"][0] + delta, "23400")
+        inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 4)])
+        yield f"Rental sale and benefits at OAS threshold {delta:+d} cents", inputs, [*parts, "OAS", "benefits"]
+
+    for land_price in (2000000, 2080000, 3000000):
+        inputs, _ = minimum_tax_profile(12)
+        # Terminal loss with a positive, nil or negative rental-only
+        # gain to vary T691 row 6 independently of the large share gain.
+        entry = rental(1200000, interestAndBankCharges=1195000)
+        row = rental_class_sale("1", 12000000, 0, rental_asset_sale(
+            13500000, 12001000, 21000, land=(2080000, land_price, 0)))
+        inputs["rentalIncome"] = entry | {"cca": rental_cca_entry(row)}
+        found = set()
+        for expense in minimum_tax_sweep(inputs, 12):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"T691 note 3 with rental land price {land_price}, minimum tax {delta:+d} cents", deepcopy(inputs), parts
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Incomplete rental-sale minimum tax boundary for {land_price}: {found}")
+
+
 def rental_depreciation_boundaries(*, vehicle_cca_lease=True):
     for number, rates in LIMITS["rental_cca"].items():
         opening, additions = 20001, 30001
@@ -5123,6 +5312,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_security_options(data, [], index * 2 + i)
         sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
         sample_depreciation(data, [], index * 2 + i, vehicle_cca_lease, rental_depreciation, paired=True)
+        if rental_depreciation and index % 5 in (0, 1) and index % 4 != 3:
+            add_couple_rental_sale(data, index, i)
         sample_farm_machinery(data, [], index * 2 + i, paired=True)
         sample_t4_other_amounts(data, [], index * 2 + i, paired=True)
         sample_farm_losses(data, [], index * 2 + i, paired=True)

@@ -70,7 +70,7 @@ reconstructs signed net income from
 Row 5 applies the worksheet's own floor.
 
 The worksheet uses form `5000-D1`, part `Line 45200 worksheet`, printed row numbers.
-Rows 2 and 4 stay blank because UCCB/RDSP income and repayments are still blocked.
+Rows 2 and 4 take [RDSP repayments and income](rdsp-income-2025.md) respectively. UCCB remains outside scope.
 Row 9 now takes [disability supports](disability-supports-2025.md) from 21500.
 The worksheet uses either or both claims. Leave row 10 blank without 33200.
 Fixed percentage rows are represented by rate sources on the calculated rows,

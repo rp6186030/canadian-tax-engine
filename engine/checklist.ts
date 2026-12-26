@@ -162,7 +162,7 @@ export function buildChecklist({
   } else if (input.rrsp === null) {
     items.push({
       code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp',
-      message: input.t4rspSlips.some(hasRrspAmount)
+      message: input.spousalPlan?.line10 || input.t4rspSlips.some(hasRrspAmount)
         ? 'No RRSP contributions are entered. Add any contributions from March 4, 2025, to March 2, 2026, or unused contributions from earlier years.'
         : 'No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.',
     });

@@ -7,7 +7,7 @@ export const OTHER_AMOUNTS = [
   'Does any of this appear on your T4RSP? Answer yes if you are unsure.',
   '- An amount in box 18, 20, 34, 35, 37 or 40.',
   '- An amount in brackets in box 28. Leave that amount out of the entry.',
-  '- Yes in box 24 or anything in box 36. Never enter a SIN or account number.',
+  'Mark a spousal plan separately. Boxes 24 and 36 alone do not count here. Never enter a SIN or account number.',
 ].join('\n');
 
 // T4079(E) Rev. 25, p. 8. Earlier years are confirmed by the person, never inferred.
@@ -25,6 +25,7 @@ export const WITHDRAWAL_CONDITIONS = [
 export const INCOME_BOXES = ['box16', 'box22', 'box26', 'box28'] as const;
 const boxes = [...INCOME_BOXES, 'box25', 'box27', 'box30'] as const;
 type Slip = Readonly<Record<typeof boxes[number], Cents | null>> & {
+  readonly spousal: boolean;
   readonly hasOtherAmounts: boolean;
   readonly meetsConditions: boolean;
 };
@@ -38,19 +39,24 @@ export const t4rspSlips: Section<readonly Slip[]> = {
     const slips: Slip[] = [];
     for (let i = 0; i < raw.length; i++) {
       const field = `${path}[${i}]`;
-      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, [...boxes, 'hasOtherAmounts', 'meetsConditions']);
+      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, [...boxes, 'spousal', 'hasOtherAmounts', 'meetsConditions']);
       if (!obj) continue;
       const amounts = Object.fromEntries(boxes.map(box => [box, reader.optionalMoney(obj, box, field) ?? null])) as Record<typeof boxes[number], Cents | null>;
-      slips.push({ ...amounts, hasOtherAmounts: reader.boolean(obj, 'hasOtherAmounts', field) ?? false,
+      const spousal = Object.hasOwn(obj, 'spousal') && reader.boolean(obj, 'spousal', field) === true;
+      slips.push({ ...amounts, spousal, hasOtherAmounts: reader.boolean(obj, 'hasOtherAmounts', field) ?? false,
         meetsConditions: reader.boolean(obj, 'meetsConditions', field) ?? false });
     }
     return slips;
   },
   reasons: (slips, path) => slips.flatMap((slip, i) => {
     const reasons = [];
+    if (slip.spousal && slip.box26) reasons.push(reasonAt(`${path}[${i}].box26`, {
+      code: 'SPOUSAL_RRSP_DEREGISTERED', cra: 'Form T2205, line 1',
+      message: 'BrightTax cannot divide the value of a deregistered spousal RRSP. Check Form T2205 and T4RSP box 26.',
+    }));
     if (slip.hasOtherAmounts) reasons.push(reasonAt(`${path}[${i}].hasOtherAmounts`, {
       code: 'T4RSP_OTHER_AMOUNTS', cra: 'T4RSP, page 2',
-      message: 'BrightTax cannot handle the other boxes, spousal plan details or deductions on this T4RSP.',
+      message: 'BrightTax cannot handle the other boxes or deductions on this T4RSP.',
     }));
     if (!slip.meetsConditions && (slip.box16 || slip.box22 || slip.box25 || slip.box27)) {
       reasons.push(reasonAt(`${path}[${i}].meetsConditions`, {

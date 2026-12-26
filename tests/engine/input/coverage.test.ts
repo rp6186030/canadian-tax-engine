@@ -31,6 +31,7 @@ const SK479_PRINTED = words('59800 61268');
 
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  'T1 12500', // T4A box 131
   'T1 30425', // caregiver amount for a partner or adult eligible dependant
   'T1 40500', 'SK428 70', // T2209 and T2036
   'T1 30450', 'SK428 58200', 'SK428 58400', // adult dependants
@@ -208,6 +209,17 @@ describe('every printed line has an owner', () => {
     const expected = ['T1 12000', 'T1 12010', 'T1 12100', 'T1 12700', 'T1 13000', 'T1 40425', 'T1 40500',
       'Schedule 3 17400', 'Schedule 3 17600', 'SK428 61520'];
     expect(expected.filter(line => !used.has(line))).toEqual([]);
+  });
+  // Both roles use existing T1 lines. Check the separate T2205 rows as well.
+  test('the hand-worked spousal plan returns cover both parts of T2205', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('spousal-plan/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, part, line } of lines) if (form === 'T2205' && !part) used.add(line);
+    }
+    expect(words('1 3 5 6 7 8 9 10 11 13 15 16 17 18 19 20 21 22').filter(line => !used.has(line))).toEqual([]);
   });
   // Post-filing benefit rows have their own result, outside the printed return above.
   test('the hand-worked benefit returns cover both annual entitlements', () => {

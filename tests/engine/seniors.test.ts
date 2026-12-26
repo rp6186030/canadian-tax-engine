@@ -438,7 +438,7 @@ describe('slip validation and scope', () => {
 - Include an earlier election still in effect or a decision to stop or restart contributions in 2025.
 - Answer yes if you need a month on Schedule 8 line 50372 or 50374, even if you also gave your employer Form CPT30.
 - Answer no if there was no election or you entered all the details and both lines are blank.`);
-    expect(QUESTIONS.otherDeductions.ask).toBe('Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20. Answer yes if you are unsure.');
+    expect(QUESTIONS.otherDeductions.ask).toBe('Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20 and the RDSP income repayment you entered. Answer yes if you are unsure.');
   });
 });
 

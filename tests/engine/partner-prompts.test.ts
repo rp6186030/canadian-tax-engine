@@ -19,11 +19,13 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
     ].join('\n'),
     netIncome: [
       'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
-      'If you are splitting pension income, use their line 23600 after the split.',
+      'Use their line 23600 after each of you reports your share from Form T2205 and after any pension split.',
       'Use the whole year even if you married, became common-law or got back together during the year.',
       'If they did not file, use what they would have reported. Include worldwide income if they were temporarily abroad but still resident in Canada.',
       'Enter "0.00" for zero. If unsure, check their return or ask the CRA before continuing.',
     ].join('\n'),
+    rdspIncome: 'Enter your partner’s 2025 registered disability savings plan (RDSP) income from line 12500. Leave it in their net income on line 23600 too.',
+    rdspRepayment: 'Enter only the RDSP income repayment included on your partner’s 2025 line 23200. Leave either RDSP box blank if none. If unsure, check their return or ask the CRA.',
     claimPartnerAmount: [
       'Do you want to claim the spouse or common-law partner amount?',
       '- Check lines 30300 and 58120 if their net income was below $21,440.',
@@ -54,9 +56,9 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
 test('T1 row 107 differs from row 111. D1 column 2 needs both repayments and both income amounts', () => {
   expect(QUESTIONS.medicalExpensesForOthers.ask).toBe('Are you claiming medical expenses for another dependant outside the line 33199 conditions, including attendant or facility care or a special 24-month period after a death? Answer no for expenses covered by line 33099 or the line 33199 questions, or if you have no claim. Answer yes if unsure.');
   expect(QUESTIONS.partnerMedicalAdjustments.ask.split('\n')).toEqual([
-    'Did your partner have either of these amounts in 2025? Answer yes if you are unsure. Answer no if you had no partner.',
-    '- Universal child care benefit income or repayments on line 11700 or 21300.',
-    '- Registered disability savings plan income on line 12500 or a repayment included on line 23200.',
+    'Does either statement apply to your partner for 2025? Answer yes if you are unsure. Answer no if neither applies or you had no partner.',
+    '- They had universal child care benefit income or repayments on line 11700 or 21300.',
+    '- You could not enter all their registered disability savings plan income from line 12500 or repayments from line 23200.',
   ]);
 });
 
@@ -96,9 +98,16 @@ test('Schedule 7 lines 2, 3, 7 and 8, age of the plan holder and T4RSP boxes 24 
   ]);
   expect(QUESTIONS.excessRrspContributions.ask).toBe('Did you contribute more than allowed to your RRSP, PRPP or SPP or to your partner’s RRSP or SPP, so that you may need Form T1-OVP? Answer yes if you are unsure.');
   expect(QUESTIONS.spousalPlanIncome.ask.split('\n')).toEqual([
-    'Could a withdrawal from a spousal or common-law partner RRSP, RRIF or SPP require either of you to report the other’s income on Form T2205? Answer yes if you are unsure.',
-    '- Check withdrawals from either person’s plan, even if you received no slip.',
-    '- Contributions alone do not count.',
+    'Do any of these points apply to a spousal or common-law partner plan for 2025? Answer yes if unsure. Check both people’s withdrawals, even if you got no slip.',
+    '- You left out one of your spousal slips, or did not mark a slip as spousal when your current partner paid into that plan or into a plan its money came from. Check T4RSP boxes 24 and 36 and T4RIF boxes 26 and 32. Never enter a SIN.',
+    '- A specified pension plan (SPP) is involved in the withdrawal or in the contributions for Form T2205.',
+    '- Money went directly from a spousal RRSP to a first home savings account (FHSA).',
+    '- All or part of an amount in T4RSP box 22 or T4RIF box 24 from a spousal plan went directly to an RRSP, RRIF, PRPP or SPP, or paid for an annuity that could not be cashed in for at least three years. Moving an RRSP into a RRIF does not count if the amount is not on one of these slips.',
+    '- A spousal plan was deregistered, or either of you was a non-resident of Canada when the payment was made.',
+    '- You have a current partner and were living apart because of a relationship breakdown when a payment was made. Time apart only for work, school, health or prison does not count.',
+    '- Either of you needs Form T746 for contributions that were never deducted.',
+    '- You missed income from your partner’s Form T2205 or combined amounts from different partners’ Forms T2205.',
+    'Answer no if none apply. Contributions alone do not count.',
   ]);
 });
 
