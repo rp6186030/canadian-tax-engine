@@ -2074,3 +2074,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Rechecked 462fd200 after the wording fixes and the shared Form T1A check for lines 25400 and 25600. Approved.
 - Tested: Read the three texts in the questions, test and docs. Ran 180 boundary returns one cent either side of the T1A limit, with no misses. Returns with only 25400 match ed9997d and returns with only 25600 match main. Compared 1,040 new returns (28,502 amounts) with a separate calculator, with no wrong amounts. One extra stop is an existing farm loss rule and is right. npm ci and npm test pass (5,706 tests).
 - Left or unclear: Final tax on returns with line 25600 was not checked by the separate calculator. Boundary returns did not use lines 24400, 24900 or 25000. Screens were not checked in a browser.
+
+### 2026-12-26 13:38 - #254 - Codex (gpt-6.2-sol) - independent returns
+- Did: Worked six 2025 Saskatchewan T5013 returns from the CRA forms through the refund or balance owing. Recorded the T691 exemption checks, both box 212 treatments and current-year T936 amounts in the README.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 803 monetary rows, four CPP month counts and the README totals. T691 row 95 was zero in all six returns.
+- Left or unclear: Comparison with the T5013 engine is pending integration.
