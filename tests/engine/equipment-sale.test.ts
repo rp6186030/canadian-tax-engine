@@ -377,7 +377,7 @@ test('the sale questions apply only to the relevant classes and explain what to 
 - I counted everything I still owned at year-end, including fully depreciated items.
 - I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.
 - For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.
-- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.
+- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative, a connected business or anyone else I did not deal with at arm's length, I charged at least what the item was worth on the open market.
 - For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.
 - For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.
 - None of these sales included land, a building, quota or goodwill.
@@ -388,9 +388,8 @@ test('the sale questions apply only to the relevant classes and explain what to 
   expect(ask(saleClass, { class: '12', openingUcc: '100.00', additions: z, claim: z })).toBe(text + `
 - In classes without sales or disposals, I still owned equipment at year-end. I entered only the business share and that share has not changed for older items.
 - I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.
-- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.
+- I dealt at arm's length with each seller. We were unrelated for tax purposes and each acted independently. No transfer postponed tax. As far as I know, neither I nor anyone I did not deal with at arm's length owned or acquired any of these items before. I counted a relative, business or partnership only if we did not deal at arm's length.
 - I took off any GST/HST I claimed back and any rebate or grant before working out the business share.
-- I did not receive any of these purchases in a transfer that postponed tax.
 - Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.`);
   expect(estimate(group([saleClass])).checklist).toContainEqual({ field: 'businessCca', code: 'BUSINESS_CCA_BALANCES', cra: null,
     message: saleNote });

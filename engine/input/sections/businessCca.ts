@@ -5,6 +5,7 @@ import { join } from '../reader';
 import { reasonAt, type Person, type Section } from '../section';
 import type { TaxInput } from '../types';
 import { activeClass, readEquipmentClass, saleReminder, saleStatements, type EquipmentClass } from './equipmentSales';
+import { independentSeller, previousOwnership } from './purchaseQuestions';
 
 const numbers = ['8', '12', '50'] as const;
 const year = Number(federal.values.businessCcaYearDays.multiplier);
@@ -115,12 +116,11 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
   );
   if (classes.some(c => c.additions)) statements.push(
     'I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.',
-    'I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.',
+    independentSeller + ' No transfer postponed tax. ' + previousOwnership('any of these items'),
     'I took off any GST/HST I claimed back and any rebate or grant before working out the business share.',
   );
   const added = (number: Equipment['class']) => classes.some(c => c.class === number && c.additions);
   if (form !== 'T2125') statements.push('I checked the class for each farm purchase. I used the farm depreciation section for any tractors, combines, Class 6 farm buildings, fences, dugouts or classes with sales that I entered. I left out quota.');
-  if (selling && classes.some(c => c.additions)) statements.push('I did not receive any of these purchases in a transfer that postponed tax.');
   if (added('8')) statements.push(
     `Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing ${tool} or more each, or other equipment that has no class of its own.`,
   );

@@ -3,6 +3,7 @@ import federal from '../../../data/2025/federal.json';
 import { formatDollars, parseDollars, type Cents } from '../../money';
 import { parseRate } from '../../rate';
 import { join, type Reader } from '../reader';
+import { previousOwnership } from './purchaseQuestions';
 
 const values = federal.values;
 const yearDays = Number(values.businessCcaYearDays.multiplier);
@@ -133,7 +134,7 @@ export function vehicleStatements(cca: VehicleCca | null, lease: Lease | null, b
   statements.push(
     'I bought the vehicle new or used in 2025 to use in my business, even if I also use it personally. It was ready to use before my business year ended. If I first had it only for personal use, I can leave out this claim.',
     'I entered the full price before tax and before any trade-in. For the full cost, I added the sales taxes I paid to that price.',
-    'I bought it from an unrelated seller in an ordinary sale. No one used a special transfer to defer tax. As far as I know, neither I nor a relative or connected business owned it before.',
+    "I bought the vehicle in an ordinary sale at arm's length. The seller and I were unrelated for tax purposes and each acted independently. No transfer postponed tax. " + previousOwnership('it'),
     'I received no government incentive, grant or rebate on the purchase price. GST/HST credits are covered separately.',
     `It is not a taxi, a daily rental vehicle or a freight truck rated over ${values.vehicleFreightRating.multiplier} kg.`,
     deferPurchaseCredit(cca, businessKm, totalKm)

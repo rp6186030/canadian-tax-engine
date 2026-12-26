@@ -2410,7 +2410,27 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: All 95 scope rows, the full picker, the T4 labels and Box 29 stop, Box 85, concurrent saving, government links and CSP, 6,534 tests, five Chrome routes and 760 displayed lines, all eight prior mutations, and required-job failure propagation.
 - Left or unclear: Main alignment and a green hosted required check for the merge head. Local browser verification covered Chrome.
 
+### 2026-12-26 16:03 - #274 - Codex GPT-6.3 Astra - builder
+- Did: Updated the self-employment exception, purchase and earlier ownership checks, equipment sale price check and inventory help. Documented the stricter BrightTax limit and worked examples. Kept the inheritance and built-item wording.
+- Tested: npm ci, both type checks and all 5,865 tests passed. All 625 hand-worked results, including 97,132 lines and one stop, matched c59dcf04. Checked all 95 scope questions, applicable section prompts and 24 extra cases with both an equipment purchase and a sale. Only approved wording changed.
+- Left or unclear: Independent review remains. The app team needs the updated selfEmployment bullet for #263.
+
 ### 2026-12-26 16:06 CST - #263 - Codex gpt-6.2-sol high - reviewer
 - Did: Reviewed the UI and CONTRIBUTING.md changes from 9f863f03 to 4c2329c92feaee02dbc6962fb3b0ba815b7a7b18 and approved the main-aligned commit.
 - Tested: 657 focused tests, three independent probes for old saved answers and farm and rental confirmations, and the successful hosted test job on draft PR #275.
 - Left or unclear: No blockers within the requested scope. Farm and rental entry screens remain outside this T4 release.
+
+### 2026-12-26 17:42 - #274 - Codex GPT-6.3 Astra - builder, review fix
+- Did: Joined main and clarified when a previous owner counts, including a partnership. Compared the selfEmployment question with the app topics, named the sellers in the help and updated the reviewed copy and report.
+- Tested: npm test passed all three type checks and 6,600 tests. The app build and browser checks passed. All 625 hand-worked returns matched b1cb86a0 across 97,132 lines and one stop. Checked all 95 scope questions and 24 extra purchase and sale cases.
+- Left or unclear: Independent review of the wording and app update remains.
+
+### 2026-12-26 16:09 - #274 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed efc64fbf against the issue contract and CRA sources. Requested clarification so independent earlier partnership ownership does not fail the purchase confirmation.
+- Tested: 625 hand-worked returns, 270 controls, 95 scope questions and applicable section prompts, both type checks and all 5,865 tests. Reproduced the app’s expected scope-copy mismatch on latest main.
+- Left or unclear: Recheck the shared wording and the app’s reviewed selfEmployment question after the join. Browser rendering was outside this review.
+
+### 2026-12-26 17:44 - #274 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the shared purchase wording, app scope review and join at a10f8dbe. Approved.
+- Tested: Three text variants, four purchase confirmation paths, 895 response comparisons, 6,600 tests, the app build and Chrome browser suite.
+- Left or unclear: No open findings in the recheck.

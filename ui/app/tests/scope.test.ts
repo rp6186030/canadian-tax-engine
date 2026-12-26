@@ -15,6 +15,17 @@ test('every live question and its covering topic match the line-by-line review',
   expect(reviewed()).toBe(true);
 });
 
+test('the equipment seller check is explicit in the list and directly asked for businesses and farms', () => {
+  const seller = 'Include claims for depreciation (CCA) on equipment bought from a relative, a connected business or anyone else you did not deal with at arm’s length.';
+  expect(topicText('selfEmployment')).toContain(seller);
+  const chosen = ['t4Slips'];
+  const oldList = listSignature(chosen).replace(' ' + seller, '');
+  expect(scopeValues(newDraft(), chosen, oldList)).toBeUndefined();
+  for (const topic of ['selfEmployment', 'farming']) {
+    expect(lastChecks(newDraft(), [topic]).flat().flatMap(group => group.ids)).toContain('selfEmployment');
+  }
+});
+
 test('a changed scope question about farm deductions blocks even a confirmed T4 list', () => {
   const chosen = ['t4Slips'];
   const signature = listSignature(chosen);
