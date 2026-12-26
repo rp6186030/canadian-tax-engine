@@ -26,5 +26,6 @@ Newest at the bottom. Add the date, the decision and the reason.
 - **2026-12-26 - Long screens are split into short steps.** Raj's choice. Extra checks show only when an earlier answer makes them apply, and no check the engine needs is dropped.
 - **2026-12-26 - Page plan for the screens.** Raj's approval: "yes, add the page plan to the screens" (issue #30). The order is Welcome, About you, Your year, Your slips, Enter your amounts, Last checks, Review, Your estimate, What to do next. Answers are saved only on the person's own device, with a button to clear them. One person at a time for now. The refund shows only at the end.
 - **2026-12-26 - The screens ask for a name.** Raj's choice. It is optional, labels the estimate and stays on the device. It never goes into the engine. The screens do not ask for a SIN.
+- **2026-12-26 - Raj approved the screen design and asked for the real app.** Raj's words: "yes, start building the real app" (issues #262 to #265). It runs only on the person's computer, as one file that opens with a double click. The engine runs inside the page. Nothing is sent, and nothing goes online until Raj says so.
 
 Proposed items stand once Raj tells an agent to start step 2, unless he changes them.
