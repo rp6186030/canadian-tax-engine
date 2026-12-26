@@ -20,7 +20,7 @@ export function farmSales(input: TaxInput, lines: ResultLine[] = []) {
   const prices = new Map<string, LineAmount>();
   const parcels = new Map(input.farmLandSales.map(p => [p.path, p]));
   const buildings: FarmProperty[] = [];
-  const counts = salesPerParcel(input.farmCca, true);
+  const counts = salesPerParcel(input.farmCca);
   const classes = input.farmCca?.classes ?? [];
   const form = input.farming?.agriPrograms ? 'T1175' : 'T2042';
   const cra = 'Guide T4002, Chapter 4, Calculation A and Area E';
@@ -43,7 +43,7 @@ export function farmSales(input: TaxInput, lines: ResultLine[] = []) {
         const pool = row.classCapitalCost ? [at('capitalCost'), { input: field + '.classCapitalCost' }]
           : row.dispositions.length > 1 ? row.dispositions.map(b => ({ input: b.path + '.capitalCost' })) : [];
         const { asset, land } = calculationA(worksheet(input.taxYear, form, part, lines), s, parcel, parcel.path, field, cost, pool);
-        if (asset.amount > s.proceeds && counts.get(parcel.path)! > 1) throw new UnsupportedError({
+        if (asset.amount > s.proceeds && counts.get(parcel.path)!.buildings > 1) throw new UnsupportedError({
           field: s.path + '.landSale', code: 'FARM_SHARED_LAND', cra,
           message: 'Part of the land price would move to a building. Several buildings share this parcel. Ask the CRA how to divide the land amount before estimating tax.' });
         prices.set(s.path, asset);

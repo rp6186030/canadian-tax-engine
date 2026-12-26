@@ -74,8 +74,8 @@ export const farmLandSales: Section<readonly Parcel[]> = {
             isLinked(b) && 'farmLandSales[' + (b.landSale - 1) + ']' === s.path && typeof costAmount(row, b) === 'number'))
           ? 'Only land needed to use the building counts when part of the land price moves to it. Link that land to the building and enter any extra land as a second farm land sale. Split the price, cost and selling costs reasonably between the two entries. Check any other unmet sale conditions with the CRA.'
           : linked.has(s.path)
-          ? 'BrightTax does not yet cover a sale that includes a home, quota, fences, dugouts, dikes, lagoons, silos or movable bins. Check these and the other sale conditions, including ownership and the split between land and buildings, with the CRA before estimating tax.'
-          : 'BrightTax covers a sale of land alone at market value, paid in full in 2025. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA.',
+          ? 'Enter each building, fence, dugout, dike, lagoon, silo or other supported structure separately under farm depreciation. Check the price split, ownership and sale conditions with the CRA. A home, quota or movable bin in the sale needs a separate check.'
+          : 'This entry is for land alone. Enter buildings and structures such as fences separately under farm depreciation. Check the sale conditions, ownership, cost and any special gain or loss rules with the CRA.',
       }));
     }
     return reasons;
@@ -158,7 +158,7 @@ export function checkFarmLand(reader: Reader, input: TaxInput) {
   if (!claim || claim.claimed === ZERO && (!claim.meetsConditions || !parcels.length || claim.history === 'unsure')) return;
   if (!parcels.length || (gain <= 0n && claim.claimed)) {
     reader.fail('capitalGainsDeduction.claimed', buildings
-      ? 'A deduction needs a gain on qualified farm property. Check the land and buildings or remove the claim.'
+      ? 'A deduction needs a gain on qualified farm property. Check each property or remove the claim.'
       : 'A deduction needs a gain on qualified farm land. Check the parcels or remove the claim.');
   }
   if (claim.meetsConditions && claim.history !== 'unsure' && loss &&

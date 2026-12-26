@@ -60,7 +60,7 @@ export function agriConditionsQuestion({ income, expenses, method, inventory, ho
   const statements = [
     'I ran one farm for profit in Saskatchewan only. I was its sole owner. My farm year ended on December 31, 2025.',
     'I did not run it through a corporation, partnership or joint venture. If I rented out land for a share of the crop, the deal was not a joint venture under Guide RC4060, page 27, and I reported that share separately as rental income.',
-    'I am not claiming immediate expensing or depreciation on my home, quota or property under the old Part XVII rules. I entered any building claim under farm depreciation in Class 1, 3 or 6.',
+    'I am not claiming immediate expensing or depreciation on my home, quota or property under the old Part XVII rules. I entered any building claim under farm depreciation in Class 1, 3, 6 or 8.',
     'I checked any codes and totals on my lists. I included taxable amounts once, even without a slip. I left out loans on unsold crops and sales taxes collected.',
     method === 'cash'
       ? 'I counted income when received and costs when paid. I checked any prepaid costs, post-dated cheques and deferred grain tickets. I put any previous 9942 on 9937 and previous 9941 on 9938.'

@@ -93,7 +93,7 @@ test('unsupported buildings and sales return a reason with no number', () => {
   stop(entries([row()], [{ ...land, meetsConditions: false }]), 'farmLandSales[0].meetsConditions', 'FARM_LAND_CONDITIONS',
     'Only land needed to use the building counts when part of the land price moves to it. Link that land to the building and enter any extra land as a second farm land sale. Split the price, cost and selling costs reasonably between the two entries. Check any other unmet sale conditions with the CRA.');
   stop(entries([row({ proceeds: '90000.00' })], [{ ...land, meetsConditions: false }]), 'farmLandSales[0].meetsConditions', 'FARM_LAND_CONDITIONS',
-    'BrightTax does not yet cover a sale that includes a home, quota, fences, dugouts, dikes, lagoons, silos or movable bins. Check these and the other sale conditions, including ownership and the split between land and buildings, with the CRA before estimating tax.');
+    'Enter each building, fence, dugout, dike, lagoon, silo or other supported structure separately under farm depreciation. Check the price split, ownership and sale conditions with the CRA. A home, quota or movable bin in the sale needs a separate check.');
   for (const number of ['1', '3']) stop(change({}, { class: number, dispositions: [], hasPropertyAtYearEnd: true }), items, 'FARM_BUILDING_CLASS',
     'BrightTax covers Class 1 and 3 farm depreciation only in a class with a building sold with land. Check any separate claim with the CRA.');
   stop(change({ qualified: 'unsure' }), sale + '.qualified', 'FARM_BUILDING_QUALIFICATION',

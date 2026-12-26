@@ -25,13 +25,16 @@ export type BuildingClass = Omit<EquipmentClass<typeof buildingClasses[number] |
   readonly classCapitalCost: Cents | null;
 };
 
-export function salesPerParcel(entry: TaxInput['farmCca'] = null, buildingsOnly = false) {
-  const counts = new Map<string, number>();
+export function salesPerParcel(entry: TaxInput['farmCca'] = null) {
+  const counts = new Map<string, { buildings: number; structure: boolean }>();
   for (const row of entry?.classes ?? []) if ('classCapitalCost' in row) {
     for (const s of row.dispositions) {
-      if (!isLinked(s) || (buildingsOnly && !isBuilding(s))) continue;
+      if (!isLinked(s)) continue;
       const path = 'farmLandSales[' + (s.landSale - 1) + ']';
-      counts.set(path, (counts.get(path) ?? 0) + 1);
+      const link = counts.get(path) ?? { buildings: 0, structure: false };
+      if (isBuilding(s)) link.buildings++;
+      if (s.structure) link.structure = true;
+      counts.set(path, link);
     }
   }
   return counts;
@@ -61,7 +64,7 @@ export function readBuildingClass(reader: Reader, raw: unknown, path: string, ot
   const hasPropertyAtYearEnd = reader.boolean(obj, 'hasPropertyAtYearEnd', path);
   const list = path + '.dispositions';
   const sales = reader.get(obj, 'dispositions');
-  if (!Array.isArray(sales)) return reader.fail(list, 'List each building sold with land. Use an empty list for none.');
+  if (!Array.isArray(sales)) return reader.fail(list, 'List each item sold from this class. Use an empty list for none.');
   const dispositions: (Item | Linked)[] = [];
   for (let i = 0; i < sales.length; i++) {
     const at = list + '[' + i + ']';
@@ -135,7 +138,8 @@ export function buildingReason(row: BuildingClass, path: string) {
     if (s.yearAcquired < Number(federal.values.equipmentSaleFirstYear.multiplier)) return reasonAt(s.path + '.yearAcquired', {
       code: 'FARM_BUILDING_EARLY', cra, message: 'A ' + kind + ' owned before 1972 needs a separate calculation. Check Form T1105 with the CRA.' });
     if (s.qualified === 'unsure') return reasonAt(s.path + '.qualified', { code: 'FARM_BUILDING_QUALIFICATION', cra,
-      message: 'Check who owned and used this ' + kind + ' and when. Ask the CRA about Guide T4002, Chapter 6. Choose No for an estimate without treating the ' + kind + ' as qualified. Your tax may be lower if it qualifies.' });
+      message: s.structure ? 'Check with the CRA whether this property is real estate and meets the ownership and farming tests in Guide T4002, Chapter 6. Check it separately from the land.'
+        : 'Check who owned and used this ' + kind + ' and when. Ask the CRA about Guide T4002, Chapter 6. Choose No for an estimate without treating the ' + kind + ' as qualified. Your tax may be lower if it qualifies.' });
   }
 }
 
