@@ -89,8 +89,15 @@ test.each([false, true])('recapture alone is earned income, program farm %s', ag
   const values = { ...entries([row({ proceeds: '102000.00', qualified: 'no' }, { openingUcc: '95500.00', claim: z })], [atCost]),
     farming: { ...farm, agriPrograms }, otherInterest: null, capitalGainsDeduction: null };
   const a = estimate(values);
-  const classRow = from(agriPrograms ? 'T1175' : 'T2042', 'Area A, Class 6');
+  const form = agriPrograms ? 'T1175' : 'T2042';
+  const classRow = from(form, 'Area A, Class 6');
   const line = agriPrograms ? '9575' : '9600';
+  const check = a.check(form, 'Area A, Class 6');
+  check('21', 0, 'CCA for the year', 'Recapture on line ' + line, classRow('7'));
+  check('22', 0, 'UCC at the end of the year', 'Recapture on line ' + line, classRow('7'));
+  a.check(form, 'Area E, Class 6')('3', 10000000, 'Proceeds of disposition (should not be more than the capital cost)',
+    'Add the lesser of capital cost and proceeds less selling expenses for each item',
+    input(field + 'class'), input('farmCca.meetsConditions'), sold('capitalCost'), sold('proceeds'), sold('sellingExpenses'));
   a.check(agriPrograms ? 'T1163' : 'T2042')(line, 450000, agriPrograms
     ? 'Resales, rebates, GST/HST for non-allowable expenses, and recapture of capital cost allowance (CCA)' : 'Other income (specify):',
     'Recapture from negative amounts in Area A column 7', classRow('7'));
@@ -128,4 +135,25 @@ test('cash inventory reduces the loss before the restricted loss calculation', (
   expect(a.amount('9946', 'T2042')).toBe(-500000);
   expect(a.amount('14100')).toBe(-375000);
   expect(a.amount('P', 'T1A', 'Part 4')).toBe(125000);
+});
+
+test('T936 Chart A still distinguishes a building gain that cancels a land loss', () => {
+  // Building $102000 - $100000 - $1000 offsets the first parcel's $1000 loss.
+  // Only the qualified second parcel adds $5000 × 50% to taxable gains.
+  const a = estimate(entries([row({ proceeds: '102000.00', qualified: 'no' }, { openingUcc: '100000.00' })],
+    [{ ...land, proceeds: '19000.00', qualified: 'no' }, land]));
+  expect(a.amount('13800', 'Schedule 3')).toBe(0);
+  expect(a.amount('11000', 'Schedule 3')).toBe(500000);
+  expect(a.amount('20', 'T936', 'Chart A')).toBe(0);
+  expect(a.amount('25400')).toBe(250000);
+});
+
+test.each([['0.49', 0], ['0.50', 100], ['0.51', 100]] as const)('T1175 keeps the cents of %s on Schedule 3', (proceeds, rounded) => {
+  // T1175 p.1 rounds at 50 cents, so a fully depreciated asset gives zero or $1 recapture.
+  const a = estimate({ ...entries([row({ proceeds, capitalCost: '1.00', sellingExpenses: z }, { openingUcc: z })],
+    [{ ...land, proceeds, adjustedCostBase: proceeds }]), farming: { ...farm, agriPrograms: true } });
+  expect(a.amount('9928', 'T1175', 'Area E')).toBe(rounded);
+  expect(a.amount('9924', 'T1175', 'Area F')).toBe(rounded);
+  expect(a.amount('14100')).toBe(rounded);
+  expect(a.amount('10999', 'Schedule 3')).toBe(Number(proceeds.slice(2)) * 2);
 });

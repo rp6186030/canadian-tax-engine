@@ -60,7 +60,9 @@ test.each(['T2042', 'T1175'] as const)('%s shifts the land gain before subtracti
   col('22', 0, 'UCC at the end of the year', why, c('7'), left);
   expect(a.lines(form, area)).toEqual(['2', '5', '7', '21', '22']);
   expect(a.lines(form, 'Area D')).toEqual([]);
-  expect(a.amount(agri ? '9896' : '9790', agri ? 'T1163' : 'T2042')).toBe(600000);
+  a.check(agri ? 'T1163' : 'T2042')(agri ? '9896' : '9790', 600000,
+    agri ? 'Other (specify):' : 'Total other expenses (see column 7 of Area A on page 5)',
+    'Terminal losses from positive amounts in Area A column 7 with no property left', c('7'), left);
   expect(a.amount('14100')).toBe(-600000);
   expect(a.amount('14099')).toBe(0);
   const schedule = a.check('Schedule 3');
