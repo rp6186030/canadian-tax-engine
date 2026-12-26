@@ -2141,3 +2141,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Recorded Raj's approval of the screen design. Split the real app into four tasks: the engine in the page, one T4 from start to estimate, the other slips and claims, and typing real returns into the page to compare.
 - Tested: No code changed.
 - Left or unclear: The first task has started. The design merges once its screens cover T5013 slips and farm buildings.
+
+### 2026-12-26 14:40 - #259 - Codex - independent returns
+- Did: Worked six Saskatchewan farm structure sale returns from the 2025 CRA forms through settlement. Documented the yard split, the T1175 equipment and structure proceeds, and the T691 exemption in the README.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic calculation checked 1,026 listed amounts, six CPP month counts and 138 T691 amounts. T691 row 95 was zero in all six cases.
+- Left or unclear: Engine comparison remains for integration.
