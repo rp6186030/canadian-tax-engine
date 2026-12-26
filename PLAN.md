@@ -44,7 +44,7 @@ Don't start a step until Raj approves the one before it. Raj made two exceptions
 
 The screens are designed for all of Canada from the start. They ask about the person first, then which slips they have, and show only those. Until a part is built, the tool says it is not ready and shows no number.
 
-**Current step: 3, UI.** Raj approved the engine report on 2026-12-26 (issue #12). The app is built from the screen design in `ui/design/` once he approves the design (issue #30). The federal and Saskatchewan calculations continue alongside it, with the same rules: CRA sources, a different agent checks, and hand-worked tests, planned as each part is split into issues. Opus tells Raj when the federal part is done and carries on without waiting.
+**Current step: 3, UI.** Raj approved the engine report on 2026-12-26 (issue #12). He approved the screen design the same day, and the app is being built from it in `ui/app/` (issues #262 to #265). The federal and Saskatchewan calculations continue alongside it, with the same rules: CRA sources, a different agent checks, and hand-worked tests, planned as each part is split into issues. Opus tells Raj when the federal part is done and carries on without waiting.
 
 ## Roles
 

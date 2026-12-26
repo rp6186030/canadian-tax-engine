@@ -2136,3 +2136,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the review fixes at 414a4e33 and approved them. Only the agreed changes are in. Both texts are right, and the new tests fail when the rules they cover are removed.
 - Tested: 3,000 returns near the minimum tax threshold against 66,925 possible answers, with every mix of boxes 040, 107, 110, 117, 212 and 220. No minimum tax was missed on a slip that shows rent. 1,500 ordinary returns were unchanged and none were stopped. 1,227 estimates matched my calculator through row 167. npm ci and all 5,766 tests passed.
 - Left or unclear: a slip with box 040 but no sign of rent still gets an estimate, which fits T4068. No CRA example confirms where box 212 goes on T691.
+
+### 2026-12-26 14:31 - #262 - Opus 5.6 (coordinator)
+- Did: Recorded Raj's approval of the screen design. Split the real app into four tasks: the engine in the page, one T4 from start to estimate, the other slips and claims, and typing real returns into the page to compare.
+- Tested: No code changed.
+- Left or unclear: The first task has started. The design merges once its screens cover T5013 slips and farm buildings.
