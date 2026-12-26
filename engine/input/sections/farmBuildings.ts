@@ -72,6 +72,8 @@ export function readBuildingClass(reader: Reader, raw: unknown, path: string, ot
     if (capitalCost || proceeds || sellingExpenses) dispositions.push({ path: at, capitalCost, proceeds, sellingExpenses, landSale, yearAcquired, qualified });
   }
   if (!number || openingUcc === undefined || additions === undefined || claim === undefined || hasPropertyAtYearEnd === undefined) return;
+  if (!sales.length && !openingUcc && !additions && hasPropertyAtYearEnd) return reader.fail(path + '.hasPropertyAtYearEnd',
+    'There is no balance, purchase or sale here. Enter the missing amounts or leave out this class if everything was fully depreciated.');
   const row = { class: number, openingUcc, additions, claim, hasPropertyAtYearEnd, dispositions };
   const legacy = dispositions.some(s => !s.landSale);
   const pooled = number !== '8' && !legacy && hasPropertyAtYearEnd && needsPool(row);
@@ -85,7 +87,9 @@ export function readBuildingClass(reader: Reader, raw: unknown, path: string, ot
     return reader.fail(path + '.classCapitalCost', 'Include every building sold, all additions and everything left in the class, before depreciation.');
   }
   if (!hasPropertyAtYearEnd && (BigInt(additions) > sold || openingUcc && !dispositions.length)) {
-    return reader.fail(path + '.hasPropertyAtYearEnd', 'Check what you kept and include every building sold from this class.');
+    return reader.fail(path + '.hasPropertyAtYearEnd', !sales.length
+      ? 'If nothing was left in this class, include every sale, trade-in or scrapped item, even if you got nothing for it. Otherwise answer yes.'
+      : 'Check what you kept and include every building sold from this class.');
   }
   if (!otherYear && dispositions.length) {
     const bought = dispositions.filter(s => s.yearAcquired === federal.year);

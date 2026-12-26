@@ -6,7 +6,7 @@ import { reasonAt, type Person, type Section } from '../section';
 import type { TaxInput } from '../types';
 import { activeClass, readEquipmentClass, saleReminder, saleStatements, type EquipmentClass } from './equipmentSales';
 import { buildingStatements, type Acquisition } from './farmBuildingQuestions';
-import { buildingClasses, buildingEntry, buildingReason, structureStop, readBuildingClass, type BuildingClass } from './farmBuildings';
+import { buildingClasses, buildingEntry, buildingReason, readBuildingClass, type BuildingClass } from './farmBuildings';
 
 const numbers = [...buildingClasses, '8', '10', '12', '16', '50'] as const;
 const year = Number(federal.values.businessCcaYearDays.multiplier);
@@ -63,7 +63,7 @@ export const farmCca: Section<FarmCca | null> = {
     }
     if (!entry.meetsConditions && entry.classes.some(c => 'classCapitalCost' in c && c.dispositions.length)) {
       return [reasonAt(path + '.meetsConditions', { code: 'FARM_BUILDING_CONDITIONS', cra: 'Guide T4002, Chapter 4 and Schedule 3',
-        message: structureStop + ' Check the price split, ownership, class and sale conditions with the CRA before estimating tax.' })];
+        message: 'Check the price split, ownership, class and sale conditions with the CRA before estimating tax.' })];
     }
     return entry.meetsConditions ? [] : [reasonAt(join(path, 'meetsConditions'), { code: 'FARM_CCA_CONDITIONS', cra,
       message: 'Check the class, costs and sales with the CRA. You can leave out a class if you disposed of nothing in it. A sale or trade-in still needs to be reported even if you claim no depreciation.' })];
@@ -121,7 +121,7 @@ export const farmCcaHelp = [
   'You can leave out a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.',
 ].join('\n');
 
-export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meetsConditions'>, acquisition: Acquisition = 'ordinary') {
+export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meetsConditions'>, acquisition: Acquisition = 'special') {
   const active = classes.filter(activeClass);
   const buildings = active.filter((c): c is BuildingClass => 'classCapitalCost' in c && !!c.dispositions.length);
   const onlyBuildings = buildings.length > 0 && active.every(c => 'classCapitalCost' in c);

@@ -25,6 +25,8 @@ test('T4037 sale split, RC4060 pp.84–85, 95–96 and 107, T4002 Chapters 4 and
     hasPropertyAtYearEnd: 'Did you still own anything in this class at year-end? Count fully depreciated items, including fences in Class 6. If unsure, check your records before answering.',
     classCapitalCost: 'What was the total capital cost of everything in this class just before the sale? Include the buildings sold, improvements and anything you kept. Leave out land. Use costs before depreciation.',
     help: 'Leave land out of the opening balance even if you never claimed depreciation. Class 1 covers most buildings bought after 1987 unless another class applies. For Class 3, check the dates and improvement limits in Guide T4002. Wood or galvanized steel grain storage buildings are Class 6. Other grain storage buildings are Class 1. If unsure whether a bin counts as a building or real estate, answer no and check with the CRA.',
+    specialAcquisition: 'Did you inherit any of this land or these buildings, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
+    inheritedThisYear: 'Did you inherit any of these buildings in 2025 and sell it in 2025 with nothing left in its class?',
     qualified: `Does this building qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes if it meets the test, No if you know it does not, or Unsure if you need to check.
 Who counts
 - Look for a Canadian farming business run by you, your spouse or common-law partner, a parent or child of yours, a personal trust beneficiary or their spouse, common-law partner, parent or child.
@@ -37,7 +39,7 @@ If you bought it or agreed to buy it before June 18, 1987
   1. They used it for farming in 2025. If you rely on farming by a corporation outside the family, choose Unsure and check with the CRA.
   2. They used it for farming for at least 5 years while one of those people or a family farm partnership or corporation owned it.
 The general test
-- Use this test for building you got on or after June 18, 1987, unless you agreed to buy it earlier. If you bought or agreed to buy it earlier and it meets only this test, choose Unsure and check with the CRA. Do the same if you got it earlier without buying it.
+- Use this test for a building you got on or after June 18, 1987, unless you agreed to buy it earlier. If you bought or agreed to buy it earlier and it meets only this test, choose Unsure and check with the CRA. Do the same if you got it earlier without buying it.
 - Throughout the 24 months before sale, ownership must have stayed with you, your spouse or common-law partner, your parents or children, a personal trust from which one of you acquired it or a family farm partnership in which one of you held an interest.
 - You must also meet one of these two tests.
   1. In at least 2 years while one of the owners listed above owned it, the building or the building it replaced was used mainly in a Canadian farming business. One of those people took an active part in it on a regular, ongoing basis. In at least 2 years while one of the owners listed above owned it, that person’s gross income from the business exceeded their income from all other sources combined for the year. The guide does not limit these years to the 24 months before the sale.
@@ -51,9 +53,14 @@ test('only ask for a parcel choice or class cost when needed', () => {
   if (checked.status !== 'supported') throw new Error('Expected a farm');
   const pool = checked.input.farmCca?.classes[0];
   if (!pool || !('classCapitalCost' in pool)) throw new Error('Expected a building');
-  const { classCapitalCost, landSale, ...common } = farmBuildingQuestions;
-  expect(buildingPrompts([2], pool)).toEqual({ preselectedParcel: 2, questions: common });
+  const { classCapitalCost, landSale, inheritedThisYear, ...common } = farmBuildingQuestions;
+  expect(buildingPrompts([2], pool)).toEqual({ preselectedParcel: 2, questions: common, acquisition: 'special', specialAcquisition: true });
+  expect(buildingPrompts([2], pool, { specialAcquisition: true }).questions).toEqual({ ...common, inheritedThisYear });
   expect(buildingPrompts([1, 2], { ...pool, hasPropertyAtYearEnd: true }).questions).toEqual({ ...common, classCapitalCost, landSale });
+  // The timing change does not remove the cost question when the price covers UCC but is below cost.
+  const atBalance = pool.dispositions.map(s => ({ ...s, proceeds: pool.openingUcc }));
+  expect(buildingPrompts([1], { ...pool, dispositions: atBalance, hasPropertyAtYearEnd: true }).questions)
+    .toEqual({ ...common, classCapitalCost });
   const atCost = pool.dispositions.map(s => ({ ...s, proceeds: s.capitalCost }));
   expect(buildingPrompts([1], { ...pool, dispositions: atCost, hasPropertyAtYearEnd: true }).questions).toEqual(common);
 });
@@ -70,10 +77,10 @@ const ordinary = `Are these statements true for the farm classes you entered? An
 - I left land out of the opening balance and additions. I used the same cost before depreciation for Schedule 3 and the depreciation calculation.
 - I received the full price by the end of 2025. I split the price at market value and counted each selling cost once. I kept the sale, selling costs, recapture and terminal loss out of my other income and expense entries.
 - I did not sell to a current or former spouse or common-law partner, a trust for either of us or a business either of us controls. I did not get a building from a partner during their lifetime.
-- There was no gift to the buyer, insurance payment, expropriation, foreclosure, repossession, replacement property, reserve, tax deferral or 1994 capital gains election. No special transfer, attribution or loss restriction applies.`;
+- This sale did not involve a gift to the buyer, insurance payment, expropriation, foreclosure, repossession, replacement property, reserve or tax deferral. There was no 1994 capital gains election on a building. No special transfer, attribution or loss restriction applies to this sale.`;
 const linked = `Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.
 - I sold Canadian farm land I owned directly as capital property. I did not hold it mainly for personal use or for resale.
-- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota or other property. No part was my principal residence.
+- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota, fences, dugouts, dikes, lagoons, silos, movable bins or other property. No part was my principal residence.
 - I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.
 - I received the full price by the end of 2025. I have no reserve to claim or report.
 - I did not sell this land to a current or former spouse or common-law partner. I did not get it from one during their lifetime.
@@ -92,12 +99,47 @@ test('ordinary sale at UCC omits Calculation A and asks only the applicable ques
     .toEqual([linked + '\n' + farmLandConditions(true).split('\n').slice(-4).join('\n'), farmLandConditions(false)]);
 });
 
+test('show both cost checks by default, and hide them only after an explicit no', () => {
+  const checked = checkInput({ ...base, ...entries(), capitalGainsDeduction: claim });
+  if (checked.status !== 'supported' || !checked.input.farmCca) throw new Error('Expected a farm');
+  const pool = checked.input.farmCca.classes[0];
+  if (!pool || !('classCapitalCost' in pool)) throw new Error('Expected a building');
+  const special = questions([row()], 'special');
+  expect(farmCcaConditionsQuestion(checked.input.farmCca)).toBe(special.conditions);
+  expect(linkedLandConditions(checked.input)).toEqual(special.sales);
+  expect(farmLandConditions(false, { building: true })).toBe(special.sales[0]);
+  for (const [answer, follow, acquisition] of [
+    [false, undefined, 'ordinary'], [false, true, 'ordinary'], [true, false, 'special'], [true, true, 'inheritedThisYear'],
+  ] as const) {
+    const prompts = buildingPrompts([1], pool, { specialAcquisition: answer, ...follow === undefined ? {} : { inheritedThisYear: follow } });
+    expect(prompts.acquisition).toBe(acquisition);
+    expect(prompts.specialAcquisition).toBe(answer);
+    expect('inheritedThisYear' in prompts.questions).toBe(answer);
+    expect(linkedLandConditions(checked.input, prompts.specialAcquisition)).toEqual(answer ? special.sales : [linked]);
+    expect(farmCcaConditionsQuestion(checked.input.farmCca, prompts.acquisition))
+      .toBe(answer ? special.conditions : ordinary + '\n' + prior);
+  }
+});
+
+test('only a price below both cost and the whole pre-sale balance can make timing matter', () => {
+  // Two $40,000 buildings. $9,000 opening + $1,000 additions = $10,000.
+  // A price of $10,000 covers even the entire balance. $9,999.99 might not.
+  const bin = { ...building, capitalCost: '40000.00', sellingExpenses: z };
+  const ask = (proceeds: string) => questions([row({}, { openingUcc: '9000.00', additions: '1000.00',
+    dispositions: [{ ...bin, proceeds }, { ...bin, proceeds: '20000.00', landSale: 2 }] })], 'ordinary', 365, [land, land]).conditions;
+  const atBalance = ask('10000.00');
+  expect(atBalance).not.toContain('I made all additions');
+  expect(atBalance).not.toContain('I sold them at the same time');
+  expect(ask('15000.00')).toBe(atBalance);
+  expect(ask('9999.99')).toBe(atBalance + '\n- Class 6. I made all additions to this class before the sale. If I sold several buildings in this class, I sold them at the same time.');
+});
+
 test('special costs, inherited additions in a closed pool, and timing when relevant', () => {
   const special = '- If I inherited a building, received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer.';
   const inherited = '- If I inherited a building in 2025 and sold it in 2025 with nothing left in its class, the purchase conditions above do not apply to it. I included its confirmed cost in additions. Its cost and starting depreciation balance were equal and no tax was deferred on the transfer.';
   const older = questions([row()], 'special');
   expect(older.conditions).toBe(ordinary.replace('- I received', special + '\n- I received') + '\n' + prior);
-  expect(older.sales).toEqual([farmLandConditions(false).replace(/- The price was for land alone\..+/, '- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota or other property. No part was my principal residence.')]);
+  expect(older.sales).toEqual([farmLandConditions(false).replace(/- The price was for land alone\..+/, '- I entered only the land price and land costs here. I entered every building sold with it under farm depreciation. The sale included no home, quota, fences, dugouts, dikes, lagoons, silos, movable bins or other property. No part was my principal residence.')]);
   const current = questions([row({ yearAcquired: 2025 }, { openingUcc: z, additions: '100000.00' })], 'inheritedThisYear');
   expect(current.conditions.split('\n')).toEqual(expect.arrayContaining([special, inherited, '- Class 6. I made all additions to this class before the sale.', prior]));
   const both = { dispositions: [building, { ...building, landSale: 2 }], openingUcc: '180000.00' };

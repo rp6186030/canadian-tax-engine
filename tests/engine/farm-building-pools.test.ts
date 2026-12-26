@@ -1,7 +1,7 @@
 // Ordinary classes from T4002 ch.4 and RC4060 pp.107–108. No special elections.
 import { expect, test } from 'vitest';
 import { building, entries, farm, land, row } from './farm-building-helpers';
-import { estimate, from, input, rate, run, s3, z } from './farm-land-helpers';
+import { estimate, from, input, rate, rent, run, s3, z } from './farm-land-helpers';
 
 const field = 'farmCca.classes[0].';
 const sold = (key: string) => input(field + 'dispositions[0].' + key);
@@ -156,4 +156,20 @@ test.each([['0.49', 0], ['0.50', 100], ['0.51', 100]] as const)('T1175 keeps the
   expect(a.amount('9924', 'T1175', 'Area F')).toBe(rounded);
   expect(a.amount('14100')).toBe(rounded);
   expect(a.amount('10999', 'Schedule 3')).toBe(Number(proceeds.slice(2)) * 2);
+});
+
+test('T936 Chart A keeps zero rows when a building gain offsets a separate rental land loss', () => {
+  // Qualified farm land breaks even. The $1,000 farm building gain cancels
+  // a $1,000 rental land loss on 13800. Chart A line 1 is zero, so skip to 20.
+  const rental = { yearAcquired: 2001, capitalCost: '100000.00', proceeds: '100000.00', sellingExpenses: z,
+    housingUnit: false, meetsConditions: true,
+    land: { adjustedCostBase: '20000.00', proceeds: '19000.00', sellingExpenses: z } };
+  const rentalClass = { class: '1', openingUcc: '100000.00', additions: z, hasPropertyAtYearEnd: false,
+    claim: null, dispositions: [rental] };
+  const a = estimate({ ...entries([row({ proceeds: '102000.00', qualified: 'no' }, { openingUcc: '100000.00' })], [atCost]),
+    rentalIncome: { ...rent('10000.00').rentalIncome, cca: { classes: [rentalClass], landAdditions: z, meetsConditions: true } } });
+  expect(a.amount('13800', 'Schedule 3')).toBe(0);
+  expect(a.lines('T936', 'Chart A')).toEqual(['1', '20']);
+  expect(a.amount('1', 'T936', 'Chart A')).toBe(0);
+  expect(a.amount('20', 'T936', 'Chart A')).toBe(0);
 });

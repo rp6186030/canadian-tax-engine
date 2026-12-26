@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { building, entries, land, row } from './farm-building-helpers';
+import { building, entries, farm, land, row } from './farm-building-helpers';
 import { claim, estimate, interest, max, run, z } from './farm-land-helpers';
 
 const group = 'farmCca.classes[0]';
@@ -55,6 +55,15 @@ test('only a continuing pool below cost needs pre-sale class cost', () => {
   invalid(change({}, { openingUcc: z, claim: '0.01' }), group + '.claim');
 });
 
+test('an empty Class 6 with property left needs a balance, a purchase or a sale', () => {
+  const empty = row({}, { openingUcc: z, additions: z, claim: z, dispositions: [], hasPropertyAtYearEnd: true });
+  expect(run(entries([empty]))).toEqual({ status: 'invalid', problems: [{
+    field: group + '.hasPropertyAtYearEnd',
+    message: 'There is no balance, purchase or sale here. Enter the missing amounts or leave out this class if everything was fully depreciated.',
+  }] });
+  expect(run(entries([{ ...empty, hasPropertyAtYearEnd: false }]))).toEqual(run(entries([])));
+});
+
 test('zero rows, an explicit waiver and a real zero-price disposal', () => {
   const blank = { ...land, proceeds: z, adjustedCostBase: z, qualified: 'unsure', meetsConditions: false };
   const inactive = row({ capitalCost: z, proceeds: z, sellingExpenses: z, qualified: 'unsure' }, { openingUcc: z, claim: z });
@@ -80,9 +89,9 @@ test('unsupported buildings and sales return a reason with no number', () => {
   const structures = 'BrightTax does not yet cover a sale that includes fences, dugouts, dikes, lagoons or Class 8 structures. For a building in Class 1, 3 or 6, enter the building details and link the land sale. Check other sales with the CRA.';
   stop(change({}, { class: '8', hasPropertyAtYearEnd: true }), items, 'FARM_BUILDING_SALE', structures);
   stop({ ...entries(), farmCca: { ...entries().farmCca, meetsConditions: false } }, 'farmCca.meetsConditions', 'FARM_BUILDING_CONDITIONS',
-    structures + ' Check the price split, ownership, class and sale conditions with the CRA before estimating tax.');
+    'Check the price split, ownership, class and sale conditions with the CRA before estimating tax.');
   stop(entries([row()], [{ ...land, meetsConditions: false }]), 'farmLandSales[0].meetsConditions', 'FARM_LAND_CONDITIONS',
-    'Check the split between land and buildings, ownership and sale conditions with the CRA before estimating tax.');
+    'BrightTax does not yet cover a sale that includes a home, quota, fences, dugouts, dikes, lagoons, silos or movable bins. Check these and the other sale conditions, including ownership and the split between land and buildings, with the CRA before estimating tax.');
   for (const number of ['1', '3']) stop(change({}, { class: number, dispositions: [], hasPropertyAtYearEnd: true }), items, 'FARM_BUILDING_CLASS',
     'BrightTax covers Class 1 and 3 farm depreciation only in a class with a building sold with land. Check any separate claim with the CRA.');
   stop(change({ qualified: 'unsure' }), sale + '.qualified', 'FARM_BUILDING_QUALIFICATION',
@@ -134,4 +143,16 @@ test('all eight farm classes can appear once, with buildings and equipment on se
   expect(a.amount('9928', 'T2042', 'Area E')).toBe(30000000);
   expect(a.amount('9924', 'T2042', 'Area F')).toBe(2500000);
   expect(a.checklist.map(x => x.code)).not.toContain('FARM_BUILDING_ELECTION');
+});
+
+test('the income limit uses both adjusted prices from Calculation A', () => {
+  // The entire $5,000 land gain moves to the building. At $85,000 UCC,
+  // there is no taxable gain and no terminal loss. Using the old land price
+  // would add $2,500 to a full line 15000. Using the old building price
+  // would invent a $5,000 cash loss and require an inventory adjustment.
+  const a = estimate({ ...entries([row({ sellingExpenses: z }, { openingUcc: '85000.00' })]),
+    farming: { ...farm, method: 'cash' }, ...interest(max), capitalGainsDeduction: null });
+  expect(a.amount('15000')).toBe(Number.MAX_SAFE_INTEGER);
+  expect(a.amount('14100')).toBe(0);
+  expect(a.lines('T1')).not.toContain('12700');
 });
