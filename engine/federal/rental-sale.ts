@@ -18,7 +18,8 @@ export function checkedRental(amount: bigint, field: string) {
   return cents(Number(amount));
 }
 
-export function rentalClasses(cca: RentalCca | null | undefined) {
+type RentalClass = { row: Property; field: string; suffix: string };
+export function rentalClasses(cca: RentalCca | null | undefined): RentalClass[] {
   const counts = new Map<string, number>();
   return (cca?.classes ?? []).flatMap((row, i) => {
     if (!row.openingUcc && !row.additions && !row.sales) return [];
@@ -81,17 +82,20 @@ function prices(s: RentalSale, row: Property, field: string, sheet: Worksheet) {
 }
 
 // Use exactly the same prices for T776, Schedule 3, T691 note 3 and the total-income check.
-export function rentalPrices(cca: RentalCca | null | undefined, file: RateFile, lines: ResultLine[] = []) {
-  return rentalClasses(cca).flatMap(({ row, field, suffix }) => {
-    if (!row.sales) return [];
-    const table = worksheet(file.year, 'T776', 'Calculation A' + suffix, lines);
-    return row.sales.dispositions.map(s => {
-      const { asset, land } = prices(s, row, field, table);
-      const gain = floorAtZero(subtract(subtract(asset.amount, s.sellingExpenses), s.capitalCost));
-      const landGain = land && s.land ? checkedRental(BigInt(land.amount) - BigInt(s.land.adjustedCostBase) - BigInt(s.land.sellingExpenses), s.path + '.land') : ZERO;
-      return { s, field, asset, land, gain, landGain };
-    });
+function classPrices({ row, field, suffix }: RentalClass, file: RateFile, lines: ResultLine[]) {
+  if (!row.sales) return [];
+  const table = worksheet(file.year, 'T776', 'Calculation A' + suffix, lines);
+  return row.sales.dispositions.map(s => {
+    const { asset, land } = prices(s, row, field, table);
+    const gain = floorAtZero(subtract(subtract(asset.amount, s.sellingExpenses), s.capitalCost));
+    const landGain = land && s.land ? checkedRental(BigInt(land.amount) - BigInt(s.land.adjustedCostBase)
+      - BigInt(s.land.sellingExpenses), s.path + '.land') : ZERO;
+    return { s, asset, land, gain, landGain };
   });
+}
+
+export function rentalPrices(cca: RentalCca | null | undefined, file: RateFile) {
+  return rentalClasses(cca).flatMap(item => classPrices(item, file, []));
 }
 export type RentalPrices = ReturnType<typeof rentalPrices>;
 
@@ -101,19 +105,18 @@ export function rentalGain(prices: RentalPrices) {
 
 export function rentalDisposals(cca: RentalCca | null, file: RateFile, lines: ResultLine[]) {
   const area = (part: string) => worksheet(file.year, 'T776', part, lines);
-  const sales = rentalPrices(cca, file, lines);
   const land: Price[] = [];
   const equipmentSales: LineAmount[] = [];
   const buildings: LineAmount[] = [];
-  const rows = rentalClasses(cca).flatMap(({ row, field, suffix }) => {
+  const rows = rentalClasses(cca).flatMap(item => {
+    const { row, field, suffix } = item;
     if (!row.sales) return [];
     const items = equipment(row);
     const letter = items ? 'D' : 'E';
     const detail = area('Area ' + letter + suffix);
     const sources: Source[] = [{ input: field + '.class' }, conditions];
     let sum = 0n;
-    for (const p of sales) {
-      if (p.field !== field) continue;
+    for (const p of classPrices(item, file, lines)) {
       if (p.land) land.push(p.land);
       const at = p.s.path;
       sources.push({ input: at + '.capitalCost' }, p.asset.source, { input: at + '.sellingExpenses' }, { input: at + '.meetsConditions' });
@@ -124,7 +127,7 @@ export function rentalDisposals(cca: RentalCca | null, file: RateFile, lines: Re
     const share = detail.money('5', 'Rental portion (col. 3 minus col. 4)', net.amount, 'Column 3. No personal use', [net, conditions]);
     (items ? equipmentSales : buildings).push(share);
     const sheet = area('Area A' + suffix);
-    const { parts, cost } = ccaOpening(sheet, file, row, field, conditionsText(items));
+    const { parts, cost } = ccaOpening(sheet, file, row, field, rentalAdditionWorking(items));
     const sale = sheet.money('5', 'Proceeds of dispositions in the year (see Areas D and E below)', share.amount,
       'Rental part from Area ' + letter + ', column 5', [share]);
     const { balance, negative, terminal } = dispositionBalance(sheet, parts, field, sale, row.sales.hasPropertyAtYearEnd, row.claim);
@@ -141,7 +144,7 @@ export function rentalDisposals(cca: RentalCca | null, file: RateFile, lines: Re
   return rows;
 }
 
-export const conditionsText = (items: boolean) => 'Rental part from Area ' + (items ? 'B' : 'C') + ', column 5';
+export const rentalAdditionWorking = (items: boolean) => 'Rental part from Area ' + (items ? 'B' : 'C') + ', column 5';
 export type Disposals = ReturnType<typeof rentalDisposals>;
 
 export function rentalAdjustment(form: Worksheet, rows: Disposals, multiple: boolean, recapture: boolean) {

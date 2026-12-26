@@ -1735,3 +1735,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Rechecked the home sale changes at aadaf31 beside the new co-owned rental questions. Requested one sentence so co-owners who sold their whole home are not stopped as an ownership change. It counts as approval once added.
 - Tested: 1,048 earlier returns were unchanged and 1,048 new ones matched my own calculator. 500 returns matched main with the same gain entered as shares, 300 of them with a co-owned rental. All 5,234 tests passed.
 - Left or unclear: Add the sentence and its exact-text test. The limit for widowed co-owners stays for a separate issue.
+
+### 2026-12-25 19:36 - #231 - Codex gpt-6.3-astra - builder
+- Did: Added rental sales to Form T776 and Schedule 3. Split the land and building prices, applied the owner’s share of recapture and terminal losses, and included rental gains in the minimum tax check.
+- Tested: Both type checks and 5,279 tests passed. Only coverage for the separate hand-worked returns is pending. An independent calculation matched 1,832 sale estimates and 280 stops. All 400 comparisons without sales matched the starting commit.
+- Left or unclear: Independent returns and review. When Calculation A raises the building price and there are building selling costs, the guide does not explain how to combine them. The estimate stops as agreed.

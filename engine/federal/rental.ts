@@ -69,10 +69,12 @@ function rentalSet(form: Worksheet, entry: RentalSet, path: string, rows: Dispos
   const share = amount3(form, entry, path, net);
   const recapture = rentalAdjustment(form, rows, multiple, true);
   const afterRecapture = recapture ? form.money('4', 'Subtotal', checked(BigInt(share.amount) + BigInt(recapture.amount), path),
-    show(share.amount) + ' + ' + show(recapture.amount), [share, recapture]) : form.money('4', 'Subtotal', share.amount, 'Amount 3. Line 9947 is blank', [share]);
+    show(share.amount) + ' + ' + show(recapture.amount), [share, recapture])
+    : form.money('4', 'Subtotal', share.amount, 'Amount 3. Line 9947 is blank', [share]);
   const loss = rentalAdjustment(form, rows, multiple, false);
   const afterLoss = loss ? form.money('5', 'Subtotal', checked(BigInt(afterRecapture.amount) - BigInt(loss.amount), path),
-    show(afterRecapture.amount) + ' minus ' + show(loss.amount), [afterRecapture, loss]) : form.money('5', 'Subtotal', afterRecapture.amount, 'Amount 4. Line 9948 is blank', [afterRecapture]);
+    show(afterRecapture.amount) + ' minus ' + show(loss.amount), [afterRecapture, loss])
+    : form.money('5', 'Subtotal', afterRecapture.amount, 'Amount 4. Line 9948 is blank', [afterRecapture]);
   return { gross, afterLoss };
 }
 

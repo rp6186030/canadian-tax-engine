@@ -579,3 +579,41 @@ test('ask the building questions only for buildings, and keep a sale even withou
   expect(estimate([sold]).checklist).toContainEqual({ field: 'rentalIncome.cca', code: 'RENTAL_SALES', cra: null,
     message: 'Report each sale on Schedule 3 and Form T776. Keep records of how you split the price and costs. If this was your last year renting, mark the final year in Part 1 of Form T776. Check any eligible costs you left out as they may reduce your tax.' });
 });
+
+test('recapture and taxable gain enter the family income used by both benefit estimates', () => {
+  // T1 23600 = 30000 rent + 10000 recapture + 10000 taxable gain. No partner or income adjustments.
+  const a = estimate([sold], { grossRents: '30000.00' }, { benefits: { stable: true, ccb: 'yes', cgeb: 'yes',
+    children: [{ birthYear: 2023, birthMonth: 1, sharedCustody: false, ccb: true, cgeb: true, disabilityTaxCredit: 'none' }] } });
+  if (a.benefits?.status !== 'estimate') throw new Error('Expected family benefit estimates');
+  for (const form of ['CCB', 'CGEB'] as const) {
+    const lines = a.benefits.result.lines.filter(l => l.ref.form === form && l.label === 'Adjusted family net income');
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect(line.value).toEqual({ kind: 'money', amount: 5000000 });
+  }
+});
+
+test('a chosen claim in a class with sales respects both the class and combined income limits', () => {
+  // UCC 1000 minus net sale 500, no additions. Class 8 limit 20% of 500 = 100.
+  const item = { ...sold, class: '8', openingUcc: '1000.00', hasPropertyAtYearEnd: true, dispositions: [machine] };
+  const chosen = { ...item, claim: '100.00' };
+  const part = 'Area A, Class 8';
+  const ref = (id: string) => from(id, part);
+  const a = estimate([chosen], { grossRents: '100.00' });
+  check(a.result, part)('21', 10000, 'Available CCA for the year',
+    'Chosen claim. Class limit is column 19 times 20%, rounded to cents, up to column 7 ($100.00 maximum)',
+    ref('19'), rate('businessCcaRate8'), ref('7'), left, input(row + '.claim'), conditions, from('5'));
+  expect(a.t1('12600')).toBe(0);
+  expect(estimate([{ ...item, claim: '99.99' }], { grossRents: '100.00' }).t1('12600')).toBe(1);
+  invalid([{ ...item, claim: '100.01' }], row + '.claim');
+  invalid([chosen], row + '.claim', { grossRents: '99.99' });
+  expect(estimate([item], { grossRents: '99.99' }).amount('9936')).toBe(9999);
+});
+
+test('a rental gain offset by other losses still needs a safe T691 row 6', () => {
+  // One taxable cent disappears on Schedule 3 against a two-cent share loss, but note 3 still counts it.
+  const rental = soldAt('100000.02', {}, { openingUcc: '100000.00' });
+  const ans = run([rental], { grossRents: max }, { capitalGains: { meetsConditions: true,
+    dispositions: [{ type: 'shares', proceeds: z, adjustedCostBase: '0.02', outlaysAndExpenses: z }] } });
+  expect(ans).toEqual({ status: 'invalid', problems: [{ field: 'rentalIncome',
+    message: 'Rental income and gains make the minimum tax total too large. Check your entries.' }] });
+});

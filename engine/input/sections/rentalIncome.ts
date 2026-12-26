@@ -209,7 +209,7 @@ export const rentalIncome: Section<Rental | null> = {
     return entry.cca && !entry.cca.meetsConditions ? [reasonAt(join(path, 'cca.meetsConditions'), {
       code: 'RENTAL_CCA_CONDITIONS', cra: 'Form T776, Area A and Guide T4036, Chapter 4',
       message: sold.size ? 'Check your rental classes, balances and sales with the CRA. You must report sales even when you claim no depreciation.'
-          : 'Check your rental CCA conditions with the CRA. ' + omitRentalCca,
+        : 'Check your rental CCA conditions with the CRA. ' + omitRentalCca,
     })] : [];
   },
   warnings(entry, field) {

@@ -5,7 +5,7 @@ import type { Warning } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
-import { conditionsText, rentalClasses, type Disposals } from './rental-sale';
+import { rentalAdditionWorking, rentalClasses, type Disposals } from './rental-sale';
 import { ccaAdjusted, ccaBase, ccaMaximum, ccaTotal } from './cca';
 import { federalRates, show, worksheet, type LineAmount, type Source, type Worksheet } from './worksheet';
 
@@ -30,13 +30,14 @@ export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, befo
   const buildings: LineAmount[] = [];
   const purchases: LineAmount[] = [];
   const claims: LineAmount[] = [];
+  const byClass = new Map(disposals.map(d => [d.field, d]));
   const allocation: Source[] = [before, { input: classes }];
   for (const { row, suffix, field } of rentalClasses(cca)) {
     const sheet = area('Area A' + suffix);
     const isEquipment = equipment(row);
     const factor = row.class === '12' ? 'rentalCcaFactor12' : 'rentalCcaFactor';
-    const disposal = disposals.find(d => d.field === field);
-    const details = disposal ?? ccaBase(sheet, file, row, field, conditions, conditionsText(isEquipment), factor);
+    const disposal = byClass.get(field);
+    const details = disposal ?? ccaBase(sheet, file, row, field, conditions, rentalAdditionWorking(isEquipment), factor);
     const { balance, cost } = details;
     if (cost) (isEquipment ? purchases : buildings).push(cost);
     if (disposal && (disposal.negative || disposal.terminal)) {
