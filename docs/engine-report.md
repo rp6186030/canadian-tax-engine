@@ -1,30 +1,32 @@
 # Engine report, tax year 2025
 
-Written by Opus for Raj's approval (issue #12). First written on 2026-12-22, updated on 2026-12-24.
+Written by Opus for Raj's approval (issue #12). First written on 2026-12-22, updated on 2026-12-25.
 
-This report describes `main` at commit 4f94e1c. Anything merged later is not covered here.
+This report describes `main` at commit 79a4aa5. Anything merged later is not covered here.
 
 ## Result
 
-**The engine passes all 377 hand-worked test returns.** They do not all check the same amount of detail:
+**The engine passes all 533 hand-worked test returns.** They do not all check the same amount of detail:
 
 | Returns | What is compared |
 | --- | --- |
 | 32 | All recorded amounts and counts, to the cent. A line only one side wrote down must be zero |
-| 334 | The lines chosen by the agent that worked the return out, always including the final refund or balance, to the cent. A line left out of the return is not checked |
+| 490 | The lines chosen by the agent that worked the return out, always including the final refund or balance, to the cent. A line left out of the return is not checked |
 | 11 | Only that the engine refuses to give a number, because minimum tax is owed. The hand-worked minimum tax rows are not compared |
 
-**A second calculator agrees.** Codex wrote a separate calculator in Python from the CRA forms (`tools/mixed-check`). It shares no code with the engine. On this commit:
+**A second calculator agrees.** Codex wrote a separate calculator in Python from the CRA forms (`tools/mixed-check`). It shares no code with the engine. Opus ran it with its own seed (777461) on the latest version of the engine:
 
 | Check | Result |
 | --- | --- |
-| The 377 hand-worked returns, 35,237 values | No differences |
-| 48,000 random returns that mix at least three parts each, in four runs. Opus ran the last one with its own seed | No differences in amounts or refusals |
-| 4,800 couples, with both returns worked together | No differences, and each pair adds up |
+| The 533 hand-worked returns, 58,493 values | No differences |
+| 12,000 random returns that mix several parts each | No differences in amounts or refusals |
+| 1,200 couples, with both returns worked together | No differences, and each pair adds up |
+
+Each part since December 24 was added to this calculator after it was merged, and the whole check was run again with new random returns.
 
 Random returns are made up, not real. The section on limits says what this check cannot show.
 
-All 3,957 tests pass. The results are estimates. BrightTax is not certified by the CRA and cannot file a return.
+All 5,173 tests pass. The results are estimates. BrightTax is not certified by the CRA and cannot file a return.
 
 ## A mistake found and fixed
 
@@ -48,6 +50,9 @@ These were fixed before the part was merged:
 - **A T4 with only severance, beside a business:** the wrong part of Schedule 8 was used, which could change the balance by one cent.
 - **Two parents who are not a couple:** both could truthfully say the same child counted for them. In a test, the second parent saw a workers benefit of $2,813.00 instead of $1,633.00.
 - **Child care with shared custody:** a parent was not told to leave out the other parent's costs. In a test this showed a refund of $2,770.98 instead of $1,450.98.
+- **Late T4A slips:** a message could lead a farmer to report a fee twice when it was already taxed in an earlier year.
+- **AgriStability farms:** some farmers who feed cattle for others, or who rent out land for a crop share, were turned away.
+- **Child care of a student couple:** a new reminder led the lower earner to a refusal.
 - **Wrong refusals:** several questions turned away ordinary people, such as couples apart only for work or school, parents who receive ordinary child support, and children with a short illness.
 
 Most mistakes in the later parts were in the questions, not the math. A truthful person could read a question the wrong way and enter the wrong thing. This is the most likely place for the next mistake, and it can only be tested fully with real people using the screens.
@@ -79,7 +84,7 @@ Codex worked these out from the CRA forms without opening the engine. Gemini rew
 
 Some lines appear in only one of the two, because one side wrote a zero and the other left the line out. All of them are zero, except one ratio in return 05 (5000-D1, line 30000 worksheet, row 7). The engine uses that ratio inside row 9, which matches.
 
-## The 359 added returns
+## The 515 added returns
 
 These were worked out from the CRA forms by an agent that did not build the part. Unlike the first 18, no second agent has reworked them. Instead, the reviewer of each part checked the calculation with its own separate cases.
 
@@ -123,12 +128,38 @@ These were worked out from the CRA forms by an agent that did not build the part
 | Child care (#132) | 7 | All match |
 | Workers benefit for families with children (#134) | 6 | All match |
 | Several of the earlier parts together | 8 | All match |
+| Children with a disability (#139) | 6 | All match |
+| Tuition from a child and medical expenses of other dependants (#142) | 6 | All match |
+| Adult dependants (#144) | 6 | All match |
+| Partner or adult with an infirmity (#148) | 6 | All match |
+| Business vehicles (#136) | 6 | All match |
+| Foreign interest and dividends (#152) | 6 | All match |
+| Capital losses of other years (#153) | 6 | All match |
+| T3 slips (#154) | 6 | All match |
+| Business equipment depreciation (#159) | 6 | All match |
+| Support payments (#162) | 6 | All match |
+| Non-capital losses of other years (#164) | 6 | All match |
+| Vehicle depreciation and leases (#166) | 6 | All match |
+| Rental depreciation (#169) | 6 | All match |
+| Child and groceries benefits (#171) | 6 | All match |
+| FHSA withdrawals (#183) | 6 | All match |
+| Disability supports (#184) | 6 | All match |
+| Northern residents (#186) | 6 | All match |
+| Farming (#187) | 6 | All match |
+| Stock options, Forces and police (#193) | 6 | All match |
+| Farm machinery (#197) | 6 | All match |
+| T4 amounts (#200) | 6 | All match |
+| Farm losses (#204) | 6 | All match |
+| Clergy housing (#207) | 6 | All match |
+| Business investment losses (#208) | 6 | All match |
+| AgriStability and AgriInvest farms (#211) | 6 | All match |
+| Child care costs of a parent in school (#215) | 6 | All match |
 
-T4 health plan premiums (#75) have no returns of their own, because they change no amount. They only add a reminder.
+T4 health plan premiums (#75) have no returns of their own, because they change no amount. They only add a reminder. T4A fees reported in an earlier year (#217) have none for the same reason.
 
 "Correctly refused" means minimum tax is owed, so the engine gives no number.
 
-`tests/returns/engine.test.ts` reruns these 377 checks each time the tests run. The second calculator can be run again with one command. The reviewers' own calculators are not kept.
+`tests/returns/engine.test.ts` reruns these 533 checks each time the tests run. The second calculator can be run again with one command. The reviewers' own calculators are not kept.
 
 ## How each part was checked
 
@@ -187,6 +218,17 @@ The agent that wrote a part never approved it.
 | Child care (#132) | Codex | Opus, 1,477 returns |
 | Workers benefit for families (#134) | Codex | Opus, 2,114 returns, then 844 with child care |
 
+**Parts added since then.** Codex built all of these, with some wording and small fixes by Opus:
+
+| Parts | Approved by |
+| --- | --- |
+| #136, #139, #142, #144, #148, #152, #153, #154, #159, #162, #164, #166, #183, #184, #186, #187, #193, #197, #200, #204, #207, #208, #211, #215, #217 | Another Opus worker, with its own calculator |
+| Rental depreciation (#169) and benefits (#171) | Another Codex worker |
+
+Each of these reviewers also compared returns that do not use the new part with the version before it.
+
+Small fixes to earlier parts (#145, #156, #180, #189) and a faster line lookup (#194) were each approved by an agent that did not write them.
+
 Four earlier parts (#78, #79, #80 and #84) were checked by Codex only. Gemini's review of #79 failed because of connection problems, and it had not posted a verdict on #78 when this was written.
 
 Where Codex both built and checked a part, the checker was a separate worker that had not worked on that part.
@@ -226,16 +268,15 @@ Commercial tax software may round some steps differently, so a difference of a c
 - anyone who did not live in Saskatchewan all year, or did not live there on December 31, 2024
 - any tax year except 2025
 - anyone who owes alternative minimum tax, or has some left over from an earlier year
-- employment in Quebec or outside Canada, and other foreign income
+- employment in Quebec or outside Canada, foreign pensions and foreign business or rental income
 - a death, a new separation or a bankruptcy in 2025
-- a child with a disability or long-term infirmity (being built, #139), and other dependants such as an adult child or a parent
-- a business with partners, more than one business, farming or fishing
-- a business or rental loss that may carry to another year, and losses from other years
-- capital gains on real estate or private shares
+- a business with partners, more than one business or farm, or fishing
+- a business or rental loss that may carry to another year
+- the sale of a home or other real estate (being built, #224), a rental with a co-owner (being built, #225), and most private shares
 - attendant care and care home costs
 - multigenerational renovation costs from 2023
 
-**It leaves these out and says so:** depreciation (capital cost allowance), vehicle costs of a business (being built, #136), the Saskatchewan active families benefit, the GST/HST credit and the Canada child benefit.
+**It leaves out** the Saskatchewan active families benefit. The Canada child benefit and the groceries benefit (the new name of the GST/HST credit) are shown as separate estimates, outside the tax result.
 
 The [coverage table](../README.md) lists what each part covers and refuses. The remaining federal and Saskatchewan lines are in `docs/federal-coverage-2025.md` and `docs/saskatchewan-coverage-2025.md`.
 
