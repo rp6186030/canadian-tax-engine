@@ -24,6 +24,8 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
       'If they did not file, use what they would have reported. Include worldwide income if they were temporarily abroad but still resident in Canada.',
       'Enter "0.00" for zero. If unsure, check their return or ask the CRA before continuing.',
     ].join('\n'),
+    rdspIncome: 'Enter your partner’s 2025 registered disability savings plan (RDSP) income from line 12500. Leave it in their net income on line 23600 too.',
+    rdspRepayment: 'Enter only the RDSP income repayment included on your partner’s 2025 line 23200. Leave either RDSP box blank if none. If unsure, check their return or ask the CRA.',
     claimPartnerAmount: [
       'Do you want to claim the spouse or common-law partner amount?',
       '- Check lines 30300 and 58120 if their net income was below $21,440.',
@@ -54,9 +56,9 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
 test('T1 row 107 differs from row 111. D1 column 2 needs both repayments and both income amounts', () => {
   expect(QUESTIONS.medicalExpensesForOthers.ask).toBe('Are you claiming medical expenses for another dependant outside the line 33199 conditions, including attendant or facility care or a special 24-month period after a death? Answer no for expenses covered by line 33099 or the line 33199 questions, or if you have no claim. Answer yes if unsure.');
   expect(QUESTIONS.partnerMedicalAdjustments.ask.split('\n')).toEqual([
-    'Did your partner have either of these amounts in 2025? Answer yes if you are unsure. Answer no if you had no partner.',
-    '- Universal child care benefit income or repayments on line 11700 or 21300.',
-    '- Registered disability savings plan income on line 12500 or a repayment included on line 23200.',
+    'Does either statement apply to your partner for 2025? Answer yes if you are unsure. Answer no if neither applies or you had no partner.',
+    '- They had universal child care benefit income or repayments on line 11700 or 21300.',
+    '- You do not know their registered disability savings plan income on line 12500 or the repayment included on line 23200.',
   ]);
 });
 

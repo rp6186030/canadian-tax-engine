@@ -17,6 +17,8 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // #237: 12500 and RDSP repayments on 23200 enter signed row 1 through 23400.
+  // Neither is a film or resource deduction. Withholding on 43700 comes after tax.
   // #184: 21500 enters row 55 and changes signed income at row 1, credits at
   // rows 98–99 and ordinary tax in Part 2. The 45200 supplement stays outside T691.
   // #171: CCB, CDB and CGEB only read completed returns. No T691 row changes.
@@ -96,7 +98,7 @@ export const T691_T1_LINES = {
   '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
   // OAS and CPP enter row 1 via 23400, 23500 and 25700. The age credit reaches
   // row 98 via 33800. OAS recovery is neither film nor resource costs. See docs/seniors-2025.md.
-  '23200': 'used', // Part 1 row 2 and Part 9 row 1: only the OAS recovery is excluded
+  '23200': 'used', // Part 1 row 2 and Part 9 row 1: exclude only OAS recovery and RDSP income repayment
   '22400': 'stops', // Part 9, row 14
   '25600': 'stops', // row 17
   // #224: 13800 and 15800 enter 19700 before rows 15 and 21. No separate
@@ -167,11 +169,12 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const stops = Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'stops' && written(line) !== undefined);
   const recovery = written('23200');
   if (recovery) {
-    const [source] = recovery.basis;
     const feeds = draft.fed('23200');
-    if (recovery.basis.length !== 1 || source?.kind !== 'input' || source.name !== 't4aOas.box20'
-      || feeds.length !== 1 || feeds[0]?.input !== source.name || feeds[0].amount !== draft.get('T1', '23200').amount) {
-      throw new Error('Form T691: the minimum tax check does not yet handle T1 line 23200 outside T4A(OAS) box 20.');
+    const allowed = new Set(['t4aOas.box20', 'rdspRepayment.amount']);
+    if (!feeds.length || feeds.length !== recovery.basis.length || recovery.basis.some((source, i) =>
+      source.kind !== 'input' || !allowed.delete(source.name) || feeds[i]?.input !== source.name)
+      || add(...feeds.map(feed => feed.amount)) !== draft.get('T1', '23200').amount) {
+      throw new Error('Form T691: the minimum tax check does not yet handle T1 line 23200 outside T4A(OAS) box 20 and RDSP income repayments.');
     }
   }
   if (stops.length > 0) {

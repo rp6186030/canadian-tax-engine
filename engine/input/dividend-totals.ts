@@ -53,6 +53,9 @@ function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
 }
 
 export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
+  if (BigInt(input.rdspRepayment?.amount ?? ZERO) + BigInt(input.t4aOas?.box20 ?? ZERO) > LIMIT) {
+    return tooLarge('rdspRepayment.amount');
+  }
   // Schedule 5 lines 51090, 51100 and 30425 are bounded credits. The partner’s
   // and dependant’s net incomes only reduce these claims and never enter 15000.
   // Check 32400 and D1 row 4 separately, after each row 3 floor.
@@ -215,8 +218,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     const problem = sumProblem(wages) ?? sumProblem(amounts);
     if (problem) return problem;
   }
+  const rdsp = input.t4aSlips.map((slip, i) => ({ field: `t4aSlips[${i}].box131`, amount: BigInt(slip.box131 ?? ZERO) }));
   const otherIncome: Entry[] = [
-    ...wages, ...pensions, ...foreign,
+    ...wages, ...pensions, ...foreign, ...rdsp,
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
     ...INTEREST_FIELDS.map(key => ({ field: `otherInterest.${key}`, amount: BigInt(input.otherInterest?.[key] ?? ZERO) })),
   ];
@@ -271,7 +275,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
-  if (joint || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  if (rdsp.some(box => box.amount) || joint || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const property = homeSaleRows(input.homeSales, file).reduce((n, line) => n + BigInt(line.amount), 0n);
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), property);

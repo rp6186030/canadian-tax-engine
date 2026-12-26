@@ -7,7 +7,7 @@ import { seniorBirthYear } from './seniors';
 
 export const OTHER_BOXES = [
   'Does this T4A show any other amount? Answer yes if you are unsure.',
-  '- Enter only boxes 016, 018, 020, 022, 024, 028, 042, 048, 105, 116, 124 and 130.',
+  '- Enter only boxes 016, 018, 020, 022, 024, 028, 042, 048, 105, 116, 124, 130 and 131.',
   '- Ignore box 030 if all of it is a farm patronage dividend you already included on line 9605.',
   '- Ignore boxes 108, 158, 180 and 190. Box 018 already includes them.',
   '- Ignore boxes 111 and 115. Box 024 already includes them.',
@@ -41,7 +41,7 @@ export const BOX018_QUESTION = [
 
 const plans = ['yes', 'no', 'unsure'] as const;
 const pensionBoxes = ['box016', 'box018', 'box024'] as const;
-const boxes = [...pensionBoxes, 'box020', 'box022', 'box028', 'box042', 'box048', 'box105', 'box116', 'box124', 'box130'] as const;
+const boxes = [...pensionBoxes, 'box020', 'box022', 'box028', 'box042', 'box048', 'box105', 'box116', 'box124', 'box130', 'box131'] as const;
 type Slip = Readonly<Record<typeof boxes[number], Cents | null>> & {
   readonly hasOtherBoxes: boolean;
   readonly box018Plan: typeof plans[number] | null;
@@ -90,9 +90,9 @@ export const t4aSlips: Section<readonly Slip[]> = {
     return reasons;
   }),
   warnings: () => [],
-  feeds: (slips, path) => slips.flatMap((slip, i) => (['box022', 'box028', 'box042', 'box130'] as const).flatMap(box => {
+  feeds: (slips, path) => slips.flatMap((slip, i) => (['box022', 'box028', 'box042', 'box130', 'box131'] as const).flatMap(box => {
     const amount = slip[box];
-    const line = box === 'box022' ? '43700' : '13000';
+    const line = box === 'box022' ? '43700' : box === 'box131' ? '12500' : '13000';
     return amount === null ? [] : [{ line, amount, input: `${path}[${i}].${box}` }];
   })),
 };
