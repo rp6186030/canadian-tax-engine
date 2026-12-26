@@ -267,7 +267,9 @@ describe('minimum tax (Form T691)', () => {
 
   test('a return already owing minimum tax still owes it when claiming disability', () => {
     const amtSlip = { ...borderlineSlip, box14: '600000.00', box44: '500000.00' };
-    expectMinimumTax(calculateReturn(entries(CLAIM, amtSlip), rateFiles));
+    // 14.5% × (16,129 + 1,471 + 10,138) = 4,022.01. Subtract the full
+    // credit from 17,057.51, and half from (350,000 − 177,882) × 20.5%.
+    expectMinimumTax(calculateReturn(entries(CLAIM, amtSlip), rateFiles), 3327318 - 1303550);
   });
 });
 

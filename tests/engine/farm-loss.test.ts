@@ -242,7 +242,7 @@ test('a loss reduces net income without lowering earnings for CPP, CWB, T778 or 
   expect(checkMinimumTax(b.draft, rates).part1).toMatchObject({ 1: 80000, 8: 0, 52: 300000, 55: 10000, 58: 1000, 62: 20000 });
 });
 
-test('T691 note 4 excludes sole owners. Part 5 line 11 still stops at one cent', () => {
+test('T691 note 4 excludes sole owners. Negative basic federal tax stops the first cent owed', () => {
   // Interest less $5,850 farm loss and 22100 gives zero. Row 98 = half of round(16129 × 14.5%).
   // Row 97 = (half of 22100 less 177882) × 20.5%, $1,169.36 or $1,169.37.
   const extra = (income: string, interestExpenses: string) => ({ ...interest(income),

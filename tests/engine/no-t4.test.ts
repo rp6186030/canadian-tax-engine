@@ -236,7 +236,7 @@ describe('missing employment lines are still calculation errors', () => {
   });
 });
 
-test('minimum tax still refuses a no-T4 return with a large tuition carryforward', () => {
+test('negative Part 2 line 7 stops a no-T4 return with a large tuition carryforward', () => {
   // T1: 58,399.85 + (1,000,000 - 253,414) x 33% = 304,773.23 before credits.
   // Schedule 11 uses enough of the carryforward to eliminate ordinary federal tax.
   // T691: (1,000,000 - 177,882) x 20.5% = 168,534.19. Only half the

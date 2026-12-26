@@ -4,7 +4,7 @@ import type { TaxReturn } from '../../engine/return';
 
 // The case supplies the excess from the form. Part 6 transfers the full net
 // minimum to T1, not just this excess. SK428 halves the gross difference.
-export function expectMinimumTax(answer: TaxReturn, excess?: number) {
+export function expectMinimumTax(answer: TaxReturn, excess: number) {
   if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
   const { result } = answer;
   const row = (n: number, line: string) => moneyAt(result, { form: 'T691', part: 'Part ' + n, line });
@@ -23,8 +23,8 @@ export function expectMinimumTax(answer: TaxReturn, excess?: number) {
     const printed = result.lines.find(r => r.ref.form === ref.form && r.ref.line === n && r.ref.part === ref.part);
     expect(printed).toEqual(from && { ref, label, value: from.value, working: 'T1 line ' + source, basis: [{ kind: 'line', ref: from.ref }] });
   }
-  expect(row(5, '11')).toBeGreaterThan(0);
-  if (excess !== undefined) expect(row(5, '11')).toBe(excess);
+  expect(excess).toBeGreaterThan(0);
+  expect(row(5, '11')).toBe(excess);
   expect(row(6, '14')).toBe(row(5, '3'));
   expect(t1('41700')).toBe(row(3, '15') + row(5, '11'));
   expect(t1('41700')).toBe(row(6, '14'));

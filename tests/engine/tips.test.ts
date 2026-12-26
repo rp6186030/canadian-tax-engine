@@ -369,7 +369,7 @@ describe('Form T691 minimum tax', () => {
     expect(result.owed).toBe(false);
   });
 
-  test('positive minimum tax is refused on a tips-only return', () => {
+  test('negative Part 2 line 7 stops a tips-only return owing minimum tax', () => {
     // T1 page 5: $58,399.85 + ($1,000,000 - $253,414) × 33% = $304,773.23.
     // Schedule 11 uses the tuition carryforward to eliminate ordinary federal tax.
     // T691 Part 1 row 97: ($1,000,000 - $177,882) × 20.5% = $168,534.19.

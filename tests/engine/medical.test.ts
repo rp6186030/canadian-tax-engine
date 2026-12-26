@@ -171,7 +171,8 @@ describe('refusals and privacy', () => {
     // $6,166 raises 33800 by $894.07; half enters row 98, still far below gross AMT.
     const raw = entries('600000.00', { medicalExpenses: claim('9000.00') });
     const answer = calculateReturn({ ...raw, t4Slips: [{ ...raw.t4Slips[0], box44: '500000.00' }] }, files);
-    expectMinimumTax(answer);
+    // Subtract 3,446.07 from 17,057.51 and 1,723.04 from 35,284.19.
+    expectMinimumTax(answer, 3356115 - 1361144);
   });
   test('residence and medical expenses for others remain blocked', () => {
     expect(checkInput(entries('10000.00', { residentOfSaskatchewanAllYear: false })).status).toBe('unsupported');

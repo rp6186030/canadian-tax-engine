@@ -324,7 +324,7 @@ test('oversized family, advance and credit totals are field errors', () => {
 // (450,000 - 177,882) × 20.5% = 55,784.19. Less half of (16,129 + 1,471)
 // × 14.5% leaves 54,508.19. Part 3 regular tax is zero, so Part 5 line 11
 // stays positive even with a 3,656 benefit and a 500 advance.
-test.each([zero, '500.00'])('minimum tax still stops a family claim with %s advances', advancedBasic => {
+test.each([zero, '500.00'])('negative basic federal tax stops a family claim with %s advances', advancedBasic => {
   expectNegativeBasic(run('1000000.00', { ...both, advancedBasic }, { otherDues: { amount: '1100000.00', meetsConditions: true } }));
 });
 

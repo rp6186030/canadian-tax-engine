@@ -498,9 +498,10 @@ describe('other forms', () => {
   test('T691 applies to a senior with a large capital gain, even with OAS recovery', () => {
     // 500,000 gain, taxable half 250,000. OAS 9,000 - 500 recovered is fully repaid.
     // Part 1 row 93 = 500,000. 20.5% of 322,118 before row 98 exceeds even
-    // regular gross tax of 36,495.57 + 29% x 72,118 by more than the credit adjustment.
+    // regular gross tax of 36,495.57 + 29% x 72,118. D1 line 30000 gives
+    // 16,129 − 1,591 × 72,118 / 75,532 = 14,609.91. Credit 2,118.44.
     expectMinimumTax(run({ t4aOas: oas({ box18: '9000.00', box20: '500.00' }),
-      t5Slips: [{ box18: '500000.00', hasOtherBoxesOrCodes: false }] }));
+      t5Slips: [{ box18: '500000.00', hasOtherBoxesOrCodes: false }] }), 6497497 - 5529135);
   });
 });
 

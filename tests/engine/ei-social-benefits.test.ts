@@ -276,8 +276,9 @@ describe('several 30% T4Es at line 23400', () => {
     // 579,700 + 300 - 500,000 dues = 80,000 on 23400 and 26000. T691 Part 1
     // adds back half the dues. 20.5% of (330,000 - 177,882) exceeds even
     // regular tax before credits (8,319.38 + 20.5% of 22,625), so Part 5 line 11 > 0.
+    // Subtract 1,169.36 and 2,338.71 respectively.
     expectMinimumTax(run({ t4eSlips: [first, second], otherInterest: interest('579700.00'),
-      otherDues: { amount: '500000.00', meetsConditions: true } }));
+      otherDues: { amount: '500000.00', meetsConditions: true } }), 3001483 - 1061880);
   });
 });
 

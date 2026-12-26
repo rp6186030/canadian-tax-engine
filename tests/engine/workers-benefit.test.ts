@@ -472,7 +472,7 @@ describe('plain questions checked sentence by sentence', () => {
   });
 });
 
-describe('minimum tax is still refused', () => {
+describe('minimum tax with negative Part 2 line 7', () => {
   // T691 row 1 = -100,000; dues add-back 550,000 -> row 82 = 450,000. Row 95 = 272,118.
   // Row 97 = 55,784.19; row 98 = 1,276; row 103 = 54,508.19. Regular tax is zero, so AMT is owed.
   // CWB would otherwise be 1,633 + 843, but neither refundable credit nor advances changes T691.
