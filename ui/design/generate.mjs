@@ -74,11 +74,11 @@ function add(screen, id, value) {
     (prompts[screen] ??= {})[id] = text;
   }
 }
-const land=modules.farmLandQuestions;
-add('farmLandSales','farmLandQuestions',land.farmLandQuestions);
-add('farmLandSales','deductionQuestions',land.deductionQuestions);
-add('farmLandSales','farmLandConditions',land.farmLandConditions(false));
-add('farmLandSales','farmLandLoss',land.farmLandConditions(true).slice(land.farmLandConditions(false).length).trim());
+const land = modules.farmLandQuestions;
+add('farmLandSales', 'farmLandQuestions', land.farmLandQuestions);
+add('farmLandSales', 'deductionQuestions', land.deductionQuestions);
+add('farmLandSales', 'farmLandConditions', land.farmLandConditions(false));
+add('farmLandSales', 'farmLandLoss', land.farmLandConditions(true));
 const screens = {
   homeSaleQuestions: 'homeSales',
   jointInvestments: 'jointInvestmentConditions',
@@ -150,6 +150,7 @@ for (const kind of fields.selfEmployment.kind)
         goodsSold: filled(s.goodsKeys),
         homeOffice: filled(s.homeKeys),
         otherIncome: 1,
+        t4aReportedEarlier: 1,
       },
       [{ box020: 1, box048: 1 }],
     ),
@@ -408,16 +409,50 @@ for (const extra of [0, 1])
       personalPortion: 1,
     }),
   );
+// Generate the union of checks with and without a sale. Removing a feature
+// from the helper input tells us exactly which lines require that feature.
+const classRules = new Map();
+function classCopy(page, key, rows, options) {
+  const helper =
+    page === 'rentalIncome' ? cca.rentalCcaConditionsQuestion : modules[page][page + 'ConditionsQuestion'];
+  const copy = (classes, opts = options) => helper({ ...opts, classes });
+  const full = copy(rows);
+  add(page, key, full);
+  const rules = new Map();
+  const without = (trigger, transform, opts = options) => {
+    const subset = copy(rows.map(transform).filter(Boolean), opts).split('\n');
+    for (const line of full.split('\n').slice(1)) if (!subset.includes(line)) rules.set(line, trigger);
+  };
+  const sold = (row) => row.sales || row.dispositions?.length;
+  if (rows.some(sold)) without('retained', (row) => sold(row) && row);
+  without('opening', (row) => ({ ...row, openingUcc: 0 }));
+  without('purchase', (row) => ({ ...row, additions: 0 }));
+  if (page === 'rentalIncome') {
+    without('buildingPurchase', (row) => (cca.equipment(row) ? row : { ...row, additions: 0 }));
+    without('equipmentPurchase', (row) => (cca.equipment(row) ? { ...row, additions: 0 } : row));
+    without('equipment', (row) => !cca.equipment(row) && row);
+    without('buildingClaim', (row) => ({ ...row, claim: 0 }));
+    without('land', (row) => row, { ...options, landAdditions: 0 });
+    if (rows.some(sold))
+      without('soldPurchase', (row) =>
+        sold(row) ? { ...row, sales: { ...row.sales, hasPropertyAtYearEnd: true } } : row,
+      );
+  } else {
+    for (const number of ['8', '12', '50'])
+      without('purchase' + number, (row) => (row.class === number ? { ...row, additions: 0 } : row));
+    if (page === 'farmCca') without('empty', (row) => ({ ...row, hasPropertyAtYearEnd: true }));
+  }
+
+  classRules.set(key, rules);
+}
 for (const coOwned of [true, false])
   for (const sale of [true, false]) {
-    const rows = classes(numbers).map(({ sales, ...row }) =>
-      sale ? { ...row, sales: { dispositions: [{}] } } : row,
-    );
-    add(
-      'rentalIncome',
-      'rentalCcaConditionsQuestion.' + coOwned + '.' + sale,
-      cca.rentalCcaConditionsQuestion({ classes: rows, coOwned, landAdditions: 1 }),
-    );
+    const rows = classes(numbers);
+    if (sale) rows.push({ ...rows[0], sales: { dispositions: [{}], hasPropertyAtYearEnd: false } });
+    classCopy('rentalIncome', 'rentalCcaConditionsQuestion.' + coOwned + '.' + sale, rows, {
+      coOwned,
+      landAdditions: 1,
+    });
   }
 const home = modules.homeSaleQuestions,
   agri = modules.agriPrograms;
@@ -480,10 +515,11 @@ for (const page of ['farmCca', 'businessCca'])
     for (const sale of [true, false]) {
       const rows = classes(fields[page].classes.repeat.class);
       if (sale) rows[0].dispositions = [{ proceeds: 1 }];
-      add(
+      classCopy(
         page,
         page + 'ConditionsQuestion.' + (days === 365 ? 'full' : 'partial') + (sale ? '.sale' : ''),
-        modules[page][page + 'ConditionsQuestion']({ days, classes: rows }),
+        rows,
+        { days },
       );
     }
 const farmGroups = farmCopy(modules.farming, fields.farming, add);
@@ -545,23 +581,68 @@ const employmentCosts = Object.fromEntries(
   modules.employmentExpenses.EMPLOYMENT_EXPENSE_GROUPS.map((g) => [g.title, g.keys]),
 );
 const rentalRules = rentalTriggers(r);
+// Ask the same wording helper with one cost at a time. If two costs
+// introduce the same line it remains one check with two possible triggers.
+const businessRules = new Map();
+for (const kind of fields.selfEmployment.kind) {
+  const lines = (extra = {}, slips = []) =>
+    s.selfEmploymentConditionsQuestion({ kind, expenses: {}, ...extra }, slips).split('\n');
+  const basic = lines();
+  const record = (key, extra, slips) => {
+    for (const line of lines(extra, slips))
+      if (!basic.includes(line)) {
+        const triggers = businessRules.get(line) ?? new Set();
+        triggers.add(key);
+        businessRules.set(line, triggers);
+      }
+  };
+  for (const [group, keys] of Object.entries({
+    goodsSold: s.goodsKeys,
+    expenses: s.costKeys,
+    homeOffice: s.homeKeys,
+  }))
+    for (const k of keys) record(group + '.' + k, { [group]: { [k]: 1 } });
+  for (const k of ['otherIncome', 't4aReportedEarlier']) record(k, { [k]: 1 });
+  record('box048', {}, [{ box048: 1 }]);
+  for (const method of ['cash', 'accrual'])
+    record('box020.' + method, { commissionMethod: method }, [{ box020: 1 }]);
+}
 const confirmations = {};
 for (const [page, set] of Object.entries(prompts))
   for (const [key, text] of Object.entries(set)) {
-    const plan = confirmation(key, text, rentalRules, agriRules);
+    const plan = confirmation(key, text, rentalRules, agriRules, businessRules, classRules.get(key));
     if (plan) (confirmations[page] ??= {})[key] = plan;
   }
-const parcel={path:'farmLandSales',yearAcquired:2020,qualified:'unsure',use:'unsure',meetsConditions:false};
-const pension={country:'USA',kind:'socialSecurity',amount:1,meetsConditions:true,longTerm:null};
-const newStops=[
- ...modules.farmLandSales.farmLandSales.reasons([parcel]),
- ...['unsure',null].flatMap(history=>modules.farmLandSales.capitalGainsDeduction.reasons({history,claimed:null,meetsConditions:false},'capitalGainsDeduction')),
- ...modules.foreignPensions.foreignPensions.reasons([pension,{...pension,meetsConditions:false},{...pension,kind:'other',exemptAmount:null}],'foreignPensions'),
- ...modules.foreignPensions.foreignPensionReasons({foreignPensions:[{...pension,kind:'other',exemptAmount:0,sourceExempt:null}],t3Slips:[],t5Slips:[],foreignIncome:[{country:'USA',taxPaid:1}]})
+const parcel = {
+  path: 'farmLandSales',
+  yearAcquired: 2020,
+  qualified: 'unsure',
+  use: 'unsure',
+  meetsConditions: false,
+};
+const pension = { country: 'USA', kind: 'socialSecurity', amount: 1, meetsConditions: true, longTerm: null };
+const newStops = [
+  ...modules.farmLandSales.farmLandSales.reasons([parcel]),
+  ...['unsure', null].flatMap((history) =>
+    modules.farmLandSales.capitalGainsDeduction.reasons(
+      { history, claimed: null, meetsConditions: false },
+      'capitalGainsDeduction',
+    ),
+  ),
+  ...modules.foreignPensions.foreignPensions.reasons(
+    [pension, { ...pension, meetsConditions: false }, { ...pension, kind: 'other', exemptAmount: null }],
+    'foreignPensions',
+  ),
+  ...modules.foreignPensions.foreignPensionReasons({
+    foreignPensions: [{ ...pension, kind: 'other', exemptAmount: 0, sourceExempt: null }],
+    t3Slips: [],
+    t5Slips: [],
+    foreignIncome: [{ country: 'USA', taxPaid: 1 }],
+  }),
 ];
 const data = {
-  entryStops:Object.fromEntries(newStops.map(r=>[r.code,r.message])),
-  earlierGains:modules.farmLandSales.earlierGains,
+  entryStops: Object.fromEntries(newStops.map((r) => [r.code, r.message])),
+  earlierGains: modules.farmLandSales.earlierGains,
   confirmations,
   programRows,
   employmentCosts,
@@ -609,12 +690,17 @@ output(
 );
 const rows = [];
 const row = (id, screen, when) => {
- if(/^(capitalGainsDeduction|deductionQuestions)(\.|$)/.test(id)){
- screen=/\.(claimed|meetsConditions)$/.test(id)?'Farm land · The claim':'Farm land · Earlier deductions';
- if(id==='capitalGainsDeduction'){screen='Farm land · The claim';when='Qualified farm land'}
- }
- if(/^(farmLandQuestions|farmLandSales)\.(use|qualified)$/.test(id))screen='Farm land · How the land was used';
- rows.push('| `' + id + '` | ' + screen + ' | ' + when + ' |');};
+  if (/^(capitalGainsDeduction|deductionQuestions)(\.|$)/.test(id)) {
+    screen = /\.(claimed|meetsConditions)$/.test(id) ? 'Farm land · The claim' : 'Farm land · Earlier deductions';
+    if (id === 'capitalGainsDeduction') {
+      screen = 'Farm land · The claim';
+      when = 'Qualified farm land';
+    }
+  }
+  if (/^(farmLandQuestions|farmLandSales)\.(use|qualified)$/.test(id))
+    screen = 'Farm land · How the land was used';
+  rows.push('| `' + id + '` | ' + screen + ' | ' + when + ' |');
+};
 const when = (id) =>
   id === 'about'
     ? 'Before the picker'
@@ -649,14 +735,17 @@ for (const id of [
 ])
   row(id, titles.about, id === 'taxYear' ? 'Fixed at 2025' : 'Before the picker');
 function trigger(page, key, path = key) {
- if(page==='foreignPensions'){
- if(key.endsWith('.longTerm'))return 'U.S. Social Security only';
- if(key.endsWith('.sourceExempt'))return 'Other pension with a taxable part and foreign tax on income from the same country';
- if(key.endsWith('.exemptAmount'))return 'Pensions other than U.S. Social Security';
- return 'Each foreign pension';
- }
- if(page==='capitalGainsDeduction'||key.startsWith('deductionQuestions.'))return /history$|claimed$|meetsConditions$/.test(key)?'Qualified farm land':'Yes to earlier amounts';
- if(page==='farmLandSales')return key==='farmLandLoss'?'When a parcel was sold at a loss':'Each parcel sold';
+  if (page === 'foreignPensions') {
+    if (key.endsWith('.longTerm')) return 'U.S. Social Security only';
+    if (key.endsWith('.sourceExempt'))
+      return 'Other pension with a taxable part and foreign tax on income from the same country';
+    if (key.endsWith('.exemptAmount')) return 'Pensions other than U.S. Social Security';
+    return 'Each foreign pension';
+  }
+  if (page === 'capitalGainsDeduction' || key.startsWith('deductionQuestions.'))
+    return /history$|claimed$|meetsConditions$/.test(key) ? 'Qualified farm land' : 'Yes to earlier amounts';
+  if (page === 'farmLandSales')
+    return key === 'farmLandLoss' ? 'When a parcel was sold at a loss' : 'Each parcel sold';
   if (key.startsWith('lateT4aConditionsQuestion')) return 'Prior-year T4A payment only, no current activity';
   if (key.startsWith('agriConditions.') || key === 'agriHelp') return 'AgriStability or AgriInvest · T1163';
   if (key === 'farmLossQuestion' || key === '.lossType') return 'Farm loss classification';
@@ -825,7 +914,7 @@ for (const [group, sets] of Object.entries(programRows))
   for (const [name, rows] of Object.entries(sets))
     for (const [code] of rows)
       row('T1163.' + group + '.' + code, titles.farming, 'AgriStability or AgriInvest · ' + name);
-mapFields('capitalGainsDeduction',fields.capitalGainsDeduction);
+mapFields('capitalGainsDeduction', fields.capitalGainsDeduction);
 for (const page of Object.keys(titles).slice(1)) mapFields(page, fields[page]);
 row(
   'medicalExpenses.wageLossPlanIncome',

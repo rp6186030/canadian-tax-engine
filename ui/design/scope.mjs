@@ -38,7 +38,11 @@ const rules = [
   ['Plan repayments', 'rrspRepayments', 'hbpLlpRepaymentDetails'],
   ['Investment income', 'investments', 'otherInvestmentIncome interestFromPrivateDebtor familyTransferInterest'],
   ['Partnerships', 'extraSavings', 'limitedPartnership'],
-  ['Foreign amounts', 'foreignIncome foreignPensions foreignBoxes extraSavings', 'foreignIncomeTax foreignPropertyReporting'],
+  [
+    'Foreign amounts',
+    'foreignIncome foreignPensions foreignBoxes extraSavings',
+    'foreignIncomeTax foreignPropertyReporting',
+  ],
   ['Dividends', 'dividendIncome extraSavings', 'dividends dividendType sharedDividends'],
   [
     'Dividends from family or business',

@@ -962,6 +962,12 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `dividendsWithoutSlip.joint` | Dividends without a slip | Joint investments and the corresponding slip or amount |
 | `dividendsWithoutSlip.eligible` | Dividends without a slip | Savings and investments selection |
 | `dividendsWithoutSlip.other` | Dividends without a slip | Savings and investments selection |
+| `foreignIncome.repeat.joint` | Foreign income and tax | Joint investments and the corresponding slip or amount |
+| `foreignIncome.repeat.country` | Foreign income and tax | Savings and investments selection |
+| `foreignIncome.repeat.interest` | Foreign income and tax | Savings and investments selection |
+| `foreignIncome.repeat.dividends` | Foreign income and tax | Savings and investments selection |
+| `foreignIncome.repeat.taxPaid` | Foreign income and tax | Savings and investments selection |
+| `foreignIncome.repeat.treatyExempt` | Foreign income and tax | Savings and investments selection |
 | `foreignPensions.repeat.country` | Foreign pensions and U.S. Social Security | Each foreign pension |
 | `foreignPensions.repeat.kind` | Foreign pensions and U.S. Social Security | Each foreign pension |
 | `foreignPensions.repeat.amount` | Foreign pensions and U.S. Social Security | Each foreign pension |
@@ -969,12 +975,6 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `foreignPensions.repeat.longTerm` | Foreign pensions and U.S. Social Security | U.S. Social Security only |
 | `foreignPensions.repeat.exemptAmount` | Foreign pensions and U.S. Social Security | Pensions other than U.S. Social Security |
 | `foreignPensions.repeat.sourceExempt` | Foreign pensions and U.S. Social Security | Other pension with a taxable part and foreign tax on income from the same country |
-| `foreignIncome.repeat.joint` | Foreign income and tax | Joint investments and the corresponding slip or amount |
-| `foreignIncome.repeat.country` | Foreign income and tax | Savings and investments selection |
-| `foreignIncome.repeat.interest` | Foreign income and tax | Savings and investments selection |
-| `foreignIncome.repeat.dividends` | Foreign income and tax | Savings and investments selection |
-| `foreignIncome.repeat.taxPaid` | Foreign income and tax | Savings and investments selection |
-| `foreignIncome.repeat.treatyExempt` | Foreign income and tax | Savings and investments selection |
 | `investmentExpenses.carryingCharges` | Investment expenses | Savings and investments selection |
 | `investmentExpenses.interestExpenses` | Investment expenses | Savings and investments selection |
 | `investmentExpenses.otherExpenses` | Investment expenses | Savings and investments selection |

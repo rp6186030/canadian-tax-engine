@@ -128,9 +128,13 @@ function reset(index) {
     [lastYear]: false,
     ...sample.input,
   });
-  if(sample.input.capitalGainsDeduction)values['capitalGainsDeduction.history']=sample.input.capitalGainsDeduction.history?'yes':'no';
- sample.input.foreignPensions?.forEach((p,i)=>{for(const k of ['longTerm','sourceExempt'])if(k in p)values['foreignPensions.'+i+'.'+k]=p[k]===null?'unsure':p[k]?'yes':'no'});
- sample.input.homeSales?.forEach(
+  if (sample.input.capitalGainsDeduction)
+    values['capitalGainsDeduction.history'] = sample.input.capitalGainsDeduction.history ? 'yes' : 'no';
+  sample.input.foreignPensions?.forEach((p, i) => {
+    for (const k of ['longTerm', 'sourceExempt'])
+      if (k in p) values['foreignPensions.' + i + '.' + k] = p[k] === null ? 'unsure' : p[k] ? 'yes' : 'no';
+  });
+  sample.input.homeSales?.forEach(
     (sale, i) => (values['transfer.homeSales.' + i] = String(!!sale.spouseTransfer)),
   );
   for (const id of entries) if (sample.input[id] && counts[id] !== 0) selected.add(id);
@@ -147,7 +151,7 @@ const steps = {
 };
 const route = () => ['about', 'pick', ...entries.filter((id) => selected.has(id)), 'scope', 'review', 'result'];
 const names = {
-  socialSecurity:'Social security',
+  socialSecurity: 'Social security',
   investmentLand: 'Investment land',
   personalLand: 'Personal land',
   home: 'Home or cottage',
@@ -233,13 +237,30 @@ function field(path, label, type, text = '') {
   const v = values[path] ?? '',
     err = errors[path];
   const attr = `name="${path}" id="${path}" ${err ? 'aria-invalid="true" aria-describedby="err-' + path + '"' : ''}`;
-  const short=['farmLandSales','foreignPensions'].includes(page);
-  const [lead,...items]=short?[...sentences.segment((text||label).split('\n')[0])].map(s=>s.segment.trim()).concat((text||label).split('\n').slice(1)):points(text||label);
+  const short = ['farmLandSales', 'foreignPensions'].includes(page);
+  const [lead, ...items] = short
+    ? [...sentences.segment((text || label).split('\n')[0])]
+        .map((s) => s.segment.trim())
+        .concat((text || label).split('\n').slice(1))
+    : points(text || label);
   const title = escapeText(lead);
   const notes = guidance(path, items);
   const help =
-    (short||page === 'homeSales' || path === 'scope.minimumTaxExceptions') &&
-    items.length > 1 &&
+    (short ||
+      [
+        'farming',
+        'about',
+        'scope',
+        'dependentChildren',
+        'partner',
+        't4Slips',
+        't4aSlips',
+        't5Slips',
+        'pensionSplit',
+      ].includes(page) ||
+      page === 'homeSales' ||
+      path === 'scope.minimumTaxExceptions') &&
+    items.length > (page === 't4Slips' ? 0 : 1) &&
     (Array.isArray(type) || type === 'boolean')
       ? detail('Read the details', notes)
       : notes;
@@ -291,14 +312,19 @@ function picker() {
                 `<div class="item">${tick(id, title, 'pick', selected.has(id))}${id === 'farming' ? '<small>' + escapeText(prompts.farming.farmIncomeHelp.split('\n')[0]) + '</small>' : id === 'disabilitySupports' ? '<small>' + escapeText(prompts.disabilitySupports['DISABILITY_SUPPORTS_QUESTIONS.paid'].split('\n')[3].slice(2)) + '</small>' : ''}</div>`,
             )
             .join(''),
-          (group === 'Work' && selected.size === 0) || Object.keys(items).some((id) => selected.has(id)),
+          false,
         ),
       )
       .join('') +
-    '</div><h2>Anything else?</h2><p>These topics add questions to check whether we can give an estimate.</p>' +
-    Object.entries(topics)
-      .map(([key, title]) => tick(key, title, 'topic'))
-      .join('') +
+    '</div>' +
+    detail(
+      'Other income, claims and special taxes',
+      '<p>These topics add questions to check whether we can give an estimate.</p>' +
+        Object.entries(topics)
+          .map(([key, title]) => tick(key, title, 'topic'))
+          .join(''),
+      Object.keys(topics).some((k) => values[k] === 'true'),
+    ) +
     '<div class="notice">' +
     tick('pickedAll', 'I’ve selected all my slips and situations, including any I’m unsure about.') +
     '</div>'
@@ -325,7 +351,9 @@ function updatePicker() {
     if (search && !group.hidden) group.open = true;
   }
   document.querySelector('#picked').textContent = app.querySelector('#list details:not([hidden])')
-    ? selected.size + ' selected'
+    ? selected.size +
+      ' selected' +
+      (selected.size ? ' · ' + [...selected].map((id) => titles[id]).join(' · ') : '')
     : 'No matches. Try another search.';
 }
 const aliases = {
@@ -371,7 +399,8 @@ function promptFor(path) {
     const fixed =
       set[name + 'ConditionsQuestion.' + examples.indexOf(sample) + '.example'] ||
       set[name + 'ConditionsQuestion.example'];
-    if (fixed && name !== 'rentalIncome' && !values[page + '.earlierOnly']) return fixed;
+    if (fixed && !['rentalIncome', 'selfEmployment'].includes(name) && !values[page + '.earlierOnly'])
+      return fixed;
   }
   if (page === 'rentalIncome' && k === 'meetsConditions') {
     const prefix = path.slice(0, -k.length);
@@ -676,7 +705,7 @@ function renderFields(path, type) {
         'boolean',
       )
     );
-  if (path.endsWith('.dispositions') && page !== 'capitalGains') return dispositionCards(path);
+
   if (path === 'rentalIncome.additionalProperties')
     return cards(path, 'Rental group', (at) => renderFields(at, type.repeat));
   if (path === 'jointInvestmentConditions')
@@ -773,21 +802,49 @@ function renderFields(path, type) {
 function entry() {
   used.clear();
   conditions.length = 0;
+  if (page === 'rentalIncome') return heading(titles[page]) + rentalSteps();
+  if (page === 'selfEmployment') return heading(titles[page]) + businessSteps();
+  if (['businessCca', 'farmCca'].includes(page)) return heading(titles[page]) + equipmentSteps(page);
+  if (page === 't5Slips') return heading(titles[page]) + t5Steps();
+  if (page === 'benefits') {
+    const grouped = (title, keys) => panel(title, rowsFor(page, fields[page], keys));
+    return (
+      heading(titles[page]) +
+      grouped('Your household', ['stable']) +
+      grouped('Child benefit', ['ccb']) +
+      grouped('Groceries benefit', ['cgeb']) +
+      grouped('Benefit eligibility', ['newcomerInfo', 'partnerSplitIncome', 'cgebPartner', 'under19Exception']) +
+      benefitChildren()
+    );
+  }
+  if (['businessVehicle', 'pensionSplit', 'investmentExpenses'].includes(page)) {
+    const keys = preview.order[page] || Object.keys(fields[page]);
+    const costs = keys.filter((key) => key !== 'meetsConditions');
+    const body =
+      page === 'businessVehicle'
+        ? panel('Distance and running costs', rowsFor(page, fields[page], costs.slice(0, 7))) +
+          panel('Other vehicle costs', rowsFor(page, fields[page], costs.slice(7)))
+        : panel(titles[page], rowsFor(page, fields[page], costs));
+    const path = page + '.meetsConditions';
+    return (
+      heading(titles[page]) +
+      body +
+      checkPanels(
+        page === 'businessVehicle'
+          ? 'Vehicle conditions'
+          : page === 'pensionSplit'
+            ? 'Splitting conditions'
+            : 'Investment conditions',
+        path,
+        promptFor(path),
+      )
+    );
+  }
   if (claimScreens[page]) return heading(titles[page]) + claimScreens[page]();
   let body = renderFields(page, fields[page]);
   if (page === 'jointInvestmentConditions') return heading(titles[page]) + body;
   if (page === route().find((id) => ['t4aSlips', 't4rifSlips', 't4rspSlips'].includes(id)))
     body += renderFields('pensionFromSpouseDeath', 'boolean');
-  if (page === 't5Slips' && !selected.has('foreignIncome')) {
-    const entered = (box) =>
-      Object.entries(values).some(
-        ([key, v]) => key.startsWith('t5Slips.') && key.endsWith('.' + box) && hasAmount(v),
-      );
-    if (entered('box15') || entered('box16'))
-      body += field('foreignIncomeConditions', '', 'boolean', prompts.foreignIncome.FOREIGN_INCOME_QUESTION);
-    if (entered('box16'))
-      body += field('foreignTaxConditions', '', 'boolean', prompts.foreignIncome.FOREIGN_TAX_QUESTION);
-  }
   const linked = {
     otherDependants: ['otherDependantsConditions'],
     dependentChildren: ['eligibleDependantConditions'],
@@ -896,17 +953,32 @@ function visibleGroups() {
   );
 }
 function scopePage() {
+  const groups = visibleGroups();
+  const pages = [];
+  for (const { title, ids } of groups) {
+    const questions = ids
+      .map((id) =>
+        id === 'selfEmployment' ? businessChecks() : field('scope.' + id, '', 'boolean', checks[id].ask),
+      )
+      .join('');
+    const group =
+      '<section class="scope-group"><h2>' +
+      title +
+      '</h2>' +
+      questions +
+      (ids.length > 1 ? btn('None of these apply to me', 'none:' + ids[0], 'outline') : '') +
+      '</section>';
+    const previous = pages.at(-1);
+    if (previous && previous.size + ids.length <= 3) {
+      previous.body += group;
+      previous.size += ids.length;
+    } else pages.push({ title, body: group, size: ids.length });
+  }
   return (
     heading(
       'Remaining questions',
       'Answer each question or choose “None of these apply to me” for a whole group.',
-    ) +
-    visibleGroups()
-      .map(
-        ({ title, ids }) =>
-          `<section class="scope-group"><h2>${title}</h2>${ids.map((id) => (id === 'selfEmployment' ? businessChecks() : field('scope.' + id, '', 'boolean', checks[id].ask))).join('')}${ids.length > 1 ? btn('None of these apply to me', 'none:' + ids[0], 'outline') : ''}</section>`,
-      )
-      .join('')
+    ) + pages.map(({ title, body }) => panel(title, body.replace('<h2>' + title + '</h2>', ''))).join('')
   );
 }
 function review() {
@@ -937,7 +1009,9 @@ function review() {
                         lastYear,
                         'residentOfSaskatchewanAllYear',
                       ].includes(key)
-                    : key.startsWith(id + '.') || key === id || (id==='farmLandSales'&&key.startsWith('capitalGainsDeduction.'))),
+                    : key.startsWith(id + '.') ||
+                      key === id ||
+                      (id === 'farmLandSales' && key.startsWith('capitalGainsDeduction.'))),
               );
         return `<section><div class="row"><h2>${steps[id]}</h2>${btn('Edit', 'edit:' + id)}</div>${
           id === 'pick'
@@ -1088,7 +1162,7 @@ function draw(focus) {
   (app.querySelector('.mistakes') || app.querySelector('h1')).focus({ preventScroll: true });
 }
 function validate() {
-  const reason = stepStop()||(currentPart>=parts.length-1&&claimStop());
+  const reason = stepStop() || (currentPart >= parts.length - 1 && claimStop());
   if (reason) return reason;
   if (claimScreens[page]) {
     for (const input of app.querySelectorAll('input[type=radio][value=true],select')) {
@@ -1154,6 +1228,7 @@ function validate() {
     for (const { title, ids } of visibleGroups())
       for (const id of ids) {
         const key = 'scope.' + id;
+        if (document.getElementById(key + 'false')?.closest('[data-panel][hidden]')) continue;
         if (!values[key]) {
           errors[key] = 'Answer the question under “' + title + '”.';
           break;
@@ -1162,7 +1237,11 @@ function validate() {
       }
   }
   for (const input of app.querySelectorAll('input[inputmode=decimal]'))
-    if (input.value && !/^-?\d+(\.\d{1,2})?$/.test(input.value))
+    if (
+      !input.closest('[hidden]') &&
+      input.value &&
+      !(input.name.endsWith('.ownershipPercent') ? /^\d+(\.\d{1,6})?$/ : /^-?\d+(\.\d{1,2})?$/).test(input.value)
+    )
       errors[input.id] = 'Check the amount for ' + input.labels[0].innerText.split('\n')[0] + '.';
   for (const [key, value] of Object.entries(values)) {
     if (!key.startsWith(page + '.')) continue;
@@ -1183,8 +1262,8 @@ function validate() {
       return preview.slipStops[page];
   }
 }
-function go(id,last=false) {
- currentPart=last?Infinity:0;
+function go(id, last = false) {
+  currentPart = last ? Infinity : 0;
   page = id;
   errors = {};
   stop = '';
@@ -1203,7 +1282,17 @@ document.addEventListener('click', (event) => {
     app.querySelector('[data-confirm="' + id + '"],[data-go="resume:' + id + '"]')?.focus();
     return;
   }
-  if(op==='pensionHelp'){stop=preview.entryStops.FOREIGN_PENSION_EXEMPTION;draw();return;}
+  if (op === 'loss') {
+    values[id + 'loss'] = String(values[id + 'loss'] !== 'true');
+    draw();
+    app.querySelector('[data-go="loss:' + id + '"]').focus();
+    return;
+  }
+  if (op === 'pensionHelp') {
+    stop = preview.entryStops.FOREIGN_PENSION_EXEMPTION;
+    draw();
+    return;
+  }
   if (op === 'programHelp') {
     stop = preview.programStop;
     draw();
@@ -1225,7 +1314,7 @@ document.addEventListener('click', (event) => {
       document.getElementById('scope.' + key + 'false').checked = true;
     }
     const section = event.target.closest('section');
-    const next = section.nextElementSibling;
+    const next = section.nextElementSibling || app.querySelector('.bottom');
     (next.querySelector('input[type=radio],button[data-go=next]') || event.target).focus();
     next.scrollIntoView({ block: 'start' });
     return;
@@ -1247,7 +1336,12 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (op === 'add' || op === 'remove') {
-    const n = counts[id] ?? (/\.(children|travellers|slips|additionalProperties|dispositions)$/.test(id) ? 0 : 1);
+    const n =
+      counts[id] ??
+      (id === 'rentalIncome.cca.classes' ||
+      /\.(children|travellers|slips|additionalProperties|dispositions)$/.test(id)
+        ? 0
+        : 1);
     counts[id] = n + (op === 'add' ? 1 : -1);
     childrenShown[id] = Math.max(0, counts[id] - 1);
     if (op === 'remove')
@@ -1257,6 +1351,7 @@ document.addEventListener('click', (event) => {
             delete source[key];
     draw();
     const first = app.querySelector('[name^="' + id + '.' + (op === 'add' ? n : n - 2) + '."]');
+    if (!first && parts.length) revealPart(app.querySelector('[data-go="add:' + id + '"]'));
     if (!first) app.querySelector('[data-go="add:' + id + '"]')?.focus();
     if (first) {
       revealPart(first);
@@ -1278,21 +1373,25 @@ document.addEventListener('click', (event) => {
     reset();
     return go('about');
   }
-  if (op === 'retry' || (op === 'back' && stop)) return go(page);
+  if (op === 'retry' || (op === 'back' && stop)) {stop='';return draw();}
   if (op === 'back') {
-    if(parts.length&&currentPart>0)return showPart(currentPart-1,true);
+    if (parts.length && currentPart > 0) return showPart(currentPart - 1, true);
     editing = false;
     if ((page === 'result' && direct) || (page === 'about' && sample)) {
       reset();
       return go('samples');
     }
-    return go(path[i - 1] || '0',true);
+    return go(path[i - 1] || '0', true);
   }
   if (op === 'next') {
     errors = {};
     stop = validate() || '';
     if (stop || Object.keys(errors).length) return draw();
-    if(currentPart<parts.length-1)return showPart(currentPart+1,true);
+    if (parts.length) {
+      const from = currentPart;
+      if (page !== 'scope') draw();
+      if (from < parts.length - 1) return showPart(from + 1, true);
+    }
     if (editing) {
       editing = false;
       return go('review');
@@ -1325,10 +1424,11 @@ app.addEventListener('input', ({ target: t }) => {
   if (t.dataset.confirm || conditions.length) syncConfirmations();
 });
 app.addEventListener('change', ({ target: t }) => {
-  if (t.dataset.confirm && ['benefits','foreignPensions'].includes(page)) return draw(t.id);
+  if (t.dataset.confirm && ['benefits', 'foreignPensions'].includes(page)) return draw(t.id);
   if (
     t.name &&
-    ((page==='foreignPensions'&&/\.(amount|country|exemptAmount)$/.test(t.name))||t.name.startsWith('transfer.') ||
+    ((page === 'foreignPensions' && /\.(amount|country|exemptAmount)$/.test(t.name)) ||
+      t.name.startsWith('transfer.') ||
       (claimScreens[page] && (t.type === 'select-one' || t.type === 'radio')) ||
       (page === 't5Slips' && /\.box1[56]$/.test(t.name)) ||
       /\.(earlierOnly|ownershipPercent|coOwnerExpenses|spousal|type|housingUnit|held365Days|yearAcquired|yearTransferred|joint|hasPropertyAtYearEnd|partMonths|method|commissionMethod|stable|ccb|cgeb|cgebPartner|claimPartnerAmount|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(

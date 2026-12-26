@@ -17,105 +17,110 @@ function holding(path, q) {
 }
 function homeEntry() {
   const p = prompts.homeSales;
-  return cards(
-    'homeSales',
-    'Property',
-    (path) => {
-      const get = (k) => values[path + '.' + k],
-        type = get('type'),
-        home = type === 'home',
-        t = path + '.spouseTransfer',
-        kind = values[t + '.kind'];
-      const base = (k) => p['HOME_SALE_QUESTIONS.' + k];
-      const transfer = home && values['transfer.' + path] === 'true';
-      const variant = kind + '.' + (get('yearAcquired') < '1993' ? 'early' : 'recent') + '.';
-      const q = (k) => (transfer && kind && p[variant + k]) || base(k);
-      let body = field(path + '.type', '', fields.homeSales.repeat.type, base('type'));
-      if (!type) return body;
-      if (home)
-        body += field(
-          'transfer.' + path,
-          'Did a current or former spouse or common-law partner transfer this home or a share to you?',
-          'boolean',
-        );
-      if (transfer)
-        body +=
-          field(t + '.kind', '', fields.homeSales.repeat.spouseTransfer.kind, p['death.recent.kind']) +
-          field(t + '.joint', '', 'boolean', q('joint'));
-      body += field(path + '.yearAcquired', '', 'number', q('yearAcquired'));
-      if (transfer && kind) {
-        body +=
-          field(t + '.yearTransferred', '', 'number', q('yearTransferred')) +
-          field(t + '.rolloverConfirmed', '', 'boolean', q('rolloverConfirmed')) +
-          years(t + '.principalYears', q('principalYears')) +
-          field(t + '.adjustedCostBase', '', 'money', q('carriedCost'));
-        if (kind === 'living') body += field(t + '.gainIsMine', '', 'boolean', q('gainIsMine'));
-      }
-      const first =
-        transfer && values[t + '.joint'] === 'false' ? values[t + '.yearTransferred'] : get('yearAcquired');
-      if (home && first >= '2024') body += holding(path, q);
-      for (const k of ['proceeds', 'adjustedCostBase', 'outlaysAndExpenses'])
-        body += field(path + '.' + k, '', 'money', q(k));
-      if (home)
-        body +=
-          '<h3>Principal residence</h3>' +
-          years(path + '.designatedYears', q('designatedYears')) +
-          whenEntered(
-            () => get('designatedYears') || (transfer && values[t + '.principalYears']),
-            field(
-              path + '.designationConfirmed',
-              '',
-              'boolean',
-              !transfer && get('yearAcquired') < '1993'
-                ? p['designationConditions.early']
-                : q('designationConfirmed'),
-            ),
-          );
-      return (
-        body +
-        field(
-          path + '.meetsConditions',
-          '',
-          'boolean',
-          transfer && kind ? q('meetsConditions') : p['saleConditions.' + type],
-        )
+  const count = counts.homeSales || 1;
+  return Array.from({ length: count }, (_, i) => {
+    const path = 'homeSales.' + i,
+      title = 'Property ' + (i + 1) + ' · ';
+    const controls =
+      i === count - 1
+        ? (i ? btn('Remove property', 'remove:homeSales') : '') + btn('+ Add property', 'add:homeSales', 'outline')
+        : '';
+    const get = (k) => values[path + '.' + k],
+      type = get('type'),
+      home = type === 'home',
+      t = path + '.spouseTransfer',
+      kind = values[t + '.kind'];
+    const base = (k) => p['HOME_SALE_QUESTIONS.' + k];
+    const transfer = home && values['transfer.' + path] === 'true';
+    const variant = kind + '.' + (get('yearAcquired') < '1993' ? 'early' : 'recent') + '.';
+    const q = (k) => (transfer && kind && p[variant + k]) || base(k);
+    let body = field(path + '.type', '', fields.homeSales.repeat.type, base('type'));
+    if (!type) return panel(title + 'What you sold', body + controls);
+    if (home)
+      body += field(
+        'transfer.' + path,
+        'Did a current or former spouse or common-law partner transfer this home or a share to you?',
+        'boolean',
       );
-    },
-    1,
-  );
+    if (transfer)
+      body +=
+        field(t + '.kind', '', fields.homeSales.repeat.spouseTransfer.kind, p['death.recent.kind']) +
+        field(t + '.joint', '', 'boolean', q('joint'));
+    body += field(path + '.yearAcquired', '', 'number', q('yearAcquired'));
+    body = panel(title + 'Ownership', body + controls);
+    if (transfer && kind) {
+      body += panel(
+        title + 'Transfer date',
+        field(t + '.yearTransferred', '', 'number', q('yearTransferred')) +
+          field(t + '.adjustedCostBase', '', 'money', q('carriedCost')) +
+          (kind === 'living' ? field(t + '.gainIsMine', '', 'boolean', q('gainIsMine')) : ''),
+      );
+      body += checkPanels(title + 'Transfer conditions', t + '.rolloverConfirmed', q('rolloverConfirmed'));
+      body += panel(title + 'Earlier residence years', years(t + '.principalYears', q('principalYears')));
+    }
+    const first =
+      transfer && values[t + '.joint'] === 'false' ? values[t + '.yearTransferred'] : get('yearAcquired');
+    if (home && first >= '2024') body += panel(title + 'Time owned', holding(path, q));
+    body += panel(
+      title + 'Price and costs',
+      ['proceeds', 'adjustedCostBase', 'outlaysAndExpenses']
+        .map((k) => field(path + '.' + k, '', 'money', q(k)))
+        .join(''),
+    );
+    if (home) {
+      body += panel(title + 'Principal residence', years(path + '.designatedYears', q('designatedYears')));
+      if (get('designatedYears') || (transfer && values[t + '.principalYears']))
+        body += checkPanels(
+          title + 'Residence conditions',
+          path + '.designationConfirmed',
+          !transfer && get('yearAcquired') < '1993' ? p['designationConditions.early'] : q('designationConfirmed'),
+        );
+    }
+    return (
+      body +
+      checkPanels(
+        title + 'Sale conditions',
+        path + '.meetsConditions',
+        transfer && kind ? q('meetsConditions') : p['saleConditions.' + type],
+      )
+    );
+  }).join('');
 }
-function dispositionCards(path) {
-  const rental = page === 'rentalIncome',
-    classPath = path.slice(0, -13),
-    number = values[classPath + '.class'];
+function salePanels(at, title, rental, number, remove) {
   const building = rental && !['8', '12'].includes(number);
   const q = (k) => prompts.rentalIncome['rentalSaleHelp.' + k];
-  return cards(path, 'Sale', (at) => {
-    let body = rental ? field(at + '.yearAcquired', '', 'number', q('yearAcquired')) : '';
-    for (const k of ['capitalCost', 'proceeds', 'sellingExpenses'])
-      body += field(at + '.' + k, pretty(k), 'money', rental ? q(k) : '');
-    if (building) {
-      body +=
-        '<h3>Land</h3>' +
-        ['adjustedCostBase', 'proceeds', 'sellingExpenses']
-          .map((k) => field(at + '.land.' + k, 'Land · ' + pretty(k), 'money'))
-          .join('') +
-        field(at + '.housingUnit', '', 'boolean', q('housingUnit'));
-      if (values[at + '.housingUnit'] === 'true' && values[at + '.yearAcquired'] >= '2024') body += holding(at, q);
-    }
-    if (rental)
-      body += field(
-        at + '.meetsConditions',
-        '',
-        'boolean',
-        prompts.rentalIncome['rentalSaleConditions.' + building],
-      );
-    return body;
-  });
+  let body = panel(
+    title + ' · Price and costs',
+    (rental
+      ? field(at + '.yearAcquired', '', 'number', q('yearAcquired')) +
+        detail('How to report the sale', paragraphs(q('rent') + '\n' + q('amounts')))
+      : '') +
+      ['capitalCost', 'proceeds', 'sellingExpenses']
+        .map((k) => field(at + '.' + k, pretty(k), 'money', rental ? q(k) : ''))
+        .join('') +
+      remove,
+  );
+  if (building)
+    body += panel(
+      title + ' · Land and housing',
+      ['adjustedCostBase', 'proceeds', 'sellingExpenses']
+        .map((k) => field(at + '.land.' + k, 'Land · ' + pretty(k), 'money'))
+        .join('') +
+        field(at + '.housingUnit', '', 'boolean', q('housingUnit')) +
+        (values[at + '.housingUnit'] === 'true' && values[at + '.yearAcquired'] >= '2024' ? holding(at, q) : ''),
+    );
+  if (rental)
+    body += checkPanels(
+      title + ' · Sale conditions',
+      at + '.meetsConditions',
+      prompts.rentalIncome['rentalSaleConditions.' + building],
+    );
+  return body;
 }
 function programEntry(method) {
   const p = prompts.farming;
   let body = '<h2>AgriStability and AgriInvest · T1163</h2>' + instructions(p.agriHelp, 'How to copy your totals');
+  let pages = '';
   for (const [group, sets] of Object.entries(preview.programRows)) {
     body += '<h3>' + pretty(group) + '</h3>';
     for (const [name, rows] of Object.entries(sets)) {
@@ -129,13 +134,20 @@ function programEntry(method) {
         rows.length === 1 || rows.some(([code]) => populated(prefix + code)),
       );
     }
+    pages += panel('Program ' + group, body);
+    body = '';
   }
   if (method === 'cash') body += renderFields('farming.inventory', fields.farming.inventory);
   const { personalPart, ...home } = fields.farming.homeOffice;
   return (
-    body +
-    renderFields('farming.homeOffice', home) +
-    field('farming.meetsConditions', '', 'boolean', p['agriConditions.' + method])
+    pages +
+    panel('Inventory and workspace', body + renderFields('farming.homeOffice', home)) +
+    checkPanels(
+      'Program conditions',
+      'farming.meetsConditions',
+      p['agriConditions.' + method],
+      '<div id="farm-open" aria-live="polite"></div>',
+    )
   );
 }
 function minimumResult(lines) {

@@ -2,9 +2,10 @@
 // engine lines (zero is the question), or sentences for single-paragraph prompts.
 // Examples, alternative ways to qualify and any-of questions are plain text.
 const reviewed = {
- 'FOREIGN_PENSION_QUESTIONS.meetsConditions':'1-4',
- 'deductionQuestions.meetsConditions':'1 2',
- farmLandConditions:'1-8',
+  'FOREIGN_PENSION_QUESTIONS.meetsConditions': '1-4',
+  'deductionQuestions.meetsConditions': '1 2',
+  farmLandLoss: '1-9',
+  farmLandConditions: '1-8',
   WAGE_LOSS_QUESTION: '1-4',
   JOINT_INVESTMENT_QUESTION: '1-5 8',
   'BUSINESS_INVESTMENT_LOSS_QUESTIONS.meetsConditions': '1 2 5 7-11 15',
@@ -77,7 +78,7 @@ const reviewed = {
   OTHER_DUES_CONDITIONS_QUESTION: '1-4 9-12',
   TIPS_CONDITIONS_QUESTION: '2-8',
   'PARTNER_QUESTIONS.meetsConditions': '1 2',
-  'PENSION_SPLIT_QUESTIONS.meetsConditions': '1-6',
+  'PENSION_SPLIT_QUESTIONS.meetsConditions': '1-8',
   SK_FERTILITY_CONDITIONS_QUESTION: '1-10',
   SK_HOME_RENOVATION_CONDITIONS_QUESTION: '1-3 5-10',
   supportConditionsQuestion: '1-8',
@@ -101,9 +102,10 @@ const businessHelp =
 // Additional statements within mixed lines, indexed as line.sentence.
 // The other sentences in these lines are explanations or instructions.
 const additional = {
- 'FOREIGN_PENSION_QUESTIONS.meetsConditions':'1.1',
- 'deductionQuestions.meetsConditions':'1.1 2.1',
- farmLandConditions:'1.1 2.1 2.2 3.1 4.1 5.1 6.4 7.1 8.1',
+  'FOREIGN_PENSION_QUESTIONS.meetsConditions': '1.1',
+  'deductionQuestions.meetsConditions': '1.1 2.1',
+  farmLandLoss: '1.1 2.1 2.2 3.1 4.1 5.1 6.4 7.1 8.1',
+  farmLandConditions: '1.1 2.1 2.2 3.1 4.1 5.1 6.4 7.1 8.1',
   'ADULT_CARE_QUESTIONS.eligibleDependantConditions': '1.1 3.1 9.1',
   'ADULT_CARE_QUESTIONS.meetsConditions': '2.1 2.2 3.1 14.1 24.1 24.2 33.1 37.1',
   'OTHER_DEPENDANT_QUESTIONS.otherDependantsConditions': '3.1 4.1 5.1 13.1 14.1 14.2 16.1',
@@ -131,7 +133,7 @@ const additional = {
   'NET_CAPITAL_LOSS_QUESTIONS.meetsConditions': '6.1',
   'NORTHERN_QUESTIONS.travelEligible': '1.1 4.1',
   'NORTHERN_QUESTIONS.benefitsEligible': '1.1 4.1 5.1',
-  'PENSION_SPLIT_QUESTIONS.meetsConditions': '1.1 2.1 4.1',
+  'PENSION_SPLIT_QUESTIONS.meetsConditions': '1.1 2.1 4.1 6.1',
   supportConditionsQuestion: '1.1 2.1 5.1',
   t3ConditionsQuestion: '1.1 1.2 3.1 6.1 7.1',
   AWARD_CONDITIONS: '3.1',
@@ -168,7 +170,7 @@ export function rentalTriggers(rental) {
   }
   return result;
 }
-export function confirmation(key, text, rental, agri) {
+export function confirmation(key, text, rental, agri, businessRules, classRules) {
   key = key
     .replace('OTHER_DEPENDANT_QUESTIONS.care.', 'ADULT_CARE_QUESTIONS.')
     .replace('CHILD_QUESTIONS.disability.', 'CHILD_DISABILITY_QUESTIONS.');
@@ -185,7 +187,12 @@ export function confirmation(key, text, rental, agri) {
   let section;
   lines.forEach((line, i) => {
     if (Object.hasOwn(sections[key] ?? {}, i)) section = sections[key][i];
+    if (classRules) section = classRules.has(line) ? 'class:' + classRules.get(line) : undefined;
+    if (key === 'PENSION_SPLIT_QUESTIONS.meetsConditions')
+      section = i === 6 ? 'foreignSplit' : i === 7 ? 'foreignReceived' : undefined;
     if (key.startsWith('rentalConditionsQuestion')) section = rental.get(line);
+    if (key.startsWith('selfEmploymentConditionsQuestion.'))
+      section = businessRules.has(line) ? [...businessRules.get(line)] : undefined;
     if (key.startsWith('agriConditions.')) section = agri.has(line) ? [...agri.get(line)] : undefined;
     const push = (sentence, checked) => parts.push(section ? [sentence, checked, section] : [sentence, checked]);
     if (!group && !i) return;
@@ -196,11 +203,30 @@ export function confirmation(key, text, rental, agri) {
       return;
     }
     // A note after a statement stays next to it, outside its label.
-    split(clean).forEach((sentence, j) => {
+    const clauses = split(clean);
+    if (key === 'FOREIGN_PENSION_QUESTIONS.meetsConditions') {
+      const end=clauses.findIndex(text=>text.endsWith('U.S.'));
+      if(end>=0&&end+1<clauses.length)clauses.splice(end,2,clauses.slice(end,end+2).join(' '));
+    }
+    clauses.forEach((sentence, j) => {
       const more = business
         ? businessStatement.test(sentence) && !/^I can confirm this if|I can leave out this claim/.test(sentence)
         : !!additional[key]?.split(' ').includes(i + '.' + j);
-      push(sentence, j === 0 ? !!statement : more);
+      // Extra assertions in the same engine bullet need a tick of their own.
+      const property =
+        /^(saleConditions|rentalSaleConditions|living\.|death\.|rentalCcaConditionsQuestion|rentalConditionsQuestion)/.test(
+          key,
+        );
+      const assertion =
+        /^(In sales before GST|These items were only|These entries include no|Each one was ready|The allowance was about|In that case it is the total cost)/.test(
+          sentence,
+        ) ||
+        (property &&
+          /^(I |For each shared cost|You owned|You were|You did not|You are reporting|Neither you|For a sale to other|It was never|It became yours|Your partner was|The person who handled|They did not opt|During their ownership|Any income use|No special|There was no change|Its cost and starting|If equipment rented separately)/.test(
+            sentence,
+          ) &&
+          !/^I can /.test(sentence));
+      push(sentence, j === 0 ? !!statement : more || assertion);
     });
   });
   return { lead, parts };

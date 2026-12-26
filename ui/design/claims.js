@@ -48,7 +48,8 @@ function northernEntry() {
     detail('Which absences and work sites count?', paragraphs(rules.slice(1, -1).join('\n'))) +
     field('northernResidents.qualifies', '', 'boolean', lead + '\n' + rules.at(-1));
   if (values['northernResidents.qualifies'] !== 'true') return body;
-  body += '<h2>Where you lived</h2>' + instructions(q('days'), 'Which days count?');
+  let pages = panel('Northern residence', body);
+  body = instructions(q('days'), 'Which days count?');
   for (const zone of ['A', 'B']) {
     body +=
       '<h3>Zone ' +
@@ -74,6 +75,8 @@ function northernEntry() {
         '</div>',
     );
   } else body += detail('Board and lodging · T4 box 31 or T4A box 124', paragraphs(q('board')));
+  pages += panel('Zones and days', body);
+  body = '';
   const list = 'northernResidents.travellers';
   const person = fields.northernResidents.travellers.repeat;
   const travel = slipAmount('t4Slips', 'box32') || slipAmount('t4aSlips', 'box028');
@@ -134,7 +137,7 @@ function northernEntry() {
         () => trips.some((t) => active(t) && values[t.at + '.medical'] === 'true'),
         ask('noMedicalOverlap'),
       );
-  return body;
+  return pages + panel('Travel claims', body);
 }
 function farmEntry() {
   const p = prompts.farming;
@@ -145,19 +148,23 @@ function farmEntry() {
     detail('Which programs count?', paragraphs(programs.slice(0, -1).join('\n'))) +
     field('farming.agriPrograms', '', 'boolean', question + '\n' + programs.at(-1));
   body += btn('Unsure', 'programHelp', 'outline');
-  if (!values['farming.agriPrograms']) return body;
+  if (!values['farming.agriPrograms']) return panel('Farm programs', body);
   const method = values['farming.method'];
   body += field('farming.method', 'Accounting method', fields.farming.method);
   body += field('farming.lossType', '', fields.farming.lossType, p.farmLossQuestion);
-  if (!method) return body;
+  if (!method) return panel('Farm programs and method', body);
   if (values['farming.agriPrograms'] !== 'true' && method === 'accrual' && slipAmount('t4aSlips', 'box048')) {
     body += renderFields('farming.t4aReportedEarlier', 'money');
     if (values['farming.earlierOnly'] === 'true')
       return body + field('farming.meetsConditions', '', 'boolean', p['lateT4aConditionsQuestion.farming']);
   }
-  if (values['farming.agriPrograms'] === 'true') return body + programEntry(method);
+  let pages = panel('Farm programs and method', body);
+  if (values['farming.agriPrograms'] === 'true') return pages + programEntry(method);
+  body = '';
 
   body += '<p class="answer-hint">' + answerHint + '</p>' + show('farm') + show(method);
+  pages += panel('Farm conditions', body);
+  body = '';
   const home = 'farming.homeOffice';
   const amounts = (keys) => keys.some((k) => entered(home + '.' + k));
   const costs = () =>
@@ -165,10 +172,16 @@ function farmEntry() {
       (code) => (method === 'cash' || !['9937', '9938'].includes(code)) && entered('farming.expenses.' + code),
     ) || amounts(preview.homeKeys);
   for (const [kind, groups] of Object.entries(preview.farmGroups)) {
-    body += '<h2>' + pretty(kind) + '</h2>';
+    body = '';
     if (kind === 'income')
       body += '<h3>Sales and rent</h3>' + show('sales') + '<h3>Timing and payments</h3>' + show('payments');
+    if (body) pages += panel('Sales and payments', body);
+    body = '';
     for (const [title, rows] of Object.entries(groups)) {
+      if (kind === 'expenses' && title === 'Buildings, land and insurance') {
+        pages += panel('Crops, livestock and machinery', body);
+        body = '';
+      }
       if (method !== 'cash' && title === 'Previous inventory adjustments') continue;
       const prefix = 'farming.' + kind + '.';
       const renderLine = ([code, label]) => {
@@ -194,6 +207,8 @@ function farmEntry() {
       const tips = title === 'crops' ? detail('Grains and delivery tickets', paragraphs(p.grainHelp)) : '';
       body += detail(title === 'other' ? 'Other farm income' : pretty(title), tips + lines, active.length > 0);
     }
+    pages += panel('Farm ' + kind, body);
+    body = '';
   }
   if (method === 'cash') {
     const inventory = 'farming.inventory.';
@@ -223,9 +238,13 @@ function farmEntry() {
     populated(home),
   );
   return (
-    body +
-    whenEntered(costs, '<h3>Shared costs and personal use</h3>' + show('costs')) +
-    field('farming.meetsConditions', '', 'boolean', note('confirm'))
+    pages +
+    panel('Inventory and workspace', body) +
+    panel(
+      'Review farm conditions',
+      whenEntered(costs, '<h3>Shared costs and personal use</h3>' + show('costs')) +
+        field('farming.meetsConditions', '', 'boolean', note('confirm')),
+    )
   );
 }
 function fhsaEntry() {
@@ -331,7 +350,8 @@ function supportsEntry() {
   return body;
 }
 const claimScreens = {
- foreignPensions:pensionEntry,farmLandSales:parcelEntry,
+  foreignPensions: pensionEntry,
+  farmLandSales: parcelEntry,
   homeSales: homeEntry,
   northernResidents: northernEntry,
   farming: farmEntry,
@@ -384,7 +404,7 @@ function businessChecks() {
         const lines = items
           .slice(start, end)
           .filter((_, i) => start + i !== 18 || slipAmount('t4aSlips', 'box028'));
-        return lines.length ? '<h3>' + title + '</h3>' + guidance('scope.selfEmployment', lines) : '';
+        return lines.length ? detail(title, guidance('scope.selfEmployment', lines)) : '';
       })
       .join('') + field('scope.selfEmployment', '', 'boolean', lead)
   );

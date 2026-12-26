@@ -773,3 +773,14 @@ aside {
   text-align: left;
   text-decoration: underline;
 }
+
+/* Show the overall position in the sidebar, and the current part by its title. */
+#part-count { margin-bottom: 10px; }
+form:has(#part-count) .mobile { display: none; }
+@media (max-width: 600px) {
+  form .field { margin: 12px 0; }
+  form .input, form select { margin-top: 6px; padding-block: 7px; min-height: 44px; }
+  form:has(#part-count) h1 { font-size: 31px; }
+  form .notice { padding: 12px; }
+  form .bottom { margin-top: 20px; }
+}

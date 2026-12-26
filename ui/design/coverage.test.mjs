@@ -165,3 +165,88 @@ test('sales keep the correct owner, class, home questions and minimum-tax lines'
     assert(result.includes(text), text);
   assert.equal(run('minimumResult(examples[0].lines)'), '');
 });
+
+test('the split keeps every reviewed statement and note exactly once, with stable input IDs', () => {
+  const run = renderContext();
+  // Make every trigger true to exercise even the rare branches. Then verify the
+  // actual filters in the separate entry scenarios below.
+  run('sectionApplies=()=>true;');
+  for (const [screen, set] of Object.entries(run('preview.confirmations'))) {
+    for (const [key] of Object.entries(set)) {
+      if (
+        !/^(farmLand|rental|saleConditions|death\.|living\.|designationConditions|HOME_SALE|business|selfEmployment|farmCca|agriConditions|lateT4a|PENSION_SPLIT|INVESTMENT_EXPENSES)/.test(
+          key,
+        )
+      )
+        continue;
+      const text = run('prompts.' + screen + '[' + JSON.stringify(key) + ']');
+      const plan = run('confirmationByText.get(' + JSON.stringify(text) + ')');
+      const expected = plan.parts.map(([sentence, checked]) => [
+        run('escapeText(' + JSON.stringify(sentence) + ')'),
+        checked,
+      ]);
+      const html = run("checkPanels('Check','test'," + JSON.stringify(text) + ')');
+      const actual = Array.from(
+        html.matchAll(/<label class="check"><input [^>]+>([^<]*)<\/label>|<p>([^<]*)<\/p>/g),
+        (m) => [m[1] ?? m[2], m[1] !== undefined],
+      );
+      assert.deepEqual(actual, Array.from(expected), key);
+      const ids = Array.from(html.matchAll(/ id="([^"]+)"/g), (m) => m[1]);
+      assert.equal(ids.length, new Set(ids).size, key);
+    }
+  }
+});
+
+test('sample routes, conditional deductions, rental checks and pension treaty branches', () => {
+  const run = renderContext();
+  const screen = (start, page) =>
+    run(`reset(examples.findIndex(e=>e.title.startsWith('${start}')));page='${page}';entry()`);
+  run('reset(0)');
+  for (const key of [
+    'farmLandSales',
+    'foreignPensions',
+    'rentalIncome',
+    'homeSales',
+    'businessCca',
+    'selfEmployment',
+    'farming',
+  ])
+    assert(!run('route()').includes(key));
+  const farm = screen('Farmer with earlier', 'farmLandSales');
+  for (const key of Object.keys(run('fields.capitalGainsDeduction.history')))
+    assert(farm.includes('name="capitalGainsDeduction.history.' + key + '"'), key);
+  assert(!run("values['capitalGainsDeduction.history']='no';entry()").includes('history.investmentIncome'));
+  assert(!run("values['farmLandSales.0.qualified']='no';entry()").includes('capitalGainsDeduction.'));
+  assert(run("values['farmLandSales.0.loss']='true';entry()").includes('no loss restriction applies'));
+  const pension = screen('Retiree with U.S.', 'foreignPensions');
+  assert(pension.includes('foreignPensions.0.longTerm') && !pension.includes('foreignPensions.0.exemptAmount'));
+  const other = run(
+    "values['foreignPensions.0.kind']='other';values['foreignPensions.0.exemptAmount']='0.00';entry()",
+  );
+  assert(
+    other.includes('foreignPensions.0.exemptAmount') &&
+      !other.includes('foreignPensions.0.longTerm') &&
+      !other.includes('foreignPensions.0.sourceExempt'),
+  );
+  assert(
+    run(
+      "selected.add('t5Slips');values['t5Slips.0.foreignCountry']='USA';values['t5Slips.0.box16']='1';entry()",
+    ).includes('foreignPensions.0.sourceExempt'),
+  );
+  const rental = screen('Co-owner', 'rentalIncome');
+  assert(rental.includes('name="rentalIncome.coOwnerExpenses"'));
+  assert(
+    !run("values['rentalIncome.ownershipPercent']='100';entry()").includes('name="rentalIncome.coOwnerExpenses"'),
+  );
+  const sold = screen('Landlord who sold', 'rentalIncome');
+  for (const phrase of [
+    'I used it only to earn rent.',
+    'I was a Canadian tax resident throughout.',
+    'I sold the land with the building.',
+    'I entered my ownership percentage for this group of Canadian rentals.',
+  ])
+    assert(sold.includes('>' + phrase + '</label>'), phrase);
+  assert(
+    !run("counts['rentalIncome.cca.classes.0.dispositions']=0;entry()").includes('dispositions.0.land.proceeds'),
+  );
+});

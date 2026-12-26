@@ -128,6 +128,111 @@ const preview = {
             true
           ]
         ]
+      },
+      "farmLandLoss": {
+        "lead": "Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.",
+        "parts": [
+          [
+            "I sold Canadian farm land I owned directly as capital property.",
+            true
+          ],
+          [
+            "I did not hold it mainly for personal use or for resale.",
+            true
+          ],
+          [
+            "The price was for land alone.",
+            true
+          ],
+          [
+            "It included no home, building, bins, quota or other property.",
+            true
+          ],
+          [
+            "No part was my principal residence.",
+            true
+          ],
+          [
+            "I was a Canadian tax resident the whole time I owned my share.",
+            true
+          ],
+          [
+            "There was no 1994 capital gains election on it.",
+            true
+          ],
+          [
+            "I received the full price by the end of 2025.",
+            true
+          ],
+          [
+            "I have no reserve to claim or report.",
+            true
+          ],
+          [
+            "I did not sell this land to a current or former spouse or common-law partner.",
+            true
+          ],
+          [
+            "I did not get it from one, unless I inherited it when they died.",
+            true
+          ],
+          [
+            "If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA.",
+            true
+          ],
+          [
+            "For a gift, it is usually the market value on the day I got it.",
+            false
+          ],
+          [
+            "For an inheritance, it is usually the market value right before the person died.",
+            false
+          ],
+          [
+            "If the land was transferred without tax, it is the amount used for that transfer, which is often the earlier owner’s cost.",
+            false
+          ],
+          [
+            "If the land was transferred without tax and the earlier owner had it before 1972, the CRA confirmed the cost I entered.",
+            true
+          ],
+          [
+            "I sold the land for its market value.",
+            true
+          ],
+          [
+            "I did not give it away or transfer it under special farm rules.",
+            true
+          ],
+          [
+            "There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale.",
+            true
+          ],
+          [
+            "I did not add restricted farm losses to the cost of the land.",
+            true
+          ],
+          [
+            "I checked that no loss restriction applies, including for a sale to a relative or a connected business.",
+            true
+          ],
+          [
+            "Check Guide T4037 if both points below apply.",
+            false
+          ],
+          [
+            "Affiliated people include your spouse or common-law partner and a company either of you controls.",
+            false
+          ],
+          [
+            "1. You or an affiliated person bought or had a right to buy the same or identical land from 30 calendar days before through 30 calendar days after the sale.",
+            false
+          ],
+          [
+            "2. You or an affiliated person still owned it or had that right 30 calendar days after the sale.",
+            false
+          ]
+        ]
       }
     },
     "adoptions": {
@@ -3388,11 +3493,7 @@ const preview = {
             true
           ],
           [
-            "U.S.",
-            false
-          ],
-          [
-            "Medicare premiums do not count as tax.",
+            "U.S. Medicare premiums do not count as tax.",
             false
           ],
           [
@@ -3400,12 +3501,8 @@ const preview = {
             true
           ],
           [
-            "This was not a U.S.",
+            "This was not a U.S. IRA, 401(k) or railroad retirement payment.",
             true
-          ],
-          [
-            "IRA, 401(k) or railroad retirement payment.",
-            false
           ]
         ]
       }
@@ -3608,11 +3705,11 @@ const preview = {
           ],
           [
             "You owned it directly, alone or with others.",
-            false
+            true
           ],
           [
             "You were a Canadian tax resident the whole time you owned it.",
-            false
+            true
           ],
           [
             "You sold your entire interest at fair market value in 2025.",
@@ -3620,7 +3717,7 @@ const preview = {
           ],
           [
             "You did not buy it for quick resale or sell it as a business.",
-            false
+            true
           ],
           [
             "This was not farm property or property held through a trust or partnership.",
@@ -3636,7 +3733,7 @@ const preview = {
           ],
           [
             "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
-            false
+            true
           ],
           [
             "While you owned it, there was no change between personal and income use.",
@@ -3644,7 +3741,7 @@ const preview = {
           ],
           [
             "Neither you nor a co-owner claimed depreciation (CCA) on it.",
-            false
+            true
           ],
           [
             "There was no foreclosure or repossession.",
@@ -3652,7 +3749,7 @@ const preview = {
           ],
           [
             "You are reporting the entire sale this year without a reserve or deferral.",
-            false
+            true
           ],
           [
             "If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).",
@@ -3668,7 +3765,7 @@ const preview = {
           ],
           [
             "It was never mainly a rental or business property.",
-            false
+            true
           ],
           [
             "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
@@ -3693,11 +3790,11 @@ const preview = {
           ],
           [
             "You owned it directly, alone or with others.",
-            false
+            true
           ],
           [
             "You were a Canadian tax resident the whole time you owned it.",
-            false
+            true
           ],
           [
             "You sold your entire interest at fair market value in 2025.",
@@ -3705,7 +3802,7 @@ const preview = {
           ],
           [
             "You did not buy it for quick resale or sell it as a business.",
-            false
+            true
           ],
           [
             "This was not farm property or property held through a trust or partnership.",
@@ -3721,7 +3818,7 @@ const preview = {
           ],
           [
             "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
-            false
+            true
           ],
           [
             "While you owned it, there was no change between personal and income use.",
@@ -3729,7 +3826,7 @@ const preview = {
           ],
           [
             "Neither you nor a co-owner claimed depreciation (CCA) on it.",
-            false
+            true
           ],
           [
             "There was no foreclosure or repossession.",
@@ -3737,7 +3834,7 @@ const preview = {
           ],
           [
             "You are reporting the entire sale this year without a reserve or deferral.",
-            false
+            true
           ],
           [
             "If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).",
@@ -3778,11 +3875,11 @@ const preview = {
           ],
           [
             "You owned it directly, alone or with others.",
-            false
+            true
           ],
           [
             "You were a Canadian tax resident the whole time you owned it.",
-            false
+            true
           ],
           [
             "You sold your entire interest at fair market value in 2025.",
@@ -3790,7 +3887,7 @@ const preview = {
           ],
           [
             "You did not buy it for quick resale or sell it as a business.",
-            false
+            true
           ],
           [
             "This was not farm property or property held through a trust or partnership.",
@@ -3806,7 +3903,7 @@ const preview = {
           ],
           [
             "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
-            false
+            true
           ],
           [
             "While you owned it, there was no change between personal and income use.",
@@ -3814,7 +3911,7 @@ const preview = {
           ],
           [
             "Neither you nor a co-owner claimed depreciation (CCA) on it.",
-            false
+            true
           ],
           [
             "There was no foreclosure or repossession.",
@@ -3822,7 +3919,7 @@ const preview = {
           ],
           [
             "You are reporting the entire sale this year without a reserve or deferral.",
-            false
+            true
           ],
           [
             "If you owned the property on February 22, 1994, neither you nor your spouse or common-law partner made a capital gains election for it on Form T664 or T664(Seniors).",
@@ -3847,7 +3944,7 @@ const preview = {
           ],
           [
             "It became yours unconditionally within 36 months of death or within an extension the CRA allowed.",
-            false
+            true
           ],
           [
             "Your partner’s tax cost passed to you as usual.",
@@ -3855,7 +3952,7 @@ const preview = {
           ],
           [
             "The person who handled the estate did not opt out.",
-            false
+            true
           ],
           [
             "If unsure, ask them.",
@@ -3871,7 +3968,7 @@ const preview = {
           ],
           [
             "Your partner was one from the purchase through the transfer.",
-            false
+            true
           ],
           [
             "The original purchase was on a day other than December 31.",
@@ -3887,11 +3984,11 @@ const preview = {
           ],
           [
             "During their ownership there was no change of use, structural change for earning income or depreciation claim.",
-            false
+            true
           ],
           [
             "Any income use was minor.",
-            false
+            true
           ]
         ]
       },
@@ -3904,11 +4001,11 @@ const preview = {
           ],
           [
             "You owned it directly, alone or with others.",
-            false
+            true
           ],
           [
             "You were a Canadian tax resident the whole time you owned it.",
-            false
+            true
           ],
           [
             "You sold your entire interest at fair market value in 2025.",
@@ -3916,7 +4013,7 @@ const preview = {
           ],
           [
             "You did not buy it for quick resale or sell it as a business.",
-            false
+            true
           ],
           [
             "This was not farm property or property held through a trust or partnership.",
@@ -3932,7 +4029,7 @@ const preview = {
           ],
           [
             "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
-            false
+            true
           ],
           [
             "While you owned it, there was no change between personal and income use.",
@@ -3940,7 +4037,7 @@ const preview = {
           ],
           [
             "Neither you nor a co-owner claimed depreciation (CCA) on it.",
-            false
+            true
           ],
           [
             "There was no foreclosure or repossession.",
@@ -3948,7 +4045,7 @@ const preview = {
           ],
           [
             "You are reporting the entire sale this year without a reserve or deferral.",
-            false
+            true
           ],
           [
             "If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).",
@@ -3964,7 +4061,7 @@ const preview = {
           ],
           [
             "It was never mainly a rental or business property.",
-            false
+            true
           ],
           [
             "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
@@ -4038,7 +4135,7 @@ const preview = {
           ],
           [
             "It became yours unconditionally within 36 months of death or within an extension the CRA allowed.",
-            false
+            true
           ],
           [
             "Your partner’s tax cost passed to you as usual.",
@@ -4046,7 +4143,7 @@ const preview = {
           ],
           [
             "The person who handled the estate did not opt out.",
-            false
+            true
           ],
           [
             "If unsure, ask them.",
@@ -4062,7 +4159,7 @@ const preview = {
           ],
           [
             "Your partner was one from the purchase through the transfer.",
-            false
+            true
           ],
           [
             "The original purchase was on a day other than December 31.",
@@ -4078,11 +4175,11 @@ const preview = {
           ],
           [
             "During their ownership there was no change of use, structural change for earning income or depreciation claim.",
-            false
+            true
           ],
           [
             "Any income use was minor.",
-            false
+            true
           ]
         ]
       },
@@ -4095,11 +4192,11 @@ const preview = {
           ],
           [
             "You owned it directly, alone or with others.",
-            false
+            true
           ],
           [
             "You were a Canadian tax resident the whole time you owned it.",
-            false
+            true
           ],
           [
             "You sold your entire interest at fair market value in 2025.",
@@ -4107,7 +4204,7 @@ const preview = {
           ],
           [
             "You did not buy it for quick resale or sell it as a business.",
-            false
+            true
           ],
           [
             "This was not farm property or property held through a trust or partnership.",
@@ -4123,7 +4220,7 @@ const preview = {
           ],
           [
             "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
-            false
+            true
           ],
           [
             "While you owned it, there was no change between personal and income use.",
@@ -4131,7 +4228,7 @@ const preview = {
           ],
           [
             "Neither you nor a co-owner claimed depreciation (CCA) on it.",
-            false
+            true
           ],
           [
             "There was no foreclosure or repossession.",
@@ -4139,7 +4236,7 @@ const preview = {
           ],
           [
             "You are reporting the entire sale this year without a reserve or deferral.",
-            false
+            true
           ],
           [
             "If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).",
@@ -4155,7 +4252,7 @@ const preview = {
           ],
           [
             "It was never mainly a rental or business property.",
-            false
+            true
           ],
           [
             "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
@@ -4241,7 +4338,7 @@ const preview = {
           ],
           [
             "They did not opt out.",
-            false
+            true
           ],
           [
             "Check their return or ask them if unsure.",
@@ -4253,7 +4350,7 @@ const preview = {
           ],
           [
             "Your partner was one from the purchase through the transfer.",
-            false
+            true
           ],
           [
             "The original purchase was on a day other than December 31.",
@@ -4269,11 +4366,11 @@ const preview = {
           ],
           [
             "During their ownership there was no change of use, structural change for earning income or depreciation claim.",
-            false
+            true
           ],
           [
             "Any income use was minor.",
-            false
+            true
           ]
         ]
       },
@@ -4286,11 +4383,11 @@ const preview = {
           ],
           [
             "You owned it directly, alone or with others.",
-            false
+            true
           ],
           [
             "You were a Canadian tax resident the whole time you owned it.",
-            false
+            true
           ],
           [
             "You sold your entire interest at fair market value in 2025.",
@@ -4298,7 +4395,7 @@ const preview = {
           ],
           [
             "You did not buy it for quick resale or sell it as a business.",
-            false
+            true
           ],
           [
             "This was not farm property or property held through a trust or partnership.",
@@ -4314,7 +4411,7 @@ const preview = {
           ],
           [
             "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
-            false
+            true
           ],
           [
             "While you owned it, there was no change between personal and income use.",
@@ -4322,7 +4419,7 @@ const preview = {
           ],
           [
             "Neither you nor a co-owner claimed depreciation (CCA) on it.",
-            false
+            true
           ],
           [
             "There was no foreclosure or repossession.",
@@ -4330,7 +4427,7 @@ const preview = {
           ],
           [
             "You are reporting the entire sale this year without a reserve or deferral.",
-            false
+            true
           ],
           [
             "If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).",
@@ -4346,7 +4443,7 @@ const preview = {
           ],
           [
             "It was never mainly a rental or business property.",
-            false
+            true
           ],
           [
             "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
@@ -4424,7 +4521,7 @@ const preview = {
           ],
           [
             "They did not opt out.",
-            false
+            true
           ],
           [
             "Check their return or ask them if unsure.",
@@ -4436,7 +4533,7 @@ const preview = {
           ],
           [
             "Your partner was one from the purchase through the transfer.",
-            false
+            true
           ],
           [
             "The original purchase was on a day other than December 31.",
@@ -4452,11 +4549,11 @@ const preview = {
           ],
           [
             "During their ownership there was no change of use, structural change for earning income or depreciation claim.",
-            false
+            true
           ],
           [
             "Any income use was minor.",
-            false
+            true
           ]
         ]
       },
@@ -4469,11 +4566,11 @@ const preview = {
           ],
           [
             "You owned it directly, alone or with others.",
-            false
+            true
           ],
           [
             "You were a Canadian tax resident the whole time you owned it.",
-            false
+            true
           ],
           [
             "You sold your entire interest at fair market value in 2025.",
@@ -4481,7 +4578,7 @@ const preview = {
           ],
           [
             "You did not buy it for quick resale or sell it as a business.",
-            false
+            true
           ],
           [
             "This was not farm property or property held through a trust or partnership.",
@@ -4497,7 +4594,7 @@ const preview = {
           ],
           [
             "For a sale to other family, you confirmed the market value and that no special transfer rules apply.",
-            false
+            true
           ],
           [
             "While you owned it, there was no change between personal and income use.",
@@ -4505,7 +4602,7 @@ const preview = {
           ],
           [
             "Neither you nor a co-owner claimed depreciation (CCA) on it.",
-            false
+            true
           ],
           [
             "There was no foreclosure or repossession.",
@@ -4513,7 +4610,7 @@ const preview = {
           ],
           [
             "You are reporting the entire sale this year without a reserve or deferral.",
-            false
+            true
           ],
           [
             "If either of you owned it on February 22, 1994, nobody made a capital gains election for it on Form T664 or T664(Seniors).",
@@ -4529,7 +4626,7 @@ const preview = {
           ],
           [
             "It was never mainly a rental or business property.",
-            false
+            true
           ],
           [
             "If you owned the land before 2024 and the home was built or placed on it later, you owned the finished home for at least 365 consecutive days before the sale.",
@@ -5589,15 +5686,17 @@ const preview = {
           ],
           [
             "If we split a foreign pension, no foreign tax was paid or withheld on it.",
-            true
+            true,
+            "foreignSplit"
           ],
           [
             "If I am receiving a share of a foreign pension and claiming a foreign tax credit, the treaty exempts that pension in the country that paid it or I paid no tax to that country.",
-            false
+            true,
+            "foreignReceived"
           ],
           [
             "I used my partner’s net income from line 23600 after the split.",
-            false
+            true
           ]
         ]
       }
@@ -6143,7 +6242,23 @@ const preview = {
           ],
           [
             "For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.",
-            false
+            true
+          ],
+          [
+            "On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share.",
+            true
+          ],
+          [
+            "I excluded loan principal and personal costs.",
+            true
+          ],
+          [
+            "I left these costs out of the shared expenses.",
+            true
+          ],
+          [
+            "I did not claim them anywhere else, including line 22100.",
+            true
           ],
           [
             "I held the rental property to earn a profit.",
@@ -6238,6 +6353,16 @@ const preview = {
             true
           ],
           [
+            "I used fair market value for any goods, services or crop shares received as rent.",
+            true,
+            "otherIncome"
+          ],
+          [
+            "I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.",
+            true,
+            "otherIncome"
+          ],
+          [
             "I entered full expenses before personal use.",
             true,
             "expenses"
@@ -6308,6 +6433,46 @@ const preview = {
             "expenses.insurance"
           ],
           [
+            "I claimed only eligible interest and bank charges.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I left out loan principal and did not deduct interest for personal use.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.",
+            false,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I used only the allowable share of any loan fees, such as mortgage application and guarantee fees.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "Usually this is 20% a year for five years, reduced for a short fiscal period.",
+            false,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I checked the rules in Guide T4036 for any early repayment or fees deductible in full.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
+            "I did not also claim rental interest on line 22100.",
+            true,
+            "expenses.interestAndBankCharges"
+          ],
+          [
             "Repairs cover labour and materials for minor repairs or maintenance.",
             false,
             "expenses.repairs"
@@ -6321,6 +6486,11 @@ const preview = {
             "Property taxes cover the time the property was available for rent.",
             true,
             "expenses.propertyTaxes"
+          ],
+          [
+            "My rental agreement makes me responsible for the utilities I included.",
+            true,
+            "expenses.utilities"
           ]
         ]
       },
@@ -6349,7 +6519,7 @@ const preview = {
           ],
           [
             "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
-            false
+            true
           ],
           [
             "My tax year covers all of 2025.",
@@ -6434,7 +6604,7 @@ const preview = {
           ],
           [
             "For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.",
-            false
+            true
           ],
           [
             "I held the rental property to earn a profit.",
@@ -6787,7 +6957,7 @@ const preview = {
           ],
           [
             "For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.",
-            false
+            true
           ],
           [
             "On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share.",
@@ -7164,7 +7334,7 @@ const preview = {
           ],
           [
             "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
-            false
+            true
           ],
           [
             "My tax year covers all of 2025.",
@@ -7207,76 +7377,124 @@ const preview = {
             true
           ],
           [
+            "I still owned something at year-end in each class I entered without a sale.",
+            true,
+            "class:retained"
+          ],
+          [
+            "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
+            true,
+            "class:buildingClaim"
+          ],
+          [
+            "Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036.",
+            false,
+            "class:buildingClaim"
+          ],
+          [
+            "A claim can affect your principal residence exemption and can make you report a change of use.",
+            false,
+            "class:buildingClaim"
+          ],
+          [
+            "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim.",
+            true,
+            "class:buildingClaim"
+          ],
+          [
+            "If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
+            true,
+            "class:buildingClaim"
+          ],
+          [
             "I grouped equipment by class.",
-            true
+            true,
+            "class:equipment"
           ],
           [
             "I did not choose a separate class for any of it.",
-            true
+            true,
+            "class:equipment"
           ],
           [
             "I bought the items or paid for the eligible improvements in 2025.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "For purchases, the seller was independent of me.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "A previous landlord can have claimed CCA.",
-            false
+            false,
+            "class:purchase"
           ],
           [
             "For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it.",
-            true
+            true,
+            "class:soldPurchase"
           ],
           [
             "I entered its confirmed cost in additions.",
-            true
+            true,
+            "class:soldPurchase"
           ],
           [
             "Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.",
-            false
+            true,
+            "class:soldPurchase"
           ],
           [
             "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I left out my own labour.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.",
-            true
+            true,
+            "class:land"
           ],
           [
             "I entered buildings and improvements complete or at least 90% rented by the end of 2025.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "I checked improvements separately.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "If unfinished work does not meet this test in a class with a sale, answer no.",
-            false
+            false,
+            "class:buildingPurchase"
           ],
           [
             "Keep the sale and ask the CRA how to report the work.",
-            false
+            false,
+            "class:buildingPurchase"
           ],
           [
             "If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "I first used each equipment purchase to earn rent in 2025.",
-            true
+            true,
+            "class:equipment"
           ]
         ]
       },
@@ -7341,95 +7559,118 @@ const preview = {
           ],
           [
             "I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I still owned property in each class at the end of 2025.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.",
-            false
+            false,
+            "class:opening"
           ],
           [
             "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
-            true
+            true,
+            "class:buildingClaim"
           ],
           [
             "Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036.",
-            false
+            false,
+            "class:buildingClaim"
           ],
           [
             "A claim can affect your principal residence exemption and can make you report a change of use.",
-            false
+            false,
+            "class:buildingClaim"
           ],
           [
             "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim.",
-            true
+            true,
+            "class:buildingClaim"
           ],
           [
             "If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
-            true
+            true,
+            "class:buildingClaim"
           ],
           [
             "I grouped equipment by class.",
-            true
+            true,
+            "class:equipment"
           ],
           [
             "I did not choose a separate class for any of it.",
-            true
+            true,
+            "class:equipment"
           ],
           [
             "I bought the items or paid for the eligible improvements in 2025.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "For purchases, the seller was independent of me.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "A previous landlord can have claimed CCA.",
-            false
+            false,
+            "class:purchase"
           ],
           [
             "For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I left out my own labour.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.",
-            true
+            true,
+            "class:land"
           ],
           [
             "I entered buildings and improvements complete or at least 90% rented by the end of 2025.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "I checked improvements separately.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim.",
-            false
+            false,
+            "class:buildingPurchase"
           ],
           [
             "Leave out work that was not complete and less than 90% rented by the end of 2025.",
-            false
+            false,
+            "class:buildingPurchase"
           ],
           [
             "If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "I first used each equipment purchase to earn rent in 2025.",
-            true
+            true,
+            "class:equipment"
           ]
         ]
       },
@@ -7450,7 +7691,7 @@ const preview = {
           ],
           [
             "If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.",
-            false
+            true
           ],
           [
             "My tax year covers all of 2025.",
@@ -7493,76 +7734,124 @@ const preview = {
             true
           ],
           [
+            "I still owned something at year-end in each class I entered without a sale.",
+            true,
+            "class:retained"
+          ],
+          [
+            "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
+            true,
+            "class:buildingClaim"
+          ],
+          [
+            "Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036.",
+            false,
+            "class:buildingClaim"
+          ],
+          [
+            "A claim can affect your principal residence exemption and can make you report a change of use.",
+            false,
+            "class:buildingClaim"
+          ],
+          [
+            "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim.",
+            true,
+            "class:buildingClaim"
+          ],
+          [
+            "If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
+            true,
+            "class:buildingClaim"
+          ],
+          [
             "I grouped equipment by class.",
-            true
+            true,
+            "class:equipment"
           ],
           [
             "I did not choose a separate class for any of it.",
-            true
+            true,
+            "class:equipment"
           ],
           [
             "I bought the items or paid for the eligible improvements in 2025.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "For purchases, the seller was independent of me.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "A previous landlord can have claimed CCA.",
-            false
+            false,
+            "class:purchase"
           ],
           [
             "For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it.",
-            true
+            true,
+            "class:soldPurchase"
           ],
           [
             "I entered its confirmed cost in additions.",
-            true
+            true,
+            "class:soldPurchase"
           ],
           [
             "Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.",
-            false
+            true,
+            "class:soldPurchase"
           ],
           [
             "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I left out my own labour.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.",
-            true
+            true,
+            "class:land"
           ],
           [
             "I entered buildings and improvements complete or at least 90% rented by the end of 2025.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "I checked improvements separately.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "If unfinished work does not meet this test in a class with a sale, answer no.",
-            false
+            false,
+            "class:buildingPurchase"
           ],
           [
             "Keep the sale and ask the CRA how to report the work.",
-            false
+            false,
+            "class:buildingPurchase"
           ],
           [
             "If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "I first used each equipment purchase to earn rent in 2025.",
-            true
+            true,
+            "class:equipment"
           ]
         ]
       },
@@ -7619,95 +7908,118 @@ const preview = {
           ],
           [
             "I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I still owned property in each class at the end of 2025.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.",
-            false
+            false,
+            "class:opening"
           ],
           [
             "I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.",
-            true
+            true,
+            "class:buildingClaim"
           ],
           [
             "Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036.",
-            false
+            false,
+            "class:buildingClaim"
           ],
           [
             "A claim can affect your principal residence exemption and can make you report a change of use.",
-            false
+            false,
+            "class:buildingClaim"
           ],
           [
             "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim.",
-            true
+            true,
+            "class:buildingClaim"
           ],
           [
             "If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
-            true
+            true,
+            "class:buildingClaim"
           ],
           [
             "I grouped equipment by class.",
-            true
+            true,
+            "class:equipment"
           ],
           [
             "I did not choose a separate class for any of it.",
-            true
+            true,
+            "class:equipment"
           ],
           [
             "I bought the items or paid for the eligible improvements in 2025.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "For purchases, the seller was independent of me.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "A previous landlord can have claimed CCA.",
-            false
+            false,
+            "class:purchase"
           ],
           [
             "For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I left out my own labour.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.",
-            true
+            true,
+            "class:land"
           ],
           [
             "I entered buildings and improvements complete or at least 90% rented by the end of 2025.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "I checked improvements separately.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim.",
-            false
+            false,
+            "class:buildingPurchase"
           ],
           [
             "Leave out work that was not complete and less than 90% rented by the end of 2025.",
-            false
+            false,
+            "class:buildingPurchase"
           ],
           [
             "If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.",
-            true
+            true,
+            "class:buildingPurchase"
           ],
           [
             "I first used each equipment purchase to earn rent in 2025.",
-            true
+            true,
+            "class:equipment"
           ]
         ]
       },
@@ -7720,11 +8032,11 @@ const preview = {
           ],
           [
             "I used it only to earn rent.",
-            false
+            true
           ],
           [
             "I was a Canadian tax resident throughout.",
-            false
+            true
           ],
           [
             "I sold my entire share at market value in 2025.",
@@ -7732,7 +8044,7 @@ const preview = {
           ],
           [
             "I did not buy for resale or sell as a business.",
-            false
+            true
           ],
           [
             "I used my share of the price and costs.",
@@ -7740,7 +8052,7 @@ const preview = {
           ],
           [
             "I counted each cost once and left selling costs out of rental expenses.",
-            false
+            true
           ],
           [
             "I used the same cost before depreciation for both the capital gain and the depreciation calculation.",
@@ -7748,7 +8060,7 @@ const preview = {
           ],
           [
             "No special valuation or earlier capital gains election applies.",
-            false
+            true
           ],
           [
             "If I inherited the property or received it as a gift, I confirmed my cost and depreciation balance with the CRA or my tax preparer.",
@@ -7760,7 +8072,7 @@ const preview = {
           ],
           [
             "No special transfer, attribution or loss restriction applies.",
-            false
+            true
           ],
           [
             "This sale did not involve a gift to the buyer, foreclosure, repossession, insurance proceeds, replacement property or tax deferral.",
@@ -7772,7 +8084,7 @@ const preview = {
           ],
           [
             "I am not claiming a reserve, which can spread the gain over later years when part of the price is still unpaid.",
-            false
+            true
           ],
           [
             "I included this sale only here, even if I never claimed depreciation.",
@@ -7784,11 +8096,11 @@ const preview = {
           ],
           [
             "There was no change of use.",
-            false
+            true
           ],
           [
             "I sold the land with the building.",
-            false
+            true
           ],
           [
             "If you built or placed housing on land you already owned and the holding question was skipped, answer no unless you owned the finished unit for at least 365 consecutive days.",
@@ -7800,7 +8112,7 @@ const preview = {
           ],
           [
             "I made any additions in this class before the sale.",
-            false
+            true
           ],
           [
             "I counted repairs made only to sell the property once, in selling costs.",
@@ -7808,7 +8120,7 @@ const preview = {
           ],
           [
             "I left them out of improvements and rental expenses.",
-            false
+            true
           ],
           [
             "Repairs I would have made anyway can still qualify as rental expenses.",
@@ -7853,11 +8165,11 @@ const preview = {
           ],
           [
             "I used it only to earn rent.",
-            false
+            true
           ],
           [
             "I was a Canadian tax resident throughout.",
-            false
+            true
           ],
           [
             "I sold my entire share at market value in 2025.",
@@ -7865,7 +8177,7 @@ const preview = {
           ],
           [
             "I did not buy for resale or sell as a business.",
-            false
+            true
           ],
           [
             "I used my share of the price and costs.",
@@ -7873,7 +8185,7 @@ const preview = {
           ],
           [
             "I counted each cost once and left selling costs out of rental expenses.",
-            false
+            true
           ],
           [
             "I used the same cost before depreciation for both the capital gain and the depreciation calculation.",
@@ -7881,7 +8193,7 @@ const preview = {
           ],
           [
             "No special valuation or earlier capital gains election applies.",
-            false
+            true
           ],
           [
             "If I inherited the property or received it as a gift, I confirmed my cost and depreciation balance with the CRA or my tax preparer.",
@@ -7893,7 +8205,7 @@ const preview = {
           ],
           [
             "No special transfer, attribution or loss restriction applies.",
-            false
+            true
           ],
           [
             "This sale did not involve a gift to the buyer, foreclosure, repossession, insurance proceeds, replacement property or tax deferral.",
@@ -7905,7 +8217,7 @@ const preview = {
           ],
           [
             "I am not claiming a reserve, which can spread the gain over later years when part of the price is still unpaid.",
-            false
+            true
           ],
           [
             "I included this sale only here, even if I never claimed depreciation.",
@@ -8428,311 +8740,858 @@ const preview = {
           ],
           [
             "My T4A box 020 commissions were for this business.",
-            true
+            true,
+            [
+              "box020.cash",
+              "box020.accrual"
+            ]
           ],
           [
             "If I count income when received, I included all commissions received in 2025 in sales before GST/HST.",
-            true
+            true,
+            [
+              "box020.cash"
+            ]
           ],
           [
             "If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.",
-            true
+            true,
+            [
+              "box020.accrual"
+            ]
           ],
           [
             "My T4A box 048 fees were for this business.",
-            true
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "In sales before GST/HST, I included all fees earned in 2025, even if unpaid.",
-            false
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "I left out any fees I reported in an earlier year.",
-            true
+            true,
+            [
+              "box048"
+            ]
+          ],
+          [
+            "I checked the amount I reported earlier against my previous returns.",
+            true,
+            [
+              "t4aReportedEarlier"
+            ]
           ],
           [
             "I used line 8230 for other business income, including any bad debts recovered.",
-            true
+            true,
+            [
+              "otherIncome"
+            ]
           ],
           [
             "I first applied any assistance against related costs as Guide T4002 requires.",
-            true
+            true,
+            [
+              "otherIncome"
+            ]
           ],
           [
             "I counted each cost once.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I reduced costs by any related rebates, grants or assistance.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I applied the rules for any prepaid expenses.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept all vehicle costs in the vehicle section and home workspace costs in Part 7.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "Elsewhere I entered only the business share.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.closingInventory"
+            ]
           ],
           [
             "Opening inventory matches last year’s closing inventory or is zero in my first year.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.closingInventory"
+            ]
           ],
           [
             "I removed any returns, allowances, discounts and goods taken for personal use from purchases.",
-            true
+            true,
+            [
+              "goodsSold.purchases"
+            ]
           ],
           [
             "Direct wages cover employees making the goods.",
-            false
+            false,
+            [
+              "goodsSold.directWages"
+            ]
           ],
           [
             "I excluded my pay and withdrawals.",
-            true
+            true,
+            [
+              "goodsSold.directWages"
+            ]
           ],
           [
             "Subcontracts cover outside help with the goods I sell.",
-            true
+            true,
+            [
+              "goodsSold.subcontracts"
+            ]
           ],
           [
             "Other costs relate directly to the goods I sell.",
-            true
+            true,
+            [
+              "goodsSold.otherCosts"
+            ]
           ],
           [
             "I checked Canadian content and ownership rules where required.",
-            true
+            true,
+            [
+              "expenses.advertising"
+            ]
           ],
           [
             "They do not apply to foreign websites.",
-            false
+            false,
+            [
+              "expenses.advertising"
+            ]
           ],
           [
             "I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.",
-            true
+            true,
+            [
+              "expenses.advertising"
+            ]
           ],
           [
             "I entered the full business cost of meals and entertainment, including travel meals.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "It was reasonable in the circumstances.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "The usual 50% limit applies to all of it.",
-            false
+            false,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I checked the exceptions in Guide T4002, line 8523.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I included each debt in income and determined in 2025 that it was a bad debt.",
-            true
+            true,
+            [
+              "expenses.badDebts"
+            ]
           ],
           [
             "I included only deductible business premiums.",
-            true
+            true,
+            [
+              "expenses.insurance"
+            ]
           ],
           [
             "I checked any life insurance used as loan collateral.",
-            true
+            true,
+            [
+              "expenses.insurance"
+            ]
           ],
           [
             "I included only deductible business interest and bank charges.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I left out loan principal, personal borrowing and capitalized interest.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I spread any rate reduction fees and early repayment charges over the remaining original term.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I included only eligible business taxes, licences, dues and subscriptions.",
-            true
+            true,
+            [
+              "expenses.taxesLicencesMemberships"
+            ]
           ],
           [
             "I excluded clubs mainly for dining, recreation or sports.",
-            true
+            true,
+            [
+              "expenses.taxesLicencesMemberships"
+            ]
           ],
           [
             "Office costs are small items such as stamps.",
-            false
+            false,
+            [
+              "expenses.office"
+            ]
           ],
           [
             "I left out furniture and equipment.",
-            true
+            true,
+            [
+              "expenses.office"
+            ]
           ],
           [
             "I used the supplies to provide goods or services.",
-            true
+            true,
+            [
+              "expenses.supplies"
+            ]
           ],
           [
             "I used outside professional services for the business.",
-            true
+            true,
+            [
+              "expenses.professionalFees"
+            ]
           ],
           [
             "I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.",
-            true
+            true,
+            [
+              "expenses.professionalFees"
+            ]
           ],
           [
             "Management and administration costs were for running the business.",
-            true
+            true,
+            [
+              "expenses.management"
+            ]
           ],
           [
             "Rent was for property used in the business outside my home.",
-            true
+            true,
+            [
+              "expenses.rent"
+            ]
           ],
           [
             "I included only labour and materials for minor repairs and maintenance.",
-            true
+            true,
+            [
+              "expenses.repairs"
+            ]
           ],
           [
             "I left out improvements and my own labour.",
-            true
+            true,
+            [
+              "expenses.repairs"
+            ]
           ],
           [
             "For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.",
-            true
+            true,
+            [
+              "expenses.repairs"
+            ]
           ],
           [
             "I included only employee pay, benefits and eligible employer contributions.",
-            true
+            true,
+            [
+              "expenses.salaries"
+            ]
           ],
           [
             "I left out my own pay and drawings.",
-            true
+            true,
+            [
+              "expenses.salaries"
+            ]
           ],
           [
             "Property taxes were for business property outside my home.",
-            true
+            true,
+            [
+              "expenses.propertyTaxes"
+            ]
           ],
           [
             "I travelled to earn business income.",
-            true
+            true,
+            [
+              "expenses.travel"
+            ]
           ],
           [
             "I left meals and entertainment out of travel costs.",
-            true
+            true,
+            [
+              "expenses.travel"
+            ]
           ],
           [
             "I used these utilities for the business.",
-            true
+            true,
+            [
+              "expenses.utilities"
+            ]
           ],
           [
             "I excluded the basic home phone charge and personal calls.",
-            true
+            true,
+            [
+              "expenses.utilities"
+            ]
           ],
           [
             "I used this fuel for the business.",
-            true
+            true,
+            [
+              "expenses.fuel"
+            ]
           ],
           [
             "I left out motor vehicle fuel.",
-            true
+            true,
+            [
+              "expenses.fuel"
+            ]
           ],
           [
             "Delivery, freight and express costs were for the business and are outside the cost of goods sold.",
-            true
+            true,
+            [
+              "expenses.delivery"
+            ]
           ],
           [
             "I used line 9270 only for eligible costs with no separate line.",
-            true
+            true,
+            [
+              "expenses.other"
+            ]
           ],
           [
             "I applied the limits in Guide T4002 for each cost.",
-            true
+            true,
+            [
+              "expenses.other"
+            ]
           ],
           [
             "I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "The pay was reasonable for their age and matched what I would pay someone else.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "For any such wages, I reported the pay on a T4 and kept proof of payment.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "I kept a signed receipt for cash or the cancelled cheque for payment by cheque.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "If I paid a family member with business products, I included their value in both sales and wages.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I entered home costs before personal use.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "I calculated the personal part on a reasonable basis such as floor area.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "For shared rooms I allowed only the business hours out of each day.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "I adjusted for any part weeks or years.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "I left mortgage principal out of mortgage interest.",
-            true
+            true,
+            [
+              "homeOffice.mortgageInterest"
+            ]
           ],
           [
             "Other home costs, such as rent, relate to the workspace.",
-            true
+            true,
+            [
+              "homeOffice.other"
+            ]
           ],
           [
             "I brought forward only unused eligible home costs from this business for 2024.",
-            true
+            true,
+            [
+              "homeOffice.carriedForward"
+            ]
           ]
         ]
       },
@@ -8765,311 +9624,858 @@ const preview = {
           ],
           [
             "My T4A box 020 commissions were for this business.",
-            true
+            true,
+            [
+              "box020.cash",
+              "box020.accrual"
+            ]
           ],
           [
             "If I count income when received, I included all commissions received in 2025 in sales before GST/HST.",
-            true
+            true,
+            [
+              "box020.cash"
+            ]
           ],
           [
             "If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.",
-            true
+            true,
+            [
+              "box020.accrual"
+            ]
           ],
           [
             "My T4A box 048 fees were for this business.",
-            true
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "In sales before GST/HST, I included all fees earned in 2025, even if unpaid.",
-            false
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "I left out any fees I reported in an earlier year.",
-            true
+            true,
+            [
+              "box048"
+            ]
+          ],
+          [
+            "I checked the amount I reported earlier against my previous returns.",
+            true,
+            [
+              "t4aReportedEarlier"
+            ]
           ],
           [
             "I used line 8230 for other business income, including any bad debts recovered.",
-            true
+            true,
+            [
+              "otherIncome"
+            ]
           ],
           [
             "I first applied any assistance against related costs as Guide T4002 requires.",
-            true
+            true,
+            [
+              "otherIncome"
+            ]
           ],
           [
             "I counted each cost once.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I reduced costs by any related rebates, grants or assistance.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I applied the rules for any prepaid expenses.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept all vehicle costs in the vehicle section and home workspace costs in Part 7.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "Elsewhere I entered only the business share.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.closingInventory"
+            ]
           ],
           [
             "Opening inventory matches last year’s closing inventory or is zero in my first year.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.closingInventory"
+            ]
           ],
           [
             "I removed any returns, allowances, discounts and goods taken for personal use from purchases.",
-            true
+            true,
+            [
+              "goodsSold.purchases"
+            ]
           ],
           [
             "Direct wages cover employees making the goods.",
-            false
+            false,
+            [
+              "goodsSold.directWages"
+            ]
           ],
           [
             "I excluded my pay and withdrawals.",
-            true
+            true,
+            [
+              "goodsSold.directWages"
+            ]
           ],
           [
             "Subcontracts cover outside help with the goods I sell.",
-            true
+            true,
+            [
+              "goodsSold.subcontracts"
+            ]
           ],
           [
             "Other costs relate directly to the goods I sell.",
-            true
+            true,
+            [
+              "goodsSold.otherCosts"
+            ]
           ],
           [
             "I checked Canadian content and ownership rules where required.",
-            true
+            true,
+            [
+              "expenses.advertising"
+            ]
           ],
           [
             "They do not apply to foreign websites.",
-            false
+            false,
+            [
+              "expenses.advertising"
+            ]
           ],
           [
             "I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.",
-            true
+            true,
+            [
+              "expenses.advertising"
+            ]
           ],
           [
             "I entered the full business cost of meals and entertainment, including travel meals.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "It was reasonable in the circumstances.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "The usual 50% limit applies to all of it.",
-            false
+            false,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I checked the exceptions in Guide T4002, line 8523.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I included each debt in income and determined in 2025 that it was a bad debt.",
-            true
+            true,
+            [
+              "expenses.badDebts"
+            ]
           ],
           [
             "I included only deductible business premiums.",
-            true
+            true,
+            [
+              "expenses.insurance"
+            ]
           ],
           [
             "I checked any life insurance used as loan collateral.",
-            true
+            true,
+            [
+              "expenses.insurance"
+            ]
           ],
           [
             "I included only deductible business interest and bank charges.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I left out loan principal, personal borrowing and capitalized interest.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I spread any rate reduction fees and early repayment charges over the remaining original term.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I included only eligible business taxes, licences, dues and subscriptions.",
-            true
+            true,
+            [
+              "expenses.taxesLicencesMemberships"
+            ]
           ],
           [
             "I excluded clubs mainly for dining, recreation or sports.",
-            true
+            true,
+            [
+              "expenses.taxesLicencesMemberships"
+            ]
           ],
           [
             "Office costs are small items such as stamps.",
-            false
+            false,
+            [
+              "expenses.office"
+            ]
           ],
           [
             "I left out furniture and equipment.",
-            true
+            true,
+            [
+              "expenses.office"
+            ]
           ],
           [
             "I used the supplies to provide goods or services.",
-            true
+            true,
+            [
+              "expenses.supplies"
+            ]
           ],
           [
             "I used outside professional services for the business.",
-            true
+            true,
+            [
+              "expenses.professionalFees"
+            ]
           ],
           [
             "I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.",
-            true
+            true,
+            [
+              "expenses.professionalFees"
+            ]
           ],
           [
             "Management and administration costs were for running the business.",
-            true
+            true,
+            [
+              "expenses.management"
+            ]
           ],
           [
             "Rent was for property used in the business outside my home.",
-            true
+            true,
+            [
+              "expenses.rent"
+            ]
           ],
           [
             "I included only labour and materials for minor repairs and maintenance.",
-            true
+            true,
+            [
+              "expenses.repairs"
+            ]
           ],
           [
             "I left out improvements and my own labour.",
-            true
+            true,
+            [
+              "expenses.repairs"
+            ]
           ],
           [
             "For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.",
-            true
+            true,
+            [
+              "expenses.repairs"
+            ]
           ],
           [
             "I included only employee pay, benefits and eligible employer contributions.",
-            true
+            true,
+            [
+              "expenses.salaries"
+            ]
           ],
           [
             "I left out my own pay and drawings.",
-            true
+            true,
+            [
+              "expenses.salaries"
+            ]
           ],
           [
             "Property taxes were for business property outside my home.",
-            true
+            true,
+            [
+              "expenses.propertyTaxes"
+            ]
           ],
           [
             "I travelled to earn business income.",
-            true
+            true,
+            [
+              "expenses.travel"
+            ]
           ],
           [
             "I left meals and entertainment out of travel costs.",
-            true
+            true,
+            [
+              "expenses.travel"
+            ]
           ],
           [
             "I used these utilities for the business.",
-            true
+            true,
+            [
+              "expenses.utilities"
+            ]
           ],
           [
             "I excluded the basic home phone charge and personal calls.",
-            true
+            true,
+            [
+              "expenses.utilities"
+            ]
           ],
           [
             "I used this fuel for the business.",
-            true
+            true,
+            [
+              "expenses.fuel"
+            ]
           ],
           [
             "I left out motor vehicle fuel.",
-            true
+            true,
+            [
+              "expenses.fuel"
+            ]
           ],
           [
             "Delivery, freight and express costs were for the business and are outside the cost of goods sold.",
-            true
+            true,
+            [
+              "expenses.delivery"
+            ]
           ],
           [
             "I used line 9270 only for eligible costs with no separate line.",
-            true
+            true,
+            [
+              "expenses.other"
+            ]
           ],
           [
             "I applied the limits in Guide T4002 for each cost.",
-            true
+            true,
+            [
+              "expenses.other"
+            ]
           ],
           [
             "I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "The pay was reasonable for their age and matched what I would pay someone else.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "For any such wages, I reported the pay on a T4 and kept proof of payment.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "I kept a signed receipt for cash or the cancelled cheque for payment by cheque.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "If I paid a family member with business products, I included their value in both sales and wages.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I entered home costs before personal use.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "I calculated the personal part on a reasonable basis such as floor area.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "For shared rooms I allowed only the business hours out of each day.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "I adjusted for any part weeks or years.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "I left mortgage principal out of mortgage interest.",
-            true
+            true,
+            [
+              "homeOffice.mortgageInterest"
+            ]
           ],
           [
             "Other home costs, such as rent, relate to the workspace.",
-            true
+            true,
+            [
+              "homeOffice.other"
+            ]
           ],
           [
             "I brought forward only unused eligible home costs from this business for 2024.",
-            true
+            true,
+            [
+              "homeOffice.carriedForward"
+            ]
           ]
         ]
       },
@@ -9102,311 +10508,858 @@ const preview = {
           ],
           [
             "My T4A box 020 commissions were for this business.",
-            true
+            true,
+            [
+              "box020.cash",
+              "box020.accrual"
+            ]
           ],
           [
             "If I count income when received, I included all commissions received in 2025 in sales before GST/HST.",
-            true
+            true,
+            [
+              "box020.cash"
+            ]
           ],
           [
             "If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.",
-            true
+            true,
+            [
+              "box020.accrual"
+            ]
           ],
           [
             "My T4A box 048 fees were for this business.",
-            true
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "In sales before GST/HST, I included all fees earned in 2025, even if unpaid.",
-            false
+            true,
+            [
+              "box048"
+            ]
           ],
           [
             "I left out any fees I reported in an earlier year.",
-            true
+            true,
+            [
+              "box048"
+            ]
+          ],
+          [
+            "I checked the amount I reported earlier against my previous returns.",
+            true,
+            [
+              "t4aReportedEarlier"
+            ]
           ],
           [
             "I used line 8230 for other business income, including any bad debts recovered.",
-            true
+            true,
+            [
+              "otherIncome"
+            ]
           ],
           [
             "I first applied any assistance against related costs as Guide T4002 requires.",
-            true
+            true,
+            [
+              "otherIncome"
+            ]
           ],
           [
             "I counted each cost once.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I reduced costs by any related rebates, grants or assistance.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I applied the rules for any prepaid expenses.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept all vehicle costs in the vehicle section and home workspace costs in Part 7.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "Elsewhere I entered only the business share.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.closingInventory"
+            ]
           ],
           [
             "Opening inventory matches last year’s closing inventory or is zero in my first year.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.closingInventory"
+            ]
           ],
           [
             "I removed any returns, allowances, discounts and goods taken for personal use from purchases.",
-            true
+            true,
+            [
+              "goodsSold.purchases"
+            ]
           ],
           [
             "Direct wages cover employees making the goods.",
-            false
+            false,
+            [
+              "goodsSold.directWages"
+            ]
           ],
           [
             "I excluded my pay and withdrawals.",
-            true
+            true,
+            [
+              "goodsSold.directWages"
+            ]
           ],
           [
             "Subcontracts cover outside help with the goods I sell.",
-            true
+            true,
+            [
+              "goodsSold.subcontracts"
+            ]
           ],
           [
             "Other costs relate directly to the goods I sell.",
-            true
+            true,
+            [
+              "goodsSold.otherCosts"
+            ]
           ],
           [
             "I checked Canadian content and ownership rules where required.",
-            true
+            true,
+            [
+              "expenses.advertising"
+            ]
           ],
           [
             "They do not apply to foreign websites.",
-            false
+            false,
+            [
+              "expenses.advertising"
+            ]
           ],
           [
             "I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.",
-            true
+            true,
+            [
+              "expenses.advertising"
+            ]
           ],
           [
             "I entered the full business cost of meals and entertainment, including travel meals.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "It was reasonable in the circumstances.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "The usual 50% limit applies to all of it.",
-            false
+            false,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I checked the exceptions in Guide T4002, line 8523.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.",
-            true
+            true,
+            [
+              "expenses.meals"
+            ]
           ],
           [
             "I included each debt in income and determined in 2025 that it was a bad debt.",
-            true
+            true,
+            [
+              "expenses.badDebts"
+            ]
           ],
           [
             "I included only deductible business premiums.",
-            true
+            true,
+            [
+              "expenses.insurance"
+            ]
           ],
           [
             "I checked any life insurance used as loan collateral.",
-            true
+            true,
+            [
+              "expenses.insurance"
+            ]
           ],
           [
             "I included only deductible business interest and bank charges.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I left out loan principal, personal borrowing and capitalized interest.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I spread any rate reduction fees and early repayment charges over the remaining original term.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.",
-            true
+            true,
+            [
+              "expenses.interestAndBankCharges"
+            ]
           ],
           [
             "I included only eligible business taxes, licences, dues and subscriptions.",
-            true
+            true,
+            [
+              "expenses.taxesLicencesMemberships"
+            ]
           ],
           [
             "I excluded clubs mainly for dining, recreation or sports.",
-            true
+            true,
+            [
+              "expenses.taxesLicencesMemberships"
+            ]
           ],
           [
             "Office costs are small items such as stamps.",
-            false
+            false,
+            [
+              "expenses.office"
+            ]
           ],
           [
             "I left out furniture and equipment.",
-            true
+            true,
+            [
+              "expenses.office"
+            ]
           ],
           [
             "I used the supplies to provide goods or services.",
-            true
+            true,
+            [
+              "expenses.supplies"
+            ]
           ],
           [
             "I used outside professional services for the business.",
-            true
+            true,
+            [
+              "expenses.professionalFees"
+            ]
           ],
           [
             "I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.",
-            true
+            true,
+            [
+              "expenses.professionalFees"
+            ]
           ],
           [
             "Management and administration costs were for running the business.",
-            true
+            true,
+            [
+              "expenses.management"
+            ]
           ],
           [
             "Rent was for property used in the business outside my home.",
-            true
+            true,
+            [
+              "expenses.rent"
+            ]
           ],
           [
             "I included only labour and materials for minor repairs and maintenance.",
-            true
+            true,
+            [
+              "expenses.repairs"
+            ]
           ],
           [
             "I left out improvements and my own labour.",
-            true
+            true,
+            [
+              "expenses.repairs"
+            ]
           ],
           [
             "For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.",
-            true
+            true,
+            [
+              "expenses.repairs"
+            ]
           ],
           [
             "I included only employee pay, benefits and eligible employer contributions.",
-            true
+            true,
+            [
+              "expenses.salaries"
+            ]
           ],
           [
             "I left out my own pay and drawings.",
-            true
+            true,
+            [
+              "expenses.salaries"
+            ]
           ],
           [
             "Property taxes were for business property outside my home.",
-            true
+            true,
+            [
+              "expenses.propertyTaxes"
+            ]
           ],
           [
             "I travelled to earn business income.",
-            true
+            true,
+            [
+              "expenses.travel"
+            ]
           ],
           [
             "I left meals and entertainment out of travel costs.",
-            true
+            true,
+            [
+              "expenses.travel"
+            ]
           ],
           [
             "I used these utilities for the business.",
-            true
+            true,
+            [
+              "expenses.utilities"
+            ]
           ],
           [
             "I excluded the basic home phone charge and personal calls.",
-            true
+            true,
+            [
+              "expenses.utilities"
+            ]
           ],
           [
             "I used this fuel for the business.",
-            true
+            true,
+            [
+              "expenses.fuel"
+            ]
           ],
           [
             "I left out motor vehicle fuel.",
-            true
+            true,
+            [
+              "expenses.fuel"
+            ]
           ],
           [
             "Delivery, freight and express costs were for the business and are outside the cost of goods sold.",
-            true
+            true,
+            [
+              "expenses.delivery"
+            ]
           ],
           [
             "I used line 9270 only for eligible costs with no separate line.",
-            true
+            true,
+            [
+              "expenses.other"
+            ]
           ],
           [
             "I applied the limits in Guide T4002 for each cost.",
-            true
+            true,
+            [
+              "expenses.other"
+            ]
           ],
           [
             "I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "The pay was reasonable for their age and matched what I would pay someone else.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "For any such wages, I reported the pay on a T4 and kept proof of payment.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "I kept a signed receipt for cash or the cancelled cheque for payment by cheque.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "If I paid a family member with business products, I included their value in both sales and wages.",
-            true
+            true,
+            [
+              "goodsSold.directWages",
+              "expenses.salaries"
+            ]
           ],
           [
             "Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I entered home costs before personal use.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "I calculated the personal part on a reasonable basis such as floor area.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "For shared rooms I allowed only the business hours out of each day.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "I adjusted for any part weeks or years.",
-            true
+            true,
+            [
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart"
+            ]
           ],
           [
             "I left mortgage principal out of mortgage interest.",
-            true
+            true,
+            [
+              "homeOffice.mortgageInterest"
+            ]
           ],
           [
             "Other home costs, such as rent, relate to the workspace.",
-            true
+            true,
+            [
+              "homeOffice.other"
+            ]
           ],
           [
             "I brought forward only unused eligible home costs from this business for 2024.",
-            true
+            true,
+            [
+              "homeOffice.carriedForward"
+            ]
           ]
         ]
       },
@@ -9439,55 +11392,358 @@ const preview = {
           ],
           [
             "I used line 8230 for other business income, including any bad debts recovered.",
-            true
+            true,
+            [
+              "otherIncome"
+            ]
           ],
           [
             "I first applied any assistance against related costs as Guide T4002 requires.",
-            true
+            true,
+            [
+              "otherIncome"
+            ]
           ],
           [
             "I counted each cost once.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I reduced costs by any related rebates, grants or assistance.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I applied the rules for any prepaid expenses.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept all vehicle costs in the vehicle section and home workspace costs in Part 7.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "Elsewhere I entered only the business share.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "Office costs are small items such as stamps.",
-            false
+            false,
+            [
+              "expenses.office"
+            ]
           ],
           [
             "I left out furniture and equipment.",
-            true
+            true,
+            [
+              "expenses.office"
+            ]
           ],
           [
             "I used the supplies to provide goods or services.",
-            true
+            true,
+            [
+              "expenses.supplies"
+            ]
           ]
         ]
       },
@@ -9516,51 +11772,351 @@ const preview = {
           ],
           [
             "I counted each cost once.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I reduced costs by any related rebates, grants or assistance.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I applied the rules for any prepaid expenses.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I kept all vehicle costs in the vehicle section and home workspace costs in Part 7.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "Elsewhere I entered only the business share.",
-            true
+            true,
+            [
+              "goodsSold.openingInventory",
+              "goodsSold.purchases",
+              "goodsSold.directWages",
+              "goodsSold.subcontracts",
+              "goodsSold.otherCosts",
+              "goodsSold.closingInventory",
+              "expenses.advertising",
+              "expenses.meals",
+              "expenses.badDebts",
+              "expenses.insurance",
+              "expenses.interestAndBankCharges",
+              "expenses.taxesLicencesMemberships",
+              "expenses.office",
+              "expenses.supplies",
+              "expenses.professionalFees",
+              "expenses.management",
+              "expenses.rent",
+              "expenses.repairs",
+              "expenses.salaries",
+              "expenses.propertyTaxes",
+              "expenses.travel",
+              "expenses.utilities",
+              "expenses.fuel",
+              "expenses.delivery",
+              "expenses.other",
+              "homeOffice.heat",
+              "homeOffice.electricity",
+              "homeOffice.insurance",
+              "homeOffice.maintenance",
+              "homeOffice.mortgageInterest",
+              "homeOffice.propertyTaxes",
+              "homeOffice.other",
+              "homeOffice.personalPart",
+              "homeOffice.carriedForward"
+            ]
           ],
           [
             "I included only deductible business premiums.",
-            true
+            true,
+            [
+              "expenses.insurance"
+            ]
           ],
           [
             "I checked any life insurance used as loan collateral.",
-            true
+            true,
+            [
+              "expenses.insurance"
+            ]
           ],
           [
             "I used the supplies to provide goods or services.",
-            true
+            true,
+            [
+              "expenses.supplies"
+            ]
           ],
           [
             "Rent was for property used in the business outside my home.",
-            true
+            true,
+            [
+              "expenses.rent"
+            ]
           ]
         ]
       },
@@ -9629,75 +12185,93 @@ const preview = {
           ],
           [
             "Each opening balance comes from column 19 of Area A on my 2024 Form T2125.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I still owned equipment in that class when my 2025 business year ended.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I can confirm this if I had none.",
-            false
+            false,
+            "class:opening"
           ],
           [
             "My business share of anything I also use personally has not changed.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I bought each new entry in 2025, new or second-hand.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "It was ready to use in my business before my 2025 business year ended.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I bought it from a store or someone who is not a relative or otherwise connected to me.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "As far as I know, no relative or connected business owned it before.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I did not own it before either.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I took off any GST/HST I claimed back and any rebate or grant before working out the business share.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.",
-            true
+            true,
+            "class:purchase8"
           ],
           [
             "Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "I left out monthly or yearly software fees, which are not equipment.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "I also left out computers, phones and operating systems, whatever they cost.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "Class 50: I entered computers, such as laptops and desktops, or their operating systems.",
-            true
+            true,
+            "class:purchase50"
           ],
           [
             "Printers and phones belong in Class 8, not here.",
-            false
+            false,
+            "class:purchase50"
           ],
           [
             "I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
-            true
+            true,
+            "class:purchase50"
           ]
         ]
       },
@@ -9738,75 +12312,93 @@ const preview = {
           ],
           [
             "Each opening balance comes from column 19 of Area A on my 2024 Form T2125.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I still owned equipment in that class when my 2025 business year ended.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I can confirm this if I had none.",
-            false
+            false,
+            "class:opening"
           ],
           [
             "My business share of anything I also use personally has not changed.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I bought each new entry in 2025, new or second-hand.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "It was ready to use in my business before my 2025 business year ended.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I bought it from a store or someone who is not a relative or otherwise connected to me.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "As far as I know, no relative or connected business owned it before.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I did not own it before either.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I took off any GST/HST I claimed back and any rebate or grant before working out the business share.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.",
-            true
+            true,
+            "class:purchase8"
           ],
           [
             "Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "I left out monthly or yearly software fees, which are not equipment.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "I also left out computers, phones and operating systems, whatever they cost.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "Class 50: I entered computers, such as laptops and desktops, or their operating systems.",
-            true
+            true,
+            "class:purchase50"
           ],
           [
             "Printers and phones belong in Class 8, not here.",
-            false
+            false,
+            "class:purchase50"
           ],
           [
             "I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
-            true
+            true,
+            "class:purchase50"
           ]
         ]
       },
@@ -9847,7 +12439,7 @@ const preview = {
           ],
           [
             "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
-            false
+            true
           ],
           [
             "I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025.",
@@ -9907,7 +12499,7 @@ const preview = {
           ],
           [
             "The allowance was about what the old item was worth.",
-            false
+            true
           ],
           [
             "None of these sales included land, a building, quota or goodwill.",
@@ -9968,7 +12560,7 @@ const preview = {
           ],
           [
             "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
-            false
+            true
           ],
           [
             "I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025.",
@@ -10028,7 +12620,7 @@ const preview = {
           ],
           [
             "The allowance was about what the old item was worth.",
-            false
+            true
           ],
           [
             "None of these sales included land, a building, quota or goodwill.",
@@ -10052,67 +12644,83 @@ const preview = {
           ],
           [
             "In classes without sales or disposals, I still owned equipment at year-end.",
-            true
+            true,
+            "class:retained"
           ],
           [
             "I entered only the business share and that share has not changed for older items.",
-            true
+            true,
+            "class:retained"
           ],
           [
             "I bought each new entry in 2025, new or second-hand.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "It was ready to use in my business before my 2025 business year ended.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I bought it from a store or someone who is not a relative or otherwise connected to me.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "As far as I know, no relative or connected business owned it before.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I did not own it before either.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I took off any GST/HST I claimed back and any rebate or grant before working out the business share.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I did not receive any of these purchases in a transfer that postponed tax.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.",
-            true
+            true,
+            "class:purchase8"
           ],
           [
             "Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "I left out monthly or yearly software fees, which are not equipment.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "I also left out computers, phones and operating systems, whatever they cost.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "Class 50: I entered computers, such as laptops and desktops, or their operating systems.",
-            true
+            true,
+            "class:purchase50"
           ],
           [
             "Printers and phones belong in Class 8, not here.",
-            false
+            false,
+            "class:purchase50"
           ],
           [
             "I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
-            true
+            true,
+            "class:purchase50"
           ]
         ]
       },
@@ -10161,7 +12769,7 @@ const preview = {
           ],
           [
             "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
-            false
+            true
           ],
           [
             "I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025.",
@@ -10221,7 +12829,7 @@ const preview = {
           ],
           [
             "The allowance was about what the old item was worth.",
-            false
+            true
           ],
           [
             "None of these sales included land, a building, quota or goodwill.",
@@ -10245,67 +12853,83 @@ const preview = {
           ],
           [
             "In classes without sales or disposals, I still owned equipment at year-end.",
-            true
+            true,
+            "class:retained"
           ],
           [
             "I entered only the business share and that share has not changed for older items.",
-            true
+            true,
+            "class:retained"
           ],
           [
             "I bought each new entry in 2025, new or second-hand.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "It was ready to use in my business before my 2025 business year ended.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I bought it from a store or someone who is not a relative or otherwise connected to me.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "As far as I know, no relative or connected business owned it before.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I did not own it before either.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I took off any GST/HST I claimed back and any rebate or grant before working out the business share.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I did not receive any of these purchases in a transfer that postponed tax.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.",
-            true
+            true,
+            "class:purchase8"
           ],
           [
             "Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "I left out monthly or yearly software fees, which are not equipment.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "I also left out computers, phones and operating systems, whatever they cost.",
-            true
+            true,
+            "class:purchase12"
           ],
           [
             "Class 50: I entered computers, such as laptops and desktops, or their operating systems.",
-            true
+            true,
+            "class:purchase50"
           ],
           [
             "Printers and phones belong in Class 8, not here.",
-            false
+            false,
+            "class:purchase50"
           ],
           [
             "I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.",
-            true
+            true,
+            "class:purchase50"
           ]
         ]
       }
@@ -14347,7 +16971,7 @@ const preview = {
           ],
           [
             "These items were only for my farm business.",
-            false
+            true
           ],
           [
             "I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.",
@@ -14359,7 +16983,7 @@ const preview = {
           ],
           [
             "These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery.",
-            false
+            true
           ],
           [
             "I did not choose a separate class for any item.",
@@ -14375,7 +16999,7 @@ const preview = {
           ],
           [
             "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
-            false
+            true
           ],
           [
             "I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025.",
@@ -14391,35 +17015,43 @@ const preview = {
           ],
           [
             "I owned nothing else at year-end in any class I marked as empty.",
-            true
+            true,
+            "class:empty"
           ],
           [
             "I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.",
-            true
+            true,
+            "class:empty"
           ],
           [
             "I bought or built each addition in 2025.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "Used items count.",
-            false
+            false,
+            "class:purchase"
           ],
           [
             "Each one was ready for farm use by the end of my farm year.",
-            false
+            true,
+            "class:purchase"
           ],
           [
             "I left out the value of my own labour.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "As far as I know, neither I nor a relative or connected business owned these purchases before.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I entered every item I sold, traded in or scrapped in these classes, even if I got nothing.",
@@ -14463,7 +17095,7 @@ const preview = {
           ],
           [
             "The allowance was about what the old item was worth.",
-            false
+            true
           ],
           [
             "None of these sales included land, a building, quota or goodwill.",
@@ -14496,7 +17128,7 @@ const preview = {
           ],
           [
             "These items were only for my farm business.",
-            false
+            true
           ],
           [
             "I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.",
@@ -14508,7 +17140,7 @@ const preview = {
           ],
           [
             "These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery.",
-            false
+            true
           ],
           [
             "I did not choose a separate class for any item.",
@@ -14524,7 +17156,7 @@ const preview = {
           ],
           [
             "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
-            false
+            true
           ],
           [
             "I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025.",
@@ -14536,39 +17168,48 @@ const preview = {
           ],
           [
             "I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I owned nothing else at year-end in any class I marked as empty.",
-            true
+            true,
+            "class:empty"
           ],
           [
             "I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.",
-            true
+            true,
+            "class:empty"
           ],
           [
             "I bought or built each addition in 2025.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "Used items count.",
-            false
+            false,
+            "class:purchase"
           ],
           [
             "Each one was ready for farm use by the end of my farm year.",
-            false
+            true,
+            "class:purchase"
           ],
           [
             "I left out the value of my own labour.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "As far as I know, neither I nor a relative or connected business owned these purchases before.",
-            true
+            true,
+            "class:purchase"
           ]
         ]
       },
@@ -14581,7 +17222,7 @@ const preview = {
           ],
           [
             "These items were only for my farm business.",
-            false
+            true
           ],
           [
             "I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.",
@@ -14593,7 +17234,7 @@ const preview = {
           ],
           [
             "These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery.",
-            false
+            true
           ],
           [
             "I did not choose a separate class for any item.",
@@ -14613,7 +17254,7 @@ const preview = {
           ],
           [
             "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
-            false
+            true
           ],
           [
             "I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025.",
@@ -14629,35 +17270,43 @@ const preview = {
           ],
           [
             "I owned nothing else at year-end in any class I marked as empty.",
-            true
+            true,
+            "class:empty"
           ],
           [
             "I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.",
-            true
+            true,
+            "class:empty"
           ],
           [
             "I bought or built each addition in 2025.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "Used items count.",
-            false
+            false,
+            "class:purchase"
           ],
           [
             "Each one was ready for farm use by the end of my farm year.",
-            false
+            true,
+            "class:purchase"
           ],
           [
             "I left out the value of my own labour.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "As far as I know, neither I nor a relative or connected business owned these purchases before.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "I entered every item I sold, traded in or scrapped in these classes, even if I got nothing.",
@@ -14701,7 +17350,7 @@ const preview = {
           ],
           [
             "The allowance was about what the old item was worth.",
-            false
+            true
           ],
           [
             "None of these sales included land, a building, quota or goodwill.",
@@ -14734,7 +17383,7 @@ const preview = {
           ],
           [
             "These items were only for my farm business.",
-            false
+            true
           ],
           [
             "I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.",
@@ -14746,7 +17395,7 @@ const preview = {
           ],
           [
             "These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery.",
-            false
+            true
           ],
           [
             "I did not choose a separate class for any item.",
@@ -14766,7 +17415,7 @@ const preview = {
           ],
           [
             "In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants.",
-            false
+            true
           ],
           [
             "I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025.",
@@ -14778,39 +17427,48 @@ const preview = {
           ],
           [
             "I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.",
-            true
+            true,
+            "class:opening"
           ],
           [
             "I owned nothing else at year-end in any class I marked as empty.",
-            true
+            true,
+            "class:empty"
           ],
           [
             "I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.",
-            true
+            true,
+            "class:empty"
           ],
           [
             "I bought or built each addition in 2025.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "Used items count.",
-            false
+            false,
+            "class:purchase"
           ],
           [
             "Each one was ready for farm use by the end of my farm year.",
-            false
+            true,
+            "class:purchase"
           ],
           [
             "I left out the value of my own labour.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer.",
-            true
+            true,
+            "class:purchase"
           ],
           [
             "As far as I know, neither I nor a relative or connected business owned these purchases before.",
-            true
+            true,
+            "class:purchase"
           ]
         ]
       }
@@ -16088,8 +18746,8 @@ const preview = {
       "t3Slips": "T3 · Trust income",
       "otherInterest": "Interest without a slip",
       "dividendsWithoutSlip": "Dividends without a slip",
-      "foreignPensions": "Foreign pensions and U.S. Social Security",
       "foreignIncome": "Foreign income and tax",
+      "foreignPensions": "Foreign pensions and U.S. Social Security",
       "investmentExpenses": "Investment expenses",
       "jointInvestmentConditions": "Joint investments",
       "businessInvestmentLoss": "Business investment loss",
@@ -16180,8 +18838,8 @@ const preview = {
     "t3Slips": "T3 · Trust income",
     "otherInterest": "Interest without a slip",
     "dividendsWithoutSlip": "Dividends without a slip",
-    "foreignPensions": "Foreign pensions and U.S. Social Security",
     "foreignIncome": "Foreign income and tax",
+    "foreignPensions": "Foreign pensions and U.S. Social Security",
     "investmentExpenses": "Investment expenses",
     "jointInvestmentConditions": "Joint investments",
     "businessInvestmentLoss": "Business investment loss",
@@ -17641,7 +20299,7 @@ const preview = {
       "deductionQuestions.deductions": "What capital gains deductions did you claim from 2001 to 2024? Add line 254 through 2018 and line 25400 since then. Do not double them.",
       "deductionQuestions.meetsConditions": "Are these statements true? Answer no if unsure.\n- I claimed no capital gains deduction before 2001. I had no qualifying business transfer or cooperative conversion on Form T2048 for 2024 or 2025.\n- I checked page 2 of T936. I have no other investment expenses to include beyond those already reported on lines 22100 and 12600 and any net capital losses claimed on line 25300.",
       "farmLandConditions": "Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.\n- I sold Canadian farm land I owned directly as capital property. I did not hold it mainly for personal use or for resale.\n- The price was for land alone. It included no home, building, bins, quota or other property. No part was my principal residence.\n- I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.\n- I received the full price by the end of 2025. I have no reserve to claim or report.\n- I did not sell this land to a current or former spouse or common-law partner. I did not get it from one, unless I inherited it when they died.\n- If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA. For a gift, it is usually the market value on the day I got it. For an inheritance, it is usually the market value right before the person died. If the land was transferred without tax, it is the amount used for that transfer, which is often the earlier owner’s cost. If the land was transferred without tax and the earlier owner had it before 1972, the CRA confirmed the cost I entered.\n- I sold the land for its market value. I did not give it away or transfer it under special farm rules.\n- There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.",
-      "farmLandLoss": "- I checked that no loss restriction applies, including for a sale to a relative or a connected business.\n- Check Guide T4037 if both points below apply. Affiliated people include your spouse or common-law partner and a company either of you controls.\n  1. You or an affiliated person bought or had a right to buy the same or identical land from 30 calendar days before through 30 calendar days after the sale.\n  2. You or an affiliated person still owned it or had that right 30 calendar days after the sale."
+      "farmLandLoss": "Are these statements true for this sale? Answer no if any applicable statement is false or you are unsure.\n- I sold Canadian farm land I owned directly as capital property. I did not hold it mainly for personal use or for resale.\n- The price was for land alone. It included no home, building, bins, quota or other property. No part was my principal residence.\n- I was a Canadian tax resident the whole time I owned my share. There was no 1994 capital gains election on it.\n- I received the full price by the end of 2025. I have no reserve to claim or report.\n- I did not sell this land to a current or former spouse or common-law partner. I did not get it from one, unless I inherited it when they died.\n- If I got the land as a gift or an inheritance, I checked the cost I entered against Guide T4037 or the CRA. For a gift, it is usually the market value on the day I got it. For an inheritance, it is usually the market value right before the person died. If the land was transferred without tax, it is the amount used for that transfer, which is often the earlier owner’s cost. If the land was transferred without tax and the earlier owner had it before 1972, the CRA confirmed the cost I entered.\n- I sold the land for its market value. I did not give it away or transfer it under special farm rules.\n- There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.\n- I checked that no loss restriction applies, including for a sale to a relative or a connected business.\n- Check Guide T4037 if both points below apply. Affiliated people include your spouse or common-law partner and a company either of you controls.\n  1. You or an affiliated person bought or had a right to buy the same or identical land from 30 calendar days before through 30 calendar days after the sale.\n  2. You or an affiliated person still owned it or had that right 30 calendar days after the sale."
     },
     "adoptions": {
       "ADOPTION_EXPENSES_QUESTION": "For each eligible child, enter the total eligible adoption expenses across both parents for the entire adoption period, even if the adoption took more than one year.",
@@ -18081,13 +20739,13 @@ const preview = {
       "rentalCcaFieldHelp.8.additions": "Enter only the rental part of equipment bought in 2025.",
       "rentalCcaConditionsQuestion": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.\n- If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than 90% rented by the end of 2025.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
       "rentalCcaConditionsQuestion.opening": "Confirm each statement that applies. You can leave the CCA claim blank and still get an estimate.\n- I used the building’s class and its confirmed rental-only opening balance, adjusted for any investment tax credits. I still owned it on December 31, 2025.\n- I used the ordinary rate for this class and counted eligible costs only once. If I lived in this property, I checked the home and change-of-use rules before claiming.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.",
-      "rentalConditionsQuestion.example": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.\n- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.\n- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I provided at most basic services such as heat, light, parking or laundry facilities.\n- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Insurance includes only the premiums for coverage in 2025.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Property taxes cover the time the property was available for rent.",
+      "rentalConditionsQuestion.example": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.\n- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.\n- On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share. I excluded loan principal and personal costs.\n- I left these costs out of the shared expenses. I did not claim them anywhere else, including line 22100.\n- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I provided at most basic services such as heat, light, parking or laundry facilities.\n- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I used fair market value for any goods, services or crop shares received as rent.\n- I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Insurance includes only the premiums for coverage in 2025.\n- I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.\n- I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.\n- For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.\n- I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is 20% a year for five years, reduced for a short fiscal period.\n- I checked the rules in Guide T4036 for any early repayment or fees deductible in full.\n- I did not also claim rental interest on line 22100.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Property taxes cover the time the property was available for rent.\n- My rental agreement makes me responsible for the utilities I included.",
       "rentalCcaConditionsQuestion.11.example": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I still owned something at year-end in each class I entered without a sale.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
       "rentalConditionsQuestion.shared0": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.\n- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.\n- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I provided at most basic services such as heat, light, parking or laundry facilities.\n- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I used fair market value for any goods, services or crop shares received as rent.\n- I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Advertising covers rental ads or fees for finding tenants.\n- Insurance includes only the premiums for coverage in 2025.\n- I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.\n- I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.\n- For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.\n- I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is 20% a year for five years, reduced for a short fiscal period.\n- I checked the rules in Guide T4036 for any early repayment or fees deductible in full.\n- I did not also claim rental interest on line 22100.\n- Office expenses are small supplies such as stationery. I excluded equipment and furniture.\n- Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.\n- I excluded legal fees for buying the property.\n- Management fees are for managing the property, collecting rent or finding tenants.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Wages and benefits are for rental employees and can include eligible employer contributions.\n- Property taxes cover the time the property was available for rent.\n- Travel covers reasonable costs of getting to the property. I excluded meals, lodging and motor vehicle expenses.\n- If I have one rental property, it is in my area. I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.\n- If I have multiple properties, they are at two or more sites away from my home. In that case I can also count trips to collect rent, supervise repairs or manage them.\n- My rental agreement makes me responsible for the utilities I included.\n- I used Other expenses for eligible deductions with no separate expense line on Form T776. I left out amounts entered elsewhere.\n- For landscaping I used the amount paid in 2025. For condo fees I used only current costs.\n- I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.\n- I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.",
       "rentalConditionsQuestion.shared1": "Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.\n- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.\n- I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.\n- On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share. I excluded loan principal and personal costs.\n- I left these costs out of the shared expenses. I did not claim them anywhere else, including line 22100.\n- I held the rental property to earn a profit. I left out payments just for sharing household costs with family or roommates.\n- I provided at most basic services such as heat, light, parking or laundry facilities.\n- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.\n- I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.\n- Accrual counts income when earned and expenses when incurred.\n- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.\n- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.\n- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.\n- I included any rent recovered in 2025 after an earlier write-off.\n- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.\n- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.\n- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.\n- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.\n- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.\n- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.\n- I used fair market value for any goods, services or crop shares received as rent.\n- I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.\n- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.\n- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.\n- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.\n- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.\n- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.\n- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.\n- I did not use vacant land interest or property taxes to create or increase a loss on that land.\n- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.\n- Advertising covers rental ads or fees for finding tenants.\n- Insurance includes only the premiums for coverage in 2025.\n- I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.\n- I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.\n- For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.\n- I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is 20% a year for five years, reduced for a short fiscal period.\n- I checked the rules in Guide T4036 for any early repayment or fees deductible in full.\n- I did not also claim rental interest on line 22100.\n- Office expenses are small supplies such as stationery. I excluded equipment and furniture.\n- Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.\n- I excluded legal fees for buying the property.\n- Management fees are for managing the property, collecting rent or finding tenants.\n- Repairs cover labour and materials for minor repairs or maintenance.\n- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.\n- Wages and benefits are for rental employees and can include eligible employer contributions.\n- Property taxes cover the time the property was available for rent.\n- Travel covers reasonable costs of getting to the property. I excluded meals, lodging and motor vehicle expenses.\n- If I have one rental property, it is in my area. I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.\n- If I have multiple properties, they are at two or more sites away from my home. In that case I can also count trips to collect rent, supervise repairs or manage them.\n- My rental agreement makes me responsible for the utilities I included.\n- I used Other expenses for eligible deductions with no separate expense line on Form T776. I left out amounts entered elsewhere.\n- For landscaping I used the amount paid in 2025. For condo fees I used only current costs.\n- I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.\n- I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.",
-      "rentalCcaConditionsQuestion.true.true": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
+      "rentalCcaConditionsQuestion.true.true": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I still owned something at year-end in each class I entered without a sale.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
       "rentalCcaConditionsQuestion.true.false": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.\n- I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.\n- If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than 90% rented by the end of 2025.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
-      "rentalCcaConditionsQuestion.false.true": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
+      "rentalCcaConditionsQuestion.false.true": "Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I confirmed the rental share of each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.\n- I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.\n- I still owned something at year-end in each class I entered without a sale.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- If I inherited property in 2025 and sold it in 2025 from a class with nothing left at year-end, the two purchase points above do not apply to it. I entered its confirmed cost in additions. Its cost and starting depreciation balance were the same, and no rule postponed tax when it passed to me.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
       "rentalCcaConditionsQuestion.false.false": "Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.\n- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.\n- My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.\n- My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.\n- I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.\n- I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.\n- I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.\n- If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.\n- I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.\n- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.\n- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.\n- I grouped equipment by class. I did not choose a separate class for any of it.\n- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.\n- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.\n- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.\n- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.\n- If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than 90% rented by the end of 2025.\n- If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.\n- I first used each equipment purchase to earn rent in 2025.",
       "coOwnerHelp.ownershipPercent": "Enter the percentage of the property you own, for example 50 for half or 33.333333 for one third. Use your share of ownership, not a different split you agreed on. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. Round to six decimal places if needed.",
       "coOwnerHelp.coOwnerExpenses": "Enter only your own extra deductible expenses on line 9945. Leave out anything already in the expenses for all owners or claimed elsewhere. Enter 0.00 if you have none.",
@@ -18192,9 +20850,9 @@ const preview = {
       "WAGE_LOSS_QUESTION": "Can you confirm all of these statements? Answer no if unsure.\n- My employer contributed to the plan. All my taxable wage-loss replacement payments came from this one plan.\n- I entered the payments included in box 14 of my 2025 T4 slips, before subtracting contributions.\n- I entered my total contributions to this plan from my employer’s or insurer’s records.\n- For unused contributions, I entered only the part I have never used on an earlier return. I entered zero if none remain."
     },
     "selfEmployment": {
-      "selfEmploymentConditionsQuestion.business": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
-      "selfEmploymentConditionsQuestion.commission": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I earned commissions on my own account. I used either cash or accrual consistently for income and costs.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
-      "selfEmploymentConditionsQuestion.professional": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I accounted for work in progress under Guide T4002, Chapter 2.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
+      "selfEmploymentConditionsQuestion.business": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I checked the amount I reported earlier against my previous returns.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
+      "selfEmploymentConditionsQuestion.commission": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I earned commissions on my own account. I used either cash or accrual consistently for income and costs.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I checked the amount I reported earlier against my previous returns.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
+      "selfEmploymentConditionsQuestion.professional": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I accounted for work in progress under Guide T4002, Chapter 2.\n- My T4A box 020 commissions were for this business.\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.\n- I checked the amount I reported earlier against my previous returns.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.\n- Opening inventory matches last year’s closing inventory or is zero in my first year.\n- I removed any returns, allowances, discounts and goods taken for personal use from purchases.\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.\n- Subcontracts cover outside help with the goods I sell.\n- Other costs relate directly to the goods I sell.\n- I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.\n- I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.\n- The usual 50% limit applies to all of it. I checked the exceptions in Guide T4002, line 8523.\n- I checked any meals sold to customers, billed separately, included in employee income or provided at special work sites or camps.\n- I checked any staff events, charity events, conventions, long-haul trips and special food costs for couriers or rickshaw drivers.\n- I included each debt in income and determined in 2025 that it was a bad debt.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.\n- I spread any rate reduction fees and early repayment charges over the remaining original term.\n- I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.\n- I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.\n- I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.\n- Management and administration costs were for running the business.\n- Rent was for property used in the business outside my home.\n- I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.\n- I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- Property taxes were for business property outside my home.\n- I travelled to earn business income. I left meals and entertainment out of travel costs.\n- I used these utilities for the business. I excluded the basic home phone charge and personal calls.\n- I used this fuel for the business. I left out motor vehicle fuel.\n- Delivery, freight and express costs were for the business and are outside the cost of goods sold.\n- I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.\n- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.\n- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.\n- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.\n- If I paid a family member with business products, I included their value in both sales and wages.\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.\n- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.\n- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.\n- I left mortgage principal out of mortgage interest.\n- Other home costs, such as rent, relate to the workspace.\n- I brought forward only unused eligible home costs from this business for 2024.",
       "selfEmploymentConditionsQuestion.2.example": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I accounted for work in progress under Guide T4002, Chapter 2.\n- I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- Office costs are small items such as stamps. I left out furniture and equipment.\n- I used the supplies to provide goods or services.",
       "selfEmploymentConditionsQuestion.10.example": "Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.\n- I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.\n- I counted income when earned and costs when incurred, even if payment came later.\n- I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.\n- I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.\n- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.\n- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.\n- I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.\n- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.\n- I included only deductible business premiums. I checked any life insurance used as loan collateral.\n- I used the supplies to provide goods or services.\n- Rent was for property used in the business outside my home.",
       "lateT4aConditionsQuestion.business": "Are these statements true? Answer no if any is false or you are unsure.\n- I had no activity in this business in 2025.\n- I reported the full amount of my T4A box 048 fees in an earlier year.\n- I checked the amount I reported earlier against my previous returns.",
@@ -38538,6 +41196,1103 @@ const preview = {
           "cra": "T1 line 48500",
           "field": null,
           "message": "The due date for a 2025 balance owing is April 30, 2026."
+        }
+      ]
+    },
+    {
+      "path": "co-owned-rental/02-spouse-half-own-interest",
+      "title": "Co-owner with separate rental expenses",
+      "input": {
+        "birthYear": 1991,
+        "birthMonth": 6,
+        "t4Slips": [
+          {
+            "box10": "SK",
+            "box14": "44200.00",
+            "box16": "2421.65",
+            "box16A": "0.00",
+            "box18": "724.88",
+            "box22": "6300.00",
+            "box24": "44200.00",
+            "box26": "44200.00"
+          }
+        ],
+        "rrsp": null,
+        "rentalIncome": {
+          "grossRents": "24450.55",
+          "otherIncome": "249.65",
+          "expenses": {
+            "advertising": "0.00",
+            "insurance": "1420.40",
+            "interestAndBankCharges": "6000.30",
+            "office": "0.00",
+            "professionalFees": "0.00",
+            "management": "0.00",
+            "repairs": "3210.22",
+            "salaries": "0.00",
+            "propertyTaxes": "3610.25",
+            "travel": "0.00",
+            "utilities": "2100.01",
+            "other": "0.00"
+          },
+          "personalPortion": "0.00",
+          "meetsConditions": true,
+          "ownershipPercent": "50",
+          "coOwnerExpenses": "1700.25"
+        },
+        "maritalStatus": "married",
+        "statusChangedIn2025": false,
+        "partner": {
+          "netIncome": "58862.51",
+          "claimPartnerAmount": false,
+          "meetsConditions": true
+        }
+      },
+      "lines": [
+        {
+          "form": "T776",
+          "line": "8141",
+          "amount": "24450.55",
+          "working": "Enter the whole property's gross long-term rents."
+        },
+        {
+          "form": "T776",
+          "line": "8230",
+          "amount": "249.65",
+          "working": "Enter the lease premium received for the whole property."
+        },
+        {
+          "form": "T776",
+          "line": "8299",
+          "amount": "24700.20",
+          "working": "Add gross rents at 8141 and any other rental income at 8230."
+        },
+        {
+          "form": "T776",
+          "line": "8690",
+          "amount": "1420.40",
+          "working": "Enter the whole property's insurance."
+        },
+        {
+          "form": "T776",
+          "line": "8710",
+          "amount": "6000.30",
+          "working": "Enter the whole property's mortgage interest."
+        },
+        {
+          "form": "T776",
+          "line": "8960",
+          "amount": "3210.22",
+          "working": "Enter the whole property's current repairs."
+        },
+        {
+          "form": "T776",
+          "line": "9180",
+          "amount": "3610.25",
+          "working": "Enter the whole property's property taxes."
+        },
+        {
+          "form": "T776",
+          "line": "9220",
+          "amount": "2100.01",
+          "working": "Enter the whole property's utilities."
+        },
+        {
+          "form": "T776",
+          "line": "A",
+          "amount": "16341.18",
+          "working": "Add the whole-property expenses listed above."
+        },
+        {
+          "form": "T776",
+          "line": "1",
+          "amount": "16341.18",
+          "working": "Subtract any personal portion at 9949 from amount A. There are no short-term rentals."
+        },
+        {
+          "form": "T776",
+          "line": "9369",
+          "amount": "8359.02",
+          "working": "Subtract deductible expenses at amount 1 from whole-property income at 8299."
+        },
+        {
+          "form": "T776",
+          "line": "2",
+          "amount": "4179.51",
+          "working": "Multiply 9369 by the filer's 50% ownership share and round to cents."
+        },
+        {
+          "form": "T776",
+          "line": "9945",
+          "amount": "1700.25",
+          "working": "Interest paid on the filer's own loan to buy their share. This interest was not included at 8710."
+        },
+        {
+          "form": "T776",
+          "line": "3",
+          "amount": "2479.26",
+          "working": "Subtract the filer's separate expenses at 9945 from their share at amount 2."
+        },
+        {
+          "form": "T776",
+          "line": "4",
+          "amount": "2479.26",
+          "working": "Carry amount 3 through. There is no recapture at 9947."
+        },
+        {
+          "form": "T776",
+          "line": "5",
+          "amount": "2479.26",
+          "working": "Subtract any terminal loss at 9948 from amount 4. No terminal loss applies."
+        },
+        {
+          "form": "T776",
+          "line": "6",
+          "amount": "2479.26",
+          "working": "Subtract any CCA at 9936 from the rental result before CCA."
+        },
+        {
+          "form": "T776",
+          "line": "9946",
+          "amount": "2479.26",
+          "working": "Carry amount 6 to T1 line 12600."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "A",
+          "count": 12,
+          "working": "CPP applies for all 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "B",
+          "amount": "71300.00",
+          "working": "First pensionable earnings ceiling for 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "C",
+          "amount": "9900.00",
+          "working": "Maximum earnings slice subject to CPP2 for 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "D",
+          "amount": "81200.00",
+          "working": "Second pensionable earnings ceiling for 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 2",
+          "line": "E",
+          "amount": "3500.00",
+          "working": "Basic CPP exemption for 12 months."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "1",
+          "amount": "44200.00",
+          "working": "Copy pensionable earnings from T4 box 26."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "2",
+          "amount": "44200.00",
+          "working": "Take the lesser of row 1 and the Part 2 line D ceiling."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "3",
+          "amount": "71300.00",
+          "working": "Copy the Part 2 line B ceiling."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "4",
+          "amount": "0.00",
+          "working": "Subtract row 3 from row 2 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "5",
+          "amount": "44200.00",
+          "working": "Subtract row 4 from row 2."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "6",
+          "amount": "3500.00",
+          "working": "Copy the Part 2 line E exemption."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "7",
+          "amount": "40700.00",
+          "working": "Subtract row 6 from row 5 and floor at zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "8",
+          "amount": "2421.65",
+          "working": "Copy CPP contributions from T4 box 16."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "9",
+          "amount": "2014.65",
+          "working": "Multiply row 8 by 83.1933% for actual base CPP."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "10",
+          "amount": "407.00",
+          "working": "Subtract actual base CPP at row 9 from row 8."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "11",
+          "amount": "2014.65",
+          "working": "Multiply row 7 by 4.95% for required base CPP."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "12",
+          "amount": "407.00",
+          "working": "Multiply row 7 by 1% for required first additional CPP."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "13",
+          "amount": "2421.65",
+          "working": "Add rows 11 and 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "14",
+          "amount": "2014.65",
+          "working": "Carry actual base CPP from row 9."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "15",
+          "amount": "2014.65",
+          "working": "Carry required base CPP from row 11."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "16",
+          "amount": "0.00",
+          "working": "Subtract row 15 from row 14."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "17",
+          "amount": "407.00",
+          "working": "Carry actual first additional CPP from row 10."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "18",
+          "amount": "407.00",
+          "working": "Carry required first additional CPP from row 12."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "19",
+          "amount": "0.00",
+          "working": "Subtract row 18 from row 17."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "20",
+          "amount": "0.00",
+          "working": "Add the differences from rows 16 and 19."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "21",
+          "amount": "0.00",
+          "working": "Copy CPP2 from T4 box 16A."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "22",
+          "amount": "0.00",
+          "working": "Multiply row 4 by 4% for required CPP2."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "23",
+          "amount": "0.00",
+          "working": "Subtract row 22 from row 21."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3",
+          "line": "24",
+          "amount": "0.00",
+          "working": "Add rows 20 and 23 and continue at Part 3b."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "30",
+          "amount": "2014.65",
+          "working": "Carry Part 3 row 15 because Part 3 row 16 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "36",
+          "amount": "2014.65",
+          "working": "Carry row 30 directly to row 36 for the base CPP credit."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "37",
+          "amount": "407.00",
+          "working": "Carry Part 3 row 18 because Part 3 row 19 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "43",
+          "amount": "407.00",
+          "working": "Carry row 37 directly to row 43."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "44",
+          "amount": "0.00",
+          "working": "Carry Part 3 row 22 because Part 3 row 23 is zero."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "47",
+          "amount": "0.00",
+          "working": "Carry row 44 directly to row 47."
+        },
+        {
+          "form": "S8",
+          "part": "Part 3b",
+          "line": "48",
+          "amount": "407.00",
+          "working": "Add rows 43 and 47 for the enhanced CPP deduction."
+        },
+        {
+          "form": "T2204",
+          "line": "1",
+          "amount": "44200.00",
+          "working": "Copy insurable earnings from T4 box 24."
+        },
+        {
+          "form": "T2204",
+          "line": "3",
+          "amount": "44200.00",
+          "working": "Carry Saskatchewan insurable earnings up to 65,700.00."
+        },
+        {
+          "form": "T2204",
+          "line": "4",
+          "amount": "724.88",
+          "working": "Copy EI premiums from T4 box 18."
+        },
+        {
+          "form": "T2204",
+          "line": "6",
+          "amount": "724.88",
+          "working": "Carry row 4 because there are no premiums on self-employment."
+        },
+        {
+          "form": "T2204",
+          "line": "7",
+          "amount": "42200.00",
+          "working": "Subtract 2,000.00 from row 3 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "8",
+          "amount": "0.00",
+          "working": "Subtract row 7 from row 6 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "9",
+          "amount": "724.88",
+          "working": "Copy actual premiums from row 4."
+        },
+        {
+          "form": "T2204",
+          "line": "10",
+          "amount": "724.88",
+          "working": "Multiply row 1 by 1.64%, up to 1,077.48."
+        },
+        {
+          "form": "T2204",
+          "line": "12",
+          "amount": "724.88",
+          "working": "Carry the non-Quebec required premiums from row 10."
+        },
+        {
+          "form": "T2204",
+          "line": "13",
+          "amount": "0.00",
+          "working": "Subtract row 12 from row 9 and floor at zero."
+        },
+        {
+          "form": "T2204",
+          "line": "14",
+          "amount": "0.00",
+          "working": "Take the greater of rows 8 and 13."
+        },
+        {
+          "form": "T2204",
+          "line": "15",
+          "amount": "0.00",
+          "working": "Take the lesser of rows 9 and 14. No EI overpayment transfers to T1."
+        },
+        {
+          "form": "T2204",
+          "line": "16",
+          "amount": "724.88",
+          "working": "Take the least of rows 7, 9 and 12 for the EI credit."
+        },
+        {
+          "form": "T1",
+          "line": "10100",
+          "amount": "44200.00",
+          "working": "Copy T4 employment income from box 14."
+        },
+        {
+          "form": "T1",
+          "line": "12599",
+          "amount": "24700.20",
+          "working": "Copy whole-property gross rental income from T776 line 8299."
+        },
+        {
+          "form": "T1",
+          "line": "12600",
+          "amount": "2479.26",
+          "working": "Copy the filer's net rental result from T776 line 9946."
+        },
+        {
+          "form": "T1",
+          "line": "21",
+          "amount": "46679.26",
+          "working": "Add the signed net rental result to the other income above."
+        },
+        {
+          "form": "T1",
+          "line": "28",
+          "amount": "46679.26",
+          "working": "Carry row 21. No self-employment income applies."
+        },
+        {
+          "form": "T1",
+          "line": "15000",
+          "amount": "46679.26",
+          "working": "Carry row 28. No compensation, social assistance or supplement applies."
+        },
+        {
+          "form": "T1",
+          "line": "34",
+          "amount": "46679.26",
+          "working": "Copy total income from 15000."
+        },
+        {
+          "form": "T1",
+          "line": "22215",
+          "amount": "407.00",
+          "working": "Copy the enhanced CPP deduction from Schedule 8 Part 3b row 48."
+        },
+        {
+          "form": "T1",
+          "line": "23300",
+          "amount": "407.00",
+          "working": "Add the deductions applicable above."
+        },
+        {
+          "form": "T1",
+          "line": "23400",
+          "amount": "46272.26",
+          "working": "Subtract any deductions at 23300 from row 34."
+        },
+        {
+          "form": "T1",
+          "line": "23500",
+          "amount": "0.00",
+          "working": "Enter zero. No social benefits repayment applies."
+        },
+        {
+          "form": "T1",
+          "line": "23600",
+          "amount": "46272.26",
+          "working": "Subtract 23500 from 23400 and floor at zero."
+        },
+        {
+          "form": "T1",
+          "line": "57",
+          "amount": "46272.26",
+          "working": "Carry net income from line 23600."
+        },
+        {
+          "form": "T1",
+          "line": "26000",
+          "amount": "46272.26",
+          "working": "Carry row 57 because no taxable-income deductions apply."
+        },
+        {
+          "form": "T1",
+          "line": "70",
+          "amount": "46272.26",
+          "working": "Enter taxable income in the applicable bracket column."
+        },
+        {
+          "form": "T1",
+          "line": "71",
+          "amount": "0.00",
+          "working": "Enter the printed lower limit for the bracket."
+        },
+        {
+          "form": "T1",
+          "line": "72",
+          "amount": "46272.26",
+          "working": "Subtract row 71 from row 70."
+        },
+        {
+          "form": "T1",
+          "line": "74",
+          "amount": "6709.48",
+          "working": "Multiply row 72 by the printed 14.5% bracket rate."
+        },
+        {
+          "form": "T1",
+          "line": "75",
+          "amount": "0.00",
+          "working": "Enter the printed base tax for the bracket."
+        },
+        {
+          "form": "T1",
+          "line": "76",
+          "amount": "6709.48",
+          "working": "Add the tax on the slice at row 74 to the base tax at row 75."
+        },
+        {
+          "form": "T1",
+          "line": "30000",
+          "amount": "16129.00",
+          "working": "Use the printed full basic personal amount because net income is at most 177,882.00."
+        },
+        {
+          "form": "T1",
+          "line": "84",
+          "amount": "16129.00",
+          "working": "Add the applicable personal amounts above."
+        },
+        {
+          "form": "T1",
+          "line": "85",
+          "amount": "16129.00",
+          "working": "Copy row 84 from the prior page."
+        },
+        {
+          "form": "T1",
+          "line": "30800",
+          "amount": "2014.65",
+          "working": "Carry Schedule 8 Part 3b row 36, base employment CPP."
+        },
+        {
+          "form": "T1",
+          "line": "31200",
+          "amount": "724.88",
+          "working": "Carry T2204 row 16, the allowable EI premiums."
+        },
+        {
+          "form": "T1",
+          "line": "31260",
+          "amount": "1471.00",
+          "working": "Use the lesser of employment income and 1,471.00."
+        },
+        {
+          "form": "T1",
+          "line": "96",
+          "amount": "4210.53",
+          "working": "Add the CPP, EI and employment amounts."
+        },
+        {
+          "form": "T1",
+          "line": "98",
+          "amount": "20339.53",
+          "working": "Add row 85, the employment subtotal if applicable, and any pension income amount."
+        },
+        {
+          "form": "T1",
+          "line": "101",
+          "amount": "20339.53",
+          "working": "Carry row 98. No disability amount applies."
+        },
+        {
+          "form": "T1",
+          "line": "106",
+          "amount": "20339.53",
+          "working": "Carry row 101. There are no additional amounts in rows 102 to 105."
+        },
+        {
+          "form": "T1",
+          "line": "33500",
+          "amount": "20339.53",
+          "working": "Carry row 106. No eligible medical expenses apply."
+        },
+        {
+          "form": "T1",
+          "line": "33800",
+          "amount": "2949.23",
+          "working": "Multiply the base at 33500 by the printed 14.5% credit rate."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "1",
+          "amount": "2949.23",
+          "working": "Copy T1 33800."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "3",
+          "amount": "2949.23",
+          "working": "Carry row 1. No qualifying donations apply."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "4",
+          "amount": "8319.38",
+          "working": "Enter the printed threshold for the top-up credit."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "5",
+          "amount": "0.00",
+          "working": "Subtract row 4 from row 3 and floor at zero."
+        },
+        {
+          "form": "5000-D1",
+          "part": "Line 34990 worksheet",
+          "line": "7",
+          "amount": "0.00",
+          "working": "Apply the printed 3.45% rate to the zero excess at row 5."
+        },
+        {
+          "form": "T1",
+          "line": "34990",
+          "amount": "0.00",
+          "working": "Copy the top-up credit from federal worksheet row 7."
+        },
+        {
+          "form": "T1",
+          "line": "35000",
+          "amount": "2949.23",
+          "working": "Add 33800 and 34990. No donation credit applies."
+        },
+        {
+          "form": "T1",
+          "line": "119",
+          "amount": "6709.48",
+          "working": "Copy federal tax on taxable income from row 76."
+        },
+        {
+          "form": "T1",
+          "line": "40400",
+          "amount": "6709.48",
+          "working": "Carry row 119. No tax on split income applies."
+        },
+        {
+          "form": "T1",
+          "line": "122",
+          "amount": "2949.23",
+          "working": "Copy non-refundable federal credits from 35000."
+        },
+        {
+          "form": "T1",
+          "line": "125",
+          "amount": "2949.23",
+          "working": "Carry row 122. No dividend credit or minimum tax carryover applies."
+        },
+        {
+          "form": "T1",
+          "line": "42900",
+          "amount": "3760.25",
+          "working": "Subtract row 125 from 40400 and floor at zero."
+        },
+        {
+          "form": "T1",
+          "line": "128",
+          "amount": "3760.25",
+          "working": "Carry 42900. No federal surtax applies."
+        },
+        {
+          "form": "T1",
+          "line": "130",
+          "amount": "3760.25",
+          "working": "Carry row 128. No foreign tax credit applies."
+        },
+        {
+          "form": "T1",
+          "line": "132",
+          "amount": "3760.25",
+          "working": "Carry row 130. No investment tax credit recapture applies."
+        },
+        {
+          "form": "T1",
+          "line": "40600",
+          "amount": "3760.25",
+          "working": "Carry row 132. No logging tax credit applies."
+        },
+        {
+          "form": "T1",
+          "line": "41700",
+          "amount": "3760.25",
+          "working": "Carry 40600. No credits apply at 41600."
+        },
+        {
+          "form": "T1",
+          "line": "42000",
+          "amount": "3760.25",
+          "working": "Carry 41700. No advanced CWB or special taxes apply."
+        },
+        {
+          "form": "SK428",
+          "line": "1",
+          "amount": "46272.26",
+          "working": "Copy taxable income from T1 line 26000."
+        },
+        {
+          "form": "SK428",
+          "line": "2",
+          "amount": "46272.26",
+          "working": "Enter taxable income in the applicable bracket column."
+        },
+        {
+          "form": "SK428",
+          "line": "3",
+          "amount": "0.00",
+          "working": "Enter the printed lower limit for the bracket."
+        },
+        {
+          "form": "SK428",
+          "line": "4",
+          "amount": "46272.26",
+          "working": "Subtract row 3 from row 2."
+        },
+        {
+          "form": "SK428",
+          "line": "6",
+          "amount": "4858.59",
+          "working": "Multiply row 4 by the printed 10.5% bracket rate."
+        },
+        {
+          "form": "SK428",
+          "line": "7",
+          "amount": "0.00",
+          "working": "Enter the printed base tax for the bracket."
+        },
+        {
+          "form": "SK428",
+          "line": "8",
+          "amount": "4858.59",
+          "working": "Add the tax on the slice at row 6 to the base tax at row 7."
+        },
+        {
+          "form": "SK428",
+          "line": "58040",
+          "amount": "19491.00",
+          "working": "Enter the printed Saskatchewan basic personal amount."
+        },
+        {
+          "form": "SK428",
+          "line": "20",
+          "amount": "19491.00",
+          "working": "Add the Saskatchewan personal amounts above."
+        },
+        {
+          "form": "SK428",
+          "line": "21",
+          "amount": "19491.00",
+          "working": "Copy row 20 from the prior page."
+        },
+        {
+          "form": "SK428",
+          "line": "58240",
+          "amount": "2014.65",
+          "working": "Copy the base CPP credit at T1 line 30800."
+        },
+        {
+          "form": "SK428",
+          "line": "58300",
+          "amount": "724.88",
+          "working": "Copy the EI credit at T1 line 31200."
+        },
+        {
+          "form": "SK428",
+          "line": "31",
+          "amount": "2739.53",
+          "working": "Add the applicable CPP and EI amounts."
+        },
+        {
+          "form": "SK428",
+          "line": "32",
+          "amount": "22230.53",
+          "working": "Add row 21 and any amount at row 31."
+        },
+        {
+          "form": "SK428",
+          "line": "35",
+          "amount": "22230.53",
+          "working": "Add row 32 and any pension income amount. No caregiver amount applies."
+        },
+        {
+          "form": "SK428",
+          "line": "38",
+          "amount": "22230.53",
+          "working": "Carry row 35. No disability amount applies."
+        },
+        {
+          "form": "SK428",
+          "line": "42",
+          "amount": "22230.53",
+          "working": "Carry row 38. There are no interest, tuition or transfer credits."
+        },
+        {
+          "form": "SK428",
+          "line": "58800",
+          "amount": "22230.53",
+          "working": "Carry row 42. No medical expense credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "58840",
+          "amount": "2334.21",
+          "working": "Apply the printed 10.5% Saskatchewan credit rate to 58800."
+        },
+        {
+          "form": "SK428",
+          "line": "61500",
+          "amount": "2334.21",
+          "working": "Carry 58840. No donation credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "58",
+          "amount": "4858.59",
+          "working": "Copy tax on taxable income from row 8."
+        },
+        {
+          "form": "SK428",
+          "line": "60",
+          "amount": "4858.59",
+          "working": "Carry row 58. No farm or small business capital gains credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "62",
+          "amount": "4858.59",
+          "working": "Carry row 60. No provincial tax on split income applies."
+        },
+        {
+          "form": "SK428",
+          "line": "63",
+          "amount": "2334.21",
+          "working": "Copy Saskatchewan non-refundable credits from 61500."
+        },
+        {
+          "form": "SK428",
+          "line": "66",
+          "amount": "2334.21",
+          "working": "Carry row 63. No dividend credit or minimum tax carryover applies."
+        },
+        {
+          "form": "SK428",
+          "line": "67",
+          "amount": "2524.38",
+          "working": "Subtract row 66 from row 62 and floor at zero."
+        },
+        {
+          "form": "SK428",
+          "line": "69",
+          "amount": "2524.38",
+          "working": "Carry row 67. No provincial minimum tax applies."
+        },
+        {
+          "form": "SK428",
+          "line": "71",
+          "amount": "2524.38",
+          "working": "Carry row 69. No provincial foreign tax credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "74",
+          "amount": "2524.38",
+          "working": "Carry row 71. No political contribution credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "78",
+          "amount": "2524.38",
+          "working": "Carry row 74. No venture capital credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "80",
+          "amount": "2524.38",
+          "working": "Carry row 78. No mineral exploration credit applies."
+        },
+        {
+          "form": "SK428",
+          "line": "82",
+          "amount": "2524.38",
+          "working": "Carry row 80. No graduate tuition credit applies."
+        },
+        {
+          "form": "T1",
+          "line": "143",
+          "amount": "3760.25",
+          "working": "Copy net federal tax from 42000."
+        },
+        {
+          "form": "T1",
+          "line": "42800",
+          "amount": "2524.38",
+          "working": "Copy Saskatchewan tax from SK428 row 82."
+        },
+        {
+          "form": "T1",
+          "line": "43500",
+          "amount": "6284.63",
+          "working": "Add net federal tax and Saskatchewan tax."
+        },
+        {
+          "form": "T1",
+          "line": "149",
+          "amount": "6284.63",
+          "working": "Carry total payable from 43500."
+        },
+        {
+          "form": "T1",
+          "line": "43700",
+          "amount": "6300.00",
+          "working": "Enter income tax withheld on the slips."
+        },
+        {
+          "form": "T1",
+          "line": "48200",
+          "amount": "6300.00",
+          "working": "Add withheld income tax and any refundable Canada workers benefit."
+        },
+        {
+          "form": "T1",
+          "line": "167",
+          "amount": "-15.37",
+          "working": "Subtract 48200 from row 149."
+        },
+        {
+          "form": "T1",
+          "line": "48400",
+          "amount": "15.37",
+          "working": "Enter the positive magnitude of the refund from row 167."
+        }
+      ],
+      "checklist": [
+        {
+          "code": "PARTNER_TRANSFERS_OMITTED",
+          "message": "Check Schedule 2 and Schedule SK(S2). If your spouse or common-law partner can reduce their tax to zero without using all their credits, you may be able to claim some unused amounts. This estimate leaves them out.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "PENSION_SPLIT_OMITTED",
+          "message": "You and your spouse or common-law partner may be able to jointly elect to split eligible pension income on Form T1032. This estimate leaves that choice out.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "PARTNER_DIVIDENDS_OMITTED",
+          "message": "If your partner’s taxable Canadian dividends reduce your spouse or common-law partner amount, reporting all of those dividends on your return may reduce your tax. Check line 12000. This estimate leaves that choice out.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "PARTNER_RC210",
+          "message": "If either of you received an RC210, check Schedule 6, Step 4. The person claiming the basic benefit reports both box 10 totals. If neither claims it, one of you must report both. Each reports their own box 11.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "RENTAL_NO_CCA",
+          "message": "This estimate leaves out capital cost allowance (CCA). You can claim any amount from zero to the maximum allowed for the year. You cannot use CCA to create or increase a rental loss.",
+          "field": "rentalIncome",
+          "cra": null
+        },
+        {
+          "code": "RENTAL_CO_OWNERS",
+          "message": "Complete Part 2 of Form T776 with the other owners’ details. Compare the whole rental amounts and ownership percentages with them. BrightTax cannot check another return. Rounding two shares can make a cent of difference. Use line 9945 only for eligible costs of your own, such as interest on your own loan to buy your share. If a cost is in the shared expenses on any owner’s return, leave it off line 9945, even if you paid the bill yourself. Leaving out an eligible cost may increase your tax.",
+          "field": "rentalIncome",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If neither of you claims it, check Schedule 6. One of you may qualify."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
         }
       ]
     },

@@ -18,8 +18,8 @@ export const groups = {
     t3Slips: 'T3 · Trust income',
     otherInterest: 'Interest without a slip',
     dividendsWithoutSlip: 'Dividends without a slip',
-    foreignPensions:'Foreign pensions and U.S. Social Security',
     foreignIncome: 'Foreign income and tax',
+    foreignPensions: 'Foreign pensions and U.S. Social Security',
     investmentExpenses: 'Investment expenses',
     jointInvestmentConditions: 'Joint investments',
     businessInvestmentLoss: 'Business investment loss',
@@ -33,7 +33,7 @@ export const groups = {
     cppElection: 'CPP election',
   },
   'Business and rental': {
-    farmLandSales:'Farm land sales and capital gains deduction',
+    farmLandSales: 'Farm land sales and capital gains deduction',
     farming: 'Farming · T2042',
     agriInvest: 'AgriInvest withdrawals',
     farmCca: 'Farm machinery and equipment sales',
@@ -91,7 +91,7 @@ export const groups = {
   },
 };
 export const attached = {
-  capitalGainsDeduction:'farmLandSales',
+  capitalGainsDeduction: 'farmLandSales',
   pensionFromSpouseDeath: 't4aSlips',
   statusChangedIn2025: 'about',
   otherDependantsConditions: 'otherDependants',
@@ -116,7 +116,8 @@ export const samples = {
   'home-sale/03-home-and-cottage': 'Home and cottage sales',
   'home-from-spouse/02-sole-owner-cottage-years': 'Home received from a spouse',
   'minimum-tax-owed/01-job-and-investment-land': 'Land sale with minimum tax owing',
-  'farm-land/01-senior-two-quarter-sections':'Senior farmer who sold two parcels',
-  'foreign-pension/01-us-social-security-oas-cpp':'Retiree with U.S. Social Security, OAS and CPP',
-  'farm-land/03-farmer-with-investment-history':'Farmer with earlier deductions',
+  'farm-land/01-senior-two-quarter-sections': 'Senior farmer who sold two parcels',
+  'foreign-pension/01-us-social-security-oas-cpp': 'Retiree with U.S. Social Security, OAS and CPP',
+  'co-owned-rental/02-spouse-half-own-interest': 'Co-owner with separate rental expenses',
+  'farm-land/03-farmer-with-investment-history': 'Farmer with earlier deductions',
 };

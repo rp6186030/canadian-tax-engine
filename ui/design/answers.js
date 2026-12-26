@@ -11,14 +11,58 @@ const seenAnswers = new Set();
 const answerHint = 'Tick every statement for Yes. Leave any unticked for No.';
 function sectionApplies(path, section) {
   const prefix = path.slice(0, path.lastIndexOf('.') + 1);
+  if (section === 'foreignReceived')
+    return (
+      values['pensionSplit.role'] === 'receiving' &&
+      ['foreignIncome', 't3Slips', 't5Slips'].some((key) => selected.has(key))
+    );
+  if (section === 'foreignSplit')
+    return selected.has('foreignPensions') || values['pensionSplit.role'] === 'receiving';
+  if (typeof section === 'string' && section.startsWith('class:')) {
+    const classes = prefix + 'classes';
+    if (section === 'class:land') return entered(prefix + 'landAdditions');
+    return Array.from({ length: counts[classes] ?? 1 }, (_, i) => classes + '.' + i + '.').some((at) => {
+      const number = values[at + 'class'],
+        equipment = ['8', '12'].includes(number);
+      const bought = entered(at + 'additions'),
+        sold = !!counts[at + 'dispositions'],
+        empty = values[at + 'hasPropertyAtYearEnd'] === 'false';
+      const open = entered(at + 'openingUcc');
+      if (!open && !bought && !sold) return false;
+      switch (section.slice(6)) {
+        case 'opening':
+          return open;
+        case 'purchase':
+          return bought;
+        case 'buildingPurchase':
+          return bought && !equipment;
+        case 'equipmentPurchase':
+          return bought && equipment;
+        case 'equipment':
+          return equipment;
+        case 'retained':
+          return !sold;
+        case 'buildingClaim':
+          return !equipment && (!sold || !empty) && (!values[at + 'claim'] || entered(at + 'claim'));
+        case 'soldPurchase':
+          return sold && empty && bought;
+        case 'empty':
+          return sold && empty;
+        default:
+          return bought && section === 'class:purchase' + number;
+      }
+    });
+  }
   if (Array.isArray(section))
     return section.some((key) =>
-      key === 'box048'
-        ? slipAmount('t4aSlips', key)
-        : populated(prefix + key) &&
-          Object.keys(values).some(
-            (id) => (id === prefix + key || id.startsWith(prefix + key + '.')) && entered(id),
-          ),
+      key.startsWith('box020.')
+        ? slipAmount('t4aSlips', 'box020') && key.endsWith(values['selfEmployment.commissionMethod'] || 'accrual')
+        : key === 'box048'
+          ? slipAmount('t4aSlips', key)
+          : populated(prefix + key) &&
+            Object.keys(values).some(
+              (id) => (id === prefix + key || id.startsWith(prefix + key + '.')) && entered(id),
+            ),
     );
   const sk = values[prefix + 'saskatchewanAmount'];
   const provincial = ['caregiver', 'infirmDependant'].includes(sk);
@@ -56,7 +100,7 @@ function statementRows(path, plan) {
       .map(([sentence, check, section], i) => {
         const show = (html) => (section ? whenEntered(() => sectionApplies(path, section), html) : html);
         if (!check) return show('<p>' + escapeText(sentence) + '</p>');
-        const id = prefix + i;
+        const id = prefix + (plan.parts[i][3] ?? i);
         const checked =
           values[id] ?? String(sample && !seenAnswers.has(path) && ['yes', 'true'].includes(values[path]));
         return show(
