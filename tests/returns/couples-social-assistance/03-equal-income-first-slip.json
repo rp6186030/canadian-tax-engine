@@ -1,0 +1,998 @@
+{
+  "description": "Two spouses have exactly equal comparison figures and each reports their own slip. This is the higher payment slip.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1987,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "26275.26",
+        "box16": "1355.13",
+        "box16A": "0.00",
+        "box18": "430.91",
+        "box22": "1725.81",
+        "box24": "26275.26",
+        "box26": "26275.26"
+      }
+    ],
+    "rrsp": null,
+    "maritalStatus": "married",
+    "statusChangedIn2025": false,
+    "partner": {
+      "netIncome": "26797.32",
+      "claimPartnerAmount": false,
+      "meetsConditions": true
+    },
+    "questions": {
+      "bankruptcy": false,
+      "benefitsOutsideSlips": false,
+      "capitalGains": false,
+      "capitalGainsDeduction": false,
+      "capitalGainsSplitIncome": false,
+      "childAmountExceptions": false,
+      "childCareAbroad": false,
+      "childCareDisability": false,
+      "childCareOvernight": false,
+      "childCareStudy": false,
+      "childInfirmity": false,
+      "childSupportPayable": false,
+      "cppBenefits": false,
+      "cppDisabilityPension": false,
+      "cppPensionStarted": false,
+      "cpt20Election": false,
+      "cpt30ElectionOrRevocation": false,
+      "cwbBox10Choice": false,
+      "cwbPartnerDied": false,
+      "cwbPartnerExemptIncome": false,
+      "diedIn2025": false,
+      "disabilityAmount": false,
+      "dividendType": false,
+      "dividends": false,
+      "donations": false,
+      "employerPrpp": false,
+      "employmentExpenses": false,
+      "employmentIncomeNotOnT4": false,
+      "excessRrspContributions": false,
+      "explorationExpenses": false,
+      "familyDividendTransfers": false,
+      "familyTransferInterest": false,
+      "farmersFuelCharge": false,
+      "fhsaActivity": false,
+      "foreignIncomeTax": false,
+      "foreignPropertyReporting": false,
+      "gstHstRebate": false,
+      "hbpLlpRepaymentDetails": false,
+      "hbpOrLlpActivity": false,
+      "indianActExemptIncome": false,
+      "interestFromPrivateDebtor": false,
+      "investmentTaxCredit": false,
+      "journalismLabour": false,
+      "labourSponsoredFunds": false,
+      "limitedPartnership": false,
+      "livedOutsideSaskatchewanAtEndOf2024": false,
+      "lossesOfOtherYears": false,
+      "medicalExpensesForOthers": false,
+      "minimumTaxExceptions": false,
+      "minorT5Dividends": false,
+      "oldAgeSecurity": false,
+      "otherDeductions": false,
+      "otherFederalCredits": false,
+      "otherIncome": false,
+      "otherInvestmentIncome": false,
+      "otherLine10400Income": false,
+      "otherPersonSplitIncome": false,
+      "partXii2Credit": false,
+      "partnerApart": false,
+      "partnerInfirmity": false,
+      "partnerInvestments": false,
+      "partnerMedicalAdjustments": false,
+      "partnerNonResident": false,
+      "partnerPlanContributions": false,
+      "partnerReceipts": false,
+      "partnerTransferChildren": false,
+      "partnerTransferProvince": false,
+      "pensionContributionsNotInBox20": false,
+      "pensionIncome": false,
+      "rdspIncome": false,
+      "relatedBusinessDividends": false,
+      "rentalExceptions": false,
+      "rrifExceptions": false,
+      "rrspContributionsBeforeWithdrawal": false,
+      "rrspTransfer": false,
+      "rrspWithdrawals": false,
+      "saskatchewanCredits": false,
+      "scholarships": false,
+      "securityOptions": false,
+      "selfEmployment": false,
+      "sharedCustodyDisagreement": false,
+      "sharedDividends": false,
+      "skGraduateRetention": false,
+      "skMineralExploration": false,
+      "specialTaxes": false,
+      "splitIncome": false,
+      "splitIncomeReserve": false,
+      "spousalPlanIncome": false,
+      "supportPaid": false,
+      "supportReceived": false,
+      "tuitionEligibilityUncertain": false,
+      "tuitionTransferredToYou": false,
+      "universalChildCareBenefit": false,
+      "wageLossReplacement": false,
+      "partnerSocialAssistance": true
+    },
+    "socialAssistance": {
+      "own": [
+        {
+          "exempt": "0.00",
+          "together": "2310.64"
+        }
+      ],
+      "partner": [
+        {
+          "box11": "749.81",
+          "together": "749.81",
+          "exempt": "0.00"
+        }
+      ],
+      "partnerComparison": "26047.51",
+      "detailsConfirmed": true,
+      "finalAmountsConfirmed": true
+    },
+    "t5007Slips": [
+      {
+        "box10": null,
+        "box11": "2310.64",
+        "box11NeedsReview": true
+      }
+    ]
+  },
+  "lines": [
+    {
+      "form": "S8",
+      "line": "B",
+      "amount": "71300.00",
+      "working": "Full-year limit from the Part 2 table, line B.",
+      "part": "Part 2"
+    },
+    {
+      "form": "S8",
+      "line": "C",
+      "amount": "9900.00",
+      "working": "Full-year limit from the Part 2 table, line C.",
+      "part": "Part 2"
+    },
+    {
+      "form": "S8",
+      "line": "D",
+      "amount": "81200.00",
+      "working": "Full-year limit from the Part 2 table, line D.",
+      "part": "Part 2"
+    },
+    {
+      "form": "S8",
+      "line": "E",
+      "amount": "3500.00",
+      "working": "Full-year limit from the Part 2 table, line E.",
+      "part": "Part 2"
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "A",
+      "count": 12,
+      "working": "CPP applies for all 12 months."
+    },
+    {
+      "form": "S8",
+      "line": "1",
+      "amount": "26275.26",
+      "working": "T4 box 26.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "2",
+      "amount": "26275.26",
+      "working": "Capped at Part 2 row D.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "3",
+      "amount": "71300.00",
+      "working": "Part 2 row B.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "4",
+      "amount": "0.00",
+      "working": "No second-band earnings.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "5",
+      "amount": "26275.26",
+      "working": "Earnings in the base and first-additional band.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "6",
+      "amount": "3500.00",
+      "working": "Full-year basic exemption.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "7",
+      "amount": "22775.26",
+      "working": "Row 5 less row 6.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "8",
+      "amount": "1355.13",
+      "working": "T4 box 16.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "9",
+      "amount": "1127.38",
+      "working": "Row 8 times 83.1933%.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "10",
+      "amount": "227.75",
+      "working": "Paid first additional, row 8 less row 9.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "11",
+      "amount": "1127.38",
+      "working": "Row 7 times 4.95%.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "12",
+      "amount": "227.75",
+      "working": "Row 7 times 1%.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "13",
+      "amount": "1355.13",
+      "working": "Total required base and first additional contributions.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "14",
+      "amount": "1127.38",
+      "working": "Carry forward paid base.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "15",
+      "amount": "1127.38",
+      "working": "Carry forward required base.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "16",
+      "amount": "0.00",
+      "working": "No base CPP difference.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "17",
+      "amount": "227.75",
+      "working": "Carry forward paid first additional.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "18",
+      "amount": "227.75",
+      "working": "Carry forward required first additional.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "19",
+      "amount": "0.00",
+      "working": "No first additional CPP difference.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "20",
+      "amount": "0.00",
+      "working": "No base or first additional CPP difference.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "21",
+      "amount": "0.00",
+      "working": "No CPP2 paid.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "22",
+      "amount": "0.00",
+      "working": "No CPP2 required.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "23",
+      "amount": "0.00",
+      "working": "No CPP2 difference.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "24",
+      "amount": "0.00",
+      "working": "No CPP overpayment.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "30",
+      "amount": "1127.38",
+      "working": "Paid and required base CPP agree.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "36",
+      "amount": "1127.38",
+      "working": "Base CPP credit to T1 line 30800.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "37",
+      "amount": "227.75",
+      "working": "Paid and required first additional contributions agree.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "43",
+      "amount": "227.75",
+      "working": "First additional contribution deduction.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "44",
+      "amount": "0.00",
+      "working": "No CPP2 paid.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "47",
+      "amount": "0.00",
+      "working": "No CPP2 deduction.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "48",
+      "amount": "227.75",
+      "working": "Enhanced CPP to T1 line 22215.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "T2204",
+      "line": "1",
+      "amount": "26275.26",
+      "working": "T4 box 24."
+    },
+    {
+      "form": "T2204",
+      "line": "3",
+      "amount": "26275.26",
+      "working": "Insurable earnings below annual maximum."
+    },
+    {
+      "form": "T2204",
+      "line": "4",
+      "amount": "430.91",
+      "working": "T4 box 18."
+    },
+    {
+      "form": "T2204",
+      "line": "6",
+      "amount": "430.91",
+      "working": "Applicable EI paid."
+    },
+    {
+      "form": "T2204",
+      "line": "7",
+      "amount": "24275.26",
+      "working": "Insurable earnings less $2,000 for the special rule."
+    },
+    {
+      "form": "T2204",
+      "line": "8",
+      "amount": "0.00",
+      "working": "No special overpayment."
+    },
+    {
+      "form": "T2204",
+      "line": "9",
+      "amount": "430.91",
+      "working": "Premiums paid."
+    },
+    {
+      "form": "T2204",
+      "line": "10",
+      "amount": "430.91",
+      "working": "Insurable earnings times 1.64%."
+    },
+    {
+      "form": "T2204",
+      "line": "12",
+      "amount": "430.91",
+      "working": "Calculated EI on Saskatchewan pay."
+    },
+    {
+      "form": "T2204",
+      "line": "13",
+      "amount": "0.00",
+      "working": "No ordinary overpayment."
+    },
+    {
+      "form": "T2204",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No EI overpayment."
+    },
+    {
+      "form": "T2204",
+      "line": "15",
+      "amount": "0.00",
+      "working": "No amount to transfer."
+    },
+    {
+      "form": "T2204",
+      "line": "16",
+      "amount": "430.91",
+      "working": "Claim the eligible EI premiums on line 31200."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "26275.26",
+      "working": "T4 box 14 total."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "26275.26",
+      "working": "Income before self-employment and social assistance."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "26275.26",
+      "working": "Row 21 plus net self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "28585.90",
+      "working": "All income counted in Step 2."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "28585.90",
+      "working": "Total income from Step 2."
+    },
+    {
+      "form": "T1",
+      "line": "14500",
+      "amount": "2310.64",
+      "working": "Assigned reportable T5007 box 11 payments. See allocation table."
+    },
+    {
+      "form": "T1",
+      "line": "14700",
+      "amount": "2310.64",
+      "working": "Only the assigned social assistance payments."
+    },
+    {
+      "form": "T1",
+      "line": "25000",
+      "amount": "2310.64",
+      "working": "Deduct the same amount as line 14700."
+    },
+    {
+      "form": "T1",
+      "line": "25700",
+      "amount": "2310.64",
+      "working": "Only the other payments deduction."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "227.75",
+      "working": "Deduct the enhanced employment CPP contribution."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "227.75",
+      "working": "Total deductions in Step 3."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "28358.15",
+      "working": "Total income less Step 3 deductions."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Social benefits repayment from the Federal Worksheet if applicable."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "28358.15",
+      "working": "Row 54 less line 23500."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "28358.15",
+      "working": "Carry forward net income."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "26047.51",
+      "working": "Line 23600 less the other payments deduction."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "26047.51",
+      "working": "Taxable income."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed bracket floor."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "26047.51",
+      "working": "Taxable income less bracket floor."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "3776.89",
+      "working": "Row 72 times 14.500%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed tax on previous brackets."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "3776.89",
+      "working": "Rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Full federal basic personal amount."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Basic personal and applicable age or partner amounts."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Bring forward row 84."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "1127.38",
+      "working": "Employee base CPP from Schedule 8."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "430.91",
+      "working": "T4 box 18 total, within the printed limit."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Lesser of employment income and $1,471."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "3029.29",
+      "working": "Add the applicable amounts on rows 86 to 95."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "19158.29",
+      "working": "Carry forward basic and other applicable non-refundable amounts."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "19158.29",
+      "working": "Carry forward basic and other applicable non-refundable amounts."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "19158.29",
+      "working": "Carry forward basic and other applicable non-refundable amounts."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "19158.29",
+      "working": "All federal credit bases."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2777.95",
+      "working": "Credit bases times 14.5%."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2777.95",
+      "working": "Total federal non-refundable credits. No donations or top-up."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "3776.89",
+      "working": "Tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "3776.89",
+      "working": "Row 119 with no tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2777.95",
+      "working": "Line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2777.95",
+      "working": "Credits available in the basic federal tax calculation."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "998.94",
+      "working": "Federal tax after non-refundable credits, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "998.94",
+      "working": "Federal tax after non-refundable credits, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "998.94",
+      "working": "Federal tax after non-refundable credits, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "998.94",
+      "working": "Federal tax after non-refundable credits, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "998.94",
+      "working": "Federal tax after non-refundable credits, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "998.94",
+      "working": "Line 40600 less Part C credits."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "998.94",
+      "working": "Net federal tax."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "998.94",
+      "working": "Carry forward line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "524.81",
+      "working": "Saskatchewan tax from SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "1523.75",
+      "working": "Combined tax and applicable repayments or contributions."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "1523.75",
+      "working": "Carry forward total payable."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "1725.81",
+      "working": "Income tax withheld after any adjustment required by T1032."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "1725.81",
+      "working": "Total withholding and refundable credits."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-202.06",
+      "working": "Total payable less total credits."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "202.06",
+      "working": "Positive magnitude of row 167."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "26047.51",
+      "working": "T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "26047.51",
+      "working": "Taxable income in the applicable column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed bracket floor."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "26047.51",
+      "working": "Rows 2 less 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "2734.99",
+      "working": "Row 4 times 10.500%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed tax on previous brackets."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "2734.99",
+      "working": "Rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Total of the amounts on the first page."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry forward row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "1127.38",
+      "working": "T1 line 30800."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "430.91",
+      "working": "T1 line 31200."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "1558.29",
+      "working": "Add applicable amounts on rows 22 to 30."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "21049.29",
+      "working": "Rows 21 and 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "21049.29",
+      "working": "Carry forward all credit bases before medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "21049.29",
+      "working": "Carry forward all credit bases before medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "21049.29",
+      "working": "Carry forward all credit bases before medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "21049.29",
+      "working": "All Saskatchewan credit bases."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2210.18",
+      "working": "Credit bases times 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2210.18",
+      "working": "Saskatchewan non-refundable credits."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "2734.99",
+      "working": "Tax from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "2734.99",
+      "working": "No farm capital gains tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "2734.99",
+      "working": "No provincial tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2210.18",
+      "working": "Line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2210.18",
+      "working": "Total credit at row 66."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "524.81",
+      "working": "Carry forward Saskatchewan tax after credits."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "524.81",
+      "working": "Carry forward Saskatchewan tax after credits."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "524.81",
+      "working": "Carry forward Saskatchewan tax after credits."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "524.81",
+      "working": "Carry forward Saskatchewan tax after credits."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "524.81",
+      "working": "Carry forward Saskatchewan tax after credits."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "524.81",
+      "working": "Carry forward Saskatchewan tax after credits."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "524.81",
+      "working": "Carry forward Saskatchewan tax after credits."
+    }
+  ]
+}

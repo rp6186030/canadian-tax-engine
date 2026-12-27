@@ -1,5 +1,161 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #287 social assistance for couples
+
+Round 46 checks engine `53005bfeeb2b3c81eae5f6b860912a066643092a`.
+For the line 14500 comparison, start with net income and exclude the
+social assistance, child care deduction and social benefits repayment.
+When the two figures are equal, each spouse keeps the payments in their
+name. Payments from before the marriage stay with the recipient. After
+allocation, the oracle recomputes T1 lines 14500, 14700, 15000, 21400,
+21500, 23400, 23500, 23600 and 25000 and the credits and benefits that
+use those amounts. For T929 row 5, the project uses the comparison
+income. A return stops if the ordinary T929 deduction would move a
+reportable payment. Sources checked December 26, 2026.
+[CRA line 14500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-145-social-assistance-payments.html) · [T5007 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5007/t5007-fill-25e.pdf#page=2) · [T1 (25), pages 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf#page=3) · [T929](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf) · [#287 approved plan](https://github.com/rp6186030/canadian-tax-engine/issues/287)
+
+Every seed checked all 670 hand-worked returns (85,053 values), 12,000
+ordinary random returns, the existing 1,200 pension-split couples and
+485 social assistance couples (480 random and five worked). Each
+social assistance pair was generated from one set of payment records.
+The checker derived both partner incomes, checked both public preview
+stages and verified that the sum of the shared and retained payments
+was reported once. Business profit and loss, EI repayment, OAS
+recovery, RDSP income or repayment, support, child care and a joint
+pension election ran alongside payments made before marriage, exempt
+payments and slips in one or both names.
+
+For example, seed 777671 household 10 has $584.42 of reportable
+payments made while the couple lived together. The student has
+$90,081.35 of wages and $8,720.27 of OAS. After $1,074.00 of enhanced
+CPP, the project comparison uses $97,727.62 on T929 row 5. Row 12
+deducts the full $97,727.62, leaving comparison income of $0.00 against
+$0.99 for the spouse. The ordinary row 5 subtracts $641.04 of OAS
+recovery calculated before the T929 deduction and gives $97,086.58 on
+row 12. Carrying that deduction into the comparison would make the
+student's figure $641.04. This would move the $584.42 to the student,
+so that side correctly stops with `T5007_STUDENT_SUPPORTS`.
+
+| Seed | Seconds under concurrent load | Shared tax rows | Shared benefit rows | Social assistance pairs reconciled | T929 allocation stops | T929 controls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777671 | 142.03 | 6,402,913 | 387,764 | 485 | 40 | 41 |
+| 777672 | 232.53 | 6,456,403 | 390,479 | 485 | 40 | 41 |
+
+Each seed had 445 households where both spouses could estimate. For
+each seed the comparison gaps of -1, 0 and +1 cent were exercised
+in 40, 41 and 40 households respectively. No social assistance amount,
+status or preview differed. No invariant or pension-couple check failed.
+The initial runs shared the machine with other random suites and app
+checks and ran over the one-minute target. Rerunning through the shared
+queue took 77.27 seconds for 777671 and 101.66 seconds for 777672.
+The reports agreed after ignoring runtime and sorting the existing
+threshold labels.
+
+### Swapped partner figures
+
+The engine estimated all the deliberately swapped inputs in the table
+below. The report stores each household's correct figures, submitted
+input, both preview responses and final lines in `assistance_probes`.
+These trials test the result of a wrong answer using one person's
+return, which only has the partner's reported figures.
+
+| Seed | Wrong comparison accepted | Changed 14500 and 23600 | Wrong final accepted | Changed 30300 | Changed tax settlement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 777671 | 64 | 6 | 64 | 9 | 4 |
+| 777672 | 64 | 9 | 64 | 8 | 2 |
+
+In seed 777671, household 14 starts with comparison incomes of $35,854.44
+and $35,854.43. Using the second spouse's final income of $40,369.25 as
+their comparison changed the first spouse's line 14500 from $832.91 to
+$0.00. The CRA line 14500 comparison supports $832.91 for that spouse.
+In household 231, supplying $16,328.34 as the partner's final income
+instead of $13,021.72 took the line 30300 claim from $3,107.28 to $0.00
+and the refund from $1,127.98 to $330.24. T1 line 30300 uses the
+partner's final net income.
+
+### Differences outside #287
+
+In seed 777671, existing random return 8925 has $3,500.01 in T5013 net
+earnings, a zero-pay T4 and no disability months on T4A(P) box 21.
+Schedule 8 Parts 2 and 5 support $0.00 in CPP for every applicable
+month count. The oracle estimates a $137,528.52 balance owing and a
+$0.00 Canada Groceries and Essentials Benefit with a worksheet. It
+also expects a T3 cost-base reminder. The engine returns the
+approved round 45 over-cautious stop `CPP_QPP_DISABILITY`, with no tax
+result. The missing benefit and reminder are still reported as two
+comparisons that differ, both for this one return.
+[2025 Schedule 8, pages 3 and 8–11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3)
+
+In seed 777672, existing random return 8925 also has $3,500.01 in T5013
+net earnings, no pensionable pay and no disability months on box 21.
+Schedule 8 gives $0.00 CPP again. With $17,650.00 on T778 line 67950, the
+disability limit gives $11,000.00 at T778 row 25 and T1 line 21400.
+Federal Worksheet 31800 row 3 lists only $9,536.66 in care costs for the
+same child, a $1,463.34 difference. The oracle stops according to the
+project's consistency check on those two forms. The engine stops with
+`CPP_QPP_DISABILITY` before reaching the child care amounts. The two
+reasons differ and neither result has tax amounts.
+[2025 T778, pages 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf#page=3) · [Federal Worksheet 5000-D1, line 31800](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf#page=6)
+
+The round 45 stop allowance counted 15 cases on 777671 and 14 on 777672,
+including two `CPP_DISABILITY_RETIREMENT` cases in each seed. The original
+checks still report the differences above.
+
+### App parity
+
+`npm test` reported 6,902 passed and 10 failed. All ten failures
+are the app parity cases listed below. The direct engine accepted
+all ten hand-worked inputs.
+
+The expected failures are under `ui/app/tests/returns.test.ts`.
+Each fails its comparison against the direct engine call because the
+app still needs the social assistance input page.
+
+- `couples-social-assistance/01-wages-report-spouses-slip`
+- `couples-social-assistance/02-slip-in-lower-earners-name`
+- `couples-social-assistance/03-equal-income-first-slip`
+- `couples-social-assistance/04-equal-income-second-slip`
+- `couples-social-assistance/05-may-marriage-childcare`
+- `couples-social-assistance/06-may-marriage-keeps-earlier-payments`
+- `couples-social-assistance/07-aid-triggers-oas-recovery`
+- `couples-social-assistance/08-part-time-worker-assesses-cwb`
+- `couples-social-assistance/09-foster-and-relative-care`
+- `couples-social-assistance/10-student-disability-supports`
+
+## December 26, 2026 · #285 zero CPP with unknown disability months
+
+Round 45 checks engine `4e99c9c3e821da6c5d25799e7fdaafc5ddf7474b`.
+Schedule 8 Part 2(g) fixes the count at zero for a person who was 70
+or older all year. With neither wages nor pensionable pay, a business
+loss or a small enough profit gives zero CPP on Part 4 rows 10–14 at
+every count. CPP and CPP2 deducted from a zero-pay T4 still enter the
+overpayment calculation. The Part 2 note about prorating the basic
+exemption applies when CPP retirement benefits start during the
+year, including a conversion from CPP disability before December
+when turning 65. The directed checks cover this and the two reasons
+for stopping when both benefits appear. [2025 Schedule 8, pages 3 and 6–11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3)
+
+The approved exception records a known over-cautious engine stop
+for net self-employment earnings from $3,500.01 to $3,500.05 and no
+pensionable pay. For example, the $3,500.05 case with both CPP
+benefits, four excluded months and a deductions-only T4 comes to
+$0.00 on 42100 and $1.52 on 44800. Schedule 8 Part 4 gives zero CPP
+for every possible month count. Part 3 has zero pensionable earnings
+and treats the $1.23 CPP and $0.29 CPP2 as excess contributions. The
+oracle expects a $1.52 refund. The engine gives no estimate and
+reports `CPP_DISABILITY_RETIREMENT`. The same input with box 21 blank
+stops with `CPP_QPP_DISABILITY`. Both reasons are counted separately.
+A returned estimate is compared to the cent as usual.
+
+Each seed checked all 660 hand-worked fixtures (83,804 values),
+12,000 random returns and 1,200 reconciled couples. Both had zero
+unapproved amount, status, benefit, invariant or couple differences.
+
+| Seed | Seconds | Cases outside the fixture pass | Random CPP disability | Shared tax rows | Shared benefit rows | Approved blank-box stops | Approved stops with both benefits and box 21 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777661 | 42.79 | 21,472 | 1,110 | 6,279,869 | 389,456 | 12 | 2 |
+| 777662 | 41.37 | 21,471 | 1,114 | 6,265,502 | 384,221 | 12 | 2 |
+
 ## December 26, 2026 · #285 CPP disability pension with work
 
 Round 44 checks candidate `e9a2d0100bbbc4c51b34dacf6cb65cdd84ee83d8`

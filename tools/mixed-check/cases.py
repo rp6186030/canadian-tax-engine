@@ -571,15 +571,32 @@ def cpp_disability(excluded, amount):
 
 
 def sample_cpp_disability(rng, inputs, parts, index):
-    if rng.randrange(4) or inputs.get("t4aP") or inputs.get("cppElection") or not 1961 <= inputs["birthYear"] <= 2006:
+    if rng.randrange(4) or inputs.get("t4aP") or inputs.get("cppElection"):
         return
-    working = (boxes(inputs.get("t4Slips") or (), "box14", "box26", "box16", "box16A")
-               or inputs.get("selfEmployment") or inputs.get("farming")
-               or any(money(slip, "box104", "box116") for slip in inputs.get("t5013Slips") or ()))
+    year = inputs["birthYear"]
+    slips = inputs.get("t4Slips") or ()
+    pay = boxes(slips, "box14", "box26")
+    business_entries = (inputs.get("selfEmployment") or inputs.get("farming")
+                        or any(money(slip, "box104", "box116") for slip in inputs.get("t5013Slips") or ()))
+    if not pay and not business_entries and index % 8 == 0 and 1955 <= year <= 2006:
+        profit = rng.choice((-169967, 0, 219789, 350000, 350005, 350006, 758711))
+        inputs["selfEmployment"] = business(900000, supplies=900000 - profit)
+        business_entries = True
+        parts.append("self-employment")
+        if index % 16 == 0 and not slips:
+            inputs["t4Slips"] = [t4(0) | amounts(box16=121, box16A=27)]
+
+    working = pay or business_entries or boxes(slips, "box16", "box16A")
     if not working:
         return
+    if not (1960 <= year <= 2006 or not pay and year < 1955):
+        return
     excluded = rng.randrange(1, 13)
-    inputs["t4aP"] = cpp_disability(excluded, excluded * rng.randrange(45001, 135001))
+    disability = excluded * rng.randrange(45001, 135001)
+    retirement = rng.randrange(120001, 750001) if year == 1960 or year <= 1965 and index % 7 == 0 else 0
+    inputs["t4aP"] = cpp(retirement=retirement, disability=disability)
+    if index % 5:
+        inputs["t4aP"]["box21"] = excluded
     inputs.setdefault("questions", {})["cppDisabilityPension"] = index % 3 != 0
     parts.append("CPP disability")
 
@@ -623,6 +640,24 @@ def cpp_disability_boundaries():
             claim = base | {"t4aP": cpp_disability(excluded, 880000),
                             "selfEmployment": business(1000000, supplies=1000000 - profit)}
             yield f"CPP disability: {excluded} excluded, business net {dollars(profit)}", claim, parts + ["self-employment"]
+    for year, month in ((1953, 6), (1960, 6), (1960, 12), (1963, 6)):
+        for excluded in (None, 4):
+            pension = cpp(retirement=170023, disability=480019)
+            if excluded is not None:
+                pension["box21"] = excluded
+            for profit in (-146731, 0, 349999, 350000, 350005, 350006, 743729):
+                for profile, slips in (("no T4", []), ("deductions only", [t4(0) | amounts(box16=123, box16A=29)])):
+                    yield f"CPP both benefits: born {year}-{month:02}, box 21 {excluded}, {profile}, net {dollars(profit)}", {
+                        "birthYear": year, "birthMonth": month, "t4aP": pension, "t4Slips": slips,
+                        "selfEmployment": business(1100000, supplies=1100000 - profit),
+                    }, parts + ["self-employment"]
+    for excluded in (None, 4):
+        pension = cpp(retirement=170023, disability=480019)
+        if excluded is not None:
+            pension["box21"] = excluded
+        yield f"CPP both benefits with pay, box 21 {excluded}", base | {
+            "birthYear": 1963, "t4aP": pension, "t4Slips": pay,
+        }, parts
     yield "CPP disability with no work and no box 21", base | {"t4aP": cpp(disability=200000)}, parts
     job = base | {"t4Slips": pay, "t4aP": cpp_disability(6, 620007)}
     for label, changes in (

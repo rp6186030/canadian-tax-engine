@@ -52,8 +52,9 @@ return. `--engine-ref` defaults to `origin/main` and verifies that the checkout'
 engine and rates match that revision. The process exits with 0 when the checked
 amounts, types and statuses agree, 1 for a discrepancy and 2 if the hand-worked
 fixture check fails. The JSON report records coverage and includes the invented
-inputs for reproducing discrepancies. Use `--count 0 --couples 0` for the
-directed cases alone.
+inputs for reproducing discrepancies. Use `--count 0 --couples 0
+--assistance-couples 0` to skip the random streams. The hand-worked
+social assistance pairs still run.
 Use `--engine-node /path/to/node` to select another installed Node
 executable for the bundle and its batches. The report records the
 version. An engine ref, seed and worker count can be reused to compare
@@ -80,6 +81,34 @@ two transfer schedules independently calculate the partner's
 remaining federal and Saskatchewan amounts. The oracle uses the designated
 current-year tuition transfer as supplied. Total tuition used does not
 identify how much of it was from the current year.
+
+### T5007 social assistance
+
+Round 46 checks 480 random T5007 households and the five hand-worked
+households alongside the existing 1,200 paired pension elections. The
+random T5007 generator uses its own seed stream. It records each slip,
+exempt part and part paid while living together. It includes comparisons
+at equality and one cent to each side. One threshold check combines
+child care with an agreed pension split. The report records when EI,
+OAS, a business profit or loss, RDSP or support also affects a spouse's
+return. Use `--assistance-couples` to set the number of random
+households separately from the five fixture pairs.
+
+The oracle computes each comparison before placing the payments, omitting
+14500, 21400 and 23500. It then checks both public preview stages, the
+final line 23600 on both sides and the sum of the allocated 14500
+amounts. Exempt amounts are left out, earlier payments stay with the
+named recipient, and ties use the slip names for the shared amounts.
+The applicable deduction on 25000 is checked on each estimated return.
+The T929 comparison uses the project's reading of row 5. If using the
+ordinary deduction on the comparison would change the placement of a
+reportable payment, the relevant return must stop with
+`T5007_STUDENT_SUPPORTS`. [CRA line 14500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-145-social-assistance-payments.html) · [T5007 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5007/t5007-fill-25e.pdf#page=2) · [T1 (25), pages 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf#page=3) · [Form T929](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf)
+
+The JSON report records deliberate swaps of the partner's comparison and
+final income in `assistance_probes`, including the valid baseline,
+submitted inputs and observed changes. These are separate from the
+reconciliation of correctly supplied pairs.
 
 ### Pension splitting and two-return reconciliation
 
@@ -880,15 +909,24 @@ also check the separate effects of pension income and CPP deductions
 on child care, disability supports, the workers benefit, the medical
 supplement and the separate benefit estimate.
 
-The report lists a narrow approved exception for an engine stop with
-box 21 blank. The oracle still computes the amounts and the report
-preserves the inputs, its T1 amounts and the engine reason. To qualify,
-the filer must have a disability benefit and both employment and
-business entries, with profit above $3,500.00. The oracle must confirm
-all Schedule 8 T1 amounts agree at every possible month count and the
-engine must give only `CPP_QPP_DISABILITY`. An estimate with a wrong
-amount, a remaining difference outside these conditions, or a refusal
-at or below $3,500.00 still fails. [Schedule 8 (25), Parts 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3) · [T4A(P) box 21](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html)
+Round 45 adds losses, small profits, both CPP benefits on one slip and
+T4s with deductions but no wages. With no wages or pensionable pay, the
+oracle can give an estimate with the count omitted when every possible
+count gives zero CPP payable. Condition (g) fixes the count at zero for
+someone already 70 at the start of the year. A positive profit with both
+benefits in the year someone turns 65 before December can require a
+separate basic exemption calculation. The checker recognizes an
+independent CPP stop on pay when another form also requires a stop.
+
+The report lists the approved exception for a conservative engine
+stop on $3,500.01 through $3,500.05 of net self-employment earnings,
+with no pensionable pay and the same amounts at every plausible month
+count. It counts `CPP_QPP_DISABILITY` with box 21 blank and
+`CPP_DISABILITY_RETIREMENT` with box 21 filled and both benefits
+separately. The report preserves each return, the oracle's T1 amounts
+and the engine's stop reason. Estimates still have every applicable
+amount compared, and a stop at or below $3,500.00 still fails when CPP
+is certain. [Schedule 8 (25), Parts 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3) · [T4A(P) box 21](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html)
 
 ## Workplace allocation and slip checks
 
