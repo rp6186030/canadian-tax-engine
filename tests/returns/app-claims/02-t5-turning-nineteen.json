@@ -1,0 +1,1077 @@
+{
+  "description": "Single Saskatchewan resident with one T5 and no T4 turns 19 in December 2026, with no exception for payment before age 19.",
+  "compare": "listed",
+  "input": {
+    "maritalStatus": "single",
+    "rrsp": null,
+    "t4Slips": [],
+    "benefits": {
+      "stable": true,
+      "ccb": "skip",
+      "cgeb": "yes",
+      "children": [],
+      "under19Exception": "no"
+    },
+    "birthYear": 2007,
+    "birthMonth": 12,
+    "t5Slips": [
+      {
+        "box13": "8123.57",
+        "box10": "260.49",
+        "box11": "299.56",
+        "box12": "27.05",
+        "hasOtherBoxesOrCodes": false
+      }
+    ]
+  },
+  "lines": [
+    {
+      "form": "5000-D1",
+      "part": "Lines 12000 and 12010 worksheet",
+      "line": "3",
+      "amount": "299.56",
+      "working": "T5 box 11."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Lines 12000 and 12010 worksheet",
+      "line": "5",
+      "amount": "299.56",
+      "working": "Other-than-eligible subtotal."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Lines 12000 and 12010 worksheet",
+      "line": "8",
+      "amount": "299.56",
+      "working": "Applicable T5 boxes 11 and 25."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Lines 12000 and 12010 worksheet",
+      "line": "10",
+      "amount": "299.56",
+      "working": "Total Canadian taxable dividends."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "2",
+      "amount": "8123.57",
+      "working": "T5 box 13."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "9",
+      "amount": "8123.57",
+      "working": "No other interest."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "11",
+      "amount": "8123.57",
+      "working": "No earlier-year interest."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 40425 worksheet",
+      "line": "3",
+      "amount": "27.05",
+      "working": "The dividend credit reported on the T5."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 40425 worksheet",
+      "line": "5",
+      "amount": "27.05",
+      "working": "No other slip credits."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 61520 worksheet",
+      "line": "A",
+      "amount": "299.56",
+      "working": "T1 12000."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 61520 worksheet",
+      "line": "B",
+      "amount": "299.56",
+      "working": "T1 12010 or zero if blank."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 61520 worksheet",
+      "line": "C",
+      "amount": "0.00",
+      "working": "Row A less row B."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 61520 worksheet",
+      "line": "1",
+      "amount": "7.55",
+      "working": "2.519% of row B."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 61520 worksheet",
+      "line": "2",
+      "amount": "0.00",
+      "working": "11% of row C."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 61520 worksheet",
+      "line": "3",
+      "amount": "7.55",
+      "working": "Sum rows 1 and 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2338.71",
+      "working": "T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2338.71",
+      "working": "Rows 1 and 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Below the threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Apply 3.45% to row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "8423.13",
+      "working": "T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "8423.13",
+      "working": "Carry to first bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed bracket floor."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "8423.13",
+      "working": "Row 2 less row 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "884.43",
+      "working": "10.5% of row 4."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed first-bracket constant."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "884.43",
+      "working": "Rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "No other credits on page 1."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Row 21 plus any row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "No pension or caregiver claim."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "No disability claim."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Add applicable credits through row 41."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Row 42 plus any medical amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "10.5% of line 58800."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "SK credit plus any donation credit."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "884.43",
+      "working": "Carry row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "884.43",
+      "working": "No capital gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "884.43",
+      "working": "No split income tax."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Carry line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "61520",
+      "amount": "7.55",
+      "working": "Carry Worksheet SK428."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2054.11",
+      "working": "Sum the applied credit rows."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "0.00",
+      "working": "Row 62 less row 66, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "0.00",
+      "working": "No minimum tax adjustment."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "0.00",
+      "working": "No provincial foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "0.00",
+      "working": "No political credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "0.00",
+      "working": "No venture capital credit."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "0.00",
+      "working": "No mineral exploration credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "0.00",
+      "working": "No graduate tuition credit."
+    },
+    {
+      "form": "T1",
+      "line": "12000",
+      "amount": "299.56",
+      "working": "Federal dividend worksheet total."
+    },
+    {
+      "form": "T1",
+      "line": "12010",
+      "amount": "299.56",
+      "working": "Federal dividend worksheet other-than-eligible subtotal."
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "8123.57",
+      "working": "Federal interest worksheet total."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "8423.13",
+      "working": "Sum applicable income lines."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "8423.13",
+      "working": "No self-employment."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "8423.13",
+      "working": "No other benefits."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "8423.13",
+      "working": "Carry line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "0.00",
+      "working": "Applicable Step 3 deductions."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "8423.13",
+      "working": "Row 34 less line 23300."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No EI or OAS benefits."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "8423.13",
+      "working": "No social benefits repayment."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "8423.13",
+      "working": "Carry line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "8423.13",
+      "working": "No Step 4 deductions."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "8423.13",
+      "working": "Carry to first bracket."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed bracket floor."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "8423.13",
+      "working": "Row 70 less row 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "1221.35",
+      "working": "First bracket at 14.5%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed bracket constant."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "1221.35",
+      "working": "Rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Full basic personal amount."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Only 30000 applies on page 5."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry row 84."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "0.00",
+      "working": "Sum any CPP, EI and employment amount."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "No pension credit."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "No disability amount."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "16129.00",
+      "working": "Row 101 plus any student loan and tuition amounts."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "16129.00",
+      "working": "Row 106 plus medical credit base if any."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2338.71",
+      "working": "14.5% of line 33500."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Federal top-up worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2338.71",
+      "working": "Add credits from rows 115 to 117."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "1221.35",
+      "working": "Carry row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "1221.35",
+      "working": "No split income tax."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2338.71",
+      "working": "Carry line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "40425",
+      "amount": "27.05",
+      "working": "Federal dividend worksheet."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2365.76",
+      "working": "Credit total."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "0.00",
+      "working": "Gross federal tax less credit total, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "0.00",
+      "working": "No surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "0.00",
+      "working": "No foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "0.00",
+      "working": "No investment tax credit recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "0.00",
+      "working": "No logging credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "0.00",
+      "working": "No other federal credits."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "0.00",
+      "working": "No ACWB or special taxes."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "0.00",
+      "working": "Carry line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "0.00",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "0.00",
+      "working": "Total payable."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "0.00",
+      "working": "Carry line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "0.00",
+      "working": "Sum any withholding and refundable credits."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "0.00",
+      "working": "Row 149 less line 48200."
+    }
+  ],
+  "benefitLines": [
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Basic single amount when the claimant meets the age test."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No spouse."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "3",
+      "amount": "0.00",
+      "working": "No first eligible child."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "4",
+      "amount": "0.00",
+      "working": "No other eligible children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "5",
+      "amount": "8423.13",
+      "working": "Use T1 23600 without UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "2025 base-year phase-in threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 minus row 6, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "8",
+      "amount": "0.00",
+      "working": "2% of row 7 to a maximum of $234 for an eligible filer."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "9",
+      "amount": "0.00",
+      "working": "Add basic and single amounts."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "10",
+      "amount": "8423.13",
+      "working": "Carry adjusted family net income."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "2025 base-year phase-out threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Row 10 less row 11, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "13",
+      "amount": "0.00",
+      "working": "5% of row 12."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Row 9 less row 13, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "15",
+      "amount": "0.00",
+      "working": "One quarter of row 14, exactly to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Basic single amount when the claimant meets the age test."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No spouse."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "3",
+      "amount": "0.00",
+      "working": "No first eligible child."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "4",
+      "amount": "0.00",
+      "working": "No other eligible children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "5",
+      "amount": "8423.13",
+      "working": "Use T1 23600 without UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "2025 base-year phase-in threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 minus row 6, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "8",
+      "amount": "0.00",
+      "working": "2% of row 7 to a maximum of $234 for an eligible filer."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "9",
+      "amount": "0.00",
+      "working": "Add basic and single amounts."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "10",
+      "amount": "8423.13",
+      "working": "Carry adjusted family net income."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "2025 base-year phase-out threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Row 10 less row 11, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "13",
+      "amount": "0.00",
+      "working": "5% of row 12."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Row 9 less row 13, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "15",
+      "amount": "0.00",
+      "working": "One quarter of row 14, exactly to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Basic single amount when the claimant meets the age test."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No spouse."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "3",
+      "amount": "0.00",
+      "working": "No first eligible child."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "4",
+      "amount": "0.00",
+      "working": "No other eligible children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "5",
+      "amount": "8423.13",
+      "working": "Use T1 23600 without UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "2025 base-year phase-in threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 minus row 6, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "8",
+      "amount": "0.00",
+      "working": "2% of row 7 to a maximum of $234 for an eligible filer."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "9",
+      "amount": "445.00",
+      "working": "Add basic and single amounts."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "10",
+      "amount": "8423.13",
+      "working": "Carry adjusted family net income."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "2025 base-year phase-out threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Row 10 less row 11, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "13",
+      "amount": "0.00",
+      "working": "5% of row 12."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "14",
+      "amount": "445.00",
+      "working": "Row 9 less row 13, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "15",
+      "amount": "111.25",
+      "working": "One quarter of row 14, exactly to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Basic single amount when the claimant meets the age test."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No spouse."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "3",
+      "amount": "0.00",
+      "working": "No first eligible child."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "4",
+      "amount": "0.00",
+      "working": "No other eligible children."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "5",
+      "amount": "8423.13",
+      "working": "Use T1 23600 without UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "2025 base-year phase-in threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 minus row 6, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "8",
+      "amount": "0.00",
+      "working": "2% of row 7 to a maximum of $234 for an eligible filer."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "9",
+      "amount": "445.00",
+      "working": "Add basic and single amounts."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "10",
+      "amount": "8423.13",
+      "working": "Carry adjusted family net income."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "2025 base-year phase-out threshold."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Row 10 less row 11, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "13",
+      "amount": "0.00",
+      "working": "5% of row 12."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "14",
+      "amount": "445.00",
+      "working": "Row 9 less row 13, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "15",
+      "amount": "111.25",
+      "working": "One quarter of row 14, exactly to cents."
+    },
+    {
+      "form": "CGEB",
+      "line": "Annual",
+      "amount": "222.50",
+      "working": "Sum of the ordinary payments in the July 2026 to June 2027 benefit year."
+    },
+    {
+      "form": "CGEB",
+      "line": "2027-01-05",
+      "amount": "111.25",
+      "working": "One eligible quarter of the CRA annual amount."
+    },
+    {
+      "form": "CGEB",
+      "line": "2027-04-05",
+      "amount": "111.25",
+      "working": "One eligible quarter of the CRA annual amount."
+    }
+  ]
+}
