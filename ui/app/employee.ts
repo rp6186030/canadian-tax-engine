@@ -58,7 +58,7 @@ export function validEmployee(raw: unknown): raw is Employee {
       if (['benefits.stable','benefits.cgeb','benefits.ccb','benefits.cgebPartner'].includes(k))
         return d.values[k] === 'unsure' || ['benefits.ccb','benefits.cgeb'].includes(k) && d.values[k] === 'skip';
       if (k.startsWith('benefits.children.')) return /^benefits\.children\.\d+\.(include|birthYear|birthMonth|sharedCustody|disabilityTaxCredit|birthdayOnFirst)$/.test(k);
-      if (k === 'dependentChildren.claimant') return ['me','partner','neither'].includes(d.values[k]!);
+      if (k === 'dependentChildren.claimant') return ['','me','partner','neither'].includes(d.values[k]!);
       if (k.startsWith('dependentChildren.')) return /^dependentChildren\.\d+\.(netIncome|claim|disabilityClaim)$/.test(k);
       if (k === 'partner.meetsConditions') return false;
       if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.skippedQuestion','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
@@ -154,7 +154,7 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', rem
       const move: typeof record = {};
       for (const key of Object.keys(record)) if (key.startsWith(list+'.')) {
         const [index,box] = key.slice(list.length+1).split('.');
-        if (Number(index) < remove) continue;
+        if (!box || Number(index) < remove) continue;
         if (Number(index) > remove) move[list+'.'+(Number(index)-1)+'.'+box] = record[key]!;
         delete record[key];
       }
@@ -259,7 +259,7 @@ export function issues(s: Employee, step: Step): Problem[] {
     if (step === 'partner' && v['partner.caregiver'] === 'true' && v['partner.claimPartnerAmount'] !== 'true')
       add('partner.caregiver','Choose the partner amount too so Schedule 5 can work out the caregiver amount.');
     if (step === 'benefits' && v['benefits.skip'] !== 'true' && v['benefits.hasChildren'] === 'true' &&
-        claimFields(s.draft,step).some(c => c.path === 'benefits.hasChildren') &&
+        claimFields(s.draft,step).some(c => c.path.endsWith('.include')) &&
         !Array.from({length:s.draft.counts['benefits.children'] ?? 0},(_,i) => v['benefits.children.'+i+'.include']).some(value => value !== 'false'))
       add('benefits.hasChildren','Include a child in the July list or change the answer about children.');
     if (step === 'dependentChildren' && !s.draft.counts.dependentChildren)

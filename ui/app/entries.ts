@@ -1,4 +1,4 @@
-import { claimant, claimantOptions, familyDecision } from './family';
+import { claimant, claimantOptions, familyBox, familyDecision } from './family';
 import { confirmations, decisions, isClaim, premiums, type Claim } from './claims';
 import type { Section } from '../../engine/input/section';
 import type { SlipId } from './slips';
@@ -303,7 +303,7 @@ export function checkSlips(draft: Draft, id: SlipId | 'rrsp' | Claim = 't4Slips'
     ? section.reasons(parsed, id, { taxYear: 2025, birthYear: Number(draft.values.birthYear), birthMonth: Number(draft.values.birthMonth) })
     : [];
   for (const problem of [...reader.problems, ...stops]) {
-    const field = problem.field.replace(/\[(\d+)\]/g, '.$1');
+    const field = familyBox(problem.field.replace(/\[(\d+)\]/g, '.$1'),draft);
     if (!issues.some(p => p.field === field)) issues.push({ field, message: problem.message });
   }
   return issues;

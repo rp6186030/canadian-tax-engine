@@ -44,7 +44,7 @@ const also: Record<string, string> = {
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
   sharedDividends: 't3Slips t5Slips',
   partnerSocialAssistance: 'partner', partnerInvestments: 'partner', partnerReceipts: 'partner',
-  partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+medicalExpenses',
+  partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+medicalExpenses partnerTransfers',
   childAmountExceptions: 'dependentChildren', partnerTransferChildren:'partnerTransfers',
 };
 const routing = [...sections.flatMap(group => {

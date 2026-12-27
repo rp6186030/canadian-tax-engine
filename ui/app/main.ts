@@ -1,5 +1,5 @@
 import { beforeEdit, invalidateAnswers } from './dependencies';
-import { claimSignature, confirmations, isClaim, premiums } from './claims';
+import { claimSignature, confirmations, isClaim } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
 import { checks, choose, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
@@ -145,8 +145,7 @@ function draw(box = '') {
     const body = isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
-      result: () => resultPage(result!, nameOf(s), !!premiums(s.draft,false).length, !s.chosen.length, s.draft.values['benefits.hasChildren'] === 'true', s.draft.values['benefits.skip'] === 'true', s.draft.values['benefits.skippedQuestion'],
-        s.chosen.includes('partnerTransfers') && s.draft.values['partnerTransfers.claim'] === 'false' && s.draft.values['dependentChildren.claimant'] === 'partner'), next: nextSteps,
+      result: () => resultPage(result!, nameOf(s), s), next: nextSteps,
     }[page]();
     const next = page === 'review' ? pending(s).length ? 'Finish next item' : 'See estimate' :
       page === 'result' ? 'What to do next' : editing && part === parts(page)-1 ? 'Back to review' : 'Continue';

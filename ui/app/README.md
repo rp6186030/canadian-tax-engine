@@ -7,7 +7,7 @@
 The file works offline for one person who lived in Saskatchewan all year and
 on December 31, 2024. You can enter T4, T5, T3 and T4E slips, RRSP
 contributions, donations, medical expenses, tuition and student loan interest
-in any combination. If you have nothing to enter, confirm an
+in any combination. You can include a partner and dependent children. If you have nothing to enter, confirm an
 empty list and answer Last checks. BrightTax is not certified by the CRA and
 cannot file a return.
 
@@ -35,6 +35,27 @@ later and leaves them out of the estimate.
 For RRSPs, enter your unused contributions, both periods and your deduction
 limit. Choose the maximum or type a specific amount, including zero.
 
+## One return at a time
+
+Answer **About you** for the person whose estimate you want. For a married
+or common-law couple, copy the partner’s full-year net income from line 23600,
+even if you claim nothing for them. If you don’t know it, save and come back.
+Use optional nicknames to tell people apart. These labels stay out of the engine.
+
+Enter each dependent child’s net income for 2025. For a couple, choose who
+claims Saskatchewan line 58210 once for all the children. If both qualify,
+the partner with lower taxable income on line 26000 claims first. The other
+can claim an unused amount through Schedule SK(S2). Answer **Transfers from
+your partner** even if you expect no transfer. If you choose Yes, use the
+partner’s federal return, SK428 and any signed tuition certificate. The page
+names each line to copy. If you have no children, choose transfers in **Your
+year** only if they apply.
+
+Child care, Canada workers benefit, support payments, child caregiver or
+disability tax claims and other dependants still need a later version.
+A separation, divorce or death that needs a review of dates and income
+also stops the estimate. Check the details on **About you**.
+
 ## Claims and benefits
 
 Editing an entry reopens the questions that depend on it. For example,
@@ -59,11 +80,14 @@ for 2025 on your latest notice. Enter zero for any of these three amounts
 that you know are zero. If you signed a transfer, use the amount on your
 certificate. Use your loan statement for **Student loan interest**.
 
-**Canada Groceries and Essentials Benefit** — This optional estimate covers
-July 2026 to June 2027 for one person without children. It leaves out the
-Canada Child Benefit, provincial credits and one-time payments. You can skip
-it or choose **I’m unsure** and still see your tax estimate. Benefit payments
-are separate from your refund.
+**Child and groceries benefits** — The Canada Child Benefit and Canada
+Groceries and Essentials Benefit estimates cover July 2026 to June 2027.
+Check the separate July list. It starts with the same nicknames in the
+same order. Add or remove children there without changing your 2025 claims.
+Answer the custody and eligibility questions for each child. Skipping
+these estimates or choosing **I’m unsure** still lets you see your tax
+estimate. Payments stay separate from the refund. Provincial credits and
+one-time payments are excluded.
 
 Answer the foreign property question even if you only invest through a Canadian
 broker. Your total appears only after Review. An edit clears it.
@@ -96,7 +120,7 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 63 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 73 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

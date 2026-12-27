@@ -1,8 +1,91 @@
-# BrightTax slips, claims and benefits
+# BrightTax slips, claims and family benefits
 
-Double-click **ui/app/dist/BrightTax.html**. The file works offline for one
-Saskatchewan resident without a partner or dependants. An unsupported tax
-topic still stops the estimate. An optional benefit can be skipped.
+Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
+The copy works offline. The partner’s figures come from their own return.
+
+## App 3 batch C1 · December 26, 2026
+
+### Decisions and checks
+
+- About you uses the engine’s full status-change and other-dependant questions.
+  The partner and children pages follow those answers. A couple without
+  children or transfers has one partner page. Line 23600 is required even
+  with no partner claim. Blank means unfinished. RDSP amounts, support
+  conditions and transfer boxes appear only when needed.
+- A couple chooses one claimant for the entire list on SK428 line 58210.
+  If both qualify, the lower taxable income on line 26000 goes first.
+  Choosing the partner puts every child at `none` here and opens the
+  transfer decision. No leaves out any remainder, with a warning on the
+  transfer page, Review and the estimate. Skip for now leaves the page unfinished.
+- [Family fields](family.ts) include all inputs for both transfer schedules.
+  Copy federal lines 30000 and 32300, row 96, SK428 lines 58040 and 58560,
+  row 31 and taxable income. The other fields appear for the selected types.
+  Check the partner’s line 58210 when they claim the children. Changes to a
+  transfer choice keep typed amounts but exclude inactive boxes and require
+  a new confirmation.
+- Without a partner the child choices are eligible dependant, Saskatchewan
+  child amount or neither. The eligible dependant statements belong to the
+  selected child. Child caregiver and disability tax claims, line 33199,
+  other dependants, child care, Canada workers benefit and support payments
+  remain outside C1. An unsupported tax answer blocks the tax estimate.
+- The separate July list starts with the same number of rows and optional
+  nicknames. No amounts or legal answers cross between lists. A parent can
+  remove a middle row or answer No to continued care. Correction links map
+  an engine row back past excluded children. The live engine selects partner,
+  age, custody and disability benefit questions. The Canada Child Benefit and
+  groceries benefit have separate results and dated payments. Shared custody
+  can stop one payment while leaving the other and the tax estimate available.
+- Last checks asks about the partner’s residence, living apart, social
+  assistance, receipts, investments and income adjustments. A caregiver
+  claim adds partner infirmity. Transfers add province, duplicate child
+  claims and split income. Child claims trigger the corresponding questions
+  on support, infirmity, disagreements and line 58210. Where the engine
+  explicitly says No for no claim, [scope.ts](scope.ts) derives it only on
+  the calculation copy. No covering topic in the 95-row table changed.
+  The optional benefits page has no derived scope answer.
+
+### Verification
+
+The five files in [app-family](../../tests/returns/app-family/README.md) are
+unchanged from 6c1bee9b. Chrome typed all five using visible controls.
+
+| Case | Refund | Matched lines |
+| --- | ---: | ---: |
+| Common-law couple, two children | $3,138.92 | 498 |
+| Married, partner amount | $2,722.27 | 149 |
+| Separated, eligible dependant | $3,838.28 | 468 |
+| Partner’s unused Saskatchewan child amount | $4,219.64 | 483 |
+| Partner’s unused age and pension amounts | $1,491.60 | 156 |
+
+All 647 hand-worked returns go through the raw adapter. An additional 45
+use the production controls and compare parsed entries and all outputs.
+Seven source files say `partner.meetsConditions: true` while making no
+partner claim. The live question explicitly says No for no claim. Only this
+inactive flag is normalized in the parsed input comparison. Every output is
+compared with the unchanged original. The seven files are
+
+- `partner/03-higher-income-no-claim`
+- `children/05-married-lower-income`
+- `benefits/03-couple-three-children`
+- `benefits/04-couple-child-disability-benefit`
+- `benefits/06-high-income-couple-zero`
+- `app-family/01-common-law-two-children`
+- `app-family/05-married-age-pension-transfer`
+
+Chrome matched 52 settlements and one no-number stop at 390, 768 or 1280 px.
+The tests include keyboard navigation, larger text, labelled fields, correction
+focus, reload, the two lists, declining a transfer and a partial benefit stop.
+No manual screen reader audit was performed. See [how to rerun](README.md).
+
+### Sources
+
+Checked December 26, 2026 against the CRA’s [2025 Saskatchewan guide, line 58210](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html)
+and the project’s 2025 source notes for [partners](../../docs/partner-2025.md),
+[children](../../docs/children-2025.md), [benefits](../../docs/benefits-2025.md)
+and [transfers](../../docs/partner-transfers-2025.md). The latter records the
+line sources for [Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf)
+and [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf).
+Earlier batch reports below describe coverage at their respective commits.
 
 ## App 3 batch B · December 26, 2026
 

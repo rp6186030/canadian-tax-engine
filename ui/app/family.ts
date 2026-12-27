@@ -19,8 +19,26 @@ export function childChoice(d: Draft,i: number) {
   const who = d.values[claimant];
   return who === 'me' ? 'childAmount' : who === 'partner' || who === 'neither' ? 'none' : undefined;
 }
+export const omittedTransfer = (d: Draft) => d.selected.includes('partnerTransfers') &&
+  d.selected.includes('dependentChildren') && d.values['partnerTransfers.claim'] === 'false' && d.values[claimant] === 'partner';
+
+// The engine sees only included July rows and a claim per child.
+export function familyBox(path: string,d: Draft,code?: string) {
+  const v = d.values;
+  if (/^dependentChildren\.\d+\.claim$/.test(path) && coupled(d) && v[claimant]) return claimant;
+  if (!path.startsWith('benefits.children') || !d.counts['benefits.children']) return path;
+  const rows = Array.from({length:d.counts['benefits.children']},(_,i)=>'benefits.children.'+i)
+    .filter(at => v[at+'.include'] !== 'false');
+  if (path === 'benefits.children') {
+    const key = code === 'CCB_MIXED_CUSTODY' ? '.ccb' : '.cgeb';
+    const shared = rows.find(at => v[at+'.sharedCustody'] === 'true' && d.ticks[at+key] && Object.values(d.ticks[at+key]!).every(Boolean));
+    return shared ? shared+'.sharedCustody' : 'benefits.hasChildren';
+  }
+  return path.replace(/^benefits\.children\.(\d+)/,(match,n)=>rows[Number(n)] ?? match);
+}
+
 export const familyDecision = (path: string) => path === 'partner.hasRdsp' ||
-  path === 'partnerTransfers.claim' || path.startsWith('partnerTransfers.use.') ||
+  path === 'partnerTransfers.claim' || path.startsWith('partnerTransfers.use.') && Object.hasOwn(transferKinds,path.slice('partnerTransfers.use.'.length)) ||
   /^dependentChildren\.\d+\.disabilityClaim$/.test(path) || /^benefits\.children\.\d+\.include$/.test(path);
 
 function bullets(path: string, text: string) {
@@ -79,7 +97,7 @@ export function transferFields(d: Draft): ClaimField[] {
       const kind = key === 'seniorSupplementary' ? 'ageAmount' : key;
       const derived = key === 'dependentChildren' ? !d.selected.includes('dependentChildren') || v[claimant] !== 'partner'
         : Object.hasOwn(transferKinds,kind) && v['partnerTransfers.use.'+kind] !== 'true';
-      fields.push({path:'partnerTransfers.'+region+'.'+key, label:prompt.split(/(?<=\?) /)[0]!,prompt,derived});
+      fields.push({path:'partnerTransfers.'+region+'.'+key, label:prompt.split(/(?<=\?)\s/)[0]!,prompt,derived});
     }
   }
   fields.push({path:'partnerTransfers.confirm',prompt:'I checked both returns. The amounts I left unticked do not apply to this transfer.'});
@@ -126,8 +144,9 @@ export function benefitFields(d: Draft): ClaimField[] {
     const statuses = items.splice(pair ? 3 : 2);
     ccb = group('benefits.ccb',heading!, [...items,statuses.join(' ')]);
   } else fields.push({path:'benefits.ccb',derived:true});
-  const [heading, filed, who, time, ...conditions] = cgebConditions(pair,has);
-  const cgeb = group('benefits.cgeb',[heading, who, time].join('\n'),[filed!,...conditions]);
+  const [heading, ...conditions] = cgebConditions(pair,has);
+  const instructions = conditions.splice(pair ? 2 : 1,2);
+  const cgeb = group('benefits.cgeb',[heading,...instructions].join('\n'),conditions);
   const maritalStatus = MARITAL_STATUSES.find(status => status === v.maritalStatus);
   const other = partnerForQuestions(d);
   if (!maritalStatus || other === undefined) return fields;

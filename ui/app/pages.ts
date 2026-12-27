@@ -1,4 +1,4 @@
-import { childClaims, claimant, claimantOptions, coupled } from './family';
+import { childClaims, claimant, claimantOptions, coupled, omittedTransfer } from './family';
 import { CHILD_QUESTIONS } from '../../engine/input/sections/dependentChildren';
 import { MEDICAL_ELIGIBLE_EXPENSES_URL } from '../../engine/input/sections/medicalExpenses';
 import { DONATIONS_CARRYFORWARD_WARNING } from '../../engine/input/sections/donations';
@@ -57,9 +57,9 @@ export function aboutYou(s: Employee, save: boolean) {
     question(last, QUESTIONS[residence].ask, v[last]),
     question('maritalStatus', PARTNER_QUESTIONS.maritalStatus, v.maritalStatus, MARITAL_STATUSES),
     el('small', {}, 'We show one person’s estimate at a time. For a partner, have their return and Saskatchewan form SK428 ready.'),
-    question('statusChangedIn2025', PARTNER_QUESTIONS.statusChangedIn2025, v.statusChangedIn2025),
+    fullQuestion('statusChangedIn2025', PARTNER_QUESTIONS.statusChangedIn2025, v.statusChangedIn2025),
     question('children', 'Did you have dependent children in 2025?\n'+CHILD_QUESTIONS.dependentChildren, s.children),
-    question('hasDependants', PARTNER_QUESTIONS.hasDependants, v.hasDependants)];
+    fullQuestion('hasDependants', PARTNER_QUESTIONS.hasDependants, v.hasDependants)];
 }
 
 function topicChoice(s: Employee, kind: string, id: string, title: string) {
@@ -262,7 +262,7 @@ export function claimPage(s: Employee, id: Claim) {
       return [div('notice',hint,confirm)];
     }
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
-      c.prompt && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
+      c.prompt && c.prompt !== c.label && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
     return [question(path,c.prompt!,v[path],c.choices,path === claimant ? claimantOptions : path.endsWith('.claim') ? childClaims : undefined)];
   }
   const more = fields.filter(c => c.more);
@@ -327,7 +327,8 @@ export function reviewPage(s: Employee) {
   const topics = s.chosen.map(id => titles[id]).join(' · ') || 'None selected';
   const pretty = (value?: string) => value === 'true' ? 'Yes' : value === 'false' ? 'No' : value || 'Blank';
   return [h1(person ? 'Review for ' + person : 'Review'), p('Check your answers before asking for an estimate.', 'lead'),
-    ...(v['benefits.skip'] === 'true' ? [p('You skipped the separate benefit estimate.')] : []),
+    ...(s.chosen.includes('benefits') && v['benefits.skip'] === 'true' ? [p('You skipped the separate benefit estimate.')] : []),
+    ...(omittedTransfer(s.draft) ? [p('Your partner claims line 58210. You chose not to include any unused amount.', 'notice')] : []),
     ...(['trainingCreditClaimed','transferredOut'] as const).flatMap((key,i) => s.chosen.includes('tuition') && v['tuition.' + key] &&
       v[i ? 'tuition.transfer' : 'tuition.claimTraining'] === 'false'
       ? [p('Left out of this estimate · ' + (i ? 'Tuition transfer' : 'Canada training credit claim'), 'notice')] : []),

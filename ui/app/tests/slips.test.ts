@@ -1,4 +1,5 @@
-import { transferKinds } from '../family';
+import { isDeepStrictEqual } from 'node:util';
+import { transferKinds, omittedTransfer } from '../family';
 import { locate, estimate } from '../estimate';
 import shipped from './drafts/98924dc8.json';
 import unreleased from './drafts/434fa642.json';
@@ -7,10 +8,10 @@ import { test, expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { checkSlips, finish, toEntries } from '../entries';
-import { calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
+import { changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
 import { invalidateAnswers, dependencies } from '../dependencies';
 import { fieldAt } from '../fields';
-import { listSignature } from '../scope';
+import { listSignature, scopeValues } from '../scope';
 import { confirmation, fieldsFor, isSlip, label, rrsp, signature, slips, spec } from '../slips';
 import { fixture, reference } from './fixtures';
 
@@ -174,7 +175,7 @@ test.each(['app-family/01-common-law-two-children','app-family/02-married-partne
   if (directScreen.status !== 'estimate' || live?.status !== 'estimate') throw Error('Missing estimate');
   const {leftOut: _leftOut, ...expected} = directScreen;
   const {leftOut: _excluded,...actual} = live;
-  expect(actual).toEqual(expected);
+  if (!isDeepStrictEqual(actual,expected)) expect(actual).toStrictEqual(expected);
 });
 
 test('only the exact current slip confirmation can supply a blank and it cannot supply No', () => {
@@ -475,4 +476,113 @@ test('an edited birthday and 2024 province cannot reuse an old exception or tuit
   expect(t.draft.values['tuition.claimTraining']).toBe('true');
   expect(t.draft.values['tuition.trainingCreditClaimed']).toBe('325.00');
   expect(locate('tuition.livedInSaskatchewanAtEndOf2024',t.draft)).toEqual({page:'about',box:path});
+});
+
+const familyFile = 'app-family/04-married-child-amount-transfer';
+const threeChildren = 'benefits/03-couple-three-children';
+
+test('one household choice projects all children, and declining the transfer names the omission', () => {
+  const s = typed(familyFile);
+  const d = s.draft;
+  const v = d.values;
+  const key = 'dependentChildren.claimant';
+  v['dependentChildren.1.claim'] = 'childAmount';
+  const claims = () => [0,1].map(i => withBlanks(s).values['dependentChildren.'+i+'.claim']);
+  expect(claims()).toEqual(['none','none']);
+  expect(locate('dependentChildren[1].claim',d).box).toBe(key);
+  v['partnerTransfers.claim'] = 'false';
+  expect(omittedTransfer(d)).toBe(true);
+  const draft = withBlanks(s, scopeValues(s.draft,s.chosen,s.list)!);
+  draft.values.pickedAll = 'true';
+  finish(draft,'partnerTransfers');
+  const prepared = toEntries(draft);
+  expect(prepared.kind).toBe('ready');
+  if (prepared.kind === 'ready') expect(prepared.entries.partnerTransfers).toBeNull();
+  v[key] = 'me';
+  expect(claims()).toEqual(['childAmount','childAmount']);
+  expect(omittedTransfer(d)).toBe(false);
+  v[key] = '';
+  expect(validEmployee(s)).toBe(true);
+  expect(issues(s,'dependentChildren')[0]?.field).toBe(key);
+  expect(employeeResult(s)).toBeUndefined();
+});
+
+test('unknown line 23600, a missing child amount and a child disability claim stop at the answer', () => {
+  const s = typed(familyFile);
+  const v = s.draft.values;
+  v['partner.netIncome'] = '';
+  expect(issues(s,'partner')[0]?.message).toContain('23600');
+  expect(employeeResult(s)).toBeUndefined();
+  v['partnerTransfers.saskatchewan.dependentChildren'] = '0';
+  expect(issues(s,'partnerTransfers')[0]?.message).toContain('58210');
+  v['dependentChildren.1.disabilityClaim'] = 'true';
+  expect(issues(s,'dependentChildren')).toContainEqual(expect.objectContaining({field:'dependentChildren.1.disabilityClaim',message:expect.stringContaining('not in the app yet')}));
+});
+
+test('hidden age amounts stay in the draft only, with a fresh review of the remaining transfer', () => {
+  const s = typed('app-family/05-married-age-pension-transfer');
+  const v = s.draft.values;
+  const key = 'partnerTransfers.use.ageAmount';
+  const age = 'partnerTransfers.federal.ageAmount';
+  v[key] = 'false';
+  invalidateAnswers(s,key);
+  expect(v['partnerTransfers.confirm']).toBeUndefined();
+  expect(v[age]).toBe('9028.00');
+  v['partnerTransfers.confirm'] = claimSignature(s.draft,'partnerTransfers');
+  const projected = withBlanks(s).values;
+  expect(projected[age]).toBe('0');
+  expect(projected['partnerTransfers.saskatchewan.seniorSupplementary']).toBe('0');
+  expect(projected['partnerTransfers.federal.pensionIncomeAmount']).toBe('2000.00');
+  expect(v[age]).toBe('9028.00');
+  expect(checks(s).flatMap(page => page.flatMap(group => group.ids))).toContain('otherPersonSplitIncome');
+});
+
+test('both transfer schedules, partner and child controls have a reviewed dependency and raw path', () => {
+  const d = typed(familyFile).draft;
+  d.values['partner.hasRdsp'] = 'true';
+  for (const id of ['partner','partnerTransfers','dependentChildren','benefits'] as const) {
+    for (const c of claimFields(d,id)) if (!c.derived)
+      expect(Object.hasOwn(dependencies,c.path.replace(/\.\d+\./,'.#.')),c.path).toBe(true);
+  }
+  for (const prefix of ['partner','partnerTransfers.federal','partnerTransfers.saskatchewan','dependentChildren.0']) {
+    const fields = claimFields(d,prefix==='partner'?'partner':prefix==='dependentChildren.0'?'dependentChildren':'partnerTransfers');
+    for (const key of Object.keys(fieldAt(prefix)!)) if (key !== 'disability')
+      expect(fields.some(c=>c.path===prefix+'.'+key),prefix+'.'+key).toBe(true);
+  }
+  const cg = claimFields(d,'benefits').find(c=>c.path==='benefits.cgeb')!;
+  expect(cg.statements![1]).toMatch(/partner’s information/);
+  expect(cg.prompt).toContain('end of the previous month');
+});
+
+test('July starts with labels alone, and removing a middle child keeps the correct evidence after reload', () => {
+  const first = typed('children/02-three-children');
+  first.draft.displayNames.child1 = 'Middle';
+  startJulyList(first.draft);
+  expect(first.draft.counts['benefits.children']).toBe(3);
+  expect(first.draft.displayNames.july1).toBe('Middle');
+  expect(Object.keys(first.draft.values).some(k=>k.startsWith('benefits.children.'))).toBe(false);
+  const s = typed(threeChildren);
+  const d = s.draft;
+  const year = d.values['benefits.children.2.birthYear'];
+  d.displayNames.child1 = 'Middle';
+  changeChild(s,'benefits',1);
+  expect(d.values['benefits.children.1.birthYear']).toEqual(year);
+  expect(d.counts.dependentChildren).toBe(3);
+  expect(d.displayNames.child1).toBe('Middle');
+  expect(issues(migrate(JSON.parse(JSON.stringify(s)))!,'benefits')).toEqual([]);
+});
+
+test('an excluded July row is absent from the engine and does not displace a correction link', () => {
+  const s = typed(threeChildren);
+  s.draft.values['benefits.children.0.include'] = 'false';
+  const draft = withBlanks(s, scopeValues(s.draft,s.chosen,s.list)!);
+  draft.values.pickedAll = 'true';
+  finish(draft,'benefits');
+  const ready = toEntries(draft);
+  expect(ready.kind).toBe('ready');
+  if (ready.kind === 'ready') expect((ready.entries.benefits as {children:unknown[]}).children).toHaveLength(2);
+  expect(locate('benefits.children[0].birthYear',draft).box).toBe('benefits.children.1.birthYear');
+  expect(locate('benefits.children[1].disabilityTaxCredit',draft).box).toBe('benefits.children.2.disabilityTaxCredit');
+  const shared = typed('benefits/05-one-child-shared-custody');
+  expect(locate('benefits.children',shared.draft,[],'CGEB_SHARED_CUSTODY').box).toBe('benefits.children.0.sharedCustody');
 });

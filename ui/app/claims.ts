@@ -87,7 +87,7 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
 
 export function claimSignature(d: Draft, id: Claim) {
   if (id === 'partner') return JSON.stringify([d.values['partner.rdspIncome'],d.values['partner.rdspRepayment'],partnerFields(d).filter(c=>c.optional || c.path==='partner.confirm')]);
-  return JSON.stringify([id === 'donations' ? payrollGifts(d) : d.values['questions.livedOutsideSaskatchewanAtEndOf2024'],
+  return JSON.stringify([id === 'donations' ? payrollGifts(d) : id === 'tuition' && d.values['questions.livedOutsideSaskatchewanAtEndOf2024'],
     claimFields(d, id).map(c => [c, c.path.endsWith('.confirm') || c.derived ? null : d.values[c.path]])]);
 }
 

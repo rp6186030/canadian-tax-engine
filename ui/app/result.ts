@@ -1,6 +1,9 @@
 import { formatDollars } from '../../engine/money';
 import type { ResultLine } from '../../engine/result';
-import type { ScreenResult } from './estimate';
+import { locate, type ScreenResult } from './estimate';
+import { premiums } from './claims';
+import type { Employee } from './employee';
+import { omittedTransfer } from './family';
 import { officialURL } from './labels';
 import { btn, div, el, h1, h2, p, row, tick } from './elements';
 
@@ -27,7 +30,17 @@ function workings(lines: readonly ResultLine[]) {
           p(working)))));
 }
 
-export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false, children = false, skipBenefits = false, skippedQuestion = '', omittedTransfer = false) {
+export function resultPage(result: ScreenResult, person: string, s: Employee) {
+  const d = s.draft;
+  const omittedPremiums = !!premiums(d,false).length;
+  const empty = !s.chosen.length;
+  const children = d.values['benefits.hasChildren'] === 'true';
+  const skipBenefits = s.chosen.includes('benefits') && d.values['benefits.skip'] === 'true';
+  const skippedQuestion = d.values['benefits.skippedQuestion'];
+  const benefitIssue = (reason: {field:string; code:string; message:string}) => {
+    const {page,box} = locate(reason.field,d,[],reason.code);
+    return div('notice',p(reason.message),btn('Check benefit answers','edit:'+page+':'+box));
+  };
   if (result.status !== 'estimate') {
     const links = result.status === 'error' ? [p(result.message)] :
       (result.status === 'invalid' ? result.problems : result.reasons.filter((r,i,all) =>
@@ -56,12 +69,11 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
           ...item.payments.map(payment => row(payment.date, formatDollars(payment.amount))));
         if ('timingNote' in item && item.timingNote) separate.push(p(String(item.timingNote)));
       } else separate.push(h2(title), ...(item.status === 'unsupported' ?
-        item.reasons.map(reason=>p(reason.message)) : [p('You skipped this payment.')]),btn('Check benefit answers','edit:benefits'));
+        item.reasons.map(benefitIssue) : [p('You skipped this payment.'),btn('Check benefit answers','edit:benefits:benefits.'+key)]));
     }
     separate.push(p(benefits.notice),p(benefits.filingNote),div('workings',...workings(benefits.result.lines)));
   } else if (benefits?.status === 'unsupported') {
-    separate.push(p('No benefit amount is shown.'), ...benefits.reasons.map(reason => p(reason.message)),
-      btn('Check benefit answers','edit:benefits'));
+    separate.push(p('No benefit amount is shown.'), ...benefits.reasons.map(benefitIssue));
   } else if (skipBenefits || benefits) separate.push(p(children
     ? 'No benefit amount is shown because you skipped these payments.'
     : 'No benefit amount is shown because you skipped the groceries benefit.'));
@@ -71,7 +83,7 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
     h1(outcome.kind === 'zero' ? 'No refund or balance owing' : outcome.kind === 'refund' ? 'Estimated refund' : 'Estimated balance owing'),
     ...(outcome.kind === 'zero' ? [] : [el('output', { class: 'total' }, formatDollars(outcome.amount))]),
     ...(empty && outcome.kind === 'zero' ? [p('BrightTax found no tax, refund or balance from what you entered.')] : []),
-    ...(omittedTransfer ? [p('Your partner claimed line 58210. You chose not to transfer unused amounts, so this estimate leaves out any unused Saskatchewan child amount.', 'notice'),
+    ...(omittedTransfer(d) ? [p('Your partner claimed line 58210. You chose not to transfer unused amounts, so this estimate leaves out any unused Saskatchewan child amount.', 'notice'),
       btn('Check the transfer','edit:partnerTransfers:partnerTransfers.claim')] : []),
     ...(omittedPremiums ? [p('You left out some or all T4 box 85 premiums. They are excluded from the refundable medical expense supplement on line 45200.', 'notice')] : []),
     p(result.notice, 'notice'), h2('How it adds up'),

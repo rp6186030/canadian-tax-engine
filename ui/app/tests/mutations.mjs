@@ -40,7 +40,7 @@ const mistakes = [
   ['questions', 'rentalSaleConditions(row)', 'rentalSaleConditions(true)'],
   ['questions', 'tagged && !isBuilding(sale)', 'false'],
   ['employee', 'rows.splice(remove, 1)', 'rows.pop()'],
-  ['employee', 'Number(index)-1', 'Number(index)'],
+  ['employee', "moved[id + '.' + (Number(index)-1)", "moved[id + '.' + (Number(index))"],
   ['employee', 'saved !== signature(step)', 'false'],
   ['employee', "if (!s.deduction) add", "if (false) add"],
   ['employee', "old.slips.map(() => '')", 'old.slips.slice()'],
@@ -70,6 +70,16 @@ const mistakes = [
   ['family', 'if (required.under19Exception)', 'if (false)'],
   ['claims', "v['benefits.ccb'] = 'skip'", "v['benefits.ccb'] = 'yes'"],
   ['family', "if (v['benefits.skip'] === 'true')", "if (false)"],
+  ['family', "who === 'me' ? 'childAmount'", "who === 'me' ? 'none'"],
+  ['claims', "v['partner.meetsConditions'] = 'false'", "v['partner.meetsConditions'] = 'true'"],
+  ['entries', "draft.values[path + '.' + i + '.include'] === 'false'", 'false'],
+  ['entries', "path.endsWith('.disabilityClaim') && answer === 'true'", 'false'],
+  ['family', "conditions.splice(pair ? 2 : 1,2)", "conditions.splice(1,2)"],
+  ['family', "rows[Number(n)] ?? match", 'match'],
+  ['family', "key === 'seniorSupplementary' ? 'ageAmount' : key", 'key'],
+  ['employee', "d.displayNames['child'+i] ?? ''", "''"],
+  ['employee', "move[list+'.'+(Number(index)-1)", "move[list+'.'+Number(index)"],
+  ['scope', "partner+medicalExpenses partnerTransfers", "partner+medicalExpenses"],
 ];
 
 const index = process.env.BRIGHTTAX_MISTAKE;

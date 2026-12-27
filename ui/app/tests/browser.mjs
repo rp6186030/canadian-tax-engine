@@ -388,6 +388,45 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
+    if (file === 'benefits/05-one-child-shared-custody') {
+      await go('edit:benefits:benefits.children.0.sharedCustody');
+      assert.equal(await page.locator(':focus').getAttribute('name'),'benefits.children.0.sharedCustody');
+      await go('back');
+      await next();
+    }
+    if (file === 'benefits/03-couple-three-children') {
+      await go('back');
+      await go('edit:benefits');
+      await go('remove-child:1');
+      await go('confirm-removal');
+      assert.equal(await field('nickname.july1').inputValue(),'Child 3');
+      assert.equal(await field('benefits.children.1.birthYear').inputValue(),String(input.benefits.children[2].birthYear));
+      assert.ok(await field('benefits.children.1.ccb-0').isChecked());
+      await go('back');
+      await go('edit:dependentChildren');
+      assert.equal(await field('nickname.child1').inputValue(),'Child 2');
+      assert.equal(await field('nickname.child2').inputValue(),'Child 3');
+      return console.log(file,width,heading,outcome,shared,'shared lines, independent lists');
+    }
+    if (file === 'app-family/04-married-child-amount-transfer') {
+      await go('back');
+      await go('edit:partnerTransfers');
+      await radio('partnerTransfers.claim');
+      await next();
+      assert.match(await page.locator('main').innerText(), /chose not to include any unused amount/);
+      await next();
+      for (let i=0;await page.locator('.scope-group').count();i++) {
+        assert.ok(i < 35);
+        for (const answer of await page.locator('.scope-group input[value=false]').all())
+          if (!await answer.isChecked()) await activate(answer);
+        await next();
+      }
+      if ((await page.locator('h1').innerText()).includes('Review')) await next();
+      assert.match(await page.locator('main').innerText(),/leaves out any unused Saskatchewan child amount/);
+      await go('edit:partnerTransfers:partnerTransfers.claim');
+      assert.equal(await page.locator(':focus').getAttribute('name'),'partnerTransfers.claim');
+      return console.log(file,width,heading,outcome,shared,'shared lines, skipped transfer warning');
+    }
     if (file === 'app-claims/01-employee-claims') {
       await go('back');
       await go('edit:benefits');

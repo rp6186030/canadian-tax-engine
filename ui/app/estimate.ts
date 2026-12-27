@@ -4,10 +4,12 @@ import { parseRateFile } from '../../engine/rate-file';
 import { calculateReturn } from '../../engine/return';
 import { pageFor, type Draft, type Form, type Page } from './answers';
 import { invalidate, toEntries, unfinished, type Ready } from './entries';
+import { familyBox, claimant } from './family';
 import { fieldAt } from './fields';
 
-export function locate(field: string, draft: Draft, form: Form = []) {
-  const path = field.replace(/\[(\d+)\]/g, '.$1');
+export function locate(field: string, draft: Draft, form: Form = [],code?: string) {
+  const path = familyBox(field.replace(/\[(\d+)\]/g, '.$1'),draft,code);
+  if (path === claimant || path === 'benefits.hasChildren') return {page:pageFor(path,draft.selected),box:path};
   if (path === 'tuition.livedInSaskatchewanAtEndOf2024')
     return {page:'about', box:'questions.livedOutsideSaskatchewanAtEndOf2024'};
   if (path === 'pick') return { page: 'pick', box: 'pickedAll' };
