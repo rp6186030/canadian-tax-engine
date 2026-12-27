@@ -137,11 +137,13 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     await fit();
     await next();
     for (const id of topics) await activate(field('year-' + id));
+    if (input.t4aP) await activate(field('year-t4aP'));
     await fit();
     await next();
     for (const id of claims) if (!['partner','dependentChildren'].includes(id) && !(id === 'partnerTransfers' && family))
       await activate(field('year-' + id));
     if (input.rrsp) await activate(field('year-rrsp'));
+    if (file==='disability/02-no-claim') await activate(field('year-disabilityAmount'));
     await fit();
     await next();
     assert.ok(await field('listReviewed').isDisabled());
@@ -150,6 +152,11 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     await fit();
     await activate(field('listReviewed'));
     await next();
+    if (input.t4aP) {
+      assert.match(await page.locator('main').innerText(),/T4A\(P\).*not in the app yet/i);
+      assert.equal(await page.locator('output,[data-line]').count(),0);
+      return console.log(file,'CPP disability slip stopped before entry');
+    }
     for (const id of topics) {
       if (id === 't5Slips' && file === 'no-t4/02-interest-under-basic') {
         // Remove the middle row and check the final T5 with and without a royalty.
@@ -234,6 +241,18 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       await activate(page.locator('[name=deduction][value=' + (chosen ? 'amount':'maximum') + ']'));
       for (const [key,value] of Object.entries(input.rrsp)) if (value != null) await type('rrsp.' + key, value);
       await fit();
+      await next();
+    }
+    if (file==='disability/02-no-claim') {
+      await next();
+      assert.equal(await page.locator('.unticked').count(),2);
+      await go('no-disability');
+      await activate(page.locator('summary'));
+      await page.locator('[name=listReviewed]:enabled').waitFor();
+      assert.ok(!await field('topic-disabilityAmount').isChecked());
+      await activate(field('listReviewed'));
+      await next();
+      assert.ok(await field('slip-0').isChecked());
       await next();
     }
     for (const id of claims) {
@@ -1397,6 +1416,7 @@ async function corrections() {
 
 try {
   const cases = [
+    ['app-disability/02-cpp-disability-with-work-expected-stop',390],
     ['app-disability/03-single-parent-daycare-supports-medical-and-rdsp',390],
     ['app-disability/01-work-supports-disability-and-medical',390],
     ['app-disability/02-supported-wages-disability-and-rc210',768],
@@ -1492,7 +1512,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => previousFamily('6bfe250aa3962136a497d4b2af89d325b58a6911'), () => previousFamily('367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
+  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('91303e48bfc3ff85f5b930a78000d1ef87518721'), () => previousFamily('2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => previousFamily('6bfe250aa3962136a497d4b2af89d325b58a6911'), () => previousFamily('367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

@@ -1,3 +1,4 @@
+import { subject } from './answers';
 import { approvalHelp, careOptions, once, medicalHelp, needsMedical } from './disability';
 import { DISABILITY_SUPPORTS_HELP, DISABILITY_SUPPORTS_URL } from '../../engine/input/sections/disabilitySupports';
 import { careTransfers, ownCare } from './employee';
@@ -203,7 +204,8 @@ function statements(s: Employee, c: Omit<ClaimField,'page'>) {
   const [heading, ...notes] = c.prompt!.split('\n');
   const answer = s.draft.values[c.path];
   const benefit = /^benefits\.(ccb|cgeb|stable|cgebPartner)$/.test(c.path);
-  const items: HTMLElement[] = c.statements!.map((text,i) => tick(c.path + '-' + i, text, !!s.draft.ticks[c.path]?.[text]));
+  const current=s.draft.subjects[c.path]===subject(s.draft,c.path);
+  const items: HTMLElement[] = c.statements!.map((text,i) => tick(c.path + '-' + i, text, current && !!s.draft.ticks[c.path]?.[text]));
   if (c.path==='disabilityAmount.meetsConditions') {
     items.splice(1,0,details('When is an earlier approval still valid?',p(approvalHelp)));
     items.splice(2,0,details('If anyone claimed attendant or facility care for you, check the exceptions',...careOptions.map(text=>p(text))));

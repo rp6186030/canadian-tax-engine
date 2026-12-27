@@ -115,6 +115,26 @@ also stops the estimate. Check the details on **About you**.
   agree who claims. Open the exceptions for school, infirmity, confinement
   or a claim on the other return.
 
+## Disability and RDSP
+
+**Disability amount for yourself** covers adults with CRA approval of
+Form T2201 for 2025. Check the care exceptions if anyone claimed care
+expenses for you. If you are waiting for the decision, choose **Continue
+without this claim**. You can add it later if approved. A partner or
+supporting relative enters any transfer of your unused credit on their
+own return.
+
+**Disability supports** uses Form T929. Enter your costs, non-taxable
+help received or owed, and weeks at school. Count each dollar only once.
+If you have T4 pay, use **Medical expenses** for the wage-loss question
+and enter 0.00 on line 33099 if you have no medical claim. The refundable
+medical expense supplement also uses your supports deduction.
+
+**RDSP income and repayments** accepts a 2025 repayment of RDSP income
+you reported in an earlier year. Keep grants or bonds the plan returned
+to the government out of the amount. Current taxable RDSP income needs
+a T4A and stops in this version.
+
 ## Claims and benefits
 
 Editing an entry reopens the questions that depend on it. For example,
@@ -166,7 +186,7 @@ removes the copy. Wait for **Saving…** to disappear before reloading or closin
 If saving fails, keep the page open and check the other tab for changes. If this
 browser cannot lock the draft, use only one tab. Unreadable copies are left alone.
 
-The app only opens canada.ca when you follow a marked link for CTB9, medical expenses or filing.
+The app only opens canada.ca when you follow a marked link for CTB9, medical expenses, disability supports or filing.
 It opens a separate tab without sending your answers or the file address.
 
 ## Building and checking a copy
@@ -182,12 +202,12 @@ The generated file stays out of Git.
 - `npm run app:build && node ui/app/tests/browser.mjs` uses Chrome with temporary
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
-  The browser check rebuilds `3147686d`, `367e120f`, `6bfe250a` and `2637f8d7`, types a married
+  The browser check rebuilds `3147686d`, `367e120f`, `6bfe250a`, `2637f8d7` and `91303e48`, types a married
   draft in each and resumes it in this build. It also replays a draft from
   `5921a97d` saved between removing and replacing a child. A shallow checkout uses the same
   saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 128 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 137 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

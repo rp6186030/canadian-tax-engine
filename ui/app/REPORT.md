@@ -3,6 +3,62 @@
 Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
 The copy works offline. The partner’s figures come from their own return.
 
+## App 3 batch D5 · December 26, 2026
+
+This build starts from C3 at 91303e48. It includes the hand-worked
+[disability cases](../../tests/returns/app-disability/README.md) through
+aa6aa423. No engine, tax data or expected amount changed.
+
+| Page | Entries and checks |
+| --- | --- |
+| Disability amount for yourself | The two statements behind `disabilityAmount.meetsConditions` cover the severe, prolonged impairment, CRA approval for 2025 and the medical exception. The approval period and all care options come from the same engine question. The stored evidence includes its full wording. An under-18 claim stops at the first statement. Continue without this claim removes the topic and returns to Your slips. |
+| Disability supports | `disabilitySupports.paid` and `.reimbursed` use T929 columns 2 and 3. `.schoolWeeks` counts actual attendance, independent of T778 and T2202. `.otherEarnedIncome` shows the full program list. `.meetsConditions` keeps the four alternative purposes in a single statement. The engine distinguishes a warning from a stop when the income limit matters. |
+| Medical expenses | With T4 pay, a T929 claim needs a line 33099 entry and the wage-loss question because 21500 enters the refundable supplement. An explicit zero and the medical confirmations are required even for a person with no medical claim. For disability-supports/01 and 05 these additional answers follow the live help. The tests compare the parsed entries with this explicit medical section and compare the entire output to the unchanged original. |
+| RDSP income and repayments | The app asks `rdspRepayment.hasIncome` and, without current income, `.repaid`. A repayment uses `.amount` and both live statements behind `.meetsConditions`. Only the latter two reach the engine. No repayment sends null. An earlier year's repayment needs no current slip. Current taxable income stops at the first question pending the T4A page. Partner amounts stay on Your partner. |
+| Last checks | `rdspIncome` covers missing and wrong-year slips, payments after death, deregistration and rollovers. `otherDeductions` still checks the exceptions on line 23200. `disabilityAmount` here is a transfer from someone outside the two dependant lists. It never answers the self claim. No scope question was removed or reworded. |
+
+**Interactions.** Each dollar can appear only once across T929, 33099 and
+33199. People can allocate different parts of an eligible expense. BrightTax
+has no receipts to compare, so the person confirms the allocation.
+The filer answers Schedule 11 box 32005 separately. That question also
+covers a certified impairment affecting full-time study. A No conflicts
+with a confirmed 2025 approval on the self page. Schedule 6 has a separate
+choice and eligibility check. Neither a caregiver claim on someone else's
+return nor their claim to an unused credit is entered on this return.
+
+**Edits.** The evidence for the self claim reopens at age 18 and on
+medical edits. T929 conditions follow the actual costs, help, work, study
+and medical entries. Its program question follows T4E boxes 17 and 33.
+The repayment amount and both decisions control the two repayment ticks.
+Changing the amount reopens the relevant Last checks. The engine supplies
+the T778 comparison before lines 21400 and 23500 and the final line 26000.
+A person with no other supporting person has no income comparison.
+T1206 asks about a partner for line 45200 only while it is positive.
+The tests change a repayment with and without crossing zero on that line,
+and check a T929 edit that leaves the income unchanged. The scope table
+below remains the evidence for all 95 questions.
+
+**Browser checks.** The supported 01 and 02 cases show refunds of
+$3,818.99 and $1,403.16. Case 03 combines T778, T929, medical expenses
+and an earlier RDSP repayment. It shows $32,600.31 on 23600, $1,350.70
+on 45200 and a $6,231.56 refund. Chrome compares listed lines as well
+as the settlement. It also covers disability/01–06, disability-supports/01,
+02 and 04–06, and rdsp-income/05. Self-employment remains outside the
+app. The separate CPP disability and job case stops at T4A(P) until the
+pension pages arrive. The engine case retains its original expected stop.
+
+**CRA sources checked December 26, 2026.** The
+[disability guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4064/disability-related-information.html)
+distinguishes other programs from DTC approval. The
+[claiming instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/segments/tax-credits-deductions-persons-disabilities/disability-tax-credit/claiming-dtc.html)
+cover approval, earlier years and transfers.
+[Line 31600](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31600-disability-amount-self.html)
+covers attendant care and the under-18 supplement.
+[Line 21500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21500-disability-supports-deduction.html)
+and the [T929 notes](../../docs/disability-supports-2025.md) cover supports.
+[Line 23200](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23200-other-deductions.html)
+covers repayment of previously reported income.
+
 ## App 3 batch C3 · December 26, 2026
 
 This branch includes main through 2637f8d7, the C2 review fixes at 9b07bc20
