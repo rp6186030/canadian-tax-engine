@@ -2634,3 +2634,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Verified the released-draft path at the merge candidate.
 - Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
 - Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
+
+### 2026-12-26 21:01 CST - #264 - Codex - hand-worked business and rental returns
+- Did: Added a first business alongside T4 wages and instalments, a freelance T4A with a profit-limited workspace claim, and a separate rental house with one room rented in the owner’s home. Committed the form-derived expectations at b541ccb7 before engine comparison.
+- Tested: A separate exact-arithmetic pass verified T2125, Schedule 8 Parts 4 and 5, T776 and all settlements. All three fixtures matched on the first comparison and all 6,806 npm tests passed.
+- Left or unclear: No values changed after the comparison. The three settlements are $4,714.02 owing, nil and $1,569.52 owing. Freelance workspace expenses of $1,188.83 carry forward. GST/HST registration is a documented small-supplier fact rather than a return field.
