@@ -2469,3 +2469,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Verified the final migration and visible slip instructions.
 - Tested: All 6,630 tests, the app build, the Chrome check and an independent typed 01-mixed run. All 191 hand-worked ledger entries matched, with $1,503.68 owing.
 - Left or unclear: No blockers in this recheck.
+
+### 2026-12-26 18:42 CST - #264 - Codex - hand-worked family returns
+- Did: Added three 2025 Saskatchewan family returns with a partner amount, an eligible-dependant claim, family medical expenses and the dated benefit estimates. For the common-law case, the lower-taxable-income filer claims both children initially and can transfer $7,704.00 through SK(S2). The Saskatchewan guide permits one initial line 58210 claimant. Committed the workings at 73228842 before running the engine.
+- Tested: Independently checked all three settlements and the benefit payments with exact arithmetic. The comparison agreed without changes to the expected numbers. Refunds were $3,138.92, $2,722.27 and $3,838.28. All 6,636 npm tests passed.
+- Left or unclear: The partner's transfer is documented alongside the common-law fixture. The three fixtures cover the selected filers' returns and the requested benefits.

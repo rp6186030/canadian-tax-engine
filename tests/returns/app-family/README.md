@@ -35,8 +35,8 @@ claim. The households that request benefits are stable through June 2027.
   SK428 line 58120 are $11,861.77 and $17,172.77.
   [Schedule 5, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf#page=2) · [SK428, page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
 - **03.** The filer has lived apart from their former partner since
-  before 2025. The child was 17 throughout the end of the 2025 tax year
-  and lived in the home the filer maintained. Subtract the child's
+  before 2025. The child was 17 at the end of 2025 and lived in the
+  home the filer maintained. Subtract the child's
   $2,387.19 net income to get $13,741.81 at T1 line 30400 and
   $19,052.81 at SK428 line 58160. This child, already claimed on
   line 58160, gives no line 58210 amount.
