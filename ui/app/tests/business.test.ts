@@ -85,3 +85,29 @@ test('the route blocks two businesses, quick method, uncertain and unclaimed cos
   for(const [key,text] of Object.entries({one:'false',gst:'quick',confirm:'',sales:'',stock:'unsure'}))
     expect(issues(business({[key]:text}),'selfEmployment').map(p=>p.field)).toContain(owner+key);
 });
+
+function driver() {
+  const s=business();
+  choose(s,'businessVehicle',true);
+  Object.assign(s.draft.values,{'businessVehicle.runningOnly':'true','businessVehicle.businessKm':'3000','businessVehicle.totalKm':'12000',
+    'businessVehicle.fuel':'1000','businessVehicle.insurance':'200','businessVehicle.licence':'0','businessVehicle.maintenance':'0',
+    'businessVehicle.electricity':'0','businessVehicle.other':'0','businessVehicle.parking':'40','businessVehicle.supplementaryInsurance':'60',
+    'businessVehicle.loan':'true','businessVehicle.interest.amount':'500','businessVehicle.interest.days':'30',
+    'businessVehicle.interest.vehicle':'passengerAfter2023'});
+  return s;
+}
+test('one delivery car, capped interest and two business-only costs',()=>{
+  const s=driver();
+  const line=rows(s);
+  // B19 is 350 for 30 days. A13 is (1,200 + 350) × 1/4, A16 adds 100.
+  expect(line('Chart B 19')).toBe(35000);
+  expect(line('9281')).toBe(48750);
+  expect(line('9946')).toBe(3951250);
+  s.draft.values['businessVehicle.loan']='false';
+  expect(issues(s,'businessVehicle')[0]?.field).toBe('businessVehicle.loan');
+  for(const path of Object.keys(s.draft.values)) if(path.startsWith('businessVehicle.interest.')) delete s.draft.values[path];
+  s.draft.values['businessVehicle.totalKm']='2999';
+  expect(issues(s,'businessVehicle').some(p=>p.message.includes('cannot exceed'))).toBe(true);
+  for (const key of ['businessKm','totalKm','fuel','insurance']) s.draft.values['businessVehicle.'+key]='0';
+  expect(rows(s)('9281')).toBe(10000);
+});

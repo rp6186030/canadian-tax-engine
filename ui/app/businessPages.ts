@@ -1,7 +1,7 @@
 import { followUps, type Employee } from './employee';
 import { statements } from './pages';
 import { commissionMethodQuestion } from '../../engine/input/sections/selfEmployment';
-import { workspace, costs, notClaimed, businessParts, businessSteps, inactiveBusiness, stock, earlier, fees, gst, kind, method, mixedFees, owner, type BusinessStep } from './business';
+import { motor, vehicleCosts, vehicleTypes, workspace, costs, notClaimed, businessParts, businessSteps, inactiveBusiness, stock, earlier, fees, gst, kind, method, mixedFees, owner, type BusinessStep } from './business';
 import type { Draft } from './answers';
 import { btn, details, tick, field, h1, p, question, row } from './elements';
 
@@ -14,6 +14,24 @@ export function businessPage(s:Employee,id:BusinessStep,index:number) {
     return [h1('Check your business entries'),group?.statements ? statements(s,{...group,prompt:group.prompt!.split('\n')[0]!})
       : p('Complete the earlier entries first. Continue to return to the missing entry.','notice')];
   }
+  if (part==='vehicle') return [
+    h1('Business vehicle costs'),p('Have your trip log and receipts for one vehicle ready. Enter 0 for none.','lead'),
+    question(motor+'runningOnly','Are you claiming only running costs or purchase-loan interest for one vehicle?',v[motor+'runningOnly']),
+    p('Vehicle lease payments and depreciation need a later page. You can leave those claims out and still claim separate running costs. Leave out any costs bundled into a lease.'),
+    field(motor+'businessKm','1 · Kilometres for this business',v[motor+'businessKm'],'numeric'),
+    field(motor+'totalKm','2 · All kilometres in the same period',v[motor+'totalKm'],'numeric'),
+    p('Include personal travel and commuting in the total only. If home is your business base, trips from there to clients count. Never count a trip twice.'),
+    p('Enter full running costs before dividing by use. BrightTax works out the business share. Enter only business parking and extra insurance on lines 14 and 15.'),
+    ...Object.entries(vehicleCosts).map(([key,label])=>field(motor+key,label,v[motor+key])),
+    question(motor+'loan','Are you claiming interest on money borrowed to buy this vehicle?',v[motor+'loan']),
+    ...v[motor+'loan']==='true' ? [
+      p('Check the vehicle table in Guide T4002. A van or pickup can be a passenger vehicle.'),
+      question(motor+'interest.vehicle','Which vehicle did you buy?',v[motor+'interest.vehicle'],Object.keys(vehicleTypes),vehicleTypes),
+      field(motor+'interest.amount','4 · Interest for the period before limits, excluding principal',v[motor+'interest.amount']),
+      p('Use interest payable for the period, or interest paid if you use the cash method.'),
+      field(motor+'interest.days','Days covered by the interest',v[motor+'interest.days'],'numeric'),
+    ] : inactiveBusiness(d,id).length ? [p('Clear your earlier loan details or change your answer.'),btn('Clear loan details','clear-business','outline')] : [],
+  ];
   if (part==='homeOffice') return [
     h1('Your workspace at home'),p('Enter full home costs before taking out personal use. Enter 0.00 for none.'),
     p('For the personal part, use a reasonable split such as floor area. For a shared room, allow only the hours you worked there. Adjust for partial weeks and years.'),
@@ -63,9 +81,17 @@ export function businessPage(s:Employee,id:BusinessStep,index:number) {
       btn('Clear these earlier amounts','clear-business','outline')] : []),
   ];
 }
-export function businessReview(d:Draft) {
+export function businessReview(d:Draft,id:BusinessStep) {
   const v=d.values;
-  return [row('Type',kind[v[owner+'kind'] as keyof typeof kind] ?? 'Check'),
+  if (id==='businessVehicle') return [
+    row('Business kilometres',v[motor+'businessKm'] || 'Blank'),row('Total kilometres',v[motor+'totalKm'] || 'Blank'),
+    ...Object.entries(vehicleCosts).map(([k,label])=>row(label,v[motor+k] || 'Blank')),
+    ...v[motor+'loan']==='true' ? [row('Vehicle',vehicleTypes[v[motor+'interest.vehicle'] as keyof typeof vehicleTypes] ?? 'Check'),
+      row('Interest',v[motor+'interest.amount'] || 'Blank'),row('Days',v[motor+'interest.days'] || 'Blank')] : []];
+  return [row('GST/HST',gst[v[owner+'gst'] as keyof typeof gst] ?? 'Check'),
+    ...v[owner+'kind']==='commission'?[row('Commissions',method[v[owner+'commissionMethod'] as keyof typeof method] ?? 'Check')]:[],
+    ...earlier(d)?[row('Reported earlier',v[owner+'t4aReportedEarlier'] || 'None')]:[],
+    row('Type',kind[v[owner+'kind'] as keyof typeof kind] ?? 'Check'),
     row('8000 · Sales',v[owner+'sales'] || 'Blank'),row('8230 · Other income',v[owner+'otherIncome'] || 'Blank'),
     ...v[owner+'home']==='true' ? Object.entries(workspace).map(([k,label])=>row(label,v[owner+'homeOffice.'+k] || 'Blank')) : [],
     ...Object.entries(costs).flatMap(([k,label])=>v[owner+'expenses.'+k]?[row(label,v[owner+'expenses.'+k]!)]:[]),

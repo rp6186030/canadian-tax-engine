@@ -1,7 +1,8 @@
 import { commissionMethodQuestion, costKeys, goodsKeys, homeKeys, t4aReportedEarlierQuestion } from '../../engine/input/sections/selfEmployment';
+import type { VehicleCost } from '../../engine/input/sections/businessVehicle';
 import type { Control, Draft } from './answers';
 
-export const businessSteps = {selfEmployment:'Working for yourself · T2125'};
+export const businessSteps = {selfEmployment:'Working for yourself · T2125', businessVehicle:'Your business vehicle'};
 export type BusinessStep = keyof typeof businessSteps;
 export const isBusiness = (step:string):step is BusinessStep => Object.hasOwn(businessSteps,step);
 export const businessTick=(path:string)=>path==='selfEmployment.meetsConditions' || path==='businessVehicle.meetsConditions';
@@ -14,7 +15,7 @@ export function fees(d:Draft,box:string) {
   return d.selected.includes('t4aSlips') ? Array.from({length:d.counts.t4aSlips ?? 0},(_,i)=>
     d.values['t4aSlips.'+i+'.box'+box]).filter((t):t is string=>!!t && /[1-9]/.test(t)) : [];
 }
-export const needsBusiness=(d:Draft)=>!!(d.selected.includes('selfEmployment') || fees(d,'020').length || fees(d,'048').length);
+export const needsBusiness=(d:Draft)=>!!(d.selected.includes('selfEmployment') || d.selected.includes('businessVehicle') || fees(d,'020').length || fees(d,'048').length);
 export function earlier(d:Draft) {
   const commission=d.values[owner+'kind']==='commission';
   return fees(d,commission?'020':'048').length && (!commission || d.values[owner+'commissionMethod']==='accrual')
@@ -22,6 +23,17 @@ export function earlier(d:Draft) {
 }
 export const mixedFees='BrightTax cannot combine commissions in T4A box 020 with fees in box 048, even for one business. Include both when you prepare your return.';
 export const separate='BrightTax can estimate only one business. If you ran two different businesses, report each separately.';
+export const motor='businessVehicle.';
+export const vehicleCosts:Record<VehicleCost,string>={
+  fuel:'3 · Fuel and oil',insurance:'5 · Insurance',licence:'6 · Licence and registration',maintenance:'7 · Maintenance and repairs',
+  electricity:'9 · Electricity for a zero-emission vehicle',other:'10 · Other running costs',parking:'14 · Business parking only',
+  supplementaryInsurance:'15 · Extra insurance for business use only',
+};
+export const vehicleTypes={
+  passengerAfter2023:'Passenger vehicle bought after 2023',passenger2001To2023:'Passenger vehicle bought from 2001 through 2023',
+  notPassenger:'Motor vehicle other than a passenger vehicle',other:'Earlier passenger vehicle or unsure',
+};
+export const loanKeys=['amount','vehicle','days'];
 export const costs:Record<typeof costKeys[number],string>={
   supplies:'8811 · Stationery and supplies',meals:'8523 · Meals and entertainment',utilities:'9220 · Utilities and business phone',
   advertising:'8521 · Advertising',badDebts:'8590 · Bad debts',insurance:'8690 · Insurance',
@@ -50,7 +62,9 @@ export function businessPart(d:Draft,id:BusinessStep,path:string) {
   const key=path.split('.')[1];
   return Math.max(0,parts.indexOf(key?.startsWith('meetsConditions')?'checks':key==='confirm'?'expenses':key ?? 'income'));
 }
-export function inactiveBusiness(d:Draft) {
+export function inactiveBusiness(d:Draft,id:BusinessStep='selfEmployment') {
+  if (id==='businessVehicle') return d.values[motor+'loan']==='true'?[]:
+    loanKeys.map(k=>motor+'interest.'+k).filter(k=>!!d.values[k]);
   const v=d.values;
   const hidden:string[]=[];
   if (!earlier(d)) hidden.push(owner+'t4aReportedEarlier');
@@ -59,10 +73,12 @@ export function inactiveBusiness(d:Draft) {
   return hidden.filter(k=>v[k] && /[1-9]/.test(v[k]!));
 }
 export const notClaimed='I am not claiming any costs I left blank on this page.';
-export const businessLocal=(path:string)=>/^selfEmployment\.(one|gst|stock|home|confirm)$/.test(path);
+export const businessLocal=(path:string)=>/^businessVehicle\.(loan|runningOnly)$/.test(path) || /^selfEmployment\.(one|gst|stock|home|confirm)$/.test(path);
 export function businessProblem(d:Draft,path:string) {
   const value=d.values[path];
   if (!value) return 'Check this answer before continuing.';
+  if (path===motor+'runningOnly' && value!=='true') return 'BrightTax can enter running costs and purchase-loan interest for one vehicle. Leave out depreciation, lease payments and costs included in the lease.';
+  if (path===motor+'loan' && !['true','false'].includes(value)) return 'Check whether you are claiming interest on a loan to buy this vehicle.';
   if (path===owner+'one' && value!=='true') return separate;
   if (path===owner+'home' && !['true','false'].includes(value)) return 'Choose whether you are claiming home workspace costs.';
   if (path===owner+'stock' && !['true','false'].includes(value)) return 'Check whether you bought or made goods for sale.';
@@ -73,6 +89,13 @@ export function businessProblem(d:Draft,path:string) {
 
 export function businessControls(d:Draft,id:BusinessStep):Control[] {
   const v=d.values;
+  if (id==='businessVehicle') {
+    const rows:Control[]=['runningOnly','businessKm','totalKm',...Object.keys(vehicleCosts),'loan','meetsConditions'].map(k=>({path:motor+k}));
+    if (v[motor+'loan']==='true') for(const key of loanKeys) rows.push({path:motor+'interest.'+key});
+    else rows.push({path:motor+'interest',group:'blank'});
+    rows.push({path:motor+'cca',group:'blank'},{path:motor+'lease',group:'blank'});
+    return rows;
+  }
   const result:Control[]=['one','kind','gst','sales','otherIncome'].map(key=>({path:owner+key}));
   if (v[owner+'kind']==='commission') result.push({path:owner+'commissionMethod',prompt:commissionMethodQuestion});
   const prompt=earlier(d);

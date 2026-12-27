@@ -37,7 +37,7 @@ export const order = (s: Employee) => {
     step==='selfEmployment' ? needsBusiness(s.draft) : step === 'cppElection' ? election(s.draft) : !supported(step) || s.chosen.includes(step) || (step === 'scholarships' && awards(s.draft)));
   if (needsBusiness(s.draft) && route.includes('cppElection')) {
     route.splice(route.indexOf('cppElection'),1);
-    route.splice(route.indexOf('selfEmployment')+1,0,'cppElection');
+    route.splice(Math.max(route.indexOf('selfEmployment'),route.indexOf('businessVehicle'))+1,0,'cppElection');
   }
   for(const id of afterChecks(s)) {
     route.splice(route.indexOf(id),1);
@@ -404,16 +404,24 @@ export function issues(s: Employee, step: Step): Problem[] {
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
   } else if (isBusiness(step)) {
     const d=withBlanks(s);
-    if (inactiveBusiness(d).length) add(owner+'kind','Clear the earlier amounts below or change the answers that hid them.');
-    if (fees(d,'020').length && fees(d,'048').length) add(owner+'kind',mixedFees);
-    if (fees(d,'020').length && v[owner+'kind']!=='commission') add(owner+'kind','T4A box 020 needs commission income.');
-    if (fees(d,'048').length && v[owner+'kind']==='commission') add(owner+'kind','T4A box 048 needs business or professional income, or work done as a side activity of your farm.');
+    if (step==='businessVehicle') {
+      if (inactiveBusiness(d,step).length) add('businessVehicle.loan','Clear the earlier loan details or change your answer.');
+      if (v['businessVehicle.loan']==='true' && v['businessVehicle.interest.vehicle']==='other')
+        add('businessVehicle.interest.vehicle','Check your vehicle type. BrightTax cannot claim interest for a passenger vehicle bought before 2001.');
+    } else {
+      if (inactiveBusiness(d).length) add(owner+'kind','Clear the earlier amounts below or change the answers that hid them.');
+      if (fees(d,'020').length && fees(d,'048').length) add(owner+'kind',mixedFees);
+      if (fees(d,'020').length && v[owner+'kind']!=='commission') add(owner+'kind','T4A box 020 needs commission income.');
+      if (fees(d,'048').length && v[owner+'kind']==='commission') add(owner+'kind','T4A box 048 needs business or professional income, or work done as a side activity of your farm.');
+    }
     const path=step+'.meetsConditions';
     const group=followUps(s,step).find(c=>c.path===path);
     const unseen=group?.statements?.findIndex(text=>!Object.hasOwn(d.ticks[path] ?? {},text));
     if (unseen!==undefined && unseen>=0) add(path+'-'+unseen,'Review these statements before continuing.');
     errors.push(...checkSlips(d,step).filter(p=>p.field!==path || !group?.statements));
-    if (!group?.statements && !errors.length) add(path,'Complete the entries before reviewing these statements.');
+    if (!group?.statements && errors.every(e=>e.field===path))
+      errors.unshift({field:step==='businessVehicle'?'businessVehicle.runningOnly':owner+'one',message:step==='businessVehicle'?
+        'Enter the vehicle costs you want to claim or remove Business vehicle from Your slips. Check the business entries first.':'Finish your business and T4A entries first.'});
   } else if (isSale(step)) {
     if (!s.draft.counts[saleList(step)]) add(saleList(step),'Enter at least one sale.');
     if (followUps(s,step).length && v.jointInvestmentConditions!=='true')

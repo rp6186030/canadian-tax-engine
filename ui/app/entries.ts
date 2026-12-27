@@ -1,5 +1,5 @@
 import { businessEntry } from '../../engine/input/sections/selfEmployment';
-import { businessDraft, businessTick, businessLocal, businessProblem, type BusinessStep } from './business';
+import { needsBusiness, businessDraft, businessTick, businessLocal, businessProblem, type BusinessStep } from './business';
 import { landQuestion, landStop, saleLocal, saleProblem, type SaleStep } from './sales';
 import { inlineTopic, careGroups, directions } from './working-family';
 import sk from '../../data/2025/saskatchewan.json';
@@ -394,6 +394,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 // Keep the retirement election on the same side of a late T4A or
 // zero-income business as the return reader, even before confirmation.
 export function activity(d:Draft) {
+  if (!needsBusiness(d)) return null;
   const draft=businessDraft({...d,values:{...d.values}});
   const selected=draft.selected.filter(id=>id==='selfEmployment' || id==='businessVehicle');
   const {entries}=collect({...draft,selected},[],new Set(['selfEmployment.meetsConditions','businessVehicle.meetsConditions']));
@@ -407,12 +408,15 @@ export function activity(d:Draft) {
 // Read one page while other pages may be incomplete. No calculation or
 // temporary scope answers are needed to find a mistake on a T4.
 export function checkSlips(draft: Draft, id: BusinessStep | SlipId | PensionStep | SaleStep | Claim | 'rrsp' = 't4Slips'): Problem[] {
-  const { entries, problems } = collect(draft, []);
+  // A missing confirmation must not mask an input error (for example,
+  // business kilometres above total). This read cannot reach the estimate.
+  const provisional=id==='selfEmployment' || id==='businessVehicle' ? new Set([id+'.meetsConditions']) : undefined;
+  const { entries, problems } = collect(draft, [],provisional);
   const issues = problems.filter(p => (inlineTopic(p.field) === id || id === 'childCare' && p.field.endsWith('.careGroup') || p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();
   const section = SECTIONS[id] as Section<unknown>;
   const parsed = section.read(reader, entries[id], id, false);
-  const stops = id !== 't4Slips' && (!isClaim(id) || id==='netCapitalLosses') && parsed !== undefined && !reader.problems.length
+  const stops = !provisional && id !== 't4Slips' && (!isClaim(id) || id==='netCapitalLosses') && parsed !== undefined && !reader.problems.length
     ? section.reasons(parsed, id, { taxYear: 2025, birthYear: Number(draft.values.birthYear), birthMonth: Number(draft.values.birthMonth) })
     : [];
   for (const problem of [...reader.problems, ...stops]) {

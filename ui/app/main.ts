@@ -566,7 +566,7 @@ async function handle(action: string) {
     case 'focus': return focusBox(arg);
     case 'clear-business':
       if (!isBusiness(page)) return;
-      for (const key of inactiveBusiness(s.draft)) invalidateAnswers(s,key,true,beforeEdit(s));
+      for (const key of inactiveBusiness(s.draft,page)) invalidateAnswers(s,key,true,beforeEdit(s));
       result=undefined;
       save();
       return draw();
