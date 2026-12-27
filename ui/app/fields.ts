@@ -407,7 +407,7 @@ const sections = {
     ...boxes('string', 'box10 box29 box45'),
     hasOtherBoxesOrCodes: 'boolean',
   }),
-  t4aOas: { ...boxes('money', 'box18 box20 box21 box22') },
+  t4aOas: { ...boxes('money', 'box18 box20 box21 box22 box23') },
   t4aP: { ...boxes('money', 'box14 box15 box16 box18 box19 box20 box22') },
   t4aSlips: repeat({
     ...boxes('money', 'box016 box018 box020 box022 box024 box028 box042 box048 box105 box116 box124 box130 box131'),

@@ -205,6 +205,18 @@ test('empty, blank or zero pension boxes leave unrelated returns alone', () => {
   expect(result.lines.filter(l => ['11500', '12900', '13000', '31400', '58360'].includes(l.ref.line))).toEqual([]);
 });
 
+test('T4RSP and T4RIF page 2 exclusions need no entry, including on an otherwise blank slip', () => {
+  // A slip with just a direct transfer (35) or ALDA purchase (37) has no reportable amount.
+  expect(estimate({ t4rspSlips: [rsp({})], t4rifSlips: [rif({})] })).toEqual(estimate({}));
+  for (const box of ['box35', 'box37']) {
+    for (const [key, slip] of [['t4rspSlips', rsp], ['t4rifSlips', rif]] as const) {
+      expect(run({ [key]: [slip({ [box]: '100.00' })] })).toMatchObject({
+        status: 'invalid', problems: [{ field: key + '[0].' + box }],
+      });
+    }
+  }
+});
+
 test('box 22 conflict starts at 65 and only for a positive amount', () => {
   for (const birthYear of [1960, 1953]) {
     expect(run({ birthYear, t4rifSlips: [rif({ box22: '0.00' }), rif({ box22: '0.01' })] })).toEqual({
@@ -299,10 +311,10 @@ Leave out OAS, federal supplements and CPP benefits. BrightTax checks those sepa
 - For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).
 - You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.
 - You want to deduct past-service pension contributions on your 2025 return.
-- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.`);
+- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37.`);
   expect(QUESTIONS.rrifExceptions.ask).toBe(`Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.
-Ignore box 37. The slip says to leave this annuity purchase out of income and deductions.
-- There is an amount in box 18, 20, 35 or 36, or a date in box 30.
+Leave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.
+- There is an amount in box 18, 20 or 36, or a date in box 30.
 Mark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.
 - Box 22 shows a deduction in brackets.`);
   expect(QUESTIONS.rdspIncome.ask).toBe(`Does any of this apply to your 2025 return? Answer yes if you are unsure. Answer no if none apply.

@@ -35,10 +35,11 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    northern_boundaries, other_dependant_boundaries,
                    couple_joint_issuer_slips, home_sale_boundaries, home_sale_variants, joint_investment_boundaries,
                    spouse_home_boundaries, spouse_home_variant,
-                   paired_pension_returns, pension_split_boundaries,
+                   paired_pension_returns, pension_split_boundaries, pension_stop_boundaries,
                    refusal_probes, rental_carrying_case,
                    COUPLE_RENTAL_SALE, rental_depreciation_boundaries, rental_sale_boundaries, sole_rental_variant,
                    rdsp_boundaries, sample_benefits, sample_equipment_sales, sample_minimum_tax, sample_northern_residents,
+                   sample_pension_stops,
                    sampled_return, security_options_boundaries, minimum_tax_payment_boundaries, equipment_sale_boundaries,
                    spousal_plan_boundaries,
                    split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
@@ -430,6 +431,7 @@ def prepare(case, invariant_stride, **features):
             "OAS repayment limited by benefits": oas_chart > 0 and oas_chart ==
                 ledger.get(("5000-D1", "Line 23500 worksheet", "5")),
             "OAS recovery on 23200": money(inputs.get("t4aOas"), "box20") > 0,
+            "CPP election omitted on zero pensionable earnings": ledger.cpp_election_omitted,
             "GIS deducted": ledger["T1", "", "14600"] > 0 and ledger["T1", "", "25000"] > 0,
             "OAS within four cents of $93,454 before EI": active_oas and abs(before - LIMITS["oas_repayment"][0]) <= 4,
             "OAS within four cents of $93,454 after EI": active_oas and abs(before - ei_chart - LIMITS["oas_repayment"][0]) <= 4,
@@ -504,6 +506,15 @@ def prepare(case, invariant_stride, **features):
             "positive SK child amount 58210": ledger.get(("SK428", "", "58210"), 0) > 0,
             "positive SK child transfer entry 59010": ledger.get(("Schedule SK(S2)", "", "59010"), 0) > 0,
         }
+        if money(inputs.get("t4aOas"), "box23"):
+            threshold_signals.update({
+                "OAS Quebec withholding": True,
+                "OAS Quebec withholding without box 22": not money(inputs["t4aOas"], "box22"),
+                "OAS Quebec withholding with prior OAS recovery": money(inputs["t4aOas"], "box20") > 0,
+                "OAS Quebec withholding with supplements": ledger["T1", "", "14600"] > 0,
+                "OAS Quebec withholding with current OAS repayment": oas_chart > 0,
+                "OAS Quebec withholding with pension split": bool(ledger["T1", "", "21000"] or ledger["T1", "", "11600"]),
+            })
         support_paid = ledger["T1", "", "22000"]
         support_received = ledger["T1", "", "12800"]
         if inputs.get("supportPayments"):
@@ -1317,6 +1328,7 @@ def prepare(case, invariant_stride, **features):
                     (key[0] == "T2091(IND)" and key[2] in {"1", "4", "5", "7", "20", "22", "9955", "9956"}))
     sale_check = (rental_sale_check(inputs) if not refusal and features.get("rental_depreciation", True) else None)
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
+                      "cppElectionOmitted": not refusal and ledger.cpp_election_omitted,
                       "joint": kind == "couple", "expectedBenefits": expected_benefits, "rentalSaleCheck": sale_check}
 
 
@@ -1342,6 +1354,7 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "missing employment CPP election": {"cppElection"},
     "foreign pension missing exemption": {"foreignPensions[0].exemptAmount"},
     "foreign pension exemption exceeds payment": {"foreignPensions[0].exemptAmount"},
     "foreign pension missing source answer": {"foreignPensions[0].sourceExempt"},
@@ -1658,6 +1671,7 @@ def couple_differences(giver, receiver):
 def random_cases(args, features, split_rng):
     rng = Random(args.seed)
     pension_rng = Random(args.seed)
+    pension_stops_rng = Random(args.seed + 43)
     for index in range(args.count):
         inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
         sample_equipment_sales(inputs, parts, index)
@@ -1665,6 +1679,7 @@ def random_cases(args, features, split_rng):
             sample_foreign_pension_tax(pension_rng, inputs, parts, index)
         sample_minimum_tax(inputs, parts, index)
         sample_northern_residents(inputs, parts, index)
+        sample_pension_stops(pension_stops_rng, inputs, parts, index)
         if args.benefits:
             sample_benefits(inputs, parts, index)
         yield ("random", index, inputs, parts)
@@ -1726,6 +1741,7 @@ def directed_cases(args):
     yield from (("targeted", *case) for case in couple_boundaries(
         couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, infirm_adults=args.infirm_adults))
     yield from (("targeted", *case) for case in pension_split_boundaries())
+    yield from (("targeted", *case) for case in pension_stop_boundaries())
     if args.children:
         yield from (("targeted", *case) for case in child_boundaries())
     if args.child_care:

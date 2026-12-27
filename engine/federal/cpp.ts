@@ -5,7 +5,7 @@ import { cppWithoutMonths, part4, part5 } from './self-cpp';
 import { UnsupportedError } from '../unsupported-error';
 import { QUESTIONS } from '../input/scope';
 import { reasonAt } from '../input/section';
-import { canElectCpp, hasPay, selfCppReason, turningSeventy } from '../input/sections/seniors';
+import { canElectCpp, hasPay, omittedEmploymentElection, selfCppReason, turningSeventy } from '../input/sections/seniors';
 import { hasEmploymentCpp, hasBusinessNet, type PensionableNet } from './employment';
 import type { InputCheck, TaxInput } from '../input/types';
 import { add, floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
@@ -13,7 +13,7 @@ import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import {
-  federalRates, inputForContributions, show, worksheet, type LineAmount, type Source,
+  federalRates, inputForContributions, show, worksheet, type LineAmount, type Rates, type Source,
 } from './worksheet';
 
 export type CppResult = {
@@ -53,26 +53,7 @@ const lesser = (a: LineAmount, b: LineAmount): string => `Lesser of ${show(a.amo
 const minus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} minus ${show(b.amount)}`;
 const plus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} plus ${show(b.amount)}`;
 
-export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: PensionableNet): CppResult {
-  const input = inputForContributions(check);
-  const rates = federalRates(rateFile, input.taxYear);
-  if (hasBusinessNet(input) && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
-  if (!net && !hasEmploymentCpp(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
-  if (net) {
-    const reason = selfCppReason(input, net.amount);
-    // A new pension can change E independently of the number of months.
-    if (reason?.code === 'CPP_PENSION_STARTED') throw new UnsupportedError(reason);
-    const missing = input.questions.cpt30ElectionOrRevocation
-      ? reasonAt('questions.cpt30ElectionOrRevocation', QUESTIONS.cpt30ElectionOrRevocation) : reason;
-    if (missing) {
-      const certain = !hasPay(input) && cppWithoutMonths(input, net, rates, missing.field);
-      if (certain) return certain;
-      throw new UnsupportedError(missing);
-    }
-  }
-  const lines: ResultLine[] = [];
-
-  // --- Part 2 ---
+function part2(input: TaxInput, rates: Rates, lines: ResultLine[], net?: PensionableNet) {
   const p2 = worksheet(input.taxYear, 'S8', 'Part 2', lines);
   const { months, why } = contributionMonths(input);
   const sources: Source[] = [{ input: 'birthYear' }, { input: 'birthMonth' }];
@@ -99,8 +80,30 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: Pensio
   const lineD = p2.money('D', 'Additional maximum pensionable earnings', additionalMax, rowWhy, fromTable);
   const lineE = p2.money('E', 'Maximum basic exemption', exemption, rowWhy, fromTable);
 
-  const limits = { months, lineA, lineB, lineC, lineD, lineE };
-  if (net && !hasEmploymentCpp(input)) return part4(lines, rateFile, limits, net);
+  return { months, lineA, lineB, lineC, lineD, lineE };
+}
+
+export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: PensionableNet): CppResult {
+  const input = inputForContributions(check);
+  const rates = federalRates(rateFile, input.taxYear);
+  if (hasBusinessNet(input) && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
+  if (!net && !hasEmploymentCpp(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
+  if (net) {
+    const reason = selfCppReason(input, net.amount);
+    // A new pension can change E independently of the number of months.
+    if (reason?.code === 'CPP_PENSION_STARTED') throw new UnsupportedError(reason);
+    const missing = input.questions.cpt30ElectionOrRevocation
+      ? reasonAt('questions.cpt30ElectionOrRevocation', QUESTIONS.cpt30ElectionOrRevocation) : reason;
+    if (missing) {
+      const certain = !hasPay(input) && cppWithoutMonths(input, net, rates, missing.field);
+      if (certain) return certain;
+      throw new UnsupportedError(missing);
+    }
+  }
+  const lines: ResultLine[] = [];
+
+  const limits = !net && omittedEmploymentElection(input) ? null : part2(input, rates, lines, net);
+  if (net && limits && !hasEmploymentCpp(input)) return part4(lines, rateFile, limits, net);
 
   // --- Part 3 ---
   const p3 = worksheet(input.taxYear, 'S8', 'Part 3', lines);
@@ -117,16 +120,27 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: Pensio
   const l1 = p3.money('1', 'Total CPP pensionable earnings (50339)', add(...pensionable.map(p => p.amount)),
     `Sum of slips, each at most ${show(slipCap.amount)}: ${pensionable.map(p => p.working).join(' + ')}`,
     [...pensionable.map(p => p.source), slipCap]);
-  const l2 = p3.money('2', 'Lesser of Part 2 line D and line 1', minCents(lineD.amount, l1.amount), lesser(lineD, l1), [lineD, l1]);
-  const l3 = p3.money('3', 'Amount from line B of Part 2', lineB.amount, 'Part 2 line B', [lineB]);
-  const l4 = p3.money('4', 'Earnings subject to second additional contributions',
-    floorAtZero(subtract(l2.amount, l3.amount)), `${minus(l2, l3)}, not below zero`, [l2, l3]);
+  // With an unknown election, line 1 is zero. Every possible Part 2 limit
+  // is non-negative, so lines 2, 4 and 7 are known even though 3 and 6 are not.
+  const l2 = limits
+    ? p3.money('2', 'Lesser of Part 2 line D and line 1', minCents(limits.lineD.amount, l1.amount),
+      lesser(limits.lineD, l1), [limits.lineD, l1])
+    : p3.money('2', 'Lesser of Part 2 line D and line 1', ZERO,
+      'Every T4 shows zero pensionable earnings in box 26 and no CPP or CPP2 deductions. The election month and basic exemption cannot change your CPP.',
+      [l1, ...input.t4Slips.flatMap((_, i) => [{ input: `t4Slips[${i}].box16` }, { input: `t4Slips[${i}].box16A` }])]);
+  const l3 = limits && p3.money('3', 'Amount from line B of Part 2', limits.lineB.amount, 'Part 2 line B', [limits.lineB]);
+  const second = 'Earnings subject to second additional contributions';
+  const l4 = l3
+    ? p3.money('4', second, floorAtZero(subtract(l2.amount, l3.amount)), `${minus(l2, l3)}, not below zero`, [l2, l3])
+    : p3.money('4', second, ZERO, 'Line 2 is zero for every month count', [l2]);
   const l5 = p3.money('5', 'Line 2 minus line 4', floorAtZero(subtract(l2.amount, l4.amount)), `${minus(l2, l4)}, not below zero`, [l2, l4]);
-  const l6 = p3.money('6', 'Amount from line E of Part 2', lineE.amount, 'Part 2 line E', [lineE]);
+  const l6 = limits && p3.money('6', 'Amount from line E of Part 2', limits.lineE.amount, 'Part 2 line E', [limits.lineE]);
   const earningsCap = rates.amount('cppMaxContributoryEarnings');
-  const l7 = p3.money('7', 'Earnings subject to base and first additional contributions',
-    minCents(floorAtZero(subtract(l5.amount, l6.amount)), earningsCap.amount),
-    `${minus(l5, l6)}, not below zero, maximum ${show(earningsCap.amount)}`, [l5, l6, earningsCap]);
+  const base = 'Earnings subject to base and first additional contributions';
+  const l7 = l6
+    ? p3.money('7', base, minCents(floorAtZero(subtract(l5.amount, l6.amount)), earningsCap.amount),
+      `${minus(l5, l6)}, not below zero, maximum ${show(earningsCap.amount)}`, [l5, l6, earningsCap])
+    : p3.money('7', base, ZERO, 'Line 5 is zero before subtracting any basic exemption', [l5]);
 
   const slipSum = (line: string, label: string, box: 'box16' | 'box16A'): LineAmount => p3.money(line, label,
     add(...input.t4Slips.map(slip => slip[box])),
@@ -168,7 +182,7 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: Pensio
   // Page 9 returns them here when both contribution bases are zero.
   // A new pension with no pensionable pay and no profit can leave the election
   // unknown. Do not show prorated Part 5 earnings for an assumed month count.
-  if (net && (input.cppElection || !canElectCpp(input))) {
+  if (net && limits && (input.cppElection || !canElectCpp(input))) {
     const mixed = part5(lines, rateFile, limits, net, { l1, l2, l8, l9, l10, l11, l12, l16, l19, l20, l21, l22, l23, l24 }, !!input.farming);
     if (mixed) return mixed;
   }
