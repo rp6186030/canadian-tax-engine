@@ -478,6 +478,8 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
+  if (/^(?:t4aOas|t4aP|t4(?:a|rif|rsp)Slips)\.(?:marked|latest|single|(?:\d+\.)?reviewed)$/.test(path) ||
+      path === 'scholarships.program') return 'string';
   if (/^t3Slips\.(0|[1-9]\d{0,3})\.box16$/.test(path) || /^(t3|t5)Slips\.latest$/.test(path)) return 'string';
   if (/^t4Slips\.(0|[1-9]\d{0,3})\.claim85$/.test(path)) return 'boolean';
   if (path === 'rentalIncome.cca.includesHome' || path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') return 'boolean';

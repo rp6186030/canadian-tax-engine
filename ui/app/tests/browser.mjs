@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { enterPensions, pensionReview, pensionCases, pensionTopics } from './pension-browser.mjs';
 import { launch } from './chrome.mjs';
 
 const url = new URL('../dist/BrightTax.html', import.meta.url).href;
@@ -80,7 +81,7 @@ function controls(page, keyboard = false) {
 
 async function run(file, width, stop = false) {
   const page = await open(width);
-  const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only';
+  const keyboard = file === 'pensions/02-employer-pension-oas-cpp-at-70' || file === '01-no-tax' || file === 'app-slips/02-t4e-only';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, compare } = read(file);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
@@ -92,11 +93,11 @@ async function run(file, width, stop = false) {
     await select('birthMonth', String(input.birthMonth));
     await radio('residentOfSaskatchewanAllYear', true);
     await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
-    await select('maritalStatus', 'single');
+    await select('maritalStatus', input.maritalStatus ?? 'single');
     for (const key of ['statusChangedIn2025', 'children', 'hasDependants']) await radio(key);
     await fit();
     await next();
-    for (const id of topics) await activate(field('year-' + id));
+    for (const id of [...topics,...pensionTopics(input)]) await activate(field('year-' + id));
     await fit();
     await next();
     if (input.rrsp) await activate(field('year-rrsp'));
@@ -180,6 +181,7 @@ async function run(file, width, stop = false) {
       await fit();
       await next();
     }
+    await enterPensions(page,input,controls(page,keyboard));
     if (input.rrsp) {
       const chosen = input.rrsp.amountToDeduct != null;
       await activate(page.locator('[name=deduction][value=' + (chosen ? 'amount':'maximum') + ']'));
@@ -646,6 +648,7 @@ async function corrections() {
 
 try {
   const cases = [
+    ...pensionCases,
     ['01-no-tax', 390], ['04-middle', 768], ['07-multiple-overpaid', 1280],
     ['08-cpp-short', 768], ['10-ei-under-2000', 1280], ['11-ei-one-dollar', 390],
     ['03-federal-boundary', 390, true],
@@ -656,7 +659,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, slipReview, ...cases.map(args => () => run(...args))];
+  const jobs = [() => pensionReview(open,controls), device, corrections, slipReview, ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

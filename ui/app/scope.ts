@@ -1,3 +1,4 @@
+import { present } from './pensions';
 import { seniorBirthYear, turningSeventy } from '../../engine/input/sections/seniors';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
@@ -40,7 +41,7 @@ export function resetLegacyChecks(draft: Draft) {
 // Extend the preview's triggers without duplicating the question groups.
 const also: Record<string, string> = {
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
-  sharedDividends: 't3Slips t5Slips',
+  sharedDividends: 't3Slips t5Slips', spousalPlanIncome: 'markedPlan',
 };
 const routing = [...sections.flatMap(group => {
   const ids = group.ids.filter(id => id !== foreign);
@@ -72,6 +73,14 @@ function triggers(draft: Draft, chosen: readonly string[]) {
   }
   const slip = (id: string, ...boxes: string[]) => has(id) && Object.entries(v).some(([path, value]) =>
     path.startsWith(id + '.') && boxes.includes(path.split('.')[2]!) && value !== '');
+  const pensionBox = (id: string, key: string) => has(id) && Object.entries(v).some(([path,value]) =>
+    path.startsWith(id + '.') && path.endsWith('.' + key) && present(value));
+  if (pensionBox('t4aSlips','box105')) active.add('awardBox');
+  if (pensionBox('t4aSlips','box131')) active.add('rdspBox');
+  if (pensionBox('t4aSlips','box028')) active.add('selfEmployment');
+  if (pensionBox('t4rspSlips','box16')) active.add('t4aSlips');
+  if (['t4rifSlips','t4rspSlips'].some(id => has(id) && Object.entries(v).some(([path,value]) =>
+    path.startsWith(id + '.') && path.endsWith('.spousal') && value === 'true'))) active.add('markedPlan');
   if (slip('t5Slips', 'box18')) active.add('t5Gain');
   if (slip('t3Slips', 'box21', 'foreignCapitalGains')) active.add('t3Gain');
   if (slip('t5Slips', 'box15', 'box16') || slip('t3Slips', 'box25', 'box34', 'foreignCapitalGains'))
@@ -149,6 +158,9 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
     if (id === 'minorT5Dividends' && chosen.includes('t5Slips')) {
       const year = Number(values.birthYear);
       if (!Number.isInteger(year) || year < 1000 || year > 2025 - ADULT_AGE) return;
+    } else if ((id === 'cppPensionStarted' || id === 'cppDisabilityPension') && !triggers(draft,chosen).has('work')) {
+      // Both live questions explicitly require employment or self-employment income.
+      // The complete reviewed list excludes both, even with a T4A(P).
     } else if (!('id' in row) || chosen.includes(row.id)) return;
     values['questions.' + id] = 'false';
   }

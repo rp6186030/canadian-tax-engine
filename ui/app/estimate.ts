@@ -12,6 +12,8 @@ export function locate(field: string, draft: Draft, form: Form = []) {
   if (['about', 'year', 'scope'].includes(path)) return { page: path, box: path };
   const page = pageFor(path, draft.selected);
   if (page === 'review') return { page, box: 'review' };
+  if (path === 'scholarships') return { page, box: 'scholarships.fullTimeExempt' };
+  if (path === 'cppElection') return { page, box: 'cppElection.receivedRetirementPensionAllYear' };
   const control = form.find(c => c.path === path) ?? form.find(c => c.path.startsWith(path + '.'));
   if (control) return { page: control.page ?? page, box: control.path };
   if (fieldAt(path) || path === 'taxYear') return { page, box: path };

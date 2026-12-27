@@ -1,3 +1,5 @@
+import { isPaper, isPension, isPensionList, papers, prefixes } from './pensions';
+import { pensionPage, updatePensionPage } from './pensionPages';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
 import { checks, choose, employeeResult, fresh, hasPremiums, issues, order, pending, resize, followUps, migrate, resetInvestments, withBlanks, steps, validEmployee, type Step } from './employee';
@@ -88,7 +90,7 @@ function focusBox(key: string) {
   const node = byName(key) ?? document.getElementById(key) ?? app.querySelector<HTMLElement>('h1')!;
   for (let parent = node.parentElement; parent; parent = parent.parentElement)
     if (parent instanceof HTMLDetailsElement) parent.open = true;
-  if (key.startsWith('slip-') && byName(key)?.disabled) {
+  if ((key.startsWith('slip-') || key.endsWith('.reviewed')) && byName(key)?.disabled) {
     node.closest('section')?.querySelector<HTMLElement>('.unread summary')?.focus();
   } else if (key === 'listReviewed' && byName(key)?.disabled) {
     app.querySelector<HTMLElement>('summary')?.focus();
@@ -137,7 +139,7 @@ function draw(box = '') {
       ...route.map((step, i) => el('div', { class: 'step', 'aria-current': step === page ? 'step' : false },
         el('span', {}, String(i + 1)), div('', steps[step], supported(step) && el('small', { class: 'status' },
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
-    const body = isSlip(page) ? slips(s, page) : {
+    const body = isSlip(page) ? slips(s, page) : isPension(page) ? pensionPage(s.draft,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
       result: () => resultPage(result!, nameOf(s), hasPremiums(s), !s.chosen.length), next: nextSteps,
@@ -175,7 +177,7 @@ function draw(box = '') {
 function go(to: Step | 'home', index = 0, box = '', push = true) {
   if (incompatible || !started) to = 'home';
   if ((to === 'result' || to === 'next') && !result) to = 'review';
-  if (supported(to) && !s.chosen.includes(to)) to = 'pick';
+  if (supported(to) && !order(s).includes(to)) to = 'pick';
   page = to;
   part = page === 'home' ? 0 : Math.min(index, parts(page) - 1);
   if (page === 'pick') opened = s.list === listSignature(s.chosen) || box.startsWith('topic-');
@@ -332,6 +334,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     if (sentence) tick(d,path!,sentence,checked);
   } else {
     d.values[name] = input.type === 'checkbox' ? String(checked) : value;
+    if (isPension(page)) updatePensionPage(d,page,input);
     if (name.endsWith('.treatyExempt')) {
       const [owner] = name.split('.');
       delete d.values[owner + '.latest'];
@@ -410,9 +413,9 @@ async function handle(action: string) {
     }
     case 'remove':
     case 'add': {
-      if (!isSlip(page)) return;
+      if (!isSlip(page) && !isPaper(page)) return;
       const id = page;
-      const count = s.slips[id].length;
+      const count = isPaper(id) ? prefixes(s.draft,id).length : s.slips[id].length;
       const update = () => {
         migrating = false;
         result = undefined;
@@ -421,12 +424,13 @@ async function handle(action: string) {
           choose(s,id,false);
           for (const key of Object.keys(s.draft.values)) if (key.startsWith(id + '.')) delete s.draft.values[key];
           delete s.draft.counts[id];
-          s.slips[id] = [];
+          if (isSlip(id)) s.slips[id] = [];
           return go('pick');
         }
-        resize(s, next, id, Number(arg));
+        if (isSlip(id) || isPensionList(id)) resize(s, next, id, Number(arg));
         save();
-        draw(id + '.' + (next-1) + '.' + spec(id).common[0]);
+        const first = isSlip(id) ? spec(id).common[0] : Object.keys(papers[id].common)[0];
+        draw(id + '.' + (next-1) + '.' + first);
       };
       if (op === 'add') return update();
       return confirmRemoval(app.querySelector('[data-go="' + action + '"]')!,

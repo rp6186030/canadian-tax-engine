@@ -1,6 +1,8 @@
+import { SPOUSE_DEATH_QUESTION } from '../../engine/input/sections/pensions';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { SECTION_IDS, type SectionId } from '../../engine/input/sections';
-import { formFor } from './forms';
+import { lists } from './pensions';
+import { formFor, supported } from './forms';
 import { fieldAt, personal } from './fields';
 
 export const storageKey = 'brighttax.app.2025.v1';
@@ -54,9 +56,9 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
   if (key === 'questions') return path === 'questions.livedOutsideSaskatchewanAtEndOf2024' ? 'about' : 'scope';
   if (key === 'taxYear' || Object.hasOwn(personal, key)) return 'about';
   if (key === 'pensionFromSpouseDeath')
-    return selected.find(id => ['t4aSlips', 't4rifSlips', 't4rspSlips', 'pensionSplit'].includes(id)) ?? 't4aSlips';
+    return lists.find(id => selected.includes(id)) ?? (selected.includes('pensionSplit') ? 'pensionSplit' : 't4aSlips');
   if ((key === 'jointInvestmentConditions' || key === 'foreignIncomeConditions' || key === 'foreignTaxConditions' ||
-      path.endsWith('.treatyExempt')) && selected.every(id => ['t4Slips','t5Slips','t3Slips','t4eSlips','rrsp'].includes(id)))
+      path.endsWith('.treatyExempt')) && selected.every(supported))
     return selected.includes('t3Slips') ? 't3Slips' : 't5Slips';
   if (key === 'foreignIncomeConditions' || key === 'foreignTaxConditions')
     return selected.includes('foreignIncome') ? 'foreignIncome' : selected.includes('t5Slips') ? 't5Slips' : 't3Slips';
@@ -67,7 +69,7 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
 export function baseControls(draft: Draft, form: Form = []) {
   const active = new Set<string>(pages(draft));
   return [...core, ...formFor(draft, form)].map(control => ({
-    ...control, page: control.page ?? pageFor(control.path, draft.selected),
+    ...control, ...(control.path === 'pensionFromSpouseDeath' && { prompt: SPOUSE_DEATH_QUESTION }), page: control.page ?? pageFor(control.path, draft.selected),
   })).filter(c => active.has(c.page));
 }
 

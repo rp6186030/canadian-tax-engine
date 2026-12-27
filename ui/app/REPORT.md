@@ -6,6 +6,24 @@ and RRSP contributions, including no slips. A topic without an entry page
 still blocks the estimate. Partner, dependant, medical, tuition, separate
 donations and benefit entry pages remain outside this batch.
 
+## Canadian slips · P1 checkpoint · December 26, 2026
+
+[Paper review and answer dependencies](pension-review.md) covers the five
+2025 slips, work and CPP, and T4A awards. The T4RSP box 37 stop remains
+an engine follow-up. I compared the OAS, CPP, private pension, RRIF, RRSP,
+spousal, RDSP and scholarship topics with their live questions. Their
+text still covers missing amounts and exceptions. The picker now explains
+when an amount already belongs to a slip. No reviewed question changed.
+The shared reset table and new mixed returns are pending.
+
+Chrome typed pensions 01–07, seniors 01–08, rrsp-income 01, 03, 04, 05,
+07, spousal-plan 06 and t4a-students 02–05 and 07. It checked the estimate
+and the hand-worked lines. The OAS, CPP and employer pension route also
+ran by keyboard at double text size. At 390 pixels the correction case
+checked both group gates, the latest copy, Unsure, box 018, fees,
+removal and reload. The production form tests compared the complete
+parsed entries and engine ledgers with the originals. No expected return changed.
+
 ## Batch A review fixes · December 26, 2026
 
 - The same topic triggers now reopen affected Last checks when entries, counts

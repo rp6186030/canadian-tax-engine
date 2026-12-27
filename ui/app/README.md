@@ -5,8 +5,8 @@
 3. Keep the file in the same folder and use the same browser profile to find saved answers.
 
 The file works offline for one person who lived in Saskatchewan all year and
-on December 31, 2024. You can enter T4, T5, T3 and T4E slips and RRSP
-contributions in any combination. If you have nothing to enter, confirm an
+on December 31, 2024. You can enter T4, T5, T3, T4E, T4A, T4A(OAS),
+T4A(P), T4RIF and T4RSP slips and RRSP contributions together. If you have nothing to enter, confirm an
 empty list and answer Last checks. BrightTax is not certified by the CRA and
 cannot file a return.
 
@@ -23,6 +23,14 @@ Check T5 box 21 or T3 box 16 for the report code. For an amendment (A),
 remove the copy it replaces. Remove any cancelled slip (C). Keep an original
 (O) only if it is still valid. For T4E, a printed zero in an amount box does
 not by itself stop the estimate.
+
+For Canadian pensions, keep one current copy of each slip. Check for an
+amendment or cancellation once per slip type. Do not combine government
+slips. Copy OAS box 18 and CPP box 20 as printed. A RRIF box 16 already
+includes box 24. Enter only the numbers requested. If you worked, keep any
+CPT30 handy. For T4A box 105, have your award and enrolment records ready.
+A No on the program question means using only the basic exemption.
+See [the pension review](pension-review.md) for limits and exceptions.
 
 On a joint T5 or T3, enter only your share. Include the box 21 footnote on a
 T3. Check the investment statements after entering all slips. Changing an

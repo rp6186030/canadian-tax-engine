@@ -1,6 +1,7 @@
+import { isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, latestCopy, singleCopy, paperSignature, deathOwner, present, type PensionStep, type PensionList } from './pensions';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
-import { RESIDENCY_REASON } from '../../engine/input/scope';
+import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { newDraft, validDraft, type Draft } from './answers';
 import { checkSlips, controls, unfinished } from './entries';
 import { supported } from './forms';
@@ -12,10 +13,11 @@ import { lastChecks, listSignature, resetChecks, resetLegacyChecks, residence, r
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
   t5Slips: 'T5 · Investment income', t3Slips: 'T3 · Trust income', t4eSlips: 'T4E · Employment insurance',
-  rrsp: 'RRSP contributions', scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
+  ...pensionSteps, rrsp: 'RRSP contributions', scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
 };
 export type Step = keyof typeof steps;
-export const order = (s: Employee) => (Object.keys(steps) as Step[]).filter(step => !supported(step) || s.chosen.includes(step));
+export const order = (s: Employee) => (Object.keys(steps) as Step[]).filter(step => !supported(step) || s.chosen.includes(step) ||
+  (step === 'cppElection' && election(s.draft)) || (step === 'scholarships' && awards(s.draft)));
 export const reviewSteps = (s: Employee) => order(s).filter(k => k !== 'review' && k !== 'result' && k !== 'next');
 export const provinces = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador',
   'Northwest Territories', 'Nova Scotia', 'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'];
@@ -48,15 +50,24 @@ export function validEmployee(raw: unknown): raw is Employee {
       const rows = s.slips[id as SlipId];
       return Array.isArray(rows) && rows.every(v => typeof v === 'string') && rows.length === (d.counts[id] ?? 0);
     }) && d.selected.join() === s.chosen.filter(supported).join() &&
-    Object.keys(d.counts).every(isSlip) && !Object.keys(d.parts).length &&
+    Object.keys(d.counts).every(k => isSlip(k) || isPensionList(k)) && !Object.keys(d.parts).length &&
     [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k)) &&
-    Object.keys(d.values).every(k => about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!));
+    Object.keys(d.values).every(k => about.includes(k) || k === 'pensionFromSpouseDeath' || k.startsWith('questions.') || supported(k.split('.')[0]!));
 }
 
 // Keep the original bytes for the lock comparison. The first edit writes v4.
 export function migrate(raw: unknown): Employee | undefined {
   if (validEmployee(raw)) return raw;
   if (!raw || typeof raw !== 'object') return;
+  // A saved list could already include a pension topic when the page was
+  // unavailable. Keep the selection and insist on a first review of it.
+  const saved = raw as Employee;
+  if (saved.version === 4 && Array.isArray(saved.chosen) && saved.chosen.some(isPension) &&
+      validEmployee({ ...saved, chosen: saved.chosen.filter(id => !isPension(id)) })) {
+    const next = { ...saved, draft: structuredClone(saved.draft), list: '', checked: '', place: 'pick' as const, part: 0 };
+    for (const id of saved.chosen) if (isPension(id)) choose(next,id,true);
+    return validEmployee(next) ? next : undefined;
+  }
   const old = raw as Omit<Employee, 'version'|'slips'|'deduction'> & { version: number; slips: string[] };
   if (old.version !== 2 || !validDraft(old.draft) || !Array.isArray(old.slips) ||
       !old.slips.every(v => typeof v === 'string') || !Array.isArray(old.chosen) ||
@@ -68,7 +79,10 @@ export function migrate(raw: unknown): Employee | undefined {
   if (!validEmployee({ ...next, chosen: old.chosen.filter(id => !supported(id) || id === 't4Slips') })) return;
   next.draft.selected = old.chosen.filter(supported);
   if (!validEmployee(next)) return;
-  for (const id of next.draft.selected) if (isSlip(id) && !next.slips[id].length) resize(next, 1, id);
+  for (const id of next.draft.selected) {
+    if (isSlip(id) && !next.slips[id].length) resize(next, 1, id);
+    if (isPensionList(id)) next.draft.counts[id] = 1;
+  }
   resetLegacyChecks(next.draft);
   next.list = next.checked = '';
   next.place = 'pick';
@@ -99,11 +113,12 @@ export function choose(s: Employee, id: string, yes: boolean) {
   s.draft.selected = s.chosen.filter(supported);
   delete s.draft.finished[id];
   if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
+  if (yes && isPensionList(id)) s.draft.counts[id] ||= 1;
   if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);
 }
-export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remove = count) {
+export function resize(s: Employee, count: number, id: SlipId | PensionList = 't4Slips', remove = count) {
   if (count < 1 || count > 9999) return;
-  const rows = s.slips[id];
+  const rows = isSlip(id) ? s.slips[id] : prefixes(s.draft,id);
   resetChecks(s.draft,id);
   delete s.draft.values[id + '.latest'];
   if (count < rows.length) {
@@ -133,7 +148,7 @@ export function withBlanks(s: Employee, values: Draft['values'] = { ...s.draft.v
     }
   });
   if (s.deduction === 'maximum') values['rrsp.amountToDeduct'] = '';
-  return { ...s.draft, values };
+  return pensionDraft({ ...s.draft, values });
 }
 
 export function followUps(s: Employee, step: Step) {
@@ -157,7 +172,7 @@ export function issues(s: Employee, step: Step): Problem[] {
           if (!/^(?:[1-9]|1[012])$/.test(value ?? '')) add(key, 'Choose your birth month.');
         } else if (key === 'maritalStatus') {
           if (!MARITAL_STATUSES.some(status => status === value)) add(key, 'Choose your marital status.');
-          else if (value === 'married' || value === 'commonLaw') add(key, 'Partner entries are not in the app yet. BrightTax cannot give you an estimate.');
+          else if (value === 'married' || value === 'commonLaw') add(key, 'Partner entries are not in the app yet. Spousal plans with a current partner need the family pages. BrightTax cannot give you an estimate.');
         } else if (value !== 'true' && value !== 'false') add(key, 'Answer yes or no.');
         else if (['children', 'hasDependants'].includes(key) && value === 'true')
           add(key, 'Dependant entries are not in the app yet. BrightTax cannot give you an estimate. ' + childBenefit);
@@ -175,6 +190,8 @@ export function issues(s: Employee, step: Step): Problem[] {
     if (!s.deduction) add('deduction', 'Choose the maximum or enter how much you want to deduct.');
     else if (s.deduction === 'amount' && !v['rrsp.amountToDeduct'])
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
+  } else if (isPension(step)) {
+    return pensionIssues(withBlanks(s),step);
   } else if (isSlip(step)) {
     const rows = s.slips[step];
     if (!rows.length) add('topic-' + step, 'Enter at least one slip.');
@@ -237,4 +254,38 @@ export function calculationDraft(s: Employee) {
 export function employeeResult(s: Employee) {
   const draft = calculationDraft(s);
   if (draft) return estimate(draft);
+}
+
+function pensionIssues(d: Draft, id: PensionStep): Problem[] {
+  const v = d.values;
+  const errors: Problem[] = [];
+  const add = (field: string, message: string) => errors.push({ field, message });
+  if (isPaper(id)) {
+    if (!prefixes(d,id).length) add(id + '.marked','Enter at least one slip.');
+    for (const at of prefixes(d,id)) {
+      if (id === 't4aSlips') {
+        if (present(v[at + 'box020'])) add(at + 'box020', 'T4A box 020 needs the commission income page. BrightTax cannot give an estimate with this amount yet.');
+        if (present(v[at + 'box048'])) add(at + 'box048', 'T4A box 048 needs the business or farming pages. BrightTax cannot give an estimate with this amount yet.');
+      }
+      if (v[at + 'reviewed'] !== paperSignature(id)) add(at + 'reviewed','Check this slip and confirm you copied every entry.');
+    }
+    if (!isPensionList(id) && v[id + '.single'] !== singleCopy(id))
+      add(id + '.single', 'BrightTax can use only one ' + pensionSteps[id].split(' ')[0] + ' slip. Do not add slips together.');
+    if (v[id + '.marked'] === 'unsure') add(id + '.marked','Check with the issuer which copy to use before continuing.');
+    else if (v[id + '.marked'] === 'true') {
+      if (v[id + '.latest'] !== latestCopy(id)) add(id + '.latest','Remove cancelled or replaced slips, then confirm the list.');
+    } else if (v[id + '.marked'] !== 'false') add(id + '.marked','Choose No, Yes or Unsure.');
+    if (deathOwner(d) === id && !['true','false'].includes(v.pensionFromSpouseDeath ?? '')) add('pensionFromSpouseDeath','Answer yes or no.');
+  }
+  if (id === 'scholarships' && awards(d) && !['true','false'].includes(v['scholarships.program'] ?? ''))
+    return [{ field: 'scholarships.program', message: v['scholarships.program'] === 'unsure'
+      ? 'Check your award and enrolment details before continuing.' : 'Choose No, Yes or Unsure.' }];
+  if (id === 'cppElection' && election(d)) {
+    for (const key of ['receivedRetirementPensionAllYear','status','month']) {
+      const field = id + '.' + key;
+      if (v[field] === 'unsure') add(field, QUESTIONS.cpt30ElectionOrRevocation.message);
+    }
+  }
+  // Until the person confirms the copy, untyped amounts are still unseen.
+  return errors.length ? errors : checkSlips(d,id);
 }

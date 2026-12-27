@@ -1,4 +1,5 @@
 import type { Section } from '../../engine/input/section';
+import type { PensionStep } from './pensions';
 import type { SlipId } from './slips';
 import { applicable } from './forms';
 import { Reader } from '../../engine/input/reader';
@@ -76,7 +77,8 @@ export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseC
 
 type Current = ReturnType<typeof controls>;
 function signature(draft: Draft, page: Page, current: Current): string {
-  if (page === 'pick') return JSON.stringify(draft.selected);
+  // These follow-up pages can appear after the slip list was confirmed.
+  if (page === 'pick') return JSON.stringify(draft.selected.filter(id => id !== 'cppElection' && id !== 'scholarships'));
   return JSON.stringify(current.filter(c => c.page === page)
     .map(c => [c.path, c.prompt, c.statements, c.group, c.nullable, c.whenOff, draft.parts[c.path], draft.counts[c.path],
       c.statements && subject(draft, c.path), c.path.endsWith('includesHome') && draft.values[c.path]]));
@@ -187,7 +189,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   function read(path: string, at: Node, field: Field): unknown {
     const control = at.control;
     if (typeof field !== 'string') {
-      if (control?.group && (!path.includes('.') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');
+      if (control?.group && ((!path.includes('.') && path !== 'scholarships' && path !== 'cppElection') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');
       if (control?.group === 'blank') return null;
       if ('repeat' in field) {
         const count = draft.counts[path];
@@ -260,7 +262,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 
 // Read one page while other pages may be incomplete. No calculation or
 // temporary scope answers are needed to find a mistake on a T4.
-export function checkSlips(draft: Draft, id: SlipId | 'rrsp' = 't4Slips'): Problem[] {
+export function checkSlips(draft: Draft, id: SlipId | PensionStep | 'rrsp' = 't4Slips'): Problem[] {
   const { entries, problems } = collect(draft, []);
   const issues = problems.filter(p => p.field.startsWith(id + '.') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();

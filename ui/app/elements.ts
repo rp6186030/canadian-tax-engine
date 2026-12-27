@@ -36,6 +36,13 @@ export function question(name: string, text: string, value?: string, choices?: r
       key === 'true' ? 'Yes' : 'No')));
 }
 
+export function fullQuestion(path: string, prompt: string, answer?: string, choices?: readonly string[]) {
+  const control = question(path, prompt, answer, choices);
+  const info = control.querySelector('details');
+  if (info) info.replaceWith(...info.querySelectorAll('p'));
+  return control;
+}
+
 export function field(name: string, label: string, value = '', mode = 'decimal') {
   return div('field', el('label', { for: name }, el('b', {}, label)),
     el('span', { class: 'input' }, mode === 'decimal' && '$',
