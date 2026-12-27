@@ -1,4 +1,4 @@
-import { businessDraft, businessSteps, fees, isBusiness, mixedFees, needsBusiness, owner } from './business';
+import { businessDraft, businessSteps, fees, inactiveBusiness, isBusiness, mixedFees, needsBusiness, owner } from './business';
 import { isSale, saleSteps, trades, saleList, landStop, type SaleStep } from './sales';
 import { earlierAmounts, earlierCause, foreign, foreignTick } from './foreignPensions';
 import { isPensionRows, isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, exceptions, latestCopy, noWork, rolloverBoxes, singleCopy, paperReviewed, deathOwner, present, type PensionStep, type PensionList } from './pensions';
@@ -400,6 +400,7 @@ export function issues(s: Employee, step: Step): Problem[] {
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
   } else if (isBusiness(step)) {
     const d=withBlanks(s);
+    if (inactiveBusiness(d).length) add(owner+'kind','Clear the earlier amounts below or change the answers that hid them.');
     if (fees(d,'020').length && fees(d,'048').length) add(owner+'kind',mixedFees);
     if (fees(d,'020').length && v[owner+'kind']!=='commission') add(owner+'kind','T4A box 020 needs commission income.');
     if (fees(d,'048').length && v[owner+'kind']==='commission') add(owner+'kind','T4A box 048 needs business or professional income, or work done as a side activity of your farm.');

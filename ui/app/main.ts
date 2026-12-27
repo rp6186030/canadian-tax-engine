@@ -1,4 +1,4 @@
-import { isBusiness } from './business';
+import { businessPart, businessParts, inactiveBusiness, isBusiness } from './business';
 import { businessPage } from './businessPages';
 import { salePage, updateSales } from './salePages';
 import { isSale, saleList } from './sales';
@@ -174,7 +174,7 @@ function showErrors(problems: Problem[]) {
 }
 
 function parts(step: Step) {
-  return step === 'year' ? 2 : step === 'scope' ? checks(s).length : 1;
+  return isBusiness(step) ? businessParts(s.draft,step).length : step === 'year' ? 2 : step === 'scope' ? checks(s).length : 1;
 }
 
 function draw(box = '') {
@@ -190,7 +190,7 @@ function draw(box = '') {
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
     const keepMoreOpen = page === 'tuition' && box.startsWith('tuition.') &&
       app.querySelector<HTMLDetailsElement>('.claim-more')?.open;
-    const body = isBusiness(page) ? businessPage(s.draft,page) : isSale(page) ? salePage(s,page) : page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
+    const body = isBusiness(page) ? businessPage(s.draft,page,part) : isSale(page) ? salePage(s,page) : page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
       result: () => resultPage(result!, nameOf(s), s), next: nextSteps,
@@ -246,7 +246,7 @@ function go(to: Step | 'home', index = 0, box = '', push = true) {
 
 function edit(step: Step, box = '') {
   editing = true;
-  const i = step === 'scope' ? checks(s).findIndex(groups => groups.some(g => g.ids.some(id => 'questions.' + id === box))) : -1;
+  const i = isBusiness(step) ? businessPart(s.draft,step,box) : step === 'scope' ? checks(s).findIndex(groups => groups.some(g => g.ids.some(id => 'questions.' + id === box))) : -1;
   go(step, Math.max(i, 0), box);
 }
 
@@ -462,7 +462,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       current.after(...fields.slice(at+1));
       app.querySelectorAll('form details').forEach((node,i)=>{ if (open[i]) node.setAttribute('open',''); });
     }
-  } else if (isBusiness(page) && input instanceof HTMLSelectElement || name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
+  } else if (isBusiness(page) && (input instanceof HTMLSelectElement || input.type==='radio') || name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||
       name.startsWith('partnerTransfers.use.') || name === 'supportPayments.direction' ||
       ['childCare.hasOther','childCare.sameIncome','childCare.exceptions','questions.childCareStudy',
@@ -564,6 +564,12 @@ async function handle(action: string) {
       return;
     }
     case 'focus': return focusBox(arg);
+    case 'clear-business':
+      if (!isBusiness(page)) return;
+      for (const key of inactiveBusiness(s.draft)) invalidateAnswers(s,key,true,beforeEdit(s));
+      result=undefined;
+      save();
+      return draw();
     case 'clear-amount':
     case 'unsure': {
       if (page !== foreign || !conditionalMoney(arg)) return;

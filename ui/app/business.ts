@@ -1,4 +1,4 @@
-import { commissionMethodQuestion, costKeys, t4aReportedEarlierQuestion } from '../../engine/input/sections/selfEmployment';
+import { commissionMethodQuestion, costKeys, goodsKeys, t4aReportedEarlierQuestion } from '../../engine/input/sections/selfEmployment';
 import type { Control, Draft } from './answers';
 
 export const businessSteps = {selfEmployment:'Working for yourself · T2125'};
@@ -21,12 +21,33 @@ export function earlier(d:Draft) {
 }
 export const mixedFees='BrightTax cannot combine commissions in T4A box 020 with fees in box 048, even for one business. Include both when you prepare your return.';
 export const separate='BrightTax can estimate only one business. If you ran two different businesses, report each separately.';
+export const stock:Record<typeof goodsKeys[number],string>={
+  openingInventory:'8300 · Opening inventory', purchases:'8320 · Purchases after returns, discounts and personal use',
+  directWages:'8340 · Direct wages',subcontracts:'8360 · Subcontracts',otherCosts:'8450 · Other direct costs',
+  closingInventory:'8500 · Closing inventory',
+};
+export function businessParts(d:Draft,id:BusinessStep) {
+  return ['income',...(d.values[owner+'kind']==='business' && d.values[owner+'stock']==='true'?['goodsSold']:[]),'checks'];
+}
+export function businessPart(d:Draft,id:BusinessStep,path:string) {
+  const parts=businessParts(d,id);
+  const key=path.split('.')[1];
+  return Math.max(0,parts.indexOf(key==='meetsConditions'?'checks':key ?? 'income'));
+}
+export function inactiveBusiness(d:Draft) {
+  const v=d.values;
+  const hidden:string[]=[];
+  if (!earlier(d)) hidden.push(owner+'t4aReportedEarlier');
+  if (!businessParts(d,'selfEmployment').includes('goodsSold')) hidden.push(...goodsKeys.map(key=>owner+'goodsSold.'+key));
+  return hidden.filter(k=>v[k] && /[1-9]/.test(v[k]!));
+}
 export const notClaimed='I am not claiming any costs I left blank on this page.';
-export const businessLocal=(path:string)=>/^selfEmployment\.(one|gst|confirm)$/.test(path);
+export const businessLocal=(path:string)=>/^selfEmployment\.(one|gst|stock|confirm)$/.test(path);
 export function businessProblem(d:Draft,path:string) {
   const value=d.values[path];
   if (!value) return 'Check this answer before continuing.';
   if (path===owner+'one' && value!=='true') return separate;
+  if (path===owner+'stock' && !['true','false'].includes(value)) return 'Check whether you bought or made goods for sale.';
   if (path===owner+'gst' && value!=='none' && value!=='regular')
     return 'BrightTax cannot use the GST/HST quick method. Check which method you used before continuing.';
   if (path===owner+'confirm' && value!=='true') return 'Check the costs you left out. BrightTax will not claim them.';
@@ -38,7 +59,10 @@ export function businessControls(d:Draft,id:BusinessStep):Control[] {
   if (v[owner+'kind']==='commission') result.push({path:owner+'commissionMethod',prompt:commissionMethodQuestion});
   const prompt=earlier(d);
   if (prompt) result.push({path:owner+'t4aReportedEarlier',prompt});
-  result.push({path:owner+'goodsSold',group:'blank'},{path:owner+'homeOffice',group:'blank'});
+  if (v[owner+'kind']==='business') result.push({path:owner+'stock'});
+  if (businessParts(d,id).includes('goodsSold')) for(const key of goodsKeys) result.push({path:owner+'goodsSold.'+key});
+  else result.push({path:owner+'goodsSold',group:'blank'});
+  result.push({path:owner+'homeOffice',group:'blank'});
   for(const key of costKeys) result.push({path:owner+'expenses.'+key});
   result.push({path:owner+'confirm',prompt:notClaimed},{path:id+'.meetsConditions'});
   return result;
