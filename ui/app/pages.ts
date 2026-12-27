@@ -274,7 +274,7 @@ export function claimPage(s: Employee, id: Claim) {
         gain===null ? 'Line 12700 is blank. Enter 0.00 for your claim.' : 'Your taxable capital gains on line 12700 · '+formatDollars(gain),'notice'),
       p('Use the oldest losses first. Claim no more than your balance or line 12700, whichever is lower. Enter 0.00 to keep all your losses for later.')],
     otherInterest:[p('Have your statements and notices of assessment or reassessment handy.'),
-      p('Leave out registered plans, foreign income and anything already on a slip. Count each amount once. Enter 0.00 in a box if none.'),
+      p('Leave out registered plans, foreign income and anything already on a slip. Choose Foreign income and tax for foreign interest. Count each amount once. Enter 0.00 in a box if none.'),
       p('For a tax refund, enter just the interest. Leave that interest and reinvested interest out of the last box.')],
     dividendsWithoutSlip:[p('Have your dividend statements handy. Enter 0.00 for a type you did not receive.'),
       p(DIVIDENDS_WITHOUT_SLIP_QUESTION), p('If you do not know the type, check with the payer. BrightTax cannot estimate uncertain dividends.')],

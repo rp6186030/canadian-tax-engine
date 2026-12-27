@@ -6,6 +6,7 @@ import { receipts } from '../working-family';
 import { isDeepStrictEqual } from 'node:util';
 import { transferKinds, omittedTransfer } from '../family';
 import { locate, estimate } from '../estimate';
+import previousReview from './drafts/3f435709-resume.json';
 import removed from './drafts/5921a97d-removed.json';
 import shipped from './drafts/98924dc8.json';
 import unreleased from './drafts/434fa642.json';
@@ -1316,4 +1317,34 @@ test('Review resumes at T778 before the final comparisons and after the earlier 
   expect(pending(s).map(item=>item.step)).toEqual(['childCare','scope']);
   delete s.draft.values['questions.employmentIncomeNotOnT4'];
   expect(pending(s)[0]?.step).toBe('scope');
+});
+
+test('a code 77 repayment stands once. A separate unreported repayment still stops the estimate',()=>{
+  const s=typed(compensation), path='questions.benefitsOutsideSlips';
+  expect(s.draft.values[path]).toBe('false');
+  const result=employeeResult(s);
+  if (result?.status!=='estimate') throw Error('Expected the reported repayment to pass');
+  expect(result.lines.find(l=>l.ref.form==='T1' && l.ref.line==='22900')?.value).toMatchObject({amount:205419});
+  s.draft.values[path]='true';
+  expect(employeeResult(s)).toMatchObject({status:'unsupported',reasons:[expect.objectContaining({code:'BENEFITS_OUTSIDE_SLIPS'})]});
+});
+
+test('a draft from main reopens only a previous Yes about unreported benefits',()=>{
+  const path='questions.benefitsOutsideSlips';
+  const changed=structuredClone(previousReview);
+  changed.draft.finished.scope=changed.draft.finished.scope.replace('self-employment','changed');
+  expect(employeeResult(migrate(changed)!)).toBeUndefined();
+  for (const answer of ['true','false']) {
+    const old=structuredClone(previousReview);
+    const s=migrate(old)!;
+    expect(employeeResult(s)?.status).toBe('estimate');
+    choose(s,'t4eSlips',true);
+    s.draft.values[path]=answer;
+    const {t5007Slips:_unused,...slips}=s.slips;
+    const previous=structuredClone(s.draft.values);
+    const next=migrate({...s,slips})!;
+    if (answer==='true') delete previous[path];
+    expect(next.draft.values).toEqual(previous);
+    if (answer==='true') expect(issues(next,'scope').map(p=>p.field)).toContain(path);
+  }
 });

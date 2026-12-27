@@ -2779,3 +2779,18 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined pension and C2 pages at e4ce022d into D1. Added T5007, Canadian interest and dividends without slips, investment expenses and instalments. Updated topic wording, draft reviews, the shared answer table, and the checks that depend on a change in net income. Kept the four app-everyday returns from 9cc5109f unchanged.
 - Tested: All 6,972 npm tests, app build and Chrome passed. Compared 462 hand-worked lines and all 497 displayed lines for the four D1 returns. Six targeted mutations were caught after the join, including the T5007 report code, slip list and expense confirmations.
 - Left or unclear: The engine stops social assistance received while living with a partner and cannot select the higher-income person. The app retains that stop. No changes to the engine or expected figures. D1 awaits review.
+
+### 2026-12-26 21:20 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked both removal actions at fdd75510.
+- Tested: npm test, app build, Chrome suite and independent queued-write, background and missed-event checks.
+- Left or unclear: A queued Chrome writer can read stale storage after either removal and proceed as though it saved.
+
+### 2026-12-26 21:39 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed the pension and C2 join against both parents.
+- Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
+- Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
+
+### 2026-12-26 22:10 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined main 3f435709 into D1. Clarified the code 77 exclusion in the live question and topic list, directed foreign interest to its topic and preserved the exact earlier draft review. Only an earlier Yes about missing benefits reopens.
+- Tested: All 6,974 npm tests and app build passed. Chrome passed on rerun after a select failed in investment-expenses 03. Checked all four everyday returns including the $2,054.19 deduction and $593.90 refund, unreported repayment stop and a finished draft from main.
+- Left or unclear: Box 11 for payments received while living with a partner remains an engine limit. No tax math or expected returns changed.

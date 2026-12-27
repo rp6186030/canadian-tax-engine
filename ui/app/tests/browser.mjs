@@ -160,6 +160,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     await activate(page.locator('summary'));
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await fit();
+    if (file.startsWith('app-everyday/01')) assert.match(await page.locator('#list').innerText(),/already entered under T4 code 77/);
     if (input.partner) assert.match(await page.locator('main').innerText(),/leaves out pension splitting/);
     if (input.pensionSplit || input.spousalPlan) {
       const topic = input.pensionSplit ? 'pensionSplit' : 'spousalPlan';
@@ -174,6 +175,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     await next();
     for (const id of topics) {
       if (id === 'otherInterest' || id === 'dividendsWithoutSlip') {
+        if (id==='otherInterest') assert.match(await page.locator('main').innerText(),/Choose Foreign income and tax for foreign interest\./);
         await radio(id+'.joint',input[id].joint ?? false);
         for (const [key,value] of Object.entries(input[id])) if (key !== 'joint') await type(id+'.'+key,value);
         if (await field('jointInvestmentConditions').count()) {
@@ -645,6 +647,8 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
         if (single && !await page.locator('[name="' + single + '"]:checked').count()) await radio(single);
       }
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
+      if (file.startsWith('app-everyday/01') && await field('questions.benefitsOutsideSlips').count())
+        assert.match(await page.locator('main').innerText(),/already entered under T4 code 77.*Still enter the full workers’ compensation amount from T5007 box 10\./s);
       if (cppWorker && await field('questions.cppDisabilityPension').count())
         await radio('questions.cppDisabilityPension',true);
       if (file.startsWith('rrsp-income/03') && await field('questions.rdspIncome').count()) {

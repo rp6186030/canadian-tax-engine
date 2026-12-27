@@ -197,7 +197,7 @@ describe('T4E and T5007 questions and reasons', () => {
 
   test('the slip entries do not open other benefits or repayments', () => {
     expect(QUESTIONS.benefitsOutsideSlips.ask.split('\n')).toEqual([
-      'Did you receive or repay any of these benefits in 2025 that are missing from the T4E and T5007 slips you entered? Answer yes if you are unsure.',
+      'Did you receive any of these benefits in 2025 that you have not entered, or repay any of them without already entering the repayment? Answer yes if you are unsure. Leave out repayments of salary or wages you already entered under T4 code 77, including repayments related to workers’ compensation. Still enter the full workers’ compensation amount from T5007 box 10.',
       '- Employment insurance or other T4E benefits, including maternity and parental benefits.',
       '- Provincial parental insurance benefits.',
       "- Workers' compensation benefits.",

@@ -106,6 +106,17 @@ export function migrate(raw: unknown): Employee | undefined {
   if (!Array.isArray(legacy.slips) && legacy.slips && typeof legacy.slips === 'object' && !Object.hasOwn(legacy.slips,'t5007Slips')) {
     const next=migrate({ ...legacy, slips:{ ...legacy.slips, t5007Slips:[] } });
     if (next && unchangedList(next.chosen,next.list)) next.list=listSignature(next.chosen);
+    // A previous Yes may refer only to code 77. Excluding an already
+    // entered repayment cannot change an earlier No to Yes.
+    const benefits='questions.benefitsOutsideSlips';
+    if (next?.draft.values[benefits]==='true') invalidateAnswers(next,benefits,true);
+    else if (next?.draft.finished.scope) {
+      // The saved page includes even hidden prompts. Translate just the
+      // reviewed opening. Every other word still has to match on resume.
+      next.draft.finished.scope=next.draft.finished.scope.replace(
+        'Did you receive or repay any of these benefits in 2025 that are missing from the T4E and T5007 slips you entered? Answer yes if you are unsure.',
+        QUESTIONS.benefitsOutsideSlips.ask.split('\n')[0]!);
+    }
     return next;
   }
   const s=readEmployee(raw);
