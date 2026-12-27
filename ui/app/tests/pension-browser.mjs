@@ -2,14 +2,43 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 
 export const pensionCases = readdirSync('tests/returns', {recursive:true, encoding:'utf8'})
-  .filter(file => file.endsWith('.json') && /^(pensions|seniors|app-pensions)\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(file))
+  .filter(file => file.endsWith('.json') && /^foreign-pension\/0[1246]|^foreign-pension-tax\/0([1234]|5b)|^(pensions|seniors|app-pensions)\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(file))
   .sort().map((file,i) => [file.slice(0,-5), [390,768,1280][i%3]]);
 
-export const pensionTopics = input => ['t4aOas','t4aP','t4aSlips','t4rifSlips','t4rspSlips']
+export const pensionTopics = input => ['t4aOas','t4aP','t4aSlips','t4rifSlips','foreignPensions','t4rspSlips']
   .filter(id => Array.isArray(input[id]) ? input[id].length : input[id]);
 
 export async function enterPensions(page,input,{ field,radio,go,next,type,fit,select,activate }) {
   for (const id of pensionTopics(input)) {
+    if (id === 'foreignPensions') {
+      for (const [i,pension] of input[id].entries()) {
+        if (i) await go('add');
+        const at = id + '.' + i + '.';
+        await type(at + 'country',pension.country);
+        await radio(at + 'kind',pension.kind);
+        await type(at + 'amount',pension.amount);
+        if (pension.taxPaid != null) await type(at + 'taxPaid',pension.taxPaid);
+        for (const box of await page.locator('[name^="' + at + 'meetsConditions-"]').all()) await activate(box);
+        if (pension.longTerm != null) await radio(at + 'longTerm',pension.longTerm);
+        if (pension.exemptAmount != null) await type(at + 'exemptAmount',pension.exemptAmount);
+        if (pension.sourceExempt != null && await field(at + 'sourceExempt').count()) await radio(at + 'sourceExempt',pension.sourceExempt);
+        if (pension.eligibleTax != null) await type(at + 'eligibleTax',pension.eligibleTax);
+        for (const box of await page.locator('[name^="' + at + 'taxConditions-"]').all()) await activate(box);
+      }
+      for (const [i,pension] of input[id].entries()) {
+        const path = id + '.' + i + '.sourceExempt';
+        if (pension.sourceExempt != null && !await page.locator('[name="' + path + '"]:checked').count()) await radio(path,pension.sourceExempt);
+      }
+      for (const q of await page.locator('#pension-investments input[value=false]').all()) {
+        const path = await q.getAttribute('name');
+        const [topic, index] = path.split('.');
+        assert.equal(typeof input[topic][index].treatyExempt,'boolean');
+        await radio(path,input[topic][index].treatyExempt);
+      }
+      await fit();
+      await next();
+      continue;
+    }
     const list = Array.isArray(input[id]);
     for (const [i, slip] of (list ? input[id] : [input[id]]).entries()) {
       if (i) await go('add');
@@ -127,4 +156,61 @@ export async function pensionReview(open,controls) {
     assert.ok(!await field('topic-t4aSlips').isChecked());
     console.log('Pension copy checks, amended, unsure, box 018, unsupported fees, reload and removal passed');
   } finally { await page.close(); }
+}
+
+export async function reviewForeign(page,input,{field,radio,type,next,go,fit}) {
+  await go('back');
+  const at = 'foreignPensions.0.';
+  const key = at + 'eligibleTax';
+  const amount = input.foreignPensions[0].eligibleTax;
+  const source = at + 'sourceExempt';
+  const blocked = async (name,message) => {
+    await next();
+    assert.equal(await page.locator(':focus').getAttribute('name'),name);
+    assert.match(await page.locator('.error').innerText(),message);
+    assert.equal(await page.locator('output,[data-line]').count(),0);
+  };
+  assert.match(await page.locator('main').innerText(),/foreign tax assessment/);
+  await radio(source,true);
+  assert.equal(await field(key).count(),0);
+  assert.ok((await page.locator('main').innerText()).includes(amount));
+  await blocked(source,/Clear the earlier tax/);
+  await page.locator('main[aria-busy="false"]').waitFor();
+  await page.reload();
+  await go('start');
+  await go('focus:' + source);
+  assert.equal(await page.locator(':focus').getAttribute('name'),source);
+  await radio(source,false);
+  assert.equal(await field(key).inputValue(),amount);
+  await radio(source,true);
+  await go('clear-amount:' + key);
+  await radio(source,false);
+  assert.equal(await field(key).inputValue(),'');
+  await blocked(key,/Answer|amount/);
+  await go('unsure:' + key);
+  await blocked(key,/final tax/);
+  await go('unsure:' + key);
+  await type(key,amount);
+  for (const item of await page.locator('[name^="' + at + 'taxConditions-"]').all()) {
+    if (!await item.isChecked()) await item.click();
+  }
+  const check = field(at + 'taxConditions-0');
+  await check.click();
+  await next();
+  assert.equal(await page.locator('.unticked').count(),1);
+  await go('focus:' + at + 'taxConditions-0');
+  await check.click();
+  await go('add');
+  await type('foreignPensions.1.country','USA');
+  await radio('foreignPensions.1.kind','socialSecurity');
+  await type('foreignPensions.1.amount','6000.00');
+  for (const item of await page.locator('[name^="foreignPensions.1.meetsConditions-"]').all()) await item.click();
+  await radio('foreignPensions.1.longTerm','unsure');
+  await blocked('foreignPensions.1.longTerm',/Social Security/);
+  await go('remove:1');
+  await go('confirm-removal');
+  assert.equal(await field(key).inputValue(),amount);
+  await fit();
+  await next();
+  console.log('Foreign treaty edits, earlier money, Unsure, tax ticks, reload and two pensions passed');
 }

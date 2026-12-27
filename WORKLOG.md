@@ -2514,3 +2514,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: added the five Canadian pension slips, the CPP work step and the T4A box 105 choice for one person. Recorded printed sources, engine limits and the facts behind each answer in ui/app/pension-review.md.
 - Tested: npm test passed all 6,721 tests. The app built. Chrome checked 26 pension routes against hand-worked lines plus the earlier routes, keyboard, correction, removal and reload checks. All 43 isolated mistakes were caught.
 - Left or unclear: this is a checkpoint. The shared answer reset table and new mixed returns await approval. T4RSP box 37 and OAS box 23 still stop in the engine. Foreign pensions follow separately.
+
+### 2026-12-26 19:18 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: added foreign pensions, U.S. Social Security, tax and treaty questions and an explicit way to clear earlier amounts. Compared both wider topics with the live questions. Wrote down the facts behind each answer and tick.
+- Tested: all 6,737 tests passed on their own after one existing slip test timed out alongside Chrome. The app built. Chrome checked nine more hand-worked returns, edits, Unsure, hidden amounts, reload and two pensions. The mutation run caught all 43 mistakes.
+- Left or unclear: this is the P2 checkpoint. Wait for the shared reset table and new mixed returns to join P1, then join P1 here. No engine or expected return changed.

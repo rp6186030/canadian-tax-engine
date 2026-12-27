@@ -44,7 +44,7 @@ const mistakes = [
   ['employee', 'saved !== signature(step)', 'false'],
   ['employee', "if (!s.deduction) add", "if (false) add"],
   ['employee', "old.slips.map(() => '')", 'old.slips.slice()'],
-  ['employee', "s.draft.ticks = {};", 'void 0;'],
+  ['employee', "for (const path of shared) {", 'for (const path of []) {'],
   ['scope', "slip('t3Slips', 'box21',", "slip('t3Slips', 'box18',"],
   ['scope', "year > 2025 - ADULT_AGE", "year >= 2025 - ADULT_AGE"],
   ['entries', "if (path.endsWith('.treatyExempt')) all.push", "if (false) all.push"],

@@ -24,6 +24,13 @@ remove the copy it replaces. Remove any cancelled slip (C). Keep an original
 (O) only if it is still valid. For T4E, a printed zero in an amount box does
 not by itself stop the estimate.
 
+For a foreign pension or U.S. Social Security, enter one pension at a time.
+Use Canadian dollars. Enter foreign tax before refunds first. The page
+asks separately how much counts for the credit when it applies. If you
+cannot tell, choose **Unsure**. An amount that stops applying stays on
+screen until you clear it or change the answer that hid it. Check any
+same-country investment questions on the pension page.
+
 For Canadian pensions, keep one current copy of each slip. Check for an
 amendment or cancellation once per slip type. Do not combine government
 slips. Copy OAS box 18 and CPP box 20 as printed. A RRIF box 16 already

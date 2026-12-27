@@ -1,3 +1,4 @@
+import { foreignReview } from './foreignPage';
 import { isPension } from './pensions';
 import { pensionReview } from './pensionPages';
 import { MARITAL_STATUSES } from '../../engine/input/types';
@@ -5,7 +6,7 @@ import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { T4_AMOUNTS_HELP, T4_OPTIONS_HELP } from '../../engine/input/sections/t4';
 import { JOINT_ENTRY_HELP, JOINT_INVESTMENT_QUESTION } from '../../engine/input/sections/jointInvestments';
-import { checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
+import { withBlanks, checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
 import { fieldAt } from './fields';
 import { supported } from './forms';
 import { help } from './topic-help';
@@ -24,7 +25,7 @@ export function welcome(saved: boolean, incompatible: boolean) {
       div('actions', incompatible ? btn('Clear my answers', 'clear', 'primary') :
         btn(saved ? 'Resume my answers →' : 'Get started →', 'start', 'primary'))), desk),
     div('intro', el('section', {}, h2('What works today?'),
-      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3, T4E and Canadian pension slips, T4A awards and RRSP contributions, with or without a job.'),
+      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3, T4E, Canadian and foreign pensions, T4A awards and RRSP contributions, with or without a job.'),
       details('What’s outside this estimate?', p('Other slips, claims, partner and dependant entries are not in the app yet. BrightTax will stop if you need one.'))),
     el('section', {}, h2('What to have ready'), el('ul', {}, el('li', {}, 'Every 2025 slip, RRSP receipts and your deduction limit'),
       el('li', {}, 'Your birth month and year'), el('li', {}, 'No SIN or account numbers needed')))),
@@ -101,6 +102,7 @@ export function picker(s: Employee, opened: boolean) {
     p('If you have nothing to enter, leave the list empty and confirm it after reading all the topics.'),
     p('If your T5, T3 or T4E already covers an amount, select just the slip for it. This includes joint income, dividends, foreign amounts, capital gains and EI. Choose another topic for anything else that applies.'),
     p('Choose just the slip for amounts you entered on a T4A, T4A(OAS), T4A(P), T4RIF or T4RSP. This includes supplements, annuities, box 105 awards, box 131 income and payments from a former partner’s plan. Select other topics for anything else, including repayments.'),
+    p('Enter foreign pension income, its treaty exemption and tax together under Foreign pensions. Choose Foreign income and tax for anything else that applies.'),
     ...selected, list, div('notice', confirm, el('small', { id: 'confirmHelp' }, opened ?
       'Check this only after reading every topic.' : 'Open More and read the whole list first.'))];
 }
@@ -224,6 +226,7 @@ export function reviewPage(s: Employee) {
               row('Marital status', pretty(v.maritalStatus)), row('Dependent children', pretty(s.children)),
               ...['residentOfSaskatchewanAllYear', 'questions.' + residence, 'statusChangedIn2025', 'hasDependants'].map((key,i) =>
                 row(['Saskatchewan all year', 'Outside Saskatchewan at the end of 2024', 'Status changed', 'Other dependant claims'][i]!, pretty(v[key])))] :
+            step === 'foreignPensions' ? foreignReview(withBlanks(s)) :
             isPension(step) ? pensionReview(s.draft,step) :
             step === 'rrsp' ? Object.entries(rrsp).map(([k,text]) => row(text,
               k === 'amountToDeduct' && s.deduction === 'maximum' ? 'Maximum' : pretty(v['rrsp.' + k]))) :

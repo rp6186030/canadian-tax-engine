@@ -95,6 +95,7 @@ export function subject(draft: Draft, path: string): string {
       /^farmCca\.classes\.\d+\.(class|dispositions\.\d+\.(structure|landSale|yearAcquired))$/.test(key));
     return JSON.stringify(items);
   }
+  if (path.startsWith('foreignPensions.')) return path;
   const row = path.match(/^(.*)\.(\d+)\.[^.]+$/);
   if (row) {
     const prefix = row[1] + '.' + row[2] + '.';

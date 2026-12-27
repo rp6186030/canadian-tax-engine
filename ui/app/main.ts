@@ -1,4 +1,6 @@
-import { isPaper, isPension, isPensionList, papers, prefixes } from './pensions';
+import { foreignPage, updateForeign } from './foreignPage';
+import { conditionalMoney, foreign } from './foreignPensions';
+import { isPaper, isPension, isPensionRows, papers, prefixes } from './pensions';
 import { pensionPage, updatePensionPage } from './pensionPages';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
@@ -139,7 +141,7 @@ function draw(box = '') {
       ...route.map((step, i) => el('div', { class: 'step', 'aria-current': step === page ? 'step' : false },
         el('span', {}, String(i + 1)), div('', steps[step], supported(step) && el('small', { class: 'status' },
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
-    const body = isSlip(page) ? slips(s, page) : isPension(page) ? pensionPage(s.draft,page) : {
+    const body = page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isPension(page) ? pensionPage(s.draft,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
       result: () => resultPage(result!, nameOf(s), hasPremiums(s), !s.chosen.length), next: nextSteps,
@@ -328,13 +330,13 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       change(current);
       focusBox(byName(name) ? name : name.replace('suggest-', 'topic-'));
     }
-  } else if (isSlip(page) && name.includes('-')) {
+  } else if ((isSlip(page) || page === foreign) && name.includes('-')) {
     const [path,index] = name.split('-');
     const sentence = followUps(s,page).find(c => c.path === path)?.statements?.[Number(index)];
     if (sentence) tick(d,path!,sentence,checked);
   } else {
     d.values[name] = input.type === 'checkbox' ? String(checked) : value;
-    if (isPension(page)) updatePensionPage(d,page,input);
+    if (isPension(page) && page !== foreign) updatePensionPage(d,page,input);
     if (name.endsWith('.treatyExempt')) {
       const [owner] = name.split('.');
       delete d.values[owner + '.latest'];
@@ -364,6 +366,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       byName('slip-' + index)!.checked = false;
     }
   }
+  if (page === foreign) updateForeign(withBlanks(s));
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
@@ -391,6 +394,20 @@ async function handle(action: string) {
       return;
     }
     case 'focus': return focusBox(arg);
+    case 'clear-amount':
+    case 'unsure': {
+      if (page !== foreign || !conditionalMoney(arg)) return;
+      const amount = s.draft.values[arg];
+      if (op === 'unsure' && amount && amount !== 'unsure') return;
+      migrating = false;
+      result = undefined;
+      resetChecks(s.draft,page);
+      delete s.draft.finished[page];
+      if (op === 'unsure' && !amount) s.draft.values[arg] = 'unsure';
+      else delete s.draft.values[arg];
+      save();
+      return draw(op === 'unsure' ? arg : arg.replace(/\.[^.]+$/,'.country'));
+    }
     case 'back': {
       if (page === 'home') return;
       if (part) return go(page, part - 1);
@@ -413,9 +430,9 @@ async function handle(action: string) {
     }
     case 'remove':
     case 'add': {
-      if (!isSlip(page) && !isPaper(page)) return;
+      if (!isSlip(page) && !isPaper(page) && page !== foreign) return;
       const id = page;
-      const count = isPaper(id) ? prefixes(s.draft,id).length : s.slips[id].length;
+      const count = !isSlip(id) ? prefixes(s.draft,id).length : s.slips[id].length;
       const update = () => {
         migrating = false;
         result = undefined;
@@ -427,14 +444,14 @@ async function handle(action: string) {
           if (isSlip(id)) s.slips[id] = [];
           return go('pick');
         }
-        if (isSlip(id) || isPensionList(id)) resize(s, next, id, Number(arg));
+        if (isSlip(id) || isPensionRows(id)) resize(s, next, id, Number(arg));
         save();
-        const first = isSlip(id) ? spec(id).common[0] : Object.keys(papers[id].common)[0];
+        const first = id === foreign ? 'country' : isSlip(id) ? spec(id).common[0] : Object.keys(papers[id].common)[0];
         draw(id + '.' + (next-1) + '.' + first);
       };
       if (op === 'add') return update();
       return confirmRemoval(app.querySelector('[data-go="' + action + '"]')!,
-        'Delete slip ' + (Number(arg)+1) + ' and all its entries?', update);
+        (id === foreign ? 'Delete pension ' : 'Delete slip ') + (Number(arg)+1) + ' and all its entries?', update);
     }
     case 'clear': {
       if (byName('keep')) return;

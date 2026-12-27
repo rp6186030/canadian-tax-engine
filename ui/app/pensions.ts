@@ -11,12 +11,14 @@ import type { Control, Draft } from './answers';
 export const pensionSteps = {
   t4aOas: 'T4A(OAS) · Old Age Security', t4aP: 'T4A(P) · CPP benefits', cppElection: 'CPP contributions at work',
   t4aSlips: 'T4A · Pension, awards and other income', t4rifSlips: 'T4RIF · Retirement income',
+  foreignPensions: 'Foreign pensions and U.S. Social Security',
   t4rspSlips: 'T4RSP · RRSP income', scholarships: 'Scholarships and bursaries',
 };
 export type PensionStep = keyof typeof pensionSteps;
 export const isPension = (id: string): id is PensionStep => Object.hasOwn(pensionSteps, id);
 export const lists = ['t4aSlips','t4rifSlips','t4rspSlips'] as const;
 export type PensionList = typeof lists[number];
+export const isPensionRows = (id: string): id is PensionList | 'foreignPensions' => id === 'foreignPensions' || isPensionList(id);
 export const isPensionList = (id: string): id is PensionList => lists.some(key => key === id);
 export type Paper = PensionList | 't4aP' | 't4aOas';
 export const isPaper = (id: string): id is Paper => isPensionList(id) || id === 't4aP' || id === 't4aOas';
@@ -93,8 +95,8 @@ export const latestCopy = (id: Paper) =>
 export const copied = 'I checked all the box groups and entered every amount this page asks for. I checked the boxes BrightTax can’t use too.';
 export const singleCopy = (id: Paper) => 'I have only one valid 2025 ' + typeName(id) + ' slip.';
 export const boxNames = (id: Paper) => ({ ...papers[id].common, ...papers[id].more, ...id === 't4aSlips' && business, ...id === 't4aP' && death });
-export function prefixes(d: Draft, id: Paper) {
-  return isPensionList(id) ? Array.from({ length: d.counts[id] ?? 0 }, (_, i) => id + '.' + i + '.') : [id + '.'];
+export function prefixes(d: Draft, id: Paper | 'foreignPensions') {
+  return isPensionRows(id) ? Array.from({ length: d.counts[id] ?? 0 }, (_, i) => id + '.' + i + '.') : [id + '.'];
 }
 
 // Only presence is relevant to routing. The money reader checks the actual entry.
@@ -131,6 +133,7 @@ export function pensionDraft(d: Draft): Draft {
     if (d.values[at + 'reviewed'] !== paperSignature(id)) continue;
     for (const key of Object.keys(boxNames(id))) d.values[at + key] ??= '';
   }
+  if (selected.includes('foreignPensions')) for (const at of prefixes(d,'foreignPensions')) d.values[at + 'taxPaid'] ??= '';
   if (selected.includes('cppElection') && !changeMonth(d.values['cppElection.status'])) d.values['cppElection.month'] = '';
   return { ...d, selected };
 }
@@ -155,7 +158,7 @@ export function rowPrompts(d: Draft, id: Paper, at: string): Record<string,strin
     meetsConditions: [intro,...(applicable.length ? applicable : ['Boxes 16, 22, 25 and 27 have no amounts to check.'])].join('\n') };
 }
 
-export function pensionControls(d: Draft, id: PensionStep, supplied = false): Control[] {
+export function pensionControls(d: Draft, id: Exclude<PensionStep,'foreignPensions'>, supplied = false): Control[] {
   if (id === 'cppElection') return !supplied && !election(d) ? [{ path: id, group: 'blank' }] : [
     { path: 'cppElection.receivedRetirementPensionAllYear', prompt: CPP_ELECTION_QUESTION },
     { path: 'cppElection.status' }, { path: 'cppElection.month', nullable: !changeMonth(d.values['cppElection.status']) },

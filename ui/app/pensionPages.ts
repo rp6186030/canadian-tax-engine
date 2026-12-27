@@ -89,7 +89,8 @@ function slip(d: Draft, id: Paper, at: string, index: number) {
     div('notice',hint,check), btn('Remove slip ' + (index + 1),'remove:' + index));
 }
 
-export function pensionPage(d: Draft, id: PensionStep) {
+type CanadianStep = Exclude<PensionStep,'foreignPensions'>;
+export function pensionPage(d: Draft, id: CanadianStep) {
   const title = h1(pensionSteps[id]);
   if (id === 'cppElection') return [title, ...electionPage(d)];
   if (id === 'scholarships') return [title, ...awardPage(d)];
@@ -105,7 +106,7 @@ export function pensionPage(d: Draft, id: PensionStep) {
     ...(deathOwner(d) === id ? [ask(d,'pensionFromSpouseDeath',SPOUSE_DEATH_QUESTION)] : [])];
 }
 
-export function pensionReview(d: Draft, id: PensionStep) {
+export function pensionReview(d: Draft, id: CanadianStep) {
   const v = d.values;
   const pretty = (value?: string) => value === 'true' ? 'Yes' : value === 'false' ? 'No' : value || 'Blank';
   if (id === 'cppElection') return !election(d) ? [] : [
@@ -126,7 +127,7 @@ export function pensionReview(d: Draft, id: PensionStep) {
 }
 
 // Keep the field being typed in place when a later question changes.
-export function updatePensionPage(d: Draft, id: PensionStep, input: HTMLInputElement | HTMLSelectElement) {
+export function updatePensionPage(d: Draft, id: CanadianStep, input: HTMLInputElement | HTMLSelectElement) {
   const v = d.values;
   const name = input.name;
   if (id === 'cppElection') {

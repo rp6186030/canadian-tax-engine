@@ -30,7 +30,7 @@
   "pensionIncome": {
     "ask": "Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.\nLeave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.\n- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).\n- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).\n- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.\n- You want to deduct past-service pension contributions on your 2025 return.\n- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.",
     "id": "extraPlans",
-    "topic": "Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts."
+    "topic": "Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts. Leave out regular foreign pensions already covered under Foreign pensions and U.S. Social Security."
   },
   "rrifExceptions": {
     "ask": "Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.\nIgnore box 37. The slip says to leave this annuity purchase out of income and deductions.\n- There is an amount in box 18, 20, 35 or 36, or a date in box 30.\nMark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.\n- Box 22 shows a deduction in brackets.",
@@ -276,7 +276,7 @@
   "foreignIncomeTax": {
     "ask": "Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.\n- You paid foreign tax on Canadian income or on anything other than the foreign pensions, interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.\n- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.\n- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.",
     "id": "foreignIncome",
-    "topic": "Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135."
+    "topic": "Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135. Enter tax and treaty exemptions on a foreign pension with that pension only."
   },
   "investmentTaxCredit": {
     "ask": "Do you have an investment tax credit to claim or pay back (Form T2038(IND))?",

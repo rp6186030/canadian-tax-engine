@@ -1,4 +1,5 @@
-import { isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, latestCopy, singleCopy, paperSignature, deathOwner, present, type PensionStep, type PensionList } from './pensions';
+import { earlierAmounts, earlierCause, foreign, foreignTick } from './foreignPensions';
+import { isPensionRows, isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, latestCopy, singleCopy, paperSignature, deathOwner, present, type PensionStep, type PensionList } from './pensions';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
@@ -50,8 +51,8 @@ export function validEmployee(raw: unknown): raw is Employee {
       const rows = s.slips[id as SlipId];
       return Array.isArray(rows) && rows.every(v => typeof v === 'string') && rows.length === (d.counts[id] ?? 0);
     }) && d.selected.join() === s.chosen.filter(supported).join() &&
-    Object.keys(d.counts).every(k => isSlip(k) || isPensionList(k)) && !Object.keys(d.parts).length &&
-    [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k)) &&
+    Object.keys(d.counts).every(k => isSlip(k) || isPensionRows(k)) && !Object.keys(d.parts).length &&
+    [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k) || foreignTick(k)) &&
     Object.keys(d.values).every(k => about.includes(k) || k === 'pensionFromSpouseDeath' || k.startsWith('questions.') || supported(k.split('.')[0]!));
 }
 
@@ -63,9 +64,9 @@ export function migrate(raw: unknown): Employee | undefined {
   // unavailable. Keep the selection and insist on a first review of it.
   const saved = raw as Employee;
   if (saved.version === 4 && Array.isArray(saved.chosen) && saved.chosen.some(isPension) &&
-      validEmployee({ ...saved, chosen: saved.chosen.filter(id => !isPension(id)) })) {
+      validDraft(saved.draft) && validEmployee({ ...saved, chosen: saved.chosen.filter(id => !isPension(id) || saved.draft.selected.includes(id)) })) {
     const next = { ...saved, draft: structuredClone(saved.draft), list: '', checked: '', place: 'pick' as const, part: 0 };
-    for (const id of saved.chosen) if (isPension(id)) choose(next,id,true);
+    for (const id of saved.chosen) if (isPension(id) && !saved.draft.selected.includes(id)) choose(next,id,true);
     return validEmployee(next) ? next : undefined;
   }
   const old = raw as Omit<Employee, 'version'|'slips'|'deduction'> & { version: number; slips: string[] };
@@ -81,7 +82,7 @@ export function migrate(raw: unknown): Employee | undefined {
   if (!validEmployee(next)) return;
   for (const id of next.draft.selected) {
     if (isSlip(id) && !next.slips[id].length) resize(next, 1, id);
-    if (isPensionList(id)) next.draft.counts[id] = 1;
+    if (isPensionRows(id)) next.draft.counts[id] = 1;
   }
   resetLegacyChecks(next.draft);
   next.list = next.checked = '';
@@ -92,8 +93,10 @@ export function migrate(raw: unknown): Employee | undefined {
 
 const shared = ['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'];
 export function resetInvestments(s: Employee) {
-  s.draft.ticks = {};
-  s.draft.subjects = {};
+  for (const path of shared) {
+    delete s.draft.ticks[path];
+    delete s.draft.subjects[path];
+  }
   for (const path of Object.keys(s.draft.values)) if (path.endsWith('.treatyExempt')) delete s.draft.values[path];
   const owner = s.chosen.includes('t3Slips') ? 't3Slips' : 't5Slips';
   delete s.draft.finished[owner];
@@ -102,6 +105,10 @@ export function resetInvestments(s: Employee) {
 export const checks = (s: Employee) => lastChecks(s.draft, s.chosen);
 export function choose(s: Employee, id: string, yes: boolean) {
   resetChecks(s.draft,id);
+  if (id === foreign) for (const path of Object.keys(s.draft.ticks)) if (foreignTick(path)) {
+    delete s.draft.ticks[path];
+    delete s.draft.subjects[path];
+  }
   if (isSlip(id)) {
     s.slips[id].fill('');
     delete s.draft.values[id + '.latest'];
@@ -113,10 +120,10 @@ export function choose(s: Employee, id: string, yes: boolean) {
   s.draft.selected = s.chosen.filter(supported);
   delete s.draft.finished[id];
   if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
-  if (yes && isPensionList(id)) s.draft.counts[id] ||= 1;
+  if (yes && isPensionRows(id)) s.draft.counts[id] ||= 1;
   if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);
 }
-export function resize(s: Employee, count: number, id: SlipId | PensionList = 't4Slips', remove = count) {
+export function resize(s: Employee, count: number, id: SlipId | PensionList | typeof foreign = 't4Slips', remove = count) {
   if (count < 1 || count > 9999) return;
   const rows = isSlip(id) ? s.slips[id] : prefixes(s.draft,id);
   resetChecks(s.draft,id);
@@ -131,6 +138,22 @@ export function resize(s: Employee, count: number, id: SlipId | PensionList = 't
       if (Number(index) > remove) moved[id + '.' + (Number(index)-1) + '.' + key.join('.')] = value;
     }
     Object.assign(values, moved);
+    // Move a surviving pension's own ticks with its amounts. Never
+    // transfer the removed pension's answers to its neighbour.
+    if (id === foreign) {
+      const {ticks,subjects} = s.draft;
+      const shifted: typeof ticks = {};
+      for (const path of Object.keys(ticks)) {
+        const [,index,key] = path.split('.');
+        if (!foreignTick(path) || Number(index) < remove) continue;
+        if (Number(index) > remove && subjects[path] === path)
+          shifted[foreign + '.' + (Number(index) - 1) + '.' + key] = ticks[path]!;
+        delete ticks[path];
+        delete subjects[path];
+      }
+      Object.assign(ticks,shifted);
+      for (const path of Object.keys(shifted)) subjects[path] = path;
+    }
     rows.splice(remove, 1);
   } else while (rows.length < count) rows.push('');
   s.draft.counts[id] = count;
@@ -260,6 +283,22 @@ function pensionIssues(d: Draft, id: PensionStep): Problem[] {
   const v = d.values;
   const errors: Problem[] = [];
   const add = (field: string, message: string) => errors.push({ field, message });
+  if (id === foreign) {
+    const active = controls(d).filter(c => c.page === id);
+    for (const path of earlierAmounts(d,active)) {
+      const box = path.endsWith('eligibleTax') ? 'tax that counts for the credit' : 'amount tax-free in Canada';
+      add(earlierCause(d,active,path),'Clear the earlier ' + box + ' for this pension or change your answers.');
+    }
+    for (const c of active) {
+      if (c.statements) {
+        const unseen = c.statements.findIndex(text => !Object.hasOwn(d.ticks[c.path] ?? {},text));
+        if (unseen >= 0) add(c.path + '-' + unseen,'Review these statements before continuing.');
+      }
+      if (c.path.endsWith('.treatyExempt') && !v[c.path]) add(c.path,'Answer the treaty question for this slip.');
+    }
+    // Unchecked statements use the same warning and refusal as investments.
+    return [...errors, ...checkSlips(d,id).filter(p => !foreignTick(p.field))];
+  }
   if (isPaper(id)) {
     if (!prefixes(d,id).length) add(id + '.marked','Enter at least one slip.');
     for (const at of prefixes(d,id)) {

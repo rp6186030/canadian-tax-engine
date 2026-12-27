@@ -1,4 +1,5 @@
 import type { Section } from '../../engine/input/section';
+import { conditionalMoney, foreign, foreignFollowUps } from './foreignPensions';
 import type { PensionStep } from './pensions';
 import type { SlipId } from './slips';
 import { applicable } from './forms';
@@ -49,6 +50,11 @@ export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseC
         all.push({ page, path, prompt, statements });
       }
     }
+  }
+  if (!form.length && draft.selected.includes(foreign)) {
+    const selected = draft.selected.filter(id => id === 't3Slips' || id === 't5Slips');
+    const { entries } = collect({ ...draft, selected }, [], new Set());
+    all.push(...foreignFollowUps(draft,entries,new Set(all.map(c => c.path))));
   }
   if (!all.some(c => dynamic(draft, c.path) || c.path.startsWith('benefits.children.'))) return all;
   const questions = forQuestions(draft, form);
@@ -224,6 +230,10 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       return field === 'string' ? (yes ? 'yes' : 'no') : yes;
     }
     if (value === undefined) return fail(path);
+    if (conditionalMoney(path)) {
+      if (value === 'unsure' && control?.nullable) return null;
+      if (value === '') return control?.nullable && form.length ? null : fail(path, 'Enter the amount, enter 0.00 for none or choose Unsure.');
+    }
     if (value === '' && (field === 'money' || control?.nullable)) return null;
     if (value === '') return fail(path);
     if (field === 'stable' && value === 'unsure') return value;

@@ -2,7 +2,9 @@ import { expect, test } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, order, pending, resize, withBlanks } from '../employee';
-import { finish, toEntries } from '../entries';
+import { FOREIGN_PENSION_QUESTIONS } from '../../../engine/input/sections/foreignPensions';
+import { earlierAmounts, foreign, foreignRow, pensionPoints } from '../foreignPensions';
+import { controls, finish, toEntries } from '../entries';
 import { estimate } from '../estimate';
 import { fieldAt } from '../fields';
 import { isPaper, isPensionList, latestCopy, paperSignature, pensionControls, pensionSteps, prefixes, singleCopy } from '../pensions';
@@ -10,7 +12,7 @@ import { listSignature } from '../scope';
 import { isSlip, signature } from '../slips';
 import { files, fixture, reference } from './fixtures';
 
-const returns = files.filter(name => /^(pensions|seniors|app-pensions)\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(name));
+const returns = files.filter(name => /^foreign-pension\/0[1246]|^foreign-pension-tax\/0([1234]|5b)|^(pensions|seniors|app-pensions)\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(name));
 
 // Enter values through the actual page definitions. No fixture controls or prefilled Last checks.
 function typed(file: string) {
@@ -40,6 +42,12 @@ function typed(file: string) {
         s.slips[id][i] = signature(id);
       });
     }
+    if (id === 'foreignPensions') {
+      choose(s,id,true);
+      resize(s,(item as object[]).length,id);
+      enter(id + '.',item);
+      for (const path of Object.keys(v)) if (path.startsWith(id + '.') && path.endsWith('Conditions')) delete v[path];
+    }
     if (isPaper(id)) {
       choose(s,id,true);
       if (isPensionList(id)) resize(s,(item as object[]).length,id);
@@ -66,6 +74,15 @@ function typed(file: string) {
   }
   for (const id of ['t5Slips','t3Slips'] as const) for (const c of followUps(s,id))
     for (const text of c.statements ?? []) tick(d,c.path,text,true);
+  // As on screen, answer treaty questions after selecting every slip.
+  for (const id of ['t3Slips','t5Slips'] as const) {
+    (input[id] as {treatyExempt?:boolean}[]).forEach((row,i) => {
+      if (row.treatyExempt != null) v[id + '.' + i + '.treatyExempt'] = String(row.treatyExempt);
+    });
+  }
+  // Checking the pension itself can reveal a second set of tax statements.
+  for (const key of ['meetsConditions','taxConditions']) for (const c of followUps(s,'foreignPensions'))
+    if (c.path.endsWith(key)) for (const text of c.statements ?? []) tick(d,c.path,text,true);
   s.list = listSignature(s.chosen);
   for (const group of checks(s).flat()) answerNone(d,group.ids);
   s.checked = JSON.stringify(checks(s));
@@ -214,4 +231,129 @@ test('unknown CPP details give an editable stop and never supply an election', (
     expect(issues(s,'cppElection')[0]).toMatchObject({field:'cppElection.' + key,message:expect.stringContaining('CPT30')});
     expect(employeeResult(s)).toBeUndefined();
   }
+});
+
+const pensionFields = (s: ReturnType<typeof fresh>) => controls(withBlanks(s)).filter(c => c.page === foreign);
+const has = (s: ReturnType<typeof fresh>, field: string) => pensionFields(s).some(c => c.path === field);
+function confirm(s: ReturnType<typeof fresh>, path: string) {
+  const checklist = pensionFields(s).find(c => c.path === path)!;
+  for (const text of checklist.statements!) tick(s.draft,path,text,true);
+}
+
+test('a pension alone asks the pension and foreign scope questions, with no investment checklist', () => {
+  const s = byName('foreign-pension-tax/01');
+  expect(checks(s).flat(2).flatMap(g => g.ids)).toEqual(expect.arrayContaining(['pensionIncome','foreignIncomeTax','foreignPropertyReporting']));
+  expect(controls(withBlanks(s)).map(c => c.path)).not.toContain('foreignTaxConditions');
+  expect(controls(withBlanks(s)).map(c => c.path)).not.toContain('foreignIncomeConditions');
+});
+
+test('the only new treaty answers belong to the same country, even after an incomplete row', () => {
+  const s = byName('foreign-pension-tax/01');
+  resize(s,3,foreign);
+  const at = foreignRow(2);
+  const v = s.draft.values;
+  Object.assign(v,{[at + 'country']:'USA',[at + 'kind']:'other',[at + 'amount']:'725.00',[at + 'exemptAmount']:'0.00'});
+  confirm(s,at + 'meetsConditions');
+  expect(has(s,at + 'sourceExempt')).toBe(true);
+  expect(has(s,foreignRow(1) + 'sourceExempt')).toBe(false);
+  expect(has(s,at + 'eligibleTax')).toBe(false);
+  expect(employeeResult(s)).toBeUndefined();
+  v[at + 'country'] = 'GBR';
+  expect(has(s,at + 'sourceExempt')).toBe(false);
+  v[at + 'country'] = 'USA';
+  v[at + 'kind'] = 'socialSecurity';
+  expect(has(s,at + 'sourceExempt')).toBe(false);
+  expect(has(s,at + 'longTerm')).toBe(true);
+});
+
+test('one cent of confirmed pension tax asks both untaxed slips, a refund does not', () => {
+  const s = byName('foreign-pension-tax/01');
+  const v = s.draft.values;
+  for (const [id,key] of [['t3Slips','box25'],['t5Slips','box15']] as const) {
+    choose(s,id,true);
+    const at = id + '.0.';
+    Object.assign(v,{[at + key]:'350.00',[at + 'foreignCountry']:'USA',[at + 'hasOtherBoxesOrCodes']:'false',[at + 'joint']:'false'});
+    s.slips[id][0] = signature(id);
+  }
+  for (const [eligible,needed] of [['0.00',false],['0.01',true]] as const) {
+    v[foreignRow(0) + 'eligibleTax'] = eligible;
+    confirm(s,foreignRow(0) + 'taxConditions');
+    for (const id of ['t3Slips','t5Slips']) {
+      const path = id + '.0.treatyExempt';
+      expect(has(s,path)).toBe(needed);
+      expect(issues(s,foreign).some(p => p.field === path)).toBe(needed);
+      v[id + '.0.foreignCountry'] = 'GBR';
+      expect(has(s,path)).toBe(false);
+      v[id + '.0.foreignCountry'] = 'USA';
+    }
+  }
+});
+
+test('foreign money keeps zero, requires a decision, and blocks a hidden earlier amount', () => {
+  const s = byName('foreign-pension-tax/02');
+  const v = s.draft.values;
+  const at = foreignRow(0);
+  const key = at + 'eligibleTax';
+  for (const value of ['', 'unsure','1502.00']) {
+    v[key] = value;
+    expect(issues(s,foreign).some(p => p.field === key),value).toBe(true);
+    expect(employeeResult(s)).toBeUndefined();
+  }
+  v[key] = '0.00';
+  confirm(s,at + 'taxConditions');
+  expect(issues(s,foreign)).toEqual([]);
+  for (const [name,value] of [['sourceExempt','true'],['taxPaid','0.00'],['kind','socialSecurity'],['exemptAmount',v[at + 'amount']!]] as const) {
+    const original = v[at + name]!;
+    v[at + name] = value;
+    expect(earlierAmounts(s.draft,pensionFields(s))).toContain(key);
+    expect(issues(s,foreign)[0]?.message).toMatch(/Clear the earlier/);
+    expect(employeeResult(s)).toBeUndefined();
+    v[at + name] = original;
+    expect(v[key]).toBe('0.00');
+  }
+});
+
+test('a full exemption, source exemption, Social Security and uncertainty use the live branches', () => {
+  const s = byName('foreign-pension-tax/01');
+  const v = s.draft.values;
+  const at = foreignRow(0);
+  delete v[at + 'eligibleTax'];
+  v[at + 'sourceExempt'] = 'true';
+  expect(has(s,at + 'eligibleTax')).toBe(false);
+  expect(has(s,at + 'taxConditions')).toBe(true);
+  v[at + 'exemptAmount'] = v[at + 'amount']!;
+  expect(has(s,at + 'sourceExempt')).toBe(false);
+  expect(has(s,at + 'taxConditions')).toBe(false);
+  v[at + 'exemptAmount'] = 'unsure';
+  expect(issues(s,foreign).some(p => p.field === at + 'exemptAmount')).toBe(true);
+  const us = byName('foreign-pension/01');
+  us.draft.values[at + 'taxPaid'] = '7.00';
+  expect(has(us,at + 'longTerm')).toBe(true);
+  expect(has(us,at + 'eligibleTax')).toBe(false);
+  expect(has(us,at + 'sourceExempt')).toBe(false);
+  expect(has(us,at + 'taxConditions')).toBe(true);
+  us.draft.values[at + 'longTerm'] = 'unsure';
+  expect(issues(us,foreign).some(p => p.field === at + 'longTerm')).toBe(true);
+});
+
+test('the pension checklist preserves every live word and separates help from the assertions', () => {
+  const prompt = FOREIGN_PENSION_QUESTIONS.meetsConditions;
+  const parts = pensionPoints(prompt);
+  expect(parts.map(p => p.text)).toHaveLength(5);
+  expect(parts.filter(p => p.note).map(p => p.note)).toEqual(['A regular survivor pension counts.',
+    'If I left the tax box blank or entered zero, there was none.']);
+  expect(parts.flatMap(p => [p.text,p.note]).filter(Boolean).join(' ')).toBe(prompt.split('\n- ').slice(1).join(' '));
+});
+
+test('removing an earlier pension only moves the surviving pension’s own confirmations', () => {
+  const s = byName('foreign-pension-tax/01');
+  resize(s,2,foreign);
+  const at = foreignRow(1);
+  Object.assign(s.draft.values,{[at + 'country']:'USA',[at + 'kind']:'socialSecurity',[at + 'amount']:'7600.00',[at + 'longTerm']:'false'});
+  confirm(s,at + 'meetsConditions');
+  resize(s,1,foreign,0);
+  expect(has(s,foreignRow(0) + 'longTerm')).toBe(true);
+  expect(s.draft.values[foreignRow(0) + 'amount']).toBe('7600.00');
+  expect(Object.keys(s.draft.ticks)).toEqual([foreignRow(0) + 'meetsConditions']);
+  expect(issues(s,foreign)).toEqual([]);
 });

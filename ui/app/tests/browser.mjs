@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { enterPensions, pensionReview, pensionCases, pensionTopics } from './pension-browser.mjs';
+import { enterPensions, reviewForeign, pensionReview, pensionCases, pensionTopics } from './pension-browser.mjs';
 import { launch } from './chrome.mjs';
 
 const url = new URL('../dist/BrightTax.html', import.meta.url).href;
@@ -182,6 +182,7 @@ async function run(file, width, stop = false) {
       await next();
     }
     await enterPensions(page,input,controls(page,keyboard));
+    if (file.startsWith('foreign-pension-tax/01-')) await reviewForeign(page,input,controls(page));
     if (input.rrsp) {
       const chosen = input.rrsp.amountToDeduct != null;
       await activate(page.locator('[name=deduction][value=' + (chosen ? 'amount':'maximum') + ']'));

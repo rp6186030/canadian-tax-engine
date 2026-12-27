@@ -1,3 +1,4 @@
+import { foreign, foreignControls } from './foreignPensions';
 import { isPension, pensionControls, type PensionStep } from './pensions';
 import type { Control, Draft, Form } from './answers';
 import { fieldAt } from './fields';
@@ -49,6 +50,7 @@ export function formFor(draft: Draft, additional: Form = []): Control[] {
     // The engine also accepts CPP elections from a business. Those test
     // returns supply the fields explicitly without a T4.
     const defined: Control[] = isSlip(id) ? slipControls(draft, id)
+      : id === foreign ? (additional.length ? additional.filter(c => c.path.split('.')[0] === id) : foreignControls(draft))
       : isPension(id) ? pensionControls(draft,id,additional.length > 0)
       : Object.keys(rrsp).map(key => ({ path: 'rrsp.' + key }));
     const supplied = new Map(additional.filter(c => c.path.split('.')[0] === id).map(c => [c.path, c]));

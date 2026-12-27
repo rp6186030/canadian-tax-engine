@@ -113,3 +113,52 @@ same complete lists of exceptions and examples.
 - RRSP and award conditions — “Are all the points that apply to you true? If unsure, answer No.”
 - Private pension income — “Check your private pensions, lump sums, RRIFs and annuities. Does any point below apply? If unsure, answer Yes.”
 - Spousal plan income — “Check both people’s withdrawals, even without a slip. Does any point below apply? If unsure, answer Yes.”
+
+## Foreign pensions · #264 P2
+
+The [2025 pension guide](../../docs/foreign-pension-2025.md) records the
+CRA links, forms, dates, tax limits and open questions. I used the live
+question reader and the pension, tax and investment helpers from the
+engine on December 26, 2026. No additional tax lookup or rate is needed
+in the app. Enter each payment group once, in Canadian dollars. Leave
+a blank tax-paid amount distinct from a printed zero. The pension
+confirmation covers the blank. An empty exemption or credit amount is
+incomplete. Only an explicit Unsure passes an unknown amount for a live
+question. The engine explains why it cannot give a number.
+
+The page uses the active T3 and T5 entries and readable pension rows.
+An incomplete earlier pension keeps its place. It cannot take another
+pension’s questions. The last investment page still owns any treaty
+question it already asked. New same-country T3 or T5 questions appear on
+the pension page. A pension alone adds no investment checklist. A change
+that hides a typed exemption or eligible tax, including a typed zero, shows
+the earlier entry. The person can restore the question or clear the amount.
+The estimate waits for that decision.
+
+### Answer dependencies for the shared table
+
+These are the facts behind each answer. A question appearing or disappearing
+is a separate matter. Keep other pensions independent, except for the
+country and U.S. history checks below. The table is awaiting integration.
+
+| Answer or tick | Facts to check again |
+| --- | --- |
+| Country, kind, gross and tax paid | Each amount belongs only to its own pension and year. Keep what the person typed across edits. Confirm the payer, pension kind, currency and payment dates again when replacing a pension. |
+| Regular pension statement | The payer, pension kind and payments included in the gross, including survivor payments, transfers and U.S. plan type. |
+| Tax paid statement | The payments in the gross and the tax-paid box, including a change between blank and zero. |
+| Transfer and excluded U.S. plan statements | This pension’s country, type, payment and destination. |
+| U.S. Social Security history | All U.S. Social Security entries, the payer and kind, Canadian residence and survivor history. One confirmed rule must apply across the entries. |
+| Tax-free in Canada | Country, pension kind, gross and treaty. Preserve the typed number when unavailable and require the person to resolve it. |
+| Paying-country exemption | Payer, kind, gross and Canadian exemption, treaty and tax paid. Also review changes to the set of taxed sources for this country. |
+| Tax that counts | Same pension and taxable part, gross, tax paid, source exemption, final assessment, refund or refundable tax and treaty ceiling. A typed amount can never substitute for the tax confirmation. |
+| Tax statements | Payer, kind, gross, tax paid, U.S. history or Canadian exemption, source exemption and eligible tax. Recheck government level, treaty limits, payment groups, deductions and sales in the country as the live statements require. |
+| T3 or T5 treaty answer | Slip owner, source country, income and tax (T3 25, foreign gains and 34, T5 15 and 16), and the set of confirmed eligible taxes for that country. A refunded pension with no eligible tax cannot bring in a new country. |
+| Investment confirmations | Keep them on the investment page. Recheck affected country, ownership, income, gains, tax, deductions and exemption facts. Do not clear an unrelated pension because a T5 changed. |
+| pensionIncome and foreignIncomeTax | The full set of foreign payments, including missed payments, transfers, U.S. plans, other income, foreign tax, treaty amounts and deductions. Also recheck the domestic pension facts above. |
+| foreignPropertyReporting | Ownership and cost of specified property, including a foreign account. Receiving a pension by itself does not determine that answer. Ask it directly. |
+
+For future wording review, the tax help could open with “Use your final
+foreign assessment and proof of payment. If withholding was final, use the
+pension slip.” The history question could open with “Did you or your late
+partner meet either rule below?” Keep the complete rules and example below
+each. The app displays the full live wording.
