@@ -44,7 +44,8 @@ const care = ['childCare.selected','childCare.expenses','childCare.hasOther','de
   'dependentChildren.count','dependentChildren.*.careGroup'];
 // Recheck income comparisons on the inputs that can change the two
 // returns. A tax-withheld box or report code never changes that comparison.
-export const incomes = ['partner.netIncome','supportPayments.selected','supportPayments.direction',
+export const incomes = ['disabilitySupports.selected','disabilitySupports.paid','disabilitySupports.reimbursed',
+  'disabilitySupports.schoolWeeks','partner.netIncome','supportPayments.selected','supportPayments.direction',
   'supportPayments.received.total','supportPayments.received.childSupport','supportPayments.paid.total','supportPayments.paid.childSupport', ...work,...interest,...dividends,...gains,
   ...t4('16','16A','20','26','28.cppQpp','44','66','67','77','87'),
   ...boxes('t4eSlips','7','14','15','17','20','33','37'),...plans,

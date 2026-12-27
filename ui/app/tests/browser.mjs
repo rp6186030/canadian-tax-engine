@@ -119,9 +119,9 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     }
   }
   const family = !!input.partner && !!input.dependentChildren?.length;
-  if (/^app-family\/(09|10)-/.test(file))
+  if (/^(app-family\/(09|10)|disability-supports\/(01|05))-/.test(file))
     input.medicalExpenses={expenses:'0.00',attendantOrFacilityCare:false,wageLossPlanIncome:false,meetsConditions:true};
-  const claims = ['partner','dependentChildren','partnerTransfers','supportPayments','childCare','donations','medicalExpenses','otherDependants','tuition','studentLoanInterest','canadaWorkersBenefit','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
+  const claims = ['partner','dependentChildren','partnerTransfers','supportPayments','childCare','donations','medicalExpenses','otherDependants','disabilityAmount','tuition','disabilitySupports','studentLoanInterest','canadaWorkersBenefit','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
     k === 'dependentChildren' && input[k]?.length || k === 'partnerTransfers' && family);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
@@ -426,7 +426,28 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
           if (child.disabilityTaxCredit) await select(at+'disabilityTaxCredit',child.disabilityTaxCredit);
           if (child.birthdayOnFirst) await select(at+'birthdayOnFirst',child.birthdayOnFirst);
         }
+      } else if (id === 'disabilityAmount') {
+        assert.match(await page.locator('main').innerText(),/Still waiting for a decision/);
+        assert.equal(await page.locator('[name^="disabilityAmount.meetsConditions-"]').count(),2);
+        await agree('disabilityAmount.meetsConditions');
+      } else if (id === 'disabilitySupports') {
+        assert.match(await page.locator('main').innerText(),/Each dollar can go on Form T929/);
+        for (const key of ['paid','reimbursed','schoolWeeks']) await type(id+'.'+key,data[key]);
+        await radio(id+'.otherEarnedIncome',data.otherEarnedIncome);
+        assert.equal(await page.locator('[name^="disabilitySupports.meetsConditions-"]').count(),5);
+        await agree(id+'.meetsConditions');
+        if (file.startsWith('app-disability/01')) {
+          await page.locator('main[aria-busy=false]').waitFor();
+          await page.reload();
+          await go('start');
+          assert.ok(await field(id+'.meetsConditions-4').isChecked());
+          await field(id+'.paid').fill('');
+          assert.ok(!await field(id+'.meetsConditions-4').isChecked());
+          await type(id+'.paid',data.paid);
+          await agree(id+'.meetsConditions');
+        }
       } else if (id === 'medicalExpenses') {
+        if (input.disabilitySupports) assert.match(await page.locator('main').innerText(),/refundable medical expense supplement also counts/);
         const checkPremiums = file === 'app-claims/01-employee-claims';
         await type('medicalExpenses.expenses',checkPremiums ? '1' : data.expenses);
         await radio('medicalExpenses.forOthers',!!input.otherDependants?.some(p=>Number(p.medicalExpenses)));
@@ -1367,6 +1388,21 @@ async function corrections() {
 
 try {
   const cases = [
+    ['app-disability/01-work-supports-disability-and-medical',390],
+    ['app-disability/02-supported-wages-disability-and-rc210',768],
+    ['disability/01-complete-adult',1280],
+    ['disability/02-no-claim',390],
+    ['disability/03-low-tax-cutoff',768],
+    ['disability/04-no-tax',1280],
+    ['disability/05-turns-eighteen-december',390],
+    ['disability/06-minimum-tax-owed',768],
+    ['disability-supports/01-job-coach-and-equipment',1280],
+    ['disability-supports/02-full-time-student',390],
+    ['disability-supports/04-medical-and-workers-benefit',768],
+    ['disability-supports/05-student-ei-repayment',1280],
+    ['disability-supports/06-attendant-care-and-disability-amount',390],
+    ['rdsp-income/05-partner-amount-and-benefits',768],
+
     ['app-family/08-couple-child-disability',390],
     ['app-family/09-single-infirm-parent',768],
     ['app-family/10-child-and-adult-disability-transfers',1280],

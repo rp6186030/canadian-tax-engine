@@ -463,6 +463,10 @@ async function handle(action: string) {
       choose(s,'otherDependants',true);
       result=undefined;
       return go('pick');
+    case 'no-disability':
+      choose(s,'disabilityAmount',false);
+      result=undefined;
+      return go('pick');
     case 'add-medical':
       choose(s,'medicalExpenses',true);
       result = undefined;

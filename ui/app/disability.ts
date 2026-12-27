@@ -1,0 +1,36 @@
+import { DISABILITY_CONDITIONS_QUESTION } from '../../engine/input/sections/disabilityAmount';
+import { DISABILITY_SUPPORTS_QUESTIONS as supports } from '../../engine/input/sections/disabilitySupports';
+import type { Draft } from './answers';
+import type { ClaimField } from './claims';
+import { dollars } from './dollars';
+
+// Keep the qualifications beside their short statements. The whole engine
+// question, including the care exceptions, is part of the stored evidence.
+const [opening, renewal, medical, ...exceptions] = DISABILITY_CONDITIONS_QUESTION.split(/ (?=If you were eligible|Neither you|A claim limited)/);
+const [condition, options] = medical!.split(': ');
+export const approvalHelp = renewal!;
+export const careOptions = [options!, ...exceptions];
+export function amountFields(): ClaimField[] {
+  return [{path:'disabilityAmount.meetsConditions',prompt:'Your disability amount · lines 31600 and 58440',
+    statements:[opening!.replace('Answer yes only if all of this is true. ',''),condition+'.']}];
+}
+
+export const once = 'Each dollar can go on Form T929 or on a medical claim, never both. BrightTax does not choose for you.';
+export const medicalHelp = 'The refundable medical expense supplement also counts disability supports, so answer the wage-loss question in Medical expenses and enter 0.00 on line 33099 if you have no medical claim.';
+export function needsMedical(d: Draft) {
+  return d.selected.includes('t4Slips') && !d.selected.includes('medicalExpenses') &&
+    Array.from({length:d.counts.t4Slips ?? 0},(_,i)=>dollars(d.values['t4Slips.'+i+'.box14'] ?? ''))
+      .some(pay=>pay && pay!=='0.00');
+}
+
+export function supportCosts(): ClaimField[] {
+  // The indented purposes are alternatives under a single statement.
+  const [prompt,...statements] = supports.meetsConditions.split('\n- ');
+  return [
+    {path:'disabilitySupports.paid',label:'Your cost before reimbursements · T929 column 2',prompt:supports.paid},
+    {path:'disabilitySupports.reimbursed',label:'Non-taxable help received or owed to you or anyone else · column 3 (0.00 if none)',prompt:supports.reimbursed},
+    {path:'disabilitySupports.schoolWeeks',label:'Weeks you attended school in 2025 (0 if none)',prompt:supports.schoolWeeks},
+    {path:'disabilitySupports.otherEarnedIncome',prompt:supports.otherEarnedIncome},
+    {path:'disabilitySupports.meetsConditions',prompt:prompt!,statements},
+  ];
+}

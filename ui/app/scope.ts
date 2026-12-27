@@ -10,7 +10,8 @@ import { help, names, split } from './topic-help';
 import review from './scope-review.json';
 
 export const residence = 'livedOutsideSaskatchewanAtEndOf2024';
-export const categories = { ...groups, 'Other income, claims and special taxes': { ...topics, ...split } };
+const {disabilityAmount,...health} = groups.Health;
+export const categories = { ...groups, Health:{disabilityAmount,...health}, 'Other income, claims and special taxes': { ...topics, ...split } };
 export const titles: Record<string, string> = Object.assign({}, ...Object.values(categories));
 for (const [id, title] of Object.entries(names)) if (Object.hasOwn(titles, id)) titles[id] = title;
 export const topicText = (id: string) => titles[id] + (help[id] ? ' — ' + help[id] : '');
@@ -45,7 +46,7 @@ const also: Record<string, string> = {
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
   sharedDividends: 't3Slips t5Slips',
   partnerSocialAssistance: 'partner', partnerInvestments: 'partner', partnerReceipts: 'partner',
-  partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+medicalExpenses partnerTransfers partner+canadaWorkersBenefit',
+  partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+disabilitySupports partner+medicalExpenses partnerTransfers partner+canadaWorkersBenefit',
   childAmountExceptions: 'dependentChildren', partnerTransferChildren:'partnerTransfers',
 };
 const routing = [...sections.flatMap(group => {

@@ -1,3 +1,5 @@
+import { approvalHelp, careOptions, once, medicalHelp, needsMedical } from './disability';
+import { DISABILITY_SUPPORTS_HELP, DISABILITY_SUPPORTS_URL } from '../../engine/input/sections/disabilitySupports';
 import { careTransfers, ownCare } from './employee';
 import { approval, noReturn, otherHelp } from './dependants';
 import { CHILD_CARE_QUESTIONS } from '../../engine/input/sections/childCare';
@@ -202,6 +204,10 @@ function statements(s: Employee, c: Omit<ClaimField,'page'>) {
   const answer = s.draft.values[c.path];
   const benefit = /^benefits\.(ccb|cgeb|stable|cgebPartner)$/.test(c.path);
   const items: HTMLElement[] = c.statements!.map((text,i) => tick(c.path + '-' + i, text, !!s.draft.ticks[c.path]?.[text]));
+  if (c.path==='disabilityAmount.meetsConditions') {
+    items.splice(1,0,details('When is an earlier approval still valid?',p(approvalHelp)));
+    items.push(details('Which attendant or facility care claims rule it out?',...careOptions.map(text=>p(text))));
+  }
   if (c.path === 'medicalExpenses.meetsConditions') {
     items.splice(6,2,details('CRA help · Meals, travel and accommodation · check both statements',items[6]!,items[7]!));
     items.splice(5,0,h2('Records and supporting documents'));
@@ -247,7 +253,16 @@ export function claimPage(s: Employee, id: Claim) {
     donations: [p('Enter only the eligible amounts you choose to claim this year. Your T4 box 46 gifts are already included.'),
       ...payrollGifts(d).flatMap((amount,i) => amount ? [p('T4 slip '+(i+1)+' · box 46 · '+amount+' · already included','notice')] : []),
       p(DONATIONS_CARRYFORWARD_WARNING)],
-    medicalExpenses: [p('Choose 12 months in a row ending in 2025. Check each receipt, then enter one total. Keep private details off this page.'),
+    disabilityAmount: [
+      p('A CPP disability pension, workers’ compensation or a doctor’s note does not count as CRA approval of Form T2201.'),
+      p('Still waiting for a decision? Leave this claim out for now. You can add it later if the CRA approves it for 2025.'),
+      btn('Continue without this claim','no-disability','outline'),
+      p('If a partner or supporting relative claims your unused amount, they enter it on their own return.')],
+    disabilitySupports: [p(once),
+      ...(needsMedical(d) ? [p(medicalHelp,'notice'),btn('Add Medical expenses','add-medical','outline')] : []),
+      details('Eligible costs and documents',...DISABILITY_SUPPORTS_HELP.split('\n').map(line=>p(line))),
+      el('a',{href:officialURL(DISABILITY_SUPPORTS_URL),target:'_blank',rel:'noopener noreferrer'},'CRA disability supports list (opens canada.ca)')],
+    medicalExpenses: [...(d.selected.includes('disabilitySupports') ? [p(once),p(medicalHelp)] : []),p('Choose 12 months in a row ending in 2025. Check each receipt, then enter one total. Keep private details off this page.'),
       el('a', { href: officialURL(MEDICAL_ELIGIBLE_EXPENSES_URL), target: '_blank', rel: 'noopener noreferrer' },
         'CRA list of eligible expenses and records (opens canada.ca)'),
       ...premiums(d,true).map(({slip, amount}) => p('T4 slip ' + slip + ' · eligible portion of box 85 · ' + amount + '. Include these premiums once in the total below. BrightTax does not add them.', 'notice'))],
@@ -314,7 +329,7 @@ export function claimPage(s: Employee, id: Claim) {
         'Canada Child Benefit with a non-resident partner · CTB9 (opens canada.ca)'))];
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
       c.prompt && c.prompt !== c.label && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
-    if (!c.choices && ['childCare','supportPayments','canadaWorkersBenefit'].includes(id))
+    if (!c.choices && ['disabilitySupports','childCare','supportPayments','canadaWorkersBenefit'].includes(id))
       return [fullQuestion(path,c.prompt!,v[path])];
     return [question(path,c.prompt!,v[path],c.choices,c.labels ?? (path === claimant ? claimantOptions : path.endsWith('.claim') ? childClaims : undefined))];
   }

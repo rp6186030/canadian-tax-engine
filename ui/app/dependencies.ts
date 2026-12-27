@@ -47,6 +47,14 @@ export const dependencies: Record<string, readonly string[]> = {
   'donations.unitedNationsAndForeignCharities':nothing, 'donations.ecologicalAndCultural':nothing,
   'donations.ecologicalFeb2014To2015':nothing,
   'donations.confirm':['donations.*',...payroll,'t4Slips.*.box46'],
+  'disabilityAmount.meetsConditions':['disabilityAmount.selected','birthYear','medicalExpenses.selected',
+    'medicalExpenses.attendantOrFacilityCare','medicalExpenses.expenses','otherDependants.selected','otherDependants.count','otherDependants.*.medicalClaim','otherDependants.*.medicalExpenses'],
+  'disabilitySupports.paid':nothing,'disabilitySupports.reimbursed':nothing,'disabilitySupports.schoolWeeks':nothing,
+  'disabilitySupports.otherEarnedIncome':['disabilitySupports.selected','t4eSlips.selected','t4eSlips.count','t4eSlips.*.box17','t4eSlips.*.box33'],
+  'disabilitySupports.meetsConditions':['disabilitySupports.selected','disabilitySupports.paid','disabilitySupports.reimbursed',
+    'disabilitySupports.schoolWeeks',...work,'tuition.selected','tuition.monthsPartTime','tuition.monthsFullTime',
+    'medicalExpenses.selected','medicalExpenses.expenses','medicalExpenses.attendantOrFacilityCare',
+    'otherDependants.selected','otherDependants.count','otherDependants.*.medicalClaim','otherDependants.*.medicalExpenses'],
   'medicalExpenses.expenses':nothing,
   'medicalExpenses.forOthers':['medicalExpenses.expenses','medicalExpenses.selected'],
   'medicalExpenses.attendantOrFacilityCare':['medicalExpenses.expenses','medicalExpenses.selected'],
@@ -219,7 +227,8 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;
         if (!sources.some(src => matches(src.includes('#') ? src.replace('#',String(i)) : src,change))) continue;
         if (change === 'birthYear' && before && validYear(before.year)) {
-          const boundary = path === 'canadaWorkersBenefit.meetsConditions' ? workersYear :
+          const boundary = path === 'disabilityAmount.meetsConditions' ? 2025-ADULT_AGE :
+            path === 'canadaWorkersBenefit.meetsConditions' ? workersYear :
             id === 'tuitionEligibilityUncertain' ? occupationalYear : id === 'partnerPlanContributions' ? turningSeventyOne :
             ['minorT5Dividends','interestFromPrivateDebtor','familyTransferInterest','capitalGainsSplitIncome','splitIncome'].includes(id) ? 2025-ADULT_AGE : undefined;
           // Turning 71 also changes early-next-year contributions.

@@ -1,3 +1,5 @@
+import { DISABILITY_CONDITIONS_QUESTION } from '../../engine/input/sections/disabilityAmount';
+import { DISABILITY_SUPPORTS_HELP } from '../../engine/input/sections/disabilitySupports';
 import { inlineTopic } from './working-family';
 import { premiums } from './claims';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
@@ -88,6 +90,9 @@ export function answerNone(draft: Draft, shown: readonly QuestionId[]) {
 
 // A shared confirmation belongs to the claimant or row selected at review time.
 export function subject(draft: Draft, path: string): string {
+  if (path === 'disabilityAmount.meetsConditions') return DISABILITY_CONDITIONS_QUESTION;
+  if (path === 'disabilitySupports.meetsConditions') return JSON.stringify([DISABILITY_SUPPORTS_HELP,
+    draft.values['disabilitySupports.paid'], draft.values['disabilitySupports.reimbursed'], draft.values['disabilitySupports.schoolWeeks']]);
   if (path === 'partner.meetsConditions') return JSON.stringify([path,
     draft.values.maritalStatus,draft.values['partner.netIncome'],draft.values['partner.caregiver']]);
   if (path === 'medicalExpenses.meetsConditions') return JSON.stringify([path, draft.values['medicalExpenses.expenses'], premiums(draft,true)]);

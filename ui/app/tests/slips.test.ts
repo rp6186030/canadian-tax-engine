@@ -40,7 +40,7 @@ test('all five raw shapes have reviewed fields, with only the documented compani
 function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
   const input = reference(file) as Record<string, unknown>;
   variant?.(input);
-  if (/^app-family\/(09|10)-/.test(file))
+  if (/^(app-family\/(09|10)|disability-supports\/(01|05))-/.test(file))
     input.medicalExpenses={expenses:'0.00',attendantOrFacilityCare:false,wageLossPlanIncome:false,meetsConditions:true};
   const s = fresh();
   const d = s.draft;
@@ -176,7 +176,7 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
         if (c.statements) for (const text of c.statements) tick(d,c.path,text,!!value);
         else d.values[c.path] = String(value);
       }
-      if (id !== 'medicalExpenses') d.values[id + '.confirm'] = claimSignature(d,id);
+      if (id==='donations' || id==='tuition') d.values[id + '.confirm'] = claimSignature(d,id);
     }
   }
   for (const id of ['dependentChildren','otherDependants'] as const) if (d.selected.includes(id))
@@ -207,6 +207,20 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
 }
 
 test.each([
+  'app-disability/01-work-supports-disability-and-medical',
+  'app-disability/02-supported-wages-disability-and-rc210',
+  'disability/01-complete-adult',
+  'disability/02-no-claim',
+  'disability/03-low-tax-cutoff',
+  'disability/04-no-tax',
+  'disability/05-turns-eighteen-december',
+  'disability/06-minimum-tax-owed',
+  'disability-supports/01-job-coach-and-equipment',
+  'disability-supports/02-full-time-student',
+  'disability-supports/04-medical-and-workers-benefit',
+  'disability-supports/05-student-ei-repayment',
+  'disability-supports/06-attendant-care-and-disability-amount',
+  'rdsp-income/05-partner-amount-and-benefits',
   'app-family/08-couple-child-disability',
   'app-family/09-single-infirm-parent',
   'app-family/10-child-and-adult-disability-transfers',
@@ -283,7 +297,7 @@ test.each([
   // question instructs No in that case. Compare all other inputs and outputs.
   if (direct.status === 'supported' && direct.input.partner?.claimPartnerAmount === false && direct.input.partner.meetsConditions) {
     expect(checkInput(parsed.entries)).toStrictEqual(checkInput({ ...original, partner: { ...(original.partner as object), meetsConditions:false }}));
-  } else if (/^app-family\/(09|10)-/.test(file)) {
+  } else if (/^(app-family\/(09|10)|disability-supports\/(01|05))-/.test(file)) {
     expect(checkInput(parsed.entries)).toStrictEqual(checkInput({...original,medicalExpenses:{
       expenses:'0.00',attendantOrFacilityCare:false,wageLossPlanIncome:false,meetsConditions:true}}));
   } else if (['adult-dependants/02','adult-dependants/03','adult-dependants/04','infirm-adults/03','infirm-adults/04'].some(k=>file.startsWith(k))) {

@@ -1,3 +1,4 @@
+import { amountFields, supportCosts } from './disability';
 import { dependantFields, projectDependants } from './dependants';
 import { supportFields, careFields, workerFields, projectWorkers, projectCare } from './working-family';
 import { benefitFields, childFields, childChoice, coupled, partnerFields, transferFields } from './family';
@@ -13,8 +14,10 @@ import type { Control, Draft } from './answers';
 export const claims = {
   partner: 'Your partner', dependentChildren: 'Dependent children', partnerTransfers: 'Transfers from your partner',
   supportPayments:'Support payments', childCare:'Child care · Form T778',
-  donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', otherDependants:'Other dependants', tuition: 'Tuition and Canada training credit',
-  studentLoanInterest: 'Student loan interest', canadaWorkersBenefit:'Canada workers benefit · Schedule 6 and RC210', benefits: 'Child and groceries benefits',
+  donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', otherDependants:'Other dependants',
+  disabilityAmount:'Disability amount for yourself',
+  tuition: 'Tuition and Canada training credit',
+  disabilitySupports:'Disability supports · Form T929', studentLoanInterest: 'Student loan interest', canadaWorkersBenefit:'Canada workers benefit · Schedule 6 and RC210', benefits: 'Child and groceries benefits',
 };
 export type Claim = keyof typeof claims;
 export const isClaim = (id: string): id is Claim => Object.hasOwn(claims, id);
@@ -58,6 +61,8 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
       box('ecologicalFeb2014To2015', '2015 ecological gifts already in that total', ECOLOGICAL_FEB_2014_TO_2015_QUESTION, true, true),
       confirm,
     ];
+    case 'disabilityAmount': return amountFields();
+    case 'disabilitySupports': return supportCosts();
     case 'medicalExpenses': {
       const [heading, ...statements] = MEDICAL_CONDITIONS_QUESTION.split('\n').map(line => line.slice(2));
       for (const { slip } of premiums(d, true))
