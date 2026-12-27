@@ -14,7 +14,7 @@ export function localDraft(getStore: () => Store, lock?: Lock) {
   return localCopy(getStore, validDraft, lock);
 }
 
-export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T, lock?: Lock, upgrade?: (raw: unknown) => T | undefined, tab?: () => Store) {
+export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T, lock?: Lock, upgrade?: (raw: unknown) => T | undefined, tab?: () => Store, onClear?: () => void) {
   // While another tab holds the Web Lock, keep the newest edit in this
   // tab only. Replay it solely against the exact copy that it edited.
   const pending = storageKey + '.pending';
@@ -34,6 +34,17 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
   }
   // undefined means no verified read. null means a verified empty store.
   let previous: string | null | undefined;
+  // Another tab cleared the return. A same-revision save is an
+  // ordinary conflict and must leave this tab's work intact.
+  function checkClear() {
+    let current: string;
+    try { current = readRevision(getStore()); } catch { return; }
+    if (current === revision) return;
+    revision = current;
+    previous = latest = null;
+    backup(null);
+    onClear?.();
+  }
   function load() {
     previous = undefined;
     try {
@@ -68,7 +79,11 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
     function change() {
       const store = getStore();
       const current = readRevision(store);
-      if (!explicit && (queuedRevision !== current || previous === undefined || store.getItem(storageKey) !== previous)) {
+      if (!explicit && queuedRevision !== current) {
+        checkClear();
+        return false;
+      }
+      if (!explicit && (previous === undefined || store.getItem(storageKey) !== previous)) {
         previous = undefined;
         return false;
       }
@@ -108,5 +123,5 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
     backup(null);
     return replace(null, explicit);
   }
-  return { load, save, clear, protectedWrite: () => protectedWrite };
+  return { load, save, clear, checkClear, protectedWrite: () => protectedWrite };
 }

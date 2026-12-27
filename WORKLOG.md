@@ -2698,3 +2698,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Made a clear advance the shared revision so an older backup or queued write cannot restore a return. Corrected both spousal withdrawal stops and their checklist.
 - Tested: Passed npm test (6,907), app build, Chrome and 99 of 99 mutations. Covered two clears, a queued writer, reload across tabs, a new return, previous drafts without a revision and both spousal stops at zero, one cent and $2,500.
 - Left or unclear: Independent review of these two fixes. Spousal withdrawals with a current partner still stop.
+
+### 2026-12-26 21:02 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Discarded the stale tab backup, pending writes, screen and result when another tab clears. An ordinary same-revision conflict preserves the pending copy.
+- Tested: 6,908 tests passed with three Vitest workers, app build and Chrome passed. Verified both stores with a background tab, a refused queued edit and a missed event before focus. The four isolated storage mutations were caught.
+- Left or unclear: Independent recheck of the cross-tab clear.

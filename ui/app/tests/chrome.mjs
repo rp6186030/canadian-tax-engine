@@ -128,6 +128,8 @@ export function launch(profile, url, errors) {
     }
     return {
       locator, evaluate, key, type,
+      realFocus: () => call('Emulation.setFocusEmulationEnabled',{enabled:false}),
+      foreground: () => call('Page.bringToFront'),
       reload: () => navigate('Page.reload'),
       async goBack() {
         const { currentIndex, entries } = await call('Page.getNavigationHistory');

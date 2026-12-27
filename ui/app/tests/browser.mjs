@@ -1044,13 +1044,49 @@ async function device() {
     await go('start');
     await type('first','Second');
     await settled(page);
+    await waiting.realFocus();
+    await page.foreground();
+    assert.equal(await waiting.evaluate(()=>document.hidden),true);
     await go('clear');
     await go('erase');
     await page.locator('[data-go=start]').waitFor();
+    const empty = async (tab, revision) => {
+      await tab.locator('[data-go=start]').waitFor();
+      assert.match(await tab.locator('main').innerText(), /Get started/);
+      assert.deepEqual(await tab.evaluate(()=>[Object.entries(localStorage),Object.entries(sessionStorage)]),
+        [[['brighttax.app.2025.v1.revision',String(revision)]],[]]);
+    };
+    await empty(page,2);
+    await empty(waiting,2); // Even before reload, the other tab has no backup.
     await waiting.reload();
-    assert.match(await waiting.locator('main').innerText(), /Get started/);
-    assert.equal(await saved(waiting),null);
-    assert.equal(await waiting.evaluate(()=>sessionStorage.getItem('brighttax.app.2025.v1.pending')),null);
+    await empty(waiting,2);
+    // Block normal storage notifications to exercise the writer's own
+    // revision check, then the return-to-tab check without a pending write.
+    await waiting.addInitScript(()=>{
+      addEventListener('storage',e=>e.stopImmediatePropagation(),true);
+    });
+    await waiting.reload();
+    await go('start');
+    await settled(page);
+    for (const revision of [3,4]) {
+      await waiting.reload();
+      await controls(waiting).go('start');
+      await settled(waiting);
+      await hold(page);
+      await go('clear');
+      await go('erase');
+      await controls(waiting).type('first','Example');
+      assert.match(await waiting.evaluate(()=>sessionStorage.getItem('brighttax.app.2025.v1.pending')), /Example/);
+      if (revision===4) await waiting.reload();
+      await page.evaluate(()=>window.releaseTestLock());
+      await empty(page,revision);
+      if (revision===4) {
+        assert.match(await waiting.evaluate(()=>sessionStorage.getItem('brighttax.app.2025.v1.pending')), /Example/);
+        await waiting.foreground();
+      }
+      await empty(waiting,revision);
+      if (revision===3) { await go('start'); await settled(page); }
+    }
     await waiting.close();
     for (const hash of ['434fa642','98924dc8']) {
       const old = readFileSync(new URL('./drafts/'+hash+'.json',import.meta.url),'utf8').trim();
