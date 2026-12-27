@@ -408,7 +408,7 @@ const sections = {
     hasOtherBoxesOrCodes: 'boolean',
   }),
   t4aOas: { ...boxes('money', 'box18 box20 box21 box22 box23') },
-  t4aP: { ...boxes('money', 'box14 box15 box16 box18 box19 box20 box22') },
+  t4aP: { ...boxes('money', 'box14 box15 box16 box18 box19 box20 box22'), box21: 'number' },
   t4aSlips: repeat({
     ...boxes('money', 'box016 box018 box020 box022 box024 box028 box042 box048 box105 box116 box124 box130 box131'),
     hasOtherBoxes: 'boolean',
@@ -480,12 +480,15 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
+  if (/^(?:t4aOas|t4aP|t4(?:a|rif|rsp)Slips)\.(?:marked|latest|single|(?:\d+\.)?reviewed)$/.test(path) ||
+      path === 'scholarships.program') return 'string';
   if (path === 'supportPayments.direction' || /^dependentChildren\.\d+\.careGroup$/.test(path)) return 'string';
   if (path === 'partnerTransfers.childCount') return 'number';
   if (path === 'dependentChildren.earlierClaim') return 'string';
   if (path === 'dependentChildren.claimant') return 'string';
   if (path === 'benefits.skippedQuestion') return 'string';
   if (/^t4Slips\.(0|[1-9]\d{0,3})\.portion85$/.test(path)) return 'money';
+  if (/^t5007Slips\.(?:latest|(?:0|[1-9]\d{0,3})\.box13)$/.test(path)) return 'string';
   if (decisions.includes(path) || familyDecision(path)) return 'boolean';
   if (confirmations.includes(path)) return 'string';
   if (/^t3Slips\.(0|[1-9]\d{0,3})\.box16$/.test(path) || /^(t3|t5)Slips\.latest$/.test(path)) return 'string';

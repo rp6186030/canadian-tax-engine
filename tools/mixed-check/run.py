@@ -22,9 +22,9 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
                    child_care_study_boundaries, clergy_boundaries, co_owned_rental_boundaries, couple_boundaries, earlier_t4a_boundaries,
-                   cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
+                   cpp_disability_boundaries, cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
                    foreign_pension_boundaries, foreign_pension_tax_boundaries, foreign_pension_variants,
-                   sample_foreign_pension_tax,
+                   sample_cpp_disability, sample_foreign_pension_tax,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
                    farm_building_boundaries, farm_building_worked_cases,
                    farm_structure_boundaries, farm_structure_worked_cases,
@@ -47,7 +47,8 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    t5013_boundaries, t5013_variants, t5013_worked_cases,
                    zero_capital_loss_variants)
 from oracle import (JOINT_SLIP_CODES, LIMITS, ROOT, T3_AMOUNTS, T5_AMOUNTS, Ledger, Refusal, boxes, calculate,
-                    check_fixtures, dividend_box_error, farm_is_building, farm_linked_sales, joint_investment_activity, joint_slip, money, partner_rdsp,
+                    check_fixtures, cpp_disability_period, dividend_box_error, farm_is_building, farm_linked_sales,
+                    joint_investment_activity, joint_slip, money, partner_rdsp,
                     printed_minimum_tax, rental_groups, rental_ownership,
                     transferred_amounts, whole_dollars)
 
@@ -164,7 +165,10 @@ REFUSALS = {
     "employment expenses conditions": {"EMPLOYMENT_EXPENSE_CONDITIONS"},
     "capital gains conditions": {"CAPITAL_GAINS_CONDITIONS_NOT_MET"},
     "negative OAS pension": {"NEGATIVE_OAS"},
-    "CPP disability with pay": {"CPP_QPP_DISABILITY"},
+    "CPP disability months missing": {"CPP_QPP_DISABILITY"},
+    "CPP disability age": {"CPP_QPP_DISABILITY", "CPP_DISABILITY_AGE"},
+    "CPP disability and retirement": {"CPP_DISABILITY_RETIREMENT"},
+    "CPP benefits require review": {"CPP_BENEFITS"},
     "CPP retirement start": {"CPP_PENSION_STARTED"},
     "CPP death benefit": {"CPP_DEATH"},
     "high-income federal supplements": {"SUPPLEMENT_DEDUCTION"},
@@ -172,7 +176,6 @@ REFUSALS = {
     "business non-capital loss": {"BUSINESS_LOSS_CARRY"},
     "business CCA conditions": {"BUSINESS_CCA_CONDITIONS"},
     "self-employment conditions": {"BUSINESS_CONDITIONS"},
-    "business CPP disability": {"CPP_QPP_DISABILITY"},
     "business CPP election": {"SELF_CPP_ELECTION"},
     "separate business CPP month": {"SELF_CPP_MONTH"},
     "T4A box020 sales": {"T4A_020_SALES"},
@@ -356,6 +359,18 @@ def prepare(case, invariant_stride, **features):
     except Refusal as error:
         ledger, refusal = {}, str(error)
         alternatives = error.alternatives
+        # A known pay-side Schedule 8 stop can be checked even if another
+        # form prevented the oracle from reaching the CPP calculation.
+        slips = inputs.get("t4Slips") or ()
+        pensionable = any(money(slip, "box14" if slip.get("box26") is None else "box26") for slip in slips)
+        pay = bool(boxes(slips, "box14") or pensionable)
+        if pay and money(inputs.get("t4aP"), "box16"):
+            try:
+                cpp_disability_period(inputs, pay, pensionable, False, False, 0)
+            except Refusal as cpp_error:
+                alternative = str(cpp_error)
+                if alternative not in (refusal, *alternatives):
+                    alternatives = (*alternatives, alternative)
     if kind == "couple setup stop" and refusal != facts[0]:
         raise ValueError(f"Couple {name} setup stop did not reproduce: {refusal}")
     if kind in ("farm land worked", "T5013 worked", "farm building worked", "farm structure worked"):
@@ -1079,6 +1094,11 @@ def prepare(case, invariant_stride, **features):
                     money(slip, "box42") for slip in inputs.get("t3Slips", []))}
     if alternatives:
         metadata["alternative_refusals"] = alternatives
+    if not refusal and ledger.cpp_disability_rounding_profit is not None:
+        metadata["cpp_disability_rounding_profit"] = ledger.cpp_disability_rounding_profit
+        metadata["cpp_disability_t1_cents"] = {
+            row: ledger["T1", "", row] for row in ("167", "30800", "31000", "22200", "22215", "42100", "44800")}
+
     if kind == "allocation":
         metadata["new_work_expenses"] = allocated_expenses
     if kind == "couple":
@@ -1302,6 +1322,29 @@ def prepare(case, invariant_stride, **features):
                 ("partner", inputs.get("partner")),
                 ("minimum tax within one cent", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
             ) if present)
+    if not refusal and "CPP disability" in parts:
+        cpp_slip = inputs.get("t4aP") or {}
+        excluded = cpp_slip.get("box21")
+        months = ledger.get(("S8", "Part 2", "A"))
+        if months is not None and excluded is not None:
+            metadata["thresholds"].append(f"CPP disability Schedule 8 A = {months}")
+        metadata["thresholds"].extend(f"CPP disability with {label}" for label, present in (
+            ("Part 3", ("S8", "Part 3", "50339") in ledger),
+            ("Part 4", ("S8", "Part 4", "14") in ledger),
+            ("Part 5", ("S8", "Part 5", "30") in ledger),
+            ("farm profit", ledger["T1", "", "14100"] > 0),
+            ("partnership profit", ledger.get(("T1", "", "12200"), 0) > 0),
+            ("blank box 26", any(slip.get("box26") is None for slip in inputs.get("t4Slips") or ())),
+            ("printed zero box 26", any(slip.get("box26") is not None and not money(slip, "box26")
+                                        for slip in inputs.get("t4Slips") or ())),
+            ("both CPP boxes refunded", months == 0 and ledger.get(("S8", "Part 3", "50340"))
+             and ledger.get(("S8", "Part 3", "50341"))),
+            ("months omitted", ledger.cpp_disability_months_omitted),
+            ("positive child care", ledger["T1", "", "21400"] > 0),
+            ("positive disability supports", ledger["T1", "", "21500"] > 0),
+            ("positive medical supplement", ledger["T1", "", "45200"] > 0),
+            ("positive workers benefit", ledger["T1", "", "45300"] > 0),
+        ) if present)
     expected_benefits = None
     if not refusal and inputs.get("benefits") is not None:
         expected_benefits = estimate_benefits(inputs, ledger["T1", "", "23600"], money(inputs.get("partner"), "netIncome"))
@@ -1309,6 +1352,8 @@ def prepare(case, invariant_stride, **features):
             kind: item["status"] for kind in ("ccb", "cgeb") if (item := expected_benefits.get(kind))}
         metadata["benefit_outcomes"]["overall"] = expected_benefits["status"]
         if expected_benefits.get("rows"):
+            if "CPP disability" in parts:
+                metadata["thresholds"].append("CPP disability with separate benefit rows")
             metadata["thresholds"].extend(label for label, present in (
                 ("benefits with partner", inputs.get("partner")),
                 ("benefits with EI or OAS repayment", ledger.get(("T1", "", "23500"), 0) > 0),
@@ -1328,7 +1373,7 @@ def prepare(case, invariant_stride, **features):
                     (key[0] == "T2091(IND)" and key[2] in {"1", "4", "5", "7", "20", "22", "9955", "9956"}))
     sale_check = (rental_sale_check(inputs) if not refusal and features.get("rental_depreciation", True) else None)
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
-                      "cppElectionOmitted": not refusal and ledger.cpp_election_omitted,
+                      "cppMonthsOmitted": not refusal and (ledger.cpp_election_omitted or ledger.cpp_disability_months_omitted),
                       "joint": kind == "couple", "expectedBenefits": expected_benefits, "rentalSaleCheck": sale_check}
 
 
@@ -1354,6 +1399,8 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "CPP disability box 21 range": {"t4aP.box21"},
+    "CPP disability box 21 without benefit": {"t4aP.box21"},
     "missing employment CPP election": {"cppElection"},
     "foreign pension missing exemption": {"foreignPensions[0].exemptAmount"},
     "foreign pension exemption exceeds payment": {"foreignPensions[0].exemptAmount"},
@@ -1672,6 +1719,7 @@ def random_cases(args, features, split_rng):
     rng = Random(args.seed)
     pension_rng = Random(args.seed)
     pension_stops_rng = Random(args.seed + 43)
+    disability_rng = Random(args.seed + 44)
     for index in range(args.count):
         inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
         sample_equipment_sales(inputs, parts, index)
@@ -1680,6 +1728,7 @@ def random_cases(args, features, split_rng):
         sample_minimum_tax(inputs, parts, index)
         sample_northern_residents(inputs, parts, index)
         sample_pension_stops(pension_stops_rng, inputs, parts, index)
+        sample_cpp_disability(disability_rng, inputs, parts, index)
         if args.benefits:
             sample_benefits(inputs, parts, index)
         yield ("random", index, inputs, parts)
@@ -1738,6 +1787,7 @@ def directed_cases(args):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
     yield from (("targeted", *case) for case in cpp_routing_boundaries())
+    yield from (("targeted", *case) for case in cpp_disability_boundaries())
     yield from (("targeted", *case) for case in couple_boundaries(
         couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, infirm_adults=args.infirm_adults))
     yield from (("targeted", *case) for case in pension_split_boundaries())
@@ -2014,6 +2064,7 @@ def main():
     zero_cases, zero_rows = Counter(), Counter()
     engine_only, oracle_only, mismatched_rows = Counter(), Counter(), Counter()
     discrepancy_cases, coverage_examples = [], {}
+    cpp_disability_rounding_stops = []
     pair_checks, pair_differences = Counter(), []
     previous_half = None
     compared = 0
@@ -2062,7 +2113,23 @@ def main():
                     code = reason.get("code") or reason["message"]
                     refusals[code] += 1
                     refusal_judgments[f"{case['refusal']} -> {code}"] += 1
-                mismatch = not match_refusal(case["refusal"], answer, case.get("alternative_refusals", ()))
+                # #285: This is a known over-cautious engine stop, not a CRA
+                # rule. The oracle calculates the estimate and still compares
+                # all amounts if the engine gives an estimate.
+                codes = {reason.get("code") for reason in answer.get("reasons", ())}
+                slip = case["input"].get("t4aP") or {}
+                no_count = slip.get("box21") is None
+                unknown_with_both = not no_count and bool(money(slip, "box14"))
+                rounding_stop = (case["refusal"] is None and "cpp_disability_rounding_profit" in case
+                                 and answer["status"] == "unsupported"
+                                 and ((no_count and codes == {"CPP_QPP_DISABILITY"})
+                                      or (unknown_with_both and codes == {"CPP_DISABILITY_RETIREMENT"})))
+                if rounding_stop:
+                    counts["approved CPP disability rounding stops"] += 1
+                    counts[f"approved CPP disability rounding stops: {next(iter(codes))}"] += 1
+                    cpp_disability_rounding_stops.append({**case, "engine_reasons": answer["reasons"]})
+                mismatch = not rounding_stop and not match_refusal(
+                    case["refusal"], answer, case.get("alternative_refusals", ()))
                 counts["status discrepancies"] += mismatch
                 reminder_mismatch = case["child_disability_care_reminder"] != answer["childDisabilityCareReminder"]
                 counts["child disability care reminder discrepancies"] += reminder_mismatch
@@ -2238,6 +2305,7 @@ def main():
               "couple_checks": dict(pair_checks), "couple_discrepancies": pair_differences,
               "invariant_failures": dict(check_failures), "mismatched_rows": dict(mismatched_rows),
               "nonzero_engine_only": dict(engine_only), "nonzero_oracle_only": dict(oracle_only),
+              "approved_cpp_disability_rounding_stops": cpp_disability_rounding_stops,
               "invariant_stride": args.invariant_stride, "worker_mode": args.worker_mode,
               "workers": args.workers, "elapsed_seconds": round(monotonic() - start, 2)}
     print(json.dumps(report, indent=2, sort_keys=True))

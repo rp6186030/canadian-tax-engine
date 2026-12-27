@@ -3,6 +3,137 @@
 Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
 The copy works offline. The partner’s figures come from their own return.
 
+## App 3 batch D1 · December 26, 2026
+
+The five new pages use the engine for all tax calculations. See
+[the remaining pages](pages-left.md) for later batches.
+
+- **T5007**. Enter boxes 10 and 11 once per copy. Box 13 is local.
+  Only O, A and a deliberate blank with review can proceed. Remove
+  cancelled and replaced copies. Confirm the list even for originals.
+  The box 11 check concerns the recipient and living arrangements when
+  the payment arrived. A partner can have a slip even if the filer has
+  none. BrightTax stops for assistance received while living together.
+  The engine does not choose who reports it by comparing net incomes.
+  Keep T4 code 77 separate and check benefits missing from either slip.
+- **Canadian income without slips**. Use actual dividends. Keep refund
+  interest separate from either owner’s investment share. The engine
+  gives guidance alone for joint interest and requests a shared answer
+  when needed on the last investment page. Each confirmed share follows
+  the sources, relationship and age group. A sole owner with no joint
+  answer keeps a completed T5 across a birthday correction.
+- **Expenses and instalments**. Show the live exclusions and group
+  examples by category. Changing a fee reopens the applicable foreign
+  expense statement while preserving the slip and unrelated statements.
+  T3 box 42 and the source amounts can affect a fee confirmation.
+  Instalments are independent. All required amounts need an entry,
+  including zero. Blank T5007 amounts stay blank.
+- **Picker review**. Compared `dividends`, `dividendType`,
+  `familyDividendTransfers` and `relatedBusinessDividends` with the
+  revised Canadian dividend topic. It still covers uncertainty, private
+  businesses, family funding and transfers through trusts and points
+  to Other investments for T4PS, foreign companies and capital gains
+  dividends. Compared `sharedDividends` with the remaining joint topic,
+  including unknown shares, trusts, estates and someone else’s property.
+  Compared `universalChildCareBenefit` and `benefitsOutsideSlips`
+  with Other government payments or repayments. Keep all RC62 cases
+  and payments or repayments still missing. Both the topic and the live
+  question exclude salary or wages already reported under T4 code 77.
+  Keep all of T5007 box 10. The repayment reaches 22900 once. See
+  [T4 instructions](../../docs/t4-amounts-2025.md) and
+  [T5007](../../docs/ei-social-benefits-2025.md).
+- **Drafts from main**. Compared the old descriptions of government
+  payments, T5007, interest, dividends, joint ownership and instalments
+  with this wording. If none was selected, keep the exact earlier list
+  confirmation. It already covered unreported repayments. Excluding an
+  entered repayment can change a Yes, so reopen that answer alone.
+  A new topic or an unrecognized list still needs review.
+- **Chrome**. The four app-everyday returns gave a $593.90 refund,
+  zero, $3,627.83 owing and $700.30 owing. Compared 143, 103, 100 and
+  116 lines to the handwritten examples and all 150, 108, 106 and 133
+  displayed lines to separate calls in Node. Also checked a minor with
+  a dividend, changing ownership, cancelled and uncertain report codes,
+  duplicate review, assistance for another person, uncertain expenses,
+  zero claims and missing instalments.
+
+### CRA sources checked December 26, 2026
+
+The printed forms were [T5007, pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5007/t5007-fill-25e.pdf),
+[5000-D1, pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+and [5000-R, page 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf).
+[T4115, chapter 7](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4115/guide-t5007-return-benefits.html)
+gives the report codes. The blank choice is an app safeguard.
+See [line 12100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html) for small accounts,
+[line 22100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-22100-carrying-charges-interest-expenses.html) for excluded expenses and
+[line 47600](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-47600-tax-paid-instalments.html) for the instalment reminder.
+
+## C2 with pensions · December 26, 2026
+
+- Income and support come before Form T778. Its two figures can show
+  while entering care expenses. An open edit cannot replace an answer or
+  produce an estimate. A settled change to the two figures reopens the
+  comparison before checking line 58210 and the claims affected by split
+  income. Changing CPP survivor income on family 06 exercises that order.
+- T4A(P) box 20 supplies total CPP. Box 16 is already included. Check
+  it separately for T778 line 6, alongside T4A box 130 and taxable
+  awards. Schedule 6 uses taxable awards. Neither CPP disability nor
+  survivor benefits count as working income there. The disability
+  supplement has its own explicit choice and eligibility statements.
+  Copy the number of disability months from T4A(P) box 21 as a whole number
+  from 1 to 12. Leave an empty box blank, even if box 16 has an amount.
+  With T4 pay and CPP disability, the engine decides whether it needs the
+  count and supplies the reason when it cannot estimate. Correcting only
+  the months reopens the slip confirmation. The two income comparisons
+  and the split-income check reopen when their calculated evidence changes.
+  A confirmed draft saved before this box was added keeps its answers and
+  has no saved month count. See [child care](../../docs/child-care-2025.md)
+  and [seniors](../../docs/seniors-2025.md).
+- Chrome includes family 06 and 07, support-payments 04, rrsp-income
+  06, t4a-students 06, the pension cases and all three retired couples.
+  A separate run adds CPP to support-payments 04 and compares all lines
+  with a direct call. Two examples put CPP disability beside survivor
+  benefits, one with child care and one with a taxable award and the
+  workers benefit supplement. A draft made in 2637f8d7 resumes with
+  its support answers. The older family and claims drafts still resume.
+- All five `cpp-disability-pay` returns run through the adapter and match
+  the engine. Chrome types 03 as written. It also types 01’s slip and
+  workers benefit entries and compares all rows for a variant without the
+  separate disability amount. The full 01 return still needs the D5 page
+  for the person’s own disability amount. The business examples 04 and
+  05 use the test-only business form definitions.
+- The two removal actions keep their own meaning. Recheck the revision
+  before the next edit and 100 ms after a completed save, outside the
+  write lock. Chrome simulates the first verification read seeing the
+  old copy and no storage event. The follow-up check clears the tab.
+
+## Family and pension pages together · December 26, 2026
+
+- In `dependencies.ts`, `employee.ts` and `main.ts`, save the original and
+  typed values on each keystroke. Settle on leaving, continuing or loading.
+  Keep evidence during an open edit. On a real change, recompute the
+  affected family figures and use `answerChanged` for both family and treaty
+  evidence. Keep child numbers even as rows move. Treat nicknames as labels.
+  `storage.ts` keeps a per-tab backup until the write finishes. A competing
+  tab’s newer save takes precedence.
+- In `entries.ts`, `elements.ts` and `fields.ts`, keep the foreign questions
+  with their pension, family comparisons with their claims, and both sets
+  of choices and month names. In `scope.ts`, `scope-dependencies.ts` and
+  `pages.ts`, keep family topics and calculated checks alongside the CPP,
+  survivor, RDSP and spousal-plan checks. Show couples the T1032 warning.
+  Selecting pension splitting stops the estimate. A pension credit
+  transfer is separate. See [the pension checklist](pension-review.md).
+- Keep both sets of browser and dependency tests, including the family
+  keyboard and child corrections, all pension routes and saved claims and
+  family copies from c20fd48b. Family 06 and 07 need C2.
+- Chrome entered the three retired couples using the visible controls.
+  The results were $7,083.57 owing, a $1,548.05 refund and $19,916.67 owing.
+  The handwritten returns checked 120, 147 and 114 displayed lines.
+  A separate call in Node checked all 138, 156 and 131 lines including
+  those omitted on paper. The third filer entered the British withholding
+  and confirmed exemption in the paying country. The page explained
+  the refund, skipped the credit amount, and showed the engine’s refund
+  reminder without a T2209 or T2036.
+
 ## App 3 batch C2 · December 26, 2026
 
 This build includes main through c20fd48b and the two new
@@ -527,6 +658,109 @@ on December 26, 2026. The existing source notes cover
 [box 85](../../docs/t4-box85-2025.md), [tuition](../../docs/tuition-2025-build.md)
 and [benefits](../../docs/benefits-2025.md).
 
+## Foreign pensions · P2 checkpoint · December 26, 2026
+
+I compared the live `pensionIncome` and `foreignIncomeTax` questions with
+the two topics that previously included all foreign plans and tax.
+The first question still covers IRAs, 401(k)s, other death payments,
+transfers, past service and missed amounts. The second allows tax paid on
+foreign pensions entered here and the treaty deduction worked out here.
+Both questions appear directly with a foreign pension. The topics now
+send just the regular pension and its tax and treaty amounts to the
+pension page. Other plans, property, income, credits and exemptions
+stay in the wider topics. Both reviewed rows below and in
+`scope-review.json` reflect that distinction. The changed list needs a
+fresh confirmation. T1135 is still a separate question.
+
+The [pension review](pension-review.md) records the prompts and facts
+that can change each answer. The browser checked foreign-pension 01,
+02, 04 and 06 and foreign-pension-tax 01–04 and 05b. A second pass on 01
+changed a treaty answer, reloaded with a hidden amount, restored it,
+cleared it, tried Unsure and added and removed a second pension. The
+other examples combine these pensions with medical expenses, splitting,
+direct investments or gains.
+
+I checked the country, kind, gross payment and tax paid against the
+regular payment and withholding statements. A withholding correction
+reopens just the tax statement in the first group. I also checked the
+U.S. history, Canadian exemption, source exemption, eligible tax and tax
+statements. A change of country can affect other pensions, T3 box 25,
+foreign gains and box 34, or T5 boxes 15 and 16. The table checks ownership
+as well. The engine decides whether the treaty question still applies.
+Answering it here leaves the completed investment page intact. A hidden
+typed amount still needs a decision. None of these checks clears it.
+
+For Last checks I traced `pensionIncome`, `foreignIncomeTax`,
+`otherInvestmentIncome`, `otherDeductions` and `rrspTransfer`.
+The T1135 answer remains independent. Chrome entered app-pensions 04
+and matched 115 shared lines and $5,512.89 owing. The T5 treaty answer
+was required. The U.K. source exemption and investment tax confirmation
+in the paper example were not asked because neither had a tax trigger.
+The comparison used the original expected amounts.
+
+After joining P1 at `32d66dda`, I compared the updated `pensionIncome`
+exception for slips showing only box 35 or 37 with the foreign plan
+topic. That exception also appears on Your slips. Regular foreign
+pensions still have their own page. The 95 reviewed question texts
+match main at `b355d926`. All 61 estimates from the P1 browser run
+had the same balances and shared line counts on P2. The ten additional
+estimates matched 1,033 hand-worked lines.
+
+## Canadian slips · P1 checkpoint · December 26, 2026
+
+[Paper review and answer dependencies](pension-review.md) covers the five
+2025 slips, work and CPP, and T4A awards. I compared the OAS, CPP, private pension, RRIF, RRSP,
+spousal, RDSP and scholarship topics with their live questions. Their
+text still covers missing amounts and exceptions. The picker now explains
+when an amount already belongs to a slip. No reviewed question changed.
+The shared answer table now covers all Canadian pension answers. I checked
+the copy, spousal, death, plan, withdrawal, CPP, award and exception rows
+against [the full checklist](pension-review.md). This includes both sides
+of work and CPP, the age 65 and 70 boundaries, T4A 018 at 65, all three T4A
+award and enrolment inputs, both rollover boxes, T4RSP 16 for annuities,
+26 for spousal plans and T4RIF 16 for spousal plans. I also checked the
+RRSP, HBP, LLP, other income, exempt income, deductions, contributions,
+transfers and special tax questions. The death check follows the last
+relevant slip so a later slip cannot undo an answer just given. A change
+to an LLP withdrawal reopens other LLP statements but leaves HBP-only
+slips alone. Correcting positive tax withheld reopens the slip review
+without changing the copy count or the reason for payment.
+
+For #281 I compared the live OAS and RRIF questions with the reviewed
+topics. Both topics still cover omitted amounts. OAS 23 is a separate
+entry, and 35 and 37 on T4RSP and T4RIF are guidance only. The exported
+engine predicate controls the CPP election step. Chrome typed app-pensions
+01–03 and checked 107, 102 and 159 shared lines respectively.
+
+On joining main at `b355d926` I compared the new `pensionIncome` and
+`rrspWithdrawals` text with the RRIF, RRSP and other pension topics.
+The topics still cover all unentered income and transfers. Your slips
+now states the exception for a slip with amounts only in boxes 35 or 37
+before the person confirms the list. Chrome entered pension-stops 01, 02,
+04 and the age 64 return and checked 88, 82, 105 and 77 shared lines.
+The age 65 case stops on the RRIF page. Return 03 stops on the first
+page at Married because it needs a current partner and a T1032 split.
+Neither shows a result.
+
+The P1 review moved the full oldAgeSecurity and cppBenefits questions to
+the OAS and CPP slips. Each still requires its own answer. I compared
+rdspIncome with T4RSP box 28 and T4RIF box 22 on page 2 of both slips.
+For positive income, Last checks names each box and slip, then asks the
+live RDSP question once. Yes and Unsure stop. The test for rrsp-income 03
+tries both, then checks that No keeps the hand-worked result. Every type
+requires confirmation that each valid slip was entered once, including
+when none was amended. The test with two separate $42,500.30 pensions
+accepts both after confirmation. The CPP election topic alone cannot open
+the election page. The picker explains missing work. The work test uses the engine predicate from #281.
+
+Chrome typed pensions 01–07, seniors 01–08, rrsp-income 01, 03, 04, 05,
+07, spousal-plan 06 and t4a-students 02–05 and 07. It checked the estimate
+and the hand-worked lines. The OAS, CPP and employer pension route also
+ran by keyboard at double text size. At 390 pixels the correction case
+checked both group gates, the latest copy, Unsure, box 018, fees,
+removal and reload. The production form tests compared the complete
+parsed entries and engine ledgers with the originals. No expected return changed.
+
 ## Batch A review fixes · December 26, 2026
 
 - The same topic triggers now reopen affected Last checks when entries, counts
@@ -791,15 +1025,15 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `otherLine10400Income` | Did you receive any of these in 2025? Answer yes if any apply or you are unsure.<br>- Did you receive a research grant to report after eligible expenses?<br>- Did you receive a clergy housing allowance or an amount for eligible utilities that is not on a T4 you entered?<br>- Did you receive foreign employment income?<br>- Did you receive a GST/HST or QST rebate for previously deducted employment expenses or dues? Include rebates for professional dues and capital cost allowance.<br>- Did you receive royalties for a work or an invention?<br>- Did you receive payments from a supplementary unemployment benefit plan?<br>- Did you receive taxable group term life insurance, medical premium benefits or other taxable premiums to report separately from T4 pay?<br>- Did you receive Wage Earner Protection Program payments?<br>- Did you receive a bankruptcy settlement, taxable veterans’ benefits or employee profit-sharing plan income to report on line 10400? | Other work payments, wage replacement or special deductions — Include grants, royalties, clergy housing, foreign work, rebates received for employment expenses or dues, unemployment top-ups, taxable benefits, premiums, wage protection, settlements, veterans’ payments and profit sharing. | Separately reported employment amounts |
 | `oldAgeSecurity` | Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.<br>Enter Quebec income tax deducted in T4A(OAS) box 23 separately from box 22. Both count on line 43700.<br>- You have an OAS benefit, supplement, repayment or tax deduction you could not enter, including a missing slip.<br>- You received a payment for an earlier year. | T4A(OAS) · Old age security — Include supplements, Allowance, repayments and earlier payments, even without a slip. | Missing pension or supplement entries |
 | `cppBenefits` | Does any of this apply to your Canada Pension Plan (CPP) or Quebec Pension Plan (QPP) benefits? Answer yes if you are unsure.<br>- You received QPP benefits.<br>- You received a child benefit in T4A(P) box 17 or a death benefit in box 18.<br>- You received a payment for an earlier year.<br>- You have a CPP benefit, repayment or tax deduction you could not enter, including a missing slip. | T4A(P) · CPP benefits — Include QPP, retirement, disability, child and death benefits, repayments and late or missing slips. | Missing CPP amounts and exceptional benefits |
-| `pensionIncome` | Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.<br>Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.<br>- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).<br>- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).<br>- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.<br>- You want to deduct past-service pension contributions on your 2025 return.<br>- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37. | Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts. | Pension sources and transfers |
+| `pensionIncome` | Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.<br>Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.<br>- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).<br>- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).<br>- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.<br>- You want to deduct past-service pension contributions on your 2025 return.<br>- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37. | Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts. Leave out regular foreign pensions already covered under Foreign pensions and U.S. Social Security. | Pension sources and transfers |
 | `rrifExceptions` | Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.<br>Leave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.<br>- There is an amount in box 18, 20 or 36, or a date in box 30.<br>Mark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.<br>- Box 22 shows a deduction in brackets. | T4RIF · Retirement income — Include spousal RRIFs, dates, deductions and exceptions. | RRIF exception boxes and adjustment |
-| `universalChildCareBenefit` | Did you receive or repay the universal child care benefit (an RC62 slip)? | Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips. | Receipt or repayment of RC62 is independent |
-| `benefitsOutsideSlips` | Did you receive or repay any of these benefits in 2025 that are missing from the T4E and T5007 slips you entered? Answer yes if you are unsure.<br>- Employment insurance or other T4E benefits, including maternity and parental benefits.<br>- Provincial parental insurance benefits.<br>- Workers' compensation benefits.<br>- Social assistance payments or provincial or territorial supplements. | Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips. | Benefits missing from entered slips |
-| `dividends` | Did you receive dividends on a T4PS slip or capital gains dividends outside T5 box 18, T3 box 21 and T5013 box 151? Answer yes if either applies or you are unsure. | Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust. | Capital gain dividends outside listed slips |
-| `dividendType` | Leave out T3 and T5013 slips, T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies. | Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust. | Issuer and dividend classification |
-| `familyDividendTransfers` | Apart from investments covered by the joint investment question, did any dividends come from money or property lent or given between you and a family member? Check both directions. Include transfers through a trust and anything bought with the money. Answer yes if unsure. | Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust. | Family-funded dividends outside joint review |
-| `relatedBusinessDividends` | Did any dividends come directly or indirectly from a business involving a relative? Answer yes only for shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation. Listed shares are shares traded on such a stock exchange. | Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust. | Business behind the dividends |
-| `sharedDividends` | Does any of this apply to your investments outside registered plans? Answer yes if any point applies or you are unsure.<br>- For a joint investment, you cannot work out what share to report.<br>- You entered a joint investment without marking it as joint, entered more or less than your share or left out a share you must report. Check income and sales even if you had no slip or the joint code was missing.<br>- You entered an amount from an investment you held for someone else, or an estate or trust was a co-owner. If your name is on an account only to help its owner and none of the money is yours, leave its income out, check that the owner reports it and answer no for this point. A fund that issued your T3 does not count as a co-owner just for issuing the slip.<br>- You owned private company shares jointly, even if you got them through employee options.<br>- You have dividends to share with someone else outside the joint amounts entered here.<br>Answer no if none apply. For joint interest, generally report your share based on how much you contributed. If only one person funded the account, do not split the interest. | Joint investments — Include any shared account, private company shares or property held for another person, and co-owners including trusts and estates. | Joint shares, linked notes, tax, cost adjustments and options |
+| `universalChildCareBenefit` | Did you receive or repay the universal child care benefit (an RC62 slip)? | Other government payments or repayments — Include any universal child care benefit (RC62). Include EI, maternity, parental insurance, workers’ compensation, social assistance and provincial or territorial supplements you have not entered, including repayments, even without slips. Leave out repayments of salary or wages you already entered under T4 code 77, including repayments related to workers’ compensation. Still enter the full workers’ compensation amount from T5007 box 10. | Receipt or repayment of RC62 is independent |
+| `benefitsOutsideSlips` | Did you receive any of these benefits in 2025 that you have not entered, or repay any of them without already entering the repayment? Answer yes if you are unsure. Leave out repayments of salary or wages you already entered under T4 code 77, including repayments related to workers’ compensation. Still enter the full workers’ compensation amount from T5007 box 10.<br>- Employment insurance or other T4E benefits, including maternity and parental benefits.<br>- Provincial parental insurance benefits.<br>- Workers' compensation benefits.<br>- Social assistance payments or provincial or territorial supplements. | Other government payments or repayments — Include any universal child care benefit (RC62). Include EI, maternity, parental insurance, workers’ compensation, social assistance and provincial or territorial supplements you have not entered, including repayments, even without slips. Leave out repayments of salary or wages you already entered under T4 code 77, including repayments related to workers’ compensation. Still enter the full workers’ compensation amount from T5007 box 10. | Benefits missing from entered slips |
+| `dividends` | Did you receive dividends on a T4PS slip or capital gains dividends outside T5 box 18, T3 box 21 and T5013 box 151? Answer yes if either applies or you are unsure. | Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments. | Capital gain dividends outside listed slips |
+| `dividendType` | Leave out T3 and T5013 slips, T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies. | Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments. | Issuer and dividend classification |
+| `familyDividendTransfers` | Apart from investments covered by the joint investment question, did any dividends come from money or property lent or given between you and a family member? Check both directions. Include transfers through a trust and anything bought with the money. Answer yes if unsure. | Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments. | Family-funded dividends outside joint review |
+| `relatedBusinessDividends` | Did any dividends come directly or indirectly from a business involving a relative? Answer yes only for shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation. Listed shares are shares traded on such a stock exchange. | Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments. | Business behind the dividends |
+| `sharedDividends` | Does any of this apply to your investments outside registered plans? Answer yes if any point applies or you are unsure.<br>- For a joint investment, you cannot work out what share to report.<br>- You entered a joint investment without marking it as joint, entered more or less than your share or left out a share you must report. Check income and sales even if you had no slip or the joint code was missing.<br>- You entered an amount from an investment you held for someone else, or an estate or trust was a co-owner. If your name is on an account only to help its owner and none of the money is yours, leave its income out, check that the owner reports it and answer no for this point. A fund that issued your T3 does not count as a co-owner just for issuing the slip.<br>- You owned private company shares jointly, even if you got them through employee options.<br>- You have dividends to share with someone else outside the joint amounts entered here.<br>Answer no if none apply. For joint interest, generally report your share based on how much you contributed. If only one person funded the account, do not split the interest. | Other joint investments or ownership I cannot work out — Mark each joint entry and report only your share, even without a code or slip. Choose this topic for missed or uncertain shares, joint private company shares, other dividends to share, property held for someone else or co-owners including trusts and estates. | Joint shares, linked notes, tax, cost adjustments and options |
 | `minorT5Dividends` | Were you under 18 at the end of 2025, and did any amount in box 13 or box 14 of a T5 include dividends? Count dividends from a credit union or a mortgage investment corporation. Do not count ordinary interest. Answer no if you were 18 or older, or if these boxes contain no dividends. | T5 · Investment income — Include dividends reported as interest, including those paid to a minor. Enter joint amounts, dividends, foreign income and gains on the slip only. | Minor and dividends in interest or other income |
 | `otherInvestmentIncome` | Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.<br>- You received a T4PS slip, royalties or investment income outside the T3, T5013, interest, dividend and Schedule 3 amounts entered here.<br>- You had foreign employment, business or rental income, or income from a controlled foreign affiliate or foreign trust.<br>- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, pensions, support payments and Schedule 3 amounts entered here.<br>- You already reported an amount you are entering on an earlier return. Ignore T4A fees or commissions you reported in an earlier year because you count income when you earn it, if you left them out of this year's income. | Other investments, partnerships, foreign income or property — Include private loans, T4PS, royalties, foreign trusts and amounts reported in earlier years. Include any return from a relative’s private company, partnership or trust, even without a loan or slip. | Missing or previously reported income including linked notes |
 | `interestFromPrivateDebtor` | Was any amount you enter from a T5 slip or without a slip (interest, a dividend or other income) paid by a private company, a partnership or a trust (not a mutual fund)? Do not count bank or credit union deposits, government debt or publicly traded debt. If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it. | Other investments, partnerships, foreign income or property — Include private loans, T4PS, royalties, foreign trusts and amounts reported in earlier years. Include any return from a relative’s private company, partnership or trust, even without a loan or slip. | All T5 interest including box 30 and dividends, age 18 |
@@ -842,7 +1076,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `splitIncome` | Must you pay tax on split income (Form T1206)? | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. | Investments including box 30 for T1206 |
 | `splitIncomeReserve` | Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025. | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. | Prior-year reserve is fixed |
 | `minimumTaxExceptions` | Do any of these apply to you for 2025? Answer yes if unsure.<br>- You paid alternative minimum tax for any year from 2018 to 2024 and cannot confirm how much is still unused or how much is from 2018.<br>- You need the section 119 credit for a former resident of Canada.<br>- You have resource property or flow-through shares to report in Part 9 of Form T691.<br>- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business, or you have to pay income tax to more than one province or territory. Customers or online sales elsewhere do not count by themselves.<br>- You need the federal surtax on income earned outside Canada or the federal logging tax credit.<br>- You have a certified film property or tax shelter adjustment on Form T691. | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. | T691 exceptions including gifts and property |
-| `foreignIncomeTax` | Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.<br>- You paid foreign tax on Canadian income or on anything other than the foreign pensions, interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.<br>- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.<br>- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay. | Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135. | Foreign source, tax paid and treaty treatment |
+| `foreignIncomeTax` | Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.<br>- You paid foreign tax on Canadian income or on anything other than the foreign pensions, interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.<br>- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.<br>- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay. | Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135. Enter tax and treaty exemptions on a foreign pension with that pension only. | Foreign source, tax paid and treaty treatment |
 | `investmentTaxCredit` | Do you have an investment tax credit to claim or pay back (Form T2038(IND))? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. | Credits claimed or repaid |
 | `labourSponsoredFunds` | Do you want to claim a labour-sponsored fund or venture capital credit, federal or Saskatchewan? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. | Separate venture capital decision |
 | `excessRrspContributions` | Did you contribute more than allowed to your RRSP, PRPP or SPP or to your partner’s RRSP or SPP, so that you may need Form T1-OVP? Answer yes if you are unsure. | RRSP contributions — Include PRPP and SPP, transfers, excess, unused or refunded amounts and payments after the year the plan owner turned 71. Check both partners’ contributions to either plan, including HBP or LLP repayments. | Contributions against limit for either partner |

@@ -30,7 +30,7 @@
   "pensionIncome": {
     "ask": "Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.\nLeave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.\n- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).\n- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).\n- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.\n- You want to deduct past-service pension contributions on your 2025 return.\n- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37.",
     "id": "extraPlans",
-    "topic": "Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts."
+    "topic": "Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts. Leave out regular foreign pensions already covered under Foreign pensions and U.S. Social Security."
   },
   "rrifExceptions": {
     "ask": "Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.\nLeave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.\n- There is an amount in box 18, 20 or 36, or a date in box 30.\nMark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.\n- Box 22 shows a deduction in brackets.",
@@ -40,37 +40,37 @@
   "universalChildCareBenefit": {
     "ask": "Did you receive or repay the universal child care benefit (an RC62 slip)?",
     "id": "extraBenefits",
-    "topic": "Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips."
+    "topic": "Other government payments or repayments — Include any universal child care benefit (RC62). Include EI, maternity, parental insurance, workers’ compensation, social assistance and provincial or territorial supplements you have not entered, including repayments, even without slips. Leave out repayments of salary or wages you already entered under T4 code 77, including repayments related to workers’ compensation. Still enter the full workers’ compensation amount from T5007 box 10."
   },
   "benefitsOutsideSlips": {
-    "ask": "Did you receive or repay any of these benefits in 2025 that are missing from the T4E and T5007 slips you entered? Answer yes if you are unsure.\n- Employment insurance or other T4E benefits, including maternity and parental benefits.\n- Provincial parental insurance benefits.\n- Workers' compensation benefits.\n- Social assistance payments or provincial or territorial supplements.",
+    "ask": "Did you receive any of these benefits in 2025 that you have not entered, or repay any of them without already entering the repayment? Answer yes if you are unsure. Leave out repayments of salary or wages you already entered under T4 code 77, including repayments related to workers’ compensation. Still enter the full workers’ compensation amount from T5007 box 10.\n- Employment insurance or other T4E benefits, including maternity and parental benefits.\n- Provincial parental insurance benefits.\n- Workers' compensation benefits.\n- Social assistance payments or provincial or territorial supplements.",
     "id": "extraBenefits",
-    "topic": "Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips."
+    "topic": "Other government payments or repayments — Include any universal child care benefit (RC62). Include EI, maternity, parental insurance, workers’ compensation, social assistance and provincial or territorial supplements you have not entered, including repayments, even without slips. Leave out repayments of salary or wages you already entered under T4 code 77, including repayments related to workers’ compensation. Still enter the full workers’ compensation amount from T5007 box 10."
   },
   "dividends": {
     "ask": "Did you receive dividends on a T4PS slip or capital gains dividends outside T5 box 18, T3 box 21 and T5013 box 151? Answer yes if either applies or you are unsure.",
     "id": "dividendsWithoutSlip",
-    "topic": "Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust."
+    "topic": "Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments."
   },
   "dividendType": {
     "ask": "Leave out T3 and T5013 slips, T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.",
     "id": "dividendsWithoutSlip",
-    "topic": "Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust."
+    "topic": "Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments."
   },
   "familyDividendTransfers": {
     "ask": "Apart from investments covered by the joint investment question, did any dividends come from money or property lent or given between you and a family member? Check both directions. Include transfers through a trust and anything bought with the money. Answer yes if unsure.",
     "id": "dividendsWithoutSlip",
-    "topic": "Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust."
+    "topic": "Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments."
   },
   "relatedBusinessDividends": {
     "ask": "Did any dividends come directly or indirectly from a business involving a relative? Answer yes only for shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation. Listed shares are shares traded on such a stock exchange.",
     "id": "dividendsWithoutSlip",
-    "topic": "Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust."
+    "topic": "Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments."
   },
   "sharedDividends": {
     "ask": "Does any of this apply to your investments outside registered plans? Answer yes if any point applies or you are unsure.\n- For a joint investment, you cannot work out what share to report.\n- You entered a joint investment without marking it as joint, entered more or less than your share or left out a share you must report. Check income and sales even if you had no slip or the joint code was missing.\n- You entered an amount from an investment you held for someone else, or an estate or trust was a co-owner. If your name is on an account only to help its owner and none of the money is yours, leave its income out, check that the owner reports it and answer no for this point. A fund that issued your T3 does not count as a co-owner just for issuing the slip.\n- You owned private company shares jointly, even if you got them through employee options.\n- You have dividends to share with someone else outside the joint amounts entered here.\nAnswer no if none apply. For joint interest, generally report your share based on how much you contributed. If only one person funded the account, do not split the interest.",
     "id": "jointInvestmentConditions",
-    "topic": "Joint investments — Include any shared account, private company shares or property held for another person, and co-owners including trusts and estates."
+    "topic": "Other joint investments or ownership I cannot work out — Mark each joint entry and report only your share, even without a code or slip. Choose this topic for missed or uncertain shares, joint private company shares, other dividends to share, property held for someone else or co-owners including trusts and estates."
   },
   "minorT5Dividends": {
     "ask": "Were you under 18 at the end of 2025, and did any amount in box 13 or box 14 of a T5 include dividends? Count dividends from a credit union or a mortgage investment corporation. Do not count ordinary interest. Answer no if you were 18 or older, or if these boxes contain no dividends.",
@@ -276,7 +276,7 @@
   "foreignIncomeTax": {
     "ask": "Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.\n- You paid foreign tax on Canadian income or on anything other than the foreign pensions, interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.\n- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.\n- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.",
     "id": "foreignIncome",
-    "topic": "Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135."
+    "topic": "Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135. Enter tax and treaty exemptions on a foreign pension with that pension only."
   },
   "investmentTaxCredit": {
     "ask": "Do you have an investment tax credit to claim or pay back (Form T2038(IND))?",
