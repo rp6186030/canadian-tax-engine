@@ -2689,3 +2689,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the C2 fixes and the fields required in each route.
 - Tested: npm test, build, Chrome suite, seven RC210 cases and a claim round trip, receipt stop and recovery, support edit after reload, two projection tests.
 - Left or unclear: No C2 blockers at this commit. Review the pension join separately.
+
+### 2026-12-26 21:36 CST - #264 - Codex - hand-worked foreign investment income returns
+- Did: Worked U.S. dividends and treaty-taxable contingent interest with a same-country T5, and a low-tax two-country case with U.S. tax two cents above the Canadian 15% ceiling after conversion rounding. Committed the expected T2209 and T2036 figures and settlements at cb061965 before engine comparison.
+- Tested: An exact-arithmetic pass verified the country income and tax, the federal and Saskatchewan ceilings and both settlements. Both fixtures matched at the first comparison and all 6,847 npm tests passed.
+- Left or unclear: The settlements are a $744.03 refund and $423.15 owing. No expected amounts changed.
