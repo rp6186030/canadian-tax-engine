@@ -15,7 +15,7 @@ are stable through June 2027.
 | [07 Separated, support and daycare](07-separated-support-daycare-and-cwb.json) | $5,627.70 refund | — | — |
 | [08 Couple, child with a disability](08-couple-child-disability.json) | $5,825.02 refund | $7,314.86 including CDB | — |
 | [09 Single, infirm parent](09-single-infirm-parent.json) | $3,501.73 refund | — | — |
-| [10 Child and adult disability transfers](10-child-and-adult-disability-transfers.json) | $8,085.31 refund | — | — |
+| [10 Child and adult disability transfers](10-child-and-adult-disability-transfers.json) | $8,103.61 refund | — | — |
 
 ## Tax workings
 
@@ -218,6 +218,11 @@ Only the child contributes to line 31800 ($16,052.00) and line 58480
 expenses were paid by the filer. The line 33199 worksheet subtracts
 $1,455.30, or 3% of the sister’s own $48,510.11 net income, leaving
 $4,358.42 on T1 line 33199 and SK428 line 58729. [Federal Worksheet, pages 6–7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf#page=6) · [Saskatchewan Worksheet, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf#page=2) · [Schedule 5, pages 3 and 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf)
+
+The first comparison found a missed top-up. On Federal Worksheet page 7,
+row 5 for line 34990 is $530.36, the excess of $8,849.74 over $8,319.38.
+Row 7 applies 3.45% and produces $18.30 for T1 line 34990. This raises
+the refund from $8,085.31 to $8,103.61. [Federal Worksheet, page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf#page=7)
 
 ## Benefit timing and rounding
 

@@ -745,15 +745,15 @@
       "form": "5000-D1",
       "part": "Line 34990 worksheet",
       "line": "5",
-      "working": "Row 3 is below row 4.",
-      "amount": "0.00"
+      "working": "Row 3 less $8,319.38, floored at zero.",
+      "amount": "530.36"
     },
     {
       "form": "5000-D1",
       "part": "Line 34990 worksheet",
       "line": "7",
-      "working": "3.45% of row 5.",
-      "amount": "0.00"
+      "working": "Multiply the excess on row 5 by the printed 3.45%.",
+      "amount": "18.30"
     },
     {
       "form": "SK428",
@@ -1203,13 +1203,13 @@
       "form": "T1",
       "line": "34990",
       "working": "Federal top-up worksheet row 7.",
-      "amount": "0.00"
+      "amount": "18.30"
     },
     {
       "form": "T1",
       "line": "35000",
-      "working": "No donations or top-up.",
-      "amount": "8849.74"
+      "working": "Line 33800 plus the line 34990 top-up. No donations.",
+      "amount": "8868.04"
     },
     {
       "form": "T1",
@@ -1227,61 +1227,61 @@
       "form": "T1",
       "line": "122",
       "working": "Carry line 35000.",
-      "amount": "8849.74"
+      "amount": "8868.04"
     },
     {
       "form": "T1",
       "line": "125",
       "working": "No dividend or minimum tax carryover credit.",
-      "amount": "8849.74"
+      "amount": "8868.04"
     },
     {
       "form": "T1",
       "line": "42900",
       "working": "Line 40400 less row 125, floored at zero.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
       "line": "128",
       "working": "No surtax.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
       "line": "130",
       "working": "No foreign tax credit.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
       "line": "132",
       "working": "No recapture.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
       "line": "40600",
       "working": "No logging credit.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
       "line": "41700",
       "working": "No other federal tax credits.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
       "line": "42000",
       "working": "No advance CWB or special taxes.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
       "line": "143",
       "working": "Carry line 42000.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
@@ -1293,13 +1293,13 @@
       "form": "T1",
       "line": "43500",
       "working": "Federal plus Saskatchewan tax.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
       "line": "149",
       "working": "Carry line 43500.",
-      "amount": "1253.37"
+      "amount": "1235.07"
     },
     {
       "form": "T1",
@@ -1323,13 +1323,13 @@
       "form": "T1",
       "line": "167",
       "working": "Row 149 less line 48200.",
-      "amount": "-8085.31"
+      "amount": "-8103.61"
     },
     {
       "form": "T1",
       "line": "48400",
       "working": "Refund or balance according to the sign of row 167.",
-      "amount": "8085.31"
+      "amount": "8103.61"
     }
   ]
 }
