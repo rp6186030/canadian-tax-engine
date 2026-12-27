@@ -1,0 +1,154 @@
+# App family returns for 2025
+
+All five returns use invented facts and full-year Saskatchewan residence.
+There is no child care, Canada workers benefit claim, support or disability
+claim. The households that request benefits are stable through June 2027.
+
+| Return | 2025 tax settlement | Canada Child Benefit | Canada Groceries and Essentials Benefit |
+| --- | ---: | ---: | ---: |
+| [01 Common-law, two children](01-common-law-two-children.json) | $3,138.92 refund | $11,783.50 | $679.60 |
+| [02 Married, partner amount](02-married-partner-amount.json) | $2,722.27 refund | — | — |
+| [03 Separated, eligible dependant](03-separated-eligible-dependant.json) | $3,838.28 refund | $2,133.80 | $1,124.00 |
+| [04 Married, child amount transfer](04-married-child-amount-transfer.json) | $4,219.64 refund | $9,747.36 | $279.36 |
+| [05 Married, age and pension transfer](05-married-age-pension-transfer.json) | $1,491.60 refund | — | — |
+
+## Tax workings
+
+- **01.** The partner's $38,762.17 of net income is above both partner
+  amount limits. Subtract their $7,735.67 of RDSP income for adjusted
+  family net income only. With the filer's $28,973.50, the result is
+  $60,000.00 for both benefits and the medical supplement. Family
+  medical costs of $7,350.91 go to line 33099. The medical credit uses
+  the filer's own income, with a 3% floor of $869.21. The supplement is
+  $168.70 after the $1,504.00 cap and $1,335.30 income reduction.
+  [T1, page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf#page=6) · [Federal Worksheet, page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf#page=9)
+- **01 Saskatchewan child claim.** The CRA guide permits only one
+  initial line 58210 claim. The lower-taxable-income filer claims
+  both children for $15,408.00, including the child with $734.29 of
+  net income. The other partner can claim $7,704.00 of unused amount
+  through Schedule SK(S2). On that schedule, row 7 is $28,973.50,
+  rows 8 and 9 total $19,491.00 plus $1,778.50 and row 10 is blank.
+  Row 12 is $7,704.00, leaving $7,704.00 to transfer on row 13.
+  These transfer workings describe the partner's claim. The fixture
+  contains the lower-income filer's return.
+  [Saskatchewan 2025 guide, line 58210](https://www.canada.ca/en/revenue-agency/services/tax/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html#line-58210) · [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
+- **02.** Subtract $4,267.23 of spouse income from the federal $16,129
+  and Saskatchewan $21,440 bases. The claims on T1 line 30300 and
+  SK428 line 58120 are $11,861.77 and $17,172.77.
+  [Schedule 5, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf#page=2) · [SK428, page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+- **03.** The filer has lived apart from their former partner since
+  before 2025. The child was 17 at the end of 2025 and lived in the
+  home the filer maintained. Subtract the child's
+  $2,387.19 net income to get $13,741.81 at T1 line 30400 and
+  $19,052.81 at SK428 line 58160. This child, already claimed on
+  line 58160, gives no line 58210 amount.
+  [Schedule 5, pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf#page=4) · [Saskatchewan 2025 guide, line 58210](https://www.canada.ca/en/revenue-agency/services/tax/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html#line-58210)
+
+## Partner's side of the transfers
+
+**04.** The spouse at home has $6,444.97 in net and taxable income
+from savings interest. They have the lower taxable income and enter
+two children on SK428 line 58209 and $15,408.00 on line 58210.
+The $19,491.00 basic personal amount already covers their taxable
+income. Schedule SK(S2) carries $15,408.00 to rows 1 and 6, compares
+$6,444.97 on row 7 with $19,491.00 on row 11, and leaves zero on
+row 12. The full $15,408.00 on row 13 goes to the working spouse's
+SK428 line 58640. At this income, the entire child amount is unused.
+There are no amounts available for federal Schedule 2, which has
+no ordinary child amount.
+
+The working spouse also claims $9,684.03 on T1 line 30300
+($16,129.00 less the spouse's income) and $14,995.03 on SK428
+line 58120 ($21,440.00 less the same income). Line 58120 claims the
+spouse, and line 58210 covers the two children. Both claims can
+apply. The working spouse's line 58120 enters SK428 row 38
+and the transfer enters separately at line 58640. Schedule SK(S2)
+uses the transferring spouse's income and credit amounts to find
+the unused portion.
+[Schedule 5, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf#page=2) · [Saskatchewan 2025 guide, line 58210](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html#line-58210) · [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf) · [Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf)
+
+**05.** The 67-year-old spouse has $22,417.31 in net and taxable
+income, made up of $2,483.64 in lifetime employer pension income
+and $19,933.67 in interest. Their income is below both age amount
+phaseout thresholds and above both spouse amount limits. Their
+federal age and pension amounts are $9,028.00 and $2,000.00.
+Schedule 2 row 6 is $11,028.00. After their $16,129.00 basic
+personal amount, they use $6,288.31 on row 12 and transfer
+$4,739.69 on row 13 to the younger spouse's T1 line 32600.
+
+Their Saskatchewan amounts are $5,785.00 for age, $2,028.00 for
+the senior supplementary amount and $1,000.00 for the pension.
+Schedule SK(S2) row 6 is $8,813.00. After their $19,491.00 basic
+personal amount, they use $2,926.31 on row 12 and transfer
+$5,886.69 on row 13 to the younger spouse's SK428 line 58640.
+[Federal Worksheet, age and pension amounts](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf) · [Saskatchewan Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
+
+## Benefit timing and rounding
+
+**01.** At $60,000.00 adjusted family net income, the CRA's two-child
+example gives a $2,938.00 CCB reduction. One child turns six in March
+2027, so the higher rate applies through the March 19 payment. July
+through March are $1,008.50 each. April through June are $902.33 each,
+following the CRA examples that drop fractional cents. The annual
+entitlement before monthly rounding is $11,783.50. The displayed dated
+amounts add to $11,783.49. The CRA chart gives $679.60 for the groceries
+benefit, or exactly $169.90 each quarter.
+
+**03.** The child turns 18 in October 2026. The CCB continues through
+the birthday month, so its four $533.45 payments run from July 20
+through October 20. The groceries benefit uses age under 19 at the
+quarter boundary. This child qualifies in all four quarters, at
+exactly $281.00 each. Both benefit schedules are separate from the
+tax settlement.
+
+**04.** Adjusted family net income is $68,004.75. Both children are
+aged 6 to 17 throughout the payment year. The CCB starts with
+$13,766.00 and the 13.5% reduction above $38,237.00 is $4,018.64,
+giving $9,747.36, or $812.28 a month. The groceries benefit starts
+with $1,358.00 and the 5% reduction above $46,432.00 is $1,078.64,
+giving $279.36, or $69.84 a quarter. Both schedules run through
+the full benefit year.
+
+The ordinary groceries benefit dates are July 3 and October 5, 2026,
+and January 5 and April 5, 2027. The fixtures use the published CCB
+monthly dates. The percentages and monthly amounts follow the
+examples on the CRA pages. The annual CCB amount uses the unrounded
+monthly fractions. All three groceries benefit examples divide exactly to
+cents and exceed the $50 quarterly threshold.
+[2025-base-year CCB amounts and birthdays](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) · [2026 CCB dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html) · [CRA guide RC4210](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/canada-groceries-essentials-benefit.html) · [Groceries benefit chart](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html) · [2026 groceries benefit dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/payment-dates.html) · [2027 CRA payment dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html)
+
+The saved 2025 editions were checked December 26, 2026. A separate
+integer-cent and exact-fraction pass verified all five settlements,
+the transfers and the dated benefit amounts. Payroll inputs use
+52 weekly pays with CPP and EI deducted per pay. [2025 payroll formulas](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jan-120th-edition-effective-january-1-2025/t4127-jan-payroll-deductions-formulas-computer-programs.html) · [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) · [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
+
+## Correction after the first comparison
+
+The fabricated T4 for return 05 initially carried gross pay and
+uncapped premiums into the EI boxes. For a single employer withholding
+ordinary EI in 2025, T4 box 24 is capped at $65,700.00 and box 18 at
+$1,077.48. T2204 rows 3 and 10 print these limits. Rows 7, 9 and 12
+give $63,700.00, $1,077.48 and $1,077.48. Their minimum goes from
+row 16 to T1 line 31200 and SK428 line 58300. Rows 13 to 15 remain
+zero because the corrected slip reports premiums at the limit.
+These are all the resulting changes. [CRA 2025 T4 employer guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4120/employers-guide-filing-t4-slip-summary.html) · [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
+
+| Return 05 input or form lines | Before | Corrected |
+| --- | ---: | ---: |
+| T4 box 24 and T2204 rows 1, 3 | $68,561.48 | $65,700.00 |
+| T4 box 18, T2204 rows 4, 6, 9, 16, T1 line 31200 and SK428 line 58300 | $1,124.24 | $1,077.48 |
+| T2204 row 7 | $66,561.48 | $63,700.00 |
+| T2204 rows 10, 12 | $1,124.41 | $1,077.48 |
+| Federal Worksheet 34990 rows 1, 3 and T1 lines 33800, 35000, 122, 125 | $3,869.25 | $3,862.47 |
+| SK428 row 31 | $4,344.78 | $4,298.02 |
+| SK428 rows 32, 35, 38 | $23,835.78 | $23,789.02 |
+| SK428 lines 42, 58800 | $29,722.47 | $29,675.71 |
+| SK428 lines 58840, 61500, 63, 66 | $3,120.86 | $3,115.95 |
+| SK428 rows 67, 69, 71, 74, 78, 80, 82 and T1 line 42800 | $4,298.74 | $4,303.65 |
+| T1 row 96 | $5,815.78 | $5,769.02 |
+| T1 rows 98, 101 | $21,944.78 | $21,898.02 |
+| T1 lines 106, 33500 | $26,684.47 | $26,637.71 |
+| T1 lines 42900, 128, 130, 132, 40600, 41700, 42000, 143 | $6,609.98 | $6,616.76 |
+| T1 lines 43500, 149 | $10,908.72 | $10,920.41 |
+| T1 row 167 | −$1,503.29 | −$1,491.60 |
+| T1 line 48400 | $1,503.29 | $1,491.60 |

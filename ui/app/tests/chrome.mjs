@@ -34,7 +34,7 @@ export function launch(profile, url, errors) {
         clearTimeout(task.timer);
         if (error) task.reject(Error(error.message));
         else task.resolve(result);
-      } else if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.text);
+      } else if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
       else if (method === 'Network.requestWillBeSent' && params.request.url !== url) errors.push(params.request.url);
       else if (method === 'Log.entryAdded' && params.entry.level === 'error') errors.push(params.entry.text);
       else events.emit(sessionId + method);
@@ -55,6 +55,23 @@ export function launch(profile, url, errors) {
       await call(method, params);
       await loaded;
     }
+    function checkControls() {
+      const inspect = () => {
+        const ids = new Set(), names = new Set();
+        for (const n of document.querySelectorAll('[id],input[name],select[name],textarea[name]')) {
+          if (n.id && ids.has(n.id)) throw Error('Duplicate ID '+n.id);
+          ids.add(n.id);
+          if (!n.name || !n.matches('input,select,textarea')) continue;
+          const key = n.type==='radio' ? n.name+':'+n.value : n.name;
+          if (names.has(key)) throw Error('Duplicate control '+key);
+          names.add(key);
+        }
+      };
+      // Check even intermediate keystrokes before the next driver action.
+      document.addEventListener('input',inspect);
+      new MutationObserver(inspect).observe(document,{childList:true,subtree:true});
+    }
+    await call('Page.addScriptToEvaluateOnNewDocument',{source:'('+checkControls+')()'});
     await navigate('Page.navigate', { url });
     async function evaluate(fn, ...args) {
       const expression = '(' + fn + ')(...' + quote(args) + ')';

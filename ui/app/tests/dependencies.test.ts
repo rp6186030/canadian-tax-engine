@@ -26,6 +26,7 @@ test('changing each source clears its answer and reopens its page without deleti
       s.draft.counts[id] = 1;
     }
     const d = s.draft;
+    d.counts['benefits.children'] = d.counts.dependentChildren = 1;
     const target = pattern.replace('#','0');
     const change = source.replace('#','0').replace('*.selected','t4Slips.selected')
       .replace(/\.\*\*$/,'.box14').replace(/\.\*$/,'.0.box14').replace('.*.', '.0.');
@@ -97,7 +98,7 @@ const expected: Record<string,string[]> = {
   childCareOvernight:['childCare.expenses'],
   childCareDisability:['childCare.childrenWithDisability'],
   childCareAbroad:['residentOfSaskatchewanAllYear'],
-  childCareStudy:['childCare.study.fullTimeWeeks'],
+  childCareStudy:['partner.netIncome','t4Slips.1.box14','t5Slips.1.box30','childCare.study.fullTimeWeeks'],
   supportPaid:['supportPayments.paid.total'],
   explorationExpenses:[],
   employmentExpenses:['t4Slips.0.box77'],
@@ -127,7 +128,7 @@ const expected: Record<string,string[]> = {
   otherFederalCredits:[],
   skMineralExploration:[],
   skGraduateRetention:[],
-  saskatchewanCredits:[],
+  saskatchewanCredits:['children','dependentChildren.selected','dependentChildren.count'],
   livedOutsideSaskatchewanAtEndOf2024:[],
   tuitionEligibilityUncertain:['birthYear','tuition.foreignFees','tuition.canadianFees'],
   foreignPropertyReporting:[],
@@ -141,18 +142,18 @@ const expected: Record<string,string[]> = {
   partnerNonResident:['partner.selected'],
   partnerInfirmity:['partner.caregiver'],
   partnerTransferProvince:['partnerTransfers.claim'],
-  otherPersonSplitIncome:['partner.claimPartnerAmount','dependentChildren.1.netIncome','medicalExpenses.expenses'],
-  partnerTransferChildren:['dependentChildren.0.claim','dependentChildren.count','partnerTransfers.federal.childCaregiver'],
-  partnerMedicalAdjustments:['partner.rdspRepayment'],
+  otherPersonSplitIncome:['comparison.claims'],
+  partnerTransferChildren:['partnerTransfers.claim','partnerTransfers.use.childCaregiver','dependentChildren.claimant','dependentChildren.0.disabilityClaim','dependentChildren.0.claim','dependentChildren.count','partnerTransfers.federal.childCaregiver'],
+  partnerMedicalAdjustments:['partner.hasRdsp','partner.netIncome','partner.rdspIncome','partner.rdspRepayment'],
   partnerSocialAssistance:['t5007Slips.0.box11'],
   partnerPlanContributions:['birthYear','rrsp.contributionsMar4ToDec31of2025','maritalStatus'],
   spousalPlanIncome:['t4rspSlips.0.box24'],
   partnerInvestments:['t5Slips.1.box30','t5Slips.0.box13'],
   partnerReceipts:['t4Slips.0.box46','donations.charities'],
-  childInfirmity:['dependentChildren.0.claim'],
+  childInfirmity:['dependentChildren.0.claim','dependentChildren.0.disabilityClaim'],
   childSupportPayable:['dependentChildren.0.claim'],
   sharedCustodyDisagreement:['dependentChildren.claimant'],
-  childAmountExceptions:['partnerTransfers.taxableIncome','dependentChildren.1.claim'],
+  childAmountExceptions:['comparison.26000','dependentChildren.1.included','dependentChildren.markedRemoved','dependentChildren.1.claim'],
 };
 
 test('the 95 independent examples clear only relevant answers, including both sides of combined topics', () => {

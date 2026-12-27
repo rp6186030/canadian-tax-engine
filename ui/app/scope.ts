@@ -1,3 +1,4 @@
+import { childChoice, coupled, claimant } from './family';
 import { seniorBirthYear, turningSeventy } from '../../engine/input/sections/seniors';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
@@ -42,6 +43,9 @@ const also: Record<string, string> = {
   minimumTaxExceptions: 'payrollGift', medicalExpensesForOthers: 'medicalExpenses',
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
   sharedDividends: 't3Slips t5Slips',
+  partnerSocialAssistance: 'partner', partnerInvestments: 'partner', partnerReceipts: 'partner',
+  partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+medicalExpenses partnerTransfers',
+  childAmountExceptions: 'dependentChildren', partnerTransferChildren:'partnerTransfers',
 };
 const routing = [...sections.flatMap(group => {
   const ids = group.ids.filter(id => id !== foreign);
@@ -67,6 +71,16 @@ function triggers(draft: Draft, chosen: readonly string[]) {
   if (has('t5Slips', 't3Slips', 't5013Slips', 'dividendsWithoutSlip', 'otherInterest',
     'foreignIncome', 'investmentExpenses', 'capitalGains', 'extraSavings')) active.add('investments');
   if (v.maritalStatus === 'commonLaw' || v.maritalStatus === 'married') active.add('partner');
+  if (has('partner')) {
+    if (v['partner.caregiver'] === 'true') active.add('partnerCare');
+    if (v['partner.claimPartnerAmount'] === 'true') active.add('partnerClaim');
+  }
+  if (has('dependentChildren')) for (let i=0; i<(draft.counts.dependentChildren ?? 0); i++) {
+    const choice = childChoice(draft,i);
+    if (coupled(draft) && v[claimant] === 'partner') active.add('childAmount');
+    if (choice === 'eligibleDependant') active.add('eligibleChild');
+    if (choice === 'childAmount') active.add('childAmount');
+  }
   if (Number(v.birthYear) > 2025 - ADULT_AGE) {
     active.add('minor');
     active.add('t5Dividends'); // Ask the minor directly, even if no T5 was chosen.
@@ -108,21 +122,28 @@ export function applicableChecks(d:Draft,chosen:readonly string[]) {
   return new Set(routing.filter(group=>triggered(group.when!,active)).flatMap(group=>group.ids));
 }
 
+export const calculatedChecks = ['childAmountExceptions','otherPersonSplitIncome'] as const;
 export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[][] {
   const active = triggers(draft,chosen);
   const v = draft.values;
   const pages: CheckGroup[][] = [];
+  const comparisons: CheckGroup[] = [];
   for (const group of routing) {
     // A previous direct answer still belongs on the page, even if an edit
     // removed its trigger. A list confirmation can never replace it.
     if (group.ids.includes('minorT5Dividends') && !active.has('minor')) continue;
     if (!group.ids.some(id => v['questions.' + id] !== undefined) &&
         !triggered(group.when!,active)) continue;
-    const entry = { title: group.title!, ids: group.ids as QuestionId[] };
+    const ids = group.ids.filter(id=>!calculatedChecks.some(key=>id===key));
+    for (const key of calculatedChecks) if (group.ids.includes(key))
+      comparisons.push({title:group.title!,ids:[key]});
+    if (!ids.length) continue;
+    const entry = { title: group.title!, ids: ids as QuestionId[] };
     const last = pages.at(-1);
     if (last && last.flatMap(g => g.ids).length + entry.ids.length <= 3) last.push(entry);
     else pages.push([entry]);
   }
+  if (comparisons.length) pages.push(comparisons);
   return pages;
 }
 
@@ -136,6 +157,17 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
     if (id === 'minorT5Dividends' && chosen.includes('t5Slips')) {
       const year = Number(values.birthYear);
       if (!Number.isInteger(year) || year < 1000 || year > 2025 - ADULT_AGE) return;
+    } else if (id === 'partnerInfirmity' && chosen.includes('partner')) {
+      if (values['partner.caregiver'] !== 'false') return;
+    } else if (['childInfirmity','childSupportPayable','sharedCustodyDisagreement'].includes(id) &&
+        chosen.includes('dependentChildren')) {
+      // These questions explicitly exclude people making no such claim.
+      if (!draft.counts.dependentChildren) return;
+      for (let i = 0; i < draft.counts.dependentChildren; i++) {
+        const path = 'dependentChildren.' + i;
+        if (values[path + '.disabilityClaim'] !== 'false' || !['childAmount','none'].includes(childChoice(draft,i) ?? '') ||
+            id === 'sharedCustodyDisagreement' && childChoice(draft,i) !== 'none') return;
+      }
     } else if (!('id' in row) || chosen.includes(row.id)) return;
     values['questions.' + id] = 'false';
   }

@@ -1,6 +1,8 @@
 // Run after npm run app:build. Drive the installed Chrome through the visible controls.
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { readFileSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch } from './chrome.mjs';
@@ -78,12 +80,34 @@ function controls(page, keyboard = false) {
   return { field, radio, go, next, type, fit, select, activate, boxes };
 }
 
-async function run(file, width, stop = false) {
+async function run(file, width, stop = false, correction = '') {
   const page = await open(width);
-  const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
+  const keyboard = file === 'app-family/02-married-partner-amount' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, benefitLines = [], compare } = read(file);
-  const claims = ['donations','medicalExpenses','tuition','studentLoanInterest','benefits'].filter(k => input[k] != null);
+  const replaceChild = correction==='replacement';
+  const medical = correction.startsWith('medical');
+  const reverse = correction.endsWith('reverse');
+  if (replaceChild) {
+    delete input.benefits;
+    input.dependentChildren=[{netIncome:'0',claim:'childAmount'},{netIncome:'0',claim:'eligibleDependant'}];
+  } else if (correction) {
+    if (medical) {
+      input.partner.claimPartnerAmount=false;
+      input.t4Slips[0].box14=reverse?'45000':'80000';
+    } else {
+      delete input.medicalExpenses;
+      delete input.benefits;
+      input.birthYear=1955;
+      input.birthMonth=11;
+      input.partner={netIncome:reverse?'58000':'59500',claimPartnerAmount:false};
+      Object.assign(input.t4Slips[0],{box14:'60000',box16:'3361.75',box24:'60000',box26:'60000'});
+      input.dependentChildren.splice(1,0,{netIncome:'0.00',claim:'none'});
+    }
+  }
+  const family = !!input.partner && !!input.dependentChildren?.length;
+  const claims = ['partner','dependentChildren','partnerTransfers','donations','medicalExpenses','tuition','studentLoanInterest','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
+    k === 'dependentChildren' && input[k]?.length || k === 'partnerTransfers' && family);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
     await fit();
@@ -93,14 +117,15 @@ async function run(file, width, stop = false) {
     await select('birthMonth', String(input.birthMonth));
     await radio('residentOfSaskatchewanAllYear', true);
     await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
-    await select('maritalStatus', 'single');
-    for (const key of ['statusChangedIn2025', 'children', 'hasDependants']) await radio(key);
+    await select('maritalStatus', input.maritalStatus ?? 'single');
+    for (const key of ['statusChangedIn2025', 'children', 'hasDependants']) await radio(key,key==='children' && !!input.dependentChildren?.length);
     await fit();
     await next();
     for (const id of topics) await activate(field('year-' + id));
     await fit();
     await next();
-    for (const id of claims) await activate(field('year-' + id));
+    for (const id of claims) if (!['partner','dependentChildren'].includes(id) && !(id === 'partnerTransfers' && family))
+      await activate(field('year-' + id));
     if (input.rrsp) await activate(field('year-rrsp'));
     await fit();
     await next();
@@ -198,16 +223,115 @@ async function run(file, width, stop = false) {
     }
     for (const id of claims) {
       const data = input[id];
-      if (id === 'studentLoanInterest') await type(id,data);
-      else if (id === 'benefits') {
-        for (const prefix of ['stable','cgeb']) {
-          const boxes = await page.locator('[name^="benefits.' + prefix + '-"]').all();
-          assert.ok(boxes.length > 1);
-          for (const box of boxes) await activate(box);
-          if (prefix === 'stable') await radio('benefits.hasChildren');
+      const agree = async path => {
+        const boxes = await page.locator('[name^="'+path+'-"]').all();
+        assert.ok(boxes.length,path);
+        for (const box of boxes) await activate(box);
+      };
+      if (id === 'partner') {
+        await type('nickname.partner','Partner A');
+        await next();
+        assert.equal(await page.locator(':focus').getAttribute('name'),'partner.netIncome');
+        await type('partner.netIncome',data.netIncome);
+        const rdsp = !!(data.rdspIncome || data.rdspRepayment);
+        await radio('partner.hasRdsp',rdsp);
+        if (rdsp) {
+          for (const k of ['rdspIncome','rdspRepayment']) if (data[k]) await type('partner.'+k,data[k]);
+          await activate(field('partner.confirm'));
         }
+        await radio('partner.claimPartnerAmount',data.claimPartnerAmount);
+        await radio('partner.caregiver',!!data.caregiver);
+        if (data.claimPartnerAmount) await agree('partner.meetsConditions');
+      } else if (id === 'dependentChildren') {
+        for (const [i,child] of data.entries()) {
+          if (i) await go('add-child');
+          const at = 'dependentChildren.'+i+'.';
+          await type('nickname.child'+i,'Child '+(i+1));
+          await type(at+'netIncome',child.netIncome);
+          if (!family) await select(at+'claim',child.claim);
+          else assert.equal(await field(at+'claim').count(),0);
+          await radio(at+'disabilityClaim');
+        }
+        if (family) {
+          assert.match(await page.locator('main').innerText(),/lower taxable income.*26000/);
+          const who = data.some(child=>child.claim==='childAmount') ? 'me' : input.partnerTransfers?.saskatchewan?.dependentChildren && Number(input.partnerTransfers.saskatchewan.dependentChildren) ? 'partner':'neither';
+          await select('dependentChildren.claimant',who);
+          if (file==='app-family/01-common-law-two-children') {
+            for (const answer of ['yes','unsure']) {
+              await select('dependentChildren.earlierClaim',answer);
+              await next();
+              assert.match(await page.locator('main').innerText(),/Check Schedule 5, even if you had a partner on December 31/);
+              assert.equal(await page.locator(':focus').getAttribute('name'),'dependentChildren.earlierClaim');
+            }
+          }
+          await select('dependentChildren.earlierClaim','no');
+          if (who!=='neither') for (const [i,child] of data.entries())
+            await radio('dependentChildren.'+i+'.included',who==='partner' || child.claim==='childAmount');
+        }
+        if (correction && !medical && !replaceChild) {
+          assert.match(await page.locator('main').innerText(),/line 58210 for the children who qualify/);
+          await go('remove-child:1');
+          await go('confirm-removal');
+          assert.equal(await field('dependentChildren.claimant').inputValue(),'me');
+          assert.equal(await field('nickname.child1').inputValue(),'Child 3');
+          for (const i of [0,1]) assert.ok(await page.locator('[name="dependentChildren.'+i+'.included"][value=true]').isChecked());
+          await select('dependentChildren.earlierClaim','no');
+        }
+        if (input.eligibleDependantConditions) await agree('eligibleDependantConditions');
+      } else if (id === 'partnerTransfers') {
+        await radio('partnerTransfers.claim',!!data);
+        if (!data && await field('partnerTransfers.taxableIncome').count())
+          await type('partnerTransfers.taxableIncome',input.partner.netIncome); // Invented partner with no deductions after 23600.
+        if (data) {
+          if (await field('partnerTransfers.childCount').count()) await type('partnerTransfers.childCount',input.dependentChildren.length);
+          await type('partnerTransfers.taxableIncome',data.taxableIncome);
+          for (const key of ['ageAmount','pensionIncomeAmount','childCaregiver','disabilityAmount','tuitionTransferred'])
+            if (Number(data.federal[key]) || Number(data.saskatchewan[key])) await activate(field('partnerTransfers.use.'+key));
+          for (const region of ['federal','saskatchewan']) for (const [key,value] of Object.entries(data[region])) {
+            const name = 'partnerTransfers.'+region+'.'+key;
+            if (await field(name).count()) await type(name,value);
+            else assert.equal(value,'0.00',name);
+          }
+          if (file==='app-family/04-married-child-amount-transfer') {
+            await field('partnerTransfers.childCount').fill('1');
+            await activate(field('partnerTransfers.confirm'));
+            await next();
+            assert.equal(await page.locator(':focus').getAttribute('name'),'partnerTransfers.childCount');
+            await field('partnerTransfers.childCount').fill('2');
+          }
+          await activate(field('partnerTransfers.confirm'));
+        }
+      } else if (id === 'studentLoanInterest') await type(id,data);
+      else if (id === 'benefits') {
+        await agree('benefits.stable');
+        await radio('benefits.hasChildren',!!data.children?.length);
+        if (data.ccb === 'yes') await agree('benefits.ccb');
+        await agree('benefits.cgeb');
         if (data.under19Exception) await select('benefits.under19Exception',data.under19Exception);
-        await radio('benefits.newcomerInfo',data.newcomerInfo);
+        if (data.cgebPartner) await agree('benefits.cgebPartner');
+        if (data.partnerSplitIncome) await select('benefits.partnerSplitIncome',data.partnerSplitIncome);
+        await radio('benefits.newcomerInfo',!!data.newcomerInfo);
+        for (const [i,child] of data.children.entries()) {
+          const at = 'benefits.children.'+i+'.';
+          if (!await field(at+'include').count()) await go('add-child');
+          if (input.dependentChildren?.[i]) assert.equal(await field('nickname.july'+i).inputValue(),'Child '+(i+1));
+          await radio(at+'include',true);
+          assert.equal(await field(at+'birthYear').inputValue(),'');
+          await type(at+'birthYear',child.birthYear);
+          if (file==='benefits/03-couple-three-children' && !i) {
+            await field(at+'birthYear').fill('2020');
+            await field(at+'birthYear').fill(String(child.birthYear));
+            assert.equal(await field(at+'birthMonth').count(),1);
+            assert.equal(await field(at+'sharedCustody').count(),2);
+            assert.equal(await field('nickname.july1').count(),1);
+          }
+          await select(at+'birthMonth',String(child.birthMonth));
+          await radio(at+'sharedCustody',child.sharedCustody);
+          if (child.ccb) await agree(at+'ccb');
+          if (child.cgeb) await agree(at+'cgeb');
+          if (child.disabilityTaxCredit) await select(at+'disabilityTaxCredit',child.disabilityTaxCredit);
+          if (child.birthdayOnFirst) await select(at+'birthdayOnFirst',child.birthdayOnFirst);
+        }
       } else if (id === 'medicalExpenses') {
         const checkPremiums = file === 'app-claims/01-employee-claims';
         await type('medicalExpenses.expenses',checkPremiums ? '1' : data.expenses);
@@ -256,8 +380,74 @@ async function run(file, width, stop = false) {
       await next();
     }
     await radio('questions.employmentIncomeNotOnT4');
+    let edited=false;
     for (let step = 0; await page.locator('.scope-group').count(); step++) {
-      assert.ok(step < 32, 'Last checks did not advance');
+      assert.ok(step < (correction ? 72 : 32), 'Last checks did not advance');
+      const path=medical || replaceChild?'questions.otherPersonSplitIncome':'questions.childAmountExceptions';
+      if (correction && await field(path).count()) {
+        const text=await page.locator('main').innerText();
+        if (replaceChild) assert.match(text,/Child 2 · 30400, 58160/);
+        else if (medical) assert.equal(text.includes('Your partner · 45200'),edited!==reverse,text.slice(0,220));
+        else {
+          assert.ok(text.includes('Your line 26000 · $'+(!edited?'59,052.04':reverse?'54,052.04':'61,052.04')),text.slice(0,250));
+          assert.ok(text.includes('Your partner’s line 26000 · $'+(reverse?'58,000.00':'59,500.00')));
+        }
+        assert.equal(await page.locator('[name="'+path+'"]:checked').count(),0);
+        assert.equal(await page.locator('output,[data-line]').count(),0);
+        if (edited) {
+          await radio(path,!reverse);
+          for (const no of await page.locator('.scope-group input[value=false]').all())
+            if (await no.getAttribute('name')!==path && !await no.isChecked()) await activate(no);
+          await next();
+          assert.match(await page.locator('h1').innerText(),/Review/);
+          await next();
+          assert.equal(await page.locator('output').count(),reverse?1:0);
+          return console.log('Before first Review, corrected',correction);
+        }
+        await radio(path,reverse);
+        if (replaceChild) {
+          for (let n=0;!await field('dependentChildren.1.netIncome').count();n++) {
+            assert.ok(n<40);
+            await go('back');
+          }
+          await go('remove-child:1');
+          await go('confirm-removal');
+          await page.locator('main[aria-busy=false]').waitFor();
+          await page.reload();
+          await go('start');
+          await go('add-child');
+          await type('nickname.child1','Replacement');
+          await type('dependentChildren.1.netIncome','1000');
+          await select('dependentChildren.1.claim','eligibleDependant');
+          await radio('dependentChildren.1.disabilityClaim');
+          for (const box of await page.locator('[name^="eligibleDependantConditions-"]').all()) await activate(box);
+          await next();
+          edited=true;
+          continue;
+        }
+        await page.locator('main[aria-busy=false]').waitFor();
+        await page.reload();
+        await go('start');
+        assert.ok(await page.locator('[name="'+path+'"][value='+JSON.stringify(String(reverse))+']').isChecked());
+        for (let n=0;!await field('t4Slips.0.box14').count();n++) {
+          assert.ok(n<40);
+          await go('back');
+        }
+        await boxes(0);
+        await field('t4Slips.0.box14').fill(medical?(reverse?'80000':'45000'):(reverse?'55000':'62000'));
+        await activate(field('slip-0'));
+        for (let n=0;!await page.locator('.scope-group').count();n++) {
+          assert.ok(n<8,(await page.locator('main').innerText()).slice(-520));
+          if (await field('medicalExpenses.expenses').count()) {
+            await radio('medicalExpenses.wageLossPlanIncome');
+            for (const box of await page.locator('fieldset input[type=checkbox]').all())
+              if (!await box.isChecked()) await activate(box);
+          }
+          await next();
+        }
+        edited=true;
+        continue;
+      }
       await fit();
       if (await field('questions.foreignPropertyReporting').count()) {
         assert.match(await page.locator('main').innerText(), /foreign bank accounts.*non-registered foreign shares.*Canadian broker/);
@@ -313,7 +503,7 @@ async function run(file, width, stop = false) {
       for (const { line, amount } of benefitLines.filter(l => l.line === 'Annual' || l.line.includes('-'))) {
         const label = line === 'Annual' ? 'yearly amount' : line;
         const rows = await page.locator('.row').evaluateAll(rows => rows.map(row => row.innerText));
-        assert.ok(rows.some(row => row.includes(label) && row.includes('$' + amount)), label);
+        assert.ok(rows.some(row => row.includes(label) && row.replaceAll(',','').includes('$' + amount)), label);
       }
     }
     assert.ok(shared > 0 && (file.includes('/') || shared > 130));
@@ -324,6 +514,47 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
+    if (file === 'benefits/05-one-child-shared-custody') {
+      await go('edit:benefits:benefits.children.0.sharedCustody');
+      assert.equal(await page.locator(':focus').getAttribute('name'),'benefits.children.0.sharedCustody');
+      await go('back');
+      await next();
+    }
+    if (file === 'benefits/03-couple-three-children') {
+      await go('back');
+      await go('edit:benefits');
+      await go('remove-child:1');
+      await go('confirm-removal');
+      assert.equal(await field('nickname.july1').inputValue(),'Child 3');
+      assert.equal(await field('benefits.children.1.birthYear').inputValue(),String(input.benefits.children[2].birthYear));
+      assert.ok(await field('benefits.children.1.ccb-0').isChecked());
+      await go('back');
+      await go('edit:dependentChildren');
+      await field('dependentChildren.0.netIncome').fill('100');
+      assert.equal(await field('nickname.child1').count(),1);
+      assert.equal(await field('nickname.child1').inputValue(),'Child 2');
+      assert.equal(await field('nickname.child2').inputValue(),'Child 3');
+      return console.log(file,width,heading,outcome,shared,'shared lines, independent lists');
+    }
+    if (file === 'app-family/04-married-child-amount-transfer') {
+      await go('back');
+      await go('edit:partnerTransfers');
+      await radio('partnerTransfers.claim');
+      await next();
+      assert.match(await page.locator('main').innerText(), /chose not to include any unused amount/);
+      await next();
+      for (let i=0;await page.locator('.scope-group').count();i++) {
+        assert.ok(i < 35);
+        for (const answer of await page.locator('.scope-group input[value=false]').all())
+          if (!await answer.isChecked()) await activate(answer);
+        await next();
+      }
+      if ((await page.locator('h1').innerText()).includes('Review')) await next();
+      assert.match(await page.locator('main').innerText(),/leaves out any unused Saskatchewan child amount/);
+      await go('edit:partnerTransfers:partnerTransfers.claim');
+      assert.equal(await page.locator(':focus').getAttribute('name'),'partnerTransfers.claim');
+      return console.log(file,width,heading,outcome,shared,'shared lines, skipped transfer warning');
+    }
     if (file === 'app-claims/01-employee-claims') {
       await go('back');
       await go('edit:benefits');
@@ -620,6 +851,65 @@ async function slipReview() {
   } finally { await page.close(); }
 }
 
+// Rebuild the previous release where git history is available. Shallow
+// checkouts replay the exact saved bytes captured by the same test.
+async function previousFamily() {
+  const hash='3147686d4851c13480a88dcfedc58bc78a918a9f';
+  const fixture=new URL('./drafts/3147686d.json',import.meta.url);
+  const root=temporary();
+  const path=join(root,'BrightTax.html');
+  const available=spawnSync('git',['cat-file','-e',hash]).status===0;
+  let context;
+  try {
+    if (available) {
+      const files=execFileSync('git',['archive',hash,'ui','engine','data','package.json','tsconfig.json'],{maxBuffer:32_000_000});
+      execFileSync('tar',['-xf','-','-C',root],{input:files});
+      symlinkSync(join(process.cwd(),'node_modules'),join(root,'node_modules'),'dir');
+      execFileSync(process.execPath,['ui/app/build.mjs'],{cwd:root});
+      copyFileSync(join(root,'ui/app/dist/BrightTax.html'),path);
+    } else copyFileSync(fileURLToPath(url),path);
+    context=launch(join(root,'profile'),pathToFileURL(path).href,errors);
+    const page=await context.newPage(390);
+    const {field,type,go,radio,select,next,activate}=controls(page);
+    if (available) {
+      await go('start');
+      await type('first','Example');
+      await select('province','Saskatchewan');
+      await type('birthYear','1988');
+      await select('birthMonth','6');
+      await radio('residentOfSaskatchewanAllYear',true);
+      await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
+      await select('maritalStatus','married');
+      await radio('statusChangedIn2025');
+      await radio('children',true);
+      await radio('hasDependants');
+      await page.locator('main[aria-busy=false]').waitFor();
+      const raw=await page.evaluate(()=>localStorage.getItem('brighttax.app.2025.v1'));
+      if (process.env.CAPTURE_PREVIOUS==='1') writeFileSync(fixture,raw+'\n');
+      assert.equal(raw,readFileSync(fixture,'utf8').trim());
+      copyFileSync(fileURLToPath(url),path);
+    } else await page.evaluate(raw=>localStorage.setItem('brighttax.app.2025.v1',raw),readFileSync(fixture,'utf8').trim());
+    await page.reload();
+    await go('start');
+    assert.equal(await field('first').inputValue(),'Example');
+    await next();
+    await next();
+    await next();
+    await activate(page.locator('summary'));
+    for (const id of ['partner','dependentChildren','partnerTransfers']) assert.ok(await field('topic-'+id).isChecked());
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await activate(field('listReviewed'));
+    await next();
+    assert.equal(await page.locator('h1').innerText(),'Your partner');
+    await go('skip');
+    assert.equal(await field('dependentChildren.0.netIncome').count(),1);
+    console.log('Previous married draft continued without changing About you',available?'from git':'from saved bytes');
+  } finally {
+    if (context) await context.close();
+    rmSync(root,{recursive:true,force:true});
+  }
+}
+
 async function device() {
   const profile = temporary();
   const saved = page => page.evaluate(() => localStorage.getItem('brighttax.app.2025.v1'));
@@ -765,7 +1055,9 @@ async function corrections() {
       assert.ok(await input.getAttribute('aria-describedby'));
       assert.equal(await page.locator('output').count(), 0);
     };
-    await invalid('maritalStatus');
+    await radio('statusChangedIn2025',true);
+    await invalid('statusChangedIn2025');
+    await radio('statusChangedIn2025');
     await field('maritalStatus').selectOption('single');
     await next();
     await field('year-t4Slips').click();
@@ -859,6 +1151,21 @@ async function corrections() {
 
 try {
   const cases = [
+    ['app-family/03-separated-eligible-dependant',390,false,'replacement'],
+    ['app-family/01-common-law-two-children',390,false,'children'],
+    ['app-family/01-common-law-two-children',768,false,'children-reverse'],
+    ['partner/05-medical-supplement',390,false,'medical'],
+    ['partner/05-medical-supplement',1280,false,'medical-reverse'],
+    ['app-family/01-common-law-two-children',390],['app-family/02-married-partner-amount',768],
+    ['app-family/03-separated-eligible-dependant',390],['app-family/04-married-child-amount-transfer',1280],
+    ['app-family/05-married-age-pension-transfer',390],
+    ['partner/01-zero-partner-income',390],['partner/02-cent-below-basic',768],['partner/03-higher-income-no-claim',1280],
+    ['partner/05-medical-supplement',390],['partner/07-married-in-2025',768],['partner/08-widowed-before-2025',390],
+    ['children/02-three-children',390],['children/03-child-with-income',768],['children/05-married-lower-income',1280],
+    ['children/07-widowed-reduced-basic',390],['infirm-adults/02-zero-spouse-amount',390],
+    ['benefits/02-single-parent-child-turns-six',768],['benefits/03-couple-three-children',1280],
+    ['benefits/04-couple-child-disability-benefit',390],['benefits/05-one-child-shared-custody',390],
+    ['benefits/06-high-income-couple-zero',768],['partner-transfers/01-age-and-pension',390],['partner-transfers/03-current-tuition-limit',768],
     ['app-claims/01-employee-claims',390], ['app-claims/02-t5-turning-nineteen',768],
     ['donations/01-all-entries-complete',390], ['no-t4/04-interest-donations',768],
     ['medical/05-supplement-at-max',1280], ['medical/07-reduced-and-donations',390],
@@ -874,7 +1181,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, slipReview, ...cases.map(args => () => run(...args))];
+  const jobs = [device, corrections, slipReview, previousFamily, ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

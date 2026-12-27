@@ -2560,6 +2560,21 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Both independent Chrome routes, age edits by keyboard, 16 focused dependency probes, npm test (6,730 passing), app build and the browser suite.
 - Left or unclear: No batch B blocker. Family, pension and later topics were outside this review.
 
+### 2026-12-26 19:29 CST - #264 - Codex - batch C1 family
+- Built one return at a time with partner income, support for the partner, dependent children, a single Saskatchewan child claimant, both partner transfer schedules, and separate child and groceries benefits. Included the five hand-worked cases unchanged from 6c1bee9b. Joined the batch B fixes through 33c5350a.
+- Three type checks, 6,767 tests including 647 raw round trips, an offline build and Chrome took 40 seconds together. Chrome matched 52 settlements, including all five family cases, and stopped without a number on the unsupported case. Checked keyboard use, enlarged text, labels, correction links, separate July children and the declined transfer warning. The separate mutation run caught 80 of 80 mistakes in 149 seconds under load.
+- See ui/app/REPORT.md for seven inactive no-claim flags and every comparison. No manual screen reader audit. C2 covers child care, Canada workers benefit and support payments. C3 covers child disability claims, other dependants and line 33199. Independent review remains.
+
+### 2026-12-26 19:51 CST - #264 - Codex - C1 review
+- Added a separate line 58210 decision per child under one claimant and checked the partner’s 58209 count and full 58210. Stopped part-year eligible-dependant claims for couples. Used the engine’s actual 26000 to reopen the comparison. Repaired duplicate fields and prior-release family routing. Nicknames stay labels. Added CTB9 and family limits.
+- Ran the build, three type checks, 6,771 tests and Chrome together in 31 seconds. Chrome checked IDs and names after edits, opened a fresh draft made with main 3147686d at the same path, and matched 52 settlements and the unsupported stop. The CPP correction reproduced both reviewed incomes. The separate mutation run caught 85 of 85 in 121 seconds under load. The offline build matched byte for byte.
+- No manual screen reader audit. The C2 pages are on the next branch. See ui/app/REPORT.md for sources, limits and test details.
+
+### 2026-12-26 20:08 CST - #264 - Codex - C1 comparison recheck
+- Bound Yes and No to the engine facts shown at the end of Last checks. Both taxable incomes and the marked children govern 58210. Positive claims by person govern the T1206 check. Kept the partner's line 26000 when declining a transfer. Removing an excluded sibling keeps the household claimant and remaining marks.
+- Chrome replayed all four pay correction routes before Review, reloaded with each answer, matched 52 returns and stopped on the unsupported case. The build, npm test (6,775 passing, three type checks) and Chrome took 28 seconds together. All 90 mutations were caught separately in 89 seconds. The offline build matched byte for byte.
+- See ui/app/REPORT.md for the 95-question audit, partner line assumption in older examples and limits. No manual screen reader audit. C2 follows on the family-2 branch.
+
 ### 2026-12-26 19:40 CST - #281 - Codex - hand-worked pension-stop returns
 - Did: Worked five 2025 Saskatchewan returns and the paired age-65 stop from official forms. The four refunds are $478.97, $127.46, $2,416.15 and $1,379.78. The age-64 return has a nil settlement. The 2025 CRA line 11500 page and T4RIF page 2 still conflict on the age-65 non-death box 22 amount.
 - Tested: Independently checked the key calculations, the five settlements and the structure of 458 form rows without using engine output. All 6,730 existing npm tests passed with one Vitest worker.
@@ -2584,3 +2599,38 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Second look at 207df849. The RRSP and RRIF questions now leave out slips showing only box 35 or 37, as asked. The engine differs from 1c0f28a9 only in those two questions. Approved.
 - Tested: npm test (6,754), the app build and browser checks pass. All 95 REPORT.md question rows match the reviewed text. The oracle agrees with all 648 hand-worked returns and still notices a missing, unexpected or wrong box 22 stop.
 - Left or unclear: Did not rerun the random part of mixed check round 43. Only the CRA can settle T4RIF box 22 at 65 or older. The pension pages in #264 still need the box 35, 37 and OAS box 23 changes.
+
+### 2026-12-26 20:18 CST - #264 - Codex - C1 replacement child
+- Saved a next-child number, validated it above all current keys and kept older drafts readable. Checked July children, slips, donations, child care, RC210 and support entries. See ui/app/REPORT.md.
+- Chrome removed the eligible dependant, reloaded, added a replacement and verified that the previous No was gone and Yes stopped the estimate. The build matched byte for byte. Chrome also matched the 52 original estimates. Four tests timed out under concurrent load, then npm test passed all 6,800 on its own. Restoring the old numbering failed the new test at the replacement key.
+- The full mutation suite will run on C2. Independent recheck remains.
+
+### 2026-12-26 19:42 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed App 3 C1 against the 2025 forms, the live questions, the dependency table and the merged app.
+- Tested: 6,767 tests, build, browser suite, ten separately driven Chrome returns, benefit and claimant edits, a real draft from main, seven no-claim flags and the offline file.
+- Left or unclear: Five fixes above. I checked keyboard and large-text routes, with no manual screen-reader audit.
+
+### 2026-12-26 19:59 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Replayed the five C1 routes and reviewed the comparison, child inclusion, transfer, migration and wording changes.
+- Tested: Real Chrome, two drafts from main, the app build, the browser suite with history, and all 6,771 npm tests. The first parallel npm run hit the five-second field-audit timeout and passed on rerun.
+- Left or unclear: Three blockers above. Reviewed the exact branch commit without joining main.
+
+### 2026-12-26 20:06 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed Canadian and foreign pension pages at 4d1363b0. Reproduced three answer-clearing defects and confirmed the earlier P1 fixes.
+- Tested: 6,843 npm tests, both builds, repository Chrome suite, ten typed mixtures with 1,232 rows, 95 scope questions across 756 combinations, two main-app drafts, CSP and three 390 px double-text routes.
+- Left or unclear: The answer-clearing fixes need a recheck. Browser coverage was Chrome. Pension splitting remains outside the shipped app pages.
+
+### 2026-12-26 20:15 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked C1 on the exact merge commit and verified the #281 question-text join.
+- Tested: Both directions of the original comparison routes, reloads, simultaneous and unavailable comparisons, child edits, all 95 question texts, 6,799 tests, app build and Chrome suite.
+- Left or unclear: One blocker. A replacement child can reuse the deleted child’s scope evidence.
+
+### 2026-12-26 20:21 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the saved child counter, legacy drafts and the other lists.
+- Tested: Replacement in Chrome with and without reload, two upgrade timings, nine storage checks, 6,800 tests, build and browser suite.
+- Left or unclear: Reopen comparison answers when upgrading a draft whose counter is absent.
+
+### 2026-12-26 20:23 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Verified the released-draft path at the merge candidate.
+- Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
+- Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
