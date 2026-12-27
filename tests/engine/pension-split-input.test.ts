@@ -160,7 +160,7 @@ test('T1032 pages 1–4, directions for both roles and what to do when unsure', 
 - There was no period of 90 or more days in a row that included December 31, 2025, when we lived apart because of a relationship breakdown.
 - The person transferring received eligible pension income in 2025. If I am receiving, I checked that line 22 does not exceed line 21 on our completed Form T1032.
 - Our split involves no veterans benefits (T4A box 128) or retirement compensation arrangement payments (T4A-RCA box 17).
-- If we split a foreign pension, no foreign tax was paid or withheld on it.
+- If we split a foreign pension, none of the foreign tax on it counts for the Canadian foreign tax credit.
 - If I am receiving a share of a foreign pension and claiming a foreign tax credit, the treaty exempts that pension in the country that paid it or I paid no tax to that country.
 - I used my partner’s net income from line 23600 after the split.`,
   });

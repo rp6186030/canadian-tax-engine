@@ -1,5 +1,147 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #281 Pension slip stops
+
+Round 43 checks candidate `1c0f28a9a54406448ddb4e8e0dcdac963ecafc5a`
+joined to main `3147686d`. The oracle uses the printed 2025 slips and
+forms and the CRA pages checked December 26, 2026. [#281 approved rules](https://github.com/rp6186030/canadian-tax-engine/issues/281#issuecomment-8108555128)
+
+- An OAS slip with $123.45 in box 23 and a blank box 22 gives a
+  $123.45 refund. With a $120.07 box 22, line 43700 is $243.52.
+  The prior recovery still goes to 23200 and supplements still go
+  to 14600. A separate higher-income example has $5,903.25 of current
+  OAS repayment. [CRA T4A(OAS) boxes 18–23](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-oas-statement-old-security.html) · [CRA line 43700](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-43700-total-income-tax-deducted.html)
+- In the split example, $1,800.03 on T1032 row 35 comes from the
+  eligible pension. The $250.00 OAS box 22 and $40.01 box 23 raise
+  row 37 to $2,090.04. The $3,000.00 split of $12,000.00 in eligible
+  pension income sends $450.01 to the other spouse. The giver retains
+  $1,640.03 on line 43700. The receiver's $290.01 of own withholding
+  increases to $740.02. [T1032 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf#page=4)
+- Two T4s with $9,000.00 and $4,000.00 of wages give the same zero CPP
+  amounts with or without an election when box 26 is explicitly zero
+  and there is no CPP, CPP2 or business. The omitted election leaves
+  Schedule 8 Part 2 blank. A blank box 26, a cent of CPP or CPP2, or a
+  business, farm or partnership requires the existing election details
+  in these employment cases. [Schedule 8 (25), Parts 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) · [CPT30 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/cpt30/cpt30-25e.pdf)
+- T4RSP and T4RIF boxes 35 and 37 do not enter the amount calculation.
+  The separately worked example reports $4,000.00 of RRSP withdrawals,
+  $1,250.00 of RRIF income and a $475.00 refund. Positive T4RIF box 22
+  unrelated to a death gives $500.00 on 13000 at age 64 and still stops
+  at ages 65 and 67 under the approved rule. [T4RSP (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rsp/t4rsp-fill-25e.pdf#page=2) · [T4RIF (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rif/t4rif-fill-25e.pdf#page=2) · [CRA line 11500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-11500-other-pensions-superannuation.html)
+
+Each seed used Node 26.10.0 and eight workers. Each checked 12,000
+random returns, 6,155 directed cases, 1,200 reconciled couples and
+642 hand-worked fixtures with 80,117 compared fixture values. There
+were zero amount, status, benefit, invariant or couple differences.
+All three type checks and 6,742 npm tests passed.
+
+| Seed | Seconds | Cases outside fixture comparison | Random OAS box 23 | Random CPP election omitted | Estimates with OAS box 23 and a pension split |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 777641 | 63.77 | 21,193 | 2,947 | 222 | 1,003 |
+| 777642 | 69.15 | 21,195 | 2,891 | 249 | 1,000 |
+
+## December 26, 2026 · #278 Foreign pension tax
+
+Round 42 checks candidate `54e0588c8fa1652860ad97e930d20862a2ef5454`
+joined to main `cc41e47f`. The oracle was worked from the printed 2025
+forms, the CRA guide and folio, and the approved contract. The sources
+were checked December 26, 2026. [#278 contract](https://github.com/rp6186030/canadian-tax-engine/issues/278#issuecomment-8106817395) · [2025 T1 guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html) · [Folio S5-F2-C1, paragraphs 1.32–1.45 and 1.66–1.74](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-5-international-residency/folio-2-foreign-tax-credits-deductions/income-tax-folio-s5-f2-c1-foreign-tax-credit.html)
+
+- After refunds the $200.00 case pools $120.00 from Germany and $80.00
+  from Norway. Adding one cent to the German tax requires two country
+  sheets and reduces T1 row 167 from $17,238.26 to $17,238.25. The
+  U.S. case accepts $1,500.00 on a $10,000.00 gross regular pension
+  with a Canadian exemption and stops at $1,500.01. A fully exempt
+  pension and withholding on U.S. Social Security contribute no
+  pension income or tax to the credit. [T2209 (25), pages 1 and 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf)
+- A partially exempt pension shares a country with a T3, T5, T5013
+  and direct investments. T2209 lines 43100 and 43300 are $4,360.02
+  and $23,900.07. The return with no Canadian capital gain receives a
+  $3,067.03 federal credit and a $1,292.99 Saskatchewan credit. The
+  same case with a large capital gain owes $12,863.26 on T691 Part 5
+  row 11. The oracle takes Part 4 row 2 from the printed form. The
+  interpretation difference in folio paragraph 1.71 remains recorded
+  in the pension-tax guide. [T2036 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf) · [T691 (25), pages 7–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [Foreign pension tax guide](../../docs/foreign-pension-2025.md)
+- The first full pass had 121 refusal-reason differences per seed and
+  zero amount differences. Each affected return had two independently
+  valid stops for the same transfer. For example, seed `777631` return
+  `162` attempts a $791.66 split with an attributed spousal RRIF and
+  foreign pensions with $1,293.23 in eligible tax. The original oracle
+  reported the spousal RRIF withholding stop and the engine reported
+  the foreign pension stop. Both withheld an estimate. The oracle now
+  checks each applicable restriction in this overlap. Directed
+  controls with one or both triggers show which restrictions apply.
+  T1032 rows 35–42 allocate Canadian withholding, and the contract
+  defines which elections BrightTax can handle. [T1032 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf) · [#278 contract](https://github.com/rp6186030/canadian-tax-engine/issues/278#issuecomment-8106817395)
+
+Each seed checked 12,000 random returns, including 4,000 with pension
+withholding, 6,112 directed cases, 1,200 reconciled couples and 637
+hand-worked fixtures with 79,253 compared fixture values. The 12 new
+pension-tax fixtures all agree. Both completed seeds had zero amount,
+status, benefit, invariant or couple differences. All three type checks
+and 6,643 npm tests passed. The sequential timings below used Node
+26.10.0 and eight workers. The five-worker parallel runs took 116.55
+and 117.78 seconds, with identical comparison results.
+
+| Seed | Seconds | Cases outside fixture comparison | Tax rows | T691 rows | Benefit rows | Withholding and OAS repayment | Withholding and minimum tax owed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777631 | 74.45 | 21,151 | 6,324,080 | 219,646 | 406,819 | 501 | 370 |
+| 777632 | 43.18 | 21,149 | 6,369,094 | 219,416 | 407,438 | 491 | 378 |
+
+### Recheck after the pension-split review
+
+Candidate `ee403d98982073f89a6c763b5f284981bc17fd16` narrows the
+transferor stop to a pension included in the foreign credit calculation.
+T2209 page 1 allows a couple to allocate eligible pension income and
+related foreign tax on the same basis. Treaty exclusions and refunds
+can leave zero qualifying tax. The updated BrightTax stop applies when
+pension income belongs on line 43300, including when an investment in
+the same country supplies the qualifying tax. [#278 review, must-fix 4](https://github.com/rp6186030/canadian-tax-engine/issues/278#issuecomment-8107400105) · [T2209 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf#page=1) · [Folio S5-F2-C1, paragraph 1.33](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-5-international-residency/folio-2-foreign-tax-credits-deductions/income-tax-folio-s5-f2-c1-foreign-tax-credit.html)
+
+- Adding $900.00 of withholding to U.S. Social Security, to a pension
+  exempt in the paying country, or to a pension with fully refunded
+  withholding leaves all compared rows unchanged in each election.
+  With $1,800.00 of Canadian pension withholding and a $3,600.00
+  split, T1032 row 36 is $344.68 when eligible income is $18,800.00
+  and $324.00 when it is $20,000.00. [T1032 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf#page=4)
+- The refunded pension permits the election when eligible tax in its
+  country is zero. One cent of qualifying tax on another pension or
+  an investment in that country triggers the stop. An investment with
+  one cent of qualifying tax permits the election when the pension
+  is exempt in the paying country. The Canadian balance owing in that
+  case drops from $17,747.97 to $17,747.96.
+
+The initial runs exposed two checker differences. In both seeds, the
+zero-gross pension with $3,250.00 withheld and $2,500.00 entered as
+eligible was invalid on both sides. The candidate points to the visible
+gross pension box and the old oracle pointed to withholding. T2209
+requires reported foreign income. The updated checker expects the gross
+field whether one or both tax fields contain a leftover amount.
+[T2209 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf#page=1)
+
+Seed `777633` return `1715` has no foreign pension. The old oracle
+stopped on a partner's $450.01 RDSP repayment. The candidate returned
+$0.00 on line 45200 and a $10,872.81 refund. Federal Worksheet row 5
+floors the partner's adjusted income at zero. Even at that floor,
+$54,477.55 of adjusted family income gives a $1,059.18 reduction on
+row 15, which uses up the $150.00 calculated on row 14. The form
+supports the candidate's zero supplement and the same refund at both
+ends of the possible partner-income range. The oracle still stops
+when the missing partner amount can leave a positive supplement.
+Directed cases check the cent on each side of the rounded phaseout.
+[Federal Worksheet (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf#page=9)
+
+The final seeds each checked 12,000 random returns, 6,122 directed
+cases, 1,200 reconciled couples and 637 hand-worked fixtures with
+79,253 compared fixture values. There were zero amount, status,
+benefit, invariant or couple differences. All three type checks and
+6,648 npm tests passed. Each run used Node 26.10.0 and six workers.
+
+| Seed | Seconds | Cases outside fixture comparison | Transferor with Social Security withholding | Transferor with source-exempt withholding | Transferor with fully refunded withholding |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 777633 | 44.87 | 21,161 | 200 | 220 | 185 |
+| 777634 | 49.81 | 21,160 | 201 | 219 | 186 |
+
 ## December 26, 2026 · #258 Rental building selling costs
 
 The checker and all six new hand-worked returns agree on the order of

@@ -64,6 +64,7 @@ class Ledger(dict):
         self.step4_payments_excess = False
         self.amt_visible = False
         self.other_capital_dispositions = False
+        self.cpp_election_omitted = False
 
     def rows(self, form, entries, part=""):
         self.update(((form, part, str(row)), value) for row, value in entries.items())
@@ -102,7 +103,7 @@ def payroll(t4, months, out, business=0):
     cpp_form = "S8"
     maximum, second, exemption, base_rate, first_rate, second_rate, split = LIMITS["cpp"]
     # The twelve nearest-cent fractions reproduce Schedule 8's printed table.
-    limit, band, cap, exempt = cpp_limits(months, out)
+    limit, band, cap, exempt = cpp_limits(months, out) if months is not None else (0, 0, 0, 0)
     earnings = sum(min(maximum + second, cents(slip.get("box26") if slip.get("box26") is not None
                                                else slip["box14"])) for slip in t4)
     capped = min(earnings, cap)
@@ -564,9 +565,13 @@ def foreign_pension_income(data):
     """T1 11500 and 25600: work each pension except the annual U.S. total."""
     gross = exempt = us_total = 0
     us_histories, other = set(), []
-    for entry in data.get("foreignPensions") or ():
+    for index, entry in enumerate(data.get("foreignPensions") or ()):
         amount = money(entry, "amount")
+        tax, eligible = money(entry, "taxPaid"), money(entry, "eligibleTax")
+        field = f"foreignPensions[{index}]"
         if not amount:
+            if tax or eligible:
+                raise Refusal(f"{field}.amount")
             continue
         if not entry.get("meetsConditions"):
             raise Refusal("foreign pension conditions")
@@ -574,6 +579,7 @@ def foreign_pension_income(data):
         if entry["country"] == "USA" and entry["kind"] == "socialSecurity":
             us_histories.add(entry.get("longTerm"))
             us_total += amount
+            pension_tax(entry, field, source_exempt=True)
         else:
             if "exemptAmount" not in entry:
                 raise Refusal("foreign pension missing exemption")
@@ -584,7 +590,9 @@ def foreign_pension_income(data):
                 raise Refusal("foreign pension exemption exceeds payment")
             exempt += deduction
             if amount > deduction:
-                other.append((entry, amount - deduction))
+                other.append((entry, amount - deduction, field))
+            elif eligible:
+                raise Refusal(f"{field}.eligibleTax")
     if None in us_histories or len(us_histories) > 1:
         raise Refusal("U.S. Social Security history")
     if us_total:
@@ -593,22 +601,54 @@ def foreign_pension_income(data):
     return gross, exempt, bool(us_total), other
 
 
+def pension_tax(entry, field, *, source_exempt):
+    """The confirmed non-refundable portion under T2209 note 1 and Folio 1.32–1.35."""
+    tax, eligible = money(entry, "taxPaid"), money(entry, "eligibleTax")
+    if eligible and (eligible > tax or source_exempt):
+        raise Refusal(f"{field}.eligibleTax")
+    if not tax:
+        return 0
+    if not source_exempt:
+        if "eligibleTax" not in entry:
+            raise Refusal(f"{field}.eligibleTax")
+        if entry["eligibleTax"] is None:
+            raise Refusal("foreign pension tax unknown")
+        if entry["country"] == "USA" and eligible > times(
+                money(entry, "amount"), LIMITS["us_regular_pension_treaty_limit"]):
+            raise Refusal(f"{field}.eligibleTax")
+    if "taxConditions" not in entry:
+        raise Refusal(f"{field}.taxConditions")
+    if entry["taxConditions"] is not True:
+        raise Refusal("foreign pension tax conditions")
+    return eligible
+
+
 def foreign_pension_positions(other, investments, split):
     """T2209 note 2: keep only income taxable in both countries."""
-    taxed_countries = {entry.country for entry in investments if entry.tax}
+    investment_countries = {entry.country for entry in investments if entry.tax}
+    pension_countries = {entry["country"] for entry, _, _ in other if money(entry, "eligibleTax")}
+    countries = investment_countries | pension_countries
+    giving = split.get("role") == "transferring" and money(split, "splitAmount")
     positions = []
-    for entry, taxable in other:
+    for entry, taxable, field in other:
         country = entry["country"]
-        if country not in taxed_countries:
+        paid = money(entry, "taxPaid")
+        if not paid and country not in countries:
             continue
         if "sourceExempt" not in entry:
-            raise Refusal("foreign pension missing source answer")
+            raise Refusal(f"{field}.sourceExempt")
         if entry["sourceExempt"] is None:
             raise Refusal("foreign pension source unknown")
-        if not entry["sourceExempt"]:
-            if split.get("role") == "transferring" and money(split, "splitAmount"):
+        tax = pension_tax(entry, field, source_exempt=entry["sourceExempt"])
+        if not entry["sourceExempt"] and country in countries:
+            if giving:
                 raise Refusal("foreign pension split with credit")
-            positions.append(ForeignPosition(country, taxable, 0, False, "foreign pension", 0))
+            positions.append(ForeignPosition(country, taxable, tax, False, "foreign pension"))
+    for investment in investments:
+        if (investment.country in pension_countries and not investment.tax
+                and investment.exempt is None and (investment.income or investment.taxable_gain)
+                and (investment.source != "T3" or investment.country not in investment_countries)):
+            raise Refusal("foreign treaty answer")
     return positions
 
 
@@ -631,7 +671,7 @@ def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out, *, speci
         group = country if total_paid > separate_threshold else ""
         amounts = claims.setdefault(group, [0, 0])
         amounts[0] += income + taxable_gain
-        amounts[1] += tax if source == "T3" else min(tax, times(income, property_rate))
+        amounts[1] += tax if source in ("T3", "foreign pension") else min(tax, times(income, property_rate))
         if tax:
             taxed_income += income + taxable_gain
         foreign_gains += taxable_gain
@@ -2474,7 +2514,8 @@ def public_pension_lines(data, t1):
         14600: positive(money(oas, "box21")),
         23200: money(oas, "box20"),
     })
-    t1[43700] += money(oas, "box22") + money(cpp, "box22")
+    # Quebec withholding belongs in the total for a Saskatchewan resident.
+    t1[43700] += money(oas, "box22", "box23") + money(cpp, "box22")
 
 
 def social_benefits_repayment(t1, t4e, out, *, rdsp_repaid, oas_recovered):
@@ -3893,7 +3934,31 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                        or election.get("receivedRetirementPensionAllYear") is False
                        or questions.get("cppPensionStarted"))
     employment_pension_start = birth_year >= 1955 and pensionable_pay and pension_started
-    (moved_rrsp, moved_rrif), (copied_rrsp, copied_rrif) = t2205(data, out)
+    if not election and (t4_pay or pensionable_pay) and 1955 <= birth_year <= 1960 and money(data.get("t4aP"), "box14"):
+        has_business_entries = (data.get("selfEmployment") is not None or data.get("farming") is not None
+                                or printed_box(t5013, "box104", "box116"))
+        if not has_business_entries and all(slip.get("box26") is not None
+                and not money(slip, "box26", "box16", "box16A") for slip in t4):
+            # Schedule 8 amounts are zero for every possible election month.
+            out.cpp_election_omitted = True
+            months = None
+        elif not (questions.get("cppPensionStarted") and (pensionable_pay or has_business_entries)
+                  or any(questions.get(key) for key in ("cppBenefits", "cpt30ElectionOrRevocation", "cppDisabilityPension"))
+                  or money(data.get("t4aP"), "box16")):
+            raise Refusal("missing employment CPP election")
+    try:
+        (moved_rrsp, moved_rrif), (copied_rrsp, copied_rrif) = t2205(data, out)
+    except Refusal as rrif_error:
+        if str(rrif_error) != "spousal RRIF split withholding":
+            raise
+        # Each withholding rule can independently stop the same pension election.
+        try:
+            _, _, _, pensions = foreign_pension_income(data)
+            foreign_pension_positions(pensions, (), data.get("pensionSplit") or {})
+        except Refusal as pension_error:
+            if str(pension_error) == "foreign pension split with credit":
+                raise Refusal(str(rrif_error), str(pension_error)) from None
+        raise
     foreign_gross, treaty, us_pension, other_foreign_pensions = foreign_pension_income(data)
     if treaty or us_pension:
         t1[25600] = treaty
@@ -4466,16 +4531,19 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[45200] = 0
     supplement_costs = t1[21500] + t1[33200]
     eligible_medical = bool(supplement_costs and earned >= earned_minimum and birth_year <= 2007)
+    preliminary = times(supplement_costs, 25)
+    capped = min(preliminary, med_max)
     if (partner_net is not None and questions.get("partnerMedicalAdjustments") and own_med_net < med_income_limit
             and eligible_medical):
         raise Refusal("partner medical adjustments", *split_income_alternative)
     if partner_net == 0 and spouse_repaid > spouse_income and own_med_net < med_income_limit and eligible_medical:
-        alternatives = (amt_reason,) if amt_reason and not federal_split_income_claim else ()
-        raise Refusal("partner RDSP medical supplement", *alternatives, *split_income_alternative)
-    if eligible_medical and family_net < med_income_limit:
+        # Column 2 floors at zero on row 5. Even that best case may give no supplement.
+        minimum_phase_out = times(positive(own_med_net - phase_start), 5)
+        if capped > minimum_phase_out:
+            alternatives = (amt_reason,) if amt_reason and not federal_split_income_claim else ()
+            raise Refusal("partner RDSP medical supplement", *alternatives, *split_income_alternative)
+    elif eligible_medical and family_net < med_income_limit:
         phase_income = positive(family_net - phase_start)
-        preliminary = times(supplement_costs, 25)
-        capped = min(preliminary, med_max)
         phase_out = times(phase_income, 5)
         t1[45200] = positive(capped - phase_out)
         earned_without_t4 = positive(released + off_slip_pay - t1[20700] - t1[21200] - t1[22900]) + positive(business)
@@ -4559,12 +4627,14 @@ def check_fixtures(fixture_root=None, **features):
     for path in fixture_paths:
         fixture = json.loads(path.read_text())
         label = str(path.relative_to(fixture_root))
+        expected_refusal = {"MINIMUM_TAX_NEGATIVE_BASIC": "minimum tax negative basic",
+                            "T4RIF_BOX22_CONFLICT": "RRIF box 22 at 65"}.get(fixture.get("expect"))
         try:
             rows, refusal = calculate(fixture["input"], **features)
         except Refusal as error:
-            differences.append((label, "refusal", fixture.get("expect"), str(error)))
+            if str(error) != expected_refusal:
+                differences.append((label, "refusal", fixture.get("expect"), str(error)))
             continue
-        expected_refusal = {"MINIMUM_TAX_NEGATIVE_BASIC": "minimum tax negative basic"}.get(fixture.get("expect"))
         if refusal != expected_refusal:
             differences.append((label, "refusal", expected_refusal, refusal))
         for line in fixture["lines"]:

@@ -1,0 +1,140 @@
+import { MARITAL_STATUSES } from '../../engine/input/types';
+import { BENEFIT_QUESTIONS, cgebConditions } from '../../engine/input/sections/benefit-questions';
+import { householdQuestions } from '../../engine/input/sections/benefits';
+import { DONATIONS_QUESTION, DONATION_RECIPIENTS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION,
+  ECOLOGICAL_FEB_2014_TO_2015_QUESTION } from '../../engine/input/sections/donations';
+import { MEDICAL_CARE_QUESTION, MEDICAL_CONDITIONS_QUESTION, MEDICAL_EXPENSES_QUESTION,
+  MEDICAL_WAGE_LOSS_QUESTION } from '../../engine/input/sections/medicalExpenses';
+import { STUDENT_LOAN_INTEREST_QUESTION } from '../../engine/input/sections/studentLoanInterest';
+import { TUITION_AMOUNT_QUESTIONS as fees, TUITION_ENROLMENT_QUESTIONS as study } from '../../engine/input/sections/tuition';
+import { occupationalYear } from './scope-dependencies';
+import type { Control, Draft } from './answers';
+
+export const claims = {
+  donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', tuition: 'Tuition and Canada training credit',
+  studentLoanInterest: 'Student loan interest', benefits: 'Canada Groceries and Essentials Benefit',
+};
+export type Claim = keyof typeof claims;
+export const isClaim = (id: string): id is Claim => Object.hasOwn(claims, id);
+export type ClaimField = Control & {
+  warning?: string;
+  label?: string; more?: boolean; optional?: boolean; derived?: boolean; choices?: string[];
+};
+export const decisions = ['medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren', 'benefits.skip'];
+export const confirmations = ['donations.confirm', 'tuition.confirm'];
+const statement = 'I checked all the boxes on this page, including More. The boxes I left blank do not apply to me.';
+const gifts = DONATION_RECIPIENTS_QUESTION.split('\n');
+export const payrollGifts = (d: Draft) => d.selected.includes('t4Slips')
+  ? Array.from({length:d.counts.t4Slips ?? 0},(_,i) => d.values['t4Slips.'+i+'.box46'] ?? '') : [];
+export function premiums(d: Draft, claim: boolean) {
+  if (!d.selected.includes('t4Slips')) return [];
+  return Array.from({ length: d.counts.t4Slips ?? 0 }, (_, i) => {
+    const key = 't4Slips.' + i + '.';
+    const total = d.values[key+'box85'];
+    const amount = claim ? d.values[key+'portion85'] ?? '' : total;
+    return total && d.values[key+'claim85'] === String(claim) ? [{ slip: i+1, amount:amount!, total }] : [];
+  }).flat();
+}
+
+export function claimFields(d: Draft, id: Claim): ClaimField[] {
+  const v = d.values;
+  const box = (key: string, label: string, prompt?: string, more = false, optional = false) =>
+    ({ path: id + '.' + key, label, ...(prompt && { prompt }), more, optional });
+  const ask = (key: string, prompt: string) => ({ path: id + '.' + key, prompt });
+  const warning = id === 'tuition' && Number(v.birthYear) > occupationalYear
+    ? 'If you were under 16 at the end of 2025, leave out fees that qualify only under the occupational-skills rules.' : '';
+  const confirm = { path: id + '.confirm', ...(warning && {warning}), prompt: statement + (id === 'donations' && payrollGifts(d).some(Boolean)
+    ? ' I left gifts already reported in T4 box 46 out of the amounts I entered here.' : '') };
+  switch (id) {
+    case 'donations': return [
+      box('charities', 'Charities · leave out T4 box 46', DONATIONS_QUESTION + '\n' + gifts[0], false, true),
+      box('governments', 'Governments and municipalities', gifts[1], true, true),
+      box('foreignUniversities', 'Registered universities outside Canada', gifts[2], true, true),
+      box('unitedNationsAndForeignCharities', 'United Nations and eligible foreign charities', gifts[3], true, true),
+      box('ecologicalAndCultural', 'Unused ecological and cultural gifts', ECOLOGICAL_AND_CULTURAL_QUESTION, true, true),
+      box('ecologicalFeb2014To2015', '2015 ecological gifts already in that total', ECOLOGICAL_FEB_2014_TO_2015_QUESTION, true, true),
+      confirm,
+    ];
+    case 'medicalExpenses': {
+      const [heading, ...statements] = MEDICAL_CONDITIONS_QUESTION.split('\n').map(line => line.slice(2));
+      for (const { slip } of premiums(d, true))
+        statements.push('I included the eligible premiums from T4 slip ' + slip + ', box 85, once in this total.');
+      return [
+        box('expenses', 'Eligible expenses for 12 months in a row ending in 2025 · line 33099', MEDICAL_EXPENSES_QUESTION),
+        ask('forOthers', 'Are you claiming expenses for another dependant on line 33199?'),
+        ask('attendantOrFacilityCare', MEDICAL_CARE_QUESTION), ask('wageLossPlanIncome', MEDICAL_WAGE_LOSS_QUESTION),
+        { path: 'medicalExpenses.meetsConditions', prompt: heading!, statements },
+      ];
+    }
+    case 'studentLoanInterest': return [{ path: id, label: 'Interest to claim for 2025 · line 31900', prompt: STUDENT_LOAN_INTEREST_QUESTION }];
+    case 'tuition': return [
+      { ...ask('livedInSaskatchewanAtEndOf2024', study.livedInSaskatchewanAtEndOf2024), derived: true },
+      box('canadianFees', 'Eligible Canadian fees · T2202 box 26 and qualifying exam receipts', fees.canadianFees, false, true),
+      box('monthsPartTime', 'Part-time months · box 24 or column B', study.monthsPartTime, false, true),
+      box('monthsFullTime', 'Full-time months · box 25 or column C', study.monthsFullTime, false, true),
+      box('foreignFees', 'Eligible fees outside Canada · TL11A or TL11C', fees.foreignFees, true, true),
+      ask('disabilityOrImpairment', study.disabilityOrImpairment),
+      box('unusedFederal', '2024 notice · unused federal tuition, education and textbook amounts', fees.unusedFederal),
+      box('unusedSaskatchewan', '2024 notice · unused Saskatchewan tuition and education amounts', fees.unusedSaskatchewan),
+      box('trainingCreditLimit', 'Latest notice · Canada training credit limit for 2025', fees.trainingCreditLimit),
+      ask('claimTraining', 'Do you want to claim the Canada training credit for 2025?'),
+      { ...box('trainingCreditClaimed', 'Canada training credit to claim', fees.trainingCreditClaimed), derived: v['tuition.claimTraining'] !== 'true' },
+      ask('transfer', 'Did you sign over unused 2025 tuition to a parent or grandparent?'),
+      { ...box('transferredOut', 'Federal amount signed over · back of T2202 Certificate 2 or equivalent', fees.transferredOut), derived: v['tuition.transfer'] !== 'true' },
+      confirm,
+    ];
+    case 'benefits': {
+      if (v['benefits.skip'] === 'true') return [{ path: 'benefits', group: 'blank', derived: true }];
+      const [heading, ...stable] = BENEFIT_QUESTIONS.stable;
+      const fields: ClaimField[] = [{ path: 'benefits.stable', prompt: heading, statements: stable }];
+      const agreed = (key: string, points: string[]) => !v[key] && points.every(text => d.ticks[key]?.[text]);
+      if (!agreed('benefits.stable', stable)) return fields;
+      fields.push(ask('hasChildren', 'Do any children under 19 who depend on you live with you at the start of July 2026? Include shared custody.'),
+        { path: 'benefits.children', derived: true }, { path: 'benefits.ccb', derived: true });
+      if (v['benefits.hasChildren'] !== 'false') return [...fields, { path: 'benefits.cgeb', derived: true }];
+      const [title, filed, help, time, ...conditions] = cgebConditions(false, false);
+      const points = [filed!, ...conditions];
+      fields.push({ path: 'benefits.cgeb', prompt: [title, help, time].join('\n'), statements: points });
+      if (agreed('benefits.cgeb', points)) {
+        const maritalStatus = MARITAL_STATUSES.find(status => status === v.maritalStatus);
+        if (!maritalStatus) return fields;
+        const person = { birthYear: Number(v.birthYear), birthMonth: Number(v.birthMonth), maritalStatus, partner: null };
+        if (householdQuestions(person, { stable: true, ccb: 'skip', cgeb: 'yes' }).under19Exception)
+          fields.push({ ...ask('under19Exception', BENEFIT_QUESTIONS.under19Exception.join('\n')), choices: ['yes','no','unsure'] });
+        fields.push(ask('newcomerInfo', BENEFIT_QUESTIONS.newcomerInfo));
+      }
+      return fields;
+    }
+  }
+}
+
+export function claimSignature(d: Draft, id: Claim) {
+  return JSON.stringify([id === 'donations' ? payrollGifts(d) : d.values['questions.livedOutsideSaskatchewanAtEndOf2024'],
+    claimFields(d, id).map(c => [c, c.path.endsWith('.confirm') ? null : d.values[c.path]])]);
+}
+
+// Work on a temporary copy. Optional amounts become no claim only after
+// a review of these exact controls. Hidden elections never carry an amount.
+export function projectClaims(d: Draft) {
+  const v = d.values;
+  for (const id of d.selected) if (isClaim(id)) {
+    if (id === 'tuition' || id === 'donations') {
+      const key = id + '.confirm';
+      if (v[key] === claimSignature(d,id)) {
+        v[key] = 'true';
+        for (const c of claimFields(d,id)) if (c.optional && !v[c.path]) v[c.path] = '0';
+      } else delete v[key];
+    }
+    if (id === 'tuition') {
+      const outside = v['questions.livedOutsideSaskatchewanAtEndOf2024'];
+      if (outside === 'true' || outside === 'false') v['tuition.livedInSaskatchewanAtEndOf2024'] = String(outside === 'false');
+      for (const [key, action] of [['trainingCreditClaimed','claimTraining'], ['transferredOut','transfer']] as const)
+        if (v['tuition.' + action] !== 'true') v['tuition.' + key] = '0';
+    }
+    if (id === 'benefits' && v['benefits.skip'] !== 'true') {
+      d.counts['benefits.children'] = 0;
+      v['benefits.ccb'] = 'skip';
+      if (v['benefits.hasChildren'] !== 'false') v['benefits.cgeb'] = 'skip';
+    }
+  }
+}

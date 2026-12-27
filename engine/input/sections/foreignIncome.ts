@@ -26,7 +26,7 @@ export const FOREIGN_TAX_QUESTION = [
   '- You left out any tax that was or can be refunded to you, and any tax above the limit in the tax treaty. For U.S. dividends, the limit is generally 15%. Nobody else received or can recover any of the tax you entered.',
   '- If any one investment was charged more than 15%, you entered it on its own line.',
   '- Each line has only taxed income or only untaxed income. Enter income that had no foreign tax, such as interest from a U.S. bank account, on its own line, even if it came from the same country as taxed income. If a T5 mixes them, enter it as two slips and enter its other boxes only once.',
-  '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax, including T3 box 34, is $200 or less.',
+  '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax, including T3 box 34, is $200 or less. Count tax from all slips and investments and the pension tax that counts for your Canadian credit.',
   '- Leave out gains reported in T3 footnotes for this point. You did not sell investments in a country that charged this tax, or a tax treaty exempts any gain on them there. The Canada–U.S. treaty generally does this for shares sold on a U.S. stock exchange. It does not cover U.S. real estate interests.',
 ].join('\n');
 
@@ -83,7 +83,7 @@ function hasDirectTax(input: TaxInput): boolean {
   return input.t5Slips.some(slip => slip.box16) || input.foreignIncome.some(entry => entry.taxPaid);
 }
 
-export function taxedCountries(input: TaxInput): Set<string> {
+function investmentTaxCountries(input: TaxInput): Set<string> {
   const countries = new Set<string>();
   for (const slip of input.t5013Slips) {
     if (!slip.hasOtherBoxesOrCodes) for (const f of slip.foreign) if (f.box171) countries.add(f.country);
@@ -94,12 +94,21 @@ export function taxedCountries(input: TaxInput): Set<string> {
   return countries;
 }
 
+export function taxedCountries(input: TaxInput, investments = investmentTaxCountries(input)): Set<string> {
+  const countries = new Set(investments);
+  for (const p of input.foreignPensions) {
+    if (p.eligibleTax && p.meetsConditions && p.taxConditions && p.sourceExempt === false) countries.add(p.country);
+  }
+  return countries;
+}
+
 export function checkForeignIncome(reader: Reader, input: TaxInput): void {
   if (input.taxYear !== 2025) return;
   if (hasForeignIncome(input) && input.foreignIncomeConditions === null) {
     reader.fail('foreignIncomeConditions', 'Answer the foreign interest and dividends question, including for a T5.');
   }
-  const countries = taxedCountries(input);
+  const investments = investmentTaxCountries(input);
+  const countries = taxedCountries(input, investments);
   if (hasDirectTax(input) && input.foreignTaxConditions === null) {
     reader.fail('foreignTaxConditions', 'Answer the foreign tax question, including for a T5.');
   }
@@ -114,7 +123,9 @@ export function checkForeignIncome(reader: Reader, input: TaxInput): void {
   }));
   input.t3Slips.forEach((slip, i) => {
     if ((slip.box25 || slip.foreignCapitalGains) && slip.foreignCountry) {
-      check(`t3Slips[${i}]`, slip.foreignCountry, slip.box34 ?? ZERO, slip.treatyExempt);
+      // A blank T3 answer historically meant no. Require a decision when a pension brings in a new country.
+      const exempt = slip.treatyExempt === undefined ? (investments.has(slip.foreignCountry) ? false : null) : slip.treatyExempt;
+      check(`t3Slips[${i}]`, slip.foreignCountry, slip.box34 ?? ZERO, exempt);
     }
   });
   input.t5Slips.forEach((slip, i) => {
@@ -123,7 +134,17 @@ export function checkForeignIncome(reader: Reader, input: TaxInput): void {
   input.foreignIncome.forEach((entry, i) => {
     if (entry.interest || entry.dividends) check(`foreignIncome[${i}]`, entry.country, entry.taxPaid, entry.treatyExempt);
   });
-  if (total > BigInt(Number.MAX_SAFE_INTEGER)) reader.fail('foreignIncome', 'Total foreign tax is too large. Check the slips and other foreign tax paid.');
+  if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
+    reader.fail('foreignIncome', 'Total foreign tax is too large. Check the slips and other foreign tax paid.');
+    return;
+  }
+  for (const [i, pension] of input.foreignPensions.entries()) {
+    total += BigInt(pension.eligibleTax ?? ZERO);
+    if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
+      reader.fail(`foreignPensions[${i}].eligibleTax`, 'Total foreign tax is too large. Check your pension tax and other foreign tax paid.');
+      break;
+    }
+  }
 }
 
 export function foreignReasons(input: TaxInput) {

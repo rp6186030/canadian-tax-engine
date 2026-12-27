@@ -2435,6 +2435,26 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Three text variants, four purchase confirmation paths, 895 response comparisons, 6,600 tests, the app build and Chrome browser suite.
 - Left or unclear: No open findings in the recheck.
 
+### 2026-12-26 18:04 - #278 - Codex GPT-6.3 Astra - builder
+- Did: Added foreign pension tax to T2209, T2036 and T691 by country. Kept tax withheld separate from the final tax that counts. Updated the app fields, prompts, scope review and guides. Checked the saved forms and used ten web lookups including a repeated folio request.
+- Tested: npm ci, all three type checks, 6,619 tests, the app build and browser checks passed. All 625 existing returns matched cc41e47f, including 97,132 lines, 4,253 checklist items and one stop. Compared 95 scope questions and 805 existing prompts allowing the approved edits. Checked the new prompts and 72 blank and zero controls.
+- Left or unclear: Independent hand-worked returns, review and mixed check remain. BrightTax stops regional pension tax and splits it cannot allocate. Only the CRA can settle the difference between T691 Part 4 row 2 and folio 1.71. The guide explains when it matters.
+
+### 2026-12-26 18:00 CST - #278 - Codex - hand-worked returns
+- Did: Worked all eight examples and the four requested variants from the 2025 CRA forms. T2209 notes 1 to 4 are checked for all twelve. Recorded the printed and online row references for 40500, the T691 Part 4 row 2 wording difference and the optional omission of T2036 when the federal credit uses all foreign tax.
+- Tested: Validated 1,216 fixture rows for structure and checked credit limits, settlements and applicable minimum-tax carryover with a second exact calculation. Verified that test discovery selects none of the twelve pending files. All 6,600 npm tests passed.
+- Left or unclear: After the build joins, remove the .pending suffix and compare the twelve returns with the engine. The printed T691 and folio descriptions could diverge if a taxed country also has untaxed income and the special credit income limit affects minimum tax.
+
+### 2026-12-26 18:18 CST - #278 - Codex gpt-6.2-sol high - mixed check
+- Did: Joined #278 at 54e0588c to cc41e47f on the round 42 branch. Extended the independent oracle from the printed 2025 CRA forms and the issue contract. Added pension withholding to one third of the random returns.
+- Tested: Seeds 777631 and 777632 checked 42,300 cases between them, including 24,000 random returns, with 637 hand-worked fixtures checked per seed. All 6,643 npm tests and three type checks passed. The first pass found 121 cases per seed where two independent pension-split stops applied and the oracle and engine named different stops. The verified runs had zero amount, status, benefit, invariant or couple differences.
+- Left or unclear: The approved calculation uses printed T691 Part 4 row 2. The CRA folio's wording could differ when a taxed country also has untaxed income. The review records the circumstances.
+
+### 2026-12-26 18:30 CST - #278 - Codex GPT-6.3 Astra - builder, review fixes
+- Did: Joined mixed round 42 at 4cd7c781. Limited the transfer stop to pensions on 43300. Clarified national tax, U.S. citizenship, rounding, different tax years and older answers. Errors now point to the visible box when a tax amount is left over. The app reads the changes from the engine. Its reviewed scope text did not change.
+- Tested: npm ci, npm test (6,648), app build and browser checks passed. Chrome timed out once under parallel load and passed on retry. All 625 earlier returns matched cc41e47f across 97,132 lines, 4,253 checklist items and 805 prompts apart from approved text. Another 624 cases without pension tax and 72 blank or zero controls matched. Added split, withholding, refund, treaty and rounding tests.
+- Left or unclear: The checker will update the mixed oracle for the narrower split stop. Independent re-review remains.
+
 ### 2026-12-26 17:50 CST - #264 - Codex - hand-worked app slips
 - Did: Added three 2025 Saskatchewan returns for mixed slips, T4E only, and T5 with T3 only. Committed the form workings at b2b1d35f before running the engine. The first comparison exposed a missed dividend-credit add-back in T2209 note 4 and showed that unused T1 lines 25700 and 41600 are blank for the two no-T4 returns. Reworked the credit from the form and recorded the correction at 1f27df4a.
 - Tested: Checked the slip amounts and settlements again with exact fractions. The final comparison found no engine amount differences. The mixed return owes $1,503.68, the T4E-only return gets $1,089.32 back, and the T5/T3 return owes $4,970.51. All 6,605 npm tests passed.
@@ -2444,6 +2464,11 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Built one slip flow for T4, T5, T3 and T4E, plus RRSP contributions, live investment checks, a nil-return path and version 2 draft migration. Joined main at cc41e47f and the three hand-worked returns at 59507de7. Rebuilt ui/app/dist/BrightTax.html.
 - Tested: All three type checks and 6,629 tests passed, including 628 round trips and 12 comparisons of parsed inputs through production controls. Chrome matched 18 returns, stopped without an amount for Quebec employment and royalties, and checked middle removal, migration, reload and keyboard use. The local job took 17 seconds. All 43 isolated mistakes were caught in 38 seconds.
 - Left or unclear: Independent review remains. Other topics still block, including separate medical, donation, tuition, benefit and family entries. Chrome was checked at three widths. No separate screen reader audit.
+
+### 2026-12-26 18:10 CST - #264 - Codex - hand-worked app claims
+- Did: Added two Saskatchewan returns for the second app batch. The employee return combines payroll and receipt donations, medical premiums, tuition, the Canada training credit and student loan interest. The T5-only return exercises the ordinary age rule for someone turning 19. Committed the tax and benefit workings at 1e3821ca before running the engine.
+- Tested: The employee gets a $1,897.55 tax refund and $679.00 in ordinary groceries benefits. The younger filer has a nil tax balance and $222.50 in ordinary groceries benefits. A separate exact-arithmetic pass checked the dates and amounts. All 6,604 npm tests passed and the comparison required no changes to expected numbers.
+- Left or unclear: The fixtures cover the calculation and benefit results. App entry screens are outside this task.
 
 ### 2026-12-26 18:19 CST - #264 App 3 batch A review fixes - Codex
 - Did: Reopened affected Last checks, required the numbered groups on each slip, added T3 and T5 report-code safeguards and showed joint help only after Yes. Added an unticked-statement warning, exact links and one copy of each reason.
@@ -2479,3 +2504,93 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added returns 04 and 05 and worked both spouses' transfer worksheets. Return 04 claims the spouse amount alongside the $15,408.00 transfer of the Saskatchewan child amount. Return 05 transfers $4,739.69 federally and $5,886.69 in Saskatchewan. Committed the expected amounts at 4ac305bb before running the engine.
 - Tested: Independently checked 639 fixture entries, including the transfer calculations and the dated benefit amounts. The first comparison exposed uncapped EI inputs in return 05. Applied the T4 and T2204 annual caps at 7115c3e3 and listed every affected amount in the README. The final refunds are $4,219.64 and $1,491.60. All 6,640 npm tests passed.
 - Left or unclear: No engine differences remain. The README shows the transferring spouses' calculations and the fixtures cover the receiving spouses' returns.
+
+### 2026-12-26 18:38 CST - #278 - Codex gpt-6.2-sol high - mixed check recheck
+- Did: Joined the review fixes at ee403d98 and limited the oracle transfer stop to pension income in the foreign credit calculation. Sampled withholding that does not qualify for the credit in the linked couples.
+- Tested: Seeds 777633 and 777634 reconciled 1,200 couples apiece and checked 42,321 cases plus 637 hand-worked fixtures per seed. All three type checks and 6,648 npm tests passed. The verified runs had zero differences.
+- Left or unclear: The initial differences were the visible gross pension error field and an unrelated oracle stop on case 1715. The CRA worksheet supports the candidate refund of $10,872.81 and a zero medical supplement. Both checker expectations were corrected and rerun.
+
+### 2026-12-26 18:39 - #278 - Opus 5.6 (coordinator) - reviewer
+- Did: Joined the foreign pension change, its twelve hand-worked returns, the app's first slip batch and mixed check round 42, and checked them together.
+- Tested: My own seed 777635 gave no differences on 640 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 6,678 tests and the browser check passed.
+- Left or unclear: The app does not offer the foreign pension topic yet. It will need a way to clear a hidden amount. Only the CRA can settle T691 Part 4 row 2 against folio 1.71.
+
+### 2026-12-26 18:22 - #278 - Claude Opus 5.6 - reviewer
+- Did: reviewed foreign pension tax at 54e0588c against the printed T2209, T2036, T691, T1032, T1, 5000-D1 and SK428, folio S5-F2-C1, IT-506 and the Canada-U.S. treaty. Requested changes. The numbers are right. Four must-fixes: the statement that ignores Canadian tax, the U.S. 15% message that rejects correct withholding over cents, the wording that wrongly stops U.S. citizens, and the pension splitting stop when no foreign tax counts.
+- Tested: 2,600 returns against my own calculator, with 2,389 equal to the cent, 181 predicted stops and 30 invalid RRSP inputs from my generator. 1,900 returns without pension tax equal main apart from approved text. 150 benefit pairs unchanged. 12 of 12 deliberate breaks caught. npm ci, npm test (6,643), app build and browser check pass.
+- Left or unclear: The four fixes and a second look. Treaty limits outside the U.S. are not checked by the engine. Only the CRA can settle T691 Part 4 row 2 against folio 1.71. The foreign pension topic is not in the app yet.
+
+### 2026-12-26 18:31 - #278 - Claude Opus 5.6 - reviewer
+- Did: second look at ee403d98. All four must-fixes, the two pension split texts and the three optional points are in as written. Approved.
+- Tested: 560 split returns with and without foreign tax taken off, 400 U.S. pensions with monthly rounding, 1,500 mixes of leftover answers, 600 returns without foreign pension tax against main and the earlier 2,600 returns against my own calculator. No wrong amount or stop. npm test passes (6,648).
+- Left or unclear: only the CRA can settle T691 Part 4 row 2 against folio 1.71. Treaty limits outside the U.S. are not checked by the engine. When the app adds foreign pensions it needs a way to clear a hidden amount.
+
+### 2026-12-26 19:29 CST - #281 - Codex gpt-6.3-astra high - builder
+- Did: Updated the T4RSP and T4RIF questions to leave out boxes 35 and 37. Added optional T4A(OAS) box 23 to tax deducted on line 43700. Exported needsCppElection and let eligible CPP retirees skip election details when every T4 shows zero pensionable earnings, no CPP or CPP2 was deducted and there is no business. Schedule 8 omits the unknown months and limits.
+- Tested: All three type checks and 6,690 tests passed, along with the app build and browser checks. All 640 complete return results matched main at 98924dc8 byte for byte. Compared all 95 scope questions, their Yes outcomes and the T4RSP other amounts question. Only the three reviewed prompts and the OAS and RRIF stop messages changed. Of 2,160 additional CPP cases, only the 16 qualifying omissions changed.
+- Left or unclear: Positive T4RIF box 22 at 65 or older still stops because the CRA instructions disagree. The pension screens, independent returns, mixed check and review are separate work.
+
+### 2026-12-26 18:33 CST - #264 App 3 batch B - Codex GPT-6.3 Astra - builder
+- Did: Added donations, medical expenses, tuition, student loan interest and the separate groceries benefit for one person. Joined the two hand-worked returns at 0265eb55 unchanged and the batch A fixes through ece790c6. Updated the scope evidence and rebuilt ui/app/dist/BrightTax.html.
+- Tested: All three type checks and 6,652 tests passed, including 630 round trips and 24 comparisons through the production controls. Chrome matched 29 settlements and the benefit lines, checked the Quebec stop, premium shortfall, unticked statements, Skip and Unsure. The parallel job took 30 seconds. All 54 isolated mistakes were caught in 53 seconds. A fresh build matched the file byte for byte.
+- Left or unclear: Independent review remains. Partner and dependant claims, line 33199, wage-loss plan details and T3 box 48 still stop. Family and provincial benefits are outside this estimate. No separate screen reader audit.
+
+### 2026-12-26 18:53 CST - #264 - Codex - batch B review
+- Joined 98924dc8. Centralized answer dependencies, reopened the affected pages and added per-slip eligible premiums. Revised Medical, Donations, Tuition and benefit skip reasons.
+- Tested npm test (6,705), the offline build and Chrome (29 settlements and one stop), including the five review regressions, plus 59 of 59 isolated mistakes. The built file matches a fresh build.
+- Left for C1 are partner, children, partner transfers and family benefits.
+
+### 2026-12-26 19:10 CST - #264 - Codex - batch B second review
+- Separated the 95 scope answers from their display triggers. Added the reason for each row to REPORT.md and independent expected edits, including age changes, combined topics and unrelated withholding. Version 5 accepts shipped version 4 drafts and refuses claim drafts from the unreleased build.
+- Tested two real Chrome drafts from 98924dc8 and 434fa642 using invented entries, npm test (6,707), build and Chrome (29 settlements and one stop), and caught 63 of 63 isolated mistakes.
+- Family entries will use the same rules in C1.
+
+### 2026-12-26 19:24 CST - #264 - Codex - batch B third review
+- Used the engine's T5 interest list for both linked-note checks. Added T3 cost and foreign tax shares, T5 foreign tax, option shares and T4 boxes 69 and 88 to the applicable checks. Compared completed birth years across the age boundaries and put the occupational fee reminder before the tuition confirmation.
+- A combined stop-box test exceeded five seconds under load. Split its 22 cases by box and reran 6,730 tests, three type checks, the offline build and Chrome including digit-by-digit changes across age 16. All 67 isolated mistakes were caught.
+- Future dependencies are noted beside the table. Partner and child rows follow on the family branch.
+
+### 2026-12-26 18:41 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed batch B at 434fa6421481347423f1057b5b0313b8437ffeb4 against f8c788ce, including claim inputs, optional groceries and version 4 drafts.
+- Tested: npm test (6,652 passed), the app build, the repository Chrome check, eight independent tax routes, an independent groceries route, and targeted browser probes for editing, eligibility, premiums, migration and CSP.
+- Left or unclear: Fix the stale medical, donation, benefit and tuition paths and allow the eligible portion of each box 85 amount.
+
+### 2026-12-26 19:00 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the five batch B fixes and audited the dependency table and live questions.
+- Tested: 6,705 tests, the build, the repository Chrome check, two independent typed returns, real main and unreleased v4 drafts, 414 dependency changes and omitted-source mutations.
+- Left or unclear: Fix age and combined-topic dependencies, avoid unrelated resets, and prevent stale unreleased answers on upgrade.
+
+### 2026-12-26 19:17 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed Canadian pension batch P1 at 560113ff against main and the five printed 2025 slips. Requested changes to rollover screening, informational transfer stops, duplicate checks and the CPP election trigger.
+- Tested: 6,721 npm tests, the app build, repository Chrome checks, six independent typed mixtures with 698 rows, three targeted browser routes, 95 scope questions and 372 routing combinations, 390 px double-text rendering and CSP.
+- Left or unclear: The shared answer-clearing implementation is out of scope for this review. Engine and expected returns are unchanged.
+
+### 2026-12-26 19:29 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the batch B fixes and reviewed the changed dependencies against the live questions.
+- Tested: Both independent Chrome routes, age edits by keyboard, 16 focused dependency probes, npm test (6,730 passing), app build and the browser suite.
+- Left or unclear: No batch B blocker. Family, pension and later topics were outside this review.
+
+### 2026-12-26 19:40 CST - #281 - Codex - hand-worked pension-stop returns
+- Did: Worked five 2025 Saskatchewan returns and the paired age-65 stop from official forms. The four refunds are $478.97, $127.46, $2,416.15 and $1,379.78. The age-64 return has a nil settlement. The 2025 CRA line 11500 page and T4RIF page 2 still conflict on the age-65 non-death box 22 amount.
+- Tested: Independently checked the key calculations, the five settlements and the structure of 458 form rows without using engine output. All 6,730 existing npm tests passed with one Vitest worker.
+- Left or unclear: Engine comparison awaits the #281 build. Remove .pending from the fixture filenames after the changes join to activate them in the engine and app comparison suites.
+
+### 2026-12-26 19:29 CST - #281 - Codex gpt-6.3-astra high - builder
+- Did: Updated the T4RSP and T4RIF questions to leave out boxes 35 and 37. Added optional T4A(OAS) box 23 to tax deducted on line 43700. Exported needsCppElection and let eligible CPP retirees skip election details when every T4 shows zero pensionable earnings, no CPP or CPP2 was deducted and there is no business. Schedule 8 omits the unknown months and limits.
+- Tested: All three type checks and 6,690 tests passed, along with the app build and browser checks. All 640 complete return results matched main at 98924dc8 byte for byte. Compared all 95 scope questions, their Yes outcomes and the T4RSP other amounts question. Only the three reviewed prompts and the OAS and RRIF stop messages changed. Of 2,160 additional CPP cases, only the 16 qualifying omissions changed.
+- Left or unclear: Positive T4RIF box 22 at 65 or older still stops because the CRA instructions disagree. The pension screens, independent returns, mixed check and review are separate work.
+
+### 2026-12-26 19:40 CST - #281 - Codex gpt-6.2-sol high - mixed check
+- Did: Joined 1c0f28a9 to 3147686d, kept both worklogs and overlaid the two revised pension questions on the main app report. Updated the independent oracle and generated controls for OAS box 23, pension split withholding, CPP election omission and the retained T4RIF stop.
+- Tested: Seeds 777641 and 777642 checked 42,388 cases between them, including 24,000 random returns and 2,400 reconciled couples. Each seed also checked 642 fixtures and 80,117 fixture values. Zero amount, status, benefit, invariant or couple differences. All 6,742 npm tests and three type checks passed.
+- Left or unclear: The CRA line 11500 page and the T4RIF slip still give different instructions for positive box 22 for someone 65 or older when the payment did not follow a death. The approved stop remains.
+
+### 2026-12-26 19:41 CST - #281 - Claude Opus 5.6 - reviewer
+- Did: Reviewed 1c0f28a9 against the 2025 slips, Schedule 8, T1032, CPT30 and the CRA pages. The four rules are right and no amount is wrong. Asked for one change: the RRSP income question still refuses someone whose T4RSP shows only box 35 or 37.
+- Tested: 1,500 invented returns against my own calculator, with all 1,247 estimates equal to the cent. 499 returns without an election equal main with one. All 642 saved returns equal main. 11 of 12 deliberate breaks noticed, and the other changes no number. npm ci, npm test (6,690), the app build and browser checks pass. A trial merge with main passes 6,742 tests.
+- Left or unclear: The wording fix and a second look. Only the CRA can settle T4RIF box 22 at 65 or older. My calculator did not cover farm or partnership income. The pension pages in #264 still list boxes 35 and 37 as stops.
+
+### 2026-12-26 19:45 CST - #281 - Claude Opus 5.6 - reviewer
+- Did: Second look at 207df849. The RRSP and RRIF questions now leave out slips showing only box 35 or 37, as asked. The engine differs from 1c0f28a9 only in those two questions. Approved.
+- Tested: npm test (6,754), the app build and browser checks pass. All 95 REPORT.md question rows match the reviewed text. The oracle agrees with all 648 hand-worked returns and still notices a missing, unexpected or wrong box 22 stop.
+- Left or unclear: Did not rerun the random part of mixed check round 43. Only the CRA can settle T4RIF box 22 at 65 or older. The pension pages in #264 still need the box 35, 37 and OAS box 23 changes.

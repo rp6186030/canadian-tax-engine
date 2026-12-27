@@ -1,3 +1,4 @@
+import { confirmations, decisions } from './claims';
 // Raw entry paths accepted by this app. Parsed TaxInput also has computed fields
 // (gain, index, lateT4a...) and different nesting for rental sales.
 import { QUESTIONS } from '../../engine/input/scope';
@@ -204,8 +205,8 @@ const sections = {
   }),
   foreignPensions: repeat({
     ...boxes('string', 'country kind'),
-    ...boxes('money', 'amount exemptAmount'),
-    ...boxes('boolean', 'meetsConditions longTerm sourceExempt'),
+    ...boxes('money', 'amount taxPaid exemptAmount eligibleTax'),
+    ...boxes('boolean', 'meetsConditions longTerm sourceExempt taxConditions'),
   }),
   homeAccessibility: { ...boxes('money', 'expenses claimedByOthers'), meetsConditions: 'boolean' },
   homeBuyers: {
@@ -405,7 +406,7 @@ const sections = {
     ...boxes('string', 'box10 box29 box45'),
     hasOtherBoxesOrCodes: 'boolean',
   }),
-  t4aOas: { ...boxes('money', 'box18 box20 box21 box22') },
+  t4aOas: { ...boxes('money', 'box18 box20 box21 box22 box23') },
   t4aP: { ...boxes('money', 'box14 box15 box16 box18 box19 box20 box22') },
   t4aSlips: repeat({
     ...boxes('money', 'box016 box018 box020 box022 box024 box028 box042 box048 box105 box116 box124 box130 box131'),
@@ -478,6 +479,10 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
+  if (path === 'benefits.skippedQuestion') return 'string';
+  if (/^t4Slips\.(0|[1-9]\d{0,3})\.portion85$/.test(path)) return 'money';
+  if (decisions.includes(path)) return 'boolean';
+  if (confirmations.includes(path)) return 'string';
   if (/^t3Slips\.(0|[1-9]\d{0,3})\.box16$/.test(path) || /^(t3|t5)Slips\.latest$/.test(path)) return 'string';
   if (/^t4Slips\.(0|[1-9]\d{0,3})\.claim85$/.test(path)) return 'boolean';
   if (path === 'rentalIncome.cca.includesHome' || path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') return 'boolean';

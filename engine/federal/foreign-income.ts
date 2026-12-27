@@ -48,6 +48,7 @@ function properties(input: SupportedTaxInput) {
 // T691 Part 4 row 2 needs the income that bore tax, before T2209's net income ceiling.
 export function foreignTotals(input: SupportedTaxInput) {
   const taxed = properties(input).filter(item => item.tax);
+  const pensions = pensionCreditCountries(input).filter(p => p.eligibleTax);
   // Folio S5-F2-C1, paras 1.66–1.67 and 1.71: row 3 uses the same countries
   // and treaty exclusions as 43300, even if another entry bore the tax.
   const countries = taxedCountries(input);
@@ -57,7 +58,8 @@ export function foreignTotals(input: SupportedTaxInput) {
     box21 && foreignCapitalGains && foreignCountry && countries.has(foreignCountry) && !treatyExempt
       ? [minCents(foreignCapitalGains, subtract(box21, foreignCapitalGains))] : []);
   return {
-    income: add(...taxed.map(item => item.income)), paid: add(...taxed.map(item => item.tax)),
+    income: add(...taxed.map(item => item.income), ...pensions.map(p => subtract(p.amount, p.exemptAmount))),
+    paid: add(...taxed.map(item => item.tax), ...pensions.map(p => p.eligibleTax!)),
     nonTaxableGains: add(...gains), hasDirectTax: taxed.some(item => !item.allocated),
   };
 }
@@ -82,13 +84,19 @@ export function taxShare(income: LineAmount, net: ReturnType<typeof creditNetInc
 export function federalForeignCredit(input: SupportedTaxInput, files: RateFiles): LineCalculation {
   return draft => {
     const entries = properties(input);
-    const paid = add(...entries.map(item => item.tax));
+    const pensions = pensionCreditCountries(input);
+    const paid = add(...entries.map(item => item.tax), ...pensions.map(p => p.eligibleTax ?? ZERO));
     if (!paid) return null;
     const rates = federalRates(files.federal, draft.taxYear);
     const limit = rates.rate('foreignPropertyTaxRate');
     const threshold = rates.amount('foreignTaxCountryThreshold');
     const countries = taxedCountries(input);
-    const groups = new Map<string, typeof entries>();
+    const groups = new Map<string, { investments: typeof entries; pensions: typeof pensions }>();
+    function claim(country: string) {
+      const key = paid > threshold.amount ? country : 'combined';
+      if (!groups.has(key)) groups.set(key, { investments: [], pensions: [] });
+      return groups.get(key)!;
+    }
     for (const item of entries) {
       if (paid > threshold.amount && item.country === 'VARIOUS') {
         throw new UnsupportedError({
@@ -98,33 +106,39 @@ export function federalForeignCredit(input: SupportedTaxInput, files: RateFiles)
       }
       // T2209 page 3 and note 2 apply before any pooling at or below the threshold.
       if (!countries.has(item.country) || item.treatyExempt) continue;
-      const key = paid > threshold.amount ? item.country : 'combined';
-      const group = groups.get(key);
-      if (group) group.push(item);
-      else groups.set(key, [item]);
+      claim(item.country).investments.push(item);
     }
-    const pensions = pensionCreditCountries(input);
+    for (const p of pensions) if (countries.has(p.country)) claim(p.country).pensions.push(p);
     const claims = [...groups.values()];
     const net = creditNetIncome(draft);
     const basic = draft.get('T1', '42900');
     const dividend = draft.find('T1', '40425');
     const base = add(basic.amount, dividend?.amount ?? ZERO);
-    const credits = claims.map((group, i) => {
+    const credits = claims.map(({ investments, pensions }, i) => {
       const part = claims.length > 1 ? `Country ${i + 1}` : undefined;
       const sheet = worksheet(draft.taxYear, 'T2209', part, draft.lines);
-      const fields = group.flatMap(item => [item.source, ...item.incomeFields]).map(name => ({ input: name }));
+      const fields = investments.flatMap(item => [item.source, ...item.incomeFields]).map(name => ({ input: name }));
       // Note 1 excludes the amount deductible under 20(11) even when it is not deducted.
       // IT-506 paragraph 11: neither deduction applies to the beneficiary's allocated box 34.
-      const allowed = group.map(item => item.allocated ? item.tax : minCents(item.tax, applyRate(item.income, limit.rate)));
-      const tax = sheet.money('43100', 'Non-business income tax paid to a foreign country (1)', add(...allowed),
-        group.map(item => item.allocated ? `T3 box 34: ${show(item.tax)}` : `Lesser of ${show(item.tax)} and ${limit.rate.text} of ${show(item.income)}`).join(' + '),
-        [...fields, ...group.map(item => ({ input: item.taxField })), ...(group.some(item => !item.allocated) ? [limit] : []), threshold]);
-      // Note 2 excludes amounts exempt in either country. Pension tax is outside scope.
-      const same = pensions.filter(p => group.some(item => item.country === p.country));
-      const pensionSources = same.flatMap(p => ['country', 'kind', 'amount', 'exemptAmount', 'sourceExempt']
+      const allowed = investments.map(item => item.allocated ? item.tax : minCents(item.tax, applyRate(item.income, limit.rate)));
+      const working = investments.map(item => item.allocated ? `T3 box 34: ${show(item.tax)}` : `Lesser of ${show(item.tax)} and ${limit.rate.text} of ${show(item.income)}`);
+      // No property-income limit on a regular pension. Use only the confirmed tax on the non-exempt part.
+      const pensionFields = ['country', 'kind', 'amount', 'exemptAmount', 'sourceExempt'];
+      const paidPensions = pensions.filter(p => p.eligibleTax);
+      const pensionTaxSources = paidPensions.flatMap(p => [...pensionFields, 'taxPaid', 'eligibleTax', 'taxConditions']
         .map(key => ({ input: p.path + '.' + key })));
-      let gross = add(...group.map(item => item.income));
-      for (const p of same) {
+      for (const p of paidPensions) {
+        allowed.push(p.eligibleTax!);
+        working.push(`Eligible pension tax: ${show(p.eligibleTax!)} of ${show(p.taxPaid)} paid or withheld`);
+      }
+      const tax = sheet.money('43100', 'Non-business income tax paid to a foreign country (1)', add(...allowed), working.join(' + '),
+        [...fields, ...investments.map(item => ({ input: item.taxField })), ...pensionTaxSources,
+          ...(investments.some(item => !item.allocated) ? [limit] : []),
+          ...(paidPensions.some(p => p.country === 'USA') ? [rates.rate('usPeriodicPensionTaxRate')] : []), threshold]);
+      // Note 2 excludes amounts exempt in either country.
+      const pensionSources = pensions.flatMap(p => pensionFields.map(key => ({ input: p.path + '.' + key })));
+      let gross = add(...investments.map(item => item.income));
+      for (const p of pensions) {
         if (p.sourceExempt) continue;
         const taxable = subtract(p.amount, p.exemptAmount);
         if (BigInt(gross) + BigInt(taxable) > BigInt(Number.MAX_SAFE_INTEGER)) {

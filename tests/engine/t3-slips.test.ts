@@ -241,7 +241,7 @@ test('T3 questions cover the ordinary case, conditional checks and what to do wh
   const cost = '- Box 42 did not bring the cost of your units below zero in 2025. If you sold any of them, you first adjusted their cost using box 42 from every year you owned them.';
   const foreign = [
     '- Enter the source country in three capital letters. You are not claiming expenses for this foreign income, such as fees or loan interest.',
-    '- Use VARIOUS for several countries or an unnamed country while your total foreign tax from all slips and investments is $200 or less. Above that, ask the fund company for the income and tax for each country and enter one line for each. If box 21 has a foreign gain footnote, put each country’s share of box 21 on its line. Enter everything else on the slip only once.',
+    '- Use VARIOUS for several countries or an unnamed country while your total foreign tax is $200 or less. Count tax from all slips and investments and the pension tax that counts for your Canadian credit. Above that, ask the fund company for the income and tax for each country and enter one line for each. If box 21 has a foreign gain footnote, put each country’s share of box 21 on its line. Enter everything else on the slip only once.',
   ];
   expect(question(eligible)).toBe(ordinary.join('\n'));
   expect(question({ box21: '1.00' })).toBe([...ordinary, gain].join('\n'));
