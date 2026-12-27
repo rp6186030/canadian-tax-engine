@@ -2509,3 +2509,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: second look at ee403d98. All four must-fixes, the two pension split texts and the three optional points are in as written. Approved.
 - Tested: 560 split returns with and without foreign tax taken off, 400 U.S. pensions with monthly rounding, 1,500 mixes of leftover answers, 600 returns without foreign pension tax against main and the earlier 2,600 returns against my own calculator. No wrong amount or stop. npm test passes (6,648).
 - Left or unclear: only the CRA can settle T691 Part 4 row 2 against folio 1.71. Treaty limits outside the U.S. are not checked by the engine. When the app adds foreign pensions it needs a way to clear a hidden amount.
+
+### 2026-12-26 19:30 CST - #264 - Codex - hand-worked app pension returns
+- Did: Worked four 2025 Saskatchewan returns with OAS recovery, the two T4A box 018 routes, an RRSP annuity, a June CPT30 election and foreign pension tax. Committed the expected amounts at 74cfaf7f before running the engine.
+- Tested: Checked the pension and age amounts, recovery, foreign credits and settlements independently with exact fractions. The first comparison required explicit blank CPP and RRIF boxes, omission of informational OAS box 19, and omission of an unrelated spouse-death answer on the foreign-only case. No expected amounts changed. The final serial npm test passed all 6,686 tests after unrelated app-test timeouts in parallel runs.
+- Left or unclear: No residual comparison differences. In order, the four tax settlements are $12,098.72 owing, an $8,703.15 refund, $1,660.38 owing and $5,512.89 owing.
