@@ -170,6 +170,10 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
 }
 
 const disabilityRule = 'Schedule 8 Part 2, condition (b)';
+export const MISSING_DISABILITY_SLIP = {
+  code: 'CPP_QPP_DISABILITY', cra: disabilityRule,
+  message: 'Enter your T4A(P) slip, including boxes 16, 20 and 21. Box 21 shows the months excluded because of disability. BrightTax cannot calculate this for a QPP disability pension or without the slip.',
+};
 const missingDisabilityMonths = () => reasonAt('t4aP.box16', {
   code: 'CPP_QPP_DISABILITY', cra: disabilityRule,
   message: 'Check box 21 of your T4A(P) slip. BrightTax needs the number of months excluded because of disability to calculate your CPP contributions.',
@@ -179,15 +183,16 @@ const missingDisabilityMonths = () => reasonAt('t4aP.box16', {
 // contribution period or assume a post-retirement benefit is a disability pension.
 function disabilityReason(input: TaxInput): UnsupportedReason | undefined {
   const { t4aP: slip, birthYear, birthMonth } = input;
-  if (!slip?.box16 || (!hasPay(input) && !hasBusiness(input) && !input.t4Slips.some(s => s.box16 || s.box16A))) return;
+  if (!slip?.box16) return;
   if (input.taxYear - birthYear <= ADULT_AGE) return reasonAt('t4aP.box16', {
     code: 'CPP_QPP_DISABILITY', cra: disabilityRule,
     message: 'BrightTax cannot calculate CPP for someone aged 18 or younger at the end of 2025 who received a CPP disability pension.',
   });
   if (slip.box14) {
-    if (!slip.box21) return missingDisabilityMonths();
     return reasonAt('t4aP.box14', {
-      code: 'CPP_DISABILITY_RETIREMENT', cra: disabilityRule,
+      // Keep the existing missing-count code, but entering a count cannot
+      // resolve both benefits. Explain the overlap on the first attempt.
+      code: slip.box21 ? 'CPP_DISABILITY_RETIREMENT' : 'CPP_QPP_DISABILITY', cra: disabilityRule,
       message: 'BrightTax cannot tell which months to use when your T4A(P) shows both retirement and disability benefits. Check Schedule 8 and your Service Canada records.',
     });
   }
@@ -200,13 +205,19 @@ function disabilityReason(input: TaxInput): UnsupportedReason | undefined {
   if (birthYear === seniorBirthYear && birthMonth < 12 && slip.box21 === birthMonth) {
     return reasonAt('t4aP.box21', STARTED_PENSION);
   }
-  if (!slip.box21 && exemptionMatters(input)) return missingDisabilityMonths();
+  if (!slip.box21 && (!hasPay(input) || exemptionMatters(input))) return missingDisabilityMonths();
 }
+
+// Even an entered count can overlap another condition. Part 2(g) alone
+// settles the count for someone 70 or older throughout the year.
+export const unknownDisabilityMonths = (input: TaxInput) => input.birthYear >= turningSeventy
+  && !!input.t4aP?.box16 && (!input.t4aP.box21 || !!disabilityReason(input));
 
 export function pensionReasons(input: TaxInput): UnsupportedReason[] {
   const { birthYear, t4aP, rrsp, cppElection } = input;
   const reasons: UnsupportedReason[] = [];
-  const disability = disabilityReason(input);
+  // Without pay, wait for net earnings. Part 4 can give zero for every month count.
+  const disability = hasPay(input) ? disabilityReason(input) : undefined;
   if (disability) reasons.push(disability);
   // A retirement benefit in the first eligible year proves a start even if the question was missed.
   const firstYear = birthYear === retirementBirthYear && !!t4aP?.box14;
@@ -242,6 +253,11 @@ export function selfCppReason(input: TaxInput, net: Cents): UnsupportedReason | 
   if (net > ZERO) {
     if (questions.cppPensionStarted) return reasonAt('questions.cppPensionStarted', STARTED_PENSION);
     if (birthYear === retirementBirthYear && t4aP?.box14) return reasonAt('t4aP.box14', STARTED_PENSION);
+    // A conversion after the 65th birthday can change E separately, even
+    // when the retirement-start question was missed. December rolls into 2026.
+    if (birthYear === seniorBirthYear && input.birthMonth < 12 && t4aP?.box14 && t4aP.box16) {
+      return reasonAt('t4aP.box14', STARTED_PENSION);
+    }
     if (cppElection && !cppElection.receivedRetirementPensionAllYear) {
       return reasonAt('cppElection.receivedRetirementPensionAllYear', STARTED_PENSION);
     }
@@ -250,12 +266,9 @@ export function selfCppReason(input: TaxInput, net: Cents): UnsupportedReason | 
     code: 'SELF_CPP_MONTH', cra: 'Schedule 8 Part 1, lines 50372 and 50374',
     message: 'The month field is for Form CPT30 given to an employer. ' + SELF_CPP_MONTH_HELP,
   });
-  if (t4aP?.box16) return t4aP.box21 ? undefined : missingDisabilityMonths();
+  if (t4aP?.box16) return disabilityReason(input) ?? (t4aP.box21 ? undefined : missingDisabilityMonths());
   if (questions.cppDisabilityPension) {
-    return reasonAt('questions.cppDisabilityPension', {
-      code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
-      message: 'BrightTax needs the months without a disability pension to calculate CPP on self-employment income.',
-    });
+    return reasonAt('questions.cppDisabilityPension', MISSING_DISABILITY_SLIP);
   }
   if (birthYear <= seniorBirthYear && t4aP?.box14 && !cppElection) {
     return reasonAt('cppElection', {

@@ -1002,6 +1002,58 @@ const disability = { birthYear: 1963, t4aP: { ...retirement, box14: null, box16:
 const fourExcluded = { ...disability, t4aP: { ...disability.t4aP, box21: 4 } };
 const disabilityYes = { ...questions, cppDisabilityPension: true };
 
+// Schedule 8 p. 6: Part 4 line 3 floors a loss at zero. For a $2,000
+// profit, line 1 prorated by A/12 stays below or equal to E for every A.
+// A retirement start can change E separately (p. 3, note under the table).
+test.each([null, 5, 12])('no T4, both retirement and disability benefits, box 21 = %s', box21 => {
+  const both = { t4aP: { ...retirement, box16: '2000.00', box20: '3000.00', box21 }, questions: disabilityYes };
+  const june = { ...both, birthYear: 1960, birthMonth: 6 };
+  const loss = business(z, { office: '1500.00' });
+  const profit = business('2000.00');
+  for (const a of [estimate(loss, june), estimate(loss, { ...june, questions: { ...disabilityYes, cppPensionStarted: true } }),
+    estimate(profit, { ...both, birthYear: 1963 }), estimate(profit, { ...june, birthMonth: 12 })]) {
+    expect(monthsOnA(a)).toBeUndefined();
+    expect(['22200','31000','42100'].map(k => a.amount(k))).toEqual([0,0,0]);
+  }
+  expect(run(profit, june)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CPP_PENSION_STARTED' }] });
+  expect(run(business('9000.00'), { ...both, birthYear: 1963 })).toMatchObject({ status: 'unsupported',
+    reasons: [{ message: 'BrightTax cannot tell which months to use when your T4A(P) shows both retirement and disability benefits. Check Schedule 8 and your Service Canada records.' }] });
+  const older = estimate(business('40000.00'), { ...both, birthYear: 1953 });
+  expect(monthsOnA(older)).toEqual({ kind: 'count', count: 0 });
+  expect(['1','14','15','17'].map(k => older.cpp(k, 'Part 4'))).toEqual([0,0,0,0]);
+  expect(older.result.lines.find(l => l.ref.form === 'S8' && l.ref.line === 'A')?.working).toBe('Condition g): 70 or older all year');
+  expect(older.cpp('8', 'Part 4')).toBe(0);
+  expect(older.result.lines.find(l => l.ref.form === 'S8' && l.ref.line === 'E')?.working).toContain('70 or older all year');
+});
+
+test('age and conversion conflicts still allow a known zero without assuming any months', () => {
+  const loss = business(z, { office: '1500.00' });
+  for (const birthYear of [2007,1955,1959]) {
+    const entry = { ...fourExcluded, birthYear };
+    const small = estimate(business('3500.00'), entry);
+    expect(monthsOnA(small)).toBeUndefined();
+    expect(small.amount('42100')).toBe(0);
+    expect(run(business('9000.00'), entry).status).toBe('unsupported');
+  }
+  // Keep the business loss within total income so it does not require Form T1A.
+  const conversion = { ...fourExcluded, ...interest('2000.00'), birthYear: 1960, birthMonth: 4 };
+  expect(monthsOnA(estimate(loss, conversion))).toBeUndefined();
+  expect(run(business('1.00'), conversion)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CPP_PENSION_STARTED' }] });
+  const mixed = estimate(loss, { ...disability, t4Slips: [t4('5000.00', z, z, { box26: z })] });
+  expect(mixed.result.lines.filter(l => l.ref.form === 'S8' && l.ref.part === 'Part 2')).toEqual([]);
+  expect(['30800','22215'].map(k => mixed.amount(k))).toEqual([0,0]);
+});
+
+test('missing disability slip directs both workers and business owners to the excluded count', () => {
+  for (const answer of [run(null, { questions: disabilityYes, t4Slips: [t4('9000.00', '327.25')] }),
+    run(business('9000.00'), { questions: disabilityYes })]) {
+    expect(answer).toEqual({ status: 'unsupported', reasons: [{
+      field: 'questions.cppDisabilityPension', code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
+      message: 'Enter your T4A(P) slip, including boxes 16, 20 and 21. Box 21 shows the months excluded because of disability. BrightTax cannot calculate this for a QPP disability pension or without the slip.',
+    }] });
+  }
+});
+
 test('Schedule 8 p. 6 note 1, January to April excluded, only a business', () => {
   // 54,000 × 8/12 = 36,000. Subtract table E of 2,333.33, then use 9.9% and 2%.
   const self = business('54000.00');

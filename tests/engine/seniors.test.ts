@@ -387,6 +387,11 @@ describe('Schedule 8 p. 3(b), disability months in T4A(P) box 21', () => {
     blocked({ ...work, birthYear: 1960, birthMonth: 6 }, 'CPP_PENSION_STARTED');
     const conversion = { ...work, birthYear: 1960, birthMonth: 6, t4aP: { ...work.t4aP, box14: '400.00' } };
     blocked(conversion, 'CPP_DISABILITY_RETIREMENT');
+    for (const box21 of [null, 6]) {
+      expect(run({ ...conversion, t4aP: { ...conversion.t4aP, box21 } })).toMatchObject({
+        status: 'unsupported', reasons: [{ message: 'BrightTax cannot tell which months to use when your T4A(P) shows both retirement and disability benefits. Check Schedule 8 and your Service Canada records.' }],
+      });
+    }
     blocked({ ...conversion, questions: { ...yes, cppPensionStarted: true } }, 'CPP_PENSION_STARTED');
     blocked({ ...conversion, cppElection: election('electedIn2025', 9, false) }, 'CPP_PENSION_STARTED');
     blocked({ ...conversion, birthYear: 1962 }, 'CPP_DISABILITY_RETIREMENT');

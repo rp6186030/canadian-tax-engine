@@ -5,7 +5,7 @@ import { cppWithoutMonths, part4, part5 } from './self-cpp';
 import { UnsupportedError } from '../unsupported-error';
 import { QUESTIONS } from '../input/scope';
 import { reasonAt } from '../input/section';
-import { canElectCpp, hasPay, omittedEmploymentElection, selfCppReason, turningSeventy } from '../input/sections/seniors';
+import { canElectCpp, hasPay, omittedEmploymentElection, selfCppReason, turningSeventy, unknownDisabilityMonths } from '../input/sections/seniors';
 import { hasEmploymentCpp, hasBusinessNet, type PensionableNet } from './employment';
 import type { InputCheck, TaxInput } from '../input/types';
 import { add, floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
@@ -23,7 +23,7 @@ export type CppResult = {
   readonly overpayment: LineAmount | null; // T1 line 44800; null when there is none
 };
 
-// Part 2, line A. Combined disability and retirement cases stop at entry.
+// Part 2, line A. Condition (g) fixes the count independently of the slip.
 function contributionMonths(input: TaxInput): { months: number; why: string } {
   const age = input.taxYear - input.birthYear; // at the end of the year
   if (age < 18) {
@@ -32,6 +32,7 @@ function contributionMonths(input: TaxInput): { months: number; why: string } {
     return { months: 0, why: 'Under 18 all year, so CPP did not apply, and no CPP was deducted' };
   }
   if (age === 18) return { months: 12 - input.birthMonth, why: 'Condition a): months after the month of turning 18' };
+  if (input.birthYear < turningSeventy) return { months: 0, why: 'Condition g): 70 or older all year' };
   const excluded = input.t4aP?.box21;
   if (excluded) return {
     months: 12 - excluded,
@@ -49,7 +50,6 @@ function contributionMonths(input: TaxInput): { months: number; why: string } {
       : 'Condition e): months after the revocation month' };
   }
   if (input.birthYear === turningSeventy) return { months: input.birthMonth, why: 'Condition f): months up to and including the month of turning 70' };
-  if (input.birthYear < turningSeventy) return { months: 0, why: 'Condition g): 70 or older all year' };
   return { months: 12, why: 'No condition applies' };
 }
 
@@ -62,7 +62,8 @@ function part2(input: TaxInput, rates: Rates, lines: ResultLine[], net?: Pension
   const p2 = worksheet(input.taxYear, 'S8', 'Part 2', lines);
   const { months, why } = contributionMonths(input);
   const sources: Source[] = [{ input: 'birthYear' }, { input: 'birthMonth' }];
-  if (input.t4aP?.box21) sources.push({ input: 't4aP.box16' }, { input: 't4aP.box21' });
+  const usesDisability = input.birthYear >= turningSeventy && !!input.t4aP?.box21;
+  if (usesDisability) sources.push({ input: 't4aP.box16' }, { input: 't4aP.box21' });
   if (input.cppElection) sources.push({ input: 't4aP.box14' }, { input: 'cppElection.receivedRetirementPensionAllYear' },
     { input: 'cppElection.status' }, { input: 'cppElection.month' }, { input: 'questions.cppPensionStarted' },
     { rateId: 'seniorLatestBirthDate', jurisdiction: 'federal' }, { rateId: 'cppTurningSeventy', jurisdiction: 'federal' });
@@ -72,7 +73,7 @@ function part2(input: TaxInput, rates: Rates, lines: ResultLine[], net?: Pension
     'maxPensionableEarnings', 'maxSecondAdditionalEarnings', 'additionalMaxPensionableEarnings', 'maxBasicExemption',
   ], months);
   const [maxEarnings = ZERO, maxSecond = ZERO, additionalMax = ZERO, exemption = ZERO] = row.amounts;
-  const zeroWhy = input.t4aP?.box21
+  const zeroWhy = usesDisability
     ? 'the disability pension covered all 12 months, so BrightTax uses $0.00 for each limit'
     : input.cppElection
     ? 'the election leaves no contributory months, so the zero-month table amounts are used'
@@ -96,11 +97,12 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: Pensio
   const rates = federalRates(rateFile, input.taxYear);
   if (hasBusinessNet(input) && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
   if (!net && !hasEmploymentCpp(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
-  const unknownDisability = !!input.t4aP?.box16 && !input.t4aP.box21;
+  const unknownDisability = unknownDisabilityMonths(input);
   if (net) {
     const reason = selfCppReason(input, net.amount);
-    // A new pension can change E independently of the number of months.
-    if (reason?.code === 'CPP_PENSION_STARTED') throw new UnsupportedError(reason);
+    // A new pension can change E separately. With no pay and a loss,
+    // Part 4 line 3 is already zero before subtracting any exemption.
+    if (reason?.code === 'CPP_PENSION_STARTED' && net.amount > ZERO) throw new UnsupportedError(reason);
     const missing = input.questions.cpt30ElectionOrRevocation
       ? reasonAt('questions.cpt30ElectionOrRevocation', QUESTIONS.cpt30ElectionOrRevocation) : reason;
     if (missing) {
