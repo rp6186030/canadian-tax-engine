@@ -1,6 +1,7 @@
+import { premiums } from './claims';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { SECTION_IDS, type SectionId } from '../../engine/input/sections';
-import { formFor } from './forms';
+import { formFor, supported } from './forms';
 import { fieldAt, personal } from './fields';
 
 export const storageKey = 'brighttax.app.2025.v1';
@@ -56,7 +57,7 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
   if (key === 'pensionFromSpouseDeath')
     return selected.find(id => ['t4aSlips', 't4rifSlips', 't4rspSlips', 'pensionSplit'].includes(id)) ?? 't4aSlips';
   if ((key === 'jointInvestmentConditions' || key === 'foreignIncomeConditions' || key === 'foreignTaxConditions' ||
-      path.endsWith('.treatyExempt')) && selected.every(id => ['t4Slips','t5Slips','t3Slips','t4eSlips','rrsp'].includes(id)))
+      path.endsWith('.treatyExempt')) && selected.every(supported))
     return selected.includes('t3Slips') ? 't3Slips' : 't5Slips';
   if (key === 'foreignIncomeConditions' || key === 'foreignTaxConditions')
     return selected.includes('foreignIncome') ? 'foreignIncome' : selected.includes('t5Slips') ? 't5Slips' : 't3Slips';
@@ -82,6 +83,9 @@ export function answerNone(draft: Draft, shown: readonly QuestionId[]) {
 
 // A shared confirmation belongs to the claimant or row selected at review time.
 export function subject(draft: Draft, path: string): string {
+  if (path === 'medicalExpenses.meetsConditions') return JSON.stringify([path, draft.values['medicalExpenses.expenses'], premiums(draft,true)]);
+  if (path.startsWith('benefits.') && !path.includes('.children.'))
+    return JSON.stringify([path, draft.values.birthYear, draft.values.birthMonth, draft.values.maritalStatus]);
   if (path === 'eligibleDependantConditions') {
     const claim = Object.keys(draft.values).find(k => /^dependentChildren\.\d+\.claim$/.test(k) &&
       draft.values[k] === 'eligibleDependant');

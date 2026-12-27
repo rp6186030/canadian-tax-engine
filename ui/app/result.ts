@@ -10,6 +10,7 @@ const forms: Record<string, string> = {
   T1: 'T1 · Personal tax return', SK428: 'SK428 · Saskatchewan tax',
   S8: 'Schedule 8 · CPP contributions', T2204: 'T2204 · EI overpayment',
   '5000-D1': '5000-D1 · Federal worksheet', '5008-D': '5008-D · Saskatchewan worksheet',
+  'Schedule 11': 'Schedule 11 · Tuition and Canada training credit', 'Schedule SK(S11)': 'Schedule SK(S11) · Saskatchewan tuition',
   'Schedule 9': 'Schedule 9 · Donations and gifts', T691: 'T691 · Alternative minimum tax',
   CCB: 'CCB · Canada Child Benefit', CGEB: 'CGEB · Canada Groceries and Essentials Benefit',
 };
@@ -24,7 +25,7 @@ function workings(lines: readonly ResultLine[]) {
           p(working)))));
 }
 
-export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false) {
+export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false, children = false, skipBenefits = false, skippedQuestion = '') {
   if (result.status !== 'estimate') {
     const links = result.status === 'error' ? [p(result.message)] :
       (result.status === 'invalid' ? result.problems : result.reasons.filter((r,i,all) =>
@@ -34,19 +35,32 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
       p('BrightTax is not certified by the CRA and cannot file a return.')];
   }
   const { outcome, lines, benefits } = result;
+  const labels: Record<string,string> = {
+    stable:'whether your household will stay the same', hasChildren:'children living with you in July 2026',
+    cgeb:'groceries benefit conditions', under19Exception:'the exception for someone under 19', newcomerInfo:'newcomer information',
+  };
   const breakdown = new Map([['42000','Federal tax'],['42100','CPP contributions'],['42800','Saskatchewan tax'],
     ['43500','Total payable'],['43700','Income tax deducted'],['44800','CPP overpayment'],
-    ['45000','EI overpayment'],['48200','Total credits']]);
-  const separate = benefits?.status === 'estimate' ? [h2('Separate benefit estimates'),
-    p('July 2026 to June 2027 · These payments are separate from your tax refund.'),
-    ...benefits.result.lines.flatMap(({ref, value}) => ref.line === 'Annual' && value.kind === 'money'
-      ? [row(ref.form === 'CCB' ? 'Canada child benefit' : 'Canada Groceries and Essentials Benefit', formatDollars(value.amount))] : []),
-    p(benefits.notice), p(benefits.filingNote), ...workings(benefits.result.lines)] : [];
+    ['45000','EI overpayment'],['45200','Refundable medical expense supplement'],['45350','Canada training credit'],['48200','Total credits']]);
+  const separate: HTMLElement[] = benefits || skipBenefits ? [h2('Separate benefit estimate'),
+    p('July 2026 to June 2027 · These payments are separate from your refund. This estimate excludes the Canada Child Benefit, provincial credits and one-time payments.')] : [];
+  if (benefits?.status === 'estimate' && benefits.cgeb.status === 'estimate') {
+    separate.push(row('Canada Groceries and Essentials Benefit · yearly amount', formatDollars(benefits.cgeb.annual)),
+      ...benefits.cgeb.payments.map(payment => row(payment.date, formatDollars(payment.amount))),
+      ...(benefits.cgeb.timingNote ? [p(benefits.cgeb.timingNote)] : []), p(benefits.notice), p(benefits.filingNote), div('workings', ...workings(benefits.result.lines)));
+  } else if (benefits?.status === 'unsupported') {
+    separate.push(p('No benefit amount is shown.'), ...benefits.reasons.map(reason => p(reason.message)),
+      btn('Check benefit answers','edit:benefits'));
+  } else if (skipBenefits || benefits) separate.push(p(children && !skipBenefits
+    ? 'No benefit amount is shown because this version cannot estimate payments with children.'
+    : 'No benefit amount is shown because you skipped the groceries benefit.'));
+  if (skipBenefits && skippedQuestion) separate.push(p('You left a question unanswered about ' +
+    (labels[skippedQuestion.split('.')[1]?.split('-')[0] ?? ''] ?? 'benefit eligibility') + '.'));
   return [div('kicker', person ? person + '’s 2025 estimate' : 'Your estimate'),
     h1(outcome.kind === 'zero' ? 'No refund or balance owing' : outcome.kind === 'refund' ? 'Estimated refund' : 'Estimated balance owing'),
     ...(outcome.kind === 'zero' ? [] : [el('output', { class: 'total' }, formatDollars(outcome.amount))]),
     ...(empty && outcome.kind === 'zero' ? [p('BrightTax found no tax, refund or balance from what you entered.')] : []),
-    ...(omittedPremiums ? [p('You left out the box 85 premiums. This estimate excludes the refundable medical expense supplement on line 45200.', 'notice')] : []),
+    ...(omittedPremiums ? [p('You left out some or all T4 box 85 premiums. They are excluded from the refundable medical expense supplement on line 45200.', 'notice')] : []),
     p(result.notice, 'notice'), h2('How it adds up'),
     ...lines.flatMap(({ ref, value }) => ref.form === 'T1' && breakdown.has(ref.line) && value.kind === 'money'
       ? [row(breakdown.get(ref.line) + ' · ' + ref.line, formatDollars(value.amount))] : []),

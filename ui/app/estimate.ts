@@ -8,6 +8,8 @@ import { fieldAt } from './fields';
 
 export function locate(field: string, draft: Draft, form: Form = []) {
   const path = field.replace(/\[(\d+)\]/g, '.$1');
+  if (path === 'tuition.livedInSaskatchewanAtEndOf2024')
+    return {page:'about', box:'questions.livedOutsideSaskatchewanAtEndOf2024'};
   if (path === 'pick') return { page: 'pick', box: 'pickedAll' };
   if (['about', 'year', 'scope'].includes(path)) return { page: path, box: path };
   const page = pageFor(path, draft.selected);
