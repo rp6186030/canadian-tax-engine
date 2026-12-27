@@ -145,12 +145,28 @@ and [benefits](../../docs/benefits-2025.md).
 ## Canadian slips · P1 checkpoint · December 26, 2026
 
 [Paper review and answer dependencies](pension-review.md) covers the five
-2025 slips, work and CPP, and T4A awards. The T4RSP box 37 stop remains
-an engine follow-up. I compared the OAS, CPP, private pension, RRIF, RRSP,
+2025 slips, work and CPP, and T4A awards. I compared the OAS, CPP, private pension, RRIF, RRSP,
 spousal, RDSP and scholarship topics with their live questions. Their
 text still covers missing amounts and exceptions. The picker now explains
 when an amount already belongs to a slip. No reviewed question changed.
-The shared reset table and new mixed returns are pending.
+The shared answer table now covers all Canadian pension answers. I checked
+the copy, spousal, death, plan, withdrawal, CPP, award and exception rows
+against [the full checklist](pension-review.md). This includes both sides
+of work and CPP, the age 65 and 70 boundaries, T4A 018 at 65, all three T4A
+award and enrolment inputs, both rollover boxes, T4RSP 16 for annuities,
+26 for spousal plans and T4RIF 16 for spousal plans. I also checked the
+RRSP, HBP, LLP, other income, exempt income, deductions, contributions,
+transfers and special tax questions. The death check follows the last
+relevant slip so a later slip cannot undo an answer just given. A change
+to an LLP withdrawal reopens other LLP statements but leaves HBP-only
+slips alone. Correcting positive tax withheld reopens the slip review
+without changing the copy count or the reason for payment.
+
+For #281 I compared the live OAS and RRIF questions with the reviewed
+topics. Both topics still cover omitted amounts. OAS 23 is a separate
+entry, and 35 and 37 on T4RSP and T4RIF are guidance only. The exported
+engine predicate controls the CPP election step. Chrome typed app-pensions
+01–03 and checked 107, 102 and 159 shared lines respectively.
 
 The P1 review moved the full oldAgeSecurity and cppBenefits questions to
 the OAS and CPP slips. Each still requires its own answer. I compared
@@ -161,8 +177,7 @@ tries both, then checks that No keeps the hand-worked result. Every type
 requires confirmation that each valid slip was entered once, including
 when none was amended. The test with two separate $42,500.30 pensions
 accepts both after confirmation. The CPP election topic alone cannot open
-the election page. The picker explains missing work. The work test still
-uses the engine predicates pending #281.
+the election page. The picker explains missing work. The work test uses the engine predicate from #281.
 
 Chrome typed pensions 01–07, seniors 01–08, rrsp-income 01, 03, 04, 05,
 07, spousal-plan 06 and t4a-students 02–05 and 07. It checked the estimate

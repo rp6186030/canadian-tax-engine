@@ -1,6 +1,7 @@
 import { CPP_ELECTION_QUESTION } from '../../engine/input/sections/seniors';
 import { SPOUSAL_PLAN_QUESTIONS } from '../../engine/input/sections/spousalPlan';
 import { SPOUSE_DEATH_QUESTION } from '../../engine/input/sections/pensions';
+import { OTHER_AMOUNTS } from '../../engine/input/sections/t4rsp';
 import { AWARD_CONDITIONS } from '../../engine/input/sections/t4a';
 import { QUESTIONS } from '../../engine/input/scope';
 import type { Draft } from './answers';
@@ -13,7 +14,7 @@ function ask(d: Draft, path: string, label: string, choices?: string[]) {
     const [title,...codes] = label.split('\n');
     const control = fullQuestion(path,title!,d.values[path]);
     control.querySelector('legend')!.after(
-      p('Box 135 stays off this slip. To claim the premiums, you need Medical expenses, which is not available in this app yet.'),
+      p('Box 135 stays off this slip. To claim the premiums, include the eligible amount once in Medical expenses.'),
       details('Which T4A codes count? Check the exceptions before answering.', ...codes.map(line => p(line))));
     return control;
   }
@@ -86,14 +87,14 @@ function slip(d: Draft, id: Paper, at: string, index: number) {
     id === 't4aSlips' ? boxes({ ...more, box042:'RESP assistance', box105:'Scholarships and other awards',
       box124:'Board and lodging', box130:'Apprenticeship grants' }) : boxes(more),
     id === 't4aSlips' && details('Full names of the T4A codes', ...Object.entries(more).map(([key,text]) => p(key.slice(3) + ' · ' + text))));
-  const stopGroup = details('Boxes BrightTax can’t use yet · ' + (id === 't4aSlips' ? '020, 048 and other codes' : stops.match(/\b\d+\b(?: in brackets)?/g)!.join(', ')),
+  const stopGroup = details(id === 't4aOas' ? 'Check for earlier years and missing amounts' : 'Boxes BrightTax can’t use yet · ' + (id === 't4aSlips' ? '020, 048 and other codes' : stops.match(/\b\d+\b(?: in brackets)?/g)!.join(', ')),
     id === 't4rspSlips' || id === 't4rifSlips' ? details('What these boxes mean',p(stops)) : p(stops), id === 't4aSlips' && boxes(business),
     id === 't4aSlips' && details('Look up other codes on the T4A', ...otherCodes.map(text => p(text))),
     id === 't4aP' && boxes(death));
   const groups = [moreGroup,stopGroup];
   const update = () => {
     control.disabled = groups.some(node => node.classList.contains('unread'));
-    hint.textContent = control.disabled ? 'Open both numbered groups before confirming this slip.' : '';
+    hint.textContent = control.disabled ? 'Open both groups before confirming this slip.' : '';
   };
   for (const node of groups) {
     node.open = Array.from(node.querySelectorAll('input')).some(input => !!input.value);
@@ -102,7 +103,7 @@ function slip(d: Draft, id: Paper, at: string, index: number) {
   }
   update();
   return el('section', { id: 'row-' + index }, isPensionList(id) && h2('Slip ' + (index + 1)),
-    p(help), boxes(common), ...groups, el('div', { id: at + 'follow' }, ...follow(d,id,at)),
+    p(help), id === 't4rifSlips' && p(OTHER_AMOUNTS.split('\n')[1]!), boxes(common), ...groups, el('div', { id: at + 'follow' }, ...follow(d,id,at)),
     div('notice',hint,check), btn('Remove slip ' + (index + 1),'remove:' + index));
 }
 
@@ -114,10 +115,11 @@ export function pensionPage(d: Draft, id: PensionStep) {
   return [title, p('Have your 2025 ' + typeName(id) + ' slip handy.', 'lead'),
     p('Leave empty boxes blank. Enter a printed zero as 0.00.'),
     ...prefixes(d,id).map((at,i) => slip(d,id,at,i)),
-    isPensionList(id) ? btn('+ Add slip','add','outline') : tick(id + '.single',singleCopy(id),v[id + '.single'] === singleCopy(id)),
+    isPensionList(id) && btn('+ Add slip','add','outline'),
     choice(d,id + '.marked',marked),
     el('div', { id: 'amended', hidden: v[id + '.marked'] !== 'true' },
       p('Remove any cancelled or replaced copy. Keep the latest valid slip.')),
+    !isPensionList(id) && tick(id + '.single',singleCopy(id),v[id + '.single'] === singleCopy(id)),
     tick(id + '.latest',latestCopy,v[id + '.latest'] === latestCopy),
     ...!isPensionList(id) ? [ask(d,'questions.' + exceptions[id],QUESTIONS[exceptions[id]].ask)] : [],
     ...(deathOwner(d) === id ? [p('A CPP survivor pension in T4A(P) box 15 goes on the CPP page. It does not count here.'),
@@ -150,6 +152,7 @@ export function updatePensionPage(d: Draft, id: PensionStep, input: HTMLInputEle
   const v = d.values;
   const name = input.name;
   if (id === 'cppElection') {
+    if (!v['cppElection.month']) (document.getElementById('cppElection.month') as HTMLSelectElement).value = '';
     document.getElementById('cpp-month')!.hidden = !changeMonth(v['cppElection.status']);
     return;
   }
@@ -163,10 +166,7 @@ export function updatePensionPage(d: Draft, id: PensionStep, input: HTMLInputEle
     v[name] = input.checked ? paperSignature(id) : '';
   } else if (name.endsWith('.latest') || name.endsWith('.single')) {
     v[name] = input instanceof HTMLInputElement && input.checked ? name.endsWith('.latest') ? latestCopy : singleCopy(id) : '';
-  } else if (name.endsWith('.marked')) {
-    delete v[id + '.latest'];
   } else if (name.startsWith(id + '.')) {
-    delete v[at + 'reviewed'];
     if (input instanceof HTMLInputElement && input.inputMode === 'decimal' || name.endsWith('.spousal')) {
       const group = document.getElementById(at + 'follow')!;
       if (!group.contains(input)) group.replaceChildren(...follow(d,id,at));

@@ -2574,3 +2574,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Updated the T4RSP and T4RIF questions to leave out boxes 35 and 37. Added optional T4A(OAS) box 23 to tax deducted on line 43700. Exported needsCppElection and let eligible CPP retirees skip election details when every T4 shows zero pensionable earnings, no CPP or CPP2 was deducted and there is no business. Schedule 8 omits the unknown months and limits.
 - Tested: All three type checks and 6,690 tests passed, along with the app build and browser checks. All 640 complete return results matched main at 98924dc8 byte for byte. Compared all 95 scope questions, their Yes outcomes and the T4RSP other amounts question. Only the three reviewed prompts and the OAS and RRIF stop messages changed. Of 2,160 additional CPP cases, only the 16 qualifying omissions changed.
 - Left or unclear: Positive T4RIF box 22 at 65 or older still stops because the CRA instructions disagree. The pension screens, independent returns, mixed check and review are separate work.
+
+### 2026-12-26 19:40 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: joined batch B at 3147686d, the four hand-worked returns at bbde994c and #281 unchanged at 1c0f28a9. Added Canadian pension answers to the shared tables, moved the death question after the slips it covers, updated OAS 23 and RRIF and RRSP guidance and used needsCppElection.
+- Tested: npm test passed 6,806 tests. The app built, Chrome matched 368 lines on app-pensions 01 to 03 and all 69 mutations were caught. Checked both age boundaries, incomplete years, blank and zero pay, multiple T4s, withholding, rollover and LLP edits.
+- Left or unclear: foreign pension rows and return 04 follow on P2. The independent #281 review is still pending.

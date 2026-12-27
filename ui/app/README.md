@@ -28,7 +28,9 @@ not by itself stop the estimate.
 For Canadian pensions, keep one current copy of each slip. Check for an
 amendment or cancellation once per slip type. Confirm you counted each
 slip once, even if you got it on paper and online. Do not combine government
-slips. Copy OAS box 18 and CPP box 20 as printed. A RRIF box 16 already
+slips. Copy OAS box 18 and CPP box 20 as printed. Enter OAS boxes 22 and
+23 separately. Leave out direct transfers in box 35 and annuity purchases
+in box 37 of a T4RIF or T4RSP. A RRIF box 16 already
 includes box 24. Enter only the numbers requested. If you worked, keep any
 CPT30 handy. For T4A box 105, have your award and enrolment records ready.
 A No on the program question means using only the basic exemption.

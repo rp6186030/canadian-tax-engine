@@ -142,7 +142,7 @@ export function resize(s: Employee, count: number, id: SlipId | PensionList = 't
     const moved: typeof values = {};
     for (const [path, value] of Object.entries(values)) if (path.startsWith(id + '.')) {
       const [,index,...key] = path.split('.');
-      if (Number(index) < remove) continue;
+      if (!Number.isInteger(Number(index)) || Number(index) < remove) continue;
       delete values[path];
       if (Number(index) > remove) moved[id + '.' + (Number(index)-1) + '.' + key.join('.')] = value;
     }

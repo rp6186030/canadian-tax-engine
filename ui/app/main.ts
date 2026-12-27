@@ -362,6 +362,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     }
   }
   const cleared = invalidateAnswers(s,path,false,previous);
+  if (isPension(page)) updatePensionPage(d,page,input);
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));

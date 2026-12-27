@@ -10,7 +10,7 @@ import { listSignature } from '../scope';
 import { isSlip, signature } from '../slips';
 import { files, fixture, reference } from './fixtures';
 
-const returns = files.filter(name => /^(pensions|seniors|app-pensions)\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(name));
+const returns = files.filter(name => /^(pensions|seniors)\/|^app-pensions\/0[123]|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(name));
 
 // Enter values through the actual page definitions. No fixture controls or prefilled Last checks.
 function typed(file: string) {
@@ -203,14 +203,14 @@ test.each([
   expect(employeeResult(s)).toBeUndefined();
 });
 
-test('only the first selected pension page in page order asks about a death', () => {
+test('only the last selected pension page in page order asks about a death', () => {
   const s = byName('pensions/03');
   s.draft.values.pensionFromSpouseDeath = 'true';
   expect(employeeResult(s)).toMatchObject({status:'unsupported',reasons:[{page:'t4rifSlips',box:'pensionFromSpouseDeath'}]});
   choose(s,'t4aSlips',true);
   delete s.draft.values.pensionFromSpouseDeath;
-  expect(issues(s,'t4aSlips').map(p => p.field)).toContain('pensionFromSpouseDeath');
-  expect(issues(s,'t4rifSlips').map(p => p.field)).not.toContain('pensionFromSpouseDeath');
+  expect(issues(s,'t4aSlips').map(p => p.field)).not.toContain('pensionFromSpouseDeath');
+  expect(issues(s,'t4rifSlips').map(p => p.field)).toContain('pensionFromSpouseDeath');
 });
 
 test('unknown CPP details give an editable stop and never supply an election', () => {
@@ -244,6 +244,8 @@ test('identical separate slips require the copy check even with no amendments', 
   v['t4aSlips.marked'] = 'false';
   expect(issues(s,'t4aSlips').map(p => p.field)).toContain('t4aSlips.latest');
   expect(employeeResult(s)).toBeUndefined();
+  expect(v.pensionFromSpouseDeath).toBeUndefined();
+  v.pensionFromSpouseDeath = 'false';
   v['t4aSlips.latest'] = latestCopy;
   expect(issues(s,'t4aSlips')).toEqual([]);
   for (const group of checks(s).flat()) answerNone(s.draft,group.ids);
@@ -292,4 +294,31 @@ test('selecting CPP election never opens a placeholder page', () => {
   worker.draft.values['t4aP.box14'] = '0.00';
   expect(order(worker)).not.toContain('cppElection');
   expect(checks(worker).flat().some(g => g.ids.includes('cpt30ElectionOrRevocation'))).toBe(true);
+});
+
+test('CPP follows the engine for blank pay, explicit zero, deductions and multiple T4s', () => {
+  const s = byName('seniors/07'), v = s.draft.values;
+  Object.assign(v,{'t4Slips.0.box14':'48000','t4Slips.0.box26':'0.00','t4Slips.0.box16':'','t4Slips.0.box16A':'0.00'});
+  expect(order(s)).not.toContain('cppElection');
+  for (const [box,amount] of [['box26',''],['box26','0.01'],['box16','0.01'],['box16A','0.01']] as const) {
+    v['t4Slips.0.'+box] = amount;
+    expect(order(s)).toContain('cppElection');
+    v['t4Slips.0.'+box] = '0.00';
+  }
+  resize(s,2);
+  v['t4Slips.1.box26'] = '300';
+  expect(order(s)).toContain('cppElection');
+  v['t4aP.box16'] = '0.01';
+  expect(order(s)).not.toContain('cppElection');
+});
+
+test('OAS 23 is separate from 22 and the two direct transfers have no input', () => {
+  const s = byName('app-pensions/01');
+  s.draft.values['t4aOas.box23'] = '12.34';
+  const raw = toEntries(calculationDraft(s)!);
+  expect(raw.kind === 'ready' && raw.entries.t4aOas).toMatchObject({box22:'1217.44',box23:'12.34'});
+  for (const id of ['t4rifSlips','t4rspSlips'] as const) {
+    choose(s,id,true);
+    expect(pensionControls(s.draft,id).some(c=>/box(35|37)$/.test(c.path))).toBe(false);
+  }
 });

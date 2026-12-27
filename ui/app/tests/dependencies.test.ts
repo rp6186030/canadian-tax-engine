@@ -26,6 +26,7 @@ test('changing each source clears its answer and reopens its page without deleti
       s.draft.counts[id] = 1;
     }
     const d = s.draft;
+    if (pattern.includes('#')) d.counts[pattern.split('.')[0]!] = 1;
     const target = pattern.replace('#','0');
     const change = source.replace('#','0').replace('*.selected','t4Slips.selected')
       .replace(/\.\*\*$/,'.box14').replace(/\.\*$/,'.0.box14').replace('.*.', '.0.');
@@ -62,9 +63,9 @@ const expected: Record<string,string[]> = {
   employmentIncomeNotOnT4:['t4Slips.0.box14','t4Slips.0.box87'],
   wageLossReplacement:['t4Slips.1.box14'],
   otherLine10400Income:['t4Slips.0.box30'],
-  oldAgeSecurity:['t4aOas.box18'],
+  oldAgeSecurity:['t4aOas.box18','t4aOas.box23'],
   cppBenefits:['t4aP.box16'],
-  pensionIncome:['t4rifSlips.0.box16'],
+  pensionIncome:['t4rifSlips.0.box16','t4rspSlips.0.box16','t4aSlips.1.box018'],
   rrifExceptions:['t4rifSlips.0.box22'],
   universalChildCareBenefit:[],
   benefitsOutsideSlips:['t4eSlips.0.box14','t5007Slips.0.box11'],
@@ -78,13 +79,13 @@ const expected: Record<string,string[]> = {
   interestFromPrivateDebtor:['t5Slips.1.box30','birthYear','t5Slips.0.box13','t5Slips.1.box14'],
   familyTransferInterest:['t5Slips.1.box30','birthYear','t5Slips.0.box13','t5Slips.1.joint'],
   limitedPartnership:['t5013Slips.count'],
-  rdspIncome:['t4aSlips.0.box131'],
+  rdspIncome:['t4aSlips.0.box131','t4rspSlips.1.box28','t4rifSlips.0.box22'],
   rentalExceptions:['rentalIncome.grossRents'],
   capitalGains:['t3Slips.0.box21','t5Slips.0.box18'],
   capitalGainsSplitIncome:['birthYear','t3Slips.0.foreignCapitalGains','t5Slips.0.box18'],
   supportReceived:['supportPayments.received.total'],
-  rrspWithdrawals:['t4rspSlips.0.box22'],
-  scholarships:['tuition.disabilityOrImpairment','t4aSlips.0.box105'],
+  rrspWithdrawals:['t4rspSlips.0.box22','t4rspSlips.0.box16'],
+  scholarships:['tuition.monthsFullTime','tuition.disabilityOrImpairment','t4aSlips.0.box105'],
   otherIncome:['t4Slips.0.box66','t3Slips.0.box26'],
   indianActExemptIncome:['t4Slips.0.box69','t4Slips.0.box71','t4Slips.1.box88'],
   rrspContributionsBeforeWithdrawal:['rrsp.contributionsJan1ToMar2of2026'],
@@ -133,7 +134,7 @@ const expected: Record<string,string[]> = {
   foreignPropertyReporting:[],
   cppPensionStarted:['t4Slips.0.box14','t4aP.box14'],
   cppDisabilityPension:['t4Slips.1.box14','t4aP.box16'],
-  cpt30ElectionOrRevocation:['birthMonth','t4Slips.0.box28.cppQpp'],
+  cpt30ElectionOrRevocation:['t4aP.box16','t4Slips.0.box16A','birthMonth','t4Slips.0.box28.cppQpp'],
   cpt20Election:['t4Slips.0.box14'],
   diedIn2025:[],
   bankruptcy:[],
@@ -146,7 +147,7 @@ const expected: Record<string,string[]> = {
   partnerMedicalAdjustments:['partner.rdspRepayment'],
   partnerSocialAssistance:['t5007Slips.0.box11'],
   partnerPlanContributions:['birthYear','rrsp.contributionsMar4ToDec31of2025','maritalStatus'],
-  spousalPlanIncome:['t4rspSlips.0.box24'],
+  spousalPlanIncome:['t4rspSlips.0.box24','t4rspSlips.0.box26','t4rifSlips.1.box16'],
   partnerInvestments:['t5Slips.1.box30','t5Slips.0.box13'],
   partnerReceipts:['t4Slips.0.box46','donations.charities'],
   childInfirmity:['dependentChildren.0.claim'],
@@ -275,4 +276,70 @@ test('linked-note interest revisits a minor’s answers while report code and wi
   for (const k of affected) expect(v['questions.'+k]).toBeUndefined();
   expect(v['questions.minorT5Dividends']).toBe('false');
   expect(v['questions.foreignPropertyReporting']).toBe('false');
+});
+
+test('CPP and the T4A plan question compare complete years on both sides of the age limits', () => {
+  const s = fresh(), v = s.draft.values;
+  s.chosen = ['t4Slips','t4aP','t4aSlips'];
+  s.draft.counts.t4aSlips = 1;
+  const status = 'cppElection.status', month = 'cppElection.month', plan = 't4aSlips.0.box018Plan';
+  const edit = (year:string) => {
+    const before = beforeEdit(s);
+    v.birthYear = year;
+    invalidateAnswers(s,'birthYear',false,before);
+  };
+  Object.assign(v,{birthYear:'1959',[status]:'electedIn2025',[month]:'6',[plan]:'yes'});
+  for (const year of ['195','','1','19','195','1956']) {
+    edit(year);
+    expect([v[status],v[month],v[plan]]).toEqual(['electedIn2025','6','yes']);
+  }
+  for (const year of ['1955','1954','1960','1961']) {
+    v[status] = 'electedIn2025';
+    v[month] = '6';
+    edit(year);
+    expect([v[status],v[month]]).toEqual([undefined,undefined]);
+    expect(v[plan]).toBe(year === '1961' ? undefined : 'yes');
+  }
+});
+
+test('a positive withholding correction reopens the copied boxes only', () => {
+  const s = fresh(), v = s.draft.values;
+  s.chosen = ['t4aSlips','t4aOas','t4aP'];
+  s.draft.counts.t4aSlips = 1;
+  for (const [at,box,ask] of [['t4aSlips.0.','box022','pensionIncome'],['t4aOas.','box23','oldAgeSecurity'],['t4aP.','box22','cppBenefits']] as const) {
+    const owner = at.split('.')[0]!;
+    const keep = [owner+'.marked',owner+'.latest','pensionFromSpouseDeath','questions.'+ask];
+    for (const key of keep) v[key] = 'saved';
+    v[at+box] = '15';
+    v[at+'reviewed'] = 'saved';
+    const before = beforeEdit(s);
+    v[at+box] = '157';
+    invalidateAnswers(s,at+box,false,before);
+    expect(v[at+'reviewed']).toBeUndefined();
+    for (const key of keep) expect(v[key],key).toBe('saved');
+    const removed = beforeEdit(s);
+    v[at+box] = '';
+    invalidateAnswers(s,at+box,false,removed);
+    expect(v['questions.'+ask]).toBeUndefined();
+  }
+});
+
+test('LLP statements span only slips with LLP withdrawals, including a removed copy', () => {
+  const s = fresh(), d = s.draft, v = d.values;
+  s.chosen = ['t4rspSlips'];
+  d.counts.t4rspSlips = 3;
+  const key = (i:number) => 't4rspSlips.'+i+'.meetsConditions';
+  for (let i=0;i<3;i++) v[key(i)] = 'true';
+  v['t4rspSlips.0.box27'] = '15000';
+  v['t4rspSlips.1.box25'] = '6000';
+  const before = beforeEdit(s);
+  v['t4rspSlips.2.box25'] = '20';
+  invalidateAnswers(s,'t4rspSlips.2.box25',false,before);
+  expect([v[key(0)],v[key(1)],v[key(2)]]).toEqual(['true',undefined,undefined]);
+  v[key(1)] = 'true';
+  const removed = beforeEdit(s);
+  delete v['t4rspSlips.2.box25'];
+  d.counts.t4rspSlips = 2;
+  invalidateAnswers(s,'t4rspSlips.count',false,removed);
+  expect([v[key(0)],v[key(1)]]).toEqual(['true',undefined]);
 });

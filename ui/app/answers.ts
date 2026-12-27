@@ -2,7 +2,7 @@ import { premiums } from './claims';
 import { SPOUSE_DEATH_QUESTION } from '../../engine/input/sections/pensions';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { SECTION_IDS, type SectionId } from '../../engine/input/sections';
-import { exceptions, lists } from './pensions';
+import { deathOwner, exceptions } from './pensions';
 import { formFor, supported } from './forms';
 import { fieldAt, personal } from './fields';
 
@@ -59,7 +59,7 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
   if (key === 'questions') return path === 'questions.livedOutsideSaskatchewanAtEndOf2024' ? 'about' : 'scope';
   if (key === 'taxYear' || Object.hasOwn(personal, key)) return 'about';
   if (key === 'pensionFromSpouseDeath')
-    return lists.find(id => selected.includes(id)) ?? (selected.includes('pensionSplit') ? 'pensionSplit' : 't4aSlips');
+    return deathOwner({selected}) ?? (selected.includes('pensionSplit') ? 'pensionSplit' : 't4aSlips');
   if ((key === 'jointInvestmentConditions' || key === 'foreignIncomeConditions' || key === 'foreignTaxConditions' ||
       path.endsWith('.treatyExempt')) && selected.every(supported))
     return selected.includes('t3Slips') ? 't3Slips' : 't5Slips';

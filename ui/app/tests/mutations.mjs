@@ -56,6 +56,8 @@ const mistakes = [
   ['scope-dependencies', "interestFromPrivateDebtor:['birthYear',...t5(...INTEREST_BOXES)", "interestFromPrivateDebtor:['birthYear',...t5('13','14','15')"],
   ['scope-dependencies', "tuitionEligibilityUncertain:['birthYear',", "tuitionEligibilityUncertain:["],
   ['dependencies', "if (!validYear(d.values.birthYear))", 'if (false)'],
+  ['scope-dependencies', "rdspIncome:[...t4a('131'),...rsp('28'),", "rdspIncome:[...t4a('131'),"],
+  ['scope-dependencies', "...rsp('22','24','26','36','spousal')", "...rsp('22','24','36','spousal')"],
   ['scope-dependencies', "cppPensionStarted:[...work,", 'cppPensionStarted:['],
   ['dependencies', 'foreignIncomeConditions:foreign', 'foreignIncomeConditions:nothing'],
   ['scope', "slip('t3Slips', 'box21',", "slip('t3Slips', 'box18',"],

@@ -1,6 +1,6 @@
-import { occupationalYear, scopeSources } from './scope-dependencies';
+import { boxes, cppWork, pensions, occupationalYear, scopeSources } from './scope-dependencies';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
-import { turningSeventyOne } from '../../engine/input/sections/seniors';
+import { seniorBirthYear, turningSeventy, turningSeventyOne } from '../../engine/input/sections/seniors';
 import { ids, pageFor, type Page } from './answers';
 import { applicableChecks, lastChecks, residence } from './scope';
 import { isSlip, slips } from './slips';
@@ -16,6 +16,8 @@ const training = ['birthYear','province','residentOfSaskatchewanAllYear'];
 const income = ['t3Slips.*','t5Slips.*'];
 const foreign = ['t3Slips.selected','t5Slips.selected','t3Slips.count','t5Slips.count','t3Slips.*.box25','t3Slips.*.box34',
   't3Slips.*.foreignCapitalGains','t3Slips.*.foreignCountry','t5Slips.*.box15','t5Slips.*.box16','t5Slips.*.foreignCountry'];
+const award = [...boxes('t4aSlips','105'),'tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime','tuition.disabilityOrImpairment'];
+const election = [...cppWork,'birthYear','birthMonth','cppElection.receivedRetirementPensionAllYear'];
 const payroll = ['t4Slips.selected','t4Slips.count'];
 export const dependencies: Record<string, readonly string[]> = {
   first:nothing, last:nothing, province:nothing, birthMonth:nothing, birthYear:nothing,
@@ -27,6 +29,18 @@ export const dependencies: Record<string, readonly string[]> = {
   't5Slips.latest':['t5Slips.*'], 't3Slips.latest':['t3Slips.*'],
   't3Slips.#.treatyExempt':foreign, 't5Slips.#.treatyExempt':foreign,
   t3Conditions:['t3Slips.*'], foreignIncomeConditions:foreign, foreignTaxConditions:foreign, jointInvestmentConditions:income,
+  't4aSlips.#.box018Plan':['t4aSlips.selected','t4aSlips.#.box018','birthYear'],
+  't4aSlips.#.hasOtherBoxes':['t4aSlips.selected','t4aSlips.#.box016','t4aSlips.#.box018','t4aSlips.#.box024'],
+  't4rspSlips.#.hasOtherAmounts':['t4rspSlips.selected','t4rspSlips.#.box28'],
+  't4rspSlips.#.meetsConditions':['t4rspSlips.selected','t4rspSlips.#.box16','t4rspSlips.#.box22',
+    't4rspSlips.*.box25','t4rspSlips.#.box27','t4rspSlips.count'],
+  pensionFromSpouseDeath:[...pensions,...boxes('t4rspSlips','18','34','40','hasOtherAmounts'),
+    ...boxes('t4rifSlips','18','30','36'),'maritalStatus','statusChangedIn2025'],
+  'cppElection.receivedRetirementPensionAllYear':['t4aP.selected','t4aP.box14','t4aP.box23'],
+  'cppElection.status':election, 'cppElection.month':[...election,'cppElection.status'],
+  'scholarships.program':award, 'scholarships.fullTimeExempt':nothing,
+  'scholarships.partTimeAwards':nothing, 'scholarships.partTimeCosts':nothing,
+  'scholarships.meetsConditions':[...award,'scholarships.*','tuition.canadianFees','tuition.foreignFees'],
   deduction:nothing, 'rrsp.unusedContributions':nothing, 'rrsp.contributionsMar4ToDec31of2025':nothing,
   'rrsp.contributionsJan1ToMar2of2026':nothing, 'rrsp.deductionLimit':nothing, 'rrsp.amountToDeduct':nothing,
   'donations.charities':nothing, 'donations.governments':nothing, 'donations.foreignUniversities':nothing,
@@ -55,9 +69,22 @@ for (const id of Object.keys(slips)) if (isSlip(id)) {
   dependencies[id+'.#.'+slips[id].check] = nothing;
 }
 
+for (const id of ['t4aOas','t4aP','t4aSlips','t4rifSlips','t4rspSlips']) {
+  const list = [id+'.selected',id+'.count'];
+  dependencies[id+'.marked'] = list;
+  dependencies[id+'.latest'] = [...list,id+'.marked'];
+  if (id === 't4aOas' || id === 't4aP') {
+    dependencies[id+'.single'] = [...list,id+'.marked'];
+    dependencies[id+'.reviewed'] = id === 't4aOas' ? scopeSources.oldAgeSecurity : scopeSources.cppBenefits;
+  } else {
+    dependencies[id+'.#.reviewed'] = [id+'.selected',id+'.#.**'];
+    if (id !== 't4aSlips') dependencies[id+'.#.spousal'] = [id+'.selected','maritalStatus','statusChangedIn2025'];
+  }
+}
+
 for (const id of ids) dependencies['questions.'+id] = scopeSources[id];
 export function beforeEdit(s:Employee) {
-  return {year:s.draft.values.birthYear, active:applicableChecks(s.draft,s.chosen)};
+  return {year:s.draft.values.birthYear, values:{...s.draft.values}, active:applicableChecks(s.draft,s.chosen)};
 }
 
 // An incomplete year cannot reach Review. Compare the next complete edit
@@ -110,7 +137,29 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       if (!visibilityChanged) {
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;
         if (!sources.some(src => matches(src.includes('#') ? src.replace('#',String(i)) : src,change))) continue;
+        // The LLP total spans all slips with box 25. A slip with HBP
+        // alone has no statement about the LLP total.
+        if (before && pattern === 't4rspSlips.#.meetsConditions' &&
+            (change === 't4rspSlips.count' || change.endsWith('.box25'))) {
+          const own = 't4rspSlips.'+i+'.box25';
+          if (own !== change && !/[1-9]/.test(d.values[own] ?? '')) continue;
+          if (change === 't4rspSlips.count') {
+            const llp = (v:Record<string,string>) => Object.keys(v).filter(k=>k.startsWith('t4rspSlips.') &&
+              k.endsWith('.box25') && /[1-9]/.test(v[k] ?? '')).length;
+            if (llp(before.values) === llp(d.values)) continue;
+          }
+        }
+        // A correction to a positive withholding does not change whether
+        // tax was entered. The slip copy itself must still be reviewed.
+        if (before && path.startsWith('questions.') && /^(t4aOas\.box2[23]|t4aP\.box22|t4aSlips\.\d+\.box022|t4rifSlips\.\d+\.box28|t4rspSlips\.\d+\.box30)$/.test(change)
+            && /[1-9]/.test(before.values[change] ?? '') && /[1-9]/.test(d.values[change] ?? '')) continue;
         if (change === 'birthYear' && before && validYear(before.year)) {
+          if (path.endsWith('.box018Plan') && (Number(before.year) <= seniorBirthYear) === (Number(d.values.birthYear) <= seniorBirthYear)) continue;
+          if (path.startsWith('cppElection.') || id === 'cpt30ElectionOrRevocation') {
+            const band = (year:number) => year < turningSeventy ? -1 : year === turningSeventy ? 0 :
+              year < seniorBirthYear ? 1 : year === seniorBirthYear ? 2 : 3;
+            if (band(Number(before.year)) === band(Number(d.values.birthYear))) continue;
+          }
           const boundary = id === 'tuitionEligibilityUncertain' ? occupationalYear : id === 'partnerPlanContributions' ? turningSeventyOne :
             ['minorT5Dividends','interestFromPrivateDebtor','familyTransferInterest','capitalGainsSplitIncome','splitIncome'].includes(id) ? 2025-ADULT_AGE : undefined;
           // Turning 71 also changes early-next-year contributions.

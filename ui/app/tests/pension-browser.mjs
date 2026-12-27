@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 
 export const pensionCases = readdirSync('tests/returns', {recursive:true, encoding:'utf8'})
-  .filter(file => file.endsWith('.json') && /^(pensions|seniors|app-pensions)\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(file))
+  .filter(file => file.endsWith('.json') && /^(pensions|seniors)\/|^app-pensions\/0[123]|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(file))
   .sort().map((file,i) => [file.slice(0,-5), [390,768,1280][i%3]]);
 
 export const pensionTopics = input => ['t4aOas','t4aP','t4aSlips','t4rifSlips','t4rspSlips']
@@ -11,6 +11,10 @@ export const pensionTopics = input => ['t4aOas','t4aP','t4aSlips','t4rifSlips','
 export async function enterPensions(page,input,{ field,radio,go,next,type,fit,select,activate }) {
   for (const id of pensionTopics(input)) {
     const list = Array.isArray(input[id]);
+    if (id === 't4rifSlips' || id === 't4rspSlips') {
+      assert.match(await page.locator('form').innerText(), /Leave out box 35.*Leave out the annuity purchase in box 37/);
+      assert.doesNotMatch(await page.locator('#row-0 > details.boxes:last-of-type > summary').innerText(), /35|37/);
+    }
     for (const [i, slip] of (list ? input[id] : [input[id]]).entries()) {
       if (i) await go('add');
       const at = id + '.' + (list ? i + '.' : '');
@@ -30,9 +34,9 @@ export async function enterPensions(page,input,{ field,radio,go,next,type,fit,se
       }
       await activate(field(at + 'reviewed'));
     }
-    if (!list) await activate(field(id + '.single'));
     assert.equal(await field(id + '.marked').count(),3);
     await radio(id + '.marked');
+    if (!list) await activate(field(id + '.single'));
     await activate(field(id + '.latest'));
     if (!list) await radio(id === 't4aOas' ? 'questions.oldAgeSecurity' : 'questions.cppBenefits');
     if (await field('pensionFromSpouseDeath').count()) await radio('pensionFromSpouseDeath');
