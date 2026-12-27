@@ -171,7 +171,7 @@ function transferredTax(input: SupportedTaxInput, senior: boolean, draft: Draft)
     });
   }
   if (input.foreignPensions.some(p => p.amount)) {
-    workings.push('No tax deducted from foreign pensions');
+    workings.push(input.foreignPensions.some(p => p.taxPaid) ? 'No Canadian tax deducted from foreign pensions' : 'No tax deducted from foreign pensions');
     sources.push({ input: 'foreignPensions' });
   }
   const r35 = w.money('35', "Enter the total tax deducted from the transferring spouse's or common-law partner's pension income entered on line 17.",

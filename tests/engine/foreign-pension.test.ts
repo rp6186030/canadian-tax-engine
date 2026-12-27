@@ -5,6 +5,7 @@ import sk from '../../data/2025/saskatchewan.json';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { FOREIGN_PENSION_QUESTIONS } from '../../engine/input/sections/foreignPensions';
+import { pensionTaxHelp } from '../../engine/input/sections/foreignPensionTax';
 import { expenseKeys } from '../../engine/input/sections/rentalIncome';
 import { parseRateFile } from '../../engine/rate-file';
 import { getLine, moneyAt, type FormId } from '../../engine/result';
@@ -61,9 +62,12 @@ test('CRA 11500 gross, 25600 continuity and survivor tests, T2209 note 2 and the
 - For U.S. Social Security, include Medicare premiums paid on your behalf. Leave out benefits paid to your children, even if you received the money.
 - Leave out amounts an allied country paid for disability or death of a war veteran due to war service if that country does not tax them. You do not report them on your return. If unsure, check with the CRA.
 - If unsure, check your statement with the payer.`,
+    taxPaid: 'How much foreign income tax did you pay on this pension for 2025? Include tax taken off your payments. Count it only once, before refunds. Leave this blank or enter 0.00 if there was none. Leave out Medicare premiums and pension plan contributions. Use Canadian dollars and the same exchange rate as for the pension.',
+    eligibleTax: 'How much of that foreign tax counts for the Canadian credit? Enter it in Canadian dollars. Enter 0.00 if none counts. Choose unsure if you cannot tell.',
+    taxConditions: 'Are these statements true for this pension? Answer no if unsure.',
     meetsConditions: `Are all these statements true for this pension? Answer no if unsure.
 - These were regular pension payments to me. They were not a lump sum or a death benefit. A regular survivor pension counts.
-- I paid no foreign tax on this pension and none was withheld. U.S. Medicare premiums do not count as tax.
+- I included all foreign income tax paid or withheld on this pension. If I left the tax box blank or entered zero, there was none.
 - I did not transfer this pension to a registered plan or an annuity.
 - This was not a U.S. IRA, 401(k) or railroad retirement payment.`,
     longTerm: `Does either rule apply? Choose unsure if you cannot tell.
@@ -77,7 +81,7 @@ test('CRA 11500 gross, 25600 continuity and survivor tests, T2209 note 2 and the
 - Enter 0.00 only if you have checked that all of it is taxable in Canada.
 - For a German social security pension, the CRA explains how to work out the amount. Use its instructions.
 - If you do not know, choose unsure and contact the CRA.`,
-    sourceExempt: 'For the part taxable in Canada, does a treaty exempt it from tax in the country that paid the pension? Having no tax withheld does not settle this. Choose unsure if you cannot tell.',
+    sourceExempt: 'For the part taxable in Canada, does a treaty exempt it from tax in the country that paid the pension? Having no tax withheld does not settle this. Choose unsure if you cannot tell. If only part of that amount is exempt there, enter the parts separately. Ask the CRA if you cannot separate them.',
   });
 });
 
@@ -115,7 +119,7 @@ test('scope and uncertainty give reasons, with no figures or demands for inappli
   const stopped = { country: 'USA', kind: 'other', amount: '12.00', meetsConditions: false };
   expect(run([stopped], tax())).toEqual({ status: 'unsupported', reasons: [{
     code: 'FOREIGN_PENSION_CONDITIONS', field: 'foreignPensions[0].meetsConditions', cra: 'T1 line 11500 and Form T2209',
-    message: 'BrightTax cannot calculate a foreign tax credit for pensions yet. If foreign tax was withheld or paid, check Form T2209. Lump sums, death benefits, transfers, U.S. IRAs, 401(k) plans and railroad payments need separate review.',
+    message: 'BrightTax covers regular foreign pensions, including regular survivor pensions. Lump sums, death benefits, transfers, U.S. IRAs, 401(k) plans and railroad payments need separate review. If you answered no only because foreign tax was taken off, enter that tax and answer again.',
   }] });
   blocked([{ ...stopped, kind: 'socialSecurity' }], 'FOREIGN_PENSION_CONDITIONS');
   blocked([us('1.00', null)], 'US_SOCIAL_SECURITY_HISTORY');
@@ -376,4 +380,296 @@ test('overflow is a field error on gross income, mixed slips and deductions, inc
     nonCapitalLosses: { available: max, claimed: max, meetsConditions: true, rentalOrResource: false },
   });
   expect(estimate([other(max, max)]).amount('25600')).toBe(Number.MAX_SAFE_INTEGER);
+});
+
+// #278. XYZ stands for an invented source country. Its final tax and treaty amounts are inputs.
+const paid = (eligibleTax: string | null = '400.00', taxPaid = '500.00', country = 'XYZ') => ({
+  ...other('2500.00', '500.00', country), sourceExempt: false, taxPaid, eligibleTax, taxConditions: true,
+});
+const creditFields = ['country', 'kind', 'amount', 'exemptAmount', 'sourceExempt'];
+const taxFields = [...creditFields, 'taxPaid', 'eligibleTax', 'taxConditions'].map(key => field(key));
+
+test('pension-only claim uses final tax without the investment cap or a 23200 deduction', () => {
+  // T1 30,500 less treaty 500. Federal 30,000 × 14.5% less 2,628.71 = 1,721.29.
+  // SK428 30,000 × 10.5% less 2,151.56 = 998.44. T2209 and T2036 use 2,000/30,000.
+  const e = estimate([paid()], interest('28000.00'));
+  expect(['11500','23600','25600','26000','31400'].map(id => e.amount(id))).toEqual([250000,3050000,50000,3000000,200000]);
+  e.blank('23200');
+  e.blank('43700');
+  e.check('43100', 'T2209', 40000, 'Non-business income tax paid to a foreign country (1)',
+    'Eligible pension tax: $400.00 of $500.00 paid or withheld', [...taxFields, rate('foreignTaxCountryThreshold')]);
+  e.check('43300', 'T2209', 200000, 'Net foreign non-business income (2)',
+    'Lesser of $2,000.00 and net income after deductions, $30,000.00',
+    [...creditFields.map(k => field(k)), prior('23600'), prior('25600')]);
+  e.check('2', 'T2209', 11475, 'Line 2', '$2,000.00 divided by ($30,500.00 minus $500.00) times $1,721.29',
+    [prior('43300','T2209'), prior('23600'), prior('25600'), prior('42900')]);
+  expect(['3','12','13'].map(id => e.amount(id, 'T2209'))).toEqual([11475,11475,11475]);
+  expect(e.amount('40500')).toBe(11475);
+  expect(['1','2','3','4','5'].map(id => e.amount(id, 'T2036'))).toEqual([40000,11475,28525,6656,6656]);
+  expect(e.amount('70','SK428')).toBe(6656);
+  expect(e.outcome).toEqual({ kind: 'balanceOwing', amount: 253842 });
+  expect(e.checklist.map(n => n.code)).not.toContain('FOREIGN_TAX_UNUSED');
+  expect(e.checklist.map(n => n.message)).toContain('Keep proof of your pension and the foreign tax paid. For a paper return, include Form T2209, your calculations, supporting documents and Form T2036 if applicable. Check page 2 of T2209 for U.S. records and translation rules. Tell the CRA if the tax changes.');
+  const low = estimate([paid()]);
+  expect([low.amount('40500'), low.amount('70','SK428')]).toEqual([0,0]);
+  expect(low.outcome.kind).toBe('zero');
+});
+
+// Same forms as above. Federal share 114.75, combined maximum 114.75 + 66.56 = 181.31.
+test.each([
+  ['114.74',11474,0], ['114.75',11475,0], ['114.76',11475,1],
+  ['181.30',11475,6655], ['181.31',11475,6656], ['181.32',11475,6656],
+] as const)('Canadian limits at %s of qualifying pension tax', (amount, fed, sk) => {
+  const e = estimate([paid(amount)], interest('28000.00'));
+  expect([e.amount('40500'),e.amount('70','SK428')]).toEqual([fed,sk]);
+  expect(e.outcome).toEqual({ kind: 'balanceOwing', amount: 271973 - fed - sk });
+});
+
+test('Article XVIII(2)(a) uses gross regular payments. No silent reduction or credit for a refund', () => {
+  // 2,500 gross × 15% = 375.00, even though only 2,000 is taxable here.
+  for (const amount of ['374.99','375.00']) {
+    const e = estimate([paid(amount,'500.00','USA')]);
+    e.check('43100','T2209', amount === '374.99' ? 37499 : 37500, 'Non-business income tax paid to a foreign country (1)',
+      'Eligible pension tax: $' + amount + ' of $500.00 paid or withheld',
+      [...taxFields,rate('usPeriodicPensionTaxRate'),rate('foreignTaxCountryThreshold')]);
+  }
+  expect(run([paid('375.01','500.00','USA')])).toEqual({ status: 'invalid', problems: [{
+    field: 'foreignPensions[0].eligibleTax', message: 'Count no more than $375.00 here. That is 15% of the U.S. pension you entered. A difference of a few cents can come from rounding. If clearly more than 15% was taken off, ask the U.S. tax authority whether you can get the rest back.',
+  }] });
+  for (const amount of ['499.99','500.00']) expect(estimate([paid(amount)]).amount('43100','T2209')).toBe(amount === '499.99' ? 49999 : 50000);
+  invalid([paid('500.01')], 'foreignPensions[0].eligibleTax');
+  estimate([paid(zero)]).blank('40500');
+  const cent = estimate([paid('0.01')], interest('28000.00'));
+  expect(cent.amount('40500')).toBe(1);
+  expect(cent.amount('70','SK428')).toBe(0);
+});
+
+test('tax withheld on an exempt pension never earns a credit, even with dividends from the same country', () => {
+  const full = { ...other('500.00','500.00','USA'), taxPaid: '40.00' };
+  const source = { ...other('500.00',zero,'USA'), sourceExempt: true, taxPaid: '40.00', taxConditions: true };
+  const social = { ...us('1000.00'), taxPaid: '50.00', taxConditions: true };
+  const e = estimate([full,source,social], tax());
+  // T1 11500 500+500+1,000. 25600 = 500+150. Only the $1,000 dividend with $150 tax remains.
+  expect([e.amount('11500'),e.amount('25600'),e.amount('43300','T2209'),e.amount('43100','T2209')]).toEqual([200000,65000,100000,15000]);
+  expect(e.checklist.filter(n => n.code === 'FOREIGN_PENSION_TAX_EXEMPT').map(n => n.message)).toEqual([
+    'This pension is tax-free in Canada under the treaty. You cannot claim a Canadian credit for tax paid on it.',
+    ...Array(2).fill('The tax treaty leaves this income out of your Canadian foreign tax credit. Ask the foreign tax authority about any tax it should return.'),
+  ]);
+  for (const p of [full,source,social]) estimate([p]).blank('43100','T2209');
+  estimate([{ ...paid('0.01'), exemptAmount: '2499.99' }]).check('43300','T2209',1,'Net foreign non-business income (2)',
+    'Lesser of $0.01 and net income after deductions, $0.01', [...creditFields.map(k => field(k)), prior('23600'),prior('25600')]);
+  invalid([{ ...paid(), exemptAmount: '2500.01' }], 'foreignPensions[0].exemptAmount');
+});
+
+test('one country combines regular pensions, direct dividends, T3, T5 and T5013 only once', () => {
+  const e = estimate([paid(),paid(zero),{ ...other('100.00',zero,'XYZ'), sourceExempt: true }], {
+    ...tax('XYZ'), ...interest('20000.00'),
+    t3Conditions: true, t3Slips: [{ hasOtherBoxesOrCodes: false, foreignCountry: 'XYZ', box25: '100.00', box34: '20.00' }],
+    t5Slips: [{ hasOtherBoxesOrCodes: false, foreignCountry: 'XYZ', box15: '200.00', box16: '40.00' }],
+    t5013Conditions: true, t5013Slips: [{ box002: '0', hasOtherBoxesOrCodes: false, foreign: [{ country: 'XYZ', box135: '300.00', box171: '60.00' }] }],
+  });
+  // T2209 note 1: full 400 pension and 20 allocated, 150 + 30 + 45 limited investments.
+  // Note 2: 2 × 2,000 + 1,000 + 100 + 200 + 300. No credit on the refunded 500.
+  expect([e.amount('43100','T2209'),e.amount('43300','T2209')]).toEqual([64500,560000]);
+  expect(e.checklist.find(n => n.code === 'FOREIGN_TAX_UNUSED')?.message).toBe(
+    'Some foreign tax was left out of your credits. Check with the CRA whether any unused tax on direct investments, T5 slips or T5013 box 171 qualifies for line 23200. Leave out pension tax and T3 box 34. BrightTax did not claim this deduction.');
+});
+
+test('the first cent of pension tax brings untaxed income from the same country into the treaty checks', () => {
+  const t3 = { box25: '300.00', foreignCountry: 'XYZ', hasOtherBoxesOrCodes: false };
+  const slip = (treatyExempt?: boolean | null) => ({ t3Conditions: true, t3Slips: [{ ...t3, treatyExempt }] });
+  const p = paid('0.01');
+  for (const t of [undefined,null]) {
+    invalid([p], 't3Slips[0].treatyExempt', slip(t));
+    estimate([paid(zero)], slip(t)).blank('40500');
+  }
+  for (const t of [true,false]) {
+    // 2,000 pension plus 300 only if not treaty-exempt, for a new or previously taxed country.
+    expect(estimate([p], slip(t)).amount('43300','T2209')).toBe(t ? 200000 : 230000);
+  }
+  invalid([p,other('1.00',zero,'XYZ')], 'foreignPensions[1].sourceExempt');
+  invalid([p], 'foreignIncome[0].treatyExempt', tax('XYZ',zero));
+  invalid([p], 't5Slips[0].treatyExempt', { foreignIncomeConditions: true, t5Slips: [{ foreignCountry: 'XYZ', box15: '300.00', hasOtherBoxesOrCodes: false }] });
+  estimate([p], { t3Conditions: true, t3Slips: [{ ...t3, foreignCountry: 'USA' }] }).blank('23200');
+});
+
+test.each(['49.99','50.00','50.01'])('country sheets depend on final pension tax %s, never on withholding', amount => {
+  const e = estimate([paid(amount),other('100.00',zero,'FRA')], tax());
+  // 150 + 49.99/50/50.01. Country with no tax stays outside even in the combined amount.
+  if (amount === '50.01') {
+    for (const [country, income, tax] of [['Country 1',100000,15000],['Country 2',200000,5001]] as const) {
+      expect(e.amount('43300','T2209',country)).toBe(income);
+      expect(e.amount('1','T2036',country)).toBe(tax);
+    }
+    blocked([paid(amount)],'FOREIGN_COUNTRY_SPLIT',tax('VARIOUS'));
+  } else {
+    expect(e.amount('43300','T2209')).toBe(300000);
+    expect(e.amount('43100','T2209')).toBe(amount === '49.99' ? 19999 : 20000);
+    expect(estimate([paid(amount)],tax('VARIOUS')).amount('43300','T2209')).toBe(300000);
+  }
+});
+
+test('T691 includes tax-bearing pension payments before the 43300 ceiling, excluding a separate untaxed payment', () => {
+  // T1 taxable 427,000 interest − 400,000 domestic interest costs + 2,000 + 1,000 = 30,000.
+  // Part 1 adds back 200,000. (230,000 − 177,882) × .205
+  // less half of 2,628.71 = 9,369.83. Regular 1,721.29 × 3,000/30,000 = 172.13 credit.
+  const expenses = { ...interest('427000.00'), investmentExpenses: {
+    interestExpenses: '400000.00', carryingCharges: zero, otherExpenses: zero, meetsConditions: true,
+  } };
+  const untaxed = { ...other('1000.00',zero,'XYZ'), sourceExempt: false };
+  const amt = (tax: string) => estimate([paid(tax,tax),untaxed], expenses);
+  // Part 4 row 6 = 2,000 × 20.5% = 410. 66.6666% of 614.99, 615, 615.01 rounds to 409.99, 410 and 410.01.
+  for (const [amount, weighted] of [['614.99',40999],['615.00',41000],['615.01',41001]] as const) {
+    const e = amt(amount);
+    expect(['7','11'].map(id => e.amount(id,'T691','Part 4'))).toEqual([weighted,Math.min(41000,weighted)]);
+  }
+  const e = amt('700.00');
+  const row = (part: number, id: string) => e.amount(id,'T691','Part ' + part);
+  expect(e.amount('40500')).toBe(17213);
+  expect(['2','4','6','7','9','10','11'].map(id => row(4,id))).toEqual([200000,200000,41000,46667,46667,41000,41000]);
+  expect(getLine(e.result,ref('2','T691','Part 4')).basis).toContainEqual({ kind: 'input', name: 'foreignPensions' });
+  // Part 5: 9,369.83 − 410 − (1,721.29 − 172.13) = 7,410.67. Part 7: offset 237.87 × 466.67/700.
+  expect([row(5,'11'),row(7,'12'),row(7,'14'),e.amount('41700')]).toEqual([741067,15858,748996,895983]);
+  // SK adds 3,824.27. 10% × 4,822.71 exceeds 700 − 410. Final 8,959.83 + 4,822.71 − 290.
+  expect([e.amount('2','T2036'),e.amount('70','SK428')]).toEqual([41000,29000]);
+  expect(e.outcome).toEqual({ kind: 'balanceOwing', amount: 1349254 });
+  blocked([paid('700.00','700.00'),paid('1.00','1.00','ABC')], 'MINIMUM_TAX_FOREIGN_SPLIT', expenses);
+});
+
+const regional = `Are these statements true for this pension? Answer no if unsure.
+- Apart from Canadian tax, I paid income tax on it only to the national government of the country that paid the pension. No state, province, city or other local government in that country taxed it.`;
+const confirmed = regional + '\n- I checked the final tax on this pension against any treaty limit. I left out tax on the tax-free part and any tax anyone can get back.';
+const ownUS = '\n- These were regular U.S. pension payments for my own benefit. I counted no more than 15% of the pension before tax. If I am a U.S. citizen, I also counted no more than the U.S. tax I would owe on this pension if I were not a citizen.';
+const separated = `
+- If some payments had tax taken off and others did not, I entered them as separate pensions.
+- I am not claiming expenses or other deductions against this pension, apart from the part that is tax-free in Canada.
+- If I sold property or investments in that country outside a registered plan, a treaty exempts any gain there. Leave out gains reported in T3 notes.`;
+
+test('the treaty example follows the documents and the U.S. limit is only explained for U.S. pensions', () => {
+  const help = [
+    'Start with your foreign tax assessment and proof of payment. If the tax taken off was final, use the pension tax slip.',
+    'For example, if the treaty allows 15% of a $10,000 pension, the most you can count is $1,500. If $2,000 was taken off and your final tax was $1,200, enter $1,200.',
+    'Count only income tax you paid for 2025 on the part of this pension taxed in both countries. Leave out any tax returned to you or anyone else, or that anyone can get back.',
+    'Check the pension section of Canada’s tax treaty with that country. If it sets a limit, use no more than that limit, even if more was taken off. Ask the foreign tax authority whether you can get the rest back.',
+    'Enter payments separately if the treaty limit or the share taken off changed.',
+    'If your assessment covers other income, ask the foreign tax authority or your tax preparer for the amount for this pension for 2025.',
+    "If that country's tax year is not January to December, the tax may need to be divided between the years to match 2025. Ask your tax preparer or the CRA if you are unsure how.",
+    'If you are unsure about the treaty or the tax on the taxable part, check with the CRA.',
+  ];
+  expect(pensionTaxHelp('XYZ')).toBe(help.join('\n'));
+  help.splice(4, 0, 'For a regular U.S. pension, count no more than 15% of each payment before tax. If you are a U.S. citizen, also count no more than the U.S. tax you would owe on it if you were not a citizen. Check with the CRA if you are unsure.');
+  expect(pensionTaxHelp('USA')).toBe(help.join('\n'));
+});
+
+test('only applicable statements in the missing or failed pension tax box, including the regional-only stop', () => {
+  const cases = [
+    [paid(), confirmed + separated], [paid(zero), confirmed], [paid('1.00','2.00','USA'), confirmed + ownUS + separated],
+    [{ ...us('1000.00'), taxPaid: '20.00' }, regional], [{ ...paid(null), sourceExempt: true }, regional],
+  ] as const;
+  for (const [p, prompt] of cases) {
+    const blank: Record<string, unknown> = { ...p };
+    delete blank.taxConditions;
+    expect(run([blank])).toEqual({ status: 'invalid', problems: [{ field: 'foreignPensions[0].taxConditions', message: prompt }] });
+    for (const taxConditions of [false,null]) {
+      expect(run([{ ...p, taxConditions }])).toEqual({ status: 'unsupported', reasons: [{
+        field: 'foreignPensions[0].taxConditions', code: 'FOREIGN_PENSION_TAX_CONDITIONS', cra: 'Form T2209 notes 1 and 2',
+        message: 'Check the foreign tax confirmation for this pension. ' + (prompt === regional
+          ? 'A state, province or local tax can change how the treaty applies. Ask the CRA how to report it on Form T2209.'
+          : 'BrightTax needs confirmed pension tax from the paying country. Tax charged by another government, unclear treaty amounts, mixed payments, related deductions or sales may need a separate calculation. Check Form T2209 with the CRA.') + '\n' + prompt,
+      }] });
+    }
+  }
+});
+
+test('unknown, incomplete, contradictory and unsafe tax amounts cannot produce an estimate', () => {
+  const start = { ...other('1000.00'), taxPaid: '20.00' };
+  invalid([start], 'foreignPensions[0].sourceExempt');
+  blocked([{ ...start, sourceExempt: null }], 'FOREIGN_PENSION_SOURCE');
+  const next = { ...start, sourceExempt: false };
+  expect(run([next])).toEqual({ status: 'invalid', problems: [{
+    field: 'foreignPensions[0].eligibleTax', message: FOREIGN_PENSION_QUESTIONS.eligibleTax,
+  }] });
+  expect(run([{ ...next, eligibleTax: null }])).toEqual({ status: 'unsupported', reasons: [{
+    field: 'foreignPensions[0].eligibleTax', code: 'FOREIGN_PENSION_TAX_UNKNOWN', cra: 'Form T2209 note 1',
+    message: 'Check your final tax and the treaty limit with the foreign tax authority or the CRA. BrightTax needs the amount for the part of this pension taxed in both countries.',
+  }] });
+  for (const key of ['taxPaid','eligibleTax']) for (const value of ['private',-1,'-0.01','90071992547409.92','1.0']) {
+    invalid([{ ...paid(), [key]: value }], 'foreignPensions[0].' + key);
+  }
+  invalid([{ ...paid(), taxConditions: 'private' }], 'foreignPensions[0].taxConditions');
+  invalid([paid(max,max),paid('0.01')], 'foreignPensions[1].eligibleTax');
+  for (const taxPaid of [null,zero]) expect(run([{ ...other('10.00'), taxPaid, taxConditions: false }])).toEqual(run([other('10.00')]));
+  expect(run([{ ...start, meetsConditions: false }])).toEqual({ status: 'unsupported', reasons: [{
+    code: 'FOREIGN_PENSION_CONDITIONS', field: 'foreignPensions[0].meetsConditions', cra: 'T1 line 11500 and Form T2209',
+    message: 'BrightTax covers regular foreign pensions, including regular survivor pensions. Lump sums, death benefits, transfers, U.S. IRAs, 401(k) plans and railroad payments need separate review.\n' + FOREIGN_PENSION_QUESTIONS.meetsConditions,
+  }] });
+});
+
+test('monthly U.S. withholding can exceed the yearly credit limit by pennies', () => {
+  // US$904.45 and US$135.67 × 12 × 1.4014 give $15,209.78 and $2,281.51.
+  // Article XVIII(2)(a). 15% × $15,209.78 = $2,281.467, rounded to $2,281.47.
+  const p = { ...paid('2281.51','2281.51','USA'), amount: '15209.78', exemptAmount: zero };
+  expect(run([p])).toEqual({ status: 'invalid', problems: [{
+    field: 'foreignPensions[0].eligibleTax',
+    message: 'Count no more than $2,281.47 here. That is 15% of the U.S. pension you entered. A difference of a few cents can come from rounding. If clearly more than 15% was taken off, ask the U.S. tax authority whether you can get the rest back.',
+  }] });
+  expect(estimate([{ ...p, eligibleTax: '2281.47' }]).amount('43100','T2209')).toBe(228147);
+});
+
+test('leftover pension tax points to the visible answer that made the earlier amount inapplicable', () => {
+  const noPension = 'Enter the gross pension or clear both the foreign tax paid and the amount that counts for the Canadian credit.';
+  const cleared = 'The foreign tax paid box is blank or zero. Enter the tax paid or clear the earlier amount that counts for the Canadian credit.';
+  for (const [p,key,message] of [
+    [{ ...us(zero), taxPaid: '0.01' }, 'amount', noPension],
+    [{ ...us(zero), eligibleTax: '0.01' }, 'amount', noPension],
+    [paid('0.01',zero), 'taxPaid', cleared],
+    [{ ...paid(), taxPaid: null }, 'taxPaid', cleared],
+    [{ ...us('500.00'), taxPaid: '0.01', eligibleTax: '0.01' }, 'kind', 'You chose U.S. Social Security as the pension type. Clear the earlier amount that counts for the Canadian credit.'],
+    [{ ...paid(), exemptAmount: '2500.00' }, 'exemptAmount', 'You entered the whole pension as tax-free in Canada. Clear the earlier amount that counts for the Canadian credit.'],
+    [{ ...paid(), sourceExempt: true }, 'sourceExempt', 'You answered yes to the treaty exemption in the paying country. Clear the earlier amount that counts for the Canadian credit.'],
+  ] as const) {
+    expect(run([p])).toEqual({ status: 'invalid', problems: [{ field: 'foreignPensions[0].' + key, message }] });
+  }
+});
+
+test('T1032 can split a pension excluded from T2209 or with all its tax refunded', () => {
+  // T2209 p1 and folio 1.33. No tax left on 43100. T1032 row 35 never includes foreign tax.
+  const split = { ...give('100.00'), ...interest('30000.00') };
+  for (const [p,withholding] of [
+    [us('500.00'), { taxPaid: '10.00' }],
+    [{ ...other('500.00'), sourceExempt: true }, { taxPaid: '10.00' }],
+    [{ ...other('2500.00','500.00','XYZ'), sourceExempt: false }, { taxPaid: '500.00', eligibleTax: zero }],
+  ] as const) {
+    const before = estimate([p], split);
+    const after = estimate([{ ...p, ...withholding, taxConditions: true }], split);
+    after.blank('43100','T2209');
+    expect(after.amount('35','T1032')).toBe(0);
+    expect(after.amount('21000')).toBe(10000);
+    expect(after.result.lines.map(({ref,value}) => [ref,value])).toEqual(before.result.lines.map(({ref,value}) => [ref,value]));
+    expect(after.outcome).toEqual(before.outcome);
+  }
+  // A taxed dividend leaves a treaty-exempt pension out of 43300, as does a different country.
+  for (const p of [{ ...us('500.00'), taxPaid: '10.00', taxConditions: true }, { ...paid(null,'10.00','USA'), sourceExempt: true }, paid(zero)]) {
+    expect(estimate([p], { ...split, ...tax() }).amount('43300','T2209')).toBe(100000);
+  }
+});
+
+test('a transfer stops when the pension is on 43300 or the tax or treaty answer is unsure', () => {
+  const split = give('100.00');
+  const reason = {
+    field: 'pensionSplit.splitAmount', code: 'FOREIGN_PENSION_SPLIT', cra: 'Form T2209, page 1 and note 2',
+    message: 'BrightTax cannot split your pension because foreign tax on a foreign pension or other income from the same country counts for your Canadian credit. The split may change that credit. Check Forms T1032 and T2209 with the CRA.',
+  };
+  expect(run([paid()], split)).toEqual({ status: 'unsupported', reasons: [reason] });
+  expect(run([paid(zero)], { ...split, ...tax('XYZ') })).toEqual({ status: 'unsupported', reasons: [reason] });
+  blocked([paid(zero),paid()], 'FOREIGN_PENSION_SPLIT', split);
+  blocked([{ ...paid(null), sourceExempt: null }], 'FOREIGN_PENSION_SOURCE', split);
+  blocked([paid(null)], 'FOREIGN_PENSION_TAX_UNKNOWN', split);
+});
+
+test('a receiving partner keeps their own qualifying pension tax on T2209', () => {
+  const e = estimate([paid()], { ...married, ...interest('30000.00'),
+    pensionSplit: { role: 'receiving', splitAmount: '100.00', taxDeducted: zero, pensionAmountFromSplit: '100.00', meetsConditions: true } });
+  // The $100 received is on 11600. Only the recipient’s own $2,500 less $500 exempt goes on 43300.
+  expect([e.amount('11600'),e.amount('43300','T2209'),e.amount('43100','T2209')]).toEqual([10000,200000,40000]);
 });

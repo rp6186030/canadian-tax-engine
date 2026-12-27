@@ -2435,6 +2435,26 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Three text variants, four purchase confirmation paths, 895 response comparisons, 6,600 tests, the app build and Chrome browser suite.
 - Left or unclear: No open findings in the recheck.
 
+### 2026-12-26 18:04 - #278 - Codex GPT-6.3 Astra - builder
+- Did: Added foreign pension tax to T2209, T2036 and T691 by country. Kept tax withheld separate from the final tax that counts. Updated the app fields, prompts, scope review and guides. Checked the saved forms and used ten web lookups including a repeated folio request.
+- Tested: npm ci, all three type checks, 6,619 tests, the app build and browser checks passed. All 625 existing returns matched cc41e47f, including 97,132 lines, 4,253 checklist items and one stop. Compared 95 scope questions and 805 existing prompts allowing the approved edits. Checked the new prompts and 72 blank and zero controls.
+- Left or unclear: Independent hand-worked returns, review and mixed check remain. BrightTax stops regional pension tax and splits it cannot allocate. Only the CRA can settle the difference between T691 Part 4 row 2 and folio 1.71. The guide explains when it matters.
+
+### 2026-12-26 18:00 CST - #278 - Codex - hand-worked returns
+- Did: Worked all eight examples and the four requested variants from the 2025 CRA forms. T2209 notes 1 to 4 are checked for all twelve. Recorded the printed and online row references for 40500, the T691 Part 4 row 2 wording difference and the optional omission of T2036 when the federal credit uses all foreign tax.
+- Tested: Validated 1,216 fixture rows for structure and checked credit limits, settlements and applicable minimum-tax carryover with a second exact calculation. Verified that test discovery selects none of the twelve pending files. All 6,600 npm tests passed.
+- Left or unclear: After the build joins, remove the .pending suffix and compare the twelve returns with the engine. The printed T691 and folio descriptions could diverge if a taxed country also has untaxed income and the special credit income limit affects minimum tax.
+
+### 2026-12-26 18:18 CST - #278 - Codex gpt-6.2-sol high - mixed check
+- Did: Joined #278 at 54e0588c to cc41e47f on the round 42 branch. Extended the independent oracle from the printed 2025 CRA forms and the issue contract. Added pension withholding to one third of the random returns.
+- Tested: Seeds 777631 and 777632 checked 42,300 cases between them, including 24,000 random returns, with 637 hand-worked fixtures checked per seed. All 6,643 npm tests and three type checks passed. The first pass found 121 cases per seed where two independent pension-split stops applied and the oracle and engine named different stops. The verified runs had zero amount, status, benefit, invariant or couple differences.
+- Left or unclear: The approved calculation uses printed T691 Part 4 row 2. The CRA folio's wording could differ when a taxed country also has untaxed income. The review records the circumstances.
+
+### 2026-12-26 18:30 CST - #278 - Codex GPT-6.3 Astra - builder, review fixes
+- Did: Joined mixed round 42 at 4cd7c781. Limited the transfer stop to pensions on 43300. Clarified national tax, U.S. citizenship, rounding, different tax years and older answers. Errors now point to the visible box when a tax amount is left over. The app reads the changes from the engine. Its reviewed scope text did not change.
+- Tested: npm ci, npm test (6,648), app build and browser checks passed. Chrome timed out once under parallel load and passed on retry. All 625 earlier returns matched cc41e47f across 97,132 lines, 4,253 checklist items and 805 prompts apart from approved text. Another 624 cases without pension tax and 72 blank or zero controls matched. Added split, withholding, refund, treaty and rounding tests.
+- Left or unclear: The checker will update the mixed oracle for the narrower split stop. Independent re-review remains.
+
 ### 2026-12-26 17:50 CST - #264 - Codex - hand-worked app slips
 - Did: Added three 2025 Saskatchewan returns for mixed slips, T4E only, and T5 with T3 only. Committed the form workings at b2b1d35f before running the engine. The first comparison exposed a missed dividend-credit add-back in T2209 note 4 and showed that unused T1 lines 25700 and 41600 are blank for the two no-T4 returns. Reworked the credit from the form and recorded the correction at 1f27df4a.
 - Tested: Checked the slip amounts and settlements again with exact fractions. The final comparison found no engine amount differences. The mixed return owes $1,503.68, the T4E-only return gets $1,089.32 back, and the T5/T3 return owes $4,970.51. All 6,605 npm tests passed.
@@ -2459,6 +2479,41 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Moved drafts to version 4. Reopened all conditional Last checks on version 2 upgrades, kept version 3 copies untouched and made the four other-box exceptions visible before Yes and No.
 - Tested: Built main at cc41e47f and upgraded a real draft after editing T4 box 44 from $5 to $15. The stale GST/HST rebate answer cleared, the entries stayed and the notice appeared. All three type checks, 6,630 tests, the build and Chrome passed in 25 seconds.
 - Left or unclear: Independent recheck remains. Batch B will use the same upgrade.
+
+### 2026-12-26 18:11 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed batch A at 7cd958e652f51e09bed867c7536c03a3230a69d2 against main, including the 95 scope questions, the slip instructions and the saved draft change.
+- Tested: npm test (6,629 passed), the app build, the repository Chrome run, six additional hand-worked Chrome routes with direct-engine ledger comparisons, and independent confirmation, editing, storage and CSP probes.
+- Left or unclear: Fix stale Last checks answers, the slip confirmation gate and report-code handling. No standalone reordering control was available to exercise.
+
+### 2026-12-26 18:25 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked batch A at 77dc5515510c9e9d96996fb6eb7fd59a106e6423 against the previous review and the owner’s follow-up decisions.
+- Tested: npm test (6,630 passed), the app build, the repository Chrome check, and independent click-and-key routes for scope edits, old T5 and RRSP drafts, 390 px slip review and two tabs.
+- Left or unclear: Invalidate unverified topic answers in previous drafts and put the other-box exceptions beside Yes and No.
+
+### 2026-12-26 18:31 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Verified the final migration and visible slip instructions.
+- Tested: All 6,630 tests, the app build, the Chrome check and an independent typed 01-mixed run. All 191 hand-worked ledger entries matched, with $1,503.68 owing.
+- Left or unclear: No blockers in this recheck.
+
+### 2026-12-26 18:38 CST - #278 - Codex gpt-6.2-sol high - mixed check recheck
+- Did: Joined the review fixes at ee403d98 and limited the oracle transfer stop to pension income in the foreign credit calculation. Sampled withholding that does not qualify for the credit in the linked couples.
+- Tested: Seeds 777633 and 777634 reconciled 1,200 couples apiece and checked 42,321 cases plus 637 hand-worked fixtures per seed. All three type checks and 6,648 npm tests passed. The verified runs had zero differences.
+- Left or unclear: The initial differences were the visible gross pension error field and an unrelated oracle stop on case 1715. The CRA worksheet supports the candidate refund of $10,872.81 and a zero medical supplement. Both checker expectations were corrected and rerun.
+
+### 2026-12-26 18:39 - #278 - Opus 5.6 (coordinator) - reviewer
+- Did: Joined the foreign pension change, its twelve hand-worked returns, the app's first slip batch and mixed check round 42, and checked them together.
+- Tested: My own seed 777635 gave no differences on 640 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 6,678 tests and the browser check passed.
+- Left or unclear: The app does not offer the foreign pension topic yet. It will need a way to clear a hidden amount. Only the CRA can settle T691 Part 4 row 2 against folio 1.71.
+
+### 2026-12-26 18:22 - #278 - Claude Opus 5.6 - reviewer
+- Did: reviewed foreign pension tax at 54e0588c against the printed T2209, T2036, T691, T1032, T1, 5000-D1 and SK428, folio S5-F2-C1, IT-506 and the Canada-U.S. treaty. Requested changes. The numbers are right. Four must-fixes: the statement that ignores Canadian tax, the U.S. 15% message that rejects correct withholding over cents, the wording that wrongly stops U.S. citizens, and the pension splitting stop when no foreign tax counts.
+- Tested: 2,600 returns against my own calculator, with 2,389 equal to the cent, 181 predicted stops and 30 invalid RRSP inputs from my generator. 1,900 returns without pension tax equal main apart from approved text. 150 benefit pairs unchanged. 12 of 12 deliberate breaks caught. npm ci, npm test (6,643), app build and browser check pass.
+- Left or unclear: The four fixes and a second look. Treaty limits outside the U.S. are not checked by the engine. Only the CRA can settle T691 Part 4 row 2 against folio 1.71. The foreign pension topic is not in the app yet.
+
+### 2026-12-26 18:31 - #278 - Claude Opus 5.6 - reviewer
+- Did: second look at ee403d98. All four must-fixes, the two pension split texts and the three optional points are in as written. Approved.
+- Tested: 560 split returns with and without foreign tax taken off, 400 U.S. pensions with monthly rounding, 1,500 mixes of leftover answers, 600 returns without foreign pension tax against main and the earlier 2,600 returns against my own calculator. No wrong amount or stop. npm test passes (6,648).
+- Left or unclear: only the CRA can settle T691 Part 4 row 2 against folio 1.71. Treaty limits outside the U.S. are not checked by the engine. When the app adds foreign pensions it needs a way to clear a hidden amount.
 
 ### 2026-12-26 18:33 CST - #264 App 3 batch B - Codex GPT-6.3 Astra - builder
 - Did: Added donations, medical expenses, tuition, student loan interest and the separate groceries benefit for one person. Joined the two hand-worked returns at 0265eb55 unchanged and the batch A fixes through ece790c6. Updated the scope evidence and rebuilt ui/app/dist/BrightTax.html.

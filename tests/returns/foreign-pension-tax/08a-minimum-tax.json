@@ -1,0 +1,1266 @@
+{
+  "description": "German occupational pension with tax paid in both countries and a Canadian share gain large enough to owe alternative minimum tax.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1962,
+    "birthMonth": 5,
+    "maritalStatus": "single",
+    "t4Slips": [],
+    "rrsp": null,
+    "foreignPensions": [
+      {
+        "country": "DEU",
+        "kind": "other",
+        "amount": "20031.27",
+        "meetsConditions": true,
+        "exemptAmount": "0.00",
+        "taxPaid": "7004.69",
+        "eligibleTax": "7004.69",
+        "sourceExempt": false,
+        "taxConditions": true
+      }
+    ],
+    "capitalGains": {
+      "meetsConditions": true,
+      "dispositions": [
+        {
+          "type": "shares",
+          "proceeds": "498026.71",
+          "adjustedCostBase": "127047.85",
+          "outlaysAndExpenses": "1847.29"
+        }
+      ]
+    }
+  },
+  "lines": [
+    {
+      "form": "Schedule 3",
+      "line": "13199",
+      "amount": "498026.71",
+      "working": "Part 3, gross proceeds of Canadian shares."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "13200",
+      "amount": "369131.57",
+      "working": "The only gain is Canadian shares: 498026.71 less basis 127047.85 and outlays 1847.29."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "11",
+      "amount": "369131.57",
+      "working": "The only gain is Canadian shares: 498026.71 less basis 127047.85 and outlays 1847.29."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "12",
+      "amount": "369131.57",
+      "working": "The only gain is Canadian shares: 498026.71 less basis 127047.85 and outlays 1847.29."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "14",
+      "amount": "369131.57",
+      "working": "The only gain is Canadian shares: 498026.71 less basis 127047.85 and outlays 1847.29."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17",
+      "amount": "369131.57",
+      "working": "The only gain is Canadian shares: 498026.71 less basis 127047.85 and outlays 1847.29."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19100",
+      "amount": "369131.57",
+      "working": "The only gain is Canadian shares: 498026.71 less basis 127047.85 and outlays 1847.29."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19700",
+      "amount": "369131.57",
+      "working": "The only gain is Canadian shares: 498026.71 less basis 127047.85 and outlays 1847.29."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "22",
+      "amount": "369131.57",
+      "working": "The only gain is Canadian shares: 498026.71 less basis 127047.85 and outlays 1847.29."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "24",
+      "amount": "184565.79",
+      "working": "50% of line 19700, rounded to cents; to T1 line 12700."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19900",
+      "amount": "184565.79",
+      "working": "50% of line 19700, rounded to cents; to T1 line 12700."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "1",
+      "amount": "20031.27",
+      "working": "Gross foreign pensions on T1 line 11500."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "No other exclusions from the pension base."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "6",
+      "amount": "20031.27",
+      "working": "Row 1 minus row 5."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "8",
+      "amount": "20031.27",
+      "working": "No annuity payments from line 12900."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "1",
+      "amount": "14538.00",
+      "working": "Printed base amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "2",
+      "amount": "1591.00",
+      "working": "Printed supplement."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "3",
+      "amount": "204597.06",
+      "working": "T1 23600."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "4",
+      "amount": "177882.00",
+      "working": "Printed income threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "5",
+      "amount": "26715.06",
+      "working": "Row 3 less 4."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "6",
+      "amount": "75532.00",
+      "working": "Printed denominator."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "7",
+      "ratio": "26715.06/75532.00",
+      "working": "Keep the exact ratio from rows 5 and 6."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "8",
+      "amount": "1591.00",
+      "working": "Printed multiplier."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "9",
+      "amount": "562.72",
+      "working": "Exact row 7 times row 8."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "10",
+      "amount": "1028.28",
+      "working": "Row 2 less row 9."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "11",
+      "amount": "15566.28",
+      "working": "Row 1 plus row 10."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2547.11",
+      "working": "T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2547.11",
+      "working": "No donations."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 is below row 4."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 times 3.45%."
+    },
+    {
+      "form": "T2209",
+      "line": "43100",
+      "amount": "7004.69",
+      "working": "DEU: note 1 qualifying pension and investment tax after refunds and treaty exclusions."
+    },
+    {
+      "form": "T2209",
+      "line": "43300",
+      "amount": "20031.27",
+      "working": "DEU: note 2 income after exemptions, capped at note 3 net income."
+    },
+    {
+      "form": "T2209",
+      "line": "2",
+      "amount": "4082.27",
+      "working": "20031.27 / 204597.06 (note 3) \u00d7 41695.83 (note 4, T1 42900 plus 40425)."
+    },
+    {
+      "form": "T2209",
+      "line": "3",
+      "amount": "4082.27",
+      "working": "Least of eligible tax, income limit and T1 line 42900."
+    },
+    {
+      "form": "T2209",
+      "line": "12",
+      "amount": "4082.27",
+      "working": "Total non-business credit subject to T1 line 42900; row 13 goes to T1 line 40500."
+    },
+    {
+      "form": "T2209",
+      "line": "13",
+      "amount": "4082.27",
+      "working": "Total non-business credit subject to T1 line 42900; row 13 goes to T1 line 40500."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "1",
+      "amount": "204597.06",
+      "working": "T1 line 26000."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "12",
+      "amount": "204597.06",
+      "working": "No film, rental or partnership adjustments."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "13",
+      "amount": "204597.06",
+      "working": "Carry row 12."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "15",
+      "amount": "369131.57",
+      "working": "Schedule 3 line 19700."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "20",
+      "amount": "369131.57",
+      "working": "No exclusions from Schedule 3 gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "21",
+      "amount": "184565.79",
+      "working": "Carry T1 line 12700."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "22",
+      "amount": "184565.78",
+      "working": "Row 20 less row 21."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "23",
+      "amount": "184565.78",
+      "working": "Positive row 20; carry row 22."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "27",
+      "amount": "389162.84",
+      "working": "Carry taxable income plus non-taxable part of the gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "33",
+      "amount": "389162.84",
+      "working": "Carry taxable income plus non-taxable part of the gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "34",
+      "amount": "389162.84",
+      "working": "Carry taxable income plus non-taxable part of the gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "44",
+      "amount": "389162.84",
+      "working": "Carry taxable income plus non-taxable part of the gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "81",
+      "amount": "389162.84",
+      "working": "Carry taxable income plus non-taxable part of the gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "82",
+      "amount": "389162.84",
+      "working": "Carry taxable income plus non-taxable part of the gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "83",
+      "amount": "389162.84",
+      "working": "Carry taxable income plus non-taxable part of the gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "93",
+      "amount": "389162.84",
+      "working": "Carry taxable income plus non-taxable part of the gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "94",
+      "amount": "177882.00",
+      "working": "Printed exemption."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "95",
+      "amount": "211280.84",
+      "working": "Row 93 less row 94."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "97",
+      "amount": "43312.57",
+      "working": "20.5% of row 95."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "98",
+      "amount": "1273.56",
+      "working": "50% of T1 line 33800."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "102",
+      "amount": "1273.56",
+      "working": "Only the row 98 amount applies."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "103",
+      "amount": "42039.01",
+      "working": "Row 97 less row 102."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "1",
+      "amount": "44242.94",
+      "working": "T1 40400."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "2",
+      "amount": "2547.11",
+      "working": "T1 35000."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "4",
+      "amount": "2547.11",
+      "working": "No dividend tax credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "5",
+      "amount": "41695.83",
+      "working": "Row 1 less row 4."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "7",
+      "amount": "41695.83",
+      "working": "No earlier minimum tax carryover."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "1",
+      "amount": "41695.83",
+      "working": "Part 2 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "6",
+      "amount": "41695.83",
+      "working": "No surtax or recapture."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "7",
+      "amount": "4082.27",
+      "working": "T2209 row 13."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "9",
+      "amount": "4082.27",
+      "working": "No logging credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "10",
+      "amount": "37613.56",
+      "working": "Row 6 less row 9."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "15",
+      "amount": "37613.56",
+      "working": "No other federal tax credits."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "2",
+      "amount": "20031.27",
+      "working": "Printed row 2: taxable German pension on which eligible tax was paid."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "4",
+      "amount": "20031.27",
+      "working": "No foreign business income or gains."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "6",
+      "amount": "4106.41",
+      "working": "20.5% of row 4."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "7",
+      "amount": "4669.79",
+      "working": "66.6666% of qualifying German tax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "9",
+      "amount": "4669.79",
+      "working": "No business tax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "10",
+      "amount": "4106.41",
+      "working": "Smaller of rows 6 and 9."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "11",
+      "amount": "4106.41",
+      "working": "Greater of row 10 and T2209 credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "1",
+      "amount": "42039.01",
+      "working": "Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "2",
+      "amount": "4106.41",
+      "working": "Part 4 row 11."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "3",
+      "amount": "37932.60",
+      "working": "Row 1 less row 2."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "4",
+      "amount": "37613.56",
+      "working": "Part 3 row 15."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "6",
+      "amount": "37613.56",
+      "working": "No surtax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "7",
+      "amount": "319.04",
+      "working": "Row 3 less row 6, floored at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "10",
+      "amount": "0.00",
+      "working": "No investment tax credits."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "11",
+      "amount": "319.04",
+      "working": "Row 7 less row 10."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "1",
+      "amount": "41695.83",
+      "working": "Part 2 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "3",
+      "amount": "41695.83",
+      "working": "No tax on split income."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "4",
+      "amount": "42039.01",
+      "working": "Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "5",
+      "amount": "42039.01",
+      "working": "Greater of rows 3 and 4."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "7",
+      "amount": "42039.01",
+      "working": "No TOSI adjustment."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "8",
+      "amount": "37932.60",
+      "working": "Part 5 row 3."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "11",
+      "amount": "0.00",
+      "working": "No surtax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "12",
+      "amount": "37932.60",
+      "working": "Row 8 plus row 11."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "14",
+      "amount": "37932.60",
+      "working": "No tax on split income; carry to T1 line 41700."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "1",
+      "amount": "42039.01",
+      "working": "Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "2",
+      "amount": "41695.83",
+      "working": "Part 2 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "4",
+      "amount": "41695.83",
+      "working": "No recapture."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "7",
+      "amount": "0.00",
+      "working": "No logging or line 41600 credits."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "8",
+      "amount": "41695.83",
+      "working": "Row 4 less row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "9",
+      "amount": "4106.41",
+      "working": "Part 4 row 11."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "10",
+      "amount": "4082.27",
+      "working": "Part 3 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "11",
+      "amount": "24.14",
+      "working": "Row 9 less row 10."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "12",
+      "amount": "16.09",
+      "working": "Row 11 times 4669.79 divided by 7004.69, the qualifying tax paid."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "13",
+      "amount": "41711.92",
+      "working": "Add rows 8 and 12."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "14",
+      "amount": "327.09",
+      "working": "Row 1 less row 13."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "1",
+      "amount": "0.00",
+      "working": "No carryover from earlier years."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "2",
+      "amount": "41695.83",
+      "working": "Part 2 row 5."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "4",
+      "amount": "41695.83",
+      "working": "No recapture of investment credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "8",
+      "amount": "0.00",
+      "working": "No TOSI, logging or line 41600 credits."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "9",
+      "amount": "41695.83",
+      "working": "Row 4 less row 8."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "10",
+      "amount": "42039.01",
+      "working": "Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Row 9 less row 10, floored at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "12",
+      "amount": "0.00",
+      "working": "No carryover claim."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "13",
+      "amount": "0.00",
+      "working": "No earlier balance."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "14",
+      "amount": "327.09",
+      "working": "Part 7 row 14."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "15",
+      "amount": "327.09",
+      "working": "Add rows 13 and 14."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "16",
+      "amount": "0.00",
+      "working": "No expiring carryover."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "17",
+      "amount": "327.09",
+      "working": "Carry forward to 2026."
+    },
+    {
+      "form": "T2036",
+      "line": "1",
+      "amount": "7004.69",
+      "working": "DEU: carry T2209 line 1."
+    },
+    {
+      "form": "T2036",
+      "line": "2",
+      "amount": "4106.41",
+      "working": "Carry T691 Part 4 row 11 for one country and no business tax."
+    },
+    {
+      "form": "T2036",
+      "line": "3",
+      "amount": "2898.28",
+      "working": "Row 1 less row 2."
+    },
+    {
+      "form": "T2036",
+      "line": "4",
+      "amount": "2306.89",
+      "working": "Use the T2209 income fraction times SK428 row 69 of 23562.34."
+    },
+    {
+      "form": "T2036",
+      "line": "5",
+      "amount": "2306.89",
+      "working": "Lesser of rows 3 and 4, capped at provincial tax before this credit."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "204597.06",
+      "working": "T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "204597.06",
+      "working": "Carry to the applicable bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "152750.00",
+      "working": "Printed bracket floor."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "51847.06",
+      "working": "Row 2 less 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "7517.82",
+      "working": "Row 4 times 14.500%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "18024.49",
+      "working": "Printed tax constant."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "25542.31",
+      "working": "Rows 6 plus 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58360",
+      "amount": "1000.00",
+      "working": "Eligible foreign pension, capped at $1,000."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "20491.00",
+      "working": "Basic personal and pension amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2151.56",
+      "working": "10.5% of line 58800."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2151.56",
+      "working": "No donations."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "25542.31",
+      "working": "Carry row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "25542.31",
+      "working": "No split income or farm tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2151.56",
+      "working": "Carry line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2151.56",
+      "working": "Add tax credits at rows 63 to 65."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "23390.75",
+      "working": "Row 62 minus 66, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "68",
+      "amount": "171.59",
+      "working": "50% of T691 Part 7 row 1 less row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "23562.34",
+      "working": "Row 67 plus any row 68."
+    },
+    {
+      "form": "SK428",
+      "line": "70",
+      "amount": "2306.89",
+      "working": "Total from T2036 row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "21255.45",
+      "working": "Row 69 less foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "21255.45",
+      "working": "No further Saskatchewan credits."
+    },
+    {
+      "form": "T1",
+      "line": "11500",
+      "amount": "20031.27",
+      "working": "Gross foreign pensions before withholding or treaty deduction."
+    },
+    {
+      "form": "T1",
+      "line": "12700",
+      "amount": "184565.79",
+      "working": "Schedule 3 line 19900."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "204597.06",
+      "working": "Add the applicable Step 2 income lines."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "204597.06",
+      "working": "No self-employment."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "204597.06",
+      "working": "No other benefits or supplements."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "204597.06",
+      "working": "Carry line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "0.00",
+      "working": "No Step 3 deductions. No line 23200 pension-tax deduction."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "204597.06",
+      "working": "Row 34 less line 23300."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No EI or OAS subject to recovery."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "204597.06",
+      "working": "Net income before the Step 4 treaty deduction."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "204597.06",
+      "working": "Carry 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "204597.06",
+      "working": "Row 57 less treaty deductions."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "204597.06",
+      "working": "Carry 26000 to the applicable bracket."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "177882.00",
+      "working": "Printed bracket floor."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "26715.06",
+      "working": "Row 70 less 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "7747.37",
+      "working": "Row 72 times 29.00%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "36495.57",
+      "working": "Printed tax constant."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "44242.94",
+      "working": "Rows 74 plus 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "15566.28",
+      "working": "Basic personal amount under the 2025 worksheet."
+    },
+    {
+      "form": "T1",
+      "line": "31400",
+      "amount": "2000.00",
+      "working": "Eligible foreign pension, capped at $2,000."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "17566.28",
+      "working": "Basic personal and pension amounts."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2547.11",
+      "working": "14.5% of line 33500."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "No top-up from the federal worksheet."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2547.11",
+      "working": "No donations or top-up."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "44242.94",
+      "working": "Carry row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "44242.94",
+      "working": "No tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2547.11",
+      "working": "Carry line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2547.11",
+      "working": "Rows 122 to 124."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "41695.83",
+      "working": "Line 40400 less row 125, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "41695.83",
+      "working": "No surtax."
+    },
+    {
+      "form": "T1",
+      "line": "40500",
+      "amount": "4082.27",
+      "working": "T2209 row 13, the regular federal credit."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "37613.56",
+      "working": "Row 128 less regular foreign credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "37613.56",
+      "working": "No recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "37613.56",
+      "working": "No logging credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "37932.60",
+      "working": "From T691 Part 6 row 14."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "37932.60",
+      "working": "No ACWB or special taxes."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "37932.60",
+      "working": "Carry line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "21255.45",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "59188.05",
+      "working": "Federal plus Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "59188.05",
+      "working": "Carry line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "0.00",
+      "working": "No Canadian withholding or refundable credits."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "59188.05",
+      "working": "Row 149 less line 48200."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "59188.05",
+      "working": "Positive amount on row 167."
+    }
+  ]
+}
