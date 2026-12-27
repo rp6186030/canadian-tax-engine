@@ -1,7 +1,10 @@
 import { PARTNER_TRANSFER_QUESTIONS as transfers } from '../../engine/input/sections/partnerTransfers';
 import { transferKinds } from './family';
-import { ids, pageFor, type Draft, type Page } from './answers';
-import { checksForEdit, lastChecks, residence } from './scope';
+import { scopeSources } from './scope-dependencies';
+import { ADULT_AGE } from '../../engine/input/sections/t4';
+import { turningSeventyOne } from '../../engine/input/sections/seniors';
+import { ids, pageFor, type Page } from './answers';
+import { applicableChecks, lastChecks, residence } from './scope';
 import { isSlip, slips } from './slips';
 import type { Employee } from './employee';
 
@@ -15,8 +18,10 @@ const relationship = ['maritalStatus','statusChangedIn2025','partner.selected'];
 const july = [...eligibility,'benefits.hasChildren','benefits.stable'];
 const julyChild = [...july,'benefits.children.#.include','benefits.children.#.birthYear','benefits.children.#.birthMonth',
   'benefits.children.#.sharedCustody','benefits.children.#.nickname','benefits.children.count'];
-const training = ['birthYear','province','residentOfSaskatchewanAllYear','questions.'+residence];
+const training = ['birthYear','province','residentOfSaskatchewanAllYear'];
 const income = ['t3Slips.*','t5Slips.*'];
+const foreign = ['t3Slips.selected','t5Slips.selected','t3Slips.count','t5Slips.count','t3Slips.*.box25','t3Slips.*.box34',
+  't3Slips.*.foreignCapitalGains','t3Slips.*.foreignCountry','t5Slips.*.box15','t5Slips.*.box16','t5Slips.*.foreignCountry'];
 const payroll = ['t4Slips.selected','t4Slips.count'];
 export const dependencies: Record<string, readonly string[]> = {
   first:nothing, last:nothing, province:nothing, birthMonth:nothing, birthYear:nothing,
@@ -26,8 +31,8 @@ export const dependencies: Record<string, readonly string[]> = {
   listReviewed:['*.selected'], checked:['scope.changed'],
   't4Slips.#.claim85':['t4Slips.#.box85'], 't4Slips.#.portion85':nothing,
   't5Slips.latest':['t5Slips.*'], 't3Slips.latest':['t3Slips.*'],
-  't3Slips.#.treatyExempt':income, 't5Slips.#.treatyExempt':income,
-  t3Conditions:income, foreignIncomeConditions:income, foreignTaxConditions:income, jointInvestmentConditions:income,
+  't3Slips.#.treatyExempt':foreign, 't5Slips.#.treatyExempt':foreign,
+  t3Conditions:['t3Slips.*'], foreignIncomeConditions:foreign, foreignTaxConditions:foreign, jointInvestmentConditions:income,
   deduction:nothing, 'rrsp.unusedContributions':nothing, 'rrsp.contributionsMar4ToDec31of2025':nothing,
   'rrsp.contributionsJan1ToMar2of2026':nothing, 'rrsp.deductionLimit':nothing, 'rrsp.amountToDeduct':nothing,
   'donations.charities':nothing, 'donations.governments':nothing, 'donations.foreignUniversities':nothing,
@@ -44,7 +49,7 @@ export const dependencies: Record<string, readonly string[]> = {
   'tuition.trainingCreditClaimed':nothing, 'tuition.transferredOut':nothing,
   'tuition.monthsFullTime':nothing, 'tuition.monthsPartTime':nothing,
   'tuition.disabilityOrImpairment':nothing, 'tuition.transfer':['maritalStatus'],
-  'tuition.claimTraining':training, 'tuition.confirm':['tuition.*',...training,'maritalStatus'],
+  'tuition.claimTraining':training, 'tuition.confirm':['tuition.*',...training,'questions.'+residence,'maritalStatus'],
   studentLoanInterest:nothing,
   'partner.nickname':nothing,'partner.netIncome':nothing,'partner.rdspIncome':nothing,'partner.rdspRepayment':nothing,
   'partner.confirm':[...relationship,'partner.rdspIncome','partner.rdspRepayment','partner.hasRdsp','partner.nickname'],
@@ -81,25 +86,23 @@ for (const id of Object.keys(slips)) if (isSlip(id)) {
   dependencies[id+'.#.'+slips[id].check] = nothing;
 }
 
-// Last checks use the same trigger table as the question pages, before
-// and after an edit. Always-asked questions have no sources.
+for (const id of ids) dependencies['questions.'+id] = scopeSources[id];
+export function beforeEdit(s:Employee) {
+  return {year:s.draft.values.birthYear, active:applicableChecks(s.draft,s.chosen)};
+}
+
 const matches = (pattern: string, value: string) => {
+  if (pattern === value) return true;
+  if (!pattern.includes('*')) return false;
+  if (pattern[0] !== '*' && !value.startsWith(pattern.slice(0,pattern.indexOf('*')))) return false;
   const parts = value.split('.');
   const rule = pattern.split('.');
   return rule.every((part,i) => part === '**' || part === '*' && parts[i] !== undefined || part === parts[i]) &&
     (parts.length === rule.length || pattern.endsWith('.*') || pattern.endsWith('.**'));
 };
-export function rulesFor(d: Draft, topic: string) {
-  const affected = new Set(checksForEdit(d,topic));
-  const rules = new Map(Object.entries(dependencies));
-  for (const id of ids) rules.set('questions.'+id,affected.has(id) ?
-    [topic === 'birthYear' ? topic : topic+'.*'] : nothing);
-  return rules;
-}
-
-export function invalidateAnswers(s: Employee, change: string, replace = false) {
+export function invalidateAnswers(s: Employee, change: string, replace = false, before?: ReturnType<typeof beforeEdit>) {
   const d = s.draft;
-  const [topic] = change.split('.');
+  const after = before && applicableChecks(d,s.chosen);
   const cleared = new Set<string>();
   function clear(path: string, page: Page) {
     cleared.add(path);
@@ -110,13 +113,31 @@ export function invalidateAnswers(s: Employee, change: string, replace = false) 
     if (page === 'scope') s.checked = '';
   }
   if (replace) clear(change,pageFor(change,d.selected) as Page);
-  for (const [pattern, sources] of rulesFor(d,topic!)) {
-    if (!sources.length) continue;
+  for (const [pattern, sources] of Object.entries(dependencies)) {
+    if (pattern.startsWith('questions.') ? d.values[pattern] === undefined : !sources.length) continue;
     const owner = pattern.split('.')[0]!;
     const count = pattern.includes('#') ? d.counts[pattern.split('.#')[0]!] ?? 0 : 1;
     for (let i = 0; i < count; i++) {
       const path = pattern.replace('#',String(i));
-      if (path === change || !sources.some(src => matches(src.replace('#',String(i)),change))) continue;
+      if (path === change) continue;
+      const id = path.slice('questions.'.length);
+      const visibilityChanged = path.startsWith('questions.') && before && before.active.has(id) !== after!.has(id);
+      if (!visibilityChanged) {
+        if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;
+        if (!sources.some(src => matches(src.includes('#') ? src.replace('#',String(i)) : src,change))) continue;
+        if (change === 'birthYear' && before?.year && /^\d{4}$/.test(before.year) && /^\d{4}$/.test(d.values.birthYear ?? '')) {
+          const boundary = id === 'partnerPlanContributions' ? turningSeventyOne :
+            ['minorT5Dividends','interestFromPrivateDebtor','familyTransferInterest','capitalGainsSplitIncome','splitIncome'].includes(id) ? 2025-ADULT_AGE : undefined;
+          // Turning 71 also changes early-next-year contributions.
+          if (boundary) {
+            const group = (year:number) => year > boundary ? 1 : year === boundary && boundary === turningSeventyOne ? 0 : -1;
+            if (group(Number(before.year)) === group(Number(d.values.birthYear))) continue;
+          }
+        }
+        if ((change.endsWith('.latest') || change.endsWith('.box16') && change.startsWith('t3Slips.') ||
+            change.endsWith('.box21') && change.startsWith('t5Slips.')) &&
+            ['jointInvestmentConditions','t3Conditions'].includes(path)) continue;
+      }
       if (path === 'checked') {
         s.checked = '';
         delete d.finished.scope;
@@ -128,8 +149,7 @@ export function invalidateAnswers(s: Employee, change: string, replace = false) 
         s.slips[owner][i] = '';
         clear(path,owner);
       } else {
-        if (change.endsWith('.treatyExempt') && (sources === income)) continue;
-        if (path.startsWith('questions.') && d.values[path] === undefined) continue;
+        if (change.endsWith('.treatyExempt') && (sources === income || path === 't3Conditions')) continue;
         clear(path,pageFor(path,d.selected) as Page);
       }
     }

@@ -68,10 +68,10 @@ are separate from your refund.
 Answer the foreign property question even if you only invest through a Canadian
 broker. Your total appears only after Review. An edit clears it.
 
-The app can read your earlier T4 draft. It keeps the original copy until your
+The app saves version 5 drafts and can read shipped versions 2 and 4. It keeps the original copy until your
 first edit. Your names, T4 amounts, topic choices and answers to questions
 asked of everyone stay. Check the list, confirm each slip and review Last checks
-again. The app leaves drafts from the unreleased version 3 untouched.
+again. It leaves version 3 and unreleased version 4 claim drafts untouched.
 
 Your browser can keep names and answers on this device. On a shared computer,
 untick **Save my answers on this device**. **Clear my answers** asks before it
@@ -96,7 +96,7 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 59 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 63 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

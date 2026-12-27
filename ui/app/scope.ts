@@ -115,26 +115,11 @@ function triggers(draft: Draft, chosen: readonly string[]) {
 const triggered = (when: string, active: Set<string>) =>
   when.split(' ').some(term => term.split('+').every(key => active.has(key)));
 
-// Use the same trigger rules for asking and invalidating. Run before and
-// after editing, so both disappearing and newly applicable checks reopen.
-export function checksForEdit(draft: Draft, topic: string) {
-  const result: string[] = [];
-  const active = triggers(draft, [topic]);
-  const base = triggers(draft, []);
-  if (topic === 'partner') {
-    for (const key of ['partner','partnerClaim','partnerCare']) base.delete(key);
-  }
-  for (const group of routing) {
-    const minor = group.ids.includes('minorT5Dividends');
-    const applies = minor ? topic === 't5Slips' || topic === 'birthYear'
-      : topic === 'birthYear' ? group.when!.includes('cppElection')
-      : topic === 'partner' && group.when!.includes('partner')
-      || !triggered(group.when!,base) && triggered(group.when!,active)
-      || active.has('partner') && group.when!.split(' ').some(term =>
-        term.includes('+') && term.split('+').some(key => active.has(key) && !base.has(key)) && triggered(term,active));
-    if (applies) result.push(...group.ids);
-  }
-  return result;
+// Unlike lastChecks, this ignores any stored answer. A disappearing
+// trigger must not keep its own question visible through that answer.
+export function applicableChecks(d:Draft,chosen:readonly string[]) {
+  const active = triggers(d,chosen);
+  return new Set(routing.filter(group=>triggered(group.when!,active)).flatMap(group=>group.ids));
 }
 
 export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[][] {

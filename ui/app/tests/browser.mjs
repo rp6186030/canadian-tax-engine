@@ -426,6 +426,11 @@ async function run(file, width, stop = false) {
       await next();
       for (let i = 0; await page.locator('.scope-group').count(); i++) {
         assert.ok(i < 16);
+        for (const key of ['interestFromPrivateDebtor','familyTransferInterest','capitalGainsSplitIncome','splitIncome'])
+          if (await field('questions.'+key).count()) {
+            assert.equal(await page.locator('[name="questions.'+key+'"]:checked').count(),0);
+            await radio('questions.'+key);
+          }
         await next();
       }
       await next();
@@ -499,7 +504,7 @@ async function run(file, width, stop = false) {
       await next();
       await go('edit:tuition');
       assert.equal(await field('tuition.confirm').isChecked(),false);
-      assert.equal(await page.locator('[name="tuition.claimTraining"]:checked').count(),0);
+      assert.equal(await page.locator('[name="tuition.claimTraining"]:checked').count(),1);
     }
     console.log(file, width, heading, outcome, shared, 'shared lines');
   } catch (error) {
@@ -703,6 +708,19 @@ async function device() {
     await page.goBack();
     assert.equal(await saved(page), null);
     assert.match(await page.locator('main').innerText(), /Get started/);
+    for (const hash of ['434fa642','98924dc8']) {
+      const old = readFileSync(new URL('./drafts/'+hash+'.json',import.meta.url),'utf8').trim();
+      await page.evaluate(raw => localStorage.setItem('brighttax.app.2025.v1',raw),old);
+      await page.reload();
+      if (hash === '434fa642') {
+        assert.match(await page.locator('[role=alert]').innerText(),/unreadable/);
+        assert.equal(await page.locator('output,[data-line]').count(),0);
+      } else {
+        await go('start');
+        assert.match(await page.locator('[role=alert]').innerText(),/Review Last checks/);
+      }
+      assert.equal(await saved(page),old);
+    }
     const legacy = JSON.stringify({
       version: 2, draft: { version: 1, values: { 't4Slips.0.box14': '$12,345.67', 't4Slips.1.box14': '789.12',
         'questions.employmentIncomeNotOnT4': 'false', 'questions.gstHstRebate': 'false' },
@@ -720,7 +738,7 @@ async function device() {
     await next();
     await settled(page);
     const upgraded = JSON.parse(await saved(page));
-    assert.equal(upgraded.version, 4);
+    assert.equal(upgraded.version, 5);
     assert.equal(upgraded.draft.values['questions.employmentIncomeNotOnT4'], 'false');
     assert.equal(upgraded.draft.values['questions.gstHstRebate'], undefined);
     await page.reload();
@@ -855,6 +873,15 @@ async function corrections() {
     await radio('t4Slips.0.claim85');
     await field('slip-0').click();
     await next();
+    await next();
+    // The T4 list and wages changed after Last checks.
+    assert.equal(await page.locator('[name="questions.employmentIncomeNotOnT4"]:checked').count(),0);
+    for (let i=0;await page.locator('.scope-group').count();i++) {
+      assert.ok(i<8);
+      for (const answer of await page.locator('.scope-group input[value=false]').all())
+        if (!await answer.isChecked()) await answer.click();
+      await next();
+    }
     await next();
     assert.match(await page.locator('main').innerText(), /refundable medical expense supplement on line 45200/);
     assert.equal(await page.locator('h1').innerText(), 'Estimated refund');
