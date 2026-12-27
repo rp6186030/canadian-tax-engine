@@ -2634,3 +2634,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined P1 e35f9648. Kept treaty answers through temporary confirmation gaps, narrowed ownership and country edits, retired refunded checks and moved the example and assessment into disclosures with UK and US guidance.
 - Tested: 6,848 npm tests passed. Built the app and passed Chrome after keeping the treaty controls in place on blur. The mutation script caught 71 of 71 changes. Tested German T3 and T5, US, UK, source changes and a refund.
 - Left or unclear: Ready for combined review. No engine or fixture changes.
+
+### 2026-12-26 20:20 CST - #264 - Codex - hand-worked everyday returns
+- Did: Added four Saskatchewan app returns for workers' compensation, EI, joint no-slip investments, foreign tax, investment expenses, instalments and the OAS recovery threshold. Committed the CRA-form expectations at 1c43deb0 before running the engine. The four settlements are a $593.90 refund, nil, $3,627.83 owing and $700.30 owing.
+- Tested: Independently verified the key workings and settlements with integer cents and exact fractions. All 6,762 npm tests passed on the first comparison. No expected figures changed.
+- Left or unclear: No differences remain. Family returns 06 and 07 were finished and pushed first at f0ac3367 on the family branch.
