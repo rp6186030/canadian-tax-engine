@@ -173,6 +173,7 @@ function typed(file: string) {
 }
 
 test.each([
+  'app-family/06-married-daycare-and-advances','app-family/07-separated-support-daycare-and-cwb',
   'child-care/01-single-expenses-limit',
   'child-care/02-single-two-child-limit',
   'child-care/03-single-earned-income-limit',
@@ -232,6 +233,7 @@ test.each([
     const cwb = original.canadaWorkersBenefit as {partner:object};
     expect(checkInput(parsed.entries)).toStrictEqual(checkInput({...original,canadaWorkersBenefit:{...cwb,partner:{...cwb.partner,workingIncome:'0.00'}}}));
   } else expect(checkInput(parsed.entries)).toStrictEqual(direct);
+  if (file.startsWith('app-family/06-')) expect(comparisons(s,true)?.incomes?.[0]).toContain('23,665.86');
   const originalFile = fixture(file);
   const directScreen = estimate(originalFile.draft,originalFile.form);
   const live = employeeResult(s);

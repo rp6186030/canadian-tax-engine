@@ -130,7 +130,7 @@ export default {
   // npm test compares all production examples. Repeat one mixed return
   // from each batch along with the focused regressions for each mistake.
   test: { isolate: false, maxWorkers: 1,
-    testNamePattern: /^(?!.*reaches identical parsed inputs)|app-(family|claims|slips)\/01-|child-care\/05-|partner-workers-benefit\/06-|support-payments\/06-/,
+    testNamePattern: /^(?!.*reaches identical parsed inputs)|app-(family|claims|slips)\/01-|app-family\/06-|child-care\/05-|partner-workers-benefit\/06-|support-payments\/06-/,
     include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
 };
 

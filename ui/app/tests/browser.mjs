@@ -440,6 +440,11 @@ async function run(file, width, stop = false, correction = '') {
         await type('childCare.expenses',data.expenses);
         if (other) {
           const exceptions=!!(Number(other.claimed) || other.situation.weeks || other.situation.partTimeMonths);
+          if (file.startsWith('app-family/06-')) {
+            const text=await page.locator('main').innerText();
+            assert.ok(text.includes('Your net income before lines 21400 and 23500 · $23,665.86'));
+            assert.ok(text.includes('Other person’s net income before those lines · $27,616.44'));
+          }
           await radio('childCare.exceptions',exceptions);
           if (exceptions) {
             // T778 Part B before line 8. The higher earner skips lines 8 and 9.
@@ -1239,6 +1244,7 @@ async function corrections() {
 
 try {
   const cases = [
+    ['app-family/06-married-daycare-and-advances',390],['app-family/07-separated-support-daycare-and-cwb',768],
     ['child-care/01-single-expenses-limit',390],
     ['child-care/04-married-lower-income',768],
     ['child-care/05-married-higher-income-studies',1280],
@@ -1289,7 +1295,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('5921a97d3feb1b74ad2d60ed3e948b641a7f8454'), ...cases.map(args => () => run(...args))];
+  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));
