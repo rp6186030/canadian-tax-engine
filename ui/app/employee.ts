@@ -58,6 +58,7 @@ export function validEmployee(raw: unknown): raw is Employee {
       if (['benefits.stable','benefits.cgeb','benefits.ccb','benefits.cgebPartner'].includes(k))
         return d.values[k] === 'unsure' || ['benefits.ccb','benefits.cgeb'].includes(k) && d.values[k] === 'skip';
       if (k.startsWith('benefits.children.')) return /^benefits\.children\.\d+\.(include|birthYear|birthMonth|sharedCustody|disabilityTaxCredit|birthdayOnFirst)$/.test(k);
+      if (k === 'dependentChildren.claimant') return ['me','partner','neither'].includes(d.values[k]!);
       if (k.startsWith('dependentChildren.')) return /^dependentChildren\.\d+\.(netIncome|claim|disabilityClaim)$/.test(k);
       if (k === 'partner.meetsConditions') return false;
       if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.skippedQuestion','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
@@ -115,6 +116,8 @@ export function choose(s: Employee, id: string, yes: boolean) {
 export function syncFamily(s: Employee) {
   for (const [id,required] of [['partner',coupled(s.draft)],['dependentChildren',s.children === 'true']] as const)
     if (s.chosen.includes(id) !== required) choose(s,id,required);
+  if (coupled(s.draft) && s.children === 'true' && !s.chosen.includes('partnerTransfers')) choose(s,'partnerTransfers',true);
+  if (!coupled(s.draft) && s.chosen.includes('partnerTransfers')) choose(s,'partnerTransfers',false);
 }
 
 export function startJulyList(d: Draft) {
@@ -219,6 +222,10 @@ export function issues(s: Employee, step: Step): Problem[] {
       add('topic-partner','Check your marital status in About you. Married and common-law partners need a partner page.');
     if ((s.children === 'true') !== s.chosen.includes('dependentChildren'))
       add('topic-dependentChildren','Check your answer about dependent children in About you.');
+    if (s.chosen.includes('partnerTransfers') && !coupled(s.draft))
+      add('topic-partnerTransfers','Partner transfers need a spouse or common-law partner at year-end. Check About you.');
+    if (coupled(s.draft) && s.children === 'true' && !s.chosen.includes('partnerTransfers'))
+      add('topic-partnerTransfers','Check transfers from your partner, even if neither of you expects an unused child amount.');
     if (!reviewed()) add('list', 'The questions have changed. This version cannot give an estimate.');
     else if (s.list !== listSignature(s.chosen)) add('list', 'Open the whole list and confirm it before continuing.');
   } else if (step === 'rrsp') {
@@ -227,6 +234,9 @@ export function issues(s: Employee, step: Step): Problem[] {
     else if (s.deduction === 'amount' && !v['rrsp.amountToDeduct'])
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
   } else if (isClaim(step)) {
+    if (step === 'partnerTransfers' && v['partnerTransfers.claim'] === 'true' && s.children === 'true' &&
+        v['dependentChildren.claimant'] === 'partner' && /^0+([.]00?)?$/.test(v['partnerTransfers.saskatchewan.dependentChildren'] ?? ''))
+      add('partnerTransfers.saskatchewan.dependentChildren','You said your partner claims the children. Copy their full line 58210 or check Dependent children.');
     if (step === 'partner' && v['partner.caregiver'] === 'true' && v['partner.claimPartnerAmount'] !== 'true')
       add('partner.caregiver','Choose the partner amount too so Schedule 5 can work out the caregiver amount.');
     if (step === 'benefits' && v['benefits.skip'] !== 'true' && v['benefits.hasChildren'] === 'true' &&

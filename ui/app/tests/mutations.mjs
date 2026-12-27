@@ -63,9 +63,9 @@ const mistakes = [
   ['claims', "v['tuition.' + key] = '0'", "void 0"],
   ['entries', '> BigInt(parseDollars(total))', '< 0n'],
   ['entries', "path === 'medicalExpenses.forOthers' && answer === 'true'", 'false'],
-  ['claims', 'if (householdQuestions(person,', 'if (false && householdQuestions(person,'],
+  ['family', 'if (required.under19Exception)', 'if (false)'],
   ['claims', "v['benefits.ccb'] = 'skip'", "v['benefits.ccb'] = 'yes'"],
-  ['claims', "if (v['benefits.skip'] === 'true')", "if (false)"],
+  ['family', "if (v['benefits.skip'] === 'true')", "if (false)"],
 ];
 
 const index = process.env.BRIGHTTAX_MISTAKE;

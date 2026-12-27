@@ -1,3 +1,4 @@
+import { childChoice, coupled, claimant } from './family';
 import { seniorBirthYear, turningSeventy } from '../../engine/input/sections/seniors';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
@@ -44,7 +45,7 @@ const also: Record<string, string> = {
   sharedDividends: 't3Slips t5Slips',
   partnerSocialAssistance: 'partner', partnerInvestments: 'partner', partnerReceipts: 'partner',
   partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+medicalExpenses',
-  childAmountExceptions: 'dependentChildren',
+  childAmountExceptions: 'dependentChildren', partnerTransferChildren:'partnerTransfers',
 };
 const routing = [...sections.flatMap(group => {
   const ids = group.ids.filter(id => id !== foreign);
@@ -74,8 +75,9 @@ function triggers(draft: Draft, chosen: readonly string[]) {
     if (v['partner.caregiver'] === 'true') active.add('partnerCare');
     if (v['partner.claimPartnerAmount'] === 'true') active.add('partnerClaim');
   }
-  if (has('dependentChildren')) for (const [key, choice] of Object.entries(v)) {
-    if (!/^dependentChildren\.\d+\.claim$/.test(key)) continue;
+  if (has('dependentChildren')) for (let i=0; i<(draft.counts.dependentChildren ?? 0); i++) {
+    const choice = childChoice(draft,i);
+    if (coupled(draft) && v[claimant] === 'partner') active.add('childAmount');
     if (choice === 'eligibleDependant') active.add('eligibleChild');
     if (choice === 'childAmount') active.add('childAmount');
   }
@@ -171,8 +173,8 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
       if (!draft.counts.dependentChildren) return;
       for (let i = 0; i < draft.counts.dependentChildren; i++) {
         const path = 'dependentChildren.' + i;
-        if (values[path + '.disabilityClaim'] !== 'false' || !['childAmount','none'].includes(values[path + '.claim'] ?? '') ||
-            id === 'sharedCustodyDisagreement' && values[path + '.claim'] !== 'none') return;
+        if (values[path + '.disabilityClaim'] !== 'false' || !['childAmount','none'].includes(childChoice(draft,i) ?? '') ||
+            id === 'sharedCustodyDisagreement' && childChoice(draft,i) !== 'none') return;
       }
     } else if (!('id' in row) || chosen.includes(row.id)) return;
     values['questions.' + id] = 'false';

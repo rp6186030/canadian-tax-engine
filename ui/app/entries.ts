@@ -1,4 +1,4 @@
-import { familyDecision } from './family';
+import { claimant, claimantOptions, familyDecision } from './family';
 import { confirmations, decisions, isClaim, premiums, type Claim } from './claims';
 import type { Section } from '../../engine/input/section';
 import type { SlipId } from './slips';
@@ -162,12 +162,18 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         : 'Choose whether to claim the premiums in box 85.');
       continue;
     }
+    if (path === claimant) {
+      active.add(path);
+      if (!Object.hasOwn(claimantOptions,draft.values[path] ?? '')) fail(path);
+      continue;
+    }
     if (decisions.includes(path) || familyDecision(path) || confirmations.includes(path)) {
       active.add(path);
       const answer = draft.values[path];
       if (confirmations.includes(path)) {
         if (answer !== 'true') fail(path, 'Check this page and confirm which boxes do not apply.');
-      } else if (answer !== 'true' && answer !== 'false') fail(path, 'Answer yes or no.');
+      } else if (path.startsWith('partnerTransfers.use.') && answer === undefined) continue;
+      else if (answer !== 'true' && answer !== 'false') fail(path, 'Answer yes or no.');
       else if (path.endsWith('.disabilityClaim') && answer === 'true')
         fail(path, 'Child caregiver amounts and disability transfers are not in the app yet. BrightTax cannot estimate this claim.');
       else if (path === 'medicalExpenses.forOthers' && answer === 'true')
@@ -203,6 +209,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   function read(path: string, at: Node, field: Field): unknown {
     const control = at.control;
     if (typeof field !== 'string') {
+      if (path === 'partnerTransfers' && control?.group === 'blank' && draft.values['partnerTransfers.claim'] === 'false') return null;
       if (path === 'benefits' && draft.values['benefits.skip'] === 'true' && control?.group === 'blank') return null;
       if (control?.group && (!path.includes('.') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');
       if (control?.group === 'blank') return null;

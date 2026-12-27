@@ -19,7 +19,7 @@ export const details = (title: string, ...body: Child[]) => el('details', {}, el
 export const tick = (name: string, label: string, checked: boolean) => el('label', { class: 'check' },
   el('input', { type: 'checkbox', name, id: name, checked }), el('span', {}, label));
 
-export function question(name: string, text: string, value?: string, choices?: readonly string[]) {
+export function question(name: string, text: string, value?: string, choices?: readonly string[], labels?: Record<string,string>) {
   const [first, ...notes] = text.split('\n');
   const title = first!.split(/(?<=\?) /)[0]!;
   const rest = [first!.slice(title.length).trim(), ...notes].filter(Boolean);
@@ -29,7 +29,7 @@ export function question(name: string, text: string, value?: string, choices?: r
     return div('field', el('label', { for: name }, el('b', {}, title)), help,
       el('select', { name, id: name }, el('option', { value: '' }, 'Choose…'),
         ...choices.map(key => el('option', { value: key, selected: key === value },
-          name === 'birthMonth' ? months[Number(key)-1] : key === 'commonLaw' ? 'Common-law' : key[0]!.toUpperCase() + key.slice(1)))));
+          labels?.[key] ?? (name.endsWith('birthMonth') ? months[Number(key)-1] : key === 'commonLaw' ? 'Common-law' : key[0]!.toUpperCase() + key.slice(1))))));
   }
   return el('fieldset', {}, el('legend', {}, title), help, ...['true', 'false'].map(key =>
     el('label', { class: 'choice' }, el('input', { name, id: name + key, type: 'radio', value: key, checked: value === key }),

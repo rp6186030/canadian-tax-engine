@@ -1,3 +1,5 @@
+import { PARTNER_TRANSFER_QUESTIONS as transfers } from '../../engine/input/sections/partnerTransfers';
+import { transferKinds } from './family';
 import { ids, pageFor, type Draft, type Page } from './answers';
 import { checksForEdit, lastChecks, residence } from './scope';
 import { isSlip, slips } from './slips';
@@ -8,7 +10,11 @@ import type { Employee } from './employee';
 // including its count and selection. # denotes the same row on both sides.
 const nothing: string[] = [];
 const eligibility = ['birthYear','birthMonth','maritalStatus','statusChangedIn2025','province',
-  'residentOfSaskatchewanAllYear','children','hasDependants','benefits.selected','benefits.skip'];
+  'residentOfSaskatchewanAllYear','children','hasDependants','partner.nickname','benefits.selected','benefits.skip'];
+const relationship = ['maritalStatus','statusChangedIn2025','partner.selected'];
+const july = [...eligibility,'benefits.hasChildren','benefits.stable'];
+const julyChild = [...july,'benefits.children.#.include','benefits.children.#.birthYear','benefits.children.#.birthMonth',
+  'benefits.children.#.sharedCustody','benefits.children.#.nickname','benefits.children.count'];
 const training = ['birthYear','province','residentOfSaskatchewanAllYear','questions.'+residence];
 const income = ['t3Slips.*','t5Slips.*'];
 const payroll = ['t4Slips.selected','t4Slips.count'];
@@ -40,11 +46,36 @@ export const dependencies: Record<string, readonly string[]> = {
   'tuition.disabilityOrImpairment':nothing, 'tuition.transfer':['maritalStatus'],
   'tuition.claimTraining':training, 'tuition.confirm':['tuition.*',...training,'maritalStatus'],
   studentLoanInterest:nothing,
+  'partner.nickname':nothing,'partner.netIncome':nothing,'partner.rdspIncome':nothing,'partner.rdspRepayment':nothing,
+  'partner.confirm':[...relationship,'partner.rdspIncome','partner.rdspRepayment','partner.hasRdsp','partner.nickname'],
+  'partner.hasRdsp':relationship, 'partner.claimPartnerAmount':[...relationship,'partner.netIncome'],
+  'partner.caregiver':[...relationship,'partner.netIncome','partner.claimPartnerAmount'],
+  'partner.meetsConditions':[...relationship,'partner.claimPartnerAmount','partner.caregiver','partner.nickname','partner.netIncome'],
+  'dependentChildren.#.nickname':nothing,'dependentChildren.#.netIncome':nothing,
+  'dependentChildren.#.claim':[...relationship,'dependentChildren.selected','dependentChildren.#.netIncome'],
+  'dependentChildren.#.disabilityClaim':['dependentChildren.selected'],
+  'dependentChildren.claimant':[...relationship,'dependentChildren.selected','dependentChildren.count'],
+  eligibleDependantConditions:[...relationship,'dependentChildren.*'],
+  'partnerTransfers.claim':[...relationship,'partnerTransfers.selected','dependentChildren.claimant'],
+  'partnerTransfers.taxableIncome':nothing,
+  'partnerTransfers.confirm':[...relationship,'partnerTransfers.*','dependentChildren.*','partner.netIncome'],
+  'benefits.ccb':july,'benefits.cgebPartner':[...july,'benefits.cgeb','partner.netIncome'],
+  'benefits.partnerSplitIncome':[...july,'benefits.ccb','benefits.cgeb','partner.netIncome'],
+  'benefits.children.#.nickname':nothing,'benefits.children.#.birthYear':nothing,'benefits.children.#.birthMonth':nothing,
+  'benefits.children.#.include':['benefits.hasChildren','benefits.selected'],
+  'benefits.children.#.sharedCustody':['benefits.children.#.include','benefits.hasChildren'],
+  'benefits.children.#.ccb':[...julyChild,'benefits.ccb'],
+  'benefits.children.#.cgeb':[...julyChild,'benefits.cgeb','benefits.cgebPartner','benefits.under19Exception'],
+  'benefits.children.#.disabilityTaxCredit':[...julyChild,'benefits.ccb','benefits.children.#.ccb'],
+  'benefits.children.#.birthdayOnFirst':[...julyChild,'benefits.ccb','benefits.cgeb','benefits.children.#.ccb','benefits.children.#.cgeb'],
   'benefits.skip':['benefits.selected'], 'benefits.skippedQuestion':['benefits.selected','benefits.skip'],
   'benefits.stable':eligibility, 'benefits.hasChildren':['children','hasDependants','benefits.selected'],
   'benefits.cgeb':[...eligibility,'benefits.stable','benefits.hasChildren'],
   'benefits.under19Exception':[...eligibility,'benefits.hasChildren'], 'benefits.newcomerInfo':['province','residentOfSaskatchewanAllYear','benefits.selected'],
 };
+for (const region of ['federal','saskatchewan'] as const) for (const key of Object.keys(transfers[region]))
+  dependencies['partnerTransfers.'+region+'.'+key] = nothing;
+for (const key of Object.keys(transferKinds)) dependencies['partnerTransfers.use.'+key] = [...relationship,'partnerTransfers.claim'];
 for (const id of Object.keys(slips)) if (isSlip(id)) {
   dependencies[id+'.#.confirmed'] = [id+'.#.**',id+'.selected'];
   dependencies[id+'.#.'+slips[id].check] = nothing;
@@ -82,7 +113,7 @@ export function invalidateAnswers(s: Employee, change: string, replace = false) 
   for (const [pattern, sources] of rulesFor(d,topic!)) {
     if (!sources.length) continue;
     const owner = pattern.split('.')[0]!;
-    const count = pattern.includes('#') ? d.counts[owner] ?? 0 : 1;
+    const count = pattern.includes('#') ? d.counts[pattern.split('.#')[0]!] ?? 0 : 1;
     for (let i = 0; i < count; i++) {
       const path = pattern.replace('#',String(i));
       if (path === change || !sources.some(src => matches(src.replace('#',String(i)),change))) continue;

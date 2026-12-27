@@ -1,3 +1,4 @@
+import { PARTNER_TRANSFER_QUESTIONS as transfer } from '../../engine/input/sections/partnerTransfers';
 import { MARITAL_STATUSES } from '../../engine/input/types';
 import { Reader } from '../../engine/input/reader';
 import { PARTNER_QUESTIONS as spouse, partner } from '../../engine/input/sections/partner';
@@ -11,7 +12,15 @@ import { dollars } from './dollars';
 export const coupled = (d: Draft) => ['married','commonLaw'].includes(d.values.maritalStatus ?? '');
 export const childClaims = { eligibleDependant: 'Eligible dependant · 30400 and 58160',
   childAmount: 'Saskatchewan child amount · 58210', none: 'Neither' };
+export const claimant = 'dependentChildren.claimant';
+export const claimantOptions = { me:'I claim it', partner:'My partner claims it', neither:'Neither of us claims it' };
+export function childChoice(d: Draft,i: number) {
+  if (!coupled(d)) return d.values['dependentChildren.'+i+'.claim'];
+  const who = d.values[claimant];
+  return who === 'me' ? 'childAmount' : who === 'partner' || who === 'neither' ? 'none' : undefined;
+}
 export const familyDecision = (path: string) => path === 'partner.hasRdsp' ||
+  path === 'partnerTransfers.claim' || path.startsWith('partnerTransfers.use.') ||
   /^dependentChildren\.\d+\.disabilityClaim$/.test(path) || /^benefits\.children\.\d+\.include$/.test(path);
 
 function bullets(path: string, text: string) {
@@ -25,8 +34,9 @@ export function partnerFields(d: Draft): ClaimField[] {
     { path: 'partner.hasRdsp', prompt: 'Did your partner have RDSP income on line 12500 or an RDSP repayment on line 23200?' },
   ];
   if (d.values['partner.hasRdsp'] === 'true') fields.push(
-    { path: 'partner.rdspIncome', label: 'RDSP income · line 12500', prompt: spouse.rdspIncome },
-    { path: 'partner.rdspRepayment', label: 'RDSP repayment only · line 23200', prompt: spouse.rdspRepayment });
+    { path: 'partner.rdspIncome', label: 'RDSP income · line 12500', prompt: spouse.rdspIncome, optional:true },
+    { path: 'partner.rdspRepayment', label: 'RDSP repayment only · line 23200', prompt: spouse.rdspRepayment, optional:true },
+    { path: 'partner.confirm', prompt:'I checked lines 12500 and 23200. A blank RDSP box means there was no amount.' });
   fields.push({ path: 'partner.claimPartnerAmount', prompt: spouse.claimPartnerAmount },
     { path: 'partner.caregiver', prompt: spouse.caregiver },
     d.values['partner.claimPartnerAmount'] === 'true' ? bullets('partner.meetsConditions',spouse.meetsConditions)
@@ -36,15 +46,43 @@ export function partnerFields(d: Draft): ClaimField[] {
 
 export function childFields(d: Draft): ClaimField[] {
   const fields: ClaimField[] = [];
+  if (coupled(d)) fields.push({path:claimant,prompt:'Who is claiming the Saskatchewan child amount on line 58210 for all these children?',choices:Object.keys(claimantOptions)});
   let eligible = false;
   for (let i = 0; i < (d.counts.dependentChildren ?? 0); i++) {
     const at = 'dependentChildren.' + i + '.';
     fields.push({ path: at + 'netIncome', label: 'Child’s 2025 net income · line 23600', prompt: child.netIncome },
-      { path: at + 'claim', prompt: child.claim, choices: Object.keys(childClaims) },
+      { path: at + 'claim', prompt: child.claim, choices: Object.keys(childClaims), derived:coupled(d) },
       { path: at + 'disabilityClaim', prompt: 'Are you claiming a caregiver amount or a disability transfer for this child?' });
-    if (d.values[at + 'claim'] === 'eligibleDependant') eligible = true;
+    if (childChoice(d,i) === 'eligibleDependant') eligible = true;
   }
   if (eligible) fields.push(bullets('eligibleDependantConditions',child.eligibleDependantConditions));
+  return fields;
+}
+
+export const transferKinds = {
+  ageAmount:'Age and senior amounts · lines 30100, 58080 and 58220',
+  pensionIncomeAmount:'Pension income amounts · lines 31400 and 58360',
+  disabilityAmount:'Disability amounts · lines 31600 and 58440',
+  childCaregiver:'Caregiver amount for children · line 30500',
+  tuitionTransferred:'Current tuition signed over to you · T2202, TL11A or TL11C',
+};
+export function transferFields(d: Draft): ClaimField[] {
+  const v = d.values;
+  const fields: ClaimField[] = [{path:'partnerTransfers.claim',prompt:transfer.claim}];
+  if (v['partnerTransfers.claim'] !== 'true')
+    return [...fields,{path:'partnerTransfers',derived:true,group:'blank'}];
+  fields.push({path:'partnerTransfers.taxableIncome',label:transfer.taxableIncome});
+  for (const [key,prompt] of Object.entries(transferKinds))
+    fields.push({path:'partnerTransfers.use.'+key, prompt, option:true});
+  for (const region of ['federal','saskatchewan'] as const) {
+    for (const [key,prompt] of Object.entries(transfer[region])) {
+      const kind = key === 'seniorSupplementary' ? 'ageAmount' : key;
+      const derived = key === 'dependentChildren' ? !d.selected.includes('dependentChildren') || v[claimant] !== 'partner'
+        : Object.hasOwn(transferKinds,kind) && v['partnerTransfers.use.'+kind] !== 'true';
+      fields.push({path:'partnerTransfers.'+region+'.'+key, label:prompt.split(/(?<=\?) /)[0]!,prompt,derived});
+    }
+  }
+  fields.push({path:'partnerTransfers.confirm',prompt:'I checked both returns. The amounts I left unticked do not apply to this transfer.'});
   return fields;
 }
 
@@ -57,8 +95,8 @@ function partnerForQuestions(d: Draft) {
     claimPartnerAmount: v['partner.claimPartnerAmount'] === 'true',
     caregiver: v['partner.caregiver'] === 'true',
     meetsConditions: bullets('',spouse.meetsConditions).statements.every(text => d.ticks['partner.meetsConditions']?.[text]),
-    ...(v['partner.hasRdsp'] === 'true' && { rdspIncome: dollars(v['partner.rdspIncome'] ?? ''),
-      rdspRepayment: dollars(v['partner.rdspRepayment'] ?? '') }),
+    ...(v['partner.hasRdsp'] === 'true' && { rdspIncome: dollars(v['partner.rdspIncome'] ?? '') ?? null,
+      rdspRepayment: dollars(v['partner.rdspRepayment'] ?? '') ?? null }),
   };
   return partner.read(check,raw,'partner',false);
 }
@@ -80,6 +118,7 @@ export function benefitFields(d: Draft): ClaimField[] {
   const pair = coupled(d);
   fields.push({path:'benefits.hasChildren', prompt:'Do any children under 19 who depend on you live with you at the start of July 2026? Include shared custody.'},
     { path:'benefits.children', derived:true });
+  if (!['true','false'].includes(v['benefits.hasChildren'] ?? '')) return fields;
   let ccb: 'yes'|'no'|'skip'|'unsure' = 'skip';
   if (has) {
     const [heading,...items] = ccbConditions(pair,true);

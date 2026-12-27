@@ -1,4 +1,5 @@
-import { locate } from '../estimate';
+import { transferKinds } from '../family';
+import { locate, estimate } from '../estimate';
 import { claims, claimFields, claimSignature, isClaim } from '../claims';
 import { test, expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
@@ -9,7 +10,7 @@ import { invalidateAnswers, rulesFor } from '../dependencies';
 import { fieldAt } from '../fields';
 import { listSignature } from '../scope';
 import { confirmation, fieldsFor, isSlip, label, rrsp, signature, slips, spec } from '../slips';
-import { reference } from './fixtures';
+import { fixture, reference } from './fixtures';
 
 test('all five raw shapes have reviewed fields, with only the documented companions outside the box list', () => {
   for (const id of Object.keys(slips)) if (isSlip(id)) {
@@ -60,12 +61,28 @@ function typed(file: string) {
     choose(s,id,true);
     const data = input[id] as Record<string,unknown>;
     if (id === 'studentLoanInterest') d.values[id] = String(input[id]);
-    else if (id === 'partner' || id === 'dependentChildren' || id === 'benefits') {
+    else if (id === 'partnerTransfers' || id === 'partner' || id === 'dependentChildren' || id === 'benefits') {
       if (id === 'partner') {
         d.values['partner.hasRdsp'] = String(!!data.rdspIncome || !!data.rdspRepayment);
         d.values['partner.caregiver'] = String(!!data.caregiver);
       }
-      if (id === 'dependentChildren') d.counts.dependentChildren = Number(data.length);
+      if (id === 'dependentChildren') {
+        d.counts.dependentChildren = Number(data.length);
+        if (input.partner) {
+          d.values['dependentChildren.claimant'] = (data[0] as {claim:string}).claim === 'childAmount' ? 'me' : input.partnerTransfers ? 'partner' : 'neither';
+          if (!input.partnerTransfers) {
+            choose(s,'partnerTransfers',true);
+            d.values['partnerTransfers.claim'] = 'false';
+          }
+        }
+      }
+      if (id === 'partnerTransfers') {
+        d.values['partnerTransfers.claim'] = 'true';
+        for (const key of Object.keys(transferKinds)) {
+          if (['federal','saskatchewan'].some(region=>Number((data[region] as Record<string,string>)[key])))
+            d.values['partnerTransfers.use.'+key] = 'true';
+        }
+      }
       if (id === 'benefits') {
         d.counts['benefits.children'] = (data.children as unknown[]).length;
         d.values['benefits.hasChildren'] = String(!!d.counts['benefits.children']);
@@ -76,6 +93,7 @@ function typed(file: string) {
         let changed = false;
         for (const c of claimFields(d,id)) {
           const key = c.path;
+          if (c.option || key === 'partnerTransfers.confirm') continue;
           if (c.derived || d.values[key] !== undefined || d.ticks[key]) continue;
           const val = key.endsWith('.include') ? true : key.endsWith('.disabilityClaim') ? false :
             key.split('.').reduce<unknown>((o,k) => (o as Record<string,unknown>)?.[k],input);
@@ -87,6 +105,8 @@ function typed(file: string) {
         }
         if (!changed) break;
       }
+      if (id === 'partner' && d.values['partner.hasRdsp'] === 'true') d.values['partner.confirm'] = claimSignature(d,id);
+      if (id === 'partnerTransfers') d.values['partnerTransfers.confirm'] = claimSignature(d,id);
     } else {
       if (id === 'tuition') {
         d.values['tuition.claimTraining'] = String(data.trainingCreditClaimed !== '0.00');
@@ -117,7 +137,9 @@ function typed(file: string) {
   return s;
 }
 
-test.each(['partner/01-zero-partner-income','partner/02-cent-below-basic','partner/03-higher-income-no-claim',
+test.each(['app-family/01-common-law-two-children','app-family/02-married-partner-amount',
+  'app-family/03-separated-eligible-dependant','app-family/04-married-child-amount-transfer','app-family/05-married-age-pension-transfer',
+  'partner/01-zero-partner-income','partner/02-cent-below-basic','partner/03-higher-income-no-claim',
   'partner/05-medical-supplement','partner/07-married-in-2025','partner/08-widowed-before-2025',
   'children/02-three-children','children/03-child-with-income','children/05-married-lower-income','children/07-widowed-reduced-basic',
   'infirm-adults/02-zero-spouse-amount','benefits/02-single-parent-child-turns-six','benefits/03-couple-three-children',
@@ -144,7 +166,11 @@ test.each(['partner/01-zero-partner-income','partner/02-cent-below-basic','partn
   if (direct.status === 'supported' && direct.input.partner?.claimPartnerAmount === false && direct.input.partner.meetsConditions) {
     expect(checkInput(parsed.entries)).toStrictEqual(checkInput({ ...original, partner: { ...(original.partner as object), meetsConditions:false }}));
   } else expect(checkInput(parsed.entries)).toStrictEqual(direct);
-  expect(employeeResult(s)?.status).toBe('estimate');
+  const originalFile = fixture(file);
+  const {leftOut: _leftOut, ...expected} = estimate(originalFile.draft,originalFile.form);
+  expect(expected.status).toBe('estimate');
+  const {leftOut: _excluded,...actual} = employeeResult(s)!;
+  expect(actual).toEqual(expected);
 });
 
 test('only the exact current slip confirmation can supply a blank and it cannot supply No', () => {

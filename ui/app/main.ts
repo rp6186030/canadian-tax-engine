@@ -2,7 +2,7 @@ import { invalidateAnswers } from './dependencies';
 import { claimSignature, confirmations, isClaim, premiums } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
-import { checks, choose, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
+import { checks, choose, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
 import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
@@ -145,7 +145,8 @@ function draw(box = '') {
     const body = isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
-      result: () => resultPage(result!, nameOf(s), !!premiums(s.draft,false).length, !s.chosen.length, s.draft.values['benefits.hasChildren'] === 'true', s.draft.values['benefits.skip'] === 'true', s.draft.values['benefits.skippedQuestion']), next: nextSteps,
+      result: () => resultPage(result!, nameOf(s), !!premiums(s.draft,false).length, !s.chosen.length, s.draft.values['benefits.hasChildren'] === 'true', s.draft.values['benefits.skip'] === 'true', s.draft.values['benefits.skippedQuestion'],
+        s.chosen.includes('partnerTransfers') && s.draft.values['partnerTransfers.claim'] === 'false' && s.draft.values['dependentChildren.claimant'] === 'partner'), next: nextSteps,
     }[page]();
     const next = page === 'review' ? pending(s).length ? 'Finish next item' : 'See estimate' :
       page === 'result' ? 'What to do next' : editing && part === parts(page)-1 ? 'Back to review' : 'Continue';
@@ -299,10 +300,13 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   }
   result = undefined;
   const d = s.draft;
-  const path = name.replace(/-\d+$/,'');
+  const path = name.startsWith('nickname.') ? name.replace(/^nickname\.(child|july)(\d+)$/,(_,kind,i) =>
+    (kind === 'july' ? 'benefits.children.' : 'dependentChildren.')+i+'.nickname').replace('nickname.partner','partner.nickname')
+    : name.replace(/-\d+$/,'');
   const cleared = invalidateAnswers(s,path);
   delete d.finished[page as Page];
-  if (name === 'first' || name === 'last') d.displayNames[name] = value;
+  if (name.startsWith('nickname.')) d.displayNames[name.slice(9)] = value;
+  else if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
   else if (name === 'listReviewed') s.list = confirmList(s.chosen, checked, opened,
     app.querySelector<HTMLInputElement>('input[type=search]')!.value);
@@ -362,19 +366,48 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
+  if (name === 'children' || name === 'maritalStatus') syncFamily(s);
+  if (name === 'benefits.hasChildren' && value === 'true') startJulyList(d);
   for (const key of invalidateAnswers(s,path)) cleared.add(key);
   for (const input of app.querySelectorAll<HTMLInputElement>('input:checked')) {
     const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
     if (cleared.has(key)) input.checked = false;
   }
-  if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
-      name === 'benefits.hasChildren' || (page === 'benefits' && name.includes('-'))) draw(name);
+  if ((page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear'))) {
+    // Keep the live input so month and claim names can be typed with the keyboard.
+    const current = input.closest('.field')!;
+    const fields = claimPage(s,page);
+    const at = fields.findIndex(node => node.querySelector('[name="'+name+'"]'));
+    if (at >= 0) {
+      while (current.nextElementSibling && !current.nextElementSibling.classList.contains('bottom')) current.nextElementSibling.remove();
+      current.after(...fields.slice(at+1));
+    }
+  } else if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
+      name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||
+      name.startsWith('partnerTransfers.use.') ||
+      (page === 'benefits' && (name.includes('-') || input.type === 'radio'))) draw(name);
   save();
 }
 
 async function handle(action: string) {
   const [op, arg = '', box = ''] = action.split(':');
   switch (op) {
+    case 'add-child':
+    case 'remove-child': {
+      if (page !== 'dependentChildren' && page !== 'benefits') return;
+      const id = page;
+      const list = page === 'benefits' ? 'benefits.children' : page;
+      const update = () => {
+        result = undefined;
+        changeChild(s,id,op === 'remove-child' ? Number(arg) : undefined);
+        save();
+        const count = s.draft.counts[list]!;
+        draw(count ? 'nickname.'+(id === 'benefits' ? 'july' : 'child')+(count-1) : 'benefits.hasChildren');
+      };
+      if (op === 'add-child') update();
+      else confirmRemoval(app.querySelector('[data-go="remove-child:'+arg+'"]')!, 'Remove this child from this list only?',update);
+      return;
+    }
     case 'resume-benefits':
     case 'skip-benefits':
       result = undefined;

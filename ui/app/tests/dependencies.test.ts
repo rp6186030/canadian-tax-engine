@@ -25,6 +25,7 @@ test('changing each source clears its answer and reopens its page without deleti
       s.draft.counts[id] = 1;
     }
     const d = s.draft;
+    d.counts['benefits.children'] = d.counts.dependentChildren = 1;
     const target = pattern.replace('#','0');
     const change = source.replace('#','0').replace('*.selected','t4Slips.selected')
       .replace(/\.\*\*$/,'.box14').replace(/\.\*$/,'.0.box14').replace('.*.', '.0.');
