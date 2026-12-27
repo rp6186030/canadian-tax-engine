@@ -33,7 +33,7 @@ const receipts = ['donations.*',...t4('46')];
 const t5Dividends = t5(...DIVIDEND_BOXES);
 const dividends = [...t5Dividends,...t3('23','32','39','49','50','51'),'dividendsWithoutSlip.*'];
 const interest = [...t5(...INTEREST_BOXES),...t3('25','26'),'otherInterest.*'];
-const joint = [...t3('18','joint'),...t5('23','joint'),'jointInvestmentConditions'];
+const joint = [...t3('18','joint'),...t5('23','joint'),'jointInvestmentConditions','otherInterest.joint','dividendsWithoutSlip.joint'];
 const gains = [...t3('21','foreignCapitalGains'),...t5('18'),...partnership('151'),'capitalGains.*'];
 const investments = [...interest,...dividends,...joint,...gains,'t5013Slips.*'];
 const foreignPayments = boxes('foreignPensions','country','kind','amount','taxPaid','meetsConditions');
@@ -58,16 +58,16 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
     ...foreignPayments,'pensionSplit.*',...plans], // Pension sources and transfers
   rrifExceptions:rif('18','20','22','30','36'), // RRIF exception boxes and adjustment
   universalChildCareBenefit:nothing, // Receipt or repayment of RC62 is independent
-  benefitsOutsideSlips:[...boxes('t4eSlips','14','15','17','20','33','37'),...boxes('t5007Slips','10','11')], // Benefits missing from entered slips
+  benefitsOutsideSlips:[...boxes('t4eSlips','14','15','17','20','33','37'),...boxes('t5007Slips','10','11','13'),...t4('77')], // Benefits missing from entered slips
   dividends:[...gains,'dividendsWithoutSlip.*'], // Capital gain dividends outside listed slips
   dividendType:[...t5Dividends,'dividendsWithoutSlip.*','foreignIncome.*'], // Issuer and dividend classification
-  familyDividendTransfers:[...dividends,...joint], // Family-funded dividends outside joint review
+  familyDividendTransfers:['birthYear',...relationship,...dividends,...joint], // Family-funded dividends outside joint review
   relatedBusinessDividends:dividends, // Business behind the dividends
   sharedDividends:[...investments,...t3('34','42'),...t5('16'),...options], // Every joint box, including costs, tax and option shares
   minorT5Dividends:['birthYear',...t5('13','14')], // Minor and dividends in interest or other income
   otherInvestmentIncome:[...investments,...foreign], // Missing or previously reported investment income
   interestFromPrivateDebtor:['birthYear',...t5(...INTEREST_BOXES),...t5Dividends,'otherInterest.*','dividendsWithoutSlip.*'], // Private debtor rule changes at 18
-  familyTransferInterest:['birthYear',...interest,...joint], // Family interest attribution changes at 18
+  familyTransferInterest:['birthYear',...interest.filter(key=>key !== 'otherInterest.*'),'otherInterest.selected','otherInterest.creditedNotReceived','otherInterest.noSlip',...joint], // Family interest attribution changes at 18
   limitedPartnership:['t5013Slips.*','limitedPartnershipLosses.*'], // Omitted partnership income or losses
   rdspIncome:[...t4a('131'),...rsp('28'),...rif('22'),'rdspRepayment.*'], // RDSP amounts and repayment
   rentalExceptions:['rentalIncome.*','t5013Slips.*',...relationship], // Rentals, ownership and partnership reporting
@@ -135,7 +135,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   otherPersonSplitIncome:[...children,...cwb,...transfer,'partner.netIncome','partner.claimPartnerAmount','partner.caregiver','partnerTransfers.*','dependentChildren.*.netIncome','otherDependants.*','medicalExpenses.expenses','medicalExpenses.selected'], // Persons whose income affects a claim or transfer
   partnerTransferChildren:[...transfer,...children,'partnerTransfers.federal.childCaregiver','partnerTransfers.use.childCaregiver'], // Same children on both caregiver claims
   partnerMedicalAdjustments:[...relationship,'partner.hasRdsp','partner.rdspIncome','partner.rdspRepayment'], // Missing partner UCCB or RDSP amounts
-  partnerSocialAssistance:[...relationship,...boxes('t5007Slips','11')], // Couple and social assistance
+  partnerSocialAssistance:[...relationship,...boxes('t5007Slips','11','13')], // Couple and social assistance
   partnerPlanContributions:['birthYear',...relationship,...plans,'rrspRepayments.*'], // Schedule 7 plan owner and age 71 rule
   spousalPlanIncome:[...relationship,'spousalPlan.*',...rsp('22','24','26','36','spousal'),...rif('16','24','26','32','spousal'),...plans,'residentOfSaskatchewanAllYear'], // Spousal withdrawals and transfers
   partnerInvestments:[...relationship,...investments,'partner.claimPartnerAmount'], // Ownership and attribution between partners

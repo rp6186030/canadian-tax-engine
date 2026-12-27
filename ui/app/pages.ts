@@ -1,3 +1,7 @@
+import { DIVIDENDS_WITHOUT_SLIP_QUESTION } from '../../engine/input/sections/dividends';
+import { INSTALMENTS_QUESTION } from '../../engine/input/sections/taxInstalments';
+import { INVESTMENT_EXPENSES_QUESTION } from '../../engine/input/sections/investmentExpenses';
+import { dollars } from './entries';
 import { foreignReview } from './foreignPage';
 import { isPension, noWork, rolloverBoxes } from './pensions';
 import { pensionReview } from './pensionPages';
@@ -30,7 +34,7 @@ export function welcome(saved: boolean, incompatible: boolean) {
       div('actions', incompatible ? btn('Clear my answers', 'clear', 'primary') :
         btn(saved ? 'Resume my answers →' : 'Get started →', 'start', 'primary'))), desk),
     div('intro', el('section', {}, h2('What works today?'),
-      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3, T4E, Canadian and foreign pensions, T4A awards, RRSP contributions, donations, medical expenses, tuition and student loan interest. Check the groceries benefit separately.'),
+      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3, T4E, T5007, Canadian interest and dividends without slips, investment expenses, tax instalments, Canadian and foreign pensions, T4A awards, RRSP contributions, donations, medical expenses, tuition and student loan interest. Check the groceries benefit separately.'),
       details('What’s outside this estimate?', p('Other slips, claims, partner and dependant entries are not in the app yet. BrightTax will stop if you need one.'))),
     el('section', {}, h2('What to have ready'), el('ul', {}, el('li', {}, 'Your 2025 slips, receipts, tuition certificates and latest notice of assessment'),
       el('li', {}, 'Your birth month and year'), el('li', {}, 'No SIN or account numbers needed')))),
@@ -106,17 +110,29 @@ export function picker(s: Employee, opened: boolean) {
   confirm.querySelector('input')!.disabled = !opened;
   return [h1('Your slips'), p('Keep only the slips and situations you have. Untick anything that does not apply.', 'lead'),
     p('If you have nothing to enter, leave the list empty and confirm it after reading all the topics.'),
-    p('If your T5, T3 or T4E already covers an amount, select just the slip for it. This includes joint income, dividends, foreign amounts, capital gains and EI. Choose another topic for anything else that applies.'),
+    p('Enter a payment only once. Use the slip if you received one. For a joint investment, choose its slip or the income without a slip and enter only your share.'),
+    p('If your T5, T3, T5007 or T4E already covers an amount, select just the slip for it. This includes joint income, dividends, foreign amounts, capital gains and EI. Choose another topic for anything else that applies.'),
     p('Choose just the slip for amounts you entered on a T4A, T4A(OAS), T4A(P), T4RIF or T4RSP. This includes supplements, annuities, box 105 awards, box 131 income and payments from a former partner’s plan. Leave out a T4RSP or T4RIF with amounts only in box 35 or 37. Select other topics for anything else, including repayments.'),
     p('Enter foreign pension income, its treaty exemption and tax together under Foreign pensions. Choose Foreign income and tax for anything else that applies.'),
     ...selected, list, div('notice', confirm, el('small', { id: 'confirmHelp' }, opened ?
       'Check this only after reading every topic.' : 'Open More and read the whole list first.'))];
 }
 
-export function investments(s: Employee, id: SlipId) {
+function decision(path:string, prompt:string, value?:string) {
+  const control = fullQuestion(path,prompt,value);
+  control.append(el('label',{class:'choice'},el('input',{name:path,type:'radio',value:'unsure',checked:value==='unsure'}),'Unsure'));
+  return control;
+}
+export function check11(s: Employee, prefix: string) {
+  const v = s.draft.values, path = prefix+'box11NeedsReview';
+  return /[1-9]/.test(v[prefix+'box11'] ?? '') ? decision(path,spec('t5007Slips').prompt,v[path])
+    : tick(path,'I checked box 11. There were no payments in that box.',v[path]==='false');
+}
+export function investments(s: Employee, id: SlipId | 'otherInterest' | 'dividendsWithoutSlip') {
   const checks = followUps(s, id);
   if (!checks.length) return [];
   return [h2('Check your investments'), ...checks.map(c => {
+    if (!c.statements && c.path === 'jointInvestmentConditions') return decision(c.path,c.prompt!,s.draft.values[c.path]);
     if (!c.statements) {
       const [topic, index] = c.path.split('.');
       return question(c.path, steps[topic as SlipId].split(' ')[0] + ' ' + (Number(index)+1) + ' · ' + c.prompt, s.draft.values[c.path]);
@@ -127,7 +143,8 @@ export function investments(s: Employee, id: SlipId) {
 
 export function slips(s: Employee, id: SlipId) {
   const { common, more, stops, check, prompt, choices } = spec(id);
-  return [h1(steps[id]), ...(id === 't4Slips' ? [details('Questions and instructions',
+  return [h1(steps[id]), id === 't5007Slips' && p('Have your 2025 T5007 slips handy. Leave out box 12 and all names and addresses. Keep T4 code 77 on your T4.'),
+    ...(id === 't4Slips' ? [details('Questions and instructions',
     ...[T4_AMOUNTS_HELP, T4_OPTIONS_HELP].flatMap(text => text.split('\n').map(line => p(line))))] : []),
     ...s.slips[id].map((saved, i) => {
       const prefix = id + '.' + i + '.';
@@ -174,7 +191,7 @@ export function slips(s: Employee, id: SlipId) {
         div('grid', ...common.filter(k => k !== 'joint').map(box)),
         id === 't4Slips' && el('fieldset', {}, el('legend', {}, boxLabel('box28')), ...exemptions.map((key, j) =>
           tick(prefix + key, ['CPP/QPP', 'EI', 'PPIP'][j]!, value(key) === 'true'))),
-        group('More · boxes and codes', more),
+        !!more.length && group('More · boxes and codes', more),
         !!stops.length && group('Boxes BrightTax can’t use yet', stops),
         id === 't4Slips' && el('div', { id: prefix + 'medical', hidden: !value('box85') },
           question(prefix + 'claim85', askPremiums, value('claim85')),
@@ -182,7 +199,9 @@ export function slips(s: Employee, id: SlipId) {
             field(prefix+'portion85',portionPrompt,value('portion85')),
             p('Use the same 12 months in a row ending in 2025 as the rest of your medical claim.')),
           !s.chosen.includes('medicalExpenses') && btn('Add Medical expenses to Your slips', 'add-medical', 'outline')),
-        other, div('notice', hint, confirm), remove);
+        id === 't5007Slips' ? div('', el('p',{id:prefix+'replace',hidden:value('box13')!=='A'},'Remove the copy this amended slip replaces.'),
+          el('div',{id:prefix+'review'},check11(s,prefix))) : other,
+        div('notice', hint, confirm), remove);
     }), btn('+ Add slip', 'add', 'outline'),
     !!reportBox(id) && el('div', { id: 'amended', hidden: !amended(id,s.draft.values) },
       tick(id + '.latest', latest(id), s.draft.values[id + '.latest'] === latest(id))), el('div', { id: 'investment-checks' }, ...investments(s,id))];
@@ -206,6 +225,11 @@ function statements(s: Employee, c: Omit<ClaimField,'page'>) {
     benefit && !!answer && p((answer === 'skip' ? 'Skipped.' : 'Unsure.') + ' Tick a statement to review this answer again.', 'notice'));
 }
 
+export function expenseCheck(s:Employee) {
+  const path = 'investmentExpenses.meetsConditions';
+  const zero = claimFields(s.draft,'investmentExpenses').filter(c=>c.label).every(c => dollars(s.draft.values[c.path] ?? '') === '0.00');
+  return decision(path,zero ? 'Are you claiming no investment expenses?' : INVESTMENT_EXPENSES_QUESTION.split('\n')[0]!,s.draft.values[path]);
+}
 export function claimPage(s: Employee, id: Claim) {
   const d = s.draft;
   const v = d.values;
@@ -213,6 +237,14 @@ export function claimPage(s: Employee, id: Claim) {
   if (id === 'benefits' && v['benefits.skip'] === 'true') return [h1(steps[id]), p('You skipped this estimate.'),
     btn('Review benefit questions','resume-benefits','outline')];
   const intro = {
+    otherInterest:[p('Have your statements and notices of assessment or reassessment handy.'),
+      p('Leave out registered plans, foreign income and anything already on a slip. Count each amount once. Enter 0.00 in a box if none.'),
+      p('For a tax refund, enter just the interest. Leave that interest and reinvested interest out of the last box.')],
+    dividendsWithoutSlip:[p('Have your dividend statements handy. Enter 0.00 for a type you did not receive.'),
+      p(DIVIDENDS_WITHOUT_SLIP_QUESTION), p('If you do not know the type, check with the payer. BrightTax cannot estimate uncertain dividends.')],
+    taxInstalments:[p('Use your CRA account, instalment reminder or payment summary and your own records.'),p(INSTALMENTS_QUESTION)],
+    investmentExpenses:[p('Have your 2025 investment fee receipts and loan records handy.'),
+      ...INVESTMENT_EXPENSES_QUESTION.split('\n- ').slice(1).map(line => p(line))],
     donations: [p('Enter only the eligible amounts you choose to claim this year. Your T4 box 46 gifts are already included.'),
       ...payrollGifts(d).flatMap((amount,i) => amount ? [p('T4 slip '+(i+1)+' · box 46 · '+amount+' · already included','notice')] : []),
       p(DONATIONS_CARRYFORWARD_WARNING)],
@@ -248,6 +280,9 @@ export function claimPage(s: Employee, id: Claim) {
     }
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
       c.prompt && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
+    if (path === 'investmentExpenses.meetsConditions') return [el('div',{id:'expense-check'},expenseCheck(s))];
+    if (path.endsWith('.joint') && (id === 'otherInterest' || id === 'dividendsWithoutSlip'))
+      return [decision(path,c.prompt!,v[path]),el('p',{id:'share-help',hidden:v[path]!=='true'},JOINT_ENTRY_HELP[id])];
     const entry = question(path,c.prompt!,v[path],c.choices);
     if (path === 'benefits.hasChildren' && v[path] === 'true')
       return [entry, p('This version cannot estimate benefits with children. You can still see your tax estimate.', 'notice')];
@@ -262,7 +297,7 @@ export function claimPage(s: Employee, id: Claim) {
     if (c.more) return c === more[0] ? [group] : [];
     if (notice.includes(c)) return c === notice[0] ? [el('fieldset', {},el('legend',{},'Your 2024 notice of assessment'),...notice.flatMap(render))] : [];
     return render(c);
-  })];
+  }), ...id === 'otherInterest' || id === 'dividendsWithoutSlip' ? [el('div',{id:'investment-checks'},...investments(s,id))] : []];
 }
 
 export function contributions(s: Employee) {

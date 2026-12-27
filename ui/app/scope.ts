@@ -42,7 +42,7 @@ export function resetLegacyChecks(draft: Draft) {
 const also: Record<string, string> = {
   minimumTaxExceptions: 'payrollGift', medicalExpensesForOthers: 'medicalExpenses',
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
-  sharedDividends: 't3Slips t5Slips', spousalPlanIncome: 'markedPlan',
+  sharedDividends: 't3Slips t5Slips otherInterest', spousalPlanIncome: 'markedPlan',
 };
 const routing = [...sections.flatMap(group => {
   const ids = group.ids.filter(id => id !== foreign);
@@ -88,7 +88,7 @@ function triggers(draft: Draft, chosen: readonly string[]) {
   if (slip('t3Slips', 'box21', 'foreignCapitalGains')) active.add('t3Gain');
   if (slip('t5Slips', 'box15', 'box16') || slip('t3Slips', 'box25', 'box34', 'foreignCapitalGains'))
     active.add('foreignBoxes');
-  if (slip('t5Slips', 'box10','box11','box12','box24','box25','box26') ||
+  if (has('dividendsWithoutSlip') || slip('t5Slips', 'box10','box11','box12','box24','box25','box26') ||
       slip('t3Slips', 'box23','box32','box39','box49','box50','box51')) active.add('dividendIncome');
   if (has('t4Slips')) {
     if (marked('box38', 'box39', 'box41', 'box86', 'box90', 'box91', 'box92')) active.add('optionBoxes');

@@ -61,7 +61,7 @@ const mistakes = [
   ['scope-dependencies', "rdspIncome:[...t4a('131'),...rsp('28'),", "rdspIncome:[...t4a('131'),"],
   ['scope-dependencies', "...rsp('22','24','26','36','spousal')", "...rsp('22','24','36','spousal')"],
   ['scope-dependencies', "cppPensionStarted:[...work,", 'cppPensionStarted:['],
-  ['dependencies', 'foreignIncomeConditions:foreign', 'foreignIncomeConditions:nothing'],
+  ['dependencies', 'foreignIncomeConditions:[...foreign,...expenses]', 'foreignIncomeConditions:nothing'],
   ['scope', "slip('t3Slips', 'box21',", "slip('t3Slips', 'box18',"],
   ['scope', "year > 2025 - ADULT_AGE", "year >= 2025 - ADULT_AGE"],
   ['entries', "if (path.endsWith('.treatyExempt')) all.push", "if (false) all.push"],

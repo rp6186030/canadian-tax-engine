@@ -1,6 +1,6 @@
 // Run after npm run app:build. Drive the installed Chrome through the visible controls.
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { enterPensions, reviewForeign, pensionReview, pensionCases, pensionTopics } from './pension-browser.mjs';
@@ -84,8 +84,9 @@ async function run(file, width, stop = false) {
   const keyboard = file === 'pensions/02-employer-pension-oas-cpp-at-70' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, benefitLines = [], compare, expect } = read(file);
-  const claims = ['donations','medicalExpenses','tuition','studentLoanInterest','benefits'].filter(k => input[k] != null);
-  const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
+  const claims = ['investmentExpenses','donations','medicalExpenses','tuition','studentLoanInterest','taxInstalments','benefits'].filter(k => input[k] != null);
+  const topics = ['t4Slips','t5Slips','t3Slips','otherInterest','dividendsWithoutSlip','t4eSlips','t5007Slips']
+    .filter(id => Array.isArray(input[id]) ? input[id].length : input[id]);
   try {
     await fit();
     await go('start');
@@ -121,6 +122,33 @@ async function run(file, width, stop = false) {
     await activate(field('listReviewed'));
     await next();
     for (const id of topics) {
+      if (id === 'otherInterest' || id === 'dividendsWithoutSlip') {
+        await radio(id+'.joint',input[id].joint ?? false);
+        for (const [key,value] of Object.entries(input[id])) if (key !== 'joint') await type(id+'.'+key,value);
+        if (await field('jointInvestmentConditions').count()) {
+          assert.equal(input.jointInvestmentConditions,true);
+          await radio('jointInvestmentConditions',true);
+        }
+        await fit();
+        await next();
+        continue;
+      }
+      if (id === 't5007Slips') {
+        for (const [i,slip] of input[id].entries()) {
+          if (i) await go('add');
+          const at = id+'.'+i+'.';
+          for (const box of ['box10','box11']) if (slip[box] != null) await type(at+box,slip[box]);
+          await select(at+'box13',i ? 'A':'O');
+          assert.equal(slip.box11NeedsReview,false);
+          if (await field(at+'box11NeedsReview').evaluate(el=>el.type) === 'checkbox') await activate(field(at+'box11NeedsReview'));
+          else await radio(at+'box11NeedsReview');
+          await activate(field('slip-'+i));
+        }
+        await activate(field('t5007Slips.latest'));
+        await fit();
+        await next();
+        continue;
+      }
       if (id === 't5Slips' && file === 'no-t4/02-interest-under-basic') {
         // Remove the middle row and check the final T5 with and without a royalty.
         await type('t5Slips.0.box13', '10000.00');
@@ -215,7 +243,11 @@ async function run(file, width, stop = false) {
     }
     for (const id of claims) {
       const data = input[id];
-      if (id === 'studentLoanInterest') await type(id,data);
+      if (id === 'studentLoanInterest' || id === 'taxInstalments') await type(id,data);
+      else if (id === 'investmentExpenses') {
+        for (const key of ['carryingCharges','interestExpenses','otherExpenses']) await type(id+'.'+key,data[key]);
+        await radio(id+'.meetsConditions',data.meetsConditions);
+      }
       else if (id === 'benefits') {
         for (const prefix of ['stable','cgeb']) {
           const boxes = await page.locator('[name^="benefits.' + prefix + '-"]').all();
@@ -311,6 +343,20 @@ async function run(file, width, stop = false) {
       assert.equal(await page.locator('output, [data-line]').count(), 0);
       console.log(file, 'with Quebec employment stopped without an amount');
       return;
+    }
+    if (file.startsWith('app-everyday/03')) {
+      // Entering Canadian fees after the foreign T5 reopens only the
+      // expense statements. All slip copies must remain confirmed.
+      assert.equal(await page.locator('h1').innerText(),'T3 · Trust income');
+      assert.ok(await field('slip-0').isChecked());
+      const reopened = await page.locator('#investment-checks input[type=checkbox]:not(:checked)').all();
+      assert.ok(reopened.length);
+      for (const item of reopened) {
+        assert.match(await item.evaluate(n=>n.closest('label').innerText),/not claiming.*expense/);
+        await activate(item);
+      }
+      await next();
+      await next();
     }
     const outcome = lines.find(l => l.form === 'T1' && l.line === '167').amount;
     const heading = outcome === '0.00' ? 'No refund or balance owing' : outcome.startsWith('-') ? 'Estimated refund' : 'Estimated balance owing';
@@ -889,6 +935,15 @@ async function corrections() {
 
 try {
   const cases = [
+    ...['app-everyday/0','ei-social-benefits/06','interest/02','dividends/01','dividends/03','dividends/06',
+      'dividends/07','dividends/08','dividends/09','dividends/21','investment-expenses/01','investment-expenses/02',
+      'investment-expenses/03','investment-expenses/04','investment-expenses/06','volunteer-educator-instalments/09',
+      'volunteer-educator-instalments/10','no-t4/07','combined/08','joint-investments/03'].flatMap(prefix => {
+      const [dir,start] = prefix.split('/');
+      const files = readdirSync('tests/returns/'+dir).filter(f=>f.startsWith(start) && f.endsWith('.json'));
+      assert.ok(files.length,prefix);
+      return files.sort().map(f=>dir+'/'+f.slice(0,-5));
+    }).map((file,i)=>[file,[390,768,1280][i%3]]),
     ...pensionCases,
     ['app-claims/01-employee-claims',390], ['app-claims/02-t5-turning-nineteen',768],
     ['donations/01-all-entries-complete',390], ['no-t4/04-interest-donations',768],

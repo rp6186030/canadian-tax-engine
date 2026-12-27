@@ -11,6 +11,8 @@ test('each saved control outside the printed boxes has an explicit rule, even wh
   for (const path of [...about,...ids.map(id=>'questions.'+id), ...confirmations,...decisions,
     ...Object.keys(rrsp).map(key=>'rrsp.'+key), 'listReviewed','checked','first','last','deduction','studentLoanInterest',
     't4Slips.#.claim85','t4Slips.#.portion85','t5Slips.latest','t3Slips.latest','benefits.skippedQuestion',
+    't5007Slips.latest','t5007Slips.#.box13','taxInstalments','investmentExpenses.meetsConditions',
+    'otherInterest.joint','dividendsWithoutSlip.joint',
     't3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions',
     ...Object.keys(slips).flatMap(id=>isSlip(id) ? ['confirmed',spec(id).check,
       ...(spec(id).common.includes('joint') ? ['joint','treatyExempt'] : [])].map(k=>id+'.#.'+k) : [])])

@@ -1,3 +1,5 @@
+import { INVESTMENT_EXPENSES_QUESTION } from '../../engine/input/sections/investmentExpenses';
+import { INSTALMENTS_QUESTION } from '../../engine/input/sections/taxInstalments';
 import { MARITAL_STATUSES } from '../../engine/input/types';
 import { BENEFIT_QUESTIONS, cgebConditions } from '../../engine/input/sections/benefit-questions';
 import { householdQuestions } from '../../engine/input/sections/benefits';
@@ -10,9 +12,11 @@ import { TUITION_AMOUNT_QUESTIONS as fees, TUITION_ENROLMENT_QUESTIONS as study 
 import { occupationalYear } from './scope-dependencies';
 import type { Control, Draft } from './answers';
 
+export const savings = { otherInterest: 'Canadian interest without a slip', dividendsWithoutSlip: 'Canadian dividends without a slip' };
 export const claims = {
+  ...savings, investmentExpenses: 'Investment expenses',
   donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', tuition: 'Tuition and Canada training credit',
-  studentLoanInterest: 'Student loan interest', benefits: 'Canada Groceries and Essentials Benefit',
+  studentLoanInterest: 'Student loan interest', taxInstalments: 'Tax instalments for 2025', benefits: 'Canada Groceries and Essentials Benefit',
 };
 export type Claim = keyof typeof claims;
 export const isClaim = (id: string): id is Claim => Object.hasOwn(claims, id);
@@ -46,6 +50,23 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
   const confirm = { path: id + '.confirm', ...(warning && {warning}), prompt: statement + (id === 'donations' && payrollGifts(d).some(Boolean)
     ? ' I left gifts already reported in T4 box 46 out of the amounts I entered here.' : '') };
   switch (id) {
+    case 'otherInterest': return [
+      ask('joint', 'Was any of this investment interest yours jointly with someone else? Leave out interest on your tax refund.'),
+      box('creditedNotReceived','Interest credited to you but not paid out, such as reinvested interest'),
+      box('onTaxRefund','Interest on a tax refund you received in 2025, as shown on your notice'),
+      box('noSlip','Other Canadian interest without a slip, including bank accounts, term deposits, GICs, treasury bills and life insurance policies'),
+    ];
+    case 'dividendsWithoutSlip': return [
+      ask('joint','Did you receive any of these dividends jointly with someone else?'),
+      box('eligible','Actual eligible dividends'), box('other','Actual dividends other than eligible'),
+    ];
+    case 'investmentExpenses': return [
+      box('carryingCharges','Carrying charges, including eligible investment management fees'),
+      box('interestExpenses','Interest you paid on money borrowed to earn investment income'),
+      box('otherExpenses','Other eligible investment expenses'),
+      ask('meetsConditions',INVESTMENT_EXPENSES_QUESTION),
+    ];
+    case 'taxInstalments': return [{ path:id, label: 'Tax paid by instalments · line 47600', prompt: INSTALMENTS_QUESTION }];
     case 'donations': return [
       box('charities', 'Charities · leave out T4 box 46', DONATIONS_QUESTION + '\n' + gifts[0], false, true),
       box('governments', 'Governments and municipalities', gifts[1], true, true),

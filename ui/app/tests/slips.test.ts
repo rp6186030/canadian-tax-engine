@@ -13,11 +13,12 @@ import { listSignature } from '../scope';
 import { confirmation, fieldsFor, isSlip, label, rrsp, signature, slips, spec } from '../slips';
 import { reference } from './fixtures';
 
-test('all five raw shapes have reviewed fields, with only the documented companions outside the box list', () => {
+test('all live slip and contribution shapes have reviewed fields, with only the documented companions outside the box list', () => {
   for (const id of Object.keys(slips)) if (isSlip(id)) {
     const names = fieldsFor(id);
     const raw = Object.keys(fieldAt(id + '.0')!).flatMap(k => k === 'box28' ?
       ['box28.cppQpp','box28.ei','box28.ppip'] : [k]);
+    if (id === 't5007Slips') raw.push('box13');
     if (id === 't3Slips') raw.push('box16'); // Report code is reviewed in the app.
     if (id === 't3Slips' || id === 't5Slips') names.push('treatyExempt');
     expect(names.sort()).toEqual(raw.sort());

@@ -2,7 +2,7 @@ import federal from '../../data/2025/federal.json';
 import { DENTAL_CODES, EMPLOYMENT_PROVINCES, OTHER_BOX_QUESTION } from '../../engine/input/sections/t4';
 import { T3_OTHER_BOX_QUESTION } from '../../engine/input/sections/t3';
 import { T5_OTHER_BOX_QUESTION } from '../../engine/input/sections/t5';
-import { T4E_STOPPING_BOXES_QUESTION } from '../../engine/input/sections/eiSocialBenefits';
+import { T5007_BOX11_QUESTION, T4E_STOPPING_BOXES_QUESTION } from '../../engine/input/sections/eiSocialBenefits';
 import { RECIPIENT_TYPES } from '../../engine/input/sections/jointInvestments';
 import { askPremiums, boxLabel, boxes } from './labels';
 
@@ -67,6 +67,11 @@ export const slips = {
       ...t3Stops },
     choices: { box16: codes, box18: RECIPIENT_TYPES }, check: flag, prompt: T3_OTHER_BOX_QUESTION,
   },
+  t5007Slips: {
+    common: numbers('10 11 13'), more: [], stops: [],
+    labels: { box10: 'Workers’ compensation benefits', box11: 'Social assistance payments or provincial or territorial supplements', box13: report },
+    choices: { box13: [...codes,'Blank on my slip','Other or unsure'] }, check:'box11NeedsReview', prompt:T5007_BOX11_QUESTION,
+  },
   t4eSlips: {
     common: numbers('7 14 15 22'), more: numbers('17 20 23 33 37'), stops: [],
     labels: { box7: 'Repayment rate', box14: 'Total benefits paid', box15: 'Regular and other benefits paid',
@@ -90,14 +95,17 @@ export function label(id: SlipId, key: string) {
   return (key.startsWith('box') ? 'Box ' + key.slice(3) + ' · ' : '') + spec(id).labels[key];
 }
 export function confirmation(id: SlipId) {
+  if (id === 't5007Slips') return 'I copied the 2025 amounts and left only empty boxes blank.';
   const stops = spec(id).stops;
   return entered + (id === 't3Slips' ? ' I checked the box 21 footnote.' : '') + (stops.length ? ' I checked boxes ' + stops.map(key => key.slice(3)).join(', ') + ' too.' : '');
 }
-export const reportBox = (id: SlipId) => id === 't3Slips' ? 'box16' : id === 't5Slips' ? 'box21' : undefined;
+export const reportBox = (id: SlipId) => id === 't5007Slips' ? 'box13' : id === 't3Slips' ? 'box16' : id === 't5Slips' ? 'box21' : undefined;
 export function latest(id: SlipId) {
+  if (id === 't5007Slips') return 'I entered each valid 2025 T5007 once. I used one copy if I received the same slip on paper and online. I left out cancelled slips and used the latest valid copy of each amended slip.';
   return 'I entered only the latest valid copy of each ' + id.slice(0,2).toUpperCase() + '. I removed any original that an amended slip replaces.';
 }
 export function amended(id: SlipId, values: Record<string,string>) {
+  if (id === 't5007Slips') return true; // Always check this list, including original copies.
   const code = reportBox(id);
   return !!code && Object.entries(values).some(([key,v]) => key.startsWith(id + '.') && key.endsWith('.' + code) && v === 'A');
 }
