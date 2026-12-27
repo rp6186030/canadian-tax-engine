@@ -44,12 +44,39 @@ const mistakes = [
   ['employee', 'saved !== signature(step)', 'false'],
   ['employee', "if (!s.deduction) add", "if (false) add"],
   ['employee', "old.slips.map(() => '')", 'old.slips.slice()'],
-  ['employee', "for (const path of shared) {", 'for (const path of []) {'],
+  ['dependencies', "'t4Slips.*.box14'", "'t4Slips.*.box16'"],
+  ['dependencies', "'t4Slips.*.box46'", "'t4Slips.*.box44'"],
+  ['dependencies', "'benefits.under19Exception':[...eligibility,", "'benefits.under19Exception':["],
+  ['entries', 'parseDollars(portion) > parseDollars(full)', 'false'],
+  ['estimate', "path === 'tuition.livedInSaskatchewanAtEndOf2024'", 'false'],
+  ['dependencies', "'medicalExpenses.attendantOrFacilityCare':['medicalExpenses.expenses',", "'medicalExpenses.attendantOrFacilityCare':["],
+  ['scope-dependencies', "interestFromPrivateDebtor:['birthYear',", 'interestFromPrivateDebtor:['],
+  ['scope-dependencies', "partnerTransferChildren:[...transfer,...children,", 'partnerTransferChildren:[...transfer,'],
+  ['scope-dependencies', "const interest = [...t5(...INTEREST_BOXES)", "const interest = [...t5('13','14','15')"],
+  ['scope-dependencies', "interestFromPrivateDebtor:['birthYear',...t5(...INTEREST_BOXES)", "interestFromPrivateDebtor:['birthYear',...t5('13','14','15')"],
+  ['scope-dependencies', "tuitionEligibilityUncertain:['birthYear',", "tuitionEligibilityUncertain:["],
+  ['dependencies', "if (!validYear(d.values.birthYear))", 'if (false)'],
+  ['scope-dependencies', "'exemptAmount','longTerm','sourceExempt','eligibleTax','taxConditions'", "'exemptAmount','longTerm','sourceExempt','taxConditions'"],
+  ['scope-dependencies', "rdspIncome:[...t4a('131'),...rsp('28'),", "rdspIncome:[...t4a('131'),"],
+  ['scope-dependencies', "...rsp('22','24','26','36','spousal')", "...rsp('22','24','36','spousal')"],
+  ['scope-dependencies', "cppPensionStarted:[...work,", 'cppPensionStarted:['],
+  ['dependencies', 'foreignIncomeConditions:foreign', 'foreignIncomeConditions:nothing'],
   ['scope', "slip('t3Slips', 'box21',", "slip('t3Slips', 'box18',"],
   ['scope', "year > 2025 - ADULT_AGE", "year >= 2025 - ADULT_AGE"],
   ['entries', "if (path.endsWith('.treatyExempt')) all.push", "if (false) all.push"],
   ['entries', "const stops = id !== 't4Slips' &&", 'const stops = false &&'],
   ['questions', 't5013ConditionsQuestion(s.t5013Slips)', 't5013ConditionsQuestion([])'],
+  ['scope', 'if (!keep.has(id)) delete draft.values', 'if (false) delete draft.values'],
+  ['entries', "if (code === 'C')", "if (false)"],
+  ['claims', 'if (v[key] === claimSignature(d,id))', 'if (true)'],
+  ['claims', 'c.optional && !v[c.path]', '!v[c.path]'],
+  ['claims', "String(outside === 'false')", "String(outside === 'true')"],
+  ['claims', "v['tuition.' + key] = '0'", "void 0"],
+  ['entries', '> BigInt(parseDollars(total))', '< 0n'],
+  ['entries', "path === 'medicalExpenses.forOthers' && answer === 'true'", 'false'],
+  ['claims', 'if (householdQuestions(person,', 'if (false && householdQuestions(person,'],
+  ['claims', "v['benefits.ccb'] = 'skip'", "v['benefits.ccb'] = 'yes'"],
+  ['claims', "if (v['benefits.skip'] === 'true')", "if (false)"],
 ];
 
 const index = process.env.BRIGHTTAX_MISTAKE;
@@ -64,7 +91,7 @@ export default {
       return code.replace(before, () => after);
     },
   }],
-  test: { include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
+  test: { isolate: false, maxWorkers: 1, include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
 };
 
 async function run(i) {
@@ -92,8 +119,10 @@ if (index === undefined) {
   const baseline = await run(-1);
   if (!baseline.success) throw Error('Fix the original tests first.');
   let caught = 0;
-  for (let start = 0; start < mistakes.length; start += 3) {
-    await Promise.all(mistakes.slice(start, start + 3).map(async ([file, before], offset) => {
+  // One Vitest worker per isolated source change.
+  const batch = 6;
+  for (let start = 0; start < mistakes.length; start += batch) {
+    await Promise.all(mistakes.slice(start, start + batch).map(async ([file, before], offset) => {
       const i = start + offset;
       const result = await run(i);
       if (result.numTotalTests !== (i === 0 ? 1 : baseline.numTotalTests)) throw Error('Changed test count');

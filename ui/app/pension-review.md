@@ -11,9 +11,9 @@ The screens display the live engine questions, including their exceptions.
 ## Papers and engine limits
 
 - [T4A(OAS)](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-oas-statement-old-security.html).
-  Use 18, 20, 21 and 22. Copy the sign. Box 19 is information. The CRA
+  Use 18, 20, 21, 22 and 23. Copy the sign. Box 19 is information. The CRA
   directs a resident outside Quebec to include box 23 on line 43700.
-  BrightTax stops on box 23. It also stops on negative 18, earlier years,
+  Keep 23 separate from 22. BrightTax stops on negative 18, earlier years,
   a missing amount or more than one valid slip.
 - [T4A(P)](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html).
   Copy 20 separately from the breakdown. Check 23 for a full year.
@@ -31,15 +31,15 @@ The screens display the live engine questions, including their exceptions.
   and part-time entries cover all slips together. The award and Last
   checks questions exclude unsupported awards even with a No.
 - [T4RIF](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rif/t4rif-fill-25e.pdf),
-  pages 1–2. Enter 16 as printed. It includes 24. Ignore 37. A positive
+  pages 1–2. Enter 16 as printed. It includes 24. Leave out direct transfers in 35 and
+  annuity purchases in 37. A positive
   22 at age 65 or older still stops because the guide and slip disagree.
   See [the conflicting instructions](../../docs/pensions-2025.md).
-  Bracketed deductions, death, deregistration and transfers need review.
+  Bracketed deductions, death, deregistration and other transfers need review.
 - [T4RSP](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rsp/t4rsp-fill-25e.pdf),
-  page 2, **box 37**. The slip says to leave an advanced life deferred
-  annuity purchase out of both income and deductions. The engine still
-  includes 37 in `OTHER_AMOUNTS` and stops. This is an engine follow-up.
-  The other stops include a deduction in 28, refunds, transfers, death
+  page 2. Leave out direct transfers after a relationship ended in 35
+  and advanced life deferred annuity purchases in 37. Do not deduct 37.
+  The stops include a deduction in 28, refunds, other transfers, death
   and tax-paid amounts. Ask the withdrawal conditions for the actual
   amounts in 16, 22, 25 and 27. See [RRSP income](../../docs/rrsp-income-2025.md).
 - [T4RSP box 28](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rsp/t4rsp-fill-25e.pdf#page=2)
@@ -56,7 +56,7 @@ The screens display the live engine questions, including their exceptions.
 
 ## What can change an answer
 
-This is the checklist for joining the shared dependency table. A trigger
+The shared [answer table](dependencies.ts) and [scope rows](scope-dependencies.ts) use these facts. A trigger
 only puts a question on the screen. Reopen an answer when the facts in
 its row change, including when an edit removes a trigger. In every row
 include the actual subject and question text. A list change includes
@@ -74,9 +74,9 @@ because an answer became hidden. Leave inactive amounts out of the estimate.
 | T4A 018 plan | This copy’s 018 and whether all, some or none came from the specified plans. Birth year changes the instruction about uncertainty. |
 | T4A other boxes | Presence and kind of extra codes, included amounts, whether 030 was already reported on 9605 and the decision to deduct 032. A box 135 claim affects Medical expenses alone. |
 | T4RIF or T4RSP spousal | Same copy and contributor, RRIF 26 or presence of 32, RRSP 24 or presence of 36, current partner status and whose plan supplied the money. |
-| T4RSP other amounts | That copy, boxes 18, 20, 34, 35, 37, 40 and whether 28 is in brackets. |
+| T4RSP other amounts | That copy, boxes 18, 20, 34, 40 and whether 28 is in brackets. |
 | T4RSP withdrawal conditions | That slip's 16, 22, 25 and 27, death payment, unused contribution refund, HBP and LLP eligibility and participation. Recheck every LLP copy if any box 25 or participating slip changes. |
-| Pension because a partner died | Who died, relationship and why the payment was made. Check the source of T4A 016, 018, 024, RRIF 16, 22, 24 and RRSP 16, and death indicators on T4RSP 18, 34, 40 and T4RIF 18, 30, 36. CPP survivor benefits and changes to withholding do not count. Ask once on the first active paper in page order. |
+| Pension because a partner died | Who died, relationship and why the payment was made. Check the source of T4A 016, 018, 024, RRIF 16, 22, 24 and RRSP 16, and death indicators on T4RSP 18, 34, 40 and T4RIF 18, 30, 36. CPP survivor benefits and changes to withholding do not count. Ask once on the last applicable slip page, after entering all these amounts. |
 | CPP all year | T4A(P) retirement benefit 14 and period in 23, including start or recovery. |
 | CPP status and month | Work subject to CPP (T4 14, 26, 16, 16A and exemption 28), eligible months, birth year/month, retirement and disability (T4A(P) 14, 16), full year, earlier election, change of employer after a self-employment election, any Schedule 8 election or revocation and whether and when CPT30 was given to the employer. A status change reopens the month. |
 | Award choice | All T4A 105 awards, program and enrolment, disability or impairment status. |
@@ -89,16 +89,18 @@ expressly require work. With no work on the confirmed list, a T4A(P) alone
 cannot satisfy either condition. A 75-year-old with OAS, CPP, an employer
 pension and RRIF answers the first two checks on the slips. The next two
 are in Last checks. A manually selected CPP election with no work needs a
-correction in Your slips. Only the engine's eligible workers see the
-election page. Other workers who select it still get the missing-details
+correction in Your slips. The engine's `needsCppElection` decides whether to show
+the election page. A blank T4 box 26 differs from printed zero. Check
+every T4 including deductions in boxes 16 and 16A. See the
+[engine review](../../docs/seniors-2025.md). Other workers who select it still get the missing-details
 question.
 
 | Engine id | Facts that can change the answer |
 | --- | --- |
-| oldAgeSecurity | Missing slip or unentered OAS, supplement, repayment or withholding, Quebec tax in 23 or an earlier-year payment. |
+| oldAgeSecurity | Missing slip or unentered OAS, supplement, repayment or withholding, including a missing 23, or an earlier-year payment. |
 | cppBenefits | Missing slip or unentered CPP, repayment or withholding, QPP, child or death benefit (17, 18) or earlier-year payment. |
 | pensionIncome | Missing slip or income, unentered tax, negative amount, plan type, IRA conversion, payment transfer and destination, death and relationship, past-service deduction. A correction from one positive reported withholding to another leaves this answer alone. |
-| rrifExceptions | RRIF copies, 18, 20, bracketed 22, 30, 35, 36. A 37 alone is ignored. |
+| rrifExceptions | RRIF copies, 18, 20, bracketed 22, 30 and 36. Leave out 35 and 37. |
 | cppPensionStarted | Employment or self-employment, T4 14 and 26, retirement pension 14, start or full-year status including a January start. |
 | cppDisabilityPension | Same work facts, CPP disability 16 or a QPP disability month. |
 | cpt30ElectionOrRevocation | Work, eligible months, birth month/year, T4 CPP exemption, CPP retirement, status and month entered, an earlier election and missing Schedule 8 changes. |
@@ -153,7 +155,7 @@ The estimate waits for that decision.
 
 These are the facts behind each answer. A question appearing or disappearing
 is a separate matter. Keep other pensions independent, except for the
-country and U.S. history checks below. The table is awaiting integration.
+country and U.S. history checks below. The shared answer table covers these rows.
 
 | Answer or tick | Facts to check again |
 | --- | --- |

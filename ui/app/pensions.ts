@@ -1,7 +1,7 @@
 // 2025 Canadian pension slips. The printed labels and exceptions are indexed in REPORT.md.
-import { parseDollars } from '../../engine/money';
+import { parseDollars, ZERO } from '../../engine/money';
 import { dollars } from './entries';
-import { canElectCpp, hasPay, CPP_ELECTION_QUESTION } from '../../engine/input/sections/seniors';
+import { needsCppElection, CPP_ELECTION_QUESTION } from '../../engine/input/sections/seniors';
 import { SPOUSAL_PLAN_QUESTIONS } from '../../engine/input/sections/spousalPlan';
 import { AWARD_CONDITIONS, BOX018_QUESTION, OTHER_BOXES } from '../../engine/input/sections/t4a';
 import { OTHER_AMOUNTS, WITHDRAWAL_CONDITIONS } from '../../engine/input/sections/t4rsp';
@@ -16,7 +16,8 @@ export const pensionSteps = {
 };
 export type PensionStep = keyof typeof pensionSteps;
 export const isPension = (id: string): id is PensionStep => Object.hasOwn(pensionSteps, id);
-export const lists = ['t4aSlips','t4rifSlips','t4rspSlips'] as const;
+// Ask the shared death question once, after the final relevant slip.
+const lists = ['t4rspSlips','t4rifSlips','t4aSlips'] as const;
 export type PensionList = typeof lists[number];
 export const isPensionRows = (id: string): id is PensionList | 'foreignPensions' => id === 'foreignPensions' || isPensionList(id);
 export const isPensionList = (id: string): id is PensionList => lists.some(key => key === id);
@@ -27,9 +28,9 @@ export const papers: Record<Paper, {
 }> = {
   t4aOas: {
     common: { box18: 'Taxable pension paid', box22: 'Income tax deducted', box21: 'Net supplements paid' },
-    more: { box20: 'Overpayment recovered' },
-    stops: '23 Quebec income tax deducted',
-    help: 'Copy box 18, even if box 19 is different. Leave out boxes 12, 13 and 19. Copy any minus sign. Report Quebec tax below.',
+    more: { box20: 'Overpayment recovered', box23: 'Quebec income tax deducted' },
+    stops: 'Check for a payment for an earlier year or an amount you could not enter.',
+    help: 'Copy box 18, even if box 19 is different. Leave out boxes 12, 13 and 19. Copy any minus sign. Keep Quebec income tax in box 23 separate from box 22.',
   },
   t4aP: {
     common: { box20: 'Taxable CPP benefits', box14: 'Retirement benefit', box22: 'Income tax deducted' },
@@ -50,14 +51,14 @@ export const papers: Record<Paper, {
   t4rifSlips: {
     common: { box16: 'Taxable amounts', box28: 'Income tax deducted' },
     more: { box22: 'Other income or deductions', box24: 'Excess amount' },
-    stops: '18 Deceased · 20 Deregistration · 22 in brackets (deduction) · 30 Date of death · 35 Transfers on breakdown of marriage or common-law partnership · 36 Tax-paid amount',
-    help: 'Copy box 16 as printed. It already includes box 24. Leave out box 37 and all identifying numbers. Report any exceptions in Last checks.',
+    stops: '18 Deceased · 20 Deregistration · 22 in brackets (deduction) · 30 Date of death · 36 Tax-paid amount',
+    help: 'Copy box 16 as printed. It already includes box 24. Leave out all identifying numbers. Report any exceptions in Last checks.',
   },
   t4rspSlips: {
     common: { box22: 'Withdrawal and commutation payments', box30: 'Income tax deducted', box16: 'Annuity payments' },
     more: { box25: 'LLP withdrawal', box26: 'Amounts deemed received on deregistration',
       box27: 'HBP withdrawal', box28: 'Other income or deductions' },
-    stops: '18 Refund of premiums · 20 Refund of unused contributions · 28 in brackets (deduction) · 34 Amounts deemed received on death · 35 Transfers on breakdown of marriage or common-law partnership · 37 Advanced Life Deferred Annuity purchase · 40 Tax-paid amount',
+    stops: '18 Refund of premiums · 20 Refund of unused contributions · 28 in brackets (deduction) · 34 Amounts deemed received on death · 40 Tax-paid amount',
     help: 'Leave out all identifying numbers. For box 28, copy income only. Check the other amounts below.',
   },
 };
@@ -119,21 +120,25 @@ export function awards(d: Draft) {
 export function election(d: Draft) {
   if (!d.selected.includes('t4aP') || !d.selected.includes('t4Slips')) return false;
   const v = d.values;
-  // Read only the fields used by these two predicates. An unfinished
-  // amount cannot make an earlier answer applicable.
+  // As in the T4 reader, blank CPP deductions count as zero. A blank
+  // pensionable earnings box stays distinct from a printed zero.
   const money = (key: string) => {
     const amount = dollars(v[key] ?? '');
     return amount ? parseDollars(amount) : null;
   };
-  const fields: {
-    birthYear: number; t4aP: Pick<NonNullable<TaxInput['t4aP']>,'box14'> | null;
-    t4Slips: readonly { box14: ReturnType<typeof money>; box26: ReturnType<typeof money> }[];
-  } = { birthYear: Number(v.birthYear), t4aP: { box14: money('t4aP.box14') },
-    t4Slips: Array.from({ length: d.counts.t4Slips ?? 0 }, (_, i) => ({
-      box14: money('t4Slips.' + i + '.box14'), box26: money('t4Slips.' + i + '.box26'),
-    })) };
-  const input = fields as TaxInput;
-  return canElectCpp(input) && hasPay(input) && !present(v['t4aP.box16']);
+  const input: Pick<TaxInput,'birthYear'|'t5013Slips'|'selfEmployment'|'farming'> & {
+    t4aP: Pick<NonNullable<TaxInput['t4aP']>,'box14'|'box16'>;
+    t4Slips: readonly Pick<TaxInput['t4Slips'][number],'box14'|'box16'|'box16A'|'box26'>[];
+  } = {
+    birthYear: Number(v.birthYear), t4aP: { box14: money('t4aP.box14'), box16: money('t4aP.box16') },
+    t5013Slips: [], selfEmployment: null, farming: null,
+    t4Slips: Array.from({ length: d.counts.t4Slips ?? 0 }, (_, i) => {
+      const at = 't4Slips.' + i + '.';
+      return { box14: money(at + 'box14') ?? ZERO, box26: money(at + 'box26'),
+        box16: money(at + 'box16') ?? ZERO, box16A: money(at + 'box16A') ?? ZERO };
+    }),
+  };
+  return needsCppElection(input as TaxInput);
 }
 
 export function pensionDraft(d: Draft): Draft {
@@ -149,7 +154,7 @@ export function pensionDraft(d: Draft): Draft {
   return { ...d, selected };
 }
 
-export const deathOwner = (d: Draft) => lists.find(id => d.selected.includes(id));
+export const deathOwner = ({selected}: {selected:readonly string[]}) => lists.find(id => selected.includes(id));
 export function paperSignature(id: Paper) {
   return JSON.stringify([papers[id], copied,
     id === 't4aSlips' && [business, otherCodes, OTHER_BOXES, BOX018_QUESTION],

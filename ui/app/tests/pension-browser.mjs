@@ -27,7 +27,10 @@ export async function enterPensions(page,input,{ field,radio,go,next,type,fit,se
       }
       for (const [i,pension] of input[id].entries()) {
         const path = id + '.' + i + '.sourceExempt';
-        if (pension.sourceExempt != null && !await page.locator('[name="' + path + '"]:checked').count()) await radio(path,pension.sourceExempt);
+        if (pension.country === 'GBR' && input.foreignPensions.length === 3 && !pension.taxPaid) {
+          // app-pensions 04 has no U.K. tax or credit country.
+          assert.equal(await field(path).count(),0);
+        } else if (pension.sourceExempt != null && !await page.locator('[name="' + path + '"]:checked').count()) await radio(path,pension.sourceExempt);
       }
       for (const q of await page.locator('#pension-investments input[value=false]').all()) {
         const path = await q.getAttribute('name');
@@ -40,6 +43,10 @@ export async function enterPensions(page,input,{ field,radio,go,next,type,fit,se
       continue;
     }
     const list = Array.isArray(input[id]);
+    if (id === 't4rifSlips' || id === 't4rspSlips') {
+      assert.match(await page.locator('form').innerText(), /Leave out box 35.*Leave out the annuity purchase in box 37/);
+      assert.doesNotMatch(await page.locator('#row-0 > details.boxes:last-of-type > summary').innerText(), /35|37/);
+    }
     for (const [i, slip] of (list ? input[id] : [input[id]]).entries()) {
       if (i) await go('add');
       const at = id + '.' + (list ? i + '.' : '');
@@ -59,9 +66,9 @@ export async function enterPensions(page,input,{ field,radio,go,next,type,fit,se
       }
       await activate(field(at + 'reviewed'));
     }
-    if (!list) await activate(field(id + '.single'));
     assert.equal(await field(id + '.marked').count(),3);
     await radio(id + '.marked');
+    if (!list) await activate(field(id + '.single'));
     await activate(field(id + '.latest'));
     if (!list) await radio(id === 't4aOas' ? 'questions.oldAgeSecurity' : 'questions.cppBenefits');
     if (await field('pensionFromSpouseDeath').count()) await radio('pensionFromSpouseDeath');

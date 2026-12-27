@@ -84,11 +84,11 @@ export const INCOME_QUESTIONS = {
     code: 'OLD_AGE_SECURITY', cra: 'T1 lines 11300, 14600 and 43700', lines: [],
     ask: [
       'Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.',
+      'Enter Quebec income tax deducted in T4A(OAS) box 23 separately from box 22. Both count on line 43700.',
       '- You have an OAS benefit, supplement, repayment or tax deduction you could not enter, including a missing slip.',
-      '- Your T4A(OAS) shows Quebec income tax in box 23.',
       '- You received a payment for an earlier year.',
     ].join('\n'),
-    message: 'Missing OAS details, Quebec tax in box 23 and payments for earlier years need a separate review.',
+    message: 'Missing OAS details and payments for earlier years need a separate review.',
   },
   cppBenefits: {
     code: 'CPP_BENEFITS', cra: 'T1 lines 11400 and 11410', lines: [],
@@ -118,12 +118,12 @@ export const INCOME_QUESTIONS = {
     code: 'RRIF_EXCEPTIONS', cra: 'T4RIF, page 2 and Form T2205', lines: [],
     ask: [
       'Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.',
-      'Ignore box 37. The slip says to leave this annuity purchase out of income and deductions.',
-      '- There is an amount in box 18, 20, 35 or 36, or a date in box 30.',
+      'Leave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.',
+      '- There is an amount in box 18, 20 or 36, or a date in box 30.',
       'Mark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.',
       '- Box 22 shows a deduction in brackets.',
     ].join('\n'),
-    message: 'These RRIF details need a separate review for death, deregistration, transfers or deductions.',
+    message: 'These RRIF details need a separate review for death, deregistration or deductions.',
   },
   universalChildCareBenefit: {
     code: 'UCCB', cra: 'T1 lines 11700, 11701 and 21300',

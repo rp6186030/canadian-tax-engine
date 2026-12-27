@@ -5,6 +5,7 @@ import { calculationDraft, checks, choose, employeeResult, followUps, fresh, iss
 import { FOREIGN_PENSION_QUESTIONS } from '../../../engine/input/sections/foreignPensions';
 import { earlierAmounts, foreign, foreignRow, pensionPoints } from '../foreignPensions';
 import { controls, finish, toEntries } from '../entries';
+import { beforeEdit, invalidateAnswers } from '../dependencies';
 import { estimate } from '../estimate';
 import { fieldAt } from '../fields';
 import { isPaper, isPensionList, latestCopy, paperSignature, pensionControls, pensionSteps, prefixes, rolloverBoxes, singleCopy } from '../pensions';
@@ -42,12 +43,6 @@ function typed(file: string) {
         s.slips[id][i] = signature(id);
       });
     }
-    if (id === 'foreignPensions') {
-      choose(s,id,true);
-      resize(s,(item as object[]).length,id);
-      enter(id + '.',item);
-      for (const path of Object.keys(v)) if (path.startsWith(id + '.') && path.endsWith('Conditions')) delete v[path];
-    }
     if (isPaper(id)) {
       choose(s,id,true);
       if (isPensionList(id)) resize(s,(item as object[]).length,id);
@@ -65,6 +60,13 @@ function typed(file: string) {
       v[id + '.marked'] = 'false';
       if (isPensionList(id)) v.pensionFromSpouseDeath = 'false';
     }
+  }
+  const pensions = input.foreignPensions as object[];
+  if (pensions.length) {
+    choose(s,foreign,true);
+    resize(s,pensions.length,foreign);
+    enter(foreign + '.',pensions);
+    for (const path of Object.keys(v)) if (path.startsWith(foreign + '.') && path.endsWith('Conditions')) delete v[path];
   }
   if (input.rrsp) {
     choose(s,'rrsp',true);
@@ -102,7 +104,18 @@ test.each(returns)('%s through the pension pages preserves every parsed entry', 
   expect(d).toBeDefined();
   const raw = toEntries(d!);
   if (raw.kind !== 'ready') throw Error(JSON.stringify(raw.problems));
-  const direct = checkInput(reference(file));
+  const referenceInput = reference(file);
+  if (file.startsWith('app-pensions/04')) {
+    // The paper example gives two extra facts. Without U.K. tax and
+    // investment withholding the engine asks neither of these questions.
+    // Compare all active inputs, then the full untouched example below.
+    expect(has(s,'foreignPensions.2.sourceExempt')).toBe(false);
+    expect(controls(d!).some(c=>c.path === 'foreignTaxConditions')).toBe(false);
+    const source = referenceInput as Record<string,unknown>;
+    delete (source.foreignPensions as Record<string,unknown>[])[2]!.sourceExempt;
+    source.foreignTaxConditions = null;
+  }
+  const direct = checkInput(referenceInput);
   expect(direct.status).toBe('supported');
   expect(checkInput(raw.entries)).toStrictEqual(direct);
   const {draft,form} = fixture(file);
@@ -220,14 +233,14 @@ test.each([
   expect(employeeResult(s)).toBeUndefined();
 });
 
-test('only the first selected pension page in page order asks about a death', () => {
+test('only the last selected pension page in page order asks about a death', () => {
   const s = byName('pensions/03');
   s.draft.values.pensionFromSpouseDeath = 'true';
   expect(employeeResult(s)).toMatchObject({status:'unsupported',reasons:[{page:'t4rifSlips',box:'pensionFromSpouseDeath'}]});
   choose(s,'t4aSlips',true);
   delete s.draft.values.pensionFromSpouseDeath;
-  expect(issues(s,'t4aSlips').map(p => p.field)).toContain('pensionFromSpouseDeath');
-  expect(issues(s,'t4rifSlips').map(p => p.field)).not.toContain('pensionFromSpouseDeath');
+  expect(issues(s,'t4aSlips').map(p => p.field)).not.toContain('pensionFromSpouseDeath');
+  expect(issues(s,'t4rifSlips').map(p => p.field)).toContain('pensionFromSpouseDeath');
 });
 
 test('unknown CPP details give an editable stop and never supply an election', () => {
@@ -386,6 +399,8 @@ test('identical separate slips require the copy check even with no amendments', 
   v['t4aSlips.marked'] = 'false';
   expect(issues(s,'t4aSlips').map(p => p.field)).toContain('t4aSlips.latest');
   expect(employeeResult(s)).toBeUndefined();
+  expect(v.pensionFromSpouseDeath).toBeUndefined();
+  v.pensionFromSpouseDeath = 'false';
   v['t4aSlips.latest'] = latestCopy;
   expect(issues(s,'t4aSlips')).toEqual([]);
   for (const group of checks(s).flat()) answerNone(s.draft,group.ids);
@@ -434,4 +449,92 @@ test('selecting CPP election never opens a placeholder page', () => {
   worker.draft.values['t4aP.box14'] = '0.00';
   expect(order(worker)).not.toContain('cppElection');
   expect(checks(worker).flat().some(g => g.ids.includes('cpt30ElectionOrRevocation'))).toBe(true);
+});
+
+test('CPP follows the engine for blank pay, explicit zero, deductions and multiple T4s', () => {
+  const s = byName('seniors/07'), v = s.draft.values;
+  Object.assign(v,{'t4Slips.0.box14':'48000','t4Slips.0.box26':'0.00','t4Slips.0.box16':'','t4Slips.0.box16A':'0.00'});
+  expect(order(s)).not.toContain('cppElection');
+  for (const [box,amount] of [['box26',''],['box26','0.01'],['box16','0.01'],['box16A','0.01']] as const) {
+    v['t4Slips.0.'+box] = amount;
+    expect(order(s)).toContain('cppElection');
+    v['t4Slips.0.'+box] = '0.00';
+  }
+  resize(s,2);
+  v['t4Slips.1.box26'] = '300';
+  expect(order(s)).toContain('cppElection');
+  v['t4aP.box16'] = '0.01';
+  expect(order(s)).not.toContain('cppElection');
+});
+
+test('OAS 23 is separate from 22 and the two direct transfers have no input', () => {
+  const s = byName('app-pensions/01');
+  s.draft.values['t4aOas.box23'] = '12.34';
+  const raw = toEntries(calculationDraft(s)!);
+  expect(raw.kind === 'ready' && raw.entries.t4aOas).toMatchObject({box22:'1217.44',box23:'12.34'});
+  for (const id of ['t4rifSlips','t4rspSlips'] as const) {
+    choose(s,id,true);
+    expect(pensionControls(s.draft,id).some(c=>/box(35|37)$/.test(c.path))).toBe(false);
+  }
+});
+
+test('the US credit can disappear without erasing a different pension, investment checks or typed tax', () => {
+  const s = byName('app-pensions/04'), d = s.draft;
+  const at = foreignRow(0), other = foreignRow(1);
+  const treaty = 't5Slips.0.treatyExempt';
+  const original = structuredClone(d.ticks[other+'taxConditions']);
+  const investment = structuredClone(d.ticks.foreignIncomeConditions);
+  expect(d.values[treaty]).toBe('true');
+  const before = beforeEdit(s);
+  d.values[at+'taxPaid'] = '2800';
+  const cleared = invalidateAnswers(s,at+'taxPaid',false,before);
+  expect(cleared.has(at+'meetsConditions-2')).toBe(true);
+  expect(Object.keys(d.ticks[at+'meetsConditions']!)).toHaveLength(4);
+  expect(d.ticks[at+'taxConditions']).toBeUndefined();
+  expect(d.values[at+'sourceExempt']).toBeUndefined();
+  expect(d.values[at+'eligibleTax']).toBe('2790.27');
+  expect(d.values[treaty]).toBeUndefined();
+  expect(d.ticks[other+'taxConditions']).toEqual(original);
+  expect(d.ticks.foreignIncomeConditions).toEqual(investment);
+  expect(employeeResult(s)).toBeUndefined();
+  confirm(s,at+'meetsConditions');
+  d.values[at+'sourceExempt'] = 'false';
+  confirm(s,at+'taxConditions');
+  expect(has(s,treaty)).toBe(true);
+  expect(issues(s,foreign).map(p=>p.field)).toContain(treaty);
+});
+
+test('an untaxed pension loses its treaty answer only when its country loses the confirmed credit', () => {
+  const s = byName('foreign-pension-tax/01'), d = s.draft;
+  const at = foreignRow(1);
+  resize(s,2,foreign);
+  Object.assign(d.values,{[at+'country']:'USA',[at+'kind']:'other',[at+'amount']:'750.00',[at+'exemptAmount']:'0.00'});
+  confirm(s,at+'meetsConditions');
+  expect(has(s,at+'sourceExempt')).toBe(true);
+  d.values[at+'sourceExempt'] = 'false';
+  const before = beforeEdit(s);
+  d.values[foreignRow(0)+'eligibleTax'] = '0.00';
+  invalidateAnswers(s,foreignRow(0)+'eligibleTax',false,before);
+  expect(d.values[at+'sourceExempt']).toBeUndefined();
+  expect(d.values[at+'exemptAmount']).toBe('0.00');
+  confirm(s,foreignRow(0)+'taxConditions');
+  expect(has(s,at+'sourceExempt')).toBe(false);
+});
+
+test('US history follows the set of Social Security pensions and stays during unrelated country entry', () => {
+  const s = byName('foreign-pension/01'), d = s.draft;
+  const history = foreignRow(0)+'longTerm', at = foreignRow(1);
+  const answer = d.values[history];
+  expect(answer).toBeDefined();
+  resize(s,2,foreign);
+  const edit = (key:string,value:string) => {
+    const previous = beforeEdit(s);
+    d.values[at+key] = value;
+    invalidateAnswers(s,at+key,false,previous);
+  };
+  for (const value of ['G','GB','GBR']) edit('country',value);
+  edit('kind','socialSecurity');
+  expect(d.values[history]).toBe(answer);
+  edit('country','USA');
+  expect(d.values[history]).toBeUndefined();
 });
