@@ -139,6 +139,32 @@ export const dependencies: Record<string, readonly string[]> = {
   'partner.hasRdsp':relationship, 'partner.claimPartnerAmount':[...relationship,'partner.netIncome'],
   'partner.caregiver':[...relationship,'partner.netIncome','partner.claimPartnerAmount'],
   'partner.meetsConditions':[...relationship,'partner.claimPartnerAmount','partner.caregiver','partner.netIncome'],
+  'dependentChildren.#.disability.caregiverAmount':['dependentChildren.selected','dependentChildren.#.disabilityClaim'],
+  'dependentChildren.#.transferClaim':['dependentChildren.selected','dependentChildren.#.disabilityClaim'],
+  'dependentChildren.#.disability.transfer.line98':nothing,'dependentChildren.#.disability.transfer.saskatchewanRow35':nothing,
+  'dependentChildren.#.disability.transfer.taxableIncome':nothing,'dependentChildren.#.disability.transfer.careExpenses':nothing,
+  'dependentChildren.#.careShare':nothing,
+  'dependentChildren.#.careChecked':['dependentChildren.#.careShare','dependentChildren.selected','childCare.selected','dependentChildren.#.transferClaim','dependentChildren.#.disabilityClaim',
+    'dependentChildren.#.disability.transfer.careExpenses','dependentChildren.#.careGroup','comparison.21400'],
+  'dependentChildren.#.disability.meetsConditions':['childCare.removed','dependentChildren.selected','dependentChildren.#.disabilityClaim','dependentChildren.#.transferClaim','dependentChildren.#.disability.caregiverAmount',
+    'dependentChildren.#.disability.transfer.careExpenses','dependentChildren.#.disability.transfer.line98','dependentChildren.#.disability.transfer.saskatchewanRow35','dependentChildren.#.disability.transfer.taxableIncome',
+    'dependentChildren.#.claim','dependentChildren.#.netIncome',...relationship,
+    'partnerTransfers.claim','partnerTransfers.use.childCaregiver','partnerTransfers.federal.childCaregiver','supportPayments.*','medicalExpenses.attendantOrFacilityCare'],
+  'otherDependants.#.adultClaim':nothing,'otherDependants.#.tuitionClaim':nothing,'otherDependants.#.medicalClaim':nothing,
+  'otherDependants.#.eligibleClaim':['otherDependants.#.adultClaim',...relationship,'otherDependants.#.care.netIncome'],
+  'otherDependants.#.transferClaim':['otherDependants.#.adultClaim'],
+  'otherDependants.#.care.netIncome':nothing,'otherDependants.#.care.transfer.line98':nothing,
+  'otherDependants.#.care.transfer.taxableIncome':nothing,'otherDependants.#.care.transfer.saskatchewanRow35':nothing,
+  'otherDependants.#.medicalExpenses':nothing,'otherDependants.#.line109':nothing,'otherDependants.#.tuitionTransferred':nothing,
+  'otherDependants.#.care.eligibleDependant.caregiver':['otherDependants.#.adultClaim','otherDependants.#.eligibleClaim','otherDependants.#.care.netIncome',...relationship],
+  'otherDependants.#.care.federalCaregiver':['otherDependants.#.adultClaim','otherDependants.#.eligibleClaim','otherDependants.#.care.netIncome',...relationship],
+  'otherDependants.#.care.saskatchewanAmount':['otherDependants.#.adultClaim','otherDependants.#.eligibleClaim','otherDependants.#.care.netIncome',...relationship],
+  'otherDependants.#.care.eligibleDependant.meetsConditions':['otherDependants.selected','otherDependants.#.adultClaim','otherDependants.#.eligibleClaim',
+    'otherDependants.#.care.eligibleDependant.caregiver','otherDependants.#.care.netIncome','otherDependants.#.care.saskatchewanAmount',...relationship,'supportPayments.*','dependentChildren.*.claim'],
+  'otherDependants.#.care.meetsConditions':['otherDependants.selected','otherDependants.#.care.*','otherDependants.#.transferClaim','otherDependants.#.adultClaim',
+    'otherDependants.#.eligibleClaim','otherDependants.#.medicalClaim','otherDependants.#.medicalExpenses',...relationship,'supportPayments.*'],
+  otherDependantsConditions:['otherDependants.selected','otherDependants.count','otherDependants.*.medicalClaim','otherDependants.*.medicalExpenses',
+    'otherDependants.*.line109','otherDependants.*.tuitionClaim','otherDependants.*.tuitionTransferred',...relationship,'medicalExpenses.expenses','medicalExpenses.selected'],
   'dependentChildren.#.nickname':nothing,'dependentChildren.#.netIncome':nothing,
   'dependentChildren.#.claim':[...relationship,'dependentChildren.selected','dependentChildren.#.netIncome'],
   'dependentChildren.#.disabilityClaim':['dependentChildren.selected'],
@@ -187,7 +213,7 @@ for (const id of ['t4aOas','t4aP','t4aSlips','t4rifSlips','t4rspSlips']) {
 
 for (const id of ids) dependencies['questions.'+id] = scopeSources[id];
 export function beforeEdit(s:Employee) {
-  return {countries: creditSources(s),year:s.draft.values.birthYear, values:{...s.draft.values}, active:applicableChecks(s.draft,s.chosen)};
+  return {selected:[...s.draft.selected], countries: creditSources(s),year:s.draft.values.birthYear, values:{...s.draft.values}, active:applicableChecks(s.draft,s.chosen)};
 }
 
 // An incomplete year cannot reach Review. Compare the next complete edit
@@ -280,7 +306,7 @@ function treatyFacts(values:Record<string,string>, key:string, countries:ReturnT
   return JSON.stringify([id,facts,countries.has(facts[0] ?? '')]);
 }
 
-export function invalidateAnswers(s: Employee, change: string, replace = false, before?: ReturnType<typeof beforeEdit>) {
+export function invalidateAnswers(s: Employee, change: string, replace = false, before?: ReturnType<typeof beforeEdit>, removedRow?:number) {
   const d = s.draft;
   const cleared = new Set<string>();
   if (change === 'birthYear' && before) {
@@ -293,11 +319,28 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
     if (before.year === d.values.birthYear) return cleared;
   }
   const after = before && applicableChecks(d,s.chosen);
+  // A source can leave the return without the person editing its box.
+  // Match the former paths against other pages, before a sibling moves
+  // into that position. A surviving row keeps its own answers.
+  const topic=change.split('.')[0]!;
+  const removed=change.endsWith('.selected') && before?.selected.some(id=>id===topic) && !d.selected.some(id=>id===topic);
+  const prefix=removed ? topic : removedRow!==undefined ? change.slice(0,-6)+'.'+removedRow : undefined;
+  const gone=prefix && before ? Object.keys(before.values).filter(k=>k===prefix || k.startsWith(prefix+'.')) : [];
+  const affected=new Set<string>();
+  if (removed && topic==='childCare' && before) {
+    for (let i=0;i<(d.counts.dependentChildren ?? 0);i++) {
+      const at='dependentChildren.'+i+'.';
+      const total=d.subjects[at+'careChecked'] ?? before.values['childCare.expenses'];
+      if (before.values[at+'careGroup']!=='outside' && before.values[at+'disability.transfer.careExpenses']!==undefined &&
+          /[1-9]/.test(total ?? '')) affected.add(at);
+    }
+  }
   function clear(path: string, page: Page) {
     cleared.add(path);
     delete d.values[path];
     delete d.ticks[path];
-    delete d.subjects[path];
+    if (!(path.endsWith('.careChecked') && !d.selected.includes('childCare') && d.subjects[path]==='removed'))
+      delete d.subjects[path];
     delete d.finished[page];
     if (page === 'scope') s.checked = '';
   }
@@ -312,6 +355,18 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       const id = path.slice('questions.'.length);
       const visibilityChanged = path.startsWith('questions.') && before && before.active.has(id) !== after!.has(id);
       if (!visibilityChanged) {
+        // The first explicit exclusion confirms the same condition
+        // already reviewed for this child's disability transfer.
+        // With T778, the later care page reviews this figure separately.
+        if (path.endsWith('.disability.meetsConditions') && change.endsWith('.transfer.careExpenses') && d.selected.includes('childCare')) continue;
+        if (path.endsWith('.disability.meetsConditions') && change==='medicalExpenses.attendantOrFacilityCare' &&
+            before && before.values['medicalExpenses.attendantOrFacilityCare']===undefined && d.values[change]==='false') continue;
+        // Declining all transfers can hide an earlier 30500 amount.
+        // A first answer with no caregiver transfer cannot remove one.
+        if (path.endsWith('.disability.meetsConditions') && change==='partnerTransfers.claim' && before &&
+            before.values['partnerTransfers.use.childCaregiver']!=='true') continue;
+        if (path==='questions.otherIncome' && change==='supportPayments.direction' && before &&
+            (before.values[change]==='paid')===(d.values[change]==='paid')) continue;
         // Schedule 6's study limit does not apply with an eligible dependant.
         if (path==='canadaWorkersBenefit.meetsConditions' && change==='childCare.study.fullTimeWeeks' &&
             d.values['canadaWorkersBenefit.hasEligibleDependant']==='true') continue;
@@ -320,7 +375,15 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
             incomes.some(src=>matches(src,change)) && !(path==='childCare.meetsConditions' &&
               careEarnings.some(src=>matches(src,change)))) continue;
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;
-        if (!sources.some(src => matches(src.includes('#') ? src.replace('#',String(i)) : src,change))) continue;
+        if (!sources.some(src => {
+          if (src==='childCare.removed' && affected.has('dependentChildren.'+i+'.')) return true;
+          const rule=src.includes('#') ? src.replace('#',String(i)) : src;
+          // A removed child affects the household claim only if marked.
+          // changeChild sends markedRemoved for that case.
+          if (removedRow!==undefined && sources.includes('dependentChildren.markedRemoved') &&
+              (rule==='dependentChildren.*.included' || rule==='dependentChildren.*.claim')) return false;
+          return matches(rule,change) || owner!==topic && gone.some(k=>matches(rule,k));
+        })) continue;
         if (before && path.endsWith('.treatyExempt')) {
           const [slip,row,key] = change.split('.');
           const at = slip + '.' + row + '.';
@@ -412,10 +475,11 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         // A treaty answer on the pension page is not an amendment to
         // the investment slip. Keep that earlier page complete.
         if (change.endsWith('.treatyExempt') && (sources === income || path === 't3Conditions' || path.endsWith('.latest'))) continue;
-        clear(path,pageFor(path,d.selected) as Page);
+        if (path in d.values || path in d.ticks || path in d.subjects) clear(path,pageFor(path,d.selected) as Page);
       }
     }
   }
+  for (const at of affected) d.subjects[at+'careChecked']='removed';
   if (/^(foreignPensions|t3Slips|t5Slips)\./.test(change)) {
     const countries = creditSources(s);
     for (const key of Object.keys(d.values)) {

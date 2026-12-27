@@ -1,3 +1,4 @@
+import { dependantFields, projectDependants } from './dependants';
 import { INVESTMENT_EXPENSES_QUESTION } from '../../engine/input/sections/investmentExpenses';
 import { INSTALMENTS_QUESTION } from '../../engine/input/sections/taxInstalments';
 import { supportFields, careFields, workerFields, projectWorkers, projectCare } from './working-family';
@@ -16,7 +17,7 @@ export const claims = {
   partner: 'Your partner', dependentChildren: 'Dependent children', partnerTransfers: 'Transfers from your partner',
   supportPayments:'Support payments', childCare:'Child care · Form T778',
   ...savings, investmentExpenses: 'Investment expenses',
-  donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', tuition: 'Tuition and Canada training credit',
+  donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', otherDependants:'Other dependants', tuition: 'Tuition and Canada training credit',
   studentLoanInterest: 'Student loan interest', canadaWorkersBenefit:'Canada workers benefit · Schedule 6 and RC210', taxInstalments: 'Tax instalments for 2025', benefits: 'Child and groceries benefits',
 };
 export type Claim = keyof typeof claims;
@@ -106,6 +107,7 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
       { ...box('transferredOut', 'Federal amount signed over · back of T2202 Certificate 2 or equivalent', fees.transferredOut), derived: v['tuition.transfer'] !== 'true' },
       confirm,
     ];
+    case 'otherDependants': return dependantFields(d);
     case 'childCare': return careFields(d);
     case 'supportPayments': return supportFields(d);
     case 'canadaWorkersBenefit': return workerFields(d);
@@ -129,6 +131,7 @@ export function claimSignature(d: Draft, id: Claim) {
 export function projectClaims(d: Draft) {
   const v = d.values;
   for (const id of d.selected) if (isClaim(id)) {
+    if (id==='otherDependants' || id==='dependentChildren') projectDependants(d,id);
     if (id === 'dependentChildren' && coupled(d)) for (let i=0; i<(d.counts.dependentChildren ?? 0); i++) {
       const path = 'dependentChildren.'+i+'.claim';
       const claim = childChoice(d,i);

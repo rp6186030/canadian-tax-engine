@@ -1,3 +1,4 @@
+import { childDisability } from './dependants';
 import { PARTNER_TRANSFER_QUESTIONS as transfer } from '../../engine/input/sections/partnerTransfers';
 import { MARITAL_STATUSES } from '../../engine/input/types';
 import { Reader } from '../../engine/input/reader';
@@ -32,6 +33,12 @@ export const omittedTransfer = (d: Draft) => d.selected.includes('partnerTransfe
 // The engine sees only included July rows and a claim per child.
 export function familyBox(path: string,d: Draft,code?: string) {
   const v = d.values;
+  if (/^otherDependants\.\d+\.care\.eligibleDependant$/.test(path)) return path.replace('.care.eligibleDependant','.eligibleClaim');
+  if (path==='otherDependants') return 'otherDependants.0.adultClaim';
+  if (path==='dependentChildren' && code===undefined) {
+    const at=Object.keys(v).find(k=>/^dependentChildren\.\d+\.transferClaim$/.test(k) && v[k]==='true');
+    if (at) return at.replace('transferClaim','disability.transfer.careExpenses');
+  }
   if (path === 'childCare.otherPerson.situation') return 'childCare.otherPerson.situation.weeks';
   if (path === 'childCare.study') return 'childCare.study.fullTimeWeeks';
   if (path === 'childCare') return 'dependentChildren.0.careGroup';
@@ -51,7 +58,7 @@ export function familyBox(path: string,d: Draft,code?: string) {
 
 export const familyDecision = (path: string) => path === 'partner.hasRdsp' ||
   path === 'partnerTransfers.claim' || path.startsWith('partnerTransfers.use.') && Object.hasOwn(transferKinds,path.slice('partnerTransfers.use.'.length)) ||
-  /^dependentChildren\.\d+\.(included|disabilityClaim)$/.test(path) || /^benefits\.children\.\d+\.include$/.test(path);
+  /^dependentChildren\.\d+\.(included|disabilityClaim|transferClaim|careChecked)$/.test(path) || /^otherDependants\.\d+\.(adultClaim|eligibleClaim|transferClaim|medicalClaim|tuitionClaim)$/.test(path) || /^benefits\.children\.\d+\.include$/.test(path);
 
 function bullets(path: string, text: string) {
   const [prompt,...statements] = text.split('\n- ');
@@ -86,7 +93,7 @@ export function childFields(d: Draft): ClaimField[] {
       ...(coupled(d) && ['me','partner'].includes(d.values[claimant] ?? '') ?
         [{ path:at+'included',prompt:'Is this child included on the claimant’s SK428 line 58210?' }] : []),
       { path: at + 'claim', prompt: child.claim, choices: Object.keys(childClaims), derived:coupled(d) },
-      { path: at + 'disabilityClaim', prompt: 'Are you claiming a caregiver amount or a disability transfer for this child?' });
+      ...childDisability(d,at));
     if (childChoice(d,i) === 'eligibleDependant') eligible = true;
   }
   if (eligible) fields.push(bullets('eligibleDependantConditions',child.eligibleDependantConditions));

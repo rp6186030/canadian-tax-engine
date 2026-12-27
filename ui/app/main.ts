@@ -404,7 +404,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       if (checked) d.values[name] = 'false';
       else delete d.values[name];
     } else if (typing) typeValue(s,name,value);
-    else if (!answerComparison(s,name,value)) d.values[name] = input.type === 'checkbox' ? String(checked) : value;
+    else if (!answerComparison(s,name,input.type==='checkbox' ? String(checked) : value)) d.values[name] = input.type === 'checkbox' ? String(checked) : value;
     if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
       const index = Number(name.split('.')[1]);
       const report = reportBox(page);
@@ -432,6 +432,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
+  if (page==='medicalExpenses') document.getElementById('other-medical')!.hidden=d.values['medicalExpenses.forOthers']!=='true';
   if ((page === 'otherInterest' || page === 'dividendsWithoutSlip') && name.startsWith(page+'.')) {
     if (name.endsWith('.joint')) document.getElementById('share-help')!.hidden = value !== 'true';
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
@@ -442,8 +443,8 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   reflect(cleared);
   if (page === 'canadaWorkersBenefit' && name.endsWith('.advancedBasic') ||
       page === 'supportPayments' && input.type === 'text' ||
-      page === 'childCare' && (input.type==='text' || input instanceof HTMLSelectElement) ||
-      (page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
+      page === 'childCare' && (input.type==='text' && name.startsWith('childCare.') || input instanceof HTMLSelectElement) ||
+      (page === 'dependentChildren' || page === 'otherDependants' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
     // Keep the live input so month and claim names can be typed with the keyboard.
     const current = input.closest('form > *')!;
     const open = [...app.querySelectorAll('form details')].map(node=>node.hasAttribute('open'));
@@ -454,7 +455,8 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       current.after(...fields.slice(at+1));
       app.querySelectorAll('form details').forEach((node,i)=>{ if (open[i]) node.setAttribute('open',''); });
     }
-  } else if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
+  } else if (name.startsWith('childCare.meetsConditions-') || (page==='otherDependants' || page==='dependentChildren') && input.type==='radio' ||
+      name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||
       name.startsWith('partnerTransfers.use.') || name === 'supportPayments.direction' ||
       ['childCare.hasOther','childCare.sameIncome','childCare.exceptions','questions.childCareStudy',
@@ -489,7 +491,7 @@ async function handle(action: string) {
   switch (op) {
     case 'add-child':
     case 'remove-child': {
-      if (page !== 'dependentChildren' && page !== 'benefits') return;
+      if (page !== 'dependentChildren' && page !== 'otherDependants' && page !== 'benefits') return;
       const id = page;
       const list = page === 'benefits' ? 'benefits.children' : page;
       const update = () => {
@@ -497,10 +499,14 @@ async function handle(action: string) {
         changeChild(s,id,op === 'remove-child' ? Number(arg) : undefined);
         save();
         const count = s.draft.counts[list]!;
+        if (id==='otherDependants') {
+          if (!count) { choose(s,id,false); return go('pick'); }
+          return draw('otherDependants.'+(count-1)+'.adultClaim');
+        }
         draw(count ? 'nickname.'+(id === 'benefits' ? 'july' : 'child')+(count-1) : 'benefits.hasChildren');
       };
       if (op === 'add-child') update();
-      else confirmRemoval(app.querySelector('[data-go="remove-child:'+arg+'"]')!, 'Remove this child from this list only?',update);
+      else confirmRemoval(app.querySelector('[data-go="remove-child:'+arg+'"]')!, id==='otherDependants' ? 'Remove this person and their claims?' : 'Remove this child from this list only?',update);
       return;
     }
     case 'resume-benefits':
@@ -523,6 +529,10 @@ async function handle(action: string) {
       s.draft.values[arg] = box;
       save();
       return draw(arg);
+    case 'add-dependants':
+      choose(s,'otherDependants',true);
+      result=undefined;
+      return go('pick');
     case 'add-medical':
       choose(s,'medicalExpenses',true);
       result = undefined;

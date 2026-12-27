@@ -44,8 +44,9 @@ const foreignPayments = boxes('foreignPensions','country','kind','amount','taxPa
 const treaty = [...foreignPayments,...boxes('foreignPensions','exemptAmount','longTerm','sourceExempt','eligibleTax','taxConditions')];
 const foreign = [...t3('25','34','foreignCapitalGains','foreignCountry','treatyExempt'),
   ...t5('15','16','foreignCountry','treatyExempt'),'foreignIncome.*',...treaty,...partnership('foreign.*')];
+const others = ['otherDependants.selected','otherDependants.count'];
 const children = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.claimant',
-  'dependentChildren.*.claim','dependentChildren.*.included','dependentChildren.*.disabilityClaim','dependentChildren.*.disability.*'];
+  'dependentChildren.*.claim','dependentChildren.*.included','dependentChildren.*.disabilityClaim','dependentChildren.*.transferClaim','dependentChildren.*.disability.caregiverAmount'];
 const cwb = ['canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement',
   'canadaWorkersBenefit.selected','canadaWorkersBenefit.partner.isEligibleSpouse',...relationship];
 const options = [...t4('38','39','41','86','90','91','92'),'deferredSecurityOptions.*'];
@@ -98,7 +99,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   supportReceived:['supportPayments.direction','supportPayments.received.*','supportPayments.selected'], // Taxability of received support
   rrspWithdrawals:[...rsp('16','22','26','28'),'rrspRepayments.*'], // Missing withdrawals or repayment shortfalls
   scholarships:[...boxes('t4aSlips','105'),'scholarships.*','tuition.disabilityOrImpairment','tuition.monthsPartTime','tuition.monthsFullTime','tuition.selected'], // Awards and student status
-  otherIncome:[...t4('66','67'),...t3('26'),...t4a('028','040','106','hasOtherBoxes'),'t4aP.box18','t4aP.selected','supportPayments.received.*','agriInvest.*'], // Other income excludes amounts already entered
+  otherIncome:[...t4('66','67'),...t3('26'),...t4a('028','040','106','hasOtherBoxes'),'t4aP.box18','t4aP.selected','supportPayments.direction','supportPayments.received.*','agriInvest.*'], // Other income excludes amounts already entered
   indianActExemptIncome:[...t4('69','71','88'),...t4a('144','146','148','195','hasOtherBoxes')], // Exempt income on the slip
   rrspContributionsBeforeWithdrawal:[...plans,'rrspRepayments.*',...boxes('t4rspSlips','25','27')], // Contributions before HBP or LLP withdrawals
   hbpOrLlpActivity:['rrspRepayments.*',...boxes('t4rspSlips','25','27')], // Withdrawals and repayment activity
@@ -121,9 +122,9 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   cwbPartnerDied:cwb, // Schedule 6 and partner status
   cwbPartnerExemptIncome:[...cwb,'canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.includeExemptIncome'], // Exempt pay for an eligible partner
   cwbBox10Choice:[...cwb,'canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.advancedBasic'], // Basic claimant and both RC210 slips
-  disabilityAmount:[...children,'otherDependants.*','hasDependants'], // Disability transfer and selected dependants
-  tuitionTransferredToYou:['otherDependants.*','hasDependants'], // Signed designation from a dependant
-  medicalExpensesForOthers:['medicalExpenses.selected','medicalExpenses.expenses','medicalExpenses.forOthers','otherDependants.*'], // Which expenses belong on line 33199
+  disabilityAmount:[...children,...others,'otherDependants.*.adultClaim','otherDependants.*.transferClaim','otherDependants.*.care.transfer.*','hasDependants'], // Disability transfer and selected dependants
+  tuitionTransferredToYou:[...others,'otherDependants.*.tuitionClaim','otherDependants.*.tuitionTransferred','hasDependants'], // Signed designation from a dependant
+  medicalExpensesForOthers:['medicalExpenses.selected','medicalExpenses.expenses','medicalExpenses.forOthers',...others,'otherDependants.*.medicalClaim','otherDependants.*.medicalExpenses','otherDependants.*.line109'], // Which expenses belong on line 33199
   donations:receipts, // Gifts including T4 box 46
   splitIncome:[...investments,'birthYear'], // Investment sources subject to T1206
   splitIncomeReserve:nothing, // Prior-year reserve is fixed

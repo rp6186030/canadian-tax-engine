@@ -59,6 +59,7 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
     if ((id === 't4aOas' || id === 't4aP') && path === 'questions.' + exceptions[id]) return id;
   const topic = inlineTopic(path);
   if (topic && selected.includes(topic)) return topic;
+  if (selected.includes('childCare') && (path.endsWith('.careChecked') || path.endsWith('.careShare') || path.endsWith('.transfer.careExpenses'))) return 'childCare';
   if (path.endsWith('.careGroup')) return 'childCare';
   if (key === 'questions') return path === 'questions.livedOutsideSaskatchewanAtEndOf2024' ? 'about' : 'scope';
   if (key === 'taxYear' || Object.hasOwn(personal, key)) return 'about';

@@ -30,7 +30,7 @@ test('changing each source clears its answer and reopens its page without deleti
     }
     const d = s.draft;
     if (pattern.includes('#')) d.counts[pattern.split('.')[0]!] = 1;
-    d.counts['benefits.children'] = d.counts.dependentChildren = 1;
+    d.counts.otherDependants = d.counts['benefits.children'] = d.counts.dependentChildren = 1;
     const target = pattern.replace('#','0');
     const change = source.replace('#','0').replace('*.selected','t4Slips.selected')
       .replace(/\.\*\*$/,'.box14').replace(/\.\*$/,'.0.box14').replace('.*.', '.0.');
@@ -113,9 +113,9 @@ const expected: Record<string,string[]> = {
   cwbPartnerDied:['statusChangedIn2025'],
   cwbPartnerExemptIncome:['canadaWorkersBenefit.partner.isEligibleSpouse','canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.includeExemptIncome'],
   cwbBox10Choice:['canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.partner.advancedBasic','canadaWorkersBenefit.claimBasic'],
-  disabilityAmount:['hasDependants'],
-  tuitionTransferredToYou:['otherDependants.count'],
-  medicalExpensesForOthers:['medicalExpenses.expenses','medicalExpenses.forOthers'],
+  disabilityAmount:['hasDependants','otherDependants.0.transferClaim','dependentChildren.0.transferClaim','otherDependants.0.care.transfer.line98'],
+  tuitionTransferredToYou:['otherDependants.count','otherDependants.0.tuitionClaim','otherDependants.0.tuitionTransferred'],
+  medicalExpensesForOthers:['medicalExpenses.expenses','medicalExpenses.forOthers','otherDependants.0.medicalClaim','otherDependants.1.line109'],
   donations:['t4Slips.1.box46','t4Slips.count','donations.charities'],
   splitIncome:['t5Slips.1.box30','t5Slips.0.box24'],
   splitIncomeReserve:[],
