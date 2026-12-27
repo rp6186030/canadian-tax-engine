@@ -1,6 +1,12 @@
 import { ADULT_CARE_QUESTIONS as adult } from '../../engine/input/sections/adultCare';
 import { CHILD_DISABILITY_QUESTIONS as child } from '../../engine/input/sections/childDisability';
 import { OTHER_DEPENDANT_QUESTIONS as other } from '../../engine/input/sections/otherDependants';
+import { applyRate } from '../../engine/rate';
+import { minCents, parseDollars, formatDollars } from '../../engine/money';
+import { federalRates } from '../../engine/federal/worksheet';
+import { parseRateFile } from '../../engine/rate-file';
+import federal from '../../data/2025/federal.json';
+import { dollars } from './dollars';
 import type { Draft } from './answers';
 import type { ClaimField } from './claims';
 
@@ -44,6 +50,43 @@ export const transferAt=(d:Draft,i:number)=>{
   const at='dependentChildren.'+i+'.';
   return d.values[at+'disabilityClaim']==='true' && d.values[at+'transferClaim']==='true';
 };
+// Cross-check the copied field with the same engine operations and
+// rates as engine/federal/medical.ts (T1 rows 108–109). Never fill it in.
+export function checkThreshold(net:string|undefined,row:string|undefined,fail:(message:string)=>void) {
+  const income=dollars(net ?? ''), entered=dollars(row ?? '');
+  if (!income || income.startsWith('-') || !entered) return;
+  const rates=federalRates(parseRateFile(federal),2025);
+  const threshold=minCents(rates.amount('medicalIncomeMaximum').amount,
+    applyRate(parseDollars(income),rates.rate('medicalIncomeRate').rate));
+  if (parseDollars(entered)!==threshold)
+    fail('Check row 2. This person’s line 23600 gives '+formatDollars(threshold)+'. A blank row 109 does not mean zero.');
+}
+
+export const careRows=(d:Draft)=>Array.from({length:d.counts.dependentChildren ?? 0},(_,i)=>i)
+  .filter(i=>d.values['dependentChildren.'+i+'.careGroup'] && d.values['dependentChildren.'+i+'.careGroup']!=='outside');
+
+export function checkCareTotals(d:Draft,deduction:string|undefined,fail:(path:string,message:string)=>void) {
+  if (deduction===undefined) return;
+  const total=parseDollars(dollars(deduction) ?? '0.00');
+  const rows=careRows(d);
+  const partial=rows.some(i=>!transferAt(d,i));
+  const paths=rows.filter(i=>transferAt(d,i)).map(i=>'dependentChildren.'+i+'.');
+  if (!paths.length) return;
+  let sum=0n;
+  for (const at of paths) {
+    const path=at+'disability.transfer.careExpenses';
+    const cost=dollars(d.values[path] ?? '');
+    const share=partial ? dollars(d.values[at+'careShare'] ?? '') : cost;
+    if (!share || !cost) return;
+    if (partial && parseDollars(share)>parseDollars(cost))
+      fail(path,'Include at least this child’s share of your own line 21400.');
+    sum+=BigInt(parseDollars(share));
+  }
+  if (partial && sum>total) fail(paths[0]+'careShare','These shares exceed your own line 21400. Check the split.');
+  if (!partial && sum<total) fail(paths[0]+'disability.transfer.careExpenses',
+    'Include your own line 21400 of '+deduction+' across the children you included on T778.');
+}
+
 export function childDisability(d:Draft,at:string) {
   const v=d.values;
   const fields=[ask(at+'disabilityClaim',child.disability)];

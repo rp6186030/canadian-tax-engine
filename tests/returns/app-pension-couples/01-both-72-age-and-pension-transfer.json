@@ -1,0 +1,813 @@
+{
+  "description": "Married pensioners are both 72. The filer reports OAS, CPP, a work pension and a RRIF. The spouse transfers unused federal and Saskatchewan age and pension amounts.",
+  "compare": "listed",
+  "input": {
+    "maritalStatus": "married",
+    "statusChangedIn2025": false,
+    "t4Slips": [],
+    "rrsp": null,
+    "t4aOas": {
+      "box18": "8601.25",
+      "box20": null,
+      "box21": null,
+      "box22": "725.42"
+    },
+    "t4aP": {
+      "box14": "12101.14",
+      "box15": null,
+      "box16": null,
+      "box18": null,
+      "box19": null,
+      "box20": "12101.14",
+      "box22": "1153.49"
+    },
+    "cppElection": null,
+    "birthYear": 1953,
+    "birthMonth": 4,
+    "pensionFromSpouseDeath": false,
+    "t4aSlips": [
+      {
+        "box016": "41079.72",
+        "box022": "3595.28",
+        "hasOtherBoxes": false
+      }
+    ],
+    "t4rifSlips": [
+      {
+        "box16": "14517.36",
+        "box22": null,
+        "box28": "1112.08",
+        "spousal": false
+      }
+    ],
+    "partner": {
+      "netIncome": "22517.16",
+      "claimPartnerAmount": false,
+      "meetsConditions": true
+    },
+    "partnerTransfers": {
+      "taxableIncome": "22517.16",
+      "federal": {
+        "ageAmount": "9028.00",
+        "pensionIncomeAmount": "2000.00",
+        "disabilityAmount": "0.00",
+        "tuitionTransferred": "0.00",
+        "basicPersonalAmount": "16129.00",
+        "line96": "0.00",
+        "tuitionUsed": "0.00"
+      },
+      "saskatchewan": {
+        "ageAmount": "5785.00",
+        "seniorSupplementary": "2028.00",
+        "pensionIncomeAmount": "1000.00",
+        "disabilityAmount": "0.00",
+        "dependentChildren": "0.00",
+        "basicPersonalAmount": "19491.00",
+        "line31": "0.00",
+        "tuitionUsed": "0.00"
+      }
+    }
+  },
+  "lines": [
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "1",
+      "amount": "9028.00",
+      "working": "Printed maximum."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "2",
+      "amount": "76299.47",
+      "working": "T1 line 23600 after social benefits repayment."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "3",
+      "amount": "45522.00",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "4",
+      "amount": "30777.47",
+      "working": "Row 2 less row 3."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "6",
+      "amount": "4616.62",
+      "working": "15% of row 4."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "7",
+      "amount": "4411.38",
+      "working": "Row 1 less row 6."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "1",
+      "amount": "5785.00",
+      "working": "Printed maximum."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "2",
+      "amount": "76299.47",
+      "working": "T1 line 23600 after social benefits repayment."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "3",
+      "amount": "43066.00",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "4",
+      "amount": "33233.47",
+      "working": "Row 2 less row 3."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "6",
+      "amount": "4985.02",
+      "working": "15% of row 4."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "7",
+      "amount": "799.98",
+      "working": "Row 1 less row 6."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "1",
+      "amount": "55597.08",
+      "working": "T1 line 11500. OAS, CPP and the nonqualifying lump sum are outside this row."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "6",
+      "amount": "55597.08",
+      "working": "Row 1 less row 5. No U.S. IRA income or transfers."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "8",
+      "amount": "55597.08",
+      "working": "Add rows 6 and 7. T1 line 31400 is capped at $2,000."
+    },
+    {
+      "form": "Schedule 2",
+      "line": "35200",
+      "amount": "9028.00",
+      "working": "Unreduced federal age amount."
+    },
+    {
+      "form": "Schedule 2",
+      "line": "35500",
+      "amount": "2000.00",
+      "working": "Spouse's eligible lifetime pension supports the $2,000 maximum."
+    },
+    {
+      "form": "Schedule 2",
+      "line": "6",
+      "amount": "11028.00",
+      "working": "Add the transferable amounts."
+    },
+    {
+      "form": "Schedule 2",
+      "line": "7",
+      "amount": "22517.16",
+      "working": "Spouse's taxable income below the first bracket limit."
+    },
+    {
+      "form": "Schedule 2",
+      "line": "8",
+      "amount": "16129.00",
+      "working": "Spouse's full basic personal amount."
+    },
+    {
+      "form": "Schedule 2",
+      "line": "11",
+      "amount": "16129.00",
+      "working": "No employment or tuition amounts."
+    },
+    {
+      "form": "Schedule 2",
+      "line": "36100",
+      "amount": "6388.16",
+      "working": "Row 7 less row 11, floored at zero."
+    },
+    {
+      "form": "Schedule 2",
+      "line": "13",
+      "amount": "4639.84",
+      "working": "Row 6 less the used amount."
+    },
+    {
+      "form": "Schedule SK(S2)",
+      "line": "59020",
+      "amount": "5785.00",
+      "working": "Unreduced Saskatchewan age amount."
+    },
+    {
+      "form": "Schedule SK(S2)",
+      "line": "59030",
+      "amount": "2028.00",
+      "working": "Spouse was born in 1960 or earlier."
+    },
+    {
+      "form": "Schedule SK(S2)",
+      "line": "59050",
+      "amount": "1000.00",
+      "working": "Saskatchewan pension amount maximum."
+    },
+    {
+      "form": "Schedule SK(S2)",
+      "line": "6",
+      "amount": "8813.00",
+      "working": "Add the transferable amounts."
+    },
+    {
+      "form": "Schedule SK(S2)",
+      "line": "7",
+      "amount": "22517.16",
+      "working": "Spouse's taxable income below the first bracket limit."
+    },
+    {
+      "form": "Schedule SK(S2)",
+      "line": "8",
+      "amount": "19491.00",
+      "working": "Spouse's full basic personal amount."
+    },
+    {
+      "form": "Schedule SK(S2)",
+      "line": "11",
+      "amount": "19491.00",
+      "working": "No employment or tuition amounts."
+    },
+    {
+      "form": "Schedule SK(S2)",
+      "line": "59120",
+      "amount": "3026.16",
+      "working": "Row 7 less row 11, floored at zero."
+    },
+    {
+      "form": "Schedule SK(S2)",
+      "line": "13",
+      "amount": "5786.84",
+      "working": "Row 6 less the used amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3941.13",
+      "working": "T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3941.13",
+      "working": "No Schedule 9 donation amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 less row 4, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "3.45% of row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "76299.47",
+      "working": "T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "76299.47",
+      "working": "Carry row 1."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Bracket floor."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "22836.47",
+      "working": "Row 2 less row 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "2854.56",
+      "working": "Row 4 times 12.500%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Printed bracket constant."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "8468.18",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58080",
+      "amount": "799.98",
+      "working": "Age 65 or over. Use Worksheet SK428 and T1 line 23600."
+    },
+    {
+      "form": "SK428",
+      "line": "58220",
+      "amount": "2028.00",
+      "working": "Born in 1960 or earlier."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "22318.98",
+      "working": "Applicable personal, age, spouse and senior amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "22318.98",
+      "working": "Carry row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "22318.98",
+      "working": "Add rows 21 and 31."
+    },
+    {
+      "form": "SK428",
+      "line": "58360",
+      "amount": "1000.00",
+      "working": "Federal pension income amount, capped at $1,000."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "23318.98",
+      "working": "Add any pension amount to row 32."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "23318.98",
+      "working": "No disability amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "58640",
+      "amount": "5786.84",
+      "working": "Schedule SK(S2) row 13."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "29105.82",
+      "working": "Add any spouse transfer to row 38."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "29105.82",
+      "working": "No medical amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "3056.11",
+      "working": "10.5% of line 58800."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "3056.11",
+      "working": "No donation credit."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "8468.18",
+      "working": "Carry row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "8468.18",
+      "working": "No farm gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "8468.18",
+      "working": "No split income tax."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "3056.11",
+      "working": "Carry line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "3056.11",
+      "working": "No dividend or minimum tax carryover credits."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "5412.07",
+      "working": "Row 62 less row 66."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "5412.07",
+      "working": "No additional minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "5412.07",
+      "working": "Row 69 less any foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "5412.07",
+      "working": "No political credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "5412.07",
+      "working": "No venture capital credit."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "5412.07",
+      "working": "No mineral exploration credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "5412.07",
+      "working": "No graduate tuition credit. Carry to T1 line 42800."
+    },
+    {
+      "form": "T1",
+      "line": "11300",
+      "amount": "8601.25",
+      "working": "T4A(OAS) box 18."
+    },
+    {
+      "form": "T1",
+      "line": "11400",
+      "amount": "12101.14",
+      "working": "T4A(P) box 20. The retirement breakdown is already included."
+    },
+    {
+      "form": "T1",
+      "line": "11500",
+      "amount": "55597.08",
+      "working": "Lifetime employer pension plus RRIF, or gross foreign pension, as applicable."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "76299.47",
+      "working": "Add reported income."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "76299.47",
+      "working": "No business income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "76299.47",
+      "working": "No other benefits to add."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "76299.47",
+      "working": "Carry line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "76299.47",
+      "working": "Line 34 less deductions."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Social benefits repayment from the worksheet when applicable."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "76299.47",
+      "working": "Line 23400 less line 23500."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "76299.47",
+      "working": "Carry T1 line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "76299.47",
+      "working": "Net income less any deductions at Step 4."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "76299.47",
+      "working": "Carry line 26000 into the applicable column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "57375.00",
+      "working": "Bracket floor."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "18924.47",
+      "working": "Row 70 less row 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "3879.52",
+      "working": "Row 72 times 20.500%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "8319.38",
+      "working": "Printed bracket constant."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "12198.90",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Full basic personal amount."
+    },
+    {
+      "form": "T1",
+      "line": "30100",
+      "amount": "4411.38",
+      "working": "Age 65 or over. Apply the Federal Worksheet to T1 line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "20540.38",
+      "working": "Applicable basic personal, age and spouse amounts."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "20540.38",
+      "working": "Carry row 84."
+    },
+    {
+      "form": "T1",
+      "line": "31400",
+      "amount": "2000.00",
+      "working": "Lesser of pension worksheet row 8 and $2,000."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "22540.38",
+      "working": "Add rows 85, 96 and 97."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "22540.38",
+      "working": "No disability amounts."
+    },
+    {
+      "form": "T1",
+      "line": "32600",
+      "amount": "4639.84",
+      "working": "Schedule 2 row 13."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "27180.22",
+      "working": "Add any spouse transfer to row 101."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "27180.22",
+      "working": "No medical costs."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3941.13",
+      "working": "14.5% of line 33500."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Federal top-up worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3941.13",
+      "working": "No gifts or top-up."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "12198.90",
+      "working": "Carry row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "12198.90",
+      "working": "No tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3941.13",
+      "working": "Carry line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3941.13",
+      "working": "No dividend or carryover credit."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "8257.77",
+      "working": "Line 40400 less row 125."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "8257.77",
+      "working": "No federal surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "8257.77",
+      "working": "Row 128 less any foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "8257.77",
+      "working": "No investment tax credit recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "8257.77",
+      "working": "No logging tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "8257.77",
+      "working": "No further federal credits."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "8257.77",
+      "working": "No advance workers benefit or special tax."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "8257.77",
+      "working": "Carry line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "5412.07",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "13669.84",
+      "working": "Federal and Saskatchewan tax plus any social benefits repayment."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "13669.84",
+      "working": "Carry line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "6586.27",
+      "working": "Sum only Canadian income tax withheld, including any T4A(OAS) box 22."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "6586.27",
+      "working": "Withholding plus any CPP overpayment."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "7083.57",
+      "working": "Row 149 less line 48200."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "7083.57",
+      "working": "Transfer the settlement according to the sign of row 167."
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 import { careTransfers, ownCare } from './employee';
 import { approval, noReturn, otherHelp } from './dependants';
+import { foreignReview } from './foreignPage';
+import { isPension, noWork, rolloverBoxes } from './pensions';
+import { pensionReview } from './pensionPages';
 import { CHILD_CARE_QUESTIONS } from '../../engine/input/sections/childCare';
 import { childClaims, claimant, claimantOptions, coupled, omittedTransfer } from './family';
 import { BENEFIT_QUESTIONS } from '../../engine/input/sections/benefit-questions';
@@ -14,15 +17,15 @@ import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { T4_AMOUNTS_HELP, T4_OPTIONS_HELP } from '../../engine/input/sections/t4';
 import { JOINT_ENTRY_HELP, JOINT_INVESTMENT_QUESTION } from '../../engine/input/sections/jointInvestments';
-import { comparisons, checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
+import { withBlanks, comparisons, checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
 import { fieldAt } from './fields';
 import { supported } from './forms';
 import { help } from './topic-help';
-import { calculatedChecks, categories, listSignature, residence, statement, titles } from './scope';
+import { calculatedChecks, categories, hasWork, listSignature, residence, statement, titles } from './scope';
 import { askPremiums, portionPrompt } from './labels';
 import { amended, latest, reportBox, confirmation, exemptions, label, rrsp, signature, spec, type SlipId } from './slips';
 import { boxLabel, yearPages } from './labels';
-import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
+import { btn, details, div, el, field, h1, h2, p, months, question, fullQuestion, row, tick } from './elements';
 
 export const nameOf = (s: Employee) => [s.draft.displayNames.first, s.draft.displayNames.last].join(' ').trim();
 export function welcome(saved: boolean, incompatible: boolean) {
@@ -33,7 +36,7 @@ export function welcome(saved: boolean, incompatible: boolean) {
       div('actions', incompatible ? btn('Clear my answers', 'clear', 'primary') :
         btn(saved ? 'Resume my answers →' : 'Get started →', 'start', 'primary'))), desk),
     div('intro', el('section', {}, h2('What works today?'),
-      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3 and T4E slips, RRSP contributions, donations, medical expenses, tuition and student loan interest. Include a partner, dependent children, child care, support payments and the Canada workers benefit. Check child and groceries benefits separately.'),
+      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3, T4E, Canadian and foreign pensions, T4A awards, RRSP contributions, donations, medical expenses, tuition and student loan interest. Include a partner, dependent children, child care, other dependants, support payments and the Canada workers benefit. Check child and groceries benefits separately.'),
       details('What’s outside this estimate?', p('Shared claims, some slips and some special care arrangements are outside this estimate. BrightTax will stop if you need one.'))),
     el('section', {}, h2('What to have ready'), el('ul', {}, el('li', {}, 'Your 2025 slips, receipts, tuition certificates and latest notice of assessment'),
       el('li', {}, 'Your birth month and year'), el('li', {}, 'No SIN or account numbers needed')))),
@@ -99,6 +102,7 @@ export function year(s: Employee, i: number) {
 export function picker(s: Employee, opened: boolean) {
   const selected = s.chosen.map(id => div('item', topicChoice(s,'suggest',id,
     id === 't4Slips' ? 'Employment income · T4' : titles[id]!),
+    id === 'cppElection' && !hasWork(s.chosen) && el('small', { role: 'alert' }, noWork),
     !supported(id) && el('small', { role: 'alert' }, 'Not in the app yet. BrightTax cannot give an estimate with this topic.')));
   const topic = (id: string) => {
     const label = topicChoice(s,'topic',id,titles[id]!);
@@ -117,7 +121,10 @@ export function picker(s: Employee, opened: boolean) {
   confirm.querySelector('input')!.disabled = !opened;
   return [h1('Your slips'), p('Keep only the slips and situations you have. Untick anything that does not apply.', 'lead'),
     p('If you have nothing to enter, leave the list empty and confirm it after reading all the topics.'),
+    coupled(s.draft) && p('This estimate leaves out pension splitting. If you or your partner are splitting a pension on Form T1032, select Pension splitting. BrightTax cannot estimate that return yet. A transfer of an unused pension credit is a separate choice.', 'notice'),
     p('If your T5, T3 or T4E already covers an amount, select just the slip for it. This includes joint income, dividends, foreign amounts, capital gains and EI. Choose another topic for anything else that applies.'),
+    p('Choose just the slip for amounts you entered on a T4A, T4A(OAS), T4A(P), T4RIF or T4RSP. This includes supplements, annuities, box 105 awards, box 131 income and payments from a former partner’s plan. Leave out a T4RSP or T4RIF with amounts only in box 35 or 37. Select other topics for anything else, including repayments.'),
+    p('Enter foreign pension income, its treaty exemption and tax together under Foreign pensions. Choose Foreign income and tax for anything else that applies.'),
     ...selected, list, div('notice', confirm, el('small', { id: 'confirmHelp' }, opened ?
       'Check this only after reading every topic.' : 'Open More and read the whole list first.'))];
 }
@@ -230,6 +237,7 @@ export function claimPage(s: Employee, id: Claim) {
       nick('partner','Partner'),p('Only one of you can claim the partner amount. Check both returns before choosing.')],
     otherDependants:[p('List each person once. Include a parent or grandparent who lived with you even if healthy when checking eligibility.'),
       details('Who can I claim for?',...otherHelp.split('\n').map(line=>p(line))),p(noReturn),
+      p('Use their own return for pension, RRSP and RRIF income. Leave their slips off your return.'),
       p('Use the same 12 months ending in 2025 for everyone. Medical expenses for your or your partner’s children under 18 at year-end belong on line 33099.')],
     dependentChildren:[p(noReturn),details('Who qualifies for SK428 line 58210?',...QUESTIONS.childAmountExceptions.ask.split('\n').map(text=>p(text))),...CHILD_QUESTIONS.dependentChildren.split('\n').slice(1).map(line=>p(line)),
       p(coupled(d) ? 'Only one of you can claim line 58210. If you both qualify, the partner with lower taxable income (line 26000) claims first. The other can use the unused amount on Schedule SK(S2).' :
@@ -261,17 +269,25 @@ export function claimPage(s: Employee, id: Claim) {
   function render(c: ClaimField): HTMLElement[] {
     const path = c.path;
     if (c.derived) return [];
+    if (id==='otherDependants') {
+      if (path.endsWith('.adultClaim')) return [question(path,c.prompt!,v[path]),
+        ...(v[path]==='true' ? [details('Which claim applies?',...fields.filter(f=>f.path.startsWith(path.slice(0,-10)) &&
+          /\.(eligibleClaim|federalCaregiver|saskatchewanAmount)$/.test(f.path)).flatMap(f=>f.prompt!.split('\n').map(line=>p(line))))] : [])];
+      if (path.endsWith('.care.saskatchewanAmount')) return [question(path,c.prompt!.split('\n')[0]!,v[path],c.choices,c.labels)];
+      if (path.endsWith('.care.federalCaregiver')) return [question(path,c.prompt!.split('\n')[0]!,v[path]),
+        ...(v[path]==='true' ? [p('You chose line 30450. You cannot also claim this person as an eligible dependant.','notice')] : [])];
+      if (c.label) return [div('',path.endsWith('.line109') && p('If they did not claim medical expenses or did not file, work out the threshold from their net income. A blank row 109 does not mean zero.'),
+        field(path,c.label,v[path],'decimal'),details('What to copy',...c.prompt!.split('\n').map(line=>p(line))))];
+    }
     if (path.endsWith('.disabilityClaim') || path.startsWith('otherDependants.') && path.endsWith('.transferClaim'))
       return [p(approval),question(path,c.prompt!,v[path])];
     if (path.endsWith('.eligibleClaim')) return [question(path,c.prompt!,v[path]),...(v[path]==='true' ?
       [p('You chose the eligible dependant claim. Line 30450 is unavailable for the same person. Check the Saskatchewan choices separately.','notice')] : [])];
-    if (path.endsWith('.care.federalCaregiver') && v[path]==='true')
-      return [question(path,c.prompt!,v[path]),p('You chose line 30450. You cannot also claim this person as an eligible dependant.','notice')];
     if (path.endsWith('.transfer.careExpenses') && id==='childCare') {
       const amount=deduction?.deduction;
       return [h2('Child '+(Number(path.split('.')[1])+1)+' · disability transfer'),
         p(amount===undefined ? deduction?.issue?.message ?? 'Finish the child care entries and statements to see your own deduction.' :
-          'Your own T1 line 21400 for all children · '+amount+'. Include only this child’s share. What did everyone else claim for this child? Include those amounts too.','notice'),
+          'Your own T1 line 21400 for all children · '+amount+'. Enter this child’s share of your line 21400 plus any amounts claimed for this child on another return. Enter zero only if nobody claimed any, including you.','notice'),
         field(path,c.label!,v[path],'decimal'),details('What to include',p(c.prompt!))];
     }
     if (path.endsWith('.careChecked')) {
@@ -370,11 +386,16 @@ export function contributions(s: Employee) {
     el('div', { id: 'chosen-amount', hidden: s.deduction !== 'amount' }, entry('amountToDeduct'))];
 }
 
-function fullQuestion(path: string, prompt: string, answer?: string) {
-  const control = question(path, prompt, answer);
-  const info = control.querySelector('details');
-  if (info) info.replaceWith(...Array.from(info.querySelectorAll('p')));
-  return control;
+function rdspCheck(s: Employee) {
+  const name = 'questions.rdspIncome';
+  const boxes = rolloverBoxes(s.draft);
+  const check = fullQuestion(name,QUESTIONS.rdspIncome.ask,s.draft.values[name]);
+  if (!boxes.length) return [check];
+  check.append(el('label', { class: 'choice' }, el('input', { type:'radio', name, value:'unsure',
+    checked: s.draft.values[name] === 'unsure' }), 'Unsure'));
+  return [p('Check ' + boxes.join(' and ') + '.'),
+    p('Does any of this amount come from the RRSP or RRIF of a person who died and go into an RDSP?'),
+    p('Answer Yes below for a transfer or any other point that applies. Yes and Unsure both stop the estimate.'), check];
 }
 
 export function last(s: Employee, part: number) {
@@ -390,7 +411,7 @@ export function last(s: Employee, part: number) {
     ...pages[part]!.map(({ title, ids }, i) =>
       el('section', { class: 'scope-group' }, i ? h2(title) : h1(title),
         !i && !compare && p('Answer each question or choose “None of these apply to me” for a whole group.', 'lead'),
-        ...ids.flatMap(id => [
+        ...ids.flatMap(id => id === 'rdspIncome' ? rdspCheck(s) : [
           ...calculatedChecks.filter(key=>key===id).flatMap(key=>current?.facts?.[key].map(text=>p(text,'notice')) ?? []),
           id === 'foreignPropertyReporting' && p('For Form T1135, count the total cost at any one time, even for property you still own. Include foreign bank accounts and non-registered foreign shares held through a Canadian broker.'),
           id === 'cpt30ElectionOrRevocation' && p('Include an earlier election still in effect or a midyear stop or restart, even if box 28 is blank.'),
@@ -428,17 +449,19 @@ export function reviewPage(s: Employee) {
       ? [p('Left out of this estimate · ' + (i ? 'Tuition transfer' : 'Canada training credit claim'), 'notice')] : []),
     ...(todo.length ? [div('notice', h2('Still to finish'), ...todo.map(({ step, box }) =>
       btn(steps[step] + ' · In progress', 'edit:' + step + ':' + box)))] : []),
-    ...Object.keys(steps).filter(id => supported(id) && !s.chosen.includes(id) &&
+    ...Object.keys(steps).filter(id => supported(id) && !reviewSteps(s).includes(id) &&
       Object.keys(v).some(k => k === id || k.startsWith(id + '.'))).map(id => p('Left out of this estimate · ' + titles[id], 'notice')),
     ...reviewSteps(s).map(step =>
       el('section', {}, div('row', h2(steps[step]), btn('Edit', 'edit:' + step, 'link')),
         step === 'pick' ? p(s.list === listSignature(s.chosen) ? 'You confirmed that none of the other topics apply' : 'Confirm the whole list.') :
         step === 'year' ? p(topics) : details('View entries',
           ...step === 'scope' ? checks(s).flat().flatMap(g => g.ids.map(id => row(QUESTIONS[id].ask.split('\n')[0]!, pretty(v['questions.' + id])))) :
-            step === 'about' ? [row('Province', s.province), row('Birth year', pretty(v.birthYear)), row('Birth month', pretty(v.birthMonth)),
+            step === 'about' ? [row('Province', s.province), row('Birth year', pretty(v.birthYear)), row('Birth month', months[Number(v.birthMonth)-1] ?? 'Blank'),
               row('Marital status', v.maritalStatus === 'commonLaw' ? 'Common-law' : pretty(v.maritalStatus)), row('Dependent children', pretty(s.children)),
               ...['residentOfSaskatchewanAllYear', 'questions.' + residence, 'statusChangedIn2025', 'hasDependants'].map((key,i) =>
                 row(['Saskatchewan all year', 'Outside Saskatchewan at the end of 2024', 'Status changed', 'Other dependant claims'][i]!, pretty(v[key])))] :
+            step === 'foreignPensions' ? foreignReview(withBlanks(s)) :
+            isPension(step) ? pensionReview(s.draft,step) :
             isClaim(step) ? claimFields(s.draft,step).filter(c => !c.derived && !c.path.endsWith('.confirm')).map(c=>claimReview(s,c)) :
             step === 'rrsp' ? Object.entries(rrsp).map(([k,text]) => row(text,
               k === 'amountToDeduct' && s.deduction === 'maximum' ? 'Maximum' : pretty(v['rrsp.' + k]))) :

@@ -480,7 +480,10 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
+  if (/^(?:t4aOas|t4aP|t4(?:a|rif|rsp)Slips)\.(?:marked|latest|single|(?:\d+\.)?reviewed)$/.test(path) ||
+      path === 'scholarships.program') return 'string';
   if (path === 'supportPayments.direction' || /^dependentChildren\.\d+\.careGroup$/.test(path)) return 'string';
+  if (/^dependentChildren\.\d+\.careShare$/.test(path)) return 'money';
   if (path === 'partnerTransfers.childCount') return 'number';
   if (path === 'dependentChildren.earlierClaim') return 'string';
   if (path === 'dependentChildren.claimant') return 'string';

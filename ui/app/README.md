@@ -5,7 +5,7 @@
 3. Keep the file in the same folder and use the same browser profile to find saved answers.
 
 The file works offline for one person who lived in Saskatchewan all year and
-on December 31, 2024. You can enter T4, T5, T3 and T4E slips, RRSP
+on December 31, 2024. You can enter T4, T5, T3, T4E, T4A, T4A(OAS), T4A(P), T4RIF and T4RSP slips, RRSP
 contributions, donations, medical expenses, tuition and student loan interest
 in any combination. You can include a partner, dependent children, support
 payments, child care, other dependants and the Canada workers benefit.
@@ -27,10 +27,36 @@ remove the copy it replaces. Remove any cancelled slip (C). Keep an original
 (O) only if it is still valid. For T4E, a printed zero in an amount box does
 not by itself stop the estimate.
 
+For a foreign pension or U.S. Social Security, enter one pension at a time.
+Use Canadian dollars. Enter foreign tax before refunds first. The page
+asks separately how much counts for the credit when it applies. If you
+cannot tell, choose **Unsure**. An amount that stops applying stays on
+screen until you clear it or change the answer that hid it. Check any
+same-country investment questions on the pension page.
+
+For Canadian pensions, keep one current copy of each slip. Check for an
+amendment or cancellation once per slip type. Confirm you counted each
+slip once, even if you got it on paper and online. Do not combine government
+slips. Copy OAS box 18 and CPP box 20 as printed. Enter OAS boxes 22 and
+23 separately. Leave out direct transfers in box 35 and annuity purchases
+in box 37 of a T4RIF or T4RSP. A RRIF box 16 already
+includes box 24. Enter only the numbers requested. If you worked, keep any
+CPT30 handy. For T4A box 105, have your award and enrolment records ready.
+A No on the program question means using only the basic exemption.
+Leave T4A box 135 off the slip. A claim needs Medical expenses.
+Answer the OAS and CPP checks on those slips. For income in T4RSP box 28
+or T4RIF box 22, Last checks asks about transfers to an RDSP. BrightTax
+cannot estimate a return with that rollover.
+If you are married or common-law, use your partner’s figures from their
+own return. A transfer of unused age or pension credits goes on the partner
+transfer page. Select **Pension splitting** for a T1032 election. BrightTax
+cannot yet estimate that return or enter spousal plan amounts on T2205.
+See [the pension review](pension-review.md) for limits and exceptions.
+
 On a joint T5 or T3, enter only your share. Include the box 21 footnote on a
 T3. Check the investment statements after entering all slips. Changing an
 investment reopens the checks it affects. Unticked statements are listed
-before you continue and again on the result page. Use Add slip for each extra copy and
+before you continue and again on the result page. Use Add slip for each additional slip you need to report and
 Remove slip to delete just that row. Unticking a topic keeps the entries for
 later and leaves them out of the estimate.
 
@@ -71,7 +97,9 @@ To transfer an unused disability amount, copy the child's federal row 98,
 SK428 row 35 and taxable income on line 26000. Give the care claimed
 for this child on all returns after limits. If you enter child care too,
 the app shows your own line 21400 first. Check the child's share and
-include claims for the same child by anyone else.
+include claims for the same child by anyone else. If only some children on
+T778 have disability transfers here, enter each of those children's shares
+of your deduction separately. Check the split before you continue.
 
 Choose **Other dependants** for a parent, grandparent, adult child, brother
 or sister who depended on you, or a student transferring tuition. Add each
@@ -132,6 +160,8 @@ portions you chose to claim once. The app checks that the total covers them
 and uses the engine’s refundable supplement on line 45200. For line 33199,
 use **Other dependants**. Give each person's expenses for the same 12 months,
 before subtracting their threshold, and row 2 of their 33199 worksheet.
+If row 109 is blank, work out the threshold using their net income.
+Leave their pension slips on their return.
 If you have a T4 and only a line 33199 claim, also answer the wage-loss
 question on **Medical expenses** and enter 0.00 for line 33099.
 
@@ -162,7 +192,9 @@ again. It leaves version 3 and unreleased version 4 claim drafts untouched.
 
 Your browser can keep names and answers on this device. On a shared computer,
 untick **Save my answers on this device**. **Clear my answers** asks before it
-removes the copy. Wait for **Saving…** to disappear before reloading or closing.
+removes the copy. While saving is on, this tab keeps a temporary recovery
+copy until the write finishes. Reloading can recover an open edit only if
+the saved copy still matches the one you edited. Wait for **Saving…** to disappear before reloading or closing.
 If saving fails, keep the page open and check the other tab for changes. If this
 browser cannot lock the draft, use only one tab. Unreadable copies are left alone.
 

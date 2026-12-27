@@ -1,4 +1,8 @@
-import { beforeEdit, invalidateAnswers } from './dependencies';
+import { foreignPage, updateForeign } from './foreignPage';
+import { conditionalMoney, foreign } from './foreignPensions';
+import { isPaper, isPension, isPensionRows, papers, prefixes } from './pensions';
+import { pensionPage, updatePensionPage } from './pensionPages';
+import { beforeEdit, invalidateAnswers, typeValue, settleEdit } from './dependencies';
 import { claimSignature, confirmations, isClaim } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
@@ -6,7 +10,7 @@ import { answerComparison, checks, choose, changeChild, startJulyList, syncFamil
 import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
-import { localCopy } from './storage';
+import { localCopy, type Removal } from './storage';
 import { claimPage, aboutYou, contributions, investments, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
 import { btn, div, el, p } from './elements';
 import { nextSteps, resultPage } from './result';
@@ -20,15 +24,14 @@ function browserLock() {
     if (!locks) return;
     // Drain pending edits under one lock, including any typed during the wait.
     const queue: Array<(held: boolean) => void> = [];
-    return (key: string, change: () => boolean) => new Promise<boolean>(resolve => {
+    const drain = (held: boolean) => queue.splice(0).forEach(run => run(held));
+    const request = (key: string, change: () => boolean) => new Promise<boolean>(resolve => {
       queue.push(held => {
         try { resolve(held && change()); } catch { resolve(false); }
       });
-      if (queue.length === 1) {
-        const drain = (held: boolean) => queue.splice(0).forEach(run => run(held));
-        locks.request(key, () => drain(true)).catch(() => drain(false));
-      }
+      if (queue.length === 1) locks.request(key, () => drain(true)).catch(() => drain(false));
     });
+    return Object.assign(request, { discard: () => drain(false) });
   } catch { /* Storage may be available even if Web Locks are blocked. */ }
 }
 const lock = browserLock();
@@ -39,9 +42,10 @@ const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
   const converted = migrate(raw);
   migrating = !!converted;
   return converted;
-});
+}, () => window.sessionStorage, removedElsewhere);
 const loaded = store.load();
 let s = loaded.status === 'loaded' ? loaded.draft : fresh();
+settleEdit(s);
 let started = loaded.status === 'loaded';
 if (started) {
   const previous = s.chosen.join();
@@ -72,6 +76,38 @@ const status = el('div', { role: 'alert', class: 'wrap screen' });
 const writing = el('div', { role: 'status', class: 'wrap screen' });
 app.before(status, writing);
 let saves = 0;
+window.addEventListener('beforeunload', e => {
+  if (saves && !store.protectedWrite()) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
+function conflict() {
+  saving = false;
+  warning = 'Your latest answers could not be saved. The saved copy may have changed in another tab. Keep this page open and check the other copy.';
+  const control = byName('save');
+  if (control) control.checked = false;
+  status.textContent = warning;
+}
+function removedElsewhere(reason: Removal) {
+  lock?.discard();
+  if (reason === 'clear') resetReturn();
+  else conflict();
+}
+function resetReturn() {
+  generation++;
+  migrating = incompatible = started = false;
+  s = fresh();
+  warning = limited;
+  result = undefined;
+  saving = true;
+  go('home');
+}
+window.addEventListener('storage',store.checkRemoval);
+window.addEventListener('pageshow',store.checkRemoval);
+window.addEventListener('focus',store.checkRemoval);
+document.addEventListener('visibilitychange',store.checkRemoval);
+
 async function save() {
   if (migrating) return;
   if (!started || !saving || incompatible) { status.textContent = warning; return; }
@@ -81,15 +117,14 @@ async function save() {
     writing.textContent = 'Saving… Keep this file open.';
   }
   const saved = await store.save(s);
+  // A queued writer can see the old revision just after the lock changes hands.
+  setTimeout(store.checkRemoval,100);
   if (!--saves) {
     app.setAttribute('aria-busy', 'false');
     writing.textContent = '';
   }
   if (!saved && generation === current && saving) {
-    saving = false;
-    warning = 'Your latest answers could not be saved. The saved copy may have changed in another tab. Keep this page open and check the other copy.';
-    const control = byName('save');
-    if (control) control.checked = false;
+    conflict();
   }
   status.textContent = warning;
 }
@@ -100,7 +135,7 @@ function focusBox(key: string) {
     if (parent instanceof HTMLDetailsElement) parent.open = true;
   if (key.endsWith('.confirm') && byName(key)?.disabled) {
     app.querySelector<HTMLElement>('.claim-more summary')?.focus();
-  } else if (key.startsWith('slip-') && byName(key)?.disabled) {
+  } else if ((key.startsWith('slip-') || key.endsWith('.reviewed')) && byName(key)?.disabled) {
     node.closest('section')?.querySelector<HTMLElement>('.unread summary')?.focus();
   } else if (key === 'listReviewed' && byName(key)?.disabled) {
     app.querySelector<HTMLElement>('summary')?.focus();
@@ -151,7 +186,7 @@ function draw(box = '') {
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
     const keepMoreOpen = page === 'tuition' && box.startsWith('tuition.') &&
       app.querySelector<HTMLDetailsElement>('.claim-more')?.open;
-    const body = isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : {
+    const body = page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
       result: () => resultPage(result!, nameOf(s), s), next: nextSteps,
@@ -190,7 +225,7 @@ function draw(box = '') {
 function go(to: Step | 'home', index = 0, box = '', push = true) {
   if (incompatible || !started) to = 'home';
   if ((to === 'result' || to === 'next') && !result) to = 'review';
-  if (supported(to) && !s.chosen.includes(to)) to = 'pick';
+  if (supported(to) && !order(s).includes(to)) to = 'pick';
   page = to;
   part = page === 'home' ? 0 : Math.min(index, parts(page) - 1);
   if (page === 'pick') opened = s.list === listSignature(s.chosen) || box.startsWith('topic-');
@@ -212,6 +247,7 @@ function edit(step: Step, box = '') {
 }
 
 function advance(acceptUnchecked = false) {
+  settle();
   if (page === 'home' || page === 'next') return;
   if (page === 'result') return go('next');
   if (page === 'review') {
@@ -288,6 +324,7 @@ function clearWarning() {
 }
 
 async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) {
+  if (store.checkRemoval() === 'clear') return;
   clearWarning();
   const { name, value } = input;
   const checked = input instanceof HTMLInputElement && input.checked;
@@ -305,7 +342,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   migrating = false;
   if (name === 'save') {
     saving = checked;
-    warning = saving ? limited : await store.clear(false) ? '' : 'This browser could not remove the saved copy.';
+    warning = saving ? limited : await store.remove('stopSaving') ? '' : 'This browser could not remove the saved copy.';
     return save();
   }
   const topic = name.split('-')[1] ?? '';
@@ -320,8 +357,9 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   const path = name.startsWith('nickname.') ? name.replace(/^nickname\.(child|july)(\d+)$/,(_,kind,i) =>
     (kind === 'july' ? 'benefits.children.' : 'dependentChildren.')+i+'.nickname').replace('nickname.partner','partner.nickname')
     : name.replace(/-\d+$/,'');
-  const previous = beforeEdit(s);
-  if (!name.startsWith('nickname.')) delete d.finished[page as Page];
+  const typing = input.type === 'text' && !name.startsWith('nickname.') && name !== 'first' && name !== 'last';
+  const previous = typing ? undefined : beforeEdit(s);
+  if (!typing && !name.startsWith('nickname.')) delete d.finished[page as Page];
   if (name.startsWith('nickname.')) d.displayNames[name.slice(9)] = value;
   else if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
@@ -362,7 +400,8 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     const sentence = followUps(s,page).find(c => c.path === path)?.statements?.[Number(index)];
     if (sentence) tick(d,path!,sentence,checked);
   } else {
-    if (!answerComparison(s,name,input.type==='checkbox' ? String(checked) : value)) d.values[name] = input.type === 'checkbox' ? String(checked) : value;
+    if (typing) typeValue(s,name,value);
+    else if (!answerComparison(s,name,input.type==='checkbox' ? String(checked) : value)) d.values[name] = input.type === 'checkbox' ? String(checked) : value;
     if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
       const index = Number(name.split('.')[1]);
       const report = reportBox(page);
@@ -376,25 +415,22 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
         const prefix = 't4Slips.' + index + '.';
         document.getElementById(prefix + 'medical')!.hidden = !value;
       }
-      if (name.endsWith('.box85') || name.endsWith('.claim85'))
-        document.getElementById('t4Slips.' + index + '.portion')!.hidden = name.endsWith('.box85') || value !== 'true';
+      if (name.endsWith('.claim85')) document.getElementById('t4Slips.' + index + '.portion')!.hidden = value !== 'true';
     }
   }
-  const cleared = invalidateAnswers(s,path,false,previous);
+  const cleared = typing ? new Set<string>() : invalidateAnswers(s,path,false,previous);
+  if (page === foreign) updateForeign(withBlanks(s));
+  else if (isPension(page)) updatePensionPage(d,page,input);
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
   if (page==='medicalExpenses') document.getElementById('other-medical')!.hidden=d.values['medicalExpenses.forOthers']!=='true';
   if (name === 'children' || name === 'maritalStatus') syncFamily(s);
   if (name === 'benefits.hasChildren' && value === 'true') startJulyList(d);
-  for (const select of app.querySelectorAll('select')) if (cleared.has(select.name)) select.value='';
-  for (const input of app.querySelectorAll<HTMLInputElement>('input:checked')) {
-    const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
-    if (cleared.has(key)) input.checked = false;
-  }
+  reflect(cleared);
   if (page === 'canadaWorkersBenefit' && name.endsWith('.advancedBasic') ||
       page === 'supportPayments' && input.type === 'text' ||
-      page === 'childCare' && (input.type==='text' || input instanceof HTMLSelectElement) ||
+      page === 'childCare' && (input.type==='text' && name.startsWith('childCare.') || input instanceof HTMLSelectElement) ||
       (page === 'dependentChildren' || page === 'otherDependants' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
     // Keep the live input so month and claim names can be typed with the keyboard.
     const current = input.closest('form > *')!;
@@ -416,7 +452,28 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   save();
 }
 
+function reflect(cleared: Set<string>) {
+  if (!cleared.size) return;
+  for (const input of app.querySelectorAll<HTMLInputElement>('input:checked')) {
+    const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
+    if (cleared.has(key) || cleared.has(input.name)) input.checked = false;
+  }
+  for (const key of cleared) if (key.endsWith('.claim85')) {
+    const portion = document.getElementById(key.replace(/claim85$/, 'portion'));
+    if (portion) portion.hidden = true;
+  }
+  for (const select of app.querySelectorAll('select')) if (cleared.has(select.name)) select.value = '';
+}
+
+function settle() {
+  if (!s.edit) return;
+  reflect(settleEdit(s));
+  if (page === foreign) updateForeign(withBlanks(s));
+  save();
+}
+
 async function handle(action: string) {
+  settle();
   const [op, arg = '', box = ''] = action.split(':');
   switch (op) {
     case 'add-child':
@@ -479,6 +536,19 @@ async function handle(action: string) {
       return;
     }
     case 'focus': return focusBox(arg);
+    case 'clear-amount':
+    case 'unsure': {
+      if (page !== foreign || !conditionalMoney(arg)) return;
+      const amount = s.draft.values[arg];
+      if (op === 'unsure' && amount && amount !== 'unsure') return;
+      migrating = false;
+      result = undefined;
+      const previous = beforeEdit(s);
+      invalidateAnswers(s,arg,true,previous);
+      if (op === 'unsure' && !amount) s.draft.values[arg] = 'unsure';
+      save();
+      return draw(op === 'unsure' ? arg : arg.replace(/\.[^.]+$/,'.country'));
+    }
     case 'back': {
       if (page === 'home') return;
       if (!editing && s.chosen.includes('childCare')) {
@@ -506,9 +576,9 @@ async function handle(action: string) {
     }
     case 'remove':
     case 'add': {
-      if (!isSlip(page)) return;
+      if (!isSlip(page) && !isPaper(page) && page !== foreign) return;
       const id = page;
-      const count = s.slips[id].length;
+      const count = !isSlip(id) ? prefixes(s.draft,id).length : s.slips[id].length;
       const update = () => {
         migrating = false;
         result = undefined;
@@ -517,16 +587,17 @@ async function handle(action: string) {
           choose(s,id,false);
           for (const key of Object.keys(s.draft.values)) if (key.startsWith(id + '.')) delete s.draft.values[key];
           delete s.draft.counts[id];
-          s.slips[id] = [];
+          if (isSlip(id)) s.slips[id] = [];
           return go('pick');
         }
-        resize(s, next, id, Number(arg));
+        if (isSlip(id) || isPensionRows(id)) resize(s, next, id, Number(arg));
         save();
-        draw(id + '.' + (next-1) + '.' + spec(id).common[0]);
+        const first = id === foreign ? 'country' : isSlip(id) ? spec(id).common[0] : Object.keys(papers[id].common)[0];
+        draw(id + '.' + (next-1) + '.' + first);
       };
       if (op === 'add') return update();
       return confirmRemoval(app.querySelector('[data-go="' + action + '"]')!,
-        'Delete slip ' + (Number(arg)+1) + ' and all its entries?', update);
+        (id === foreign ? 'Delete pension ' : 'Delete slip ') + (Number(arg)+1) + ' and all its entries?', update);
     }
     case 'clear': {
       if (byName('keep')) return;
@@ -541,20 +612,13 @@ async function handle(action: string) {
       return app.querySelector<HTMLButtonElement>('[data-go=clear]')!.focus();
     case 'erase':
       app.inert = true;
-      const removed = await store.clear();
+      const removed = await store.remove('clear');
       app.inert = false;
       if (!removed) {
         warning = 'This browser could not remove the saved copy. Your answers have not been cleared.';
         return draw();
       }
-      migrating = false;
-      s = fresh();
-      warning = limited;
-      result = undefined;
-      incompatible = started = false;
-      saving = true;
-      generation++;
-      return go('home');
+      return resetReturn();
     case 'print': {
       const full = byName('full')?.checked ?? false;
       document.body.classList.toggle('full', full);
@@ -570,11 +634,15 @@ document.addEventListener('click', e => {
   const button = (e.target as Element).closest<HTMLButtonElement>('button[data-go]');
   if (button) handle(button.dataset.go!);
 });
+app.addEventListener('focusout', e => {
+  if (e.target instanceof HTMLInputElement && s.edit?.path === e.target.name) settle();
+});
 app.addEventListener('submit', e => { e.preventDefault(); advance(); });
 app.addEventListener('input', e => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) change(e.target);
 });
 window.addEventListener('popstate', e => {
+  settle();
   const target = e.state;
   if (!target || target.generation !== generation) return go('home', 0, '', false);
   editing = target.editing;

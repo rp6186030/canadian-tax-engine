@@ -2525,6 +2525,26 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: 560 split returns with and without foreign tax taken off, 400 U.S. pensions with monthly rounding, 1,500 mixes of leftover answers, 600 returns without foreign pension tax against main and the earlier 2,600 returns against my own calculator. No wrong amount or stop. npm test passes (6,648).
 - Left or unclear: only the CRA can settle T691 Part 4 row 2 against folio 1.71. Treaty limits outside the U.S. are not checked by the engine. When the app adds foreign pensions it needs a way to clear a hidden amount.
 
+### 2026-12-26 19:06 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: added the five Canadian pension slips, the CPP work step and the T4A box 105 choice for one person. Recorded printed sources, engine limits and the facts behind each answer in ui/app/pension-review.md.
+- Tested: npm test passed all 6,721 tests. The app built. Chrome checked 26 pension routes against hand-worked lines plus the earlier routes, keyboard, correction, removal and reload checks. All 43 isolated mistakes were caught.
+- Left or unclear: this is a checkpoint. The shared answer reset table and new mixed returns await approval. T4RSP box 37 and OAS box 23 still stop in the engine. Foreign pensions follow separately.
+
+### 2026-12-26 19:18 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: added foreign pensions, U.S. Social Security, tax and treaty questions and an explicit way to clear earlier amounts. Compared both wider topics with the live questions. Wrote down the facts behind each answer and tick.
+- Tested: all 6,737 tests passed on their own after one existing slip test timed out alongside Chrome. The app built. Chrome checked nine more hand-worked returns, edits, Unsure, hidden amounts, reload and two pensions. The mutation run caught all 43 mistakes.
+- Left or unclear: this is the P2 checkpoint. Wait for the shared reset table and new mixed returns to join P1, then join P1 here. No engine or expected return changed.
+
+### 2026-12-26 19:28 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: added the RDSP check for positive T4RSP 28 and T4RIF 22, required one-copy confirmation on all five slips, moved OAS and CPP exceptions to their slips, removed the CPP placeholder, shortened the visible box labels and revised the answer checklist.
+- Tested: npm test passed all 6,726 tests. The app build and Chrome checks passed, including 26 pension routes and the RDSP stops. The mutation script caught all 43 mistakes.
+- Left or unclear: #281 owns the engine changes for T4RSP 35 and 37, T4RIF 35, OAS 23 and CPP with no pensionable pay. The shared answer table and new mixed returns still await approval.
+
+### 2026-12-26 19:30 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: brought P1 review fixes at fb13bd88 into the foreign pension pages, keeping both sets of tests and worklog entries.
+- Tested: the app built and Chrome passed. All 44 shared browser estimates matched P1, with nine more foreign pension estimates on P2. npm test passed all 6,742 tests on its own after one slip test timed out alongside Chrome. All 43 mutations were caught.
+- Left or unclear: the shared answer table, mixed returns and #281 changes await approved commits for P1. The engine and expected returns are unchanged.
+
 ### 2026-12-26 19:29 CST - #281 - Codex gpt-6.3-astra high - builder
 - Did: Updated the T4RSP and T4RIF questions to leave out boxes 35 and 37. Added optional T4A(OAS) box 23 to tax deducted on line 43700. Exported needsCppElection and let eligible CPP retirees skip election details when every T4 shows zero pensionable earnings, no CPP or CPP2 was deducted and there is no business. Schedule 8 omits the unknown months and limits.
 - Tested: All three type checks and 6,690 tests passed, along with the app build and browser checks. All 640 complete return results matched main at 98924dc8 byte for byte. Compared all 95 scope questions, their Yes outcomes and the T4RSP other amounts question. Only the three reviewed prompts and the OAS and RRIF stop messages changed. Of 2,160 additional CPP cases, only the 16 qualifying omissions changed.
@@ -2570,6 +2590,11 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Both independent Chrome routes, age edits by keyboard, 16 focused dependency probes, npm test (6,730 passing), app build and the browser suite.
 - Left or unclear: No batch B blocker. Family, pension and later topics were outside this review.
 
+### 2026-12-26 19:30 CST - #264 - Codex - hand-worked app pension returns
+- Did: Worked four 2025 Saskatchewan returns with OAS recovery, the two T4A box 018 routes, an RRSP annuity, a June CPT30 election and foreign pension tax. Committed the expected amounts at 74cfaf7f before running the engine.
+- Tested: Checked the pension and age amounts, recovery, foreign credits and settlements independently with exact fractions. The first comparison required explicit blank CPP and RRIF boxes, omission of informational OAS box 19, and omission of an unrelated spouse-death answer on the foreign-only case. No expected amounts changed. The final serial npm test passed all 6,686 tests after unrelated app-test timeouts in parallel runs.
+- Left or unclear: No residual comparison differences. In order, the four tax settlements are $12,098.72 owing, an $8,703.15 refund, $1,660.38 owing and $5,512.89 owing.
+
 ### 2026-12-26 19:29 CST - #264 - Codex - batch C1 family
 - Built one return at a time with partner income, support for the partner, dependent children, a single Saskatchewan child claimant, both partner transfer schedules, and separate child and groceries benefits. Included the five hand-worked cases unchanged from 6c1bee9b. Joined the batch B fixes through 33c5350a.
 - Three type checks, 6,767 tests including 647 raw round trips, an offline build and Chrome took 40 seconds together. Chrome matched 52 settlements, including all five family cases, and stopped without a number on the unsupported case. Checked keyboard use, enlarged text, labels, correction links, separate July children and the declined transfer warning. The separate mutation run caught 80 of 80 mistakes in 149 seconds under load.
@@ -2595,6 +2620,11 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: All three type checks and 6,690 tests passed, along with the app build and browser checks. All 640 complete return results matched main at 98924dc8 byte for byte. Compared all 95 scope questions, their Yes outcomes and the T4RSP other amounts question. Only the three reviewed prompts and the OAS and RRIF stop messages changed. Of 2,160 additional CPP cases, only the 16 qualifying omissions changed.
 - Left or unclear: Positive T4RIF box 22 at 65 or older still stops because the CRA instructions disagree. The pension screens, independent returns, mixed check and review are separate work.
 
+### 2026-12-26 19:40 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: joined batch B at 3147686d, the four hand-worked returns at bbde994c and #281 unchanged at 1c0f28a9. Added Canadian pension answers to the shared tables, moved the death question after the slips it covers, updated OAS 23 and RRIF and RRSP guidance and used needsCppElection.
+- Tested: npm test passed 6,806 tests. The app built, Chrome matched 368 lines on app-pensions 01 to 03 and all 69 mutations were caught. Checked both age boundaries, incomplete years, blank and zero pay, multiple T4s, withholding, rollover and LLP edits.
+- Left or unclear: foreign pension rows and return 04 follow on P2. The independent #281 review is still pending.
+
 ### 2026-12-26 19:40 CST - #281 - Codex gpt-6.2-sol high - mixed check
 - Did: Joined 1c0f28a9 to 3147686d, kept both worklogs and overlaid the two revised pension questions on the main app report. Updated the independent oracle and generated controls for OAS box 23, pension split withholding, CPP election omission and the retained T4RIF stop.
 - Tested: Seeds 777641 and 777642 checked 42,388 cases between them, including 24,000 random returns and 2,400 reconciled couples. Each seed also checked 642 fixtures and 80,117 fixture values. Zero amount, status, benefit, invariant or couple differences. All 6,742 npm tests and three type checks passed.
@@ -2609,6 +2639,26 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Second look at 207df849. The RRSP and RRIF questions now leave out slips showing only box 35 or 37, as asked. The engine differs from 1c0f28a9 only in those two questions. Approved.
 - Tested: npm test (6,754), the app build and browser checks pass. All 95 REPORT.md question rows match the reviewed text. The oracle agrees with all 648 hand-worked returns and still notices a missing, unexpected or wrong box 22 stop.
 - Left or unclear: Did not rerun the random part of mixed check round 43. Only the CRA can settle T4RIF box 22 at 65 or older. The pension pages in #264 still need the box 35, 37 and OAS box 23 changes.
+
+### 2026-12-26 19:52 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined approved main at b355d926 into P1. Compared pensionIncome and rrspWithdrawals with the topics, added the exception for slips with only 35 or 37 to Your slips and exercised all six pension-stops files in Chrome.
+- Tested: npm test passed 6,822 tests, the app built, Chrome matched 352 pension-stops lines and 368 app-pensions lines, and 69 of 69 mutations were caught. The engine and hand-worked files match the source commits.
+- Left or unclear: Return 03 stops at Married until partner and splitting pages exist. The age 65 RRIF stops on the slip page as required. P2 follows separately.
+
+### 2026-12-26 19:55 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined P1 at 32d66dda into P2. Moved foreign pension, tax, history and treaty checks to the shared answer tables. Kept earlier typed money visible and stopped a treaty answer on the pension page from reopening a completed T3 or T5 page. Recorded the checks in ui/app/REPORT.md.
+- Tested: npm test passed 6,843 tests, the app built and Chrome matched all 61 P1 estimates and 1,033 shared lines on ten additional returns, including 115 lines on app-pensions 04. Both expected stops held. All 70 mutations were caught. The engine and expected returns are unchanged from P1.
+- Left or unclear: The partner and pension splitting pages are still outside this batch. P1 and P2 await a combined review.
+
+### 2026-12-26 20:16 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Settled typed entries in the shared answer table on blur, Continue or reload. Preserved confirmations for equal parsed values, blocked estimates during edits and clarified CPP and additional slip instructions.
+- Tested: 6,824 npm tests passed. The app built, the Chrome runs passed including the second T4A at $514.20 and the mutation script caught 70 of 70 changes. A field walk restored every money, year, month and count entry.
+- Left or unclear: P2 still needs the country-specific treaty checks and help disclosures.
+
+### 2026-12-26 20:19 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined P1 e35f9648. Kept treaty answers through temporary confirmation gaps, narrowed ownership and country edits, retired refunded checks and moved the example and assessment into disclosures with UK and US guidance.
+- Tested: 6,848 npm tests passed. Built the app and passed Chrome after keeping the treaty controls in place on blur. The mutation script caught 71 of 71 changes. Tested German T3 and T5, US, UK, source changes and a refund.
+- Left or unclear: Ready for combined review. No engine or fixture changes.
 
 ### 2026-12-26 20:18 CST - #264 - Codex - C1 replacement child
 - Saved a next-child number, validated it above all current keys and kept older drafts readable. Checked July children, slips, donations, child care, RC210 and support entries. See ui/app/REPORT.md.
@@ -2650,35 +2700,25 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
 - Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
 
+### 2026-12-26 20:30 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the P1 and P2 fixes at ab68774c and verified the final annotation-only change.
+- Tested: npm test, build, repository Chrome check, the original three routes and independent Chrome edit, reload, refund and country changes.
+- Left or unclear: Immediate reload can lose an unsaved edit. The full-refund and foreign pension country-change treaty paths still need fixes. The family join is a separate review.
+
 ### 2026-12-26 20:31 CST - #264 - Codex - App 3 C2
 - Did: Added support paid and received, Schedule 6 and both RC210s, and child care with both incomes from the return and the supporting person. Joined main c20fd48b and the two hand-worked returns at f0ac3367. Older drafts without a child counter now discard the two comparison answers and keep the family entries.
 - Tested: 6,840 tests, build and Chrome passed together in 54 seconds on the final run. Earlier parallel runs hit timeouts. Compared 655 raw returns, 72 production inputs and 74 browser estimates, including $3,610.87 and $5,627.70 for family 06 and 07. Replayed removal before upgrade from 5921a97d. All 107 isolated mistakes were caught separately. The offline HTML matched a fresh build.
 - Left or unclear: Independent review and C3. No manual screen reader audit. See ui/app/REPORT.md for the T778 line 8 exception in child-care/05 and the unchanged examples with inactive answers.
 
-### 2026-12-26 20:14 CST - #264 - Codex - hand-worked daycare and support returns
-- Did: Joined current main and added app-family returns 06 and 07. Worked the lower-income spouse's child care claim, both RC210 advances, CCB and the groceries benefit. Worked the separated parent's child care, child and spousal support, eligible dependant and workers benefit. Committed the expected figures at 350d4d66 before using the engine.
-- Tested: Independently checked the key calculations and exact benefit amounts. The first comparison found one transcription in return 06. T2204 row 16 is the least of rows 7, 9 and 12, so it was corrected from $391.56 to $391.46. The refunds of $3,610.87 and $5,627.70 and both benefit estimates stayed the same. All 6,768 npm tests passed.
-- Left or unclear: No return differences remain. Return 07 assumes the common-law relationship ended before 2025 and the spousal support is from the former partner.
+### 2026-12-26 20:36 CST - #264 - Codex - hand-worked returns
+- Did: Added three married Saskatchewan pension returns covering federal and provincial transfers, a midyear CPT30 and British pension withholding with OAS recovery. Committed the form-derived expectations at 9e66d79f before the engine comparison.
+- Tested: Independent calculations checked 381 listed rows. All 6,806 npm tests passed with one Vitest worker.
+- Left or unclear: The British withholding is recoverable under Article 17(1), so the fixture claims no Canadian credit for it. No expected amount changed after testing.
 
-### 2026-12-26 20:31 CST - #264 - Codex - hand-worked disability and dependant returns
-- Did: Added family returns 08 and 09 with the disability child-care limit, disability transfers, dependant medical expenses and the child disability benefit. The separate-home parent qualifies for 30450 and 58200. Committed the expected figures at b7b8c298 before using the engine.
-- Tested: Checked the deductions, credits, settlements and benefit payments independently with exact arithmetic. Both returns matched at the first engine comparison and no expected amount changed. An existing app test timed out under parallel load. The serial npm test passed all 6,772 tests.
-- Left or unclear: No return differences remain. The refunds are $5,825.02 and $3,501.73. Return 08 has $7,314.86 in combined annual CCB and CDB.
-
-### 2026-12-26 20:41 CST - #264 - Codex - hand-worked child and adult transfers
-- Did: Joined origin/main and worked family return 10 with separate federal and Saskatchewan disability worksheets for the child and adult. Committed the expected amounts at 1ef3fc51 before running the engine. The child transfers $16,052.00 federally and $27,972.00 in Saskatchewan. The adult transfers zero and gives a $4,358.42 medical claim on T1 line 33199.
-- Tested: A separate exact calculation checked both worksheets, payroll, medical and settlement. The first comparison found a missed federal top-up. Federal Worksheet page 7, line 34990 rows 5 and 7 are $530.36 and $18.30, so T1 34990, the resulting credit and tax subtotals and the refund were corrected. After the correction, all 6,810 npm tests passed.
-- Left or unclear: No differences remain. The corrected refund is $8,103.61.
-
-### 2026-12-26 21:02 CST - #264 - Codex - App 3 C2 review fixes
-- Did: Kept unused partner answers off the RC210-only route, asked who reports both box 10 totals, added a receipt statement and instructions, moved both support questions above the amounts and put T778 before reopened final comparisons.
-- Tested: All 6,843 tests passed in 13 seconds after two timeouts on the first parallel run. Built the offline file and checked 74 Chrome settlements, the two extra review routes, a missing receipt and 112 isolated mistakes. All were caught. The rebuilt file matched a fresh build byte for byte.
-- Left or unclear: A direct engine input with both partner eligibility and disability true adds one partner reminder without a claim. The test checks that difference separately and verifies all app outputs stay identical. No changes to the engine, rates or expected numbers.
-
-### 2026-12-26 20:30 CST - #264 - Codex gpt-6.2-sol high - reviewer
-- Did: Rechecked the P1 and P2 fixes at ab68774c and verified the final annotation-only change.
-- Tested: npm test, build, repository Chrome check, the original three routes and independent Chrome edit, reload, refund and country changes.
-- Left or unclear: Immediate reload can lose an unsaved edit. The full-refund and foreign pension country-change treaty paths still need fixes. The family join is a separate review.
+### 2026-12-26 20:41 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined c20fd48b and the retired couples into the pension pages. Saved open edits across reloads and shared the family comparison with treaty answers, including full refunds and both sides of a country change.
+- Tested: npm test passed 6,906 tests. Built the app, passed Chrome including both c20fd48b drafts and all 425 lines for the three couples, and caught all 97 mutations.
+- Left or unclear: Family 06 and 07 await C2. T1032 is still a named stop. The combined pages need independent review.
 
 ### 2026-12-26 20:47 CST - #264 - Codex gpt-6.2-sol high - reviewer
 - Did: Reviewed C2 against the 2025 CRA forms and the shipped app.
@@ -2690,10 +2730,25 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: 6,906 npm tests, both builds, the repository Chrome suite, eight new returns with 1,042 displayed rows, comparison changes, three main drafts, delayed reloads and two-tab saves.
 - Left or unclear: Clear everything can leave a replayable backup in another tab. The RRSP and RRIF stops overstate when CRA Form T2205 is needed. Both findings were reproduced in Chrome.
 
+### 2026-12-26 20:54 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Made a clear advance the shared revision so an older backup or queued write cannot restore a return. Corrected both spousal withdrawal stops and their checklist.
+- Tested: Passed npm test (6,907), app build, Chrome and 99 of 99 mutations. Covered two clears, a queued writer, reload across tabs, a new return, previous drafts without a revision and both spousal stops at zero, one cent and $2,500.
+- Left or unclear: Independent review of these two fixes. Spousal withdrawals with a current partner still stop.
+
 ### 2026-12-26 20:58 CST - #264 - Codex gpt-6.2-sol high - reviewer
 - Did: Rechecked the clear revision and spousal withdrawal wording at 8d50b461.
 - Tested: npm test, build, repository Chrome check and two-tab, legacy draft and pending-edit routes.
 - Left or unclear: Clear blocks stale recovery and writes. The other open tab still retains the stale session backup until reload.
+
+### 2026-12-26 21:02 CST - #264 - Codex - App 3 C2 review fixes
+- Did: Kept unused partner answers off the RC210-only route, asked who reports both box 10 totals, added a receipt statement and instructions, moved both support questions above the amounts and put T778 before reopened final comparisons.
+- Tested: All 6,843 tests passed in 13 seconds after two timeouts on the first parallel run. Built the offline file and checked 74 Chrome settlements, the two extra review routes, a missing receipt and 112 isolated mistakes. All were caught. The rebuilt file matched a fresh build byte for byte.
+- Left or unclear: A direct engine input with both partner eligibility and disability true adds one partner reminder without a claim. The test checks that difference separately and verifies all app outputs stay identical. No changes to the engine, rates or expected numbers.
+
+### 2026-12-26 21:02 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Discarded the stale tab backup, pending writes, screen and result when another tab clears. An ordinary same-revision conflict preserves the pending copy.
+- Tested: 6,908 tests passed with three Vitest workers, app build and Chrome passed. Verified both stores with a background tab, a refused queued edit and a missed event before focus. The four isolated storage mutations were caught.
+- Left or unclear: Independent recheck of the cross-tab clear.
 
 ### 2026-12-26 21:07 CST - #264 - Codex gpt-6.2-sol high - reviewer
 - Did: Rechecked cross-tab clearing at 175d65f9 against 8d50b461.
@@ -2705,7 +2760,42 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: npm test, build, Chrome suite, seven RC210 cases and a claim round trip, receipt stop and recovery, support edit after reload, two projection tests.
 - Left or unclear: No C2 blockers at this commit. Review the pension join separately.
 
+### 2026-12-26 21:12 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Separated the two ways to remove a saved return. Turning saving off cancels pending writes, keeps both tabs open with their answers and warns the other tab. Only Clear everything resets every tab, even when a tab missed both actions.
+- Tested: npm test (6,909), app build and Chrome browser check passed, including a background tab and a queued edit. A mutation treating both actions as a clear failed six tests.
+- Left or unclear: Ready for recheck. No engine or hand-worked return changes.
+
+### 2026-12-26 21:29 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined main 2637f8d7 into the pension pages. Kept the T778 comparison before the final family checks, tracked pension and award changes, combined older draft upgrades and added a revision check 100 ms after saving and on the next edit. Updated the list of remaining pages and owners.
+- Tested: All 6,953 npm tests passed on a separate rerun after one parallel timeout. App build, Chrome and 123 of 123 mutations passed. Checked family 06 and 07, pensions, the three retired couples, CPP disability with care or the workers benefit, OAS and CPP with support, the 2637f8d7 draft, a replacement child after an upgrade and a stale storage read.
+- Left or unclear: Schedule 8 still stops CPP disability with pay. The delayed check is a safeguard for a missed event, not an atomic cross-tab guarantee. No engine or expected amounts changed. Independent review pending.
+
+### 2026-12-26 21:20 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked both removal actions at fdd75510.
+- Tested: npm test, app build, Chrome suite and independent queued-write, background and missed-event checks.
+- Left or unclear: A queued Chrome writer can read stale storage after either removal and proceed as though it saved.
+
+### 2026-12-26 21:39 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed the pension and C2 join against both parents.
+- Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
+- Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
+
+### 2026-12-26 20:31 CST - #264 - Codex - hand-worked disability and dependant returns
+- Did: Added family returns 08 and 09 with the disability child-care limit, disability transfers, dependant medical expenses and the child disability benefit. The separate-home parent qualifies for 30450 and 58200. Committed the expected figures at b7b8c298 before using the engine.
+- Tested: Checked the deductions, credits, settlements and benefit payments independently with exact arithmetic. Both returns matched at the first engine comparison and no expected amount changed. An existing app test timed out under parallel load. The serial npm test passed all 6,772 tests.
+- Left or unclear: No return differences remain. The refunds are $5,825.02 and $3,501.73. Return 08 has $7,314.86 in combined annual CCB and CDB.
+
+### 2026-12-26 20:41 CST - #264 - Codex - hand-worked child and adult transfers
+- Did: Joined origin/main and worked family return 10 with separate federal and Saskatchewan disability worksheets for the child and adult. Committed the expected amounts at 1ef3fc51 before running the engine. The child transfers $16,052.00 federally and $27,972.00 in Saskatchewan. The adult transfers zero and gives a $4,358.42 medical claim on T1 line 33199.
+- Tested: A separate exact calculation checked both worksheets, payroll, medical and settlement. The first comparison found a missed federal top-up. Federal Worksheet page 7, line 34990 rows 5 and 7 are $530.36 and $18.30, so T1 34990, the resulting credit and tax subtotals and the refund were corrected. After the correction, all 6,810 npm tests passed.
+- Left or unclear: No differences remain. The corrected refund is $8,103.61.
+
 ### 2026-12-26 21:19 CST - #264 - Codex - App 3 C3
 - Did: Added child caregiver and disability transfers, adult care, eligible dependants, signed tuition transfers and medical expenses on line 33199. T778 shows this return’s deduction separately. The T1206 question now tracks each person’s positive claim. Joined main through 2637f8d7 and preserved the hand-worked returns at bd298ad2. Raised the per-test Vitest limit to 20 seconds for parallel Chrome runs.
 - Tested: All 6,878 tests, build and Chrome passed together in 62 seconds. Compared 658 raw returns, 94 production input cases and 96 Chrome settlements. Reopened four previous drafts. Family 08, 09 and 10 matched 822 shared lines and refunds of $5,825.02, $3,501.73 and $8,103.61. All 128 mutations were caught. The offline HTML matched a fresh build.
 - Left or unclear: Independent C3 review. T1032 follows the pension pages in C4. No manual screen reader audit. The explicit line 33099 zero for 09 and 10 and inactive-answer differences are listed in ui/app/REPORT.md. No engine, rate or expected number changed.
+
+### 2026-12-26 22:01 CST - #264 - Codex - C3 pension join and review fixes
+- Did: Joined the pension pages on main 3f435709 to C3. Checked line 33199 against the dependant's net income using engine rates and operations. Checked the T778 children against 21400, with an explicit share for partial transfers. Removed the unconditional wage-loss refusal that was also on main. Preserved released T1206 answers for the same people and positive lines. Folded claim help while leaving the choices and corrections visible.
+- Tested: npm test alone (6,993), app build and Chrome from file. Checked both pension-release drafts, unchanged and changed T1206 evidence, lines 33099 and 33199, the T778 transfer chain and the older relative with pension and wage-loss variants. No changes to engine, rates or expected amounts.
+- Left: Independent recheck, then the disability join. Row 98 and SK428 row 35 permit zero without taxable income. A different person's total care claim is not proof of a claim for a particular child. See ui/app/REPORT.md.
