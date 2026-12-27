@@ -1,8 +1,233 @@
-# BrightTax slips, claims and benefits
+# BrightTax slips, claims and family benefits
 
-Double-click **ui/app/dist/BrightTax.html**. The file works offline for one
-Saskatchewan resident without a partner or dependants. An unsupported tax
-topic still stops the estimate. An optional benefit can be skipped.
+Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
+The copy works offline. The partner’s figures come from their own return.
+
+## Family and pension pages together · December 26, 2026
+
+- In `dependencies.ts`, `employee.ts` and `main.ts`, save the original and
+  typed values on each keystroke. Settle on leaving, continuing or loading.
+  Keep evidence during an open edit. On a real change, recompute the
+  affected family figures and use `answerChanged` for both family and treaty
+  evidence. Keep child numbers even as rows move. Treat nicknames as labels.
+  `storage.ts` keeps a per-tab backup until the write finishes. A competing
+  tab’s newer save takes precedence.
+- In `entries.ts`, `elements.ts` and `fields.ts`, keep the foreign questions
+  with their pension, family comparisons with their claims, and both sets
+  of choices and month names. In `scope.ts`, `scope-dependencies.ts` and
+  `pages.ts`, keep family topics and calculated checks alongside the CPP,
+  survivor, RDSP and spousal-plan checks. Show couples the T1032 warning.
+  Selecting pension splitting stops the estimate. A pension credit
+  transfer is separate. See [the pension checklist](pension-review.md).
+- Keep both sets of browser and dependency tests, including the family
+  keyboard and child corrections, all pension routes and saved claims and
+  family copies from c20fd48b. Family 06 and 07 need C2.
+- Chrome entered the three retired couples using the visible controls.
+  The results were $7,083.57 owing, a $1,548.05 refund and $19,916.67 owing.
+  The handwritten returns checked 120, 147 and 114 displayed lines.
+  A separate call in Node checked all 138, 156 and 131 lines including
+  those omitted on paper. The third filer entered the British withholding
+  and confirmed exemption in the paying country. The page explained
+  the refund, skipped the credit amount, and showed the engine’s refund
+  reminder without a T2209 or T2036.
+
+## App 3 batch C1 · December 26, 2026
+
+### Child identity after a removal
+
+The next child number is saved on the device. It stays above every active
+key, even when the list becomes empty. Older drafts initialize it before
+a row changes. The split-income check follows the person, so a replacement
+gets a fresh question even if the same lines stay positive. Chrome removes
+the eligible dependant, reloads, adds a different child in the same place
+and checks that Yes stops the estimate. The mutation restores the former
+numbering and fails the empty-list and replacement test.
+
+I checked the other lists. July 2026 rows move with their own evidence and
+a new row has no legal answers. Removed slip values and confirmations are
+deleted together. Slip count changes also reopen the checks about the list.
+Donations use totals, with no separate receipt rows. The C2 care groups
+move with the 2025 children and child count changes reopen child care.
+Support paid and received and the two RC210 entries have separate fields.
+None of these lists reuses a removed person’s saved comparison.
+
+### C1 recheck · answers that depend on the calculation
+
+I checked all 95 questions in `engine/input/questions` and the partner,
+child care, pension splitting and senior questions. Two checks in C1 and
+one more in C2 depend on figures calculated on this return.
+
+- **Saskatchewan child amount** (`childAmountExceptions`). Show both
+  taxable incomes for a couple claiming 58210. The filer’s 26000 comes
+  from the engine. Copy the partner’s 26000 on Transfers, even after No.
+  Never substitute net income from 23600. A declined transfer still sends
+  null to the engine. The typed examples without a transfer assume a
+  partner with no deductions after 23600. The tests enter 26000 separately.
+  The claimant and marked rows matter. The draft keeps row numbers
+  independent of nicknames. Removing an unmarked sibling preserves the
+  other choices. Removing the last marked child requires a new claimant.
+  See the [2025 Saskatchewan guide, line 58210](https://www.canada.ca/en/revenue-agency/services/tax/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html#line-58210).
+- **Split income** (`otherPersonSplitIncome`). The person and the set of
+  positive claims matter, not the size of a positive claim. The page lists
+  partner amounts 30300, 58120 and 30425, eligible child amounts 30400
+  and 58160, the partner for 45200, and partner transfers 32600 and 58640.
+  C2 also checks the eligible spouse on 45300. For C3, identify the person
+  for 30450, 58200, 58400, 31800 and 58480 before enabling those claims.
+  See [Form T1206, charts A to C](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t1206.html)
+  and the matching engine check in `federal/other-person-split-income.ts`.
+- **Child care** (`childCareStudy`, C2). Compare both full-year net
+  incomes before lines 21400 and 23500. The Part C periods, other claim
+  and equal-income agreement also use this comparison. The other 92
+  scope questions ask about records, eligibility or choices. For example,
+  `partnerSocialAssistance` asks about payments and stops for a separate
+  check. It does not ask the person to calculate a higher income. Support
+  shortfalls use the payments entered. Pension dates, CPP elections,
+  T2205 attribution and the completed joint T1032 figures are direct
+  entries. A receiving partner checks lines 21 and 22 on that joint form.
+  Later pension income changes will also affect the two checks above.
+
+[The comparison read](employee.ts) sets aside only the closing comparison
+group on a temporary copy. The two questions can apply together and either
+can stop a return. All earlier checks must be complete. If the engine cannot
+supply the figures, the page withholds the questions and points back to the
+problem. Only [the facts being checked](comparisons.ts) reach the page.
+Neither the temporary answers nor an estimate are saved. Every Yes
+(including uncertainty) and No records the facts at that moment. A changed
+fact clears that answer through the shared dependency table. The actual
+estimate still needs every answer and a completed Review.
+
+Chrome reloaded on the comparison page and corrected T4 pay before the
+first Review. The original $59,052.04 became $61,052.04 or $54,052.04.
+The original No and Yes each reopened. With $6,500 in medical costs, a
+change from $80,000 to $45,000 added 45200 to the split-income check.
+The reverse change removed it. No refund appeared during these corrections.
+The November to January CPP regression, unchanged withholding, changes
+that leave the same claims positive, declined transfer and missing 26000
+are also covered.
+
+### C1 review follow-up
+
+- One partner claims first. Every child has a separate Yes or No for inclusion
+  when someone claims. The app projects only the marked children as the
+  filer's claim. When the partner claims, the transfer page checks the marked
+  count against SK428 line 58209 and checks the full line 58210 against the
+  same unit in the Saskatchewan rate file that the engine validates.
+- Yes or Unsure about a part-year eligible dependant stops beside that choice.
+  The checklist repeats the limit. See [Schedule 5, pages 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf).
+  The partner page points to [CTB9](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/ctb9.html).
+  Both were checked December 26, 2026.
+- Last checks now asks the income questions last. The figures and the
+  answer are saved together, before the first Review. See the audit below.
+- The browser check watches IDs and control names on every edit, including
+  typing and correcting July birth years and child income. Redrawing starts
+  after the actual form item and keeps focus, caret and open help. Nicknames
+  never identify a legal answer. A spelling edit preserves all checks.
+- Chrome rebuilds the prior release at 3147686d, saves a married draft with
+  children and replaces the HTML at the same path. It resumes without
+  changing About you. Shallow checkouts replay the saved bytes in
+  [the fixture](tests/drafts/3147686d.json). The new route requires a fresh
+  list confirmation and Last checks.
+
+### Decisions and checks
+
+- About you uses the engine’s full status-change and other-dependant questions.
+  The partner and children pages follow those answers. A couple without
+  children or transfers has one partner page. Line 23600 is required even
+  with no partner claim. Blank means unfinished. RDSP amounts, support
+  conditions and transfer boxes appear only when needed.
+- A couple chooses one claimant and marks each child included on line 58210.
+  If both qualify, the lower taxable income on line 26000 goes first.
+  Choosing the partner puts every child at `none` here and opens the
+  transfer decision. No leaves out any remainder, with a warning on the
+  transfer page, Review and the estimate. Skip for now leaves the page unfinished.
+- [Family fields](family.ts) include all inputs for both transfer schedules.
+  Copy federal lines 30000 and 32300, row 96, SK428 lines 58040 and 58560,
+  row 31 and taxable income. The other fields appear for the selected types.
+  Check the partner’s line 58210 when they claim the children. Changes to a
+  transfer choice keep typed amounts but exclude inactive boxes and require
+  a new confirmation.
+- Without a partner the child choices are eligible dependant, Saskatchewan
+  child amount or neither. The eligible dependant statements belong to the
+  selected child. Child caregiver and disability tax claims, line 33199,
+  other dependants, child care, Canada workers benefit and support payments
+  remain outside C1. An unsupported tax answer blocks the tax estimate.
+- The separate July list starts with the same number of rows and optional
+  nicknames. No amounts or legal answers cross between lists. A parent can
+  remove a middle row or answer No to continued care. Correction links map
+  an engine row back past excluded children. The live engine selects partner,
+  age, custody and disability benefit questions. The Canada Child Benefit and
+  groceries benefit have separate results and dated payments. Shared custody
+  can stop one payment while leaving the other and the tax estimate available.
+- Last checks asks about the partner’s residence, living apart, social
+  assistance, receipts, investments and income adjustments. A caregiver
+  claim adds partner infirmity. Transfers add province, duplicate child
+  claims and split income. Child claims trigger the corresponding questions
+  on support, infirmity, disagreements and line 58210. Where the engine
+  explicitly says No for no claim, [scope.ts](scope.ts) derives it only on
+  the calculation copy. No covering topic in the 95-row table changed.
+  The optional benefits page has no derived scope answer.
+- The dependency table uses the actual controls `dependentChildren.claimant`,
+  `dependentChildren.*.disabilityClaim`, `partnerTransfers.claim` and
+  `partnerTransfers.use.childCaregiver`. Changing the 2025 list reopens
+  the Saskatchewan credit check for the SK479 active families exception.
+  Changes to the filer’s actual taxable income or the partner’s copied
+  figures reopen the question about who claims line 58210 first.
+- The engine asks about the partner’s age-71 limit in
+  `partnerPlanContributions` and their UCCB in `partnerMedicalAdjustments`.
+  C1 collects neither a separate partner birth date nor separate UCCB
+  amounts. The child questions ask directly about age in 2025. A July
+  nickname or birth month cannot answer a question about a 2025 claim.
+  For C2, check the age of each child on T778 and both incomes before
+  child care expenses and social benefits repayment. Do not substitute
+  a partner’s reported line 23600 for the adjusted comparison income.
+
+### Verification
+
+The five files in [app-family](../../tests/returns/app-family/README.md) are
+unchanged from 6c1bee9b. Chrome typed all five using visible controls.
+
+| Case | Refund | Matched lines |
+| --- | ---: | ---: |
+| Common-law couple, two children | $3,138.92 | 498 |
+| Married, partner amount | $2,722.27 | 149 |
+| Separated, eligible dependant | $3,838.28 | 468 |
+| Partner’s unused Saskatchewan child amount | $4,219.64 | 483 |
+| Partner’s unused age and pension amounts | $1,491.60 | 156 |
+
+All 647 hand-worked returns go through the raw adapter. An additional 45
+use the production controls and compare parsed entries and all outputs.
+Seven source files say `partner.meetsConditions: true` while making no
+partner claim. The live question explicitly says No for no claim. Only this
+inactive flag is normalized in the parsed input comparison. Every output is
+compared with the unchanged original. The seven files are
+
+- `partner/03-higher-income-no-claim`
+- `children/05-married-lower-income`
+- `benefits/03-couple-three-children`
+- `benefits/04-couple-child-disability-benefit`
+- `benefits/06-high-income-couple-zero`
+- `app-family/01-common-law-two-children`
+- `app-family/05-married-age-pension-transfer`
+
+The combined run took 31 seconds for the build, three TypeScript checks,
+6,771 tests and Chrome. The married partner amount case used keyboard
+controls and double-size text. Chrome matched 52 settlements and one no-number stop at 390, 768 or 1280 px.
+The tests include keyboard navigation, larger text, labelled fields, correction
+focus, reload, the two lists, declining a transfer and a partial benefit stop.
+No manual screen reader audit was performed. The separate mutation run
+caught all 85 isolated changes. It runs the
+focused tests and one mixed case from each batch per mistake. See
+[how to rerun](README.md).
+
+### Sources
+
+Checked December 26, 2026 against the CRA’s [2025 Saskatchewan guide, line 58210](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html)
+and the project’s 2025 source notes for [partners](../../docs/partner-2025.md),
+[children](../../docs/children-2025.md), [benefits](../../docs/benefits-2025.md)
+and [transfers](../../docs/partner-transfers-2025.md). The latter records the
+line sources for [Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf)
+and [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf).
+Earlier batch reports below describe coverage at their respective commits.
 
 ## App 3 batch B · December 26, 2026
 
@@ -511,8 +736,8 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `cppBenefits` | Does any of this apply to your Canada Pension Plan (CPP) or Quebec Pension Plan (QPP) benefits? Answer yes if you are unsure.<br>- You received QPP benefits.<br>- You received a child benefit in T4A(P) box 17 or a death benefit in box 18.<br>- You received a payment for an earlier year.<br>- You have a CPP benefit, repayment or tax deduction you could not enter, including a missing slip. | T4A(P) · CPP benefits — Include QPP, retirement, disability, child and death benefits, repayments and late or missing slips. | Missing CPP amounts and exceptional benefits |
 | `pensionIncome` | Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.<br>Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.<br>- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).<br>- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).<br>- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.<br>- You want to deduct past-service pension contributions on your 2025 return.<br>- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37. | Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts. Leave out regular foreign pensions already covered under Foreign pensions and U.S. Social Security. | Pension sources and transfers |
 | `rrifExceptions` | Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.<br>Leave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.<br>- There is an amount in box 18, 20 or 36, or a date in box 30.<br>Mark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.<br>- Box 22 shows a deduction in brackets. | T4RIF · Retirement income — Include spousal RRIFs, dates, deductions and exceptions. | RRIF exception boxes and adjustment |
-| `universalChildCareBenefit` | Did you receive or repay the universal child care benefit (an RC62 slip)? | Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips. | Receipt or repayment of RC62 is independent |
-| `benefitsOutsideSlips` | Did you receive or repay any of these benefits in 2025 that are missing from the T4E and T5007 slips you entered? Answer yes if you are unsure.<br>- Employment insurance or other T4E benefits, including maternity and parental benefits.<br>- Provincial parental insurance benefits.<br>- Workers' compensation benefits.<br>- Social assistance payments or provincial or territorial supplements. | Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips. | Benefits missing from entered slips |
+| `universalChildCareBenefit` | Did you receive or repay the universal child care benefit (an RC62 slip)? | Other government payments or repayments — Include any universal child care benefit (RC62). Include EI, maternity, parental insurance, workers’ compensation, social assistance and provincial or territorial supplements missing from your T4E and T5007 entries, even without slips. | Receipt or repayment of RC62 is independent |
+| `benefitsOutsideSlips` | Did you receive or repay any of these benefits in 2025 that are missing from the T4E and T5007 slips you entered? Answer yes if you are unsure.<br>- Employment insurance or other T4E benefits, including maternity and parental benefits.<br>- Provincial parental insurance benefits.<br>- Workers' compensation benefits.<br>- Social assistance payments or provincial or territorial supplements. | Other government payments or repayments — Include any universal child care benefit (RC62). Include EI, maternity, parental insurance, workers’ compensation, social assistance and provincial or territorial supplements missing from your T4E and T5007 entries, even without slips. | Benefits missing from entered slips |
 | `dividends` | Did you receive dividends on a T4PS slip or capital gains dividends outside T5 box 18, T3 box 21 and T5013 box 151? Answer yes if either applies or you are unsure. | Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments. | Capital gain dividends outside listed slips |
 | `dividendType` | Leave out T3 and T5013 slips, T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies. | Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments. | Issuer and dividend classification |
 | `familyDividendTransfers` | Apart from investments covered by the joint investment question, did any dividends come from money or property lent or given between you and a family member? Check both directions. Include transfers through a trust and anything bought with the money. Answer yes if unsure. | Canadian dividends without a slip — Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments. | Family-funded dividends outside joint review |
@@ -542,7 +767,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `childCareOvernight` | Are you claiming boarding school, overnight camp or overnight sports school costs? Answer no without a child care claim. Answer yes if unsure. | Child care expenses — Include any child care claim, even for school, overnight care or an adult child. | Boarding and overnight care expenses |
 | `childCareDisability` | Did you include a child aged 18 or older at the end of 2025 on Form T778? Answer no without a child care claim or if all the children on the form were under 18. Answer yes if unsure. | Child care expenses — Include any child care claim, even for school, overnight care or an adult child. | Age and disability group on T778 |
 | `childCareAbroad` | Did you live outside Canada for any part of 2025? Answer no without a child care claim. Answer yes if unsure. | Child care expenses — Include any child care claim, even for school, overnight care or an adult child. | Residence during the care year |
-| `childCareStudy` | Did either situation apply in 2025? Answer yes if unsure. Answer no if neither applies or you have no child care claim.<br>- You chose no other person and attended school in a qualifying full-time or part-time program.<br>- You and the other person both attended school in qualifying programs at the same time, full time or part time, and your net income was higher. Compare incomes before child care expenses and social benefits repayment. | Child care expenses — Include any child care claim, even for school, overnight care or an adult child. | Study and other supporting person |
+| `childCareStudy` | Did either situation apply in 2025? Answer yes if unsure. Answer no if neither applies or you have no child care claim.<br>- You chose no other person and attended school in a qualifying full-time or part-time program.<br>- You and the other person both attended school in qualifying programs at the same time, full time or part time, and your net income was higher. Compare incomes before child care expenses and social benefits repayment. | Child care expenses — Include any child care claim, even for school, overnight care or an adult child. | Study and both incomes before child care and benefit repayment |
 | `supportPaid` | Do you want to claim any of these deductions for 2025? Answer yes if unsure. Answer no if none apply.<br>- Support outside the support payments section, including deductible child support under older rules.<br>- Support paid to a third party or for a specific expense. Ignore payments through an agency collecting support.<br>- A court-ordered repayment of support you received.<br>- Legal or accounting fees you can deduct as a support recipient.<br>- Only if you paid more than one person, did one get less than the child support due to them while another got more than theirs? Count zero if no child support was due. | Support paid or received — Include child support, arrears, refunds, third-party payments, repayments and legal or accounting fees. | Nature of deductible support |
 | `explorationExpenses` | Do you want to claim exploration and development expenses? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. | Separate exploration expense claim |
 | `employmentExpenses` | Does your employment expense claim involve any of these? Answer yes if unsure.<br>- Expenses for more than one commission job, or a mix of the commission and salaried methods.<br>- Transport expenses on Form TL2 or a claim for leased equipment.<br>- Capital cost allowance, vehicle interest or leasing, or more than one vehicle.<br>- Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.<br>- Musical instruments or artists’ employment expenses.<br>- More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.<br>- Workers’ compensation repaid to your employer that is missing from T4 box 77.<br>- Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.<br>- Other costs outside the employment expense questions. Leave out amounts you are not claiming. | Employment expenses · T777 — Include any employment claim or wage, disability or compensation repayment, missing box 77, deferred pay or employee profit sharing. | Expenses and allowances |
@@ -572,7 +797,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `otherFederalCredits` | Do you want to claim, or must you pay, any other federal credit or tax that these questions do not name, such as the federal logging tax credit or the federal surtax on income earned outside Canada? | Last checks | Other federal items outside the listed claims |
 | `skMineralExploration` | Do you want to claim the Saskatchewan mineral exploration tax credit? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. | Separate mineral exploration decision |
 | `skGraduateRetention` | Do you want to claim the Saskatchewan graduate tuition tax credit (Graduate Retention Program)? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. | Separate graduate retention claim |
-| `saskatchewanCredits` | Do you want to claim any other Saskatchewan credit that these questions do not name? Leave out the active families benefit if you listed children. Check it separately on Form SK479. Answer yes if you are unsure. | Last checks | Other provincial credits |
+| `saskatchewanCredits` | Do you want to claim any other Saskatchewan credit that these questions do not name? Leave out the active families benefit if you listed children. Check it separately on Form SK479. Answer yes if you are unsure. | Last checks | SK479 exception changes with the 2025 child list |
 | `livedOutsideSaskatchewanAtEndOf2024` | On December 31, 2024, did you live outside Saskatchewan? Answer this before saying you have no tuition. Answer yes even if you have no current fees and no unused amounts on your 2024 notice: Saskatchewan may require a separate calculation using your 2016 federal amounts and later claims. | About you | Historical residence supplied directly |
 | `tuitionEligibilityUncertain` | Are you unable to confirm that a tuition or examination fee qualifies under the instructions, or do you need a special case that the instructions do not cover? Answer yes if you cannot confirm the eligible amount, institution, course, funding or required documents. Do not guess or enter an unverified amount. Answer no if there are no such fees or all entered fees are confirmed. | Tuition and Canada training credit · T2202 — Include exams, fees you are unsure about and unused federal or Saskatchewan amounts from your 2024 notice. | Fees and the occupational course age limit of 16 |
 | `foreignPropertyReporting` | Did you own or hold specified foreign property with a total cost of more than CAN$100,000 at any time in 2025? Answer yes if you are unsure whether you need Form T1135.<br>- Examples include money in foreign bank accounts and shares of non-resident companies in a non-registered account.<br>- Count all such property held at the same time, including property you later sold. | Last checks | Total cost of specified property independent of income |
@@ -586,7 +811,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `partnerNonResident` | Was your spouse or common-law partner a non-resident of Canada for tax purposes at any time in 2025? Answer yes if you are unsure. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Which partner lived abroad |
 | `partnerInfirmity` | Are you trying to split a caregiver claim for your partner or claim it while someone else claims them on line 30400, 30425 or 30450? Answer no if you have no caregiver claim or neither applies. Answer yes if unsure. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Competing partner caregiver claims |
 | `partnerTransferProvince` | For this transfer, was your partner a tax resident outside Saskatchewan on December 31, 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim. | Transfers from your partner — Include any transfer involving a partner, even if you both claim the same child. | Partner residence for the transfer |
-| `otherPersonSplitIncome` | Is either statement below true for a claim you are making for 2025? Answer no if neither applies or you have none of these claims.<br>- For each person, skip claims that are zero using the income you entered. Answer yes if unsure about any remaining claim.<br>- Form T1206 covers tax on split income. Examples include taxable dividends or shareholder benefits on unlisted shares of a private company. Certain interest, taxable capital gains or profits can also count.<br>- Income from a partnership or trust can count if it comes from a related business or certain rentals. Leave out rent from property the person owns directly, interest on bank or credit union deposits and pension splitting.<br>1. The person deducted split income from Form T1206 on line 23200 of their return.<br>  - For the partner amount (30300 or 58120), check your partner.<br>  - For an eligible dependant (30400 or 58160), check that child or adult.<br>  - For a caregiver or infirm dependant amount (30425, 30450, 58200 or 58400), check the person you claim it for.<br>  - For the refundable medical expense supplement (45200), check only your partner. For the Canada workers benefit (45300), check only your eligible spouse or common-law partner on Schedule 6.<br>2. The person transferring an amount to you completed or needed to complete Form T1206.<br>  - For a disability transfer (31800 or 58480), check the child or adult transferring it. For a partner transfer (32600 or 58640), check your partner. | Other dependants — Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | Persons whose income affects a claim or transfer |
+| `otherPersonSplitIncome` | Is either statement below true for a claim you are making for 2025? Answer no if neither applies or you have none of these claims.<br>- For each person, skip claims that are zero using the income you entered. Answer yes if unsure about any remaining claim.<br>- Form T1206 covers tax on split income. Examples include taxable dividends or shareholder benefits on unlisted shares of a private company. Certain interest, taxable capital gains or profits can also count.<br>- Income from a partnership or trust can count if it comes from a related business or certain rentals. Leave out rent from property the person owns directly, interest on bank or credit union deposits and pension splitting.<br>1. The person deducted split income from Form T1206 on line 23200 of their return.<br>  - For the partner amount (30300 or 58120), check your partner.<br>  - For an eligible dependant (30400 or 58160), check that child or adult.<br>  - For a caregiver or infirm dependant amount (30425, 30450, 58200 or 58400), check the person you claim it for.<br>  - For the refundable medical expense supplement (45200), check only your partner. For the Canada workers benefit (45300), check only your eligible spouse or common-law partner on Schedule 6.<br>2. The person transferring an amount to you completed or needed to complete Form T1206.<br>  - For a disability transfer (31800 or 58480), check the child or adult transferring it. For a partner transfer (32600 or 58640), check your partner. | Other dependants — Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | People and positive claims from the calculation |
 | `partnerTransferChildren` | For this transfer, are you and your partner both claiming the same child on line 30500, or is it undecided who will claim that line? Answer no if neither applies or you are making no transfer claim. Answer yes if unsure. | Transfers from your partner — Include any transfer involving a partner, even if you both claim the same child. | Same children on both caregiver claims |
 | `partnerMedicalAdjustments` | Does either statement apply to your partner for 2025? Answer yes if you are unsure. Answer no if neither applies or you had no partner.<br>- They had universal child care benefit income or repayments on line 11700 or 21300.<br>- You could not enter all their registered disability savings plan income from line 12500 or repayments from line 23200. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Missing partner UCCB or RDSP amounts |
 | `partnerSocialAssistance` | Did either of you receive social assistance or provincial or territorial supplements while living together as spouses or common-law partners in 2025? Answer yes if you are unsure.<br>- Include payments on your partner’s T5007 even if you received no slip.<br>- Leave out workers’ compensation in box 10. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Couple and social assistance |
@@ -597,4 +822,4 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `childInfirmity` | For a child who turned 18 in 2025, did you fill in the child disability section or choose eligible dependant on the children list when they depended on you because of an infirmity? Answer no if neither applies, including when you made those claims only under other dependants. Answer yes if unsure. | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Child aged 18 and claims chosen |
 | `childSupportPayable` | Did you have to pay child support in 2025 for the child you are claiming as an eligible dependant on line 30400 or 58160? Include non-deductible support. Answer yes if you are unsure. Answer no if you are making no such claim. | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Support for the chosen eligible dependant |
 | `sharedCustodyDisagreement` | Is it still undecided or disputed who will claim a child you selected? Include shared custody. If you are claiming the Canada workers benefit, also answer yes if it is still undecided or disputed who counts a child for that benefit, even if neither line 30400 nor line 58210 is claimed. Answer yes if you are unsure. Answer no if you are claiming none of these amounts, if there is nothing to decide, or if everyone agrees who will claim. | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Dispute over tax or workers benefit claimant |
-| `childAmountExceptions` | Does any of this apply to a child you or your partner counted on SK428 line 58210? Answer yes if you are unsure. Answer no if neither of you claims this amount.<br>- The child was never under 18 in 2025.<br>- The child did not live with the claimant at year-end. For a child who died in 2025, use the date of death instead.<br>- Someone received a payment for the child under the Children’s Special Allowances Act.<br>- Someone is claiming the child as a spouse or partner on line 58120 or as an eligible dependant on line 58160.<br>- You and your spouse or common-law partner both claimed line 58210. Only one of you can claim it.<br>- Both of you qualify but the person with the higher taxable income claimed first. Compare line 26000. If you both qualify, the person with the lower taxable income must claim first. The other can claim any unused amount on Schedule SK(S2). | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Which children and who claims first |
+| `childAmountExceptions` | Does any of this apply to a child you or your partner counted on SK428 line 58210? Answer yes if you are unsure. Answer no if neither of you claims this amount.<br>- The child was never under 18 in 2025.<br>- The child did not live with the claimant at year-end. For a child who died in 2025, use the date of death instead.<br>- Someone received a payment for the child under the Children’s Special Allowances Act.<br>- Someone is claiming the child as a spouse or partner on line 58120 or as an eligible dependant on line 58160.<br>- You and your spouse or common-law partner both claimed line 58210. Only one of you can claim it.<br>- Both of you qualify but the person with the higher taxable income claimed first. Compare line 26000. If you both qualify, the person with the lower taxable income must claim first. The other can claim any unused amount on Schedule SK(S2). | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Claimant, marked rows and both taxable incomes |

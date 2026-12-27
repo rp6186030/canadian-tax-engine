@@ -599,3 +599,74 @@ for (const id of ['t3Slips','t5Slips'] as const) test(id+' treaty review follows
   v[id+'.0.treatyExempt'] = 'false';
   expect(edit('foreignCountry','USA')).toEqual([undefined,undefined,'false']);
 });
+
+test('withheld Social Security does not keep a US treaty answer after a full refund', () => {
+  const s=byName('app-pensions/04'), d=s.draft, v=d.values;
+  const at=foreignRow(0), ss=foreignRow(1), treaty='t5Slips.0.treatyExempt';
+  Object.assign(v,{[at+'eligibleTax']:'2250.00',[ss+'kind']:'socialSecurity',[ss+'taxPaid']:'132.00',[ss+'longTerm']:'false'});
+  for (const k of ['eligibleTax','exemptAmount','sourceExempt']) delete v[ss+k];
+  confirm(s,ss+'meetsConditions');
+  confirm(s,ss+'taxConditions');
+  expect(v[treaty]).toBe('true');
+  typeValue(s,at+'eligibleTax','0.00');
+  settleEdit(s);
+  confirm(s,at+'taxConditions');
+  expect(v[treaty]).toBeUndefined();
+  expect(has(s,treaty)).toBe(false);
+  typeValue(s,at+'eligibleTax','2250.00');
+  settleEdit(s);
+  confirm(s,at+'taxConditions');
+  expect(has(s,treaty)).toBe(true);
+  expect(issues(s,foreign).map(p=>p.field)).toContain(treaty);
+  expect(employeeResult(s)).toBeUndefined();
+});
+
+for (const first of ['taxPaid','country'] as const) test('moving one of two German pensions into the US, first edit '+first,()=>{
+  const s=fresh(),d=s.draft,v=d.values;
+  choose(s,foreign,true);
+  resize(s,7,foreign);
+  const countries=['DEU','USA','FRA'];
+  for (const id of ['t3Slips','t5Slips'] as const) {
+    choose(s,id,true);
+    resize(s,3,id);
+  }
+  for (const id of ['t3Slips','t5Slips'] as const) {
+    countries.forEach((country,i)=>{
+      const at=id+'.'+i+'.';
+      Object.assign(v,{[at+'foreignCountry']:country,[at+'treatyExempt']:'true',[at+'joint']:'false',
+        [at+(id==='t3Slips'?'box25':'box15')]:'350.00'});
+    });
+  }
+  [...countries,'DEU',...countries].forEach((country,i)=>{
+    const at=foreignRow(i);
+    Object.assign(v,{[at+'country']:country,[at+'amount']:'20000.00',[at+'kind']:'other',
+      [at+'exemptAmount']:'0.00',[at+'sourceExempt']:'false'});
+    if (i<4) Object.assign(v,{[at+'taxPaid']:'1800.00',[at+'eligibleTax']:'1000.00'});
+  });
+  const answers=()=>countries.map((_,i)=>[v['t3Slips.'+i+'.treatyExempt'],v['t5Slips.'+i+'.treatyExempt'],v[foreignRow(i+4)+'sourceExempt']]);
+  const retained=['true','true','false'], cleared=[undefined,undefined,undefined];
+  const at=foreignRow(3);
+  for (const key of [first,first==='country'?'taxPaid':'country']) {
+    typeValue(s,at+key,key==='country'?'USA':'1800.01');
+    settleEdit(s);
+    expect(answers()).toEqual(v[at+'country']==='DEU'?[retained,retained,retained]:[cleared,cleared,retained]);
+  }
+  expect(v[at+'eligibleTax']).toBe('1000.00');
+  expect(v[at+'taxPaid']).toBe('1800.01');
+  expect(v[at+'amount']).toBe('20000.00');
+});
+
+test('a current partner needs T2205 for positive spousal RRSP box 22 or RRIF box 24 only',()=>{
+  for (const [id,box] of [['t4rspSlips','box22'],['t4rifSlips','box24']] as const) {
+    const s=fresh(),v=s.draft.values;
+    choose(s,id,true);
+    v.maritalStatus='married';
+    v[id+'.0.spousal']='true';
+    for (const amount of ['0.00','0.01']) {
+      v[id+'.0.'+box]=amount;
+      expect(issues(s,id).some(p=>p.message.includes('T2205'))).toBe(amount==='0.01');
+    }
+    v.maritalStatus='widowed';
+    expect(issues(s,id).some(p=>p.message.includes('T2205'))).toBe(false);
+  }
+});

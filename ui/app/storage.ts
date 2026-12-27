@@ -14,19 +14,40 @@ export function localDraft(getStore: () => Store, lock?: Lock) {
   return localCopy(getStore, validDraft, lock);
 }
 
-export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T, lock?: Lock, upgrade?: (raw: unknown) => T | undefined) {
+export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T, lock?: Lock, upgrade?: (raw: unknown) => T | undefined, tab?: () => Store) {
+  // While another tab holds the Web Lock, keep the newest edit in this
+  // tab only. Replay it solely against the exact copy that it edited.
+  const pending = storageKey + '.pending';
+  let latest: string | null = null;
+  let protectedWrite = true;
+  function backup(base: string | null) {
+    try {
+      if (latest === null) tab?.().removeItem(pending);
+      else tab?.().setItem(pending, JSON.stringify([base,latest]));
+      protectedWrite = true;
+    } catch { protectedWrite = false; }
+  }
   // undefined means no verified read. null means a verified empty store.
   let previous: string | null | undefined;
   function load() {
     previous = undefined;
     try {
       const raw = getStore().getItem(storageKey);
-      if (raw === null) {
+      let current = raw;
+      try {
+        const copy = tab?.().getItem(pending);
+        if (copy) {
+          const [base,edit] = JSON.parse(copy);
+          if (base === raw && typeof edit === 'string') current = edit;
+          else tab?.().removeItem(pending);
+        }
+      } catch { /* Ordinary storage can work without tab storage. */ }
+      if (current === null) {
         previous = null;
         return { status: 'empty' } as const;
       }
       let draft: unknown;
-      try { draft = JSON.parse(raw); } catch { return { status: 'incompatible' } as const; }
+      try { draft = JSON.parse(current); } catch { return { status: 'incompatible' } as const; }
       if (!valid(draft) && upgrade) draft = upgrade(draft);
       if (!valid(draft)) return { status: 'incompatible' } as const;
       previous = raw;
@@ -49,6 +70,10 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
         return false;
       }
       previous = next;
+      // An older write can finish while a newer one is queued. Advance
+      // the recovery copy's base without discarding the newer edit.
+      if (latest === next) latest = null;
+      backup(next);
       return true;
     }
     try { return lock ? await lock(storageKey, change) : change(); }
@@ -59,8 +84,15 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
     try {
       if (!valid(draft) || previous === undefined) return false;
       // Capture this edit before waiting for the lock.
-      return replace(JSON.stringify(draft));
+      latest = JSON.stringify(draft);
+      backup(previous);
+      return replace(latest);
     } catch { return false; }
   }
-  return { load, save, clear: (explicit = true) => replace(null, explicit) };
+  function clear(explicit = true) {
+    latest = null;
+    backup(null);
+    return replace(null, explicit);
+  }
+  return { load, save, clear, protectedWrite: () => protectedWrite };
 }

@@ -50,8 +50,10 @@ The screens display the live engine questions, including their exceptions.
   A blank needs an answer. Yes or Unsure stops. No keeps the ordinary
   income route, subject to all the other checks.
 - A former partner can have contributed to a marked plan. Read the
-  printed indicators without collecting a SIN. Current partners and
-  splitting need the family pages. A spouse-death payment still stops.
+  printed indicators without collecting a SIN. With a current partner,
+  a spousal T4RSP box 22 or T4RIF box 24 withdrawal needs Form T2205
+  and stops. A transfer of unused pension credits can go through the
+  partner pages. A split on T1032 or a spouse-death payment still stops.
   These are limits of the estimate. The app adds no tax calculation.
 
 ## What can change an answer
@@ -183,3 +185,25 @@ Compare the parsed entry on leaving the field or continuing. Restoring the
 same value preserves every answer, tick and completed page. While typing,
 the estimate is unavailable. A saved draft retains both the initial entry
 and the edit so that reopening it performs the same comparison.
+
+## Family and pension review · December 26, 2026
+
+- Keep the partner’s line 23600, the transfer worksheet and both sets of
+  age and pension credits separate from this person’s OAS, CPP and work
+  pensions. Use the partner’s own age and pension amounts on the transfer
+  page. The engine applies this person’s age rules and OAS repayment.
+  A change to widowed in 2025 stops in About you. CPP survivor benefits
+  still belong on T4A(P). A foreign pension is entered for its recipient.
+- A settled edit reopens its own confirmations. While the edit or a required
+  review is incomplete, keep the family evidence. Once complete, use the
+  engine to compare the two taxable incomes and affected claims. Keep the
+  existing identity of each child when rows move. Never reuse a deleted key.
+- Family and treaty answers share the saved evidence comparison. A treaty
+  answer covers one slip’s country, owner and foreign income and tax boxes,
+  or one untaxed pension’s country, type, amount and exemptions. Compare
+  whether the country has eligible tax. A change of country for a taxed
+  source also changes the source count in both countries. Recheck both
+  groups even if both remain taxed. Positive withholding alone, including
+  U.S. Social Security withholding, cannot keep the last credit alive.
+  A pending tick alone cannot take the credit away. After a full refund,
+  restoring the tax requires a new answer.

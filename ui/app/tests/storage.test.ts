@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { newDraft, storageKey } from '../answers';
-import { localDraft } from '../storage';
+import { localCopy, localDraft } from '../storage';
 
 test('a second writer arrives between the read and write and cannot claim success', async () => {
   let raw: string | null = null;
@@ -48,4 +48,31 @@ test('without locks, a silently lost write or removal fails verification', async
   expect(await tab.save(newDraft())).toBe(false);
   expect(raw).toBe('another tab');
   expect(await tab.clear()).toBe(false);
+});
+
+test('a queued edit survives reload only against its original copy and is removed after save',async()=>{
+  const memory = () => {
+    let raw:string|null=null;
+    return {getItem:()=>raw,setItem:(_:string,text:string)=>{raw=text;},removeItem:()=>{raw=null;}};
+  };
+  const disk=memory(), tab=memory();
+  const delayed: (()=>void)[]=[];
+  const open=()=>localCopy(()=>disk,(value):value is string=>typeof value==='string',
+    (_,change)=>new Promise(resolve=>delayed.push(()=>resolve(change()))),undefined,()=>tab);
+  disk.setItem(storageKey,'"514.20"');
+  const a=open();
+  a.load();
+  const first=a.save('514.2'), second=a.save('514.21');
+  delayed.shift()!();
+  expect(await first).toBe(true);
+  expect(open().load()).toEqual({status:'loaded',draft:'514.21'});
+  delayed.shift()!();
+  expect(await second).toBe(true);
+  expect(tab.getItem()).toBeNull();
+  const old=a.save('514.22');
+  disk.setItem(storageKey,'"different tab"');
+  expect(open().load()).toEqual({status:'loaded',draft:'different tab'});
+  expect(tab.getItem()).toBeNull();
+  delayed.shift()!();
+  expect(await old).toBe(false);
 });

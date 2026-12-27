@@ -6,7 +6,6 @@ Remove a batch when it lands on main. Every topic without an entry page keeps it
 
 - P1 (pension builder) — `t4aOas`, `t4aP`, `cppElection`, `t4rifSlips`, `pensionFromSpouseDeath`, `t4aSlips`, `scholarships`, `t4rspSlips`
 - P2 (pension builder) — `foreignPensions`
-- C1 (family builder) — `partner`, `partnerTransfers`, `dependentChildren`, `eligibleDependantConditions`
 - C2 (family builder) — `childCare`, `canadaWorkersBenefit`, `supportPayments`
 - C3 (family builder) — `otherDependants`, `otherDependantsConditions`
 - Pension splitting (family builder) — `pensionSplit`

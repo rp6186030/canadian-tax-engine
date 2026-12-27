@@ -34,6 +34,8 @@ function render(d: Draft, c: Control) {
   if (key === 'longTerm' || key === 'sourceExempt') {
     const choice = fullQuestion(path,prompt,value);
     choice.append(el('label',{class:'choice'},el('input',{type:'radio',name:path,value:'unsure',checked:value === 'unsure'}),'Unsure'));
+    if (key === 'sourceExempt' && /[1-9]/.test(d.values[path.replace('sourceExempt','taxPaid')] ?? ''))
+      choice.querySelector('legend')!.after(p('If the treaty exempts this pension in the paying country, choose Yes even if tax was taken off. Ask that country’s tax authority about a refund.'));
     return choice;
   }
   const help = prompt.split('\n');

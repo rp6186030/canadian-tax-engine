@@ -40,12 +40,12 @@
   "universalChildCareBenefit": {
     "ask": "Did you receive or repay the universal child care benefit (an RC62 slip)?",
     "id": "extraBenefits",
-    "topic": "Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips."
+    "topic": "Other government payments or repayments — Include any universal child care benefit (RC62). Include EI, maternity, parental insurance, workers’ compensation, social assistance and provincial or territorial supplements missing from your T4E and T5007 entries, even without slips."
   },
   "benefitsOutsideSlips": {
     "ask": "Did you receive or repay any of these benefits in 2025 that are missing from the T4E and T5007 slips you entered? Answer yes if you are unsure.\n- Employment insurance or other T4E benefits, including maternity and parental benefits.\n- Provincial parental insurance benefits.\n- Workers' compensation benefits.\n- Social assistance payments or provincial or territorial supplements.",
     "id": "extraBenefits",
-    "topic": "Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips."
+    "topic": "Other government payments or repayments — Include any universal child care benefit (RC62). Include EI, maternity, parental insurance, workers’ compensation, social assistance and provincial or territorial supplements missing from your T4E and T5007 entries, even without slips."
   },
   "dividends": {
     "ask": "Did you receive dividends on a T4PS slip or capital gains dividends outside T5 box 18, T3 box 21 and T5013 box 151? Answer yes if either applies or you are unsure.",

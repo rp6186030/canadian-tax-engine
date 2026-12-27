@@ -91,6 +91,8 @@ export function answerNone(draft: Draft, shown: readonly QuestionId[]) {
 
 // A shared confirmation belongs to the claimant or row selected at review time.
 export function subject(draft: Draft, path: string): string {
+  if (path === 'partner.meetsConditions') return JSON.stringify([path,
+    draft.values.maritalStatus,draft.values['partner.netIncome'],draft.values['partner.caregiver']]);
   if (path === 'medicalExpenses.meetsConditions') return JSON.stringify([path, draft.values['medicalExpenses.expenses'], premiums(draft,true)]);
   if (path.startsWith('benefits.') && !path.includes('.children.'))
     return JSON.stringify([path, draft.values.birthYear, draft.values.birthMonth, draft.values.maritalStatus]);
@@ -98,7 +100,7 @@ export function subject(draft: Draft, path: string): string {
     const claim = Object.keys(draft.values).find(k => /^dependentChildren\.\d+\.claim$/.test(k) &&
       draft.values[k] === 'eligibleDependant');
     const index = claim?.split('.')[1];
-    return JSON.stringify([claim, draft.displayNames['child' + index], draft.values['dependentChildren.' + index + '.netIncome']]);
+    return JSON.stringify([claim, draft.values['dependentChildren.' + index + '.netIncome']]);
   }
   if (path === 'farmCca.meetsConditions') {
     const items = Object.entries(draft.values).filter(([key]) =>
@@ -109,7 +111,7 @@ export function subject(draft: Draft, path: string): string {
   const row = path.match(/^(.*)\.(\d+)\.[^.]+$/);
   if (row) {
     const prefix = row[1] + '.' + row[2] + '.';
-    return JSON.stringify([path, draft.counts[row[1]!], ...['birthYear','birthMonth','yearAcquired','landSale'].map(k => draft.values[prefix + k])]);
+    return JSON.stringify([path, row[1] === 'benefits.children' ? null : draft.counts[row[1]!], draft.values[prefix+'sharedCustody'], ...['birthYear','birthMonth','yearAcquired','landSale'].map(k => draft.values[prefix + k])]);
   }
   return path;
 }
@@ -169,7 +171,7 @@ export function validDraft(value: unknown): value is Draft {
       inRange(k) && typeof fieldAt(k) === 'string' && record(group) && Object.entries(group).every(([s, v]) =>
         s.length > 0 && !Object.hasOwn(Object.prototype, s) && typeof v === 'boolean')) &&
     record(displayNames) && Object.entries(displayNames).every(([k, v]) =>
-      /^(first|last|partner|child\d{1,4})$/.test(k) && text(v));
+      /^(first|last|partner|(?:child|july)\d{1,4})$/.test(k) && text(v));
 }
 
 export function restore(raw: string): Draft | undefined {

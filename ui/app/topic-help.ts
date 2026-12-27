@@ -10,7 +10,7 @@ export const names = {
   "rrspRepayments": "Home Buyers’ Plan and Lifelong Learning Plan withdrawals and repayments",
   "employeeGstRebate": "GST/HST rebate for employees or partners · GST370",
   "canadaWorkersBenefit": "Canada workers benefit · Schedule 6 and RC210",
-  "benefits": "Canada Groceries and Essentials Benefit"
+  "benefits": "Canada Child Benefit and Canada Groceries and Essentials Benefit"
 };
 export const split = {
   "familyInvestments": "Investments funded by a relative or by you for a relative",
@@ -27,11 +27,12 @@ export const help: Record<string, string> = {
   "t4aP": "Include QPP, retirement, disability, child and death benefits, repayments and late or missing slips.",
   "extraPlans": "Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts. Leave out regular foreign pensions already covered under Foreign pensions and U.S. Social Security.",
   "t4rifSlips": "Include spousal RRIFs, dates, deductions and exceptions.",
-  "extraBenefits": "Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips.",
+  "extraBenefits": "Include any universal child care benefit (RC62). Include EI, maternity, parental insurance, workers’ compensation, social assistance and provincial or territorial supplements missing from your T4E and T5007 entries, even without slips.",
   "dividendsWithoutSlip": "Include private or family businesses and dividends of uncertain type. Count payments on investments funded by a relative or by you for them, even through a trust. Check T4PS, foreign companies and capital gains dividends under Other investments.",
   "jointInvestmentConditions": "Mark each joint entry and report only your share, even without a code or slip. Choose this topic for missed or uncertain shares, joint private company shares, other dividends to share, property held for someone else or co-owners including trusts and estates.",
   "t5Slips": "Include dividends reported as interest, including those paid to a minor. Enter joint amounts, dividends, foreign income and gains on the slip only.",
   "otherInterest": "Check small accounts too. You may have interest under $50 without a T5. Include interest on your tax refund.",
+  "t5007Slips": "Include workers’ compensation, social assistance and provincial or territorial supplements. Use Other government payments or repayments for amounts missing from your slips.",
   "taxInstalments": "Check your CRA account or instalment reminder. Leave out tax taken off your slips.",
   "t3Slips": "Include trust distributions. Enter joint amounts, dividends, foreign income and gains on the slip only.",
   "t4eSlips": "Include maternity and parental benefits. Leave payments on this slip out of Other government payments.",
@@ -54,7 +55,7 @@ export const help: Record<string, string> = {
   "otherDependants": "Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement.",
   "donations": "Include unused gifts, gifts of property or securities, and any gifts you are unsure about. T4 box 46 is included automatically.",
   "medicalExpenses": "Include eligible T4 box 85 premiums you want to claim. For another dependant on line 33199 choose Other dependants.",
-  "benefits": "Optional estimate for one person without children. The Canada Child Benefit is not in the app yet.",
+  "benefits": "Optional payments for July 2026 to June 2027, separate from your refund. Include children in shared custody.",
   "extraTax": "Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes.",
   "foreignIncome": "Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135. Enter tax and treaty exemptions on a foreign pension with that pension only.",
   "employeeGstRebate": "Include GST/HST you paid on deductible job or partnership expenses, eligible professional dues or depreciable property (CCA). Check earlier years too.",

@@ -3,10 +3,10 @@ import { conditionalMoney, foreign } from './foreignPensions';
 import { isPaper, isPension, isPensionRows, papers, prefixes } from './pensions';
 import { pensionPage, updatePensionPage } from './pensionPages';
 import { beforeEdit, invalidateAnswers, typeValue, settleEdit } from './dependencies';
-import { claimSignature, confirmations, isClaim, premiums } from './claims';
+import { claimSignature, confirmations, isClaim } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
-import { checks, choose, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
+import { answerComparison, checks, choose, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
 import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
@@ -43,11 +43,20 @@ const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
   const converted = migrate(raw);
   migrating = !!converted;
   return converted;
-});
+}, () => window.sessionStorage);
 const loaded = store.load();
 let s = loaded.status === 'loaded' ? loaded.draft : fresh();
 settleEdit(s);
 let started = loaded.status === 'loaded';
+if (started) {
+  const previous = s.chosen.join();
+  syncFamily(s);
+  if (s.chosen.join()!==previous) {
+    invalidateAnswers(s,'scope.changed');
+    s.place='about';
+    s.part=0;
+  }
+}
 // Older files let the person confirm slips with whole groups unopened.
 // Revisit the related checks when reading such a confirmation.
 for (const id of Object.keys(s.slips)) if (isSlip(id) && s.slips[id].some(text => text && text !== signature(id))) {
@@ -68,6 +77,12 @@ const status = el('div', { role: 'alert', class: 'wrap screen' });
 const writing = el('div', { role: 'status', class: 'wrap screen' });
 app.before(status, writing);
 let saves = 0;
+window.addEventListener('beforeunload', e => {
+  if (saves && !store.protectedWrite()) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
 async function save() {
   if (migrating) return;
   if (!started || !saving || incompatible) { status.textContent = warning; return; }
@@ -150,7 +165,7 @@ function draw(box = '') {
     const body = page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
-      result: () => resultPage(result!, nameOf(s), !!premiums(s.draft,false).length, !s.chosen.length, s.draft.values['benefits.hasChildren'] === 'true', s.draft.values['benefits.skip'] === 'true', s.draft.values['benefits.skippedQuestion']), next: nextSteps,
+      result: () => resultPage(result!, nameOf(s), s), next: nextSteps,
     }[page]();
     const next = page === 'review' ? pending(s).length ? 'Finish next item' : 'See estimate' :
       page === 'result' ? 'What to do next' : editing && part === parts(page)-1 ? 'Back to review' : 'Continue';
@@ -191,6 +206,7 @@ function go(to: Step | 'home', index = 0, box = '', push = true) {
   part = page === 'home' ? 0 : Math.min(index, parts(page) - 1);
   if (page === 'pick') opened = s.list === listSignature(s.chosen) || box.startsWith('topic-');
   if (page === 'home' || page === 'review') editing = false;
+  if (page === 'review') pending(s);
   if (page !== 'home') {
     s.place = page === 'result' || page === 'next' ? 'review' : page;
     s.part = part;
@@ -214,7 +230,7 @@ function advance(acceptUnchecked = false) {
     const todo = pending(s)[0];
     if (todo) return edit(todo.step, todo.box);
     result = employeeResult(s);
-    if (!result) return go('pick');
+    if (!result) return go(pending(s).length ? 'review' : 'pick');
     if (result.status === 'invalid' && result.problems.length) {
       const first = result.problems[0]!;
       if (Object.hasOwn(steps, first.page) && first.page !== 'review') {
@@ -243,7 +259,9 @@ function advance(acceptUnchecked = false) {
     clearWarning();
     for (const box of unchecked) box.closest('details')?.setAttribute('open','');
     for (const box of unchecked) box.closest('label')!.append(el('b', { class: 'unticked' }, 'Unticked'));
-    const prompt = div('notice', p(page === 'benefits' ? 'Unticked statements mean No. BrightTax cannot estimate this benefit, but you can still see your tax estimate.' :
+    const childOnly = unchecked.every(box=>box.name.startsWith('benefits.children.'));
+    const prompt = div('notice', p(childOnly ? 'An unticked statement means No. This child will be left out of that payment. You can still see your tax estimate.' :
+      page === 'benefits' ? 'Unticked statements mean No. BrightTax cannot estimate this benefit, but you can still see your tax estimate.' :
       'BrightTax cannot give an estimate unless the unticked statements are true. Continue anyway to answer No.'),
       btn('Go back and tick', 'focus:' + unchecked[0]!.name, 'outline'), btn('Continue anyway', 'anyway', 'primary'));
     prompt.id = 'statement-warning';
@@ -305,11 +323,14 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   }
   result = undefined;
   const d = s.draft;
-  const path = name.replace(/-\d+$/,'');
-  const typing = input.type === 'text' && name !== 'first' && name !== 'last';
+  const path = name.startsWith('nickname.') ? name.replace(/^nickname\.(child|july)(\d+)$/,(_,kind,i) =>
+    (kind === 'july' ? 'benefits.children.' : 'dependentChildren.')+i+'.nickname').replace('nickname.partner','partner.nickname')
+    : name.replace(/-\d+$/,'');
+  const typing = input.type === 'text' && !name.startsWith('nickname.') && name !== 'first' && name !== 'last';
   const previous = typing ? undefined : beforeEdit(s);
-  if (!typing) delete d.finished[page as Page];
-  if (name === 'first' || name === 'last') d.displayNames[name] = value;
+  if (!typing && !name.startsWith('nickname.')) delete d.finished[page as Page];
+  if (name.startsWith('nickname.')) d.displayNames[name.slice(9)] = value;
+  else if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
   else if (name === 'listReviewed') s.list = confirmList(s.chosen, checked, opened,
     app.querySelector<HTMLInputElement>('input[type=search]')!.value);
@@ -352,7 +373,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       if (checked) d.values[name] = 'false';
       else delete d.values[name];
     } else if (typing) typeValue(s,name,value);
-    else d.values[name] = input.type === 'checkbox' ? String(checked) : value;
+    else if (!answerComparison(s,name,value)) d.values[name] = input.type === 'checkbox' ? String(checked) : value;
     if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
       const index = Number(name.split('.')[1]);
       const report = reportBox(page);
@@ -385,9 +406,24 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
   }
   if (page === 'investmentExpenses' && typing) document.getElementById('expense-check')!.replaceChildren(expenseCheck(s));
+  if (name === 'children' || name === 'maritalStatus') syncFamily(s);
+  if (name === 'benefits.hasChildren' && value === 'true') startJulyList(d);
   reflect(cleared);
-  if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
-      name === 'benefits.hasChildren' || (page === 'benefits' && name.includes('-'))) draw(name);
+  if ((page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
+    // Keep the live input so month and claim names can be typed with the keyboard.
+    const current = input.closest('form > *')!;
+    const open = [...app.querySelectorAll('form details')].map(node=>node.hasAttribute('open'));
+    const fields = claimPage(s,page);
+    const at = fields.findIndex(node => node.querySelector('[name="'+name+'"]'));
+    if (at >= 0) {
+      while (current.nextElementSibling && !current.nextElementSibling.classList.contains('bottom')) current.nextElementSibling.remove();
+      current.after(...fields.slice(at+1));
+      app.querySelectorAll('form details').forEach((node,i)=>{ if (open[i]) node.setAttribute('open',''); });
+    }
+  } else if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
+      name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||
+      name.startsWith('partnerTransfers.use.') ||
+      (page === 'benefits' && (name.includes('-') || input.type === 'radio'))) draw(name);
   save();
 }
 
@@ -415,6 +451,22 @@ async function handle(action: string) {
   settle();
   const [op, arg = '', box = ''] = action.split(':');
   switch (op) {
+    case 'add-child':
+    case 'remove-child': {
+      if (page !== 'dependentChildren' && page !== 'benefits') return;
+      const id = page;
+      const list = page === 'benefits' ? 'benefits.children' : page;
+      const update = () => {
+        result = undefined;
+        changeChild(s,id,op === 'remove-child' ? Number(arg) : undefined);
+        save();
+        const count = s.draft.counts[list]!;
+        draw(count ? 'nickname.'+(id === 'benefits' ? 'july' : 'child')+(count-1) : 'benefits.hasChildren');
+      };
+      if (op === 'add-child') update();
+      else confirmRemoval(app.querySelector('[data-go="remove-child:'+arg+'"]')!, 'Remove this child from this list only?',update);
+      return;
+    }
     case 'resume-benefits':
     case 'skip-benefits':
       result = undefined;

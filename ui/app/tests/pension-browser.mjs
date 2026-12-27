@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 
 export const pensionCases = readdirSync('tests/returns', {recursive:true, encoding:'utf8'})
-  .filter(file => file.endsWith('.json') && /^foreign-pension\/0[1246]|^foreign-pension-tax\/0([1234]|5b)|^(pensions|seniors|pension-stops)\/|^app-pensions\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(file))
+  .filter(file => file.endsWith('.json') && /^foreign-pension\/0[1246]|^foreign-pension-tax\/0([1234]|5b)|^(pensions|seniors|pension-stops)\/|^app-pension-couples\/|^app-pensions\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(file))
   .sort().map((file,i) => [file.slice(0,-5), [390,768,1280][i%3]]);
 
 export const pensionTopics = input => ['t4aOas','t4aP','t4aSlips','t4rifSlips','foreignPensions','t4rspSlips']
@@ -21,7 +21,10 @@ export async function enterPensions(page,input,{ field,radio,go,next,type,fit,se
         for (const box of await page.locator('[name^="' + at + 'meetsConditions-"]').all()) await activate(box);
         if (pension.longTerm != null) await radio(at + 'longTerm',pension.longTerm);
         if (pension.exemptAmount != null) await type(at + 'exemptAmount',pension.exemptAmount);
+        const ukRefund = pension.country === 'GBR' && pension.sourceExempt === true && pension.taxPaid;
+        if (ukRefund) assert.match(await page.locator('form').innerText(), /choose Yes even if tax was taken off/);
         if (pension.sourceExempt != null && await field(at + 'sourceExempt').count()) await radio(at + 'sourceExempt',pension.sourceExempt);
+        if (ukRefund) assert.equal(await field(at + 'eligibleTax').count(),0);
         if (pension.eligibleTax != null) await type(at + 'eligibleTax',pension.eligibleTax);
         for (const box of await page.locator('[name^="' + at + 'taxConditions-"]').all()) await activate(box);
       }
@@ -167,10 +170,27 @@ export async function pensionReview(open,controls) {
     await page.key('Tab');
     assert.equal(await field(second+'box018Plan').inputValue(),'yes');
     assert.ok(await page.locator('[name="pensionFromSpouseDeath"][value="false"]').isChecked());
-    await field(second+'box018').fill('514.21');
-    await page.key('Tab');
-    assert.equal(await field(second+'box018Plan').inputValue(),'');
-    assert.equal(await page.locator('[name="pensionFromSpouseDeath"]:checked').count(),0);
+    for (const delayed of [true,false]) {
+      await page.locator('main[aria-busy="false"]').waitFor();
+      if (delayed) await page.evaluate(() => new Promise(ready => {
+        // Keep this lock until the document goes away. The ordinary
+        // writer cannot complete before the reload.
+        navigator.locks.request('brighttax.app.2025.v1', () => new Promise(() => ready(true)));
+      }));
+      const amount = delayed ? '514.21' : '514.22';
+      await field(second+'box018').fill(amount);
+      if (!delayed) await page.locator('main[aria-busy="false"]').waitFor();
+      await page.reload();
+      await go('start');
+      assert.equal(await field(second+'box018').inputValue(),amount);
+      assert.equal(await field(second+'box018Plan').inputValue(),'');
+      assert.equal(await page.locator('[name="pensionFromSpouseDeath"]:checked').count(),0);
+      assert.equal(await page.locator('output,[data-line]').count(),0);
+      if (delayed) {
+        await select(second+'box018Plan','yes');
+        await radio('pensionFromSpouseDeath');
+      }
+    }
     await go('remove:0');
     await go('confirm-removal');
     assert.equal(await field(at + 'box016').inputValue(),'8000');

@@ -1,10 +1,15 @@
 import { formatDollars } from '../../engine/money';
 import type { ResultLine } from '../../engine/result';
-import type { ScreenResult } from './estimate';
+import { locate, type ScreenResult } from './estimate';
+import { premiums } from './claims';
+import type { Employee } from './employee';
+import { coupled, earlierClaimLimit, omittedTransfer } from './family';
 import { officialURL } from './labels';
 import { btn, div, el, h1, h2, p, row, tick } from './elements';
 
 const forms: Record<string, string> = {
+  'Schedule 5':'Schedule 5 · Partner and dependant claims', 'Schedule 2':'Schedule 2 · Transfers from your partner',
+  'Schedule SK(S2)':'Schedule SK(S2) · Saskatchewan transfers from your partner',
   S7: 'Schedule 7 · RRSP contributions', 'Schedule 3': 'Schedule 3 · Capital gains', T4E: 'T4E · EI repayment',
   T2209: 'T2209 · Federal foreign tax credits', T2036: 'T2036 · Provincial foreign tax credit',
   T1: 'T1 · Personal tax return', SK428: 'SK428 · Saskatchewan tax',
@@ -25,7 +30,17 @@ function workings(lines: readonly ResultLine[]) {
           p(working)))));
 }
 
-export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false, children = false, skipBenefits = false, skippedQuestion = '') {
+export function resultPage(result: ScreenResult, person: string, s: Employee) {
+  const d = s.draft;
+  const omittedPremiums = !!premiums(d,false).length;
+  const empty = !s.chosen.length;
+  const children = d.values['benefits.hasChildren'] === 'true';
+  const skipBenefits = s.chosen.includes('benefits') && d.values['benefits.skip'] === 'true';
+  const skippedQuestion = d.values['benefits.skippedQuestion'];
+  const benefitIssue = (reason: {field:string; code:string; message:string}) => {
+    const {page,box} = locate(reason.field,d,[],reason.code);
+    return div('notice',p(reason.message),btn('Check benefit answers','edit:'+page+':'+box));
+  };
   if (result.status !== 'estimate') {
     const links = result.status === 'error' ? [p(result.message)] :
       (result.status === 'invalid' ? result.problems : result.reasons.filter((r,i,all) =>
@@ -43,16 +58,24 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
     ['43500','Total payable'],['43700','Income tax deducted'],['44800','CPP overpayment'],
     ['45000','EI overpayment'],['45200','Refundable medical expense supplement'],['45350','Canada training credit'],['48200','Total credits']]);
   const separate: HTMLElement[] = benefits || skipBenefits ? [h2('Separate benefit estimate'),
-    p('July 2026 to June 2027 · These payments are separate from your refund. This estimate excludes the Canada Child Benefit, provincial credits and one-time payments.')] : [];
-  if (benefits?.status === 'estimate' && benefits.cgeb.status === 'estimate') {
-    separate.push(row('Canada Groceries and Essentials Benefit · yearly amount', formatDollars(benefits.cgeb.annual)),
-      ...benefits.cgeb.payments.map(payment => row(payment.date, formatDollars(payment.amount))),
-      ...(benefits.cgeb.timingNote ? [p(benefits.cgeb.timingNote)] : []), p(benefits.notice), p(benefits.filingNote), div('workings', ...workings(benefits.result.lines)));
+    p('July 2026 to June 2027 · These payments are separate from your refund. This estimate excludes provincial credits and one-time payments.')] : [];
+  if (benefits?.status === 'estimate') {
+    for (const key of ['ccb','cgeb'] as const) {
+      if (key === 'ccb' && !children) continue;
+      const item = benefits[key];
+      const title = key === 'ccb' ? 'Canada Child Benefit' : 'Canada Groceries and Essentials Benefit';
+      if (item.status === 'estimate') {
+        separate.push(row(title+' · yearly amount', formatDollars(item.annual)),
+          ...item.payments.map(payment => row(payment.date, formatDollars(payment.amount))));
+        if ('timingNote' in item && item.timingNote) separate.push(p(String(item.timingNote)));
+      } else separate.push(h2(title), ...(item.status === 'unsupported' ?
+        item.reasons.map(benefitIssue) : [p('You skipped this payment.'),btn('Check benefit answers','edit:benefits:benefits.'+key)]));
+    }
+    separate.push(p(benefits.notice),p(benefits.filingNote),div('workings',...workings(benefits.result.lines)));
   } else if (benefits?.status === 'unsupported') {
-    separate.push(p('No benefit amount is shown.'), ...benefits.reasons.map(reason => p(reason.message)),
-      btn('Check benefit answers','edit:benefits'));
-  } else if (skipBenefits || benefits) separate.push(p(children && !skipBenefits
-    ? 'No benefit amount is shown because this version cannot estimate payments with children.'
+    separate.push(p('No benefit amount is shown.'), ...benefits.reasons.map(benefitIssue));
+  } else if (skipBenefits || benefits) separate.push(p(children
+    ? 'No benefit amount is shown because you skipped these payments.'
     : 'No benefit amount is shown because you skipped the groceries benefit.'));
   if (skipBenefits && skippedQuestion) separate.push(p('You left a question unanswered about ' +
     (labels[skippedQuestion.split('.')[1]?.split('-')[0] ?? ''] ?? 'benefit eligibility') + '.'));
@@ -60,11 +83,14 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
     h1(outcome.kind === 'zero' ? 'No refund or balance owing' : outcome.kind === 'refund' ? 'Estimated refund' : 'Estimated balance owing'),
     ...(outcome.kind === 'zero' ? [] : [el('output', { class: 'total' }, formatDollars(outcome.amount))]),
     ...(empty && outcome.kind === 'zero' ? [p('BrightTax found no tax, refund or balance from what you entered.')] : []),
+    ...(omittedTransfer(d) ? [p('Your partner claimed line 58210. You chose not to transfer unused amounts, so this estimate leaves out any unused Saskatchewan child amount.', 'notice'),
+      btn('Check the transfer','edit:partnerTransfers:partnerTransfers.claim')] : []),
     ...(omittedPremiums ? [p('You left out some or all T4 box 85 premiums. They are excluded from the refundable medical expense supplement on line 45200.', 'notice')] : []),
     p(result.notice, 'notice'), h2('How it adds up'),
     ...lines.flatMap(({ ref, value }) => ref.form === 'T1' && breakdown.has(ref.line) && value.kind === 'money'
       ? [row(breakdown.get(ref.line) + ' · ' + ref.line, formatDollars(value.amount))] : []),
-    ...separate, h2('Checklist'), el('ul', { class: 'result-list' }, ...result.checklist.map(item => el('li', {}, item.message))),
+    ...separate, h2('Checklist'), el('ul', { class: 'result-list' }, ...result.checklist.map(item => el('li', {}, item.message)),
+      coupled(d) && d.selected.includes('dependentChildren') && el('li',{},'If you had no partner or lived apart without support for part of 2025, check lines 30400 and 58160. '+earlierClaimLimit)),
     el('section', { class: 'screen print-options' }, h2('Print your estimate'),
       tick('full', 'I want to print the full line-by-line workings.', false), btn('Print', 'print', 'outline')),
     div('workings', h2('Line by line'), ...workings(lines))];
