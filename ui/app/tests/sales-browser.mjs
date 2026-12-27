@@ -87,3 +87,32 @@ export async function salesReview(open,controls) {
     console.log('30 sales at 390px, '+elapsed+' ms entering rows, sale 3 edit, duplicate review and loss stop passed');
   } finally { await page.close(); }
 }
+
+export async function landReview(open,controls) {
+  const page=await open(390);
+  const {field,go,radio,select,type,next,fit}=controls(page);
+  try {
+    await start(page,controls,['homeSales']);
+    await select('homeSales.0.type','other');
+    await next();
+    assert.match(await page.locator('main').innerText(),/only vacant personal or investment land/);
+    for(const i of [0,1]) {
+      if (i) await go('add-sale');
+      const at='homeSales.'+i+'.';
+      await select(at+'type',i?'personalLand':'investmentLand');
+      await type(at+'yearAcquired','2015');
+      await type(at+'proceeds',i?'2100':'6000');
+      await type(at+'adjustedCostBase',i?'500':'4500');
+      await type(at+'outlaysAndExpenses','100');
+      await radio(at+'meetsConditions',true);
+      await fit();
+    }
+    await next();
+    await last(page,next);
+    await next();
+    // Row 5 is 6,000 less 4,500 and 100. Row 9 is 2,100 less the 1,000 floor and 100.
+    for(const [line,value] of [['13800','$1,400.00'],['15800','$1,000.00'],['12700','$1,200.00']])
+      assert.equal(await page.locator('[data-line="'+line+'"] strong').textContent(),value);
+    console.log('Vacant investment and personal land, home stop and personal floor passed');
+  } finally { await page.close(); }
+}

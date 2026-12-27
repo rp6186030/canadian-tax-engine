@@ -1,11 +1,15 @@
+import { saleConditions } from '../../engine/input/sections/homeSaleQuestions';
 import { CAPITAL_GAINS_QUESTION } from '../../engine/input/sections/capitalGains';
 import type { Control, Draft } from './answers';
 import { dollars } from './dollars';
 
-export const saleSteps = { capitalGains:'Investment sales and exchanges' };
+export const saleSteps = { capitalGains:'Investment sales and exchanges', homeSales:'Vacant land sales' };
 export type SaleStep = keyof typeof saleSteps;
 export const isSale = (id:string):id is SaleStep => Object.hasOwn(saleSteps,id);
 export const trades = 'capitalGains.dispositions';
+export const saleList=(id:SaleStep)=>id==='homeSales' ? id : trades;
+export const landTypes:Record<string,string> = {investmentLand:'Vacant land held for growth in value',personalLand:'Vacant land for personal use',other:'Home, cottage or other property'};
+export const landStop='BrightTax can enter only vacant personal or investment land here. A home, cottage, building or land sold with a home needs a different page. Do not leave it out to get an estimate.';
 export const amounts = ['proceeds','adjustedCostBase','outlaysAndExpenses'] as const;
 export const kinds:Record<string,string> = {shares:'Shares or fund units',bonds:'Ordinary bonds',crypto:'Crypto-assets',other:'Other sale, reserve, exemption or unsure'};
 export const sources:Record<string,string> = {slip:'T5008 and trade records',broker:'Broker’s trade details',own:'My own records',total:'Only a summary total',other:'Other or unsure'};
@@ -36,7 +40,21 @@ export function matching(d: Draft) {
   return pairs;
 }
 
-export function saleControls(d:Draft, _id:SaleStep):Control[] {
+export function landQuestion(d:Draft,at:string) {
+  const type=d.values[at+'type'];
+  return type==='personalLand' || type==='investmentLand' ? saleConditions(type) : undefined;
+}
+
+export function saleControls(d:Draft, id:SaleStep):Control[] {
+  if (id==='homeSales') {
+    const fields:Control[]=[{path:id}];
+    for(const at of prefixes(d,id)) {
+      fields.push({path:at+'type'});
+      const prompt=landQuestion(d,at);
+      if (prompt) fields.push(...['yearAcquired',...amounts].map(key=>({path:at+key})),{path:at+'meetsConditions',prompt});
+    }
+    return fields;
+  }
   const fields:Control[] = [{path:trades}];
   for (const at of prefixes(d)) {
     const slip = d.values[at+'record']==='slip';

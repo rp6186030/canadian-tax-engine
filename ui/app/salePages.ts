@@ -1,6 +1,7 @@
+import { HOME_SALE_QUESTIONS as land } from '../../engine/input/sections/homeSaleQuestions';
 import { QUESTIONS } from '../../engine/input/scope';
 import { JOINT_ENTRY_HELP } from '../../engine/input/sections/jointInvestments';
-import { amounts, conditions, kinds, lossHelp, matching, owners, prefixes, reconciled, repeatCheck, reports, sources, trades, type SaleStep } from './sales';
+import { amounts, conditions, kinds, landQuestion, landStop, landTypes, saleList, lossHelp, matching, owners, prefixes, reconciled, repeatCheck, reports, sources, trades, type SaleStep } from './sales';
 import { steps, type Employee } from './employee';
 import { decision, investments } from './pages';
 import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
@@ -8,7 +9,7 @@ import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './
 const labels = ['Proceeds before selling costs','Adjusted cost base','Selling costs'];
 function summary(s:Employee,at:string,i:number) {
   const v=s.draft.values;
-  return ['Sale '+(i+1), kinds[v[at+'type'] ?? ''], v[at+'proceeds'] && 'Proceeds '+v[at+'proceeds']].filter(Boolean).join(' · ');
+  return ['Sale '+(i+1), (at.startsWith('homeSales.') ? landTypes : kinds)[v[at+'type'] ?? ''], v[at+'proceeds'] && 'Proceeds '+v[at+'proceeds']].filter(Boolean).join(' · ');
 }
 
 function duplicateCheck(s:Employee) {
@@ -33,7 +34,30 @@ function checks(s:Employee) {
     h2('Check all your sales'),decision('capitalGains.meetsConditions',conditions,v['capitalGains.meetsConditions'])];
 }
 
+function landFields(s:Employee,at:string) {
+  const v=s.draft.values, prompt=landQuestion(s.draft,at);
+  if (!prompt) return v[at+'type'] ? [p(landStop,'notice')] : [];
+  return [field(at+'yearAcquired',land.yearAcquired.split('?')[0]+'?',v[at+'yearAcquired'],'numeric'),
+    ...amounts.flatMap(key=>{
+      const [label,help]=land[key].split('? ');
+      return [field(at+key,label+'?',v[at+key]),p(help!)];
+    }),
+    ...(v[at+'type']==='investmentLand' ? [p('If you sold at a loss, check the two events below. BrightTax cannot calculate a superficial loss, even on part of this sale.')] : []),
+    decision(at+'meetsConditions',prompt,v[at+'meetsConditions'])];
+}
+
 export function salePage(s:Employee,id:SaleStep) {
+  if (id==='homeSales') {
+    const rows=prefixes(s.draft,id);
+    return [h1(steps[id]),p('Have the purchase and sale statements ready. Enter only your share in Canadian dollars.','lead'),
+      p('Enter vacant land sold on its own. Keep land sold with a home on the home sale. Farm and rental sales need their own pages.'),
+      ...rows.map((at,i)=>{
+        const card=details(summary(s,at,i),question(at+'type',land.type,s.draft.values[at+'type'],Object.keys(landTypes),landTypes),
+          el('div',{id:at+'fields'},...landFields(s,at)),btn('Remove sale '+(i+1),'remove-sale:'+i));
+        card.open=i===rows.length-1;
+        return card;
+      }),btn('Add another land sale','add-sale','outline')];
+  }
   const d=s.draft, v=d.values, rows=prefixes(d);
   return [h1(steps[id]),p('Have your trade records and any T5008 slips ready. Leave out registered plans.','lead'),
     p('Enter each sale or crypto exchange once in Canadian dollars, including 0.00 for no costs. Leave T3 box 21 and T5 box 18 on their slips.'),
@@ -61,6 +85,12 @@ export function salePage(s:Employee,id:SaleStep) {
 
 export function updateSales(s:Employee,path:string) {
   const at=path.slice(0,path.lastIndexOf('.')+1);
+  if (path.startsWith('homeSales.')) {
+    const fields=document.getElementById(at+'fields')!;
+    if(path.endsWith('.type')) fields.replaceChildren(...landFields(s,at));
+    fields.closest('details')!.querySelector('summary')!.textContent=summary(s,at,Number(path.split('.')[1]));
+    return;
+  }
   if (path.startsWith(trades+'.')) {
     const v=s.draft.values;
     document.getElementById(at+'slip')!.hidden=v[at+'record']!=='slip';
@@ -74,9 +104,11 @@ export function updateSales(s:Employee,path:string) {
   document.getElementById('loss-check')!.hidden=s.draft.values['capitalGains.loss']!=='true';
 }
 
-export function saleReview(s:Employee,_id:SaleStep) {
+export function saleReview(s:Employee,id:SaleStep) {
   const d=s.draft, v=d.values;
-  return prefixes(d).flatMap((at,i)=>[h2(summary(s,at,i)),row('Records',sources[v[at+'record']!] ?? 'Check'),
-    row('Joint sale',v[at+'joint']==='true'?'Yes':v[at+'joint']==='false'?'No':'Check'),
+  return prefixes(d,saleList(id)).flatMap((at,i)=>[h2(summary(s,at,i)),
+    ...(id==='homeSales' ? [row('Year acquired',v[at+'yearAcquired'] || 'Blank')] :
+      [row('Records',sources[v[at+'record']!] ?? 'Check'),
+       row('Joint sale',v[at+'joint']==='true'?'Yes':v[at+'joint']==='false'?'No':'Check')]),
     ...amounts.map((key,j)=>row(labels[j]!,v[at+key] || 'Blank'))]);
 }

@@ -1,4 +1,4 @@
-import { isSale, saleSteps, trades } from './sales';
+import { isSale, saleSteps, trades, saleList, landStop, type SaleStep } from './sales';
 import { earlierAmounts, earlierCause, foreign, foreignTick } from './foreignPensions';
 import { isPensionRows, isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, exceptions, latestCopy, noWork, rolloverBoxes, singleCopy, paperSignature, deathOwner, present, type PensionStep, type PensionList } from './pensions';
 import { careChecks } from './working-family';
@@ -77,7 +77,7 @@ function readable(raw: unknown): raw is Employee {
       const rows = s.slips[id as SlipId];
       return Array.isArray(rows) && rows.every(v => typeof v === 'string') && rows.length === (d.counts[id] ?? 0);
     }) && d.selected.join() === s.chosen.filter(supported).join() &&
-    Object.keys(d.counts).every(key => key===trades || isSlip(key) || isPensionRows(key) || key === 'dependentChildren' || key === 'benefits.children') && !Object.keys(d.parts).length &&
+    Object.keys(d.counts).every(key => key===trades || key==='homeSales' || isSlip(key) || isPensionRows(key) || key === 'dependentChildren' || key === 'benefits.children') && !Object.keys(d.parts).length &&
     [d.ticks,d.subjects].every(record=>Object.keys(record).every(k => foreignTick(k) || shared.includes(k) || claimTicks.includes(k) ||
       /^benefits\.children\.\d+\.(ccb|cgeb)$/.test(k) || record===d.subjects && (careAnswers.includes(k) || k.endsWith('.treatyExempt') || k.endsWith('.sourceExempt') || calculatedChecks.some(id=>k==='questions.'+id)))) &&
     Object.keys(d.values).every(k => {
@@ -187,7 +187,7 @@ export function choose(s: Employee, id: string, yes: boolean) {
   invalidateAnswers(s,id+'.selected',false,previous);
   if (!supported(id)) return;
   delete s.draft.finished[id];
-  if (yes && isSale(id)) s.draft.counts[trades] ||= 1;
+  if (yes && isSale(id)) s.draft.counts[saleList(id)] ||= 1;
   if (yes && isPensionRows(id)) s.draft.counts[id] ||= 1;
   if (yes && id === 'dependentChildren' && !s.draft.counts.dependentChildren) changeChild(s,'dependentChildren');
   if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);
@@ -200,8 +200,8 @@ export function syncFamily(s: Employee) {
   if (!coupled(s.draft) && s.chosen.includes('partnerTransfers')) choose(s,'partnerTransfers',false);
 }
 
-export function changeSale(s:Employee,remove?:number) {
-  const d=s.draft,list=trades;
+export function changeSale(s:Employee,remove?:number,id:SaleStep='capitalGains') {
+  const d=s.draft,list=saleList(id);
   const count=d.counts[list] ?? 0;
   if (remove===undefined && count>=9999 || remove!==undefined && (remove<0 || remove>=count)) return;
   const before=beforeEdit(s);
@@ -217,8 +217,8 @@ export function changeSale(s:Employee,remove?:number) {
   }
   d.counts[list]=count+(remove===undefined ? 1 : -1);
   invalidateAnswers(s,list+'.count',false,before);
-  delete d.finished.capitalGains;
-  if (!d.counts[list]) choose(s,'capitalGains',false);
+  delete d.finished[id];
+  if (!d.counts[list]) choose(s,id,false);
 }
 
 export function startJulyList(d: Draft) {
@@ -380,12 +380,13 @@ export function issues(s: Employee, step: Step): Problem[] {
     else if (s.deduction === 'amount' && !v['rrsp.amountToDeduct'])
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
   } else if (isSale(step)) {
-    if (!s.draft.counts[trades]) add(trades,'Enter at least one sale.');
+    if (!s.draft.counts[saleList(step)]) add(saleList(step),'Enter at least one sale.');
     if (followUps(s,step).length && v.jointInvestmentConditions!=='true')
       add('jointInvestmentConditions',v.jointInvestmentConditions ? 'Check each owner’s contributions and share. A family gift, loan or transfer can change who reports the income, gain or loss. Ask the CRA if unsure.' : 'Choose an answer before continuing.');
     for (const issue of checkSlips(withBlanks(s),step)) {
       const path=issue.field;
-      if (path.endsWith('.type') && v[path]==='other') add(path,QUESTIONS.capitalGains.message);
+      if (path.endsWith('.type') && v[path]==='other') add(path,step==='homeSales' ? landStop : QUESTIONS.capitalGains.message);
+      else if (step==='homeSales') errors.push(issue);
       else if (path.endsWith('.proceeds') && dollars(v[path] ?? '')?.startsWith('-'))
         add(path,'BrightTax cannot use negative proceeds, including a negative T5008 box 21. Check the slip with the issuer.');
       else errors.push(issue);

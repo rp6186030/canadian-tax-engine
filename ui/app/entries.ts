@@ -1,4 +1,4 @@
-import { saleLocal, saleProblem, type SaleStep } from './sales';
+import { landQuestion, landStop, saleLocal, saleProblem, type SaleStep } from './sales';
 import { inlineTopic, careGroups, directions } from './working-family';
 import sk from '../../data/2025/saskatchewan.json';
 import { earlierClaim, earlierClaimLimit, included, claimant, claimantOptions, familyBox, familyDecision } from './family';
@@ -149,6 +149,8 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       if (draft.parts[path] === undefined) { fail(path); continue; }
       if (!draft.parts[path] && control.whenOff === 'omit') continue;
     }
+    if (!form.length && path.startsWith('homeSales.') && path.endsWith('.type') && draft.values[path] &&
+        !landQuestion(draft,path.slice(0,-4))) fail(path,landStop);
     if (saleLocal(path)) {
       active.add(path);
       const issue=saleProblem(draft,path);

@@ -51,7 +51,7 @@ const care = ['childCare.selected','childCare.expenses','childCare.hasOther','de
 // Recheck income comparisons on the inputs that can change the two
 // returns. A tax-withheld box or report code never changes that comparison.
 export const incomes = ['partner.netIncome','supportPayments.selected','supportPayments.direction',
-  'supportPayments.received.total','supportPayments.received.childSupport','supportPayments.paid.total','supportPayments.paid.childSupport', ...work,...interest,...dividends,...gains,
+  'supportPayments.received.total','supportPayments.received.childSupport','supportPayments.paid.total','supportPayments.paid.childSupport', ...work,...interest,...dividends,...gains,'homeSales.*',
   ...t4('16','16A','20','26','28.cppQpp','44','66','67','77','87'),
   ...boxes('t5007Slips','10','11'),'investmentExpenses.selected','investmentExpenses.carryingCharges',
   'investmentExpenses.interestExpenses','investmentExpenses.otherExpenses',
@@ -121,7 +121,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   donations:receipts, // Gifts including T4 box 46
   splitIncome:[...investments,'birthYear'], // Investment sources subject to T1206
   splitIncomeReserve:nothing, // Prior-year reserve is fixed
-  minimumTaxExceptions:[...receipts,'minimumTaxCarryover.*','selfEmployment.*','farming.*','rentalIncome.*','capitalGains.selected','capitalGains.dispositions.*','foreignIncome.*'], // T691 exceptions including gifts and property
+  minimumTaxExceptions:['homeSales.*',...receipts,'minimumTaxCarryover.*','selfEmployment.*','farming.*','rentalIncome.*','capitalGains.selected','capitalGains.dispositions.*','foreignIncome.*'], // T691 exceptions including gifts and property
   foreignIncomeTax:[...foreign,'capitalGains.dispositions.*'], // Foreign source, tax paid and treaty treatment
   investmentTaxCredit:[...t3('40','41','43'),'investmentTaxCredit.*'], // Credits claimed or repaid
   labourSponsoredFunds:nothing, // Separate venture capital decision

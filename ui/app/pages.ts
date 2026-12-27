@@ -110,6 +110,7 @@ export function picker(s: Employee, opened: boolean) {
     !supported(id) && el('small', { role: 'alert' }, 'Not in the app yet. BrightTax cannot give an estimate with this topic.')));
   const topic = (id: string) => {
     const label = topicChoice(s,'topic',id,titles[id]!);
+    if (id==='homeSales') label.querySelector('span')!.append(el('small',{class:'topic-help'},'Enter personal or investment land here. Homes and cottages still stop the estimate.'));
     if (id==='capitalGains') label.querySelector('span')!.append(el('small',{class:'topic-help'},'Include T5008 trades, fund sales, bonds, shares and crypto exchanges outside registered accounts. Use this topic for other sales, T4PS gains, reserves and exemptions too.'));
     if (help[id]) label.querySelector('span')!.append(el('small', { class: 'topic-help' }, help[id]!));
     return label;

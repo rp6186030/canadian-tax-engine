@@ -1,5 +1,5 @@
 import { salePage, updateSales } from './salePages';
-import { isSale, trades } from './sales';
+import { isSale, saleList } from './sales';
 import { foreignPage, updateForeign } from './foreignPage';
 import { conditionalMoney, foreign } from './foreignPensions';
 import { isPaper, isPension, isPensionRows, papers, prefixes } from './pensions';
@@ -495,13 +495,14 @@ async function handle(action: string) {
     case 'add-sale':
     case 'remove-sale': {
       if (!isSale(page)) return;
+      const id=page,list=saleList(id);
       const update=()=>{
-        changeSale(s,op==='add-sale'?undefined:Number(arg));
+        changeSale(s,op==='add-sale'?undefined:Number(arg),id);
         result=undefined;
-        const count=s.draft.counts[trades]!;
+        const count=s.draft.counts[list]!;
         if (!count) return go('pick');
         save();
-        draw(trades+'.'+(count-1)+'.type');
+        draw(list+'.'+(count-1)+'.type');
       };
       if (op==='add-sale') return update();
       return confirmRemoval(app.querySelector('[data-go="'+action+'"]')!,'Remove sale '+(Number(arg)+1)+'?',update);

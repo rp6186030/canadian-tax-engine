@@ -122,3 +122,49 @@ test('sale 3 reopens dependent statements and leaves the other 29 rows intact',(
   for (const k of ['capitalGains.checked','capitalGains.meetsConditions','capitalGains.loss','questions.capitalGains'])
     expect(v[k]).toBeUndefined();
 });
+
+function land(s:Return,i:number,type:string) {
+  if(i) changeSale(s,undefined,'homeSales');
+  else choose(s,'homeSales',true);
+  const at='homeSales.'+i+'.';
+  Object.assign(s.draft.values,{[at+'type']:type,[at+'yearAcquired']:'2010',[at+'proceeds']:'6000',
+    [at+'adjustedCostBase']:'8500',[at+'outlaysAndExpenses']:'50',[at+'meetsConditions']:'true'});
+  return at;
+}
+
+test('vacant land keeps a loss on row 5 but personal land has gains only on row 9',()=>{
+  const s=example(),v=s.draft.values;
+  const first=land(s,0,'investmentLand'), second=land(s,1,'personalLand');
+  complete(s);
+  expect(checks(s).flat().flatMap(g=>g.ids)).toEqual(expect.arrayContaining(['capitalGains','minimumTaxExceptions']));
+  const result=employeeResult(s);
+  if (result?.status!=='estimate') throw Error(JSON.stringify(result));
+  // 6,000 less 8,500 and 50 is a 2,550 investment loss. The same personal loss contributes zero.
+  expect(result.lines.find(l=>l.ref.line==='13800')?.value).toMatchObject({amount:-255000});
+  expect(result.lines.find(l=>l.ref.line==='15800')?.value).toMatchObject({amount:0});
+  edit(s,first+'type','personalLand');
+  expect(v[first+'meetsConditions']).toBeUndefined();
+  expect(v[second+'meetsConditions']).toBe('true');
+  changeSale(s,0,'homeSales');
+  expect(v[first+'meetsConditions']).toBe('true');
+  expect(v[second+'meetsConditions']).toBeUndefined();
+  expect(validEmployee(s)).toBe(true);
+});
+
+test('an early acquisition or unsupported home cannot go through as vacant land',()=>{
+  const s=example(),v=s.draft.values;
+  const at=land(s,0,'investmentLand');
+  v.birthYear='1970';
+  v[at+'yearAcquired']='1981';
+  expect(issues(s,'homeSales')[0]?.message).toContain('after 1981');
+  v[at+'yearAcquired']='1982';
+  expect(issues(s,'homeSales')).toEqual([]);
+  v[at+'meetsConditions']='false';
+  expect(issues(s,'homeSales')[0]?.message).toContain('sale conditions');
+  for(const kind of ['home','other']) {
+    v[at+'type']=kind;
+    complete(s);
+    expect(issues(s,'homeSales')[0]?.message).toContain('only vacant');
+    expect(employeeResult(s)).toBeUndefined();
+  }
+});
