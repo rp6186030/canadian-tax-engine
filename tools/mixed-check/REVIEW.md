@@ -1,5 +1,39 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #285 zero CPP with unknown disability months
+
+Round 45 checks engine `4e99c9c3e821da6c5d25799e7fdaafc5ddf7474b`.
+Schedule 8 Part 2(g) fixes the count at zero for a person who was 70
+or older all year. With neither wages nor pensionable pay, a business
+loss or a small enough profit gives zero CPP on Part 4 rows 10–14 at
+every count. CPP and CPP2 deducted from a zero-pay T4 still enter the
+overpayment calculation. The Part 2 note about prorating the basic
+exemption applies when CPP retirement benefits start during the
+year, including a conversion from CPP disability before December
+when turning 65. The directed checks cover this and the two reasons
+for stopping when both benefits appear. [2025 Schedule 8, pages 3 and 6–11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3)
+
+The approved exception records a known over-cautious engine stop
+for net self-employment earnings from $3,500.01 to $3,500.05 and no
+pensionable pay. For example, the $3,500.05 case with both CPP
+benefits, four excluded months and a deductions-only T4 comes to
+$0.00 on 42100 and $1.52 on 44800. Schedule 8 Part 4 gives zero CPP
+for every possible month count. Part 3 has zero pensionable earnings
+and treats the $1.23 CPP and $0.29 CPP2 as excess contributions. The
+oracle expects a $1.52 refund. The engine gives no estimate and
+reports `CPP_DISABILITY_RETIREMENT`. The same input with box 21 blank
+stops with `CPP_QPP_DISABILITY`. Both reasons are counted separately.
+A returned estimate is compared to the cent as usual.
+
+Each seed checked all 660 hand-worked fixtures (83,804 values),
+12,000 random returns and 1,200 reconciled couples. Both had zero
+unapproved amount, status, benefit, invariant or couple differences.
+
+| Seed | Seconds | Cases outside the fixture pass | Random CPP disability | Shared tax rows | Shared benefit rows | Approved blank-box stops | Approved stops with both benefits and box 21 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777661 | 42.79 | 21,472 | 1,110 | 6,279,869 | 389,456 | 12 | 2 |
+| 777662 | 41.37 | 21,471 | 1,114 | 6,265,502 | 384,221 | 12 | 2 |
+
 ## December 26, 2026 · #285 CPP disability pension with work
 
 Round 44 checks candidate `e9a2d0100bbbc4c51b34dacf6cb65cdd84ee83d8`
