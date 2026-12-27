@@ -2495,6 +2495,16 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: All 6,630 tests, the app build, the Chrome check and an independent typed 01-mixed run. All 191 hand-worked ledger entries matched, with $1,503.68 owing.
 - Left or unclear: No blockers in this recheck.
 
+### 2026-12-26 18:42 CST - #264 - Codex - hand-worked family returns
+- Did: Added three 2025 Saskatchewan family returns with a partner amount, an eligible-dependant claim, family medical expenses and the dated benefit estimates. For the common-law case, the lower-taxable-income filer claims both children initially and can transfer $7,704.00 through SK(S2). The Saskatchewan guide permits one initial line 58210 claimant. Committed the workings at 73228842 before running the engine.
+- Tested: Independently checked all three settlements and the benefit payments with exact arithmetic. The comparison agreed without changes to the expected numbers. Refunds were $3,138.92, $2,722.27 and $3,838.28. All 6,636 npm tests passed.
+- Left or unclear: The partner's transfer is documented alongside the common-law fixture. The three fixtures cover the selected filers' returns and the requested benefits.
+
+### 2026-12-26 18:50 CST - #264 - Codex - hand-worked family transfers
+- Did: Added returns 04 and 05 and worked both spouses' transfer worksheets. Return 04 claims the spouse amount alongside the $15,408.00 transfer of the Saskatchewan child amount. Return 05 transfers $4,739.69 federally and $5,886.69 in Saskatchewan. Committed the expected amounts at 4ac305bb before running the engine.
+- Tested: Independently checked 639 fixture entries, including the transfer calculations and the dated benefit amounts. The first comparison exposed uncapped EI inputs in return 05. Applied the T4 and T2204 annual caps at 7115c3e3 and listed every affected amount in the README. The final refunds are $4,219.64 and $1,491.60. All 6,640 npm tests passed.
+- Left or unclear: No engine differences remain. The README shows the transferring spouses' calculations and the fixtures cover the receiving spouses' returns.
+
 ### 2026-12-26 18:38 CST - #278 - Codex gpt-6.2-sol high - mixed check recheck
 - Did: Joined the review fixes at ee403d98 and limited the oracle transfer stop to pension income in the foreign credit calculation. Sampled withholding that does not qualify for the credit in the linked couples.
 - Tested: Seeds 777633 and 777634 reconciled 1,200 couples apiece and checked 42,321 cases plus 637 hand-worked fixtures per seed. All three type checks and 6,648 npm tests passed. The verified runs had zero differences.
@@ -2603,3 +2613,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Saved a next-child number, validated it above all current keys and kept older drafts readable. Checked July children, slips, donations, child care, RC210 and support entries. See ui/app/REPORT.md.
 - Chrome removed the eligible dependant, reloaded, added a replacement and verified that the previous No was gone and Yes stopped the estimate. The build matched byte for byte. Chrome also matched the 52 original estimates. Four tests timed out under concurrent load, then npm test passed all 6,800 on its own. Restoring the old numbering failed the new test at the replacement key.
 - The full mutation suite will run on C2. Independent recheck remains.
+
+### 2026-12-26 20:14 CST - #264 - Codex - hand-worked daycare and support returns
+- Did: Joined current main and added app-family returns 06 and 07. Worked the lower-income spouse's child care claim, both RC210 advances, CCB and the groceries benefit. Worked the separated parent's child care, child and spousal support, eligible dependant and workers benefit. Committed the expected figures at 350d4d66 before using the engine.
+- Tested: Independently checked the key calculations and exact benefit amounts. The first comparison found one transcription in return 06. T2204 row 16 is the least of rows 7, 9 and 12, so it was corrected from $391.56 to $391.46. The refunds of $3,610.87 and $5,627.70 and both benefit estimates stayed the same. All 6,768 npm tests passed.
+- Left or unclear: No return differences remain. Return 07 assumes the common-law relationship ended before 2025 and the spousal support is from the former partner.
