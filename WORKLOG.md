@@ -2634,3 +2634,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Verified the released-draft path at the merge candidate.
 - Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
 - Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
+
+### 2026-12-26 20:36 CST - #264 - Codex - hand-worked returns
+- Did: Added three married Saskatchewan pension returns covering federal and provincial transfers, a midyear CPT30 and British pension withholding with OAS recovery. Committed the form-derived expectations at 9e66d79f before the engine comparison.
+- Tested: Independent calculations checked 381 listed rows. All 6,806 npm tests passed with one Vitest worker.
+- Left or unclear: The British withholding is recoverable under Article 17(1), so the fixture claims no Canadian credit for it. No expected amount changed after testing.
