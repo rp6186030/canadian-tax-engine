@@ -83,3 +83,11 @@ Reviewed December 26, 2026.
 - [T4091, box 21](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4091/t5008-guide-return-securities-transactions.html#note_box21). Negative T5008 proceeds are reserved for futures and options and stay outside the supported return.
 - [T1 (25), pages 3–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf#page=3), [Federal Worksheet (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), [Schedule 8 (25), pages 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3) and [SK428 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf).
 - [T691 (25), pages 2–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf#page=2), including Part 1 note (10), federal Parts 2, 3, 5 and 6, and the provincial adjustment from Part 7.
+
+The first engine comparison used the committed form ledger at `410b054c`.
+Only T1 row 149 differed among the shared values. Page 8 says to carry
+total payable from row 148 on page 7. The first ledger had used taxes held
+at source on this row, which belong on 43700. The five row 149 changes were
+$5,802.19 to $6,518.27, $0.00 to $2,566.88, $0.00 to $2,817.65, $0.00 to
+$46,498.23 and $0.00 to $1,709.16 in return order. Settlements and all other
+expected amounts stayed the same.
