@@ -1,4 +1,4 @@
-// 2025 T4A(OAS), T4A(P) and Schedule 8 pp. 2–3. Sources and scope in docs/seniors-2025.md.
+// 2025 T4A(OAS), T4A(P) and Schedule 8 pp. 2–6 and CPT30 p. 2. Sources and scope in docs/seniors-2025.md.
 import { hasPartnershipBusiness } from './t5013';
 import federal from '../../../data/2025/federal.json';
 import { ZERO, type Cents } from '../../money';
@@ -104,6 +104,27 @@ export const exemptionMatters = (input: TaxInput) => input.birthYear >= turningS
 export const canElectCpp = ({ t4aP, birthYear }: TaxInput) =>
   !!t4aP?.box14 && birthYear <= seniorBirthYear && birthYear >= turningSeventy;
 
+const hasBusiness = (input: TaxInput) => !!input.selfEmployment || !!input.farming || hasPartnershipBusiness(input);
+
+// CPT30 p. 2 and Schedule 8 p. 4. A blank 26 uses 14, even with an exemption
+// mark. Any deduction could require a refund. Never infer an election from a zero.
+function electionOptional(input: TaxInput): boolean {
+  return !hasBusiness(input) && input.t4Slips.every(s => s.box26 === ZERO && s.box16 === ZERO && s.box16A === ZERO);
+}
+
+// Page visibility uses the parsed slip amounts. Business-only cases still wait
+// for net income before the engine decides whether missing details matter.
+export function needsCppElection(input: TaxInput): boolean {
+  return canElectCpp(input) && !input.t4aP?.box16
+    && (hasPay(input) || hasBusiness(input)) && !electionOptional(input);
+}
+
+// Only this missing election permits omitting Part 2 on an employment return.
+export function omittedEmploymentElection(input: TaxInput): boolean {
+  return !input.cppElection && canElectCpp(input) && hasPay(input) && electionOptional(input)
+    && !input.t4aP?.box16 && !input.questions.cppDisabilityPension;
+}
+
 export function checkPensions(reader: Reader, input: TaxInput): void {
   if (input.taxYear !== 2025) return;
   const { birthYear, birthMonth, cppElection: election, t4aP: p, t4aOas: o, questions: q } = input;
@@ -117,16 +138,15 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
   if (p && p.box20 === null && (p.box14 || p.box15 || p.box16 || p.box19)) {
     reader.fail('t4aP.box20', 'Enter the taxable CPP benefits from box 20. Check the slip if it is blank.');
   }
-  const eligible = canElectCpp(input);
   if (!election) {
     // With only a business, wait for T1 row 27. A loss does not need election details.
-    if (eligible && hasPay(input) && !(q.cppPensionStarted && (exemptionMatters(input) || input.selfEmployment || input.farming || hasPartnershipBusiness(input)))
-      && !q.cppBenefits && !q.cpt30ElectionOrRevocation && !q.cppDisabilityPension && !p?.box16) {
+    if (hasPay(input) && needsCppElection(input) && !(q.cppPensionStarted && (exemptionMatters(input) || hasBusiness(input)))
+      && !q.cppBenefits && !q.cpt30ElectionOrRevocation && !q.cppDisabilityPension) {
       reader.fail('cppElection', 'Enter the CPP retirement and election details. Choose none if you made no election.');
     }
     return;
   }
-  if (!eligible || (!hasPay(input) && !input.selfEmployment && !input.farming && !hasPartnershipBusiness(input))) {
+  if (!canElectCpp(input) || (!hasPay(input) && !hasBusiness(input))) {
     reader.fail('cppElection', 'Only enter CPP election details with employment or self-employment income, a CPP retirement pension and time aged 65 to 69 in 2025.');
   }
   if (birthYear === seniorBirthYear && (election.status === 'electedBefore2025' || election.status === 'revokedIn2025')) {
