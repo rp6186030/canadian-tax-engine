@@ -50,6 +50,17 @@ const mistakes = [
   ['entries', "if (path.endsWith('.treatyExempt')) all.push", "if (false) all.push"],
   ['entries', "const stops = id !== 't4Slips' &&", 'const stops = false &&'],
   ['questions', 't5013ConditionsQuestion(s.t5013Slips)', 't5013ConditionsQuestion([])'],
+  ['scope', 'if (!keep.has(id)) delete draft.values', 'if (false) delete draft.values'],
+  ['entries', "if (code === 'C')", "if (false)"],
+  ['claims', 'if (v[key] === claimSignature(d,id))', 'if (true)'],
+  ['claims', 'c.optional && !v[c.path]', '!v[c.path]'],
+  ['claims', "String(outside === 'false')", "String(outside === 'true')"],
+  ['claims', "v['tuition.' + key] = '0'", "void 0"],
+  ['entries', '> BigInt(parseDollars(total))', '< 0n'],
+  ['entries', "path === 'medicalExpenses.forOthers' && answer === 'true'", 'false'],
+  ['claims', 'if (householdQuestions(person,', 'if (false && householdQuestions(person,'],
+  ['claims', "v['benefits.ccb'] = 'skip'", "v['benefits.ccb'] = 'yes'"],
+  ['claims', "if (v['benefits.skip'] === 'true')", "if (false)"],
 ];
 
 const index = process.env.BRIGHTTAX_MISTAKE;
@@ -64,7 +75,7 @@ export default {
       return code.replace(before, () => after);
     },
   }],
-  test: { include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
+  test: { isolate: false, maxWorkers: 1, include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
 };
 
 async function run(i) {
@@ -92,8 +103,10 @@ if (index === undefined) {
   const baseline = await run(-1);
   if (!baseline.success) throw Error('Fix the original tests first.');
   let caught = 0;
-  for (let start = 0; start < mistakes.length; start += 3) {
-    await Promise.all(mistakes.slice(start, start + 3).map(async ([file, before], offset) => {
+  // One Vitest worker per isolated source change.
+  const batch = 6;
+  for (let start = 0; start < mistakes.length; start += batch) {
+    await Promise.all(mistakes.slice(start, start + batch).map(async ([file, before], offset) => {
       const i = start + offset;
       const result = await run(i);
       if (result.numTotalTests !== (i === 0 ? 1 : baseline.numTotalTests)) throw Error('Changed test count');

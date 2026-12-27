@@ -205,6 +205,7 @@ export function claimPage(s: Employee, id: Claim) {
         'CRA list of eligible expenses and records (opens canada.ca)'),
       ...premiums(d,true).map(({slip, amount}) => p('T4 slip ' + slip + ' · box 85 · ' + amount + '. Include these premiums once in the total below. BrightTax does not add them.', 'notice'))],
     tuition: [p('Use your 2025 certificates and your 2024 notice of assessment or reassessment. Enter 0.00 if you have no unused amount or limit.'),
+      p('Look for the message about unused amounts you can carry forward to 2025. Copy the federal and Saskatchewan amounts separately. Find your Canada training credit limit for 2025 on your latest notice.'),
       details('Which fees and unused amounts count?', p(TUITION_QUESTION))],
     studentLoanInterest: [p('Use your interest receipt or loan statement. Leave out the part of your payment that repaid the loan itself.')],
     benefits: [p('July 2026 to June 2027 · This optional estimate is separate from your refund. It leaves out the Canada Child Benefit, provincial credits and one-time payments.')],

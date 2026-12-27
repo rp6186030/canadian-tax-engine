@@ -2459,3 +2459,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Moved drafts to version 4. Reopened all conditional Last checks on version 2 upgrades, kept version 3 copies untouched and made the four other-box exceptions visible before Yes and No.
 - Tested: Built main at cc41e47f and upgraded a real draft after editing T4 box 44 from $5 to $15. The stale GST/HST rebate answer cleared, the entries stayed and the notice appeared. All three type checks, 6,630 tests, the build and Chrome passed in 25 seconds.
 - Left or unclear: Independent recheck remains. Batch B will use the same upgrade.
+
+### 2026-12-26 18:33 CST - #264 App 3 batch B - Codex GPT-6.3 Astra - builder
+- Did: Added donations, medical expenses, tuition, student loan interest and the separate groceries benefit for one person. Joined the two hand-worked returns at 0265eb55 unchanged and the batch A fixes through ece790c6. Updated the scope evidence and rebuilt ui/app/dist/BrightTax.html.
+- Tested: All three type checks and 6,652 tests passed, including 630 round trips and 24 comparisons through the production controls. Chrome matched 29 settlements and the benefit lines, checked the Quebec stop, premium shortfall, unticked statements, Skip and Unsure. The parallel job took 30 seconds. All 54 isolated mistakes were caught in 53 seconds. A fresh build matched the file byte for byte.
+- Left or unclear: Independent review remains. Partner and dependant claims, line 33199, wage-loss plan details and T3 box 48 still stop. Family and provincial benefits are outside this estimate. No separate screen reader audit.

@@ -80,7 +80,7 @@ function controls(page, keyboard = false) {
 
 async function run(file, width, stop = false) {
   const page = await open(width);
-  const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only';
+  const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, benefitLines = [], compare } = read(file);
   const claims = ['donations','medicalExpenses','tuition','studentLoanInterest','benefits'].filter(k => input[k] != null);
@@ -204,9 +204,30 @@ async function run(file, width, stop = false) {
         await radio('benefits.newcomerInfo',data.newcomerInfo);
       } else if (id === 'medicalExpenses') {
         await radio('medicalExpenses.forOthers');
-        await type('medicalExpenses.expenses',data.expenses);
+        const checkPremiums = file === 'app-claims/01-employee-claims';
+        await type('medicalExpenses.expenses',checkPremiums ? '1' : data.expenses);
         for (const key of ['attendantOrFacilityCare','wageLossPlanIncome']) await radio(id + '.' + key,data[key]);
-        for (const box of await page.locator('fieldset input[type=checkbox]').all()) await activate(box);
+        const ticks = await page.locator('fieldset input[type=checkbox]').all();
+        for (const box of ticks) await activate(box);
+        if (checkPremiums) {
+          await next();
+          assert.equal(await page.locator(':focus').getAttribute('name'),'medicalExpenses.expenses');
+          assert.match(await page.locator('.error').innerText(),/less than the T4 box 85/);
+          await field('medicalExpenses.expenses').fill('');
+          await type('medicalExpenses.expenses', data.expenses);
+          for (const box of ticks) {
+            assert.equal(await box.isChecked(),false);
+            await activate(box);
+          }
+        }
+        if (file === 'medical/05-supplement-at-max') {
+          await activate(ticks[0]);
+          await next();
+          assert.equal(await page.locator('.unticked').count(),1);
+          await go('focus:medicalExpenses.meetsConditions-0');
+          assert.equal(await page.locator(':focus').getAttribute('name'),'medicalExpenses.meetsConditions-0');
+          await activate(ticks[0]);
+        }
       } else {
         if (id === 'tuition') {
           await radio('tuition.claimTraining',data.trainingCreditClaimed !== '0.00');
@@ -294,6 +315,37 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
+    if (file === 'app-claims/01-employee-claims') {
+      await go('back');
+      await go('edit:benefits');
+      const first = field('benefits.cgeb-0');
+      const sentence = await first.evaluate(box => box.closest('label').innerText);
+      await activate(first);
+      await next();
+      assert.match(await page.locator('#statement-warning').innerText(), /still see your tax estimate/);
+      await go('anyway');
+      await next();
+      assert.equal(clean(await page.locator('output').innerText()), outcome.replace('-', ''));
+      assert.equal(await page.locator('[data-form=CGEB]').count(),0);
+      assert.ok((await page.locator('main').innerText()).includes(sentence));
+      await go('edit:benefits:benefits.cgeb-0');
+      assert.equal(await page.locator(':focus').getAttribute('name'),'benefits.cgeb-0');
+      await go('skip-benefits');
+      await next();
+    }
+    if (file === 'app-claims/02-t5-turning-nineteen') {
+      for (const action of ['answer:benefits.stable:unsure','skip-benefits']) {
+        await go('back');
+        await go('edit:benefits');
+        await go(action);
+        if (action !== 'skip-benefits') await next();
+        await next();
+        assert.equal(await page.locator('h1').innerText(), heading);
+        assert.equal(await page.locator('[data-form=CGEB]').count(),0);
+        assert.match(await page.locator('main').innerText(), action === 'skip-benefits'
+          ? /you skipped the groceries benefit/ : /No benefit amount is shown/);
+      }
+    }
     if (file === 'app-slips/03-t5-t3-only') {
       await go('back');
       await go('edit:t3Slips');

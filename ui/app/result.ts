@@ -47,7 +47,7 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
   } else if (benefits?.status === 'unsupported') {
     separate.push(p('No benefit amount is shown.'), ...benefits.reasons.map(reason => p(reason.message)),
       btn('Check benefit answers','edit:benefits'));
-  } else if (benefits || skipBenefits) separate.push(p(children
+  } else if (benefits || skipBenefits) separate.push(p(children && !skipBenefits
     ? 'No benefit amount is shown because this version cannot estimate payments with children.'
     : 'No benefit amount is shown because you skipped the groceries benefit.'));
   return [div('kicker', person ? person + '’s 2025 estimate' : 'Your estimate'),

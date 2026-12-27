@@ -2,7 +2,7 @@ import { claims, claimFields, claimSignature, isClaim } from '../claims';
 import { test, expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
-import { finish, toEntries } from '../entries';
+import { checkSlips, finish, toEntries } from '../entries';
 import { calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resetInvestments, resize, withBlanks } from '../employee';
 import { fieldAt } from '../fields';
 import { listSignature } from '../scope';
@@ -272,6 +272,7 @@ test('the exact claim review supplies only optional amounts and never answers a 
     const value = d.values[path]!;
     d.values[path] = '';
     d.values['tuition.confirm'] = claimSignature(d,'tuition');
+    expect(withBlanks(s).values[path]).toBe('');
     expect(issues(s,'tuition').some(p => p.field === path), key).toBe(true);
     d.values[path] = value;
   }
@@ -336,5 +337,6 @@ test('a v4 list with a previously unsupported claim reopens without losing a sli
 test('cancelled T3 slips stop on box 16', () => {
   const s = typed('app-slips/03-t5-t3-only');
   s.draft.values['t3Slips.0.box16'] = 'C';
-  expect(issues(s,'t3Slips').find(p => p.field === 't3Slips.0.box16')?.message).toContain('cancelled');
+  for (const errors of [checkSlips(withBlanks(s),'t3Slips'), issues(s,'t3Slips')])
+    expect(errors.find(p => p.field === 't3Slips.0.box16')?.message).toContain('cancelled');
 });

@@ -46,7 +46,7 @@ const also: Record<string, string> = {
 const routing = [...sections.flatMap(group => {
   const ids = group.ids.filter(id => id !== foreign);
   const when = group.when!.replace(/\bt3Slips\b/g, ids.includes('capitalGains') ? 't3Gain' : 't3Slips');
-  const shared = ids.includes('sharedDividends') ? ['sharedDividends'] : [];
+  const shared: string[] = ids.filter(id => id === 'sharedDividends' || id === 'medicalExpensesForOthers');
   return [ids.filter(id => !shared.includes(id)), shared].filter(keys => keys.length).map(keys =>
     ({ ...group, ids: keys, when: [when, ...keys.map(k => also[k])].filter(Boolean).join(' ') }));
 }),

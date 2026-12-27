@@ -140,6 +140,8 @@ function draw(box = '') {
       ...route.map((step, i) => el('div', { class: 'step', 'aria-current': step === page ? 'step' : false },
         el('span', {}, String(i + 1)), div('', steps[step], supported(step) && el('small', { class: 'status' },
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
+    const keepMoreOpen = page === 'tuition' && box.startsWith('tuition.') &&
+      app.querySelector<HTMLDetailsElement>('.claim-more')?.open;
     const body = isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
@@ -157,6 +159,7 @@ function draw(box = '') {
       });
     app.replaceChildren(div('layout', aside, el('form', { autocomplete: 'off', novalidate: true },
       div('mobile', 'Step ' + (index+1) + ' of ' + route.length + ' · ' + steps[page]), ...body, nav)), clear);
+    if (keepMoreOpen) app.querySelector<HTMLDetailsElement>('.claim-more')!.open = true;
     if (page === 'pick') {
       const more = app.querySelector('details')!;
       more.ontoggle = () => {

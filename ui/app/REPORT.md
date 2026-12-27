@@ -1,10 +1,73 @@
-# BrightTax slip entry and review
+# BrightTax slips, claims and benefits
 
-Double-click **ui/app/dist/BrightTax.html**. Batch A covers one Saskatchewan
-resident for 2025. It accepts any combination of T4, T5, T3 and T4E slips
-and RRSP contributions, including no slips. A topic without an entry page
-still blocks the estimate. Partner, dependant, medical, tuition, separate
-donations and benefit entry pages remain outside this batch.
+Double-click **ui/app/dist/BrightTax.html**. The file works offline for one
+Saskatchewan resident without a partner or dependants. An unsupported tax
+topic still stops the estimate. An optional benefit can be skipped.
+
+## App 3 batch B · December 26, 2026
+
+[The claim definitions](claims.ts) follow the slips and RRSP entries. The
+engine provides the condition text and performs all tax calculations. Each
+donation or tuition review covers the displayed boxes, their labels, prompts
+and entered values. Opening More is required before confirming. The
+temporary calculation copy supplies zero only for reviewed inapplicable
+boxes or a choice the person explicitly declined. It keeps a printed zero
+distinct from an unanswered box.
+
+| Topic | What reaches the engine |
+| --- | --- |
+| `donations` | Donations and gifts — Include unused gifts, gifts of property or securities, and any gifts you are unsure about. T4 box 46 is included automatically. |
+| `medicalExpenses` | `expenses` is the line 33099 total for one 12-month period ending in 2025. The app asks `attendantOrFacilityCare`, `wageLossPlanIncome` and the individual `meetsConditions` statements. It saves no receipt list. Each T4 `claim85` Yes needs Medical expenses, inclusion in this total and a fresh statement. A total below the combined claimed premiums stops at the amount. A No excludes only those premiums. The engine calculates line 45200. |
+| `tuition` | The answered 2024 residence question supplies `livedInSaskatchewanAtEndOf2024`. T2202 boxes 26, 24 and 25 supply `canadianFees`, `monthsPartTime` and `monthsFullTime`. The page covers exam receipts, TL11A or TL11C, `foreignFees` under More and `disabilityOrImpairment`. The 2024 assessment or reassessment supplies `unusedFederal` and `unusedSaskatchewan`. The latest notice supplies the 2025 `trainingCreditLimit`. All three require a number, including zero. Only Yes opens `trainingCreditClaimed` or `transferredOut`. A single person copies the signed transfer to one parent or grandparent from their certificate. Schedule 11 and SK(S11) show the carryforwards. |
+| `studentLoanInterest` | One eligible interest amount from a receipt or loan statement for line 31900. Repayment of principal stays out. |
+| `benefits` | `stable` statements first. The child question includes shared custody. Without children the adapter supplies `children: []` and `ccb: skip`. The engine supplies `cgeb` conditions and decides when to ask `under19Exception`. The page asks `newcomerInfo` for a requested estimate. The annual amount, payment dates, timing note when applicable and filing note are separate from tax. No provincial credits, one-time payments or Canada Child Benefit. Uncertainty, skipped questions or children prevent this benefit estimate and leave tax available. |
+
+Other-dependant medical expenses on line 33199 and wage-loss plan details
+need later pages. The app never folds another dependant's claim into 33099.
+Partner and child entries are outside this batch, including
+`benefits.partnerSplitIncome`, `cgebPartner` and each child's `birthYear`,
+`birthMonth`, `sharedCustody`, `ccb`, `cgeb`, `disabilityTaxCredit` and
+`birthdayOnFirst`. The benefit period is July 2026 through June 2027.
+
+**Last checks.** Gifts or T4 box 46 trigger `donations` and
+`minimumTaxExceptions`. The donation topic now mentions unverified gifts,
+securities, unused gifts and automatic payroll entries. Medical expenses
+ask `medicalExpensesForOthers` directly. Tuition asks
+`tuitionEligibilityUncertain` and `skGraduateRetention`. The tuition topic
+now includes exams, uncertain fees and unused amounts even without current
+fees. Neither student loan interest nor benefits add a Last checks group.
+The table below records the reviewed engine text and revised topic wording.
+
+**Evidence.** The [two independently worked returns](../../tests/returns/app-claims/README.md)
+from `0265eb55` are unchanged. Chrome typed both through the file. The
+employee received a $1,897.55 estimated refund including $370.09 on line
+45200, with $679.00 in separate groceries payments. The T5 holder turning
+19 had no refund or balance and $222.50 in separate payments. The browser
+also checked a premium shortfall, unticked medical and benefit statements,
+the exact correction link, Unsure and Skip. Dropping the benefit left
+the employee's full refund in place.
+
+The [Chrome runner](tests/browser.mjs) checked 29 settlements and their
+lines, plus a Quebec employment stop. These include four donations, three
+medical claims, six tuition claims, three student loan claims and the two
+benefit estimates. It used 390, 768 and 1280 px, including a keyboard-only
+T5 and donations route. The [production tests](tests/slips.test.ts) compare
+24 complete parsed inputs. The [round trips](tests/returns.test.ts) check
+630 files including topics that still need screens. All 54 isolated
+[mistakes](tests/mutations.mjs) were caught. No separate screen reader
+audit was performed.
+
+I checked the saved 2025 [T2202](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2202/t2202-fill-25e.pdf),
+[Schedule 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf),
+[Schedule 11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf),
+[Schedule SK(S11)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s11/5008-s11-25e.pdf)
+and [Federal Worksheet, pages 7 and 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf),
+and CRA instructions for [student loan interest](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31900-interest-paid-on-your-student-loans.html)
+and [the training credit](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45350-canada-training-credit.html)
+on December 26, 2026. The existing source notes cover
+[gifts](../../docs/donations-2025.md), [medical expenses](../../docs/medical-2025.md),
+[box 85](../../docs/t4-box85-2025.md), [tuition](../../docs/tuition-2025-build.md)
+and [benefits](../../docs/benefits-2025.md).
 
 ## Batch A review fixes · December 26, 2026
 
@@ -326,7 +389,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `skGraduateRetention` | Do you want to claim the Saskatchewan graduate tuition tax credit (Graduate Retention Program)? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. |
 | `saskatchewanCredits` | Do you want to claim any other Saskatchewan credit that these questions do not name? Leave out the active families benefit if you listed children. Check it separately on Form SK479. Answer yes if you are unsure. | Last checks |
 | `livedOutsideSaskatchewanAtEndOf2024` | On December 31, 2024, did you live outside Saskatchewan? Answer this before saying you have no tuition. Answer yes even if you have no current fees and no unused amounts on your 2024 notice: Saskatchewan may require a separate calculation using your 2016 federal amounts and later claims. | About you |
-| `tuitionEligibilityUncertain` | Are you unable to confirm that a tuition or examination fee qualifies under the instructions, or do you need a special case that the instructions do not cover? Answer yes if you cannot confirm the eligible amount, institution, course, funding or required documents. Do not guess or enter an unverified amount. Answer no if there are no such fees or all entered fees are confirmed. | Tuition and Canada training credit · T2202 — Include examination fees and any fees you are unsure qualify. |
+| `tuitionEligibilityUncertain` | Are you unable to confirm that a tuition or examination fee qualifies under the instructions, or do you need a special case that the instructions do not cover? Answer yes if you cannot confirm the eligible amount, institution, course, funding or required documents. Do not guess or enter an unverified amount. Answer no if there are no such fees or all entered fees are confirmed. | Tuition and Canada training credit · T2202 — Include exams, fees you are unsure about and unused federal or Saskatchewan amounts from your 2024 notice. |
 | `foreignPropertyReporting` | Did you own or hold specified foreign property with a total cost of more than CAN$100,000 at any time in 2025? Answer yes if you are unsure whether you need Form T1135.<br>- Examples include money in foreign bank accounts and shares of non-resident companies in a non-registered account.<br>- Count all such property held at the same time, including property you later sold. | Last checks |
 | `cppPensionStarted` | Did you have employment or self-employment income in 2025 and start a CPP or QPP retirement pension in 2025? Include a January start. Answer yes if you had either kind of income and are unsure when the pension started. | T4A(P) · CPP benefits — Include QPP, retirement, disability, child and death benefits, repayments and late or missing slips. |
 | `cppDisabilityPension` | Did you have employment or self-employment income in 2025 and receive a CPP or QPP disability pension in any month of 2025? Answer yes if you had either kind of income and are unsure. | T4A(P) · CPP benefits — Include QPP, retirement, disability, child and death benefits, repayments and late or missing slips. |
