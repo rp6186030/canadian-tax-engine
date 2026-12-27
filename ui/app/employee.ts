@@ -1,5 +1,5 @@
 import { earlierAmounts, earlierCause, foreign, foreignTick } from './foreignPensions';
-import { isPensionRows, isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, latestCopy, singleCopy, paperSignature, deathOwner, present, type PensionStep, type PensionList } from './pensions';
+import { isPensionRows, isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, exceptions, latestCopy, noWork, rolloverBoxes, singleCopy, paperSignature, deathOwner, present, type PensionStep, type PensionList } from './pensions';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
@@ -9,7 +9,7 @@ import { supported } from './forms';
 import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
 export { slipSignature } from './forms';
 import { estimate } from './estimate';
-import { lastChecks, listSignature, resetChecks, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
+import { hasWork, lastChecks, listSignature, resetChecks, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
 
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
@@ -17,8 +17,8 @@ export const steps = {
   ...pensionSteps, rrsp: 'RRSP contributions', scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
 };
 export type Step = keyof typeof steps;
-export const order = (s: Employee) => (Object.keys(steps) as Step[]).filter(step => !supported(step) || s.chosen.includes(step) ||
-  (step === 'cppElection' && election(s.draft)) || (step === 'scholarships' && awards(s.draft)));
+export const order = (s: Employee) => (Object.keys(steps) as Step[]).filter(step =>
+  step === 'cppElection' ? election(s.draft) : !supported(step) || s.chosen.includes(step) || (step === 'scholarships' && awards(s.draft)));
 export const reviewSteps = (s: Employee) => order(s).filter(k => k !== 'review' && k !== 'result' && k !== 'next');
 export const provinces = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador',
   'Northwest Territories', 'Nova Scotia', 'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'];
@@ -206,6 +206,7 @@ export function issues(s: Employee, step: Step): Problem[] {
     for (const id of s.chosen) if (!supported(id))
       add('topic-' + id, titles[id] + ' is not in the app yet. BrightTax cannot estimate a return that includes it.' +
         (id === 'benefits' || id === 'dependentChildren' ? ' ' + childBenefit : ''));
+    if (s.chosen.includes('cppElection') && !hasWork(s.chosen)) add('topic-cppElection', noWork);
     if (!reviewed()) add('list', 'The questions have changed. This version cannot give an estimate.');
     else if (s.list !== listSignature(s.chosen)) add('list', 'Open the whole list and confirm it before continuing.');
   } else if (step === 'rrsp') {
@@ -251,8 +252,12 @@ export function issues(s: Employee, step: Step): Problem[] {
       } else if (!v[c.path]) add(c.path, 'Answer yes or no.');
     }
   } else if (step === 'scope') {
-    for (const { ids } of checks(s).flat()) for (const id of ids)
-      if (!['true', 'false'].includes(v['questions.' + id] ?? '')) add('questions.' + id, 'Answer yes or no.');
+    for (const { ids } of checks(s).flat()) for (const id of ids) {
+      const path = 'questions.' + id;
+      if (id === 'rdspIncome' && rolloverBoxes(s.draft).length && ['true','unsure'].includes(v[path] ?? ''))
+        add(path, 'BrightTax cannot give an estimate for these RDSP situations. An RDSP rollover needs a separate calculation.');
+      else if (!['true', 'false'].includes(v[path] ?? '')) add(path, 'Answer yes or no.');
+    }
   }
   return errors;
 }
@@ -311,9 +316,12 @@ function pensionIssues(d: Draft, id: PensionStep): Problem[] {
     if (!isPensionList(id) && v[id + '.single'] !== singleCopy(id))
       add(id + '.single', 'BrightTax can use only one ' + pensionSteps[id].split(' ')[0] + ' slip. Do not add slips together.');
     if (v[id + '.marked'] === 'unsure') add(id + '.marked','Check with the issuer which copy to use before continuing.');
-    else if (v[id + '.marked'] === 'true') {
-      if (v[id + '.latest'] !== latestCopy(id)) add(id + '.latest','Remove cancelled or replaced slips, then confirm the list.');
-    } else if (v[id + '.marked'] !== 'false') add(id + '.marked','Choose No, Yes or Unsure.');
+    else if (!['true','false'].includes(v[id + '.marked'] ?? '')) add(id + '.marked','Choose No, Yes or Unsure.');
+    if (v[id + '.latest'] !== latestCopy) add(id + '.latest','Remove duplicate, cancelled or replaced slips, then confirm the list.');
+    if (!isPensionList(id)) {
+      const path = 'questions.' + exceptions[id];
+      if (!['true','false'].includes(v[path] ?? '')) add(path,'Answer yes or no.');
+    }
     if (deathOwner(d) === id && !['true','false'].includes(v.pensionFromSpouseDeath ?? '')) add('pensionFromSpouseDeath','Answer yes or no.');
   }
   if (id === 'scholarships' && awards(d) && !['true','false'].includes(v['scholarships.program'] ?? ''))

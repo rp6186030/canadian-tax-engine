@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
-import { answerNone, pages, tick } from '../answers';
+import { answerNone, pageFor, pages, tick } from '../answers';
 import { calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, order, pending, resize, withBlanks } from '../employee';
 import { FOREIGN_PENSION_QUESTIONS } from '../../../engine/input/sections/foreignPensions';
 import { earlierAmounts, foreign, foreignRow, pensionPoints } from '../foreignPensions';
 import { controls, finish, toEntries } from '../entries';
 import { estimate } from '../estimate';
 import { fieldAt } from '../fields';
-import { isPaper, isPensionList, latestCopy, paperSignature, pensionControls, pensionSteps, prefixes, singleCopy } from '../pensions';
+import { isPaper, isPensionList, latestCopy, paperSignature, pensionControls, pensionSteps, prefixes, rolloverBoxes, singleCopy } from '../pensions';
 import { listSignature } from '../scope';
 import { isSlip, signature } from '../slips';
 import { files, fixture, reference } from './fixtures';
@@ -51,7 +51,11 @@ function typed(file: string) {
     if (isPaper(id)) {
       choose(s,id,true);
       if (isPensionList(id)) resize(s,(item as object[]).length,id);
-      else v[id + '.single'] = singleCopy(id);
+      else {
+        v[id + '.single'] = singleCopy(id);
+        v[id === 't4aOas' ? 'questions.oldAgeSecurity' : 'questions.cppBenefits'] = 'false';
+      }
+      v[id + '.latest'] = latestCopy;
       prefixes(d,id).forEach((at,i) => {
         const entry = Array.isArray(item) ? item[i] : item;
         enter(at,entry);
@@ -117,11 +121,13 @@ test('every paper has the complete engine shape and explicit copy checks', () =>
     s.draft.values[at + 'box018'] = '1';
     const fields = pensionControls(s.draft,id).filter(c => c.path.startsWith(at)).map(c => c.path.slice(at.length));
     expect(fields.sort()).toEqual(Object.keys(fieldAt(at.slice(0,-1))!).sort());
-    for (const marked of [undefined,'unsure','true']) {
+    for (const marked of [undefined,'unsure','true','false']) {
       if (marked) s.draft.values[id + '.marked'] = marked;
-      expect(issues(s,id).map(x => x.field)).toContain(id + (marked === 'true' ? '.latest' : '.marked'));
+      const fields = issues(s,id).map(x => x.field);
+      expect(fields).toContain(id + '.latest');
+      expect(fields.includes(id + '.marked')).toBe(!marked || marked === 'unsure');
     }
-    s.draft.values[id + '.latest'] = latestCopy(id);
+    s.draft.values[id + '.latest'] = latestCopy;
     expect(issues(s,id).map(x => x.field)).not.toContain(id + '.latest');
   }
 });
@@ -154,10 +160,10 @@ test('a previously blocked saved list gains empty slips and must be checked agai
 test('the retired person and worker get different CPP questions, with one pension check', () => {
   const asked = (match: string) => checks(byName(match)).flat(2).flatMap(g => g.ids);
   const retiree = asked('pensions/02');
-  expect(retiree).toEqual(expect.arrayContaining(['oldAgeSecurity','cppBenefits','pensionIncome']));
+  expect(retiree).not.toContain('oldAgeSecurity');
   expect(retiree.filter(k => k === 'pensionIncome')).toHaveLength(1);
-  expect(retiree.filter(k => /cpp|cpt/i.test(k))).toEqual(['cppBenefits']);
-  expect(asked('seniors/07')).toEqual(expect.arrayContaining(['cppBenefits','cppPensionStarted','cppDisabilityPension',
+  expect(retiree.filter(k => /cpp|cpt/i.test(k))).toEqual([]);
+  expect(asked('seniors/07')).toEqual(expect.arrayContaining(['cppPensionStarted','cppDisabilityPension',
     'cpt30ElectionOrRevocation','cpt20Election']));
   expect(asked('spousal-plan/06')).toContain('spousalPlanIncome');
   expect(asked('pensions/03')).not.toContain('spousalPlanIncome');
@@ -356,4 +362,76 @@ test('removing an earlier pension only moves the surviving pension’s own confi
   expect(s.draft.values[foreignRow(0) + 'amount']).toBe('7600.00');
   expect(Object.keys(s.draft.ticks)).toEqual([foreignRow(0) + 'meetsConditions']);
   expect(issues(s,foreign)).toEqual([]);
+});
+
+test('an OAS or CPP exception needs an answer on its own slip, with the edit link back there', () => {
+  for (const [page,path] of [['t4aOas','questions.oldAgeSecurity'],['t4aP','questions.cppBenefits']] as const) {
+    const s = byName('pensions/02');
+    expect(pageFor(path,s.draft.selected)).toBe(page);
+    delete s.draft.values[path];
+    expect(issues(s,page).map(p => p.field)).toContain(path);
+    expect(employeeResult(s)).toBeUndefined();
+    s.draft.values[path] = 'true';
+    expect(employeeResult(s)).toMatchObject({status:'unsupported', reasons:[{page,box:path}]});
+  }
+});
+
+test('identical separate slips require the copy check even with no amendments', () => {
+  expect(latestCopy).toBe('I entered each valid 2025 slip once. I used one copy if I received the same slip on paper and online. I left out cancelled slips and used the latest valid copy of each amended slip.');
+  const s = byName('pensions/01');
+  const v = s.draft.values;
+  expect(v['t4aSlips.0.box016']).toBe('42500.30');
+  resize(s,2,'t4aSlips');
+  for (const [key,value] of Object.entries(v)) if (key.startsWith('t4aSlips.0.')) v[key.replace('.0.','.1.')] = value;
+  v['t4aSlips.marked'] = 'false';
+  expect(issues(s,'t4aSlips').map(p => p.field)).toContain('t4aSlips.latest');
+  expect(employeeResult(s)).toBeUndefined();
+  v['t4aSlips.latest'] = latestCopy;
+  expect(issues(s,'t4aSlips')).toEqual([]);
+  for (const group of checks(s).flat()) answerNone(s.draft,group.ids);
+  s.checked = JSON.stringify(checks(s));
+  for (const page of pages(withBlanks(s))) finish(withBlanks(s),page);
+  expect(employeeResult(s)?.status).toBe('estimate');
+});
+
+test.each([['rrsp-income/03','t4rspSlips','28'],['pensions/04','t4rifSlips','22']] as const)(
+  'positive %s other income requires the RDSP check, including a second slip', (file,id,box) => {
+    const s = byName(file);
+    const path = 'questions.rdspIncome';
+    const v = s.draft.values;
+    delete v[path];
+    for (const amount of ['','-0.01','0.00','0.01','20000.00']) {
+      v[id + '.0.box' + box] = amount;
+      const positive = amount === '0.01' || amount === '20000.00';
+      expect(checks(s).flat().some(g => g.ids.includes('rdspIncome'))).toBe(positive);
+    }
+    s.checked = JSON.stringify(checks(s));
+    for (const page of pages(withBlanks(s))) finish(withBlanks(s),page);
+    expect(employeeResult(s)).toBeUndefined();
+    for (const answer of ['true','unsure']) {
+      v[path] = answer;
+      expect(issues(s,'scope').find(p => p.field === path)?.message).toMatch(/RDSP rollover/);
+      expect(employeeResult(s)).toBeUndefined();
+    }
+    v[path] = 'false';
+    expect(employeeResult(s)?.status).toBe('estimate');
+    resize(s,2,id);
+    v[id + '.0.box' + box] = '';
+    v[id + '.1.box' + box] = '0.01';
+    expect(rolloverBoxes(s.draft)).toEqual([(id === 't4rspSlips' ? 'T4RSP' : 'T4RIF') + ' box ' + box + ' on slip 2']);
+  });
+
+test('selecting CPP election never opens a placeholder page', () => {
+  const s = byName('pensions/02');
+  choose(s,'cppElection',true);
+  expect(order(s)).not.toContain('cppElection');
+  expect(withBlanks(s).selected).not.toContain('cppElection');
+  expect(issues(s,'pick')[0]?.message).toMatch(/not selected any work/);
+  expect(checks(s).flat().some(g => g.ids.includes('cpt30ElectionOrRevocation'))).toBe(false);
+  const worker = byName('seniors/07');
+  choose(worker,'cppElection',true);
+  expect(order(worker)).toContain('cppElection');
+  worker.draft.values['t4aP.box14'] = '0.00';
+  expect(order(worker)).not.toContain('cppElection');
+  expect(checks(worker).flat().some(g => g.ids.includes('cpt30ElectionOrRevocation'))).toBe(true);
 });

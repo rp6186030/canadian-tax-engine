@@ -2,12 +2,21 @@ import { CPP_ELECTION_QUESTION } from '../../engine/input/sections/seniors';
 import { SPOUSAL_PLAN_QUESTIONS } from '../../engine/input/sections/spousalPlan';
 import { SPOUSE_DEATH_QUESTION } from '../../engine/input/sections/pensions';
 import { AWARD_CONDITIONS } from '../../engine/input/sections/t4a';
+import { QUESTIONS } from '../../engine/input/scope';
 import type { Draft } from './answers';
-import { btn, details, div, el, field, h1, h2, p, fullQuestion, row, tick } from './elements';
-import { awards, awardAmounts, boxNames, business, changeMonth, copied, death, deathOwner, election, isPensionList, latestCopy,
+import { btn, details, div, el, field, h1, h2, p, fullQuestion, months, row, tick } from './elements';
+import { awards, awardAmounts, boxNames, business, changeMonth, copied, death, deathOwner, election, exceptions, isPensionList, latestCopy,
   marked, otherCodes, papers, paperSignature, pensionSteps, prefixes, program, rowPrompts, singleCopy, statuses, typeName, type Paper, type PensionStep } from './pensions';
 
 function ask(d: Draft, path: string, label: string, choices?: string[]) {
+  if (path.endsWith('.hasOtherBoxes')) {
+    const [title,...codes] = label.split('\n');
+    const control = fullQuestion(path,title!,d.values[path]);
+    control.querySelector('legend')!.after(
+      p('Box 135 stays off this slip. To claim the premiums, you need Medical expenses, which is not available in this app yet.'),
+      details('Which T4A codes count? Check the exceptions before answering.', ...codes.map(line => p(line))));
+    return control;
+  }
   return fullQuestion(path,label,d.values[path],choices);
 }
 
@@ -30,17 +39,22 @@ function awardPage(d: Draft) {
 }
 
 function electionPage(d: Draft) {
-  if (!election(d)) return [p('Check your T4 and T4A(P) entries. Report missing CPP election details in Last checks.')];
   const status = d.values['cppElection.status'];
   const month = 'cppElection.month';
   const allYear = 'cppElection.receivedRetirementPensionAllYear';
-  const question = ask(d,allYear,CPP_ELECTION_QUESTION);
+  const [title,...notes] = CPP_ELECTION_QUESTION.split('\n');
+  const question = ask(d,allYear,title!);
+  const instructions = notes.map(line => {
+    for (const [key,text] of Object.entries(statuses)) line = line.replace('Choose ' + key + ' ', 'Choose “' + text + '” ');
+    return p(line);
+  });
   question.append(el('label', { class: 'choice' }, el('input', { type: 'radio', name: allYear, value: 'unsure',
     checked: d.values[allYear] === 'unsure' }), 'Unsure'));
   return [p('Have your T4A(P) and any Form CPT30 ready.'), question,
+    details('How to choose your election, including Schedule 8 and a change of job', ...instructions),
     el('fieldset', {}, el('legend', {}, 'CPP election'), ...Object.entries(statuses).map(([key,text]) =>
       el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'cppElection.status', value: key, checked: status === key }),
-        text + ' (' + key + ')')),
+        text)),
       el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'cppElection.status', value: 'unsure',
         checked: status === 'unsure' }), 'Unsure')),
     el('div', { id: 'cpp-month', hidden: !changeMonth(status) },
@@ -68,9 +82,12 @@ function slip(d: Draft, id: Paper, at: string, index: number) {
   const control = check.querySelector('input')!;
   const hint = el('small', { id: at + 'hint', role: 'status' });
   control.setAttribute('aria-describedby', hint.id);
-  const moreGroup = details('More · boxes ' + numbers(more), boxes(more));
-  const stopGroup = details('Boxes BrightTax can’t use yet · ' + (id === 't4aSlips' ? '020, 048 and other codes' : stops.match(/\b\d+\b/g)!.join(', ')),
-    p(stops), id === 't4aSlips' && boxes(business),
+  const moreGroup = details('More · boxes ' + numbers(more),
+    id === 't4aSlips' ? boxes({ ...more, box042:'RESP assistance', box105:'Scholarships and other awards',
+      box124:'Board and lodging', box130:'Apprenticeship grants' }) : boxes(more),
+    id === 't4aSlips' && details('Full names of the T4A codes', ...Object.entries(more).map(([key,text]) => p(key.slice(3) + ' · ' + text))));
+  const stopGroup = details('Boxes BrightTax can’t use yet · ' + (id === 't4aSlips' ? '020, 048 and other codes' : stops.match(/\b\d+\b(?: in brackets)?/g)!.join(', ')),
+    id === 't4rspSlips' || id === 't4rifSlips' ? details('What these boxes mean',p(stops)) : p(stops), id === 't4aSlips' && boxes(business),
     id === 't4aSlips' && details('Look up other codes on the T4A', ...otherCodes.map(text => p(text))),
     id === 't4aP' && boxes(death));
   const groups = [moreGroup,stopGroup];
@@ -101,9 +118,11 @@ export function pensionPage(d: Draft, id: CanadianStep) {
     isPensionList(id) ? btn('+ Add slip','add','outline') : tick(id + '.single',singleCopy(id),v[id + '.single'] === singleCopy(id)),
     choice(d,id + '.marked',marked),
     el('div', { id: 'amended', hidden: v[id + '.marked'] !== 'true' },
-      p('Remove any cancelled or replaced copy. Keep the latest valid slip.'),
-      tick(id + '.latest',latestCopy(id),v[id + '.latest'] === latestCopy(id))),
-    ...(deathOwner(d) === id ? [ask(d,'pensionFromSpouseDeath',SPOUSE_DEATH_QUESTION)] : [])];
+      p('Remove any cancelled or replaced copy. Keep the latest valid slip.')),
+    tick(id + '.latest',latestCopy,v[id + '.latest'] === latestCopy),
+    ...!isPensionList(id) ? [ask(d,'questions.' + exceptions[id],QUESTIONS[exceptions[id]].ask)] : [],
+    ...(deathOwner(d) === id ? [p('A CPP survivor pension in T4A(P) box 15 goes on the CPP page. It does not count here.'),
+      ask(d,'pensionFromSpouseDeath',SPOUSE_DEATH_QUESTION)] : [])];
 }
 
 export function pensionReview(d: Draft, id: CanadianStep) {
@@ -112,7 +131,7 @@ export function pensionReview(d: Draft, id: CanadianStep) {
   if (id === 'cppElection') return !election(d) ? [] : [
     row('CPP retirement pension all year',pretty(v['cppElection.receivedRetirementPensionAllYear'])),
     row('CPP election',statuses[v['cppElection.status'] as keyof typeof statuses] ?? 'Blank'),
-    ...changeMonth(v['cppElection.status']) ? [row('CPT30 month',pretty(v['cppElection.month']))] : []];
+    ...changeMonth(v['cppElection.status']) ? [row('CPT30 month',months[Number(v['cppElection.month'])-1] ?? pretty(v['cppElection.month']))] : []];
   if (id === 'scholarships') return !awards(d) ? [] : [row(program,pretty(v['scholarships.program'])),
     ...v['scholarships.program'] === 'true' ? [
       ...Object.entries(awardAmounts).map(([k,label]) => row(label,pretty(v[id + '.' + k]))),
@@ -122,7 +141,8 @@ export function pensionReview(d: Draft, id: CanadianStep) {
     ...Object.entries(boxNames(id)).filter(([k]) => v[at + k]).map(([k,text]) => row(k.slice(3) + ' · ' + text, v[at + k]!)),
     ...Object.entries(rowPrompts(d,id,at)).map(([k,label]) => row(label.split('\n')[0]!,pretty(v[at + k]))),
   ]), row(marked,pretty(v[id + '.marked'])),
-  ...v[id + '.marked'] === 'true' ? [row(latestCopy(id), v[id + '.latest'] === latestCopy(id) ? 'Yes' : 'Blank')] : [],
+  row(latestCopy, v[id + '.latest'] === latestCopy ? 'Yes' : 'Blank'),
+  ...!isPensionList(id) ? [row(QUESTIONS[exceptions[id]].ask.split('\n')[0]!,pretty(v['questions.' + exceptions[id]]))] : [],
   ...deathOwner(d) === id ? [row(SPOUSE_DEATH_QUESTION,pretty(v.pensionFromSpouseDeath))] : []];
 }
 
@@ -143,8 +163,10 @@ export function updatePensionPage(d: Draft, id: CanadianStep, input: HTMLInputEl
     if (input.disabled || Object.keys(boxNames(id)).some(k => !document.getElementsByName(at + k).length)) input.checked = false;
     v[name] = input.checked ? paperSignature(id) : '';
   } else if (name.endsWith('.latest') || name.endsWith('.single')) {
-    v[name] = input instanceof HTMLInputElement && input.checked ? name.endsWith('.latest') ? latestCopy(id) : singleCopy(id) : '';
-  } else if (name.startsWith(id + '.') && !name.endsWith('.marked')) {
+    v[name] = input instanceof HTMLInputElement && input.checked ? name.endsWith('.latest') ? latestCopy : singleCopy(id) : '';
+  } else if (name.endsWith('.marked')) {
+    delete v[id + '.latest'];
+  } else if (name.startsWith(id + '.')) {
     delete v[at + 'reviewed'];
     if (input instanceof HTMLInputElement && input.inputMode === 'decimal' || name.endsWith('.spousal')) {
       const group = document.getElementById(at + 'follow')!;

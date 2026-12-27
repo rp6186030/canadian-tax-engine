@@ -2,7 +2,9 @@
 
 I compared the printed 2025 slips and the engine on December 26, 2026.
 All five slips show (25). None has a report code. Ask once for the type,
-even with several slips. Keep the last valid copy of each. No identifier
+even with several slips. Require a separate confirmation that each valid
+slip was entered once, including paper and online duplicates. Keep the
+latest valid copy of each. Equal amounts may come from separate slips. No identifier
 goes into the draft. Box lists and names are in [pensions.ts](pensions.ts).
 The screens display the live engine questions, including their exceptions.
 
@@ -40,6 +42,13 @@ The screens display the live engine questions, including their exceptions.
   The other stops include a deduction in 28, refunds, transfers, death
   and tax-paid amounts. Ask the withdrawal conditions for the actual
   amounts in 16, 22, 25 and 27. See [RRSP income](../../docs/rrsp-income-2025.md).
+- [T4RSP box 28](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rsp/t4rsp-fill-25e.pdf#page=2)
+  and [T4RIF box 22](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rif/t4rif-fill-25e.pdf#page=2),
+  page 2 of each, checked December 26, 2026. An eligible recipient reports
+  the RDSP rollover on 13000 and the amount transferred on 23200. For
+  positive amounts, identify each slip beside the live RDSP question.
+  A blank needs an answer. Yes or Unsure stops. No keeps the ordinary
+  income route, subject to all the other checks.
 - A former partner can have contributed to a marked plan. Read the
   printed indicators without collecting a SIN. Current partners and
   splitting need the family pages. A spouse-death payment still stops.
@@ -59,42 +68,47 @@ because an answer became hidden. Leave inactive amounts out of the estimate.
 | --- | --- |
 | Your slips confirmation | Topics chosen, labels, explanations, exceptions and full list. Adding the automatic award or CPP follow-up does not add a new slip. |
 | Each slip reviewed | That copy’s money boxes including blanks and printed zeros, plan and other-box answers, withdrawal answer, labels and the two numbered groups. A change on another copy alone does not affect it. |
-| Amended or cancelled, latest valid copies | The list of that type and each copy's printed amounts and plan markings. The latest tick also needs the same answer to the amended question. |
-| One valid OAS or CPP slip | That type's selection, replacement and amended or cancelled status. |
+| Amended or cancelled | Which slips of that type are in the list, and whether any are marked amended or cancelled. |
+| Each valid slip once | The list, any duplicate paper or electronic copy, cancellations and which amendment is current. A correction to tax withheld alone changes neither copy answer. |
+| One valid OAS or CPP slip | Which OAS or CPP copies are valid and how many remain. |
 | T4A 018 plan | This copy’s 018 and whether all, some or none came from the specified plans. Birth year changes the instruction about uncertainty. |
-| T4A other boxes | This copy’s reported boxes and codes, including amounts already in 016, 018 or 024, 030 already reported on 9605, a 032 deduction and a 135 claim. |
+| T4A other boxes | Presence and kind of extra codes, included amounts, whether 030 was already reported on 9605 and the decision to deduct 032. A box 135 claim affects Medical expenses alone. |
 | T4RIF or T4RSP spousal | Same copy and contributor, RRIF 26 or presence of 32, RRSP 24 or presence of 36, current partner status and whose plan supplied the money. |
 | T4RSP other amounts | That copy, boxes 18, 20, 34, 35, 37, 40 and whether 28 is in brackets. |
 | T4RSP withdrawal conditions | That slip's 16, 22, 25 and 27, death payment, unused contribution refund, HBP and LLP eligibility and participation. Recheck every LLP copy if any box 25 or participating slip changes. |
-| Pension because a partner died | The set of T4A, T4RIF and T4RSP copies, T4A 016, 018, 024, RRIF 16, 22, 24 and RRSP 16, partner and death facts. Ask once on the first active paper in page order. |
+| Pension because a partner died | Who died, relationship and why the payment was made. Check the source of T4A 016, 018, 024, RRIF 16, 22, 24 and RRSP 16, and death indicators on T4RSP 18, 34, 40 and T4RIF 18, 30, 36. CPP survivor benefits and changes to withholding do not count. Ask once on the first active paper in page order. |
 | CPP all year | T4A(P) retirement benefit 14 and period in 23, including start or recovery. |
-| CPP status and month | Work and pension eligibility including birth year/month, T4 pay 14 and 26 and CPP exemption 28, T4A(P) 14 and 16, all-year answer, earlier election and CPT30 given to the employer. Change of status also reopens month. |
+| CPP status and month | Work subject to CPP (T4 14, 26, 16, 16A and exemption 28), eligible months, birth year/month, retirement and disability (T4A(P) 14, 16), full year, earlier election, change of employer after a self-employment election, any Schedule 8 election or revocation and whether and when CPT30 was given to the employer. A status change reopens the month. |
 | Award choice | All T4A 105 awards, program and enrolment, disability or impairment status. |
 | Award conditions | Same facts, award choice and full-time exempt, part-time awards and part-time costs. Include tuition, qualifying months, prior use of costs and the support period. |
 
-### Last checks
+### Checks on the slip and in Last checks
 
 The reviewed topic list stays in force. The two work-and-CPP questions
 expressly require work. With no work on the confirmed list, a T4A(P) alone
 cannot satisfy either condition. A 75-year-old with OAS, CPP, an employer
-pension and RRIF adds only the first four checks below to the baseline.
+pension and RRIF answers the first two checks on the slips. The next two
+are in Last checks. A manually selected CPP election with no work needs a
+correction in Your slips. Only the engine's eligible workers see the
+election page. Other workers who select it still get the missing-details
+question.
 
 | Engine id | Facts that can change the answer |
 | --- | --- |
-| oldAgeSecurity | OAS copies and 18, 20, 21, 22, missing amounts, 23, arrears. |
-| cppBenefits | CPP copies and 14–20, 22, QPP, child, death, arrears and unentered amounts. |
-| pensionIncome | Pension copies, omissions and tax, T4A 016, 018, 022, 024, RRIF 16, 22, 24, 28, RRSP 16 and 30, transfers, past service, death and other pensions, including foreign plans. |
+| oldAgeSecurity | Missing slip or unentered OAS, supplement, repayment or withholding, Quebec tax in 23 or an earlier-year payment. |
+| cppBenefits | Missing slip or unentered CPP, repayment or withholding, QPP, child or death benefit (17, 18) or earlier-year payment. |
+| pensionIncome | Missing slip or income, unentered tax, negative amount, plan type, IRA conversion, payment transfer and destination, death and relationship, past-service deduction. A correction from one positive reported withholding to another leaves this answer alone. |
 | rrifExceptions | RRIF copies, 18, 20, bracketed 22, 30, 35, 36. A 37 alone is ignored. |
 | cppPensionStarted | Employment or self-employment, T4 14 and 26, retirement pension 14, start or full-year status including a January start. |
 | cppDisabilityPension | Same work facts, CPP disability 16 or a QPP disability month. |
 | cpt30ElectionOrRevocation | Work, eligible months, birth month/year, T4 CPP exemption, CPP retirement, status and month entered, an earlier election and missing Schedule 8 changes. |
 | cpt20Election | Additional CPP election for the work in question. A CPT30 month alone cannot change it. |
-| rrspWithdrawals | RRSP copies, reported income 16, 22, 26, 28 and omitted withdrawals. A separately entered repayment shortfall is excluded. |
+| rrspWithdrawals | Whether any RRSP income or T4RSP was left out. A separately entered repayment shortfall is excluded. |
 | rrspContributionsBeforeWithdrawal | Contributions in each RRSP period and whose plan, 25, 27, withdrawal dates including early 2026 and value remaining. |
 | hbpOrLlpActivity | RRSP copies, 25 and 27, missing withdrawals, cancellation, end or takeover of participation. |
 | spousalPlanIncome | Both plan lists and markings, RRSP 22 and 26, RRIF 16 and 24, current/former partner, residency, separation, direct transfers, contributions and T2205 or T746 facts. |
 | scholarships | Every 105, omitted awards, nature of award, schooling, disability, impairment and enrolment. |
-| rdspIncome | Every 131 and missing slip, beneficiary, death, deregistration, rollover and year. |
+| rdspIncome | Missing T4A, year and beneficiary of 131, death and who the slip names, deregistration or voluntary closure. Check the source and destination of T4RSP 28 and T4RIF 22, who died and any rollover from a parent’s or grandparent’s RRSP, RRIF or pension into the beneficiary’s RDSP. |
 | selfEmployment | T4A 028 if it represents work for oneself, 020, 048 and unreported business activity. The last two boxes already block this batch. |
 | otherIncome | Unreported income or missing copies. In particular check T4A 028, 040 and death benefits. Income already in 028 is excluded. |
 | indianActExemptIncome | Exempt income, including T4A codes 144, 146, 148 and 195. A change in ordinary taxable income alone cannot change that fact. |

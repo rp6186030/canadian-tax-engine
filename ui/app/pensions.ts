@@ -29,13 +29,13 @@ export const papers: Record<Paper, {
     common: { box18: 'Taxable pension paid', box22: 'Income tax deducted', box21: 'Net supplements paid' },
     more: { box20: 'Overpayment recovered' },
     stops: '23 Quebec income tax deducted',
-    help: 'Copy box 18, even if box 19 is different. Leave out boxes 12, 13 and 19. Copy any minus sign. Report Quebec tax in Last checks.',
+    help: 'Copy box 18, even if box 19 is different. Leave out boxes 12, 13 and 19. Copy any minus sign. Report Quebec tax below.',
   },
   t4aP: {
     common: { box20: 'Taxable CPP benefits', box14: 'Retirement benefit', box22: 'Income tax deducted' },
     more: { box15: 'Survivor benefit', box16: 'Disability benefit', box19: 'Post-retirement benefit' },
     stops: '17 Child benefit · 18 Death benefit',
-    help: 'Copy box 20 as printed. It already includes the other benefits. Leave out your SIN, benefit number, date and month counts. Report child or death benefits in Last checks.',
+    help: 'Copy box 20 as printed. It already includes the other benefits. Leave out your SIN, benefit number, date and month counts. Report child or death benefits below.',
   },
   t4aSlips: {
     common: { box016: 'Pension or superannuation', box022: 'Income tax deducted', box018: 'Lump-sum payments', box024: 'Annuities' },
@@ -50,14 +50,14 @@ export const papers: Record<Paper, {
   t4rifSlips: {
     common: { box16: 'Taxable amounts', box28: 'Income tax deducted' },
     more: { box22: 'Other income or deductions', box24: 'Excess amount' },
-    stops: '18 Deceased · 20 Deregistration · 22 Deduction in brackets · 30 Date of death · 35 Transfers on breakdown of marriage or common-law partnership · 36 Tax-paid amount',
+    stops: '18 Deceased · 20 Deregistration · 22 in brackets (deduction) · 30 Date of death · 35 Transfers on breakdown of marriage or common-law partnership · 36 Tax-paid amount',
     help: 'Copy box 16 as printed. It already includes box 24. Leave out box 37 and all identifying numbers. Report any exceptions in Last checks.',
   },
   t4rspSlips: {
     common: { box22: 'Withdrawal and commutation payments', box30: 'Income tax deducted', box16: 'Annuity payments' },
     more: { box25: 'LLP withdrawal', box26: 'Amounts deemed received on deregistration',
       box27: 'HBP withdrawal', box28: 'Other income or deductions' },
-    stops: '18 Refund of premiums · 20 Refund of unused contributions · 28 Deduction in brackets · 34 Amounts deemed received on death · 35 Transfers on breakdown of marriage or common-law partnership · 37 Advanced Life Deferred Annuity purchase · 40 Tax-paid amount',
+    stops: '18 Refund of premiums · 20 Refund of unused contributions · 28 in brackets (deduction) · 34 Amounts deemed received on death · 35 Transfers on breakdown of marriage or common-law partnership · 37 Advanced Life Deferred Annuity purchase · 40 Tax-paid amount',
     help: 'Leave out all identifying numbers. For box 28, copy income only. Check the other amounts below.',
   },
 };
@@ -90,8 +90,9 @@ export const statuses = {
   electedIn2025: 'I stopped contributions in 2025', revokedIn2025: 'I restarted contributions in 2025',
 };
 export const typeName = (id: Paper) => pensionSteps[id].split(' · ')[0]!;
-export const latestCopy = (id: Paper) =>
-  'I entered only the latest valid copy of each ' + typeName(id) + '. I removed any original that an amended slip replaces.';
+export const latestCopy = 'I entered each valid 2025 slip once. I used one copy if I received the same slip on paper and online. I left out cancelled slips and used the latest valid copy of each amended slip.';
+export const exceptions = { t4aOas: 'oldAgeSecurity', t4aP: 'cppBenefits' } as const;
+export const noWork = 'The CPP election page is for people who worked. You have not selected any work. Add your work income or untick CPP election if you chose it by mistake.';
 export const copied = 'I checked all the box groups and entered every amount this page asks for. I checked the boxes BrightTax can’t use too.';
 export const singleCopy = (id: Paper) => 'I have only one valid 2025 ' + typeName(id) + ' slip.';
 export const boxNames = (id: Paper) => ({ ...papers[id].common, ...papers[id].more, ...id === 't4aSlips' && business, ...id === 't4aP' && death });
@@ -101,6 +102,16 @@ export function prefixes(d: Draft, id: Paper | 'foreignPensions') {
 
 // Only presence is relevant to routing. The money reader checks the actual entry.
 export const present = (value?: string) => !!value && /[1-9]/.test(value);
+export function rolloverBoxes(d: Draft, chosen: readonly string[] = d.selected) {
+  return (['t4rspSlips','t4rifSlips'] as const).flatMap(id => {
+    const box = id === 't4rspSlips' ? '28' : '22';
+    if (!chosen.includes(id)) return [];
+    return prefixes(d,id).flatMap((at,i) => {
+      const value = d.values[at + 'box' + box];
+      return value && present(value) && !value.includes('-') ? [typeName(id) + ' box ' + box + ' on slip ' + (i+1)] : [];
+    });
+  });
+}
 export const changeMonth = (v?: string) => v === 'electedIn2025' || v === 'revokedIn2025';
 export function awards(d: Draft) {
   return d.selected.includes('t4aSlips') && prefixes(d,'t4aSlips').some(at => present(d.values[at + 'box105']));
@@ -126,9 +137,9 @@ export function election(d: Draft) {
 }
 
 export function pensionDraft(d: Draft): Draft {
-  const selected = [...d.selected];
+  const selected: Draft['selected'] = d.selected.filter(id => id !== 'cppElection');
   if (awards(d) && !selected.includes('scholarships')) selected.push('scholarships');
-  if (election(d) && !selected.includes('cppElection')) selected.push('cppElection');
+  if (election(d)) selected.push('cppElection');
   for (const id of selected) if (isPaper(id)) for (const at of prefixes(d,id)) {
     if (d.values[at + 'reviewed'] !== paperSignature(id)) continue;
     for (const key of Object.keys(boxNames(id))) d.values[at + key] ??= '';

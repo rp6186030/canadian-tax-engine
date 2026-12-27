@@ -1,5 +1,5 @@
 import { foreignReview } from './foreignPage';
-import { isPension } from './pensions';
+import { isPension, noWork, rolloverBoxes } from './pensions';
 import { pensionReview } from './pensionPages';
 import { MARITAL_STATUSES } from '../../engine/input/types';
 import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
@@ -10,11 +10,11 @@ import { withBlanks, checks, followUps, pending, provinces, reviewSteps, steps, 
 import { fieldAt } from './fields';
 import { supported } from './forms';
 import { help } from './topic-help';
-import { categories, listSignature, residence, statement, titles } from './scope';
+import { categories, hasWork, listSignature, residence, statement, titles } from './scope';
 import { askPremiums } from './labels';
 import { amended, latest, reportBox, confirmation, exemptions, label, rrsp, signature, spec, type SlipId } from './slips';
 import { boxLabel, yearPages } from './labels';
-import { btn, details, div, el, field, h1, h2, p, question, fullQuestion, row, tick } from './elements';
+import { btn, details, div, el, field, h1, h2, p, months, question, fullQuestion, row, tick } from './elements';
 
 export const nameOf = (s: Employee) => [s.draft.displayNames.first, s.draft.displayNames.last].join(' ').trim();
 export function welcome(saved: boolean, incompatible: boolean) {
@@ -82,6 +82,7 @@ export function year(s: Employee, i: number) {
 export function picker(s: Employee, opened: boolean) {
   const selected = s.chosen.map(id => div('item', tick('suggest-' + id,
     id === 't4Slips' ? 'Employment income · T4' : titles[id]!, true),
+    id === 'cppElection' && !hasWork(s.chosen) && el('small', { role: 'alert' }, noWork),
     !supported(id) && el('small', { role: 'alert' }, 'Not in the app yet. BrightTax cannot give an estimate with this topic.')));
   const topic = (id: string) => {
     const label = tick('topic-' + id, titles[id]!, s.chosen.includes(id));
@@ -192,13 +193,25 @@ export function contributions(s: Employee) {
     el('div', { id: 'chosen-amount', hidden: s.deduction !== 'amount' }, entry('amountToDeduct'))];
 }
 
+function rdspCheck(s: Employee) {
+  const name = 'questions.rdspIncome';
+  const boxes = rolloverBoxes(s.draft);
+  const check = fullQuestion(name,QUESTIONS.rdspIncome.ask,s.draft.values[name]);
+  if (!boxes.length) return [check];
+  check.append(el('label', { class: 'choice' }, el('input', { type:'radio', name, value:'unsure',
+    checked: s.draft.values[name] === 'unsure' }), 'Unsure'));
+  return [p('Check ' + boxes.join(' and ') + '.'),
+    p('Does any of this amount come from the RRSP or RRIF of a person who died and go into an RDSP?'),
+    p('Answer Yes below for a transfer or any other point that applies. Yes and Unsure both stop the estimate.'), check];
+}
+
 export function last(s: Employee, part: number) {
   const pages = checks(s);
   return [counter('Last checks', part, pages.length),
     ...pages[part]!.map(({ title, ids }, i) =>
       el('section', { class: 'scope-group' }, i ? h2(title) : h1(title),
         !i && p('Answer each question or choose “None of these apply to me” for a whole group.', 'lead'),
-        ...ids.flatMap(id => [
+        ...ids.flatMap(id => id === 'rdspIncome' ? rdspCheck(s) : [
           id === 'foreignPropertyReporting' && p('For Form T1135, count the total cost at any one time, even for property you still own. Include foreign bank accounts and non-registered foreign shares held through a Canadian broker.'),
           id === 'cpt30ElectionOrRevocation' && p('Include an earlier election still in effect or a midyear stop or restart, even if box 28 is blank.'),
           fullQuestion('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]),
@@ -222,7 +235,7 @@ export function reviewPage(s: Employee) {
         step === 'pick' ? p(s.list === listSignature(s.chosen) ? 'You confirmed that none of the other topics apply' : 'Confirm the whole list.') :
         step === 'year' ? p(topics) : details('View entries',
           ...step === 'scope' ? checks(s).flat().flatMap(g => g.ids.map(id => row(QUESTIONS[id].ask.split('\n')[0]!, pretty(v['questions.' + id])))) :
-            step === 'about' ? [row('Province', s.province), row('Birth year', pretty(v.birthYear)), row('Birth month', pretty(v.birthMonth)),
+            step === 'about' ? [row('Province', s.province), row('Birth year', pretty(v.birthYear)), row('Birth month', months[Number(v.birthMonth)-1] ?? 'Blank'),
               row('Marital status', pretty(v.maritalStatus)), row('Dependent children', pretty(s.children)),
               ...['residentOfSaskatchewanAllYear', 'questions.' + residence, 'statusChangedIn2025', 'hasDependants'].map((key,i) =>
                 row(['Saskatchewan all year', 'Outside Saskatchewan at the end of 2024', 'Status changed', 'Other dependant claims'][i]!, pretty(v[key])))] :

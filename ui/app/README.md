@@ -32,11 +32,16 @@ screen until you clear it or change the answer that hid it. Check any
 same-country investment questions on the pension page.
 
 For Canadian pensions, keep one current copy of each slip. Check for an
-amendment or cancellation once per slip type. Do not combine government
+amendment or cancellation once per slip type. Confirm you counted each
+slip once, even if you got it on paper and online. Do not combine government
 slips. Copy OAS box 18 and CPP box 20 as printed. A RRIF box 16 already
 includes box 24. Enter only the numbers requested. If you worked, keep any
 CPT30 handy. For T4A box 105, have your award and enrolment records ready.
 A No on the program question means using only the basic exemption.
+Leave T4A box 135 off the slip. A claim needs Medical expenses.
+Answer the OAS and CPP checks on those slips. For income in T4RSP box 28
+or T4RIF box 22, Last checks asks about transfers to an RDSP. BrightTax
+cannot estimate a return with that rollover.
 See [the pension review](pension-review.md) for limits and exceptions.
 
 On a joint T5 or T3, enter only your share. Include the box 21 footnote on a

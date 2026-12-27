@@ -62,11 +62,15 @@ export async function enterPensions(page,input,{ field,radio,go,next,type,fit,se
     if (!list) await activate(field(id + '.single'));
     assert.equal(await field(id + '.marked').count(),3);
     await radio(id + '.marked');
+    await activate(field(id + '.latest'));
+    if (!list) await radio(id === 't4aOas' ? 'questions.oldAgeSecurity' : 'questions.cppBenefits');
     if (await field('pensionFromSpouseDeath').count()) await radio('pensionFromSpouseDeath');
     await fit();
     await next();
     if (id === 't4aP' && input.cppElection) {
       const {receivedRetirementPensionAllYear,status,month} = input.cppElection;
+      assert.doesNotMatch(await page.locator('form').textContent(), /electedBefore2025|electedIn2025|revokedIn2025/);
+      assert.equal(await page.locator('option[value="1"]').innerText(),'January');
       await radio('cppElection.receivedRetirementPensionAllYear',receivedRetirementPensionAllYear);
       await radio('cppElection.status',status);
       if (month) await select('cppElection.month',String(month));
@@ -115,6 +119,8 @@ export async function pensionReview(open,controls) {
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await field('listReviewed').click();
     await next();
+    assert.match(await page.locator('form').innerText(), /Box 135 stays off this slip.*Medical expenses/);
+    assert.match(await page.locator('form').innerText(), /A CPP survivor pension in T4A\(P\) box 15 goes on the CPP page. It does not count here./);
     const groups = await page.locator('#row-0 > details.boxes > summary').all();
     assert.equal(groups.length,2);
     await groups[0].click();
@@ -130,6 +136,8 @@ export async function pensionReview(open,controls) {
     await radio(marked,'unsure');
     await radio('pensionFromSpouseDeath');
     await refused(marked,/issuer/);
+    await radio(marked);
+    await refused('t4aSlips.latest',/duplicate/);
     await radio(marked,true);
     await refused('t4aSlips.latest',/cancelled or replaced/);
     await latest.click();

@@ -1,7 +1,7 @@
 import { SPOUSE_DEATH_QUESTION } from '../../engine/input/sections/pensions';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { SECTION_IDS, type SectionId } from '../../engine/input/sections';
-import { lists } from './pensions';
+import { exceptions, lists } from './pensions';
 import { formFor, supported } from './forms';
 import { fieldAt, personal } from './fields';
 
@@ -53,6 +53,8 @@ const attached: Partial<Record<SectionId, Page>> = {
 
 export function pageFor(path: string, selected: readonly SectionId[]): Page | 'review' {
   const key = path.split('.')[0]!;
+  if (key === 'questions') for (const id of selected)
+    if ((id === 't4aOas' || id === 't4aP') && path === 'questions.' + exceptions[id]) return id;
   if (key === 'questions') return path === 'questions.livedOutsideSaskatchewanAtEndOf2024' ? 'about' : 'scope';
   if (key === 'taxYear' || Object.hasOwn(personal, key)) return 'about';
   if (key === 'pensionFromSpouseDeath')

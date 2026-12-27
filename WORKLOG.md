@@ -2519,3 +2519,13 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: added foreign pensions, U.S. Social Security, tax and treaty questions and an explicit way to clear earlier amounts. Compared both wider topics with the live questions. Wrote down the facts behind each answer and tick.
 - Tested: all 6,737 tests passed on their own after one existing slip test timed out alongside Chrome. The app built. Chrome checked nine more hand-worked returns, edits, Unsure, hidden amounts, reload and two pensions. The mutation run caught all 43 mistakes.
 - Left or unclear: this is the P2 checkpoint. Wait for the shared reset table and new mixed returns to join P1, then join P1 here. No engine or expected return changed.
+
+### 2026-12-26 19:28 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: added the RDSP check for positive T4RSP 28 and T4RIF 22, required one-copy confirmation on all five slips, moved OAS and CPP exceptions to their slips, removed the CPP placeholder, shortened the visible box labels and revised the answer checklist.
+- Tested: npm test passed all 6,726 tests. The app build and Chrome checks passed, including 26 pension routes and the RDSP stops. The mutation script caught all 43 mistakes.
+- Left or unclear: #281 owns the engine changes for T4RSP 35 and 37, T4RIF 35, OAS 23 and CPP with no pensionable pay. The shared answer table and new mixed returns still await approval.
+
+### 2026-12-26 19:30 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: brought P1 review fixes at fb13bd88 into the foreign pension pages, keeping both sets of tests and worklog entries.
+- Tested: the app built and Chrome passed. All 44 shared browser estimates matched P1, with nine more foreign pension estimates on P2. npm test passed all 6,742 tests on its own after one slip test timed out alongside Chrome. All 43 mutations were caught.
+- Left or unclear: the shared answer table, mixed returns and #281 changes await approved commits for P1. The engine and expected returns are unchanged.

@@ -1,4 +1,4 @@
-import { present } from './pensions';
+import { exceptions, present, rolloverBoxes } from './pensions';
 import { seniorBirthYear, turningSeventy } from '../../engine/input/sections/seniors';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
@@ -57,13 +57,15 @@ export function confirmList(chosen: string[], checked: boolean, opened: boolean,
 }
 
 export type CheckGroup = { title: string; ids: QuestionId[] };
+export const hasWork = (chosen: readonly string[]) => ['t4Slips','selfEmployment','farming','otherEmploymentIncome'].some(id => chosen.includes(id));
 function triggers(draft: Draft, chosen: readonly string[]) {
   const active = new Set([...chosen, 'always']);
   const v = draft.values;
   const has = (...keys: string[]) => keys.some(key => active.has(key));
   const marked = (...boxes: string[]) => Object.entries(v).some(([path, value]) =>
     path.startsWith('t4Slips.') && boxes.includes(path.split('.').pop()!) && value !== '');
-  if (has('t4Slips', 'selfEmployment', 'farming', 'otherEmploymentIncome')) active.add('work');
+  if (hasWork(chosen)) active.add('work');
+  else active.delete('cppElection');
   if (has('t5Slips', 't3Slips', 't5013Slips', 'dividendsWithoutSlip', 'otherInterest',
     'foreignIncome', 'investmentExpenses', 'capitalGains', 'extraSavings')) active.add('investments');
   if (v.maritalStatus === 'commonLaw' || v.maritalStatus === 'married') active.add('partner');
@@ -76,7 +78,7 @@ function triggers(draft: Draft, chosen: readonly string[]) {
   const pensionBox = (id: string, key: string) => has(id) && Object.entries(v).some(([path,value]) =>
     path.startsWith(id + '.') && path.endsWith('.' + key) && present(value));
   if (pensionBox('t4aSlips','box105')) active.add('awardBox');
-  if (pensionBox('t4aSlips','box131')) active.add('rdspBox');
+  if (pensionBox('t4aSlips','box131') || rolloverBoxes(draft,chosen).length) active.add('rdspBox');
   if (pensionBox('t4aSlips','box028')) active.add('selfEmployment');
   if (pensionBox('t4rspSlips','box16')) active.add('t4aSlips');
   if (['t4rifSlips','t4rspSlips'].some(id => has(id) && Object.entries(v).some(([path,value]) =>
@@ -130,11 +132,15 @@ export function resetChecks(draft: Draft, topic: string) {
   }
 }
 
+const onPaper = (id: string, chosen: readonly string[]) =>
+  Object.entries(exceptions).some(([paper,question]) => id === question && chosen.includes(paper));
+
 export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[][] {
   const active = triggers(draft,chosen);
   const v = draft.values;
   const pages: CheckGroup[][] = [];
   for (const group of routing) {
+    if (group.ids.every(id => onPaper(id,chosen))) continue;
     // A previous direct answer still belongs on the page, even if an edit
     // removed its trigger. A list confirmation can never replace it.
     if (group.ids.includes('minorT5Dividends') && !active.has('minor')) continue;
@@ -153,7 +159,7 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
   const visible = new Set(lastChecks(draft, chosen).flat(2).flatMap(group => group.ids).concat(residence));
   const values = { ...draft.values };
   for (const id of ids) {
-    if (visible.has(id)) continue;
+    if (visible.has(id) || onPaper(id,chosen)) continue;
     const row = review[id];
     if (id === 'minorT5Dividends' && chosen.includes('t5Slips')) {
       const year = Number(values.birthYear);

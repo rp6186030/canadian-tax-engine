@@ -203,6 +203,16 @@ async function run(file, width, stop = false) {
         if (single && !await page.locator('[name="' + single + '"]:checked').count()) await radio(single);
       }
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
+      if (file.startsWith('rrsp-income/03') && await field('questions.rdspIncome').count()) {
+        assert.match(await page.locator('main').innerText(), /T4RSP box 28 on slip 1/);
+        for (const value of [true,'unsure']) {
+          await radio('questions.rdspIncome',value);
+          await next();
+          assert.match(await page.locator('.error').innerText(),/RDSP rollover/);
+          assert.equal(await page.locator('output,[data-line]').count(),0);
+        }
+        await radio('questions.rdspIncome');
+      }
       await next();
     }
     assert.match(await page.locator('h1').innerText(), /Review/);
