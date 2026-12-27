@@ -1,6 +1,6 @@
 import federal from '../../data/2025/federal.json';
 import { usSocialSecurity } from '../../engine/input/sections/foreignPensionTax';
-import { incomes, boxes, cppWork, pensions, occupationalYear, scopeSources } from './scope-dependencies';
+import { incomes, boxes, businessEarnings, cppWork, pensions, occupationalYear, scopeSources } from './scope-dependencies';
 import { PARTNER_TRANSFER_QUESTIONS as transfers } from '../../engine/input/sections/partnerTransfers';
 import { transferKinds } from './family';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
@@ -38,12 +38,12 @@ const treaty = [...foreign,...boxes('t3Slips','18','joint'),...boxes('t5Slips','
 const payroll = ['t4Slips.selected','t4Slips.count'];
 const kids = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.*.netIncome'];
 const taxableAwards = [...boxes('t4aSlips','105'),'scholarships.*'];
-const careEarnings = ['t4aP.selected','t4aP.box16','t4aSlips.*.box130',...taxableAwards];
+const work = [...payroll,'t4Slips.*.box14','t4Slips.*.box87','otherEmploymentIncome.*',...businessEarnings];
+const careEarnings = [...work,'t4aP.selected','t4aP.box16','t4aSlips.*.box130',...taxableAwards];
 const care = [...relationship,'childCare.selected','childCare.hasOther','childCare.sameIncome','childCare.otherPerson.netIncome',
   ...incomes,'comparison.T778','tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'];
 const workers = [...relationship,'canadaWorkersBenefit.selected'];
 const workerClaim = [...workers,'canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement'];
-const work = [...payroll,'t4Slips.*.box14','t4Slips.*.box87'];
 export const dependencies: Record<string, readonly string[]> = {
   first:nothing, last:nothing, province:nothing, birthMonth:nothing, birthYear:nothing,
   maritalStatus:nothing, statusChangedIn2025:nothing, children:nothing,
@@ -168,7 +168,7 @@ for (const id of ['t4aOas','t4aP','t4aSlips','t4rifSlips','t4rspSlips']) {
   dependencies[id+'.latest'] = [...list,id+'.marked'];
   if (id === 't4aOas' || id === 't4aP') {
     dependencies[id+'.single'] = [...list,id+'.marked'];
-    dependencies[id+'.reviewed'] = id === 't4aOas' ? scopeSources.oldAgeSecurity : scopeSources.cppBenefits;
+    dependencies[id+'.reviewed'] = id === 't4aOas' ? scopeSources.oldAgeSecurity : [...scopeSources.cppBenefits,'t4aP.box21'];
   } else {
     dependencies[id+'.#.reviewed'] = [id+'.selected',id+'.#.**'];
     if (id !== 't4aSlips') dependencies[id+'.#.spousal'] = [id+'.selected','maritalStatus','statusChangedIn2025'];

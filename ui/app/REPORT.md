@@ -15,9 +15,15 @@ The copy works offline. The partner’s figures come from their own return.
   awards. Schedule 6 uses taxable awards. Neither CPP disability nor
   survivor benefits count as working income there. The disability
   supplement has its own explicit choice and eligibility statements.
-  With T4 pay and CPP disability, the Schedule 8 question stops the
-  estimate. See [child care](../../docs/child-care-2025.md) and
-  [seniors](../../docs/seniors-2025.md).
+  Copy the number of disability months from T4A(P) box 21 as a whole number
+  from 1 to 12. Leave an empty box blank, even if box 16 has an amount.
+  With T4 pay and CPP disability, the engine decides whether it needs the
+  count and supplies the reason when it cannot estimate. Correcting only
+  the months reopens the slip confirmation. The two income comparisons
+  and the split-income check reopen when their calculated evidence changes.
+  A confirmed draft saved before this box was added keeps its answers and
+  has no saved month count. See [child care](../../docs/child-care-2025.md)
+  and [seniors](../../docs/seniors-2025.md).
 - Chrome includes family 06 and 07, support-payments 04, rrsp-income
   06, t4a-students 06, the pension cases and all three retired couples.
   A separate run adds CPP to support-payments 04 and compares all lines
@@ -25,6 +31,12 @@ The copy works offline. The partner’s figures come from their own return.
   benefits, one with child care and one with a taxable award and the
   workers benefit supplement. A draft made in 2637f8d7 resumes with
   its support answers. The older family and claims drafts still resume.
+- All five `cpp-disability-pay` returns run through the adapter and match
+  the engine. Chrome types 03 as written. It also types 01’s slip and
+  workers benefit entries and compares all rows for a variant without the
+  separate disability amount. The full 01 return still needs the D5 page
+  for the person’s own disability amount. The business examples 04 and
+  05 use the test-only business form definitions.
 - The two removal actions keep their own meaning. Recheck the revision
   before the next edit and 100 ms after a completed save, outside the
   write lock. Chrome simulates the first verification read seeing the
