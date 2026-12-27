@@ -2564,3 +2564,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the batch B fixes and reviewed the changed dependencies against the live questions.
 - Tested: Both independent Chrome routes, age edits by keyboard, 16 focused dependency probes, npm test (6,730 passing), app build and the browser suite.
 - Left or unclear: No batch B blocker. Family, pension and later topics were outside this review.
+
+### 2026-12-26 19:30 CST - #264 - Codex - hand-worked app pension returns
+- Did: Worked four 2025 Saskatchewan returns with OAS recovery, the two T4A box 018 routes, an RRSP annuity, a June CPT30 election and foreign pension tax. Committed the expected amounts at 74cfaf7f before running the engine.
+- Tested: Checked the pension and age amounts, recovery, foreign credits and settlements independently with exact fractions. The first comparison required explicit blank CPP and RRIF boxes, omission of informational OAS box 19, and omission of an unrelated spouse-death answer on the foreign-only case. No expected amounts changed. The final serial npm test passed all 6,686 tests after unrelated app-test timeouts in parallel runs.
+- Left or unclear: No residual comparison differences. In order, the four tax settlements are $12,098.72 owing, an $8,703.15 refund, $1,660.38 owing and $5,512.89 owing.
