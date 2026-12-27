@@ -2779,3 +2779,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Reviewed the pension and C2 join against both parents.
 - Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
 - Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
+
+### 2026-12-26 22:02 CST - #264 - Codex - app small claims returns
+- Did: Worked a teacher with supplies, volunteer firefighting and a political contribution, and a worker with fertility expenses, dues and ordinary strike pay. Committed the expectations at bac49c17 before the first comparison.
+- Tested: The first run exposed a missing medical expense supplement. Federal Worksheet page 9 rows 13 to 16 give $1,524.05, $1,504.00, $910.57 and $593.43. Added $593.43 at T1 45200. T1 48200 went from $11,960.11 to $12,553.54, row 167 from -$6,031.01 to -$6,624.44, and 48400 from $6,031.01 to $6,624.44. The corrected fixtures and all 6,957 npm tests passed with the temporary 15-second timeout for the shared UI suite.
+- Left or unclear: Ordinary union strike pay is outside taxable income and has no input box. The only post-comparison changes are from the line 45200 working.
