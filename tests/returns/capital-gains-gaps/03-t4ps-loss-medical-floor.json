@@ -1,0 +1,653 @@
+{
+  "description": "A T4PS loss surpasses other gains and carries forward, while medical expenses are eight cents above the income threshold.",
+  "input": {
+    "birthYear": 1986,
+    "birthMonth": 6,
+    "maritalStatus": "single",
+    "t4Slips": [],
+    "rrsp": null,
+    "capitalGains": {
+      "dispositions": [
+        {
+          "type": "shares",
+          "proceeds": "6798.23",
+          "adjustedCostBase": "4960.92",
+          "outlaysAndExpenses": "9.99",
+          "superficialLoss": "none"
+        }
+      ],
+      "meetsConditions": true
+    },
+    "t4psSlips": [
+      {
+        "box34": "-4250.73",
+        "hasOtherAmounts": false
+      }
+    ],
+    "t5Slips": [
+      {
+        "box13": "28811.73",
+        "box18": "0.00",
+        "hasOtherBoxesOrCodes": false
+      }
+    ],
+    "medicalExpenses": {
+      "expenses": "864.43",
+      "meetsConditions": true,
+      "wageLossPlanIncome": false,
+      "attendantOrFacilityCare": false
+    }
+  },
+  "compare": "listed",
+  "lines": [
+    {
+      "form": "Schedule 3",
+      "line": "13199",
+      "amount": "6798.23",
+      "working": "Sum the shares proceeds before selling costs, including fully denied sales."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "13200",
+      "amount": "1827.32",
+      "working": "Sum the signed amounts from column 5 after any required superficial loss denial."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "11",
+      "amount": "1827.32",
+      "working": "Add the applicable rows 1 to 10 at the bottom of page 3."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "12",
+      "amount": "1827.32",
+      "working": "Carry row 11 to Part 4."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "14",
+      "amount": "1827.32",
+      "working": "Row 12 less any eligible small-business gain deferral, which is zero."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17400",
+      "amount": "-4250.73",
+      "working": "Add signed T4PS box 34 and any T5 box 18, once each."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17",
+      "amount": "-2423.41",
+      "working": "Add row 14, signed line 17400 and line 17600."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19100",
+      "amount": "-2423.41",
+      "working": "Row 17 less the current business investment loss reduction, which is zero."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19700",
+      "amount": "-2423.41",
+      "working": "Add row 19 and the reserve adjustment, which is zero."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "22",
+      "amount": "-2423.41",
+      "working": "Copy line 19700."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "24",
+      "amount": "-1211.71",
+      "working": "Multiply the signed row 22 total by the 50% on row 23."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19900",
+      "amount": "-1211.71",
+      "working": "Row 24 with no partnership adjustment; only a positive result goes to T1 line 12700."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "2",
+      "amount": "28811.73",
+      "working": "The only interest is the Canadian amount in T5 box 13."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "9",
+      "amount": "28811.73",
+      "working": "The only interest is the Canadian amount in T5 box 13."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "11",
+      "amount": "28811.73",
+      "working": "The only interest is the Canadian amount in T5 box 13."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "28811.73",
+      "working": "Copy T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "28811.73",
+      "working": "Enter taxable income in the applicable bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed bracket starting point."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "28811.73",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "3025.23",
+      "working": "Multiply row 4 by 10.500%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Fixed printed amount for this bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "3025.23",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Only the basic personal amount on this page."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Carry the running credit base."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Carry the running credit base."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Carry the running credit base."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Carry the running credit base."
+    },
+    {
+      "form": "SK428",
+      "line": "58689",
+      "amount": "864.43",
+      "working": "Medical expenses from T1 line 33099."
+    },
+    {
+      "form": "SK428",
+      "line": "44",
+      "amount": "28811.73",
+      "working": "Net income from T1 line 23600."
+    },
+    {
+      "form": "SK428",
+      "line": "46",
+      "amount": "864.35",
+      "working": "3% of row 44."
+    },
+    {
+      "form": "SK428",
+      "line": "47",
+      "amount": "864.35",
+      "working": "Lesser of $2,681 and row 46."
+    },
+    {
+      "form": "SK428",
+      "line": "48",
+      "amount": "0.08",
+      "working": "Row 43 less row 47."
+    },
+    {
+      "form": "SK428",
+      "line": "58769",
+      "amount": "0.08",
+      "working": "No other dependant expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.08",
+      "working": "Credit base including allowable medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Multiply line 58800 by 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "No gifts credit to add."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "3025.23",
+      "working": "Copy row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "3025.23",
+      "working": "No farm and small business capital gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "3025.23",
+      "working": "No tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Copy line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "No dividend credit or prior minimum-tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "978.67",
+      "working": "Row 62 less row 66, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "978.67",
+      "working": "Carry Saskatchewan tax after the applicable credits and minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "978.67",
+      "working": "Carry Saskatchewan tax after the applicable credits and minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "978.67",
+      "working": "Carry Saskatchewan tax after the applicable credits and minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "978.67",
+      "working": "Carry Saskatchewan tax after the applicable credits and minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "978.67",
+      "working": "Carry Saskatchewan tax after the applicable credits and minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "978.67",
+      "working": "Carry Saskatchewan tax after the applicable credits and minimum tax."
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "28811.73",
+      "working": "T5 box 13."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "28811.73",
+      "working": "Add the applicable employment and investment income on rows 1 to 20."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "28811.73",
+      "working": "Add the applicable employment and investment income."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "28811.73",
+      "working": "Carry total income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "28811.73",
+      "working": "There are no other payments to add."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "0.00",
+      "working": "There are no allowances or deductions."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "28811.73",
+      "working": "Line 15000 less line 23300."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No EI or OAS repayment."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "28811.73",
+      "working": "Row 23400 less row 23500."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "28811.73",
+      "working": "Copy T1 net income."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "28811.73",
+      "working": "Net income less applicable Step 4 deductions."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "28811.73",
+      "working": "Taxable income in the applicable federal bracket."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "The printed bracket starting point."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "28811.73",
+      "working": "Row 70 less row 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "4177.70",
+      "working": "Apply the bracket rate of 14.500%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed fixed bracket amount."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "4177.70",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Line 23600 does not exceed $177,882."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Carry the applicable federal credit amounts."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry the applicable federal credit amounts."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "0.00",
+      "working": "Carry the applicable federal credit amounts."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "Carry the applicable federal credit amounts."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "Carry the applicable federal credit amounts."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "16129.00",
+      "working": "Carry the applicable federal credit amounts."
+    },
+    {
+      "form": "T1",
+      "line": "33099",
+      "amount": "864.43",
+      "working": "Eligible medical expenses paid for self."
+    },
+    {
+      "form": "T1",
+      "line": "108",
+      "amount": "864.35",
+      "working": "3% of line 23600. A Schedule 3 net loss does not lower net income."
+    },
+    {
+      "form": "T1",
+      "line": "109",
+      "amount": "864.35",
+      "working": "Lesser of $2,834 and row 108."
+    },
+    {
+      "form": "T1",
+      "line": "110",
+      "amount": "0.08",
+      "working": "Row 107 less row 109."
+    },
+    {
+      "form": "T1",
+      "line": "33200",
+      "amount": "0.08",
+      "working": "Allowable medical amount."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "16129.08",
+      "working": "Total credit base including the allowable medical expenses."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2338.72",
+      "working": "14.5% of line 33500."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "The credit base is below the top-up threshold."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2338.72",
+      "working": "Only line 33800 contributes."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "4177.70",
+      "working": "Carry row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "4177.70",
+      "working": "No tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2338.72",
+      "working": "Copy line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2338.72",
+      "working": "No dividend credit or prior minimum-tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "1838.98",
+      "working": "Line 40400 less applicable non-refundable credits, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "1838.98",
+      "working": "No non-resident surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "1838.98",
+      "working": "No foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "1838.98",
+      "working": "No recapture of an investment tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "1838.98",
+      "working": "Regular federal tax."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "1838.98",
+      "working": "Use T691 Part 6 row 14 when minimum tax applies, or regular tax otherwise."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "1838.98",
+      "working": "Net federal tax."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "1838.98",
+      "working": "No additional EI, CPP or OAS payment."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "978.67",
+      "working": "Carry SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "2817.65",
+      "working": "Total federal and Saskatchewan payable."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "0.00",
+      "working": "Tax withheld is the only payment."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "0.00",
+      "working": "Total credits and payments."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "2817.65",
+      "working": "Line 43500 less line 48200."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "2817.65",
+      "working": "Refund if row 167 is negative, otherwise balance owing."
+    }
+  ]
+}
