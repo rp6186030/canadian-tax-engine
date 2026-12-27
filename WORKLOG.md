@@ -2654,3 +2654,18 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added support paid and received, Schedule 6 and both RC210s, and child care with both incomes from the return and the supporting person. Joined main c20fd48b and the two hand-worked returns at f0ac3367. Older drafts without a child counter now discard the two comparison answers and keep the family entries.
 - Tested: 6,840 tests, build and Chrome passed together in 54 seconds on the final run. Earlier parallel runs hit timeouts. Compared 655 raw returns, 72 production inputs and 74 browser estimates, including $3,610.87 and $5,627.70 for family 06 and 07. Replayed removal before upgrade from 5921a97d. All 107 isolated mistakes were caught separately. The offline HTML matched a fresh build.
 - Left or unclear: Independent review and C3. No manual screen reader audit. See ui/app/REPORT.md for the T778 line 8 exception in child-care/05 and the unchanged examples with inactive answers.
+
+### 2026-12-26 20:14 CST - #264 - Codex - hand-worked daycare and support returns
+- Did: Joined current main and added app-family returns 06 and 07. Worked the lower-income spouse's child care claim, both RC210 advances, CCB and the groceries benefit. Worked the separated parent's child care, child and spousal support, eligible dependant and workers benefit. Committed the expected figures at 350d4d66 before using the engine.
+- Tested: Independently checked the key calculations and exact benefit amounts. The first comparison found one transcription in return 06. T2204 row 16 is the least of rows 7, 9 and 12, so it was corrected from $391.56 to $391.46. The refunds of $3,610.87 and $5,627.70 and both benefit estimates stayed the same. All 6,768 npm tests passed.
+- Left or unclear: No return differences remain. Return 07 assumes the common-law relationship ended before 2025 and the spousal support is from the former partner.
+
+### 2026-12-26 20:31 CST - #264 - Codex - hand-worked disability and dependant returns
+- Did: Added family returns 08 and 09 with the disability child-care limit, disability transfers, dependant medical expenses and the child disability benefit. The separate-home parent qualifies for 30450 and 58200. Committed the expected figures at b7b8c298 before using the engine.
+- Tested: Checked the deductions, credits, settlements and benefit payments independently with exact arithmetic. Both returns matched at the first engine comparison and no expected amount changed. An existing app test timed out under parallel load. The serial npm test passed all 6,772 tests.
+- Left or unclear: No return differences remain. The refunds are $5,825.02 and $3,501.73. Return 08 has $7,314.86 in combined annual CCB and CDB.
+
+### 2026-12-26 20:41 CST - #264 - Codex - hand-worked child and adult transfers
+- Did: Joined origin/main and worked family return 10 with separate federal and Saskatchewan disability worksheets for the child and adult. Committed the expected amounts at 1ef3fc51 before running the engine. The child transfers $16,052.00 federally and $27,972.00 in Saskatchewan. The adult transfers zero and gives a $4,358.42 medical claim on T1 line 33199.
+- Tested: A separate exact calculation checked both worksheets, payroll, medical and settlement. The first comparison found a missed federal top-up. Federal Worksheet page 7, line 34990 rows 5 and 7 are $530.36 and $18.30, so T1 34990, the resulting credit and tax subtotals and the refund were corrected. After the correction, all 6,810 npm tests passed.
+- Left or unclear: No differences remain. The corrected refund is $8,103.61.
