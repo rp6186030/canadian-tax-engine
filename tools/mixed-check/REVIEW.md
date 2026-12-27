@@ -48,6 +48,60 @@ and 117.78 seconds, with identical comparison results.
 | 777631 | 74.45 | 21,151 | 6,324,080 | 219,646 | 406,819 | 501 | 370 |
 | 777632 | 43.18 | 21,149 | 6,369,094 | 219,416 | 407,438 | 491 | 378 |
 
+### Recheck after the pension-split review
+
+Candidate `ee403d98982073f89a6c763b5f284981bc17fd16` narrows the
+transferor stop to a pension included in the foreign credit calculation.
+T2209 page 1 allows a couple to allocate eligible pension income and
+related foreign tax on the same basis. Treaty exclusions and refunds
+can leave zero qualifying tax. The updated BrightTax stop applies when
+pension income belongs on line 43300, including when an investment in
+the same country supplies the qualifying tax. [#278 review, must-fix 4](https://github.com/rp6186030/canadian-tax-engine/issues/278#issuecomment-8107400105) · [T2209 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf#page=1) · [Folio S5-F2-C1, paragraph 1.33](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-5-international-residency/folio-2-foreign-tax-credits-deductions/income-tax-folio-s5-f2-c1-foreign-tax-credit.html)
+
+- Adding $900.00 of withholding to U.S. Social Security, to a pension
+  exempt in the paying country, or to a pension with fully refunded
+  withholding leaves all compared rows unchanged in each election.
+  With $1,800.00 of Canadian pension withholding and a $3,600.00
+  split, T1032 row 36 is $344.68 when eligible income is $18,800.00
+  and $324.00 when it is $20,000.00. [T1032 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf#page=4)
+- The refunded pension permits the election when eligible tax in its
+  country is zero. One cent of qualifying tax on another pension or
+  an investment in that country triggers the stop. An investment with
+  one cent of qualifying tax permits the election when the pension
+  is exempt in the paying country. The Canadian balance owing in that
+  case drops from $17,747.97 to $17,747.96.
+
+The initial runs exposed two checker differences. In both seeds, the
+zero-gross pension with $3,250.00 withheld and $2,500.00 entered as
+eligible was invalid on both sides. The candidate points to the visible
+gross pension box and the old oracle pointed to withholding. T2209
+requires reported foreign income. The updated checker expects the gross
+field whether one or both tax fields contain a leftover amount.
+[T2209 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf#page=1)
+
+Seed `777633` return `1715` has no foreign pension. The old oracle
+stopped on a partner's $450.01 RDSP repayment. The candidate returned
+$0.00 on line 45200 and a $10,872.81 refund. Federal Worksheet row 5
+floors the partner's adjusted income at zero. Even at that floor,
+$54,477.55 of adjusted family income gives a $1,059.18 reduction on
+row 15, which uses up the $150.00 calculated on row 14. The form
+supports the candidate's zero supplement and the same refund at both
+ends of the possible partner-income range. The oracle still stops
+when the missing partner amount can leave a positive supplement.
+Directed cases check the cent on each side of the rounded phaseout.
+[Federal Worksheet (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf#page=9)
+
+The final seeds each checked 12,000 random returns, 6,122 directed
+cases, 1,200 reconciled couples and 637 hand-worked fixtures with
+79,253 compared fixture values. There were zero amount, status,
+benefit, invariant or couple differences. All three type checks and
+6,648 npm tests passed. Each run used Node 26.10.0 and six workers.
+
+| Seed | Seconds | Cases outside fixture comparison | Transferor with Social Security withholding | Transferor with source-exempt withholding | Transferor with fully refunded withholding |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 777633 | 44.87 | 21,161 | 200 | 220 | 185 |
+| 777634 | 49.81 | 21,160 | 201 | 219 | 186 |
+
 ## December 26, 2026 · #258 Rental building selling costs
 
 The checker and all six new hand-worked returns agree on the order of

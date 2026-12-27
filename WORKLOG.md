@@ -2453,3 +2453,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined mixed round 42 at 4cd7c781. Limited the transfer stop to pensions on 43300. Clarified national tax, U.S. citizenship, rounding, different tax years and older answers. Errors now point to the visible box when a tax amount is left over. The app reads the changes from the engine. Its reviewed scope text did not change.
 - Tested: npm ci, npm test (6,648), app build and browser checks passed. Chrome timed out once under parallel load and passed on retry. All 625 earlier returns matched cc41e47f across 97,132 lines, 4,253 checklist items and 805 prompts apart from approved text. Another 624 cases without pension tax and 72 blank or zero controls matched. Added split, withholding, refund, treaty and rounding tests.
 - Left or unclear: The checker will update the mixed oracle for the narrower split stop. Independent re-review remains.
+
+### 2026-12-26 18:38 CST - #278 - Codex gpt-6.2-sol high - mixed check recheck
+- Did: Joined the review fixes at ee403d98 and limited the oracle transfer stop to pension income in the foreign credit calculation. Sampled withholding that does not qualify for the credit in the linked couples.
+- Tested: Seeds 777633 and 777634 reconciled 1,200 couples apiece and checked 42,321 cases plus 637 hand-worked fixtures per seed. All three type checks and 6,648 npm tests passed. The verified runs had zero differences.
+- Left or unclear: The initial differences were the visible gross pension error field and an unrelated oracle stop on case 1715. The CRA worksheet supports the candidate refund of $10,872.81 and a zero medical supplement. Both checker expectations were corrected and rerun.
