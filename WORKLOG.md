@@ -2879,3 +2879,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined #285 and the box 21 entry with main 97d8d436 and checked the join.
 - Tested: All 7,005 tests, type checks, app build and Chrome suite pass. Random check with seed 777675: no different amounts. One return is refused by both sides for different reasons. It has a partnership profit of $3,500.01 and no pensionable pay, which is inside the approved five-cent exception.
 - Left or unclear: The random check does not yet count that exception when its own calculation also refuses the return. Round 46 should add this.
+
+### 2026-12-26 22:42 CST - #264 - Codex - D2 review
+- Did: Joined main a59fdd8f. Shared the engine's per-sale Schedule 3 arithmetic with the interview. Flagged each loss after costs, added crypto, T5008 and cost hints and clarified the live line 25300 question and guide for oldest-first claims.
+- Tested: All 7,025 tests, app build and Chrome passed through the shared queue. Checked one cent around break-even, a loss beside a larger gain, 30 sales and a claim of  from the older part of a  balance.
+- Left or unclear: Partial and full superficial losses still stop under #289. No calculation, rate or expected return changed.

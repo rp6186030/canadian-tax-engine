@@ -43,15 +43,15 @@ The copy works offline. The partner’s figures come from their own return.
   that exact previous list only if none of those topics was selected.
   Chrome rebuilt that version and continued a completed review to the
   estimate. A changed list or newly supported selection needs review.
-- **Invented examples**. At 390 pixels, Chrome took 10.67 seconds of
+- **Invented examples**. At 390 pixels, Chrome took 13.72 seconds of
   automated input to enter 30 sales during the full run. This measures
   the script on a shared machine. Only the latest sale opened by default.
   Chrome edited sale 3, checked the other 29 and the separate pair 1 and 2,
   and reloaded before checking $352.75 on line 12700. It also checked
-  both land categories, a home stop and a $100 claim against $195 of
-  taxable crypto gains. Independent examples follow at review.
+  both land categories, a home stop and a $300 claim against $300 of
+  taxable crypto gains with a $700 balance spanning 1987 and 1999.
 
-Checked December 26, 2026 against saved (25) [Schedule 3 pp. 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf), [T5008 pp. 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5008/t5008-fill-25e.pdf), [T4037 ch. 5 and Chart 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) and [T4091 boxes 10–21](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4091/t5008-guide-return-securities-transactions.html).
+Checked December 26, 2026 against saved (25) [Schedule 3 pp. 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf), [T5008 pp. 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5008/t5008-fill-25e.pdf), [T4037 ch. 5 and Chart 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) and [T4091 boxes 10–24](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4091/t5008-guide-return-securities-transactions.html).
 
 ## App 3 batch D1 · December 26, 2026
 

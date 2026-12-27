@@ -100,7 +100,7 @@ A home, cottage or land sold with a home still stops the estimate.
 
 For losses from earlier years, copy your unused net capital loss balance
 from the CRA. After the ordinary checks, choose how much to claim on line
-25300. You can enter `0.00` to save the balance for another year.
+25300. Use the oldest losses first. Check the conditions only for losses you claim. Later unused losses keep their own rules. You can enter `0.00` to save the balance for another year.
 
 ## One return at a time
 
