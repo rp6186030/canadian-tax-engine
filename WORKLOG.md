@@ -2704,3 +2704,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the C2 fixes and the fields required in each route.
 - Tested: npm test, build, Chrome suite, seven RC210 cases and a claim round trip, receipt stop and recovery, support edit after reload, two projection tests.
 - Left or unclear: No C2 blockers at this commit. Review the pension join separately.
+
+### 2026-12-26 21:19 CST - #264 - Codex - App 3 C3
+- Did: Added child caregiver and disability transfers, adult care, eligible dependants, signed tuition transfers and medical expenses on line 33199. T778 shows this return’s deduction separately. The T1206 question now tracks each person’s positive claim. Joined main through 2637f8d7 and preserved the hand-worked returns at bd298ad2. Raised the per-test Vitest limit to 20 seconds for parallel Chrome runs.
+- Tested: All 6,878 tests, build and Chrome passed together in 62 seconds. Compared 658 raw returns, 94 production input cases and 96 Chrome settlements. Reopened four previous drafts. Family 08, 09 and 10 matched 822 shared lines and refunds of $5,825.02, $3,501.73 and $8,103.61. All 128 mutations were caught. The offline HTML matched a fresh build.
+- Left or unclear: Independent C3 review. T1032 follows the pension pages in C4. No manual screen reader audit. The explicit line 33099 zero for 09 and 10 and inactive-answer differences are listed in ui/app/REPORT.md. No engine, rate or expected number changed.

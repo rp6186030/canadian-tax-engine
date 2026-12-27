@@ -106,7 +106,11 @@ Chrome resumed the draft from 6bfe250a and the released C2 file at
 replay those same captured drafts. All 6,878 tests, the offline build
 and 96 Chrome settlements passed together in 62 seconds. Each test has
 20 seconds to finish because full comparisons sometimes exceeded five
-seconds while Chrome ran. No test was removed or shortened.
+seconds while Chrome ran. No test was removed or shortened. The separate
+mutation run caught all 128 isolated mistakes in 7 minutes 54 seconds.
+The offline file matched a fresh build byte for byte. Chrome checked
+keyboard input, labels, duplicate controls and overflow at larger sizes.
+There was no manual screen reader audit.
 
 The raw adapter check covered all 658 returns. The 94 production input
 comparisons include these C3 differences. Each check compares all outputs
