@@ -2660,6 +2660,11 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: 6,848 npm tests passed. Built the app and passed Chrome after keeping the treaty controls in place on blur. The mutation script caught 71 of 71 changes. Tested German T3 and T5, US, UK, source changes and a refund.
 - Left or unclear: Ready for combined review. No engine or fixture changes.
 
+### 2026-12-26 20:20 CST - #264 - Codex - hand-worked everyday returns
+- Did: Added four Saskatchewan app returns for workers' compensation, EI, joint no-slip investments, foreign tax, investment expenses, instalments and the OAS recovery threshold. Committed the CRA-form expectations at 1c43deb0 before running the engine. The four settlements are a $593.90 refund, nil, $3,627.83 owing and $700.30 owing.
+- Tested: Independently verified the key workings and settlements with integer cents and exact fractions. All 6,762 npm tests passed on the first comparison. No expected figures changed.
+- Left or unclear: No differences remain. Family returns 06 and 07 were finished and pushed first at f0ac3367 on the family branch.
+
 ### 2026-12-26 20:18 CST - #264 - Codex - C1 replacement child
 - Saved a next-child number, validated it above all current keys and kept older drafts readable. Checked July children, slips, donations, child care, RC210 and support entries. See ui/app/REPORT.md.
 - Chrome removed the eligible dependant, reloaded, added a replacement and verified that the previous No was gone and Yes stopped the estimate. The build matched byte for byte. Chrome also matched the 52 original estimates. Four tests timed out under concurrent load, then npm test passed all 6,800 on its own. Restoring the old numbering failed the new test at the replacement key.
@@ -2770,6 +2775,11 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: All 6,953 npm tests passed on a separate rerun after one parallel timeout. App build, Chrome and 123 of 123 mutations passed. Checked family 06 and 07, pensions, the three retired couples, CPP disability with care or the workers benefit, OAS and CPP with support, the 2637f8d7 draft, a replacement child after an upgrade and a stale storage read.
 - Left or unclear: Schedule 8 still stops CPP disability with pay. The delayed check is a safeguard for a missed event, not an atomic cross-tab guarantee. No engine or expected amounts changed. Independent review pending.
 
+### 2026-12-26 21:33 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined pension and C2 pages at e4ce022d into D1. Added T5007, Canadian interest and dividends without slips, investment expenses and instalments. Updated topic wording, draft reviews, the shared answer table, and the checks that depend on a change in net income. Kept the four app-everyday returns from 9cc5109f unchanged.
+- Tested: All 6,972 npm tests, app build and Chrome passed. Compared 462 hand-worked lines and all 497 displayed lines for the four D1 returns. Six targeted mutations were caught after the join, including the T5007 report code, slip list and expense confirmations.
+- Left or unclear: The engine stops social assistance received while living with a partner and cannot select the higher-income person. The app retains that stop. No changes to the engine or expected figures. D1 awaits review.
+
 ### 2026-12-26 21:20 CST - #264 - Codex gpt-6.2-sol high - reviewer
 - Did: Rechecked both removal actions at fdd75510.
 - Tested: npm test, app build, Chrome suite and independent queued-write, background and missed-event checks.
@@ -2779,6 +2789,31 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Reviewed the pension and C2 join against both parents.
 - Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
 - Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
+
+### 2026-12-26 22:10 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined main 3f435709 into D1. Clarified the code 77 exclusion in the live question and topic list, directed foreign interest to its topic and preserved the exact earlier draft review. Only an earlier Yes about missing benefits reopens.
+- Tested: All 6,974 npm tests and app build passed. Chrome passed on rerun after a select failed in investment-expenses 03. Checked all four everyday returns including the $2,054.19 deduction and $593.90 refund, unreported repayment stop and a finished draft from main.
+- Left or unclear: Box 11 for payments received while living with a partner remains an engine limit. No tax math or expected returns changed.
+
+### 2026-12-26 21:48 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed C3 against the 2025 forms and main 2637f8d7. Checked the claim paths, all 95 scope questions across four household configurations, evidence tied to each person, and the actual main-to-C3 draft upgrade.
+- Tested: npm test (6,878), app build and repository browser check passed. Typed family 08–10 and six additional fixture-based variants in Chrome, matching 1,552 displayed lines to direct engine results. Adapted variants that need unsupported entries or duplicated the builder’s routes. Reproduced all four findings, exercised the T778-to-transfer-to-45200 chain after reload and replaced a dependant. Checked 390 px at 200% text, the built-file policy and hashes, and the unchanged engine, rates and existing expected amounts. The test setting changes from 5 to 20 seconds.
+- Left or unclear: Four corrections above. The six additional runs cover supported variants of the source fixtures as described.
+
+### 2026-12-26 21:55 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Compared D1 with e4ce022d and the 2025 CRA materials. Confirmed engine, rates and existing return fixtures are unchanged.
+- Tested: All 6,972 npm tests, app build and Chrome suite passed. Entered four D1 returns and seven additional mixes, matching all 1,641 displayed rows. Checked the code 77 refusal, both comparison reload routes, large text and actual drafts from 2637f8d7 and e4ce022d.
+- Left or unclear: Clarify the code 77 exclusion in the question and picker. The existing engine stop for box 11 received while living with a partner remains in scope for the separate engine task.
+
+### 2026-12-26 22:12 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Compared the join with 91303e48 and 3f435709 and checked the four earlier findings against the 2025 forms.
+- Tested: All 6,993 npm tests, the build and Chrome suite passed. Family 08–10 and five independent mixes matched all 1,758 displayed rows. Checked the pension edit with and without reload, old drafts and the folded page at 390 px with 200% text.
+- Left or unclear: Removing T778 still needs to reopen the care amount for each affected transfer.
+
+### 2026-12-26 22:22 CST - #264 - Claude Opus 5.6 - reviewer
+- Did: Checked the last change to batch D1 at 52220616: the reworded benefits question, the foreign interest line, the carry-over of drafts from 3f435709 and the join with main. Approved.
+- Tested: All 6,974 tests in two shards, type checks, app build and Chrome suite pass. Rates and existing returns are unchanged. The only engine change is the question's wording.
+- Left or unclear: The builder saw one Chrome select fail once and pass on the second run. It did not happen in my run.
 
 ### 2026-12-26 20:31 CST - #264 - Codex - hand-worked disability and dependant returns
 - Did: Added family returns 08 and 09 with the disability child-care limit, disability transfers, dependant medical expenses and the child disability benefit. The separate-home parent qualifies for 30450 and 58200. Committed the expected figures at b7b8c298 before using the engine.
@@ -2799,3 +2834,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined the pension pages on main 3f435709 to C3. Checked line 33199 against the dependant's net income using engine rates and operations. Checked the T778 children against 21400, with an explicit share for partial transfers. Removed the unconditional wage-loss refusal that was also on main. Preserved released T1206 answers for the same people and positive lines. Folded claim help while leaving the choices and corrections visible.
 - Tested: npm test alone (6,993), app build and Chrome from file. Checked both pension-release drafts, unchanged and changed T1206 evidence, lines 33099 and 33199, the T778 transfer chain and the older relative with pension and wage-loss variants. No changes to engine, rates or expected amounts.
 - Left: Independent recheck, then the disability join. Row 98 and SK428 row 35 permit zero without taxable income. A different person's total care claim is not proof of a claim for a particular child. See ui/app/REPORT.md.
+
+### 2026-12-26 22:36 CST - #264 - Codex - C3 removal checks and D1
+- Did: Joined main 97d8d436 (D1). Removing Child care now preserves each affected transfer total, explains how to correct it and requires fresh statements and confirmation. The wage-loss message explains why the app cannot use the payment details yet. The shared table now checks the old fields on a removal, even after another row moves into their place.
+- Tested: Ran npm test alone (7,018), then the build and Chrome from file. Family 08 matched the reviewer's $5,039.70 after removing care and entering zero. Checked a remaining claim on another return, saved drafts, rows, claim switches and the parsed entries and full estimate after removing each supported topic.
+- Left: Independent recheck. The other affected answers, including cases on main, are listed in ui/app/REPORT.md. No change to engine, rates or expected numbers beyond the main join.

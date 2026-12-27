@@ -6,6 +6,7 @@ import { receipts } from '../working-family';
 import { isDeepStrictEqual } from 'node:util';
 import { transferKinds, omittedTransfer } from '../family';
 import { locate, estimate } from '../estimate';
+import previousReview from './drafts/3f435709-resume.json';
 import removed from './drafts/5921a97d-removed.json';
 import shipped from './drafts/98924dc8.json';
 import unreleased from './drafts/434fa642.json';
@@ -15,17 +16,19 @@ import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { checkSlips, finish, toEntries } from '../entries';
 import { ownCare, pending, answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
-import { typeValue, settleEdit, invalidateAnswers, dependencies } from '../dependencies';
-import { fieldAt } from '../fields';
+import { beforeEdit, typeValue, settleEdit, invalidateAnswers, dependencies } from '../dependencies';
+import { supported } from '../forms';
+import { fieldAt, fields } from '../fields';
 import { listSignature, scopeValues } from '../scope';
-import { confirmation, fieldsFor, isSlip, label, rrsp, signature, slips, spec } from '../slips';
-import { fixture, reference } from './fixtures';
+import { latest, confirmation, fieldsFor, isSlip, label, rrsp, signature, slips, spec } from '../slips';
+import { files, fixture, reference } from './fixtures';
 
-test('all five raw shapes have reviewed fields, with only the documented companions outside the box list', () => {
+test('all live slip and contribution shapes have reviewed fields, with only the documented companions outside the box list', () => {
   for (const id of Object.keys(slips)) if (isSlip(id)) {
     const names = fieldsFor(id);
     const raw = Object.keys(fieldAt(id + '.0')!).flatMap(k => k === 'box28' ?
       ['box28.cppQpp','box28.ei','box28.ppip'] : [k]);
+    if (id === 't5007Slips') raw.push('box13');
     if (id === 't3Slips') raw.push('box16'); // Report code is reviewed in the app.
     if (id === 't3Slips' || id === 't5Slips') names.push('treatyExempt');
     expect(names.sort()).toEqual(raw.sort());
@@ -61,6 +64,10 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
         d.values[at + key] = String(v);
       }
       if (id === 't5Slips' || id === 't3Slips') d.values[at + 'joint'] = String(entry.joint ?? false);
+      if (id === 't5007Slips') {
+        d.values[at+'box13'] = 'O';
+        d.values[id+'.latest'] = latest(id);
+      }
       s.slips[id][i] = signature(id);
     }
   }
@@ -72,7 +79,7 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
   for (const id of Object.keys(claims)) if (isClaim(id) && input[id] != null && (id!=='otherDependants' || (input[id] as unknown[]).length) && (id !== 'dependentChildren' || s.children === 'true')) {
     choose(s,id,true);
     const data = input[id] as Record<string,unknown>;
-    if (id === 'studentLoanInterest') d.values[id] = String(input[id]);
+    if (id === 'studentLoanInterest' || id === 'taxInstalments') d.values[id] = String(input[id]);
     else if (id==='otherDependants' || id === 'childCare' || id === 'supportPayments' || id === 'canadaWorkersBenefit' || id === 'partnerTransfers' || id === 'partner' || id === 'dependentChildren' || id === 'benefits') {
       if (id==='otherDependants') {
         const people=input.otherDependants as {care?:{transfer?:object;eligibleDependant?:object};medicalExpenses:string;tuitionTransferred:string}[];
@@ -178,7 +185,8 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
         if (c.statements) for (const text of c.statements) tick(d,c.path,text,!!value);
         else d.values[c.path] = String(value);
       }
-      if (id !== 'medicalExpenses') d.values[id + '.confirm'] = claimSignature(d,id);
+      if (id === 'otherInterest' || id === 'dividendsWithoutSlip') d.values[id+'.joint'] = String(data.joint ?? false);
+      if (id === 'tuition' || id === 'donations') d.values[id + '.confirm'] = claimSignature(d,id);
     }
   }
   for (const id of ['dependentChildren','otherDependants'] as const) if (d.selected.includes(id))
@@ -188,6 +196,7 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
     }
   for (const id of ['t5Slips','t3Slips'] as const) for (const c of followUps(s,id))
     for (const text of c.statements ?? []) tick(d,c.path,text,true);
+  if (input.jointInvestmentConditions) d.values.jointInvestmentConditions='true';
   s.list = listSignature(s.chosen);
   for (const group of checks(s).flat()) answerNone(d,group.ids);
   s.checked = JSON.stringify(checks(s));
@@ -231,6 +240,8 @@ test.each([
   'other-dependants/04-two-relatives-and-own-expenses',
   'other-dependants/05-adult-child-refundable-supplement',
   'other-dependants/06-tuition-medical-and-donations',
+  'app-everyday/01-work-compensation-ei-instalments','app-everyday/02-joint-income-and-refund-interest',
+  'app-everyday/03-cost-base-foreign-tax-expenses','ei-social-benefits/06-compensation-assistance',
   'app-family/06-married-daycare-and-advances','app-family/07-separated-support-daycare-and-cwb',
   'child-care/01-single-expenses-limit',
   'child-care/02-single-two-child-limit',
@@ -1091,6 +1102,171 @@ test('compare family figures only after the edit settles and is complete', () =>
   expect(s.draft.values[split]).toBe('false');
 });
 
+const compensation = 'app-everyday/01-work-compensation-ei-instalments';
+const shares = 'app-everyday/02-joint-income-and-refund-interest';
+const fees = 'app-everyday/03-cost-base-foreign-tax-expenses';
+
+test('T5007 report code stays local and uncertain copies, recipients and empty entries stop', () => {
+  const s=typed(compensation), v=s.draft.values, id='t5007Slips';
+  const at=id+'.1.';
+  for (const code of ['O','A','Blank on my slip']) {
+    v[at+'box13']=code;
+    expect(issues(s,id)).toEqual([]);
+    finish(withBlanks(s),id);
+    const raw=toEntries(calculationDraft(s)!);
+    if (raw.kind!=='ready') throw Error('Expected both slips');
+    expect(raw.entries.t5007Slips).toEqual(reference(compensation).t5007Slips);
+  }
+  for (const code of ['','C','Other or unsure']) {
+    v[at+'box13']=code;
+    expect(issues(s,id).map(p=>p.field)).toContain(at+'box13');
+    expect(employeeResult(s)).toBeUndefined();
+  }
+  v[at+'box13']='O';
+  for (const value of ['true','unsure','']) {
+    v[at+'box11NeedsReview']=value;
+    expect(issues(s,id).map(p=>p.field)).toContain(at+'box11NeedsReview');
+  }
+  v[at+'box11NeedsReview']='false';
+  delete v[id+'.latest'];
+  expect(issues(s,id)[0]?.field).toBe(id+'.latest');
+  delete v[at+'box10'];
+  delete v[at+'box11'];
+  expect(issues(s,id)[0]?.field).toBe(at+'box10');
+});
+
+test('T5007 changes follow the copy and the payment, even after removing the middle slip', () => {
+  const s=typed(compensation), v=s.draft.values, id='t5007Slips';
+  typeValue(s,id+'.0.box10','2054.20');
+  settleEdit(s);
+  expect(v[id+'.0.box11NeedsReview']).toBe('false');
+  expect(v['questions.benefitsOutsideSlips']).toBeUndefined();
+  expect(s.slips[id]).toEqual(['',signature(id)]);
+  expect(v[id+'.latest']).toBe(latest(id));
+  resize(s,3,id);
+  expect(v[id+'.latest']).toBeUndefined();
+  v[id+'.2.box11']='50.00';
+  v[id+'.2.box11NeedsReview']='true';
+  resize(s,2,id,1);
+  expect(v[id+'.1.box11NeedsReview']).toBe('true');
+  typeValue(s,id+'.1.box11','50.01');
+  settleEdit(s);
+  expect(v[id+'.1.box11NeedsReview']).toBeUndefined();
+  expect(v[id+'.0.box11NeedsReview']).toBe('false');
+});
+
+test('Joint amounts exclude refund interest and follow the last source, including a settled age change', () => {
+  const s=typed(shares), v=s.draft.values, joint='jointInvestmentConditions';
+  const ask=()=>followUps(s,'otherInterest').map(c=>c.path);
+  expect(ask()).toEqual([]);
+  expect(followUps(s,'dividendsWithoutSlip').map(c=>c.path)).toEqual([joint]);
+  typeValue(s,'otherInterest.onTaxRefund','1512.39');
+  settleEdit(s);
+  expect(v[joint]).toBe('true');
+  expect(v['questions.familyTransferInterest']).toBe('false');
+  expect(v['questions.otherInvestmentIncome']).toBeUndefined();
+  typeValue(s,'birthYear','198');
+  typeValue(s,'birthYear','1986');
+  settleEdit(s);
+  expect(v[joint]).toBe('true');
+  typeValue(s,'birthYear','2008');
+  settleEdit(s);
+  expect(v[joint]).toBeUndefined();
+  expect(v['questions.familyDividendTransfers']).toBeUndefined();
+  for (const answer of ['','false','unsure']) {
+    v[joint]=answer;
+    expect(issues(s,'dividendsWithoutSlip').map(p=>p.field)).toContain(joint);
+  }
+  v[joint]='true';
+  choose(s,'dividendsWithoutSlip',false);
+  // The engine supplies guidance alone for joint interest without dividends.
+  expect(v['otherInterest.joint']).toBe('true');
+  expect(ask()).toEqual([]);
+  expect(v[joint]).toBeUndefined();
+});
+
+test('A Canadian expense reopens only the applicable expense statement. A cost adjustment reopens the fee check.', () => {
+  const s=typed(fees), d=s.draft, path='investmentExpenses.meetsConditions';
+  const prior=structuredClone(d.ticks);
+  typeValue(s,'investmentExpenses.carryingCharges','618.9');
+  typeValue(s,'investmentExpenses.carryingCharges','618.92');
+  settleEdit(s);
+  expect(d.values[path]).toBe('true');
+  expect(d.ticks).toEqual(prior);
+  typeValue(s,'investmentExpenses.carryingCharges','618.93');
+  settleEdit(s);
+  expect(d.values[path]).toBeUndefined();
+  const points=prior.foreignIncomeConditions!;
+  expect(Object.keys(points).filter(k=>!d.ticks.foreignIncomeConditions![k])).toEqual([expect.stringMatching(/not claiming.*expense/)]);
+  expect(d.ticks.t3Conditions).toEqual(prior.t3Conditions);
+  expect(d.ticks.foreignTaxConditions).toEqual(prior.foreignTaxConditions);
+  expect(s.slips.t3Slips[0]).toBe(signature('t3Slips'));
+  for (const value of ['false','unsure']) {
+    d.values[path]=value;
+    expect(issues(s,'investmentExpenses')[0]?.message).toContain('No estimate');
+  }
+  d.values[path]='true';
+  typeValue(s,'t3Slips.0.box42','274.30');
+  settleEdit(s);
+  expect(d.values[path]).toBeUndefined();
+});
+
+test('Instalments need an explicit amount. A prior blocked topic never counts as reviewed.', () => {
+  const s=typed(compensation);
+  typeValue(s,'taxInstalments','');
+  settleEdit(s);
+  expect(issues(s,'taxInstalments')[0]?.field).toBe('taxInstalments');
+  typeValue(s,'taxInstalments','0');
+  settleEdit(s);
+  expect(issues(s,'taxInstalments')).toEqual([]);
+  expect(s.slips.t5007Slips).toEqual([signature('t5007Slips'),signature('t5007Slips')]);
+  const old=fresh();
+  old.chosen.push('t5007Slips','otherInterest');
+  old.list='previous list';
+  const {t5007Slips: _unused,...slips}=old.slips;
+  const upgraded=migrate({...old,slips});
+  expect(upgraded?.slips.t5007Slips).toEqual(['']);
+  expect(upgraded?.list).toBe('');
+  expect(upgraded?.draft.values['otherInterest.joint']).toBeUndefined();
+  expect(upgraded?.place).toBe('pick');
+});
+
+test('T5007 checks cover a partner without a slip and keep compensation separate from assistance',()=>{
+  const s=typed('partner/01-zero-partner-income'), v=s.draft.values;
+  const ids=()=>checks(s).flat().flatMap(group=>group.ids);
+  const partner='questions.partnerSocialAssistance';
+  expect(ids()).toContain('partnerSocialAssistance');
+  choose(s,'t5007Slips',true);
+  expect(ids()).toContain('benefitsOutsideSlips');
+  v[partner]='false';
+  v['questions.benefitsOutsideSlips']='false';
+  typeValue(s,'t5007Slips.0.box10','600');
+  settleEdit(s);
+  expect(v[partner]).toBe('false');
+  expect(v['questions.benefitsOutsideSlips']).toBeUndefined();
+  typeValue(s,'t5007Slips.0.box11','0.01');
+  settleEdit(s);
+  expect(v[partner]).toBeUndefined();
+  v['t5007Slips.0.box11NeedsReview']='true';
+  expect(issues(s,'t5007Slips').some(p=>p.message.includes('who should report'))).toBe(true);
+  expect(employeeResult(s)).toBeUndefined();
+});
+
+test('Savings without slips ask the applicable checks even before someone enters a positive dividend',()=>{
+  const s=fresh();
+  const ids=()=>checks(s).flat().flatMap(group=>group.ids);
+  const baseline=ids();
+  choose(s,'taxInstalments',true);
+  expect(ids()).toEqual(baseline);
+  choose(s,'otherInterest',true);
+  expect(ids()).toEqual(expect.arrayContaining(['otherInvestmentIncome','interestFromPrivateDebtor','familyTransferInterest','sharedDividends']));
+  expect(ids()).not.toContain('dividendType');
+  choose(s,'dividendsWithoutSlip',true);
+  expect(ids()).toEqual(expect.arrayContaining(['dividends','dividendType','familyDividendTransfers','relatedBusinessDividends','splitIncome','splitIncomeReserve']));
+  expect(ids().filter(id=>id==='sharedDividends')).toHaveLength(1);
+  expect(issues(s,'dividendsWithoutSlip').map(p=>p.field)).toEqual(['dividendsWithoutSlip.joint','dividendsWithoutSlip.eligible','dividendsWithoutSlip.other']);
+});
+
 test('upgrading after the eligible dependant was removed forgets both comparisons before reusing a key',()=>{
   const raw=structuredClone(removed);
   const split='questions.otherPersonSplitIncome';
@@ -1428,7 +1604,7 @@ test('the engine decides whether wage-loss pay can affect 45200, with and withou
   }
   const s=typed('medical/05-supplement-at-max');
   s.draft.values['medicalExpenses.wageLossPlanIncome']='true';
-  expect(employeeResult(s)).toMatchObject({status:'unsupported',reasons:expect.arrayContaining([expect.objectContaining({box:'medicalExpenses.wageLossPlanIncome'})])});
+  expect(employeeResult(s)).toMatchObject({status:'unsupported',reasons:expect.arrayContaining([expect.objectContaining({box:'medicalExpenses.wageLossPlanIncome',message:expect.stringContaining('This version cannot enter those details yet.')})])});
 });
 
 test('main T1206 evidence survives only for the same person and positive lines, Yes or No',()=>{
@@ -1461,4 +1637,185 @@ test('opening a previously unavailable other dependants topic creates its first 
   const loaded=migrate(old)!;
   expect(loaded.draft.counts.otherDependants).toBe(1);
   expect(loaded.otherKeys).toEqual([0]);
+});
+test('a code 77 repayment stands once. A separate unreported repayment still stops the estimate',()=>{
+  const s=typed(compensation), path='questions.benefitsOutsideSlips';
+  expect(s.draft.values[path]).toBe('false');
+  const result=employeeResult(s);
+  if (result?.status!=='estimate') throw Error('Expected the reported repayment to pass');
+  expect(result.lines.find(l=>l.ref.form==='T1' && l.ref.line==='22900')?.value).toMatchObject({amount:205419});
+  s.draft.values[path]='true';
+  expect(employeeResult(s)).toMatchObject({status:'unsupported',reasons:[expect.objectContaining({code:'BENEFITS_OUTSIDE_SLIPS'})]});
+});
+
+test('a draft from main reopens only a previous Yes about unreported benefits',()=>{
+  const path='questions.benefitsOutsideSlips';
+  const changed=structuredClone(previousReview);
+  changed.draft.finished.scope=changed.draft.finished.scope.replace('self-employment','changed');
+  const stale=migrate(changed)!;
+  stale.list=listSignature(stale.chosen);
+  expect(employeeResult(stale)).toBeUndefined();
+  for (const answer of ['true','false']) {
+    const old=structuredClone(previousReview);
+    const s=migrate(old)!;
+    expect(pending(s).map(t=>t.step)).toEqual(['pick']);
+    s.list=listSignature(s.chosen);
+    expect(employeeResult(s)?.status).toBe('estimate');
+    choose(s,'t4eSlips',true);
+    s.draft.values[path]=answer;
+    const {t5007Slips:_unused,...slips}=s.slips;
+    const previous=structuredClone(s.draft.values);
+    const next=migrate({...s,slips})!;
+    if (answer==='true') delete previous[path];
+    expect(next.draft.values).toEqual(previous);
+    if (answer==='true') expect(issues(next,'scope').map(p=>p.field)).toContain(path);
+  }
+});
+
+function recheck(s: ReturnType<typeof typed>) {
+  const d=s.draft;
+  s.list=listSignature(s.chosen);
+  for (const group of checks(s).flat()) answerNone(d,group.ids);
+  s.checked=JSON.stringify(checks(s));
+  for (const page of pages(d)) finish(withBlanks(s),page);
+  for (const id of checks(s).flat().flatMap(g=>g.ids)) answerComparison(s,'questions.'+id,'false');
+  s.checked=JSON.stringify(checks(s));
+  finish(withBlanks(s),'scope');
+}
+
+test('removing T778 keeps the total but requires a new check of each affected disability transfer',()=>{
+  const s=typed(childDtc),at='dependentChildren.0.',cost=at+'disability.transfer.careExpenses';
+  const path=at+'disability.meetsConditions',check=at+'careChecked';
+  choose(s,'childCare',false);
+  const d=s.draft;
+  expect(d.values[cost]).toBe('11000.00');
+  expect(d.ticks[path]).toBeUndefined();
+  expect(d.values[check]).toBeUndefined();
+  expect(d.subjects[check]).toBe('removed');
+  expect(validEmployee(JSON.parse(JSON.stringify(s)))).toBe(true);
+  expect(claimFields(d,'dependentChildren').some(c=>c.path===check)).toBe(true);
+  for (const amount of ['0.00','2000.00']) {
+    typeValue(s,cost,amount);
+    settleEdit(s);
+    for (const sentence of claimFields(d,'dependentChildren').find(c=>c.path===path)!.statements!) tick(d,path,sentence,true);
+    recheck(s);
+    expect(employeeResult(s)).toBeUndefined();
+    answerComparison(s,check,'true');
+    recheck(s);
+    const never=typed(childDtc,input=>{
+      input.childCare=null;
+      (input.dependentChildren as {disability:{transfer:{careExpenses:string}}}[])[0]!.disability.transfer.careExpenses=amount;
+    });
+    const result=employeeResult(s);
+    expect(pending(s)).toEqual([]);
+    expect(result?.status).toBe('estimate');
+    expect({...result,leftOut:[]}).toEqual({...employeeResult(never),leftOut:[]});
+    if (amount==='0.00' && result?.status==='estimate') {
+      for (const [line,cents] of [['31800',1605200],['58480',2797200],['48400',503970]] as const)
+        expect(result.lines.find(l=>l.ref.line===line)?.value,line).toMatchObject({amount:cents});
+    }
+  }
+});
+
+test('removing each supported topic gives the same complete return as never entering it',()=>{
+  const originals=files.map(file=>reference(file) as Record<string,unknown>);
+  const never=typed('04-middle');
+  const topics=Object.keys(fields).filter(supported);
+  const reviewed=new Set(Object.keys(dependencies).map(key=>key.split('.')[0]));
+  expect(topics.filter(topic=>!reviewed.has(topic))).toEqual([]);
+  for (const topic of topics) {
+    const base=topic==='t4Slips'?typed('no-t4/01-no-income'):never;
+    const s=structuredClone(base);
+    const sample=originals.findIndex(row=>Array.isArray(row[topic]) ? row[topic].length : row[topic]!=null);
+    expect(sample,topic).toBeGreaterThanOrEqual(0);
+    const prior=fixture(files[sample]!).draft;
+    choose(s,topic,true);
+    const belongs=(key:string)=>key===topic || key.startsWith(topic+'.');
+    // Start with real amounts, including the first row of repeated lists.
+    for (const [key,value] of Object.entries(prior.values)) {
+      if (!belongs(key) || /\.[1-9]\d*\./.test(key)) continue;
+      if (fieldAt(key)==='money' || fieldAt(key)==='number') s.draft.values[key]=value;
+    }
+    // Observe every external answer that names one of those amounts,
+    // even when it does not also list a topic switch or row count.
+    const cross=structuredClone(s);
+    const paths=Object.keys(cross.draft.values).filter(belongs);
+    const answers:string[]=[];
+    const noExpense='I am not claiming investment expenses.';
+    for (const [key,sources] of Object.entries(dependencies)) {
+      if (belongs(key) || !sources.some(rule=>paths.some(path=>
+        rule.split('.').every((part,i)=>part==='*' || part===path.split('.')[i]) &&
+        (rule.endsWith('.*') || rule.split('.').length===path.split('.').length)))) continue;
+      const at=key.replace('#','0');
+      if (key.includes('#')) cross.draft.counts[key.split('.#')[0]!]=1;
+      // Treaty questions concern a particular country. With the last
+      // taxable source removed there is no credit for that country.
+      if (at.endsWith('.treatyExempt')) cross.draft.values[at.replace('treatyExempt','foreignCountry')]='USA';
+      if (topic==='investmentExpenses' && ['t3Conditions','foreignIncomeConditions'].includes(at))
+        cross.draft.ticks[at]={[noExpense]:true};
+      else cross.draft.values[at]='true';
+      answers.push(at);
+    }
+    choose(cross,topic,false);
+    for (const at of answers) expect.soft(cross.draft.values[at] ?? cross.draft.ticks[at]?.[noExpense],topic+' → '+at).toBeUndefined();
+    choose(s,topic,false);
+    recheck(s);
+    expect(pending(s),topic).toEqual([]);
+    const a=calculationDraft(s), b=calculationDraft(base);
+    expect(a,topic).toBeDefined();
+    const actual=toEntries(a!), original=toEntries(b!);
+    expect(actual.kind,topic).toBe('ready');
+    expect({...actual,leftOut:[]},topic).toEqual({...original,leftOut:[]});
+    expect({...employeeResult(s),leftOut:[]},topic).toEqual({...employeeResult(base),leftOut:[]});
+  }
+});
+
+test('a removed source reopens the same related answer as changing the amount to zero',()=>{
+  for (const [topic,box,answer] of [
+    ['partnerTransfers','partnerTransfers.federal.childCaregiver','dependentChildren.0.disability.meetsConditions'],
+    ['medicalExpenses','medicalExpenses.attendantOrFacilityCare','dependentChildren.0.disability.meetsConditions'],
+    ['partner','partner.netIncome','benefits.cgebPartner'],
+    ['partner','partner.netIncome','benefits.partnerSplitIncome'],
+    ['supportPayments','supportPayments.received.total','questions.otherIncome'],
+    ['dependentChildren','dependentChildren.0.claim','otherDependants.0.care.eligibleDependant.meetsConditions'],
+    ['t4Slips','t4Slips.0.box46','donations.confirm'],
+    ['otherDependants','otherDependants.0.medicalExpenses','otherDependantsConditions'],
+  ] as const) {
+    const s=fresh(), d=s.draft;
+    choose(s,topic,true);
+    if (topic==='dependentChildren' || topic==='otherDependants') changeChild(s,topic);
+    if (topic==='t4Slips') resize(s,2);
+    d.counts.dependentChildren ??= 1;
+    d.counts.otherDependants ??= 1;
+    const decision=box.endsWith('.claim') || box.endsWith('.attendantOrFacilityCare');
+    d.values[box]=decision ? (box.endsWith('.claim') ? 'eligibleDependant':'true') : '1500.00';
+    d.values[answer]='true';
+    const zero=structuredClone(s);
+    typeValue(zero,box,decision ? (box.endsWith('.claim') ? 'none':'false') : '0.00');
+    settleEdit(zero);
+    expect(zero.draft.values[answer],box+' zero').toBeUndefined();
+    if (topic==='dependentChildren' || topic==='otherDependants') changeChild(s,topic,0);
+    else if (topic==='t4Slips') resize(s,1,topic,0);
+    else choose(s,topic,false);
+    expect(d.values[answer],box+' removed').toBeUndefined();
+  }
+});
+
+test('hiding an earlier claim by changing its opening choice also reopens the dependent answer',()=>{
+  const s=typed(childDtc), d=s.draft;
+  const path='dependentChildren.0.disability.meetsConditions';
+  Object.assign(d.values,{'partnerTransfers.claim':'true','partnerTransfers.use.childCaregiver':'true',
+    'partnerTransfers.federal.childCaregiver':'1000','supportPayments.direction':'both',
+    'supportPayments.received.total':'500','questions.otherIncome':'false'});
+  const decline=beforeEdit(s);
+  d.values['partnerTransfers.claim']='false';
+  invalidateAnswers(s,'partnerTransfers.claim',false,decline);
+  expect(d.ticks[path]).toBeUndefined();
+  expect(d.values['partnerTransfers.federal.childCaregiver']).toBe('1000');
+  expect(d.values['questions.otherIncome']).toBe('false');
+  const stop=beforeEdit(s);
+  d.values['supportPayments.direction']='paid';
+  invalidateAnswers(s,'supportPayments.direction',false,stop);
+  expect(d.values['questions.otherIncome']).toBeUndefined();
+  expect(d.values['supportPayments.received.total']).toBe('500');
 });

@@ -3,7 +3,7 @@ import { runnerImport } from 'vite';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { readFileSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, copyFileSync } from 'node:fs';
+import { readdirSync, readFileSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { enterPensions, reviewForeign, pensionReview, pensionCases, pensionTopics } from './pension-browser.mjs';
@@ -66,6 +66,15 @@ function controls(page, keyboard = false) {
     if (keyboard) await page.evaluate(() => document.querySelectorAll('[style]').forEach(n => n.style.removeProperty('font-size')));
   };
   const select = async (name, value) => {
+    // Saskatchewan is the only province beginning with S. A pause
+    // during the longer spelling can restart Chrome's type-ahead.
+    if (name==='province' && value==='Saskatchewan') {
+      if (keyboard) await tabTo(field(name));
+      else await field(name).evaluate(n=>n.focus());
+      await page.key('S');
+      assert.equal(await field(name).inputValue(),value);
+      return;
+    }
     if (!keyboard) return field(name).selectOption(value);
     const option = await page.locator('[name="' + name + '"] option[value="' + value + '"]').textContent();
     await tabTo(field(name));
@@ -143,9 +152,10 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     for (const key of ['t4Slips','t4aOas','t4aSlips','t4rifSlips','birthMonth','birthYear','pensionFromSpouseDeath']) input[key]=pension[key];
     delete input.medicalExpenses;
   }
-  const claims = ['partner','dependentChildren','partnerTransfers','supportPayments','childCare','donations','medicalExpenses','otherDependants','tuition','studentLoanInterest','canadaWorkersBenefit','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
+  const claims = ['partner','dependentChildren','partnerTransfers','supportPayments','childCare','investmentExpenses','donations','medicalExpenses','otherDependants','tuition','studentLoanInterest','canadaWorkersBenefit','taxInstalments','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
     k === 'dependentChildren' && input[k]?.length || k === 'partnerTransfers' && family);
-  const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
+  const topics = ['t4Slips','t5Slips','t3Slips','otherInterest','dividendsWithoutSlip','t4eSlips','t5007Slips']
+    .filter(id => Array.isArray(input[id]) ? input[id].length : input[id]);
   try {
     await fit();
     await go('start');
@@ -172,6 +182,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     await activate(page.locator('summary'));
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await fit();
+    if (file.startsWith('app-everyday/01')) assert.match(await page.locator('#list').innerText(),/already entered under T4 code 77/);
     if (input.partner) assert.match(await page.locator('main').innerText(),/leaves out pension splitting/);
     if (input.pensionSplit || input.spousalPlan) {
       const topic = input.pensionSplit ? 'pensionSplit' : 'spousalPlan';
@@ -185,6 +196,34 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     await activate(field('listReviewed'));
     await next();
     for (const id of topics) {
+      if (id === 'otherInterest' || id === 'dividendsWithoutSlip') {
+        if (id==='otherInterest') assert.match(await page.locator('main').innerText(),/Choose Foreign income and tax for foreign interest\./);
+        await radio(id+'.joint',input[id].joint ?? false);
+        for (const [key,value] of Object.entries(input[id])) if (key !== 'joint') await type(id+'.'+key,value);
+        if (await field('jointInvestmentConditions').count()) {
+          assert.equal(input.jointInvestmentConditions,true);
+          await radio('jointInvestmentConditions',true);
+        }
+        await fit();
+        await next();
+        continue;
+      }
+      if (id === 't5007Slips') {
+        for (const [i,slip] of input[id].entries()) {
+          if (i) await go('add');
+          const at = id+'.'+i+'.';
+          for (const box of ['box10','box11']) if (slip[box] != null) await type(at+box,slip[box]);
+          await select(at+'box13',i ? 'A':'O');
+          assert.equal(slip.box11NeedsReview,false);
+          if (await field(at+'box11NeedsReview').evaluate(el=>el.type) === 'checkbox') await activate(field(at+'box11NeedsReview'));
+          else await radio(at+'box11NeedsReview');
+          await activate(field('slip-'+i));
+        }
+        await activate(field('t5007Slips.latest'));
+        await fit();
+        await next();
+        continue;
+      }
       if (id === 't5Slips' && file === 'no-t4/02-interest-under-basic') {
         // Remove the middle row and check the final T5 with and without a royalty.
         await type('t5Slips.0.box13', '10000.00');
@@ -280,7 +319,12 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     for (const id of claims) {
       if (id==='childCare') continue;
       const data = input[id];
-      if (id === 'partner') {
+      if (id === 'studentLoanInterest' || id === 'taxInstalments') await type(id,data);
+      else if (id === 'investmentExpenses') {
+        for (const key of ['carryingCharges','interestExpenses','otherExpenses']) await type(id+'.'+key,data[key]);
+        await radio(id+'.meetsConditions',data.meetsConditions);
+      }
+      else if (id === 'partner') {
         await type('nickname.partner','Partner A');
         await next();
         assert.equal(await page.locator(':focus').getAttribute('name'),'partner.netIncome');
@@ -444,8 +488,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
         if (Number(data.partner?.advancedBasic)) await type(at+'partner.advancedBasic',data.partner.advancedBasic);
         if (advances) await radio(at+'reportsBoth',true);
         await activate(field(at+'confirm'));
-      } else if (id === 'studentLoanInterest') await type(id,data);
-      else if (id === 'benefits') {
+      } else if (id === 'benefits') {
         await agree('benefits.stable');
         await radio('benefits.hasChildren',!!data.children?.length);
         if (data.ccb === 'yes') await agree('benefits.ccb');
@@ -691,6 +734,8 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
         if (single && !await page.locator('[name="' + single + '"]:checked').count()) await radio(single);
       }
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
+      if (file.startsWith('app-everyday/01') && await field('questions.benefitsOutsideSlips').count())
+        assert.match(await page.locator('main').innerText(),/already entered under T4 code 77.*Still enter the full workers’ compensation amount from T5007 box 10\./s);
       if (cppWorker && await field('questions.cppDisabilityPension').count())
         await radio('questions.cppDisabilityPension',true);
       if (file.startsWith('rrsp-income/03') && await field('questions.rdspIncome').count()) {
@@ -707,6 +752,28 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     }
     assert.match(await page.locator('h1').innerText(), /Review/);
     await fit();
+    if (scenario==='careRemoved') {
+      await go('edit:pick');
+      if (await page.locator('details:not([open])').count()) await activate(page.locator('summary'));
+      await activate(field('topic-childCare'));
+      await go('confirm-removal');
+      await activate(field('listReviewed'));
+      await next();
+      await go('edit:dependentChildren');
+      const at='dependentChildren.0.', path=at+'disability.meetsConditions';
+      const total=field(at+'disability.transfer.careExpenses'), check=field(at+'careChecked');
+      assert.equal(clean(await total.inputValue()),'11000.00');
+      assert.match(await page.locator('main').innerText(),/You removed the child care deduction from this return/);
+      assert.ok(!await check.isChecked());
+      assert.equal(await page.locator('[name^="'+path+'-"]:checked').count(),0);
+      await total.fill('0');
+      await page.key('Tab');
+      await agree(path);
+      await next();
+      assert.equal(await page.locator('[data-line]').count(),0);
+      assert.ok(await check.count());
+      return console.log('Removing child care requires a fresh transfer check');
+    }
     if (editSupport || editCPP) {
       if (editCPP) {
         await go('edit:t4aP');
@@ -761,6 +828,20 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       console.log(file, 'with Quebec employment stopped without an amount');
       return;
     }
+    if (file.startsWith('app-everyday/03')) {
+      // Entering Canadian fees after the foreign T5 reopens only the
+      // expense statements. All slip copies must remain confirmed.
+      assert.equal(await page.locator('h1').innerText(),'T3 · Trust income');
+      assert.ok(await field('slip-0').isChecked());
+      const reopened = await page.locator('#investment-checks input[type=checkbox]:not(:checked)').all();
+      assert.ok(reopened.length);
+      for (const item of reopened) {
+        assert.match(await item.evaluate(n=>n.closest('label').innerText),/not claiming.*expense/);
+        await activate(item);
+      }
+      await next();
+      await next();
+    }
     if (advances) {
       assert.equal(clean(await page.locator('[data-form="T1"][data-line="41500"] strong').evaluate(n=>n.textContent)),'0.00');
       return console.log('Both claims declined, both RC210 box 10s reported without partner eligibility or income');
@@ -812,7 +893,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     if (input.t4Slips?.length && lines.some(l => l.form === 'S8')) assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
     const expected = [...lines,...benefitLines].filter(l => !l.ratio).map(l => [l.form, l.part ?? '', l.line, String(l.amount ?? l.count)]);
     const onPaper = keyed(expected);
-    if (file.startsWith('app-pension-couples/')) assert.deepEqual(onPage,keyed(directRows(file)));
+    if (file.startsWith('app-pension-couples/') || file.startsWith('app-everyday/')) assert.deepEqual(onPage,keyed(directRows(file)));
     if (file.startsWith('app-pension-couples/03')) {
       assert.match(await page.locator('main').innerText(),/Ask the foreign tax authority about any tax it should return/);
       assert.ok(!actual.some(([form]) => form === 'T2209' || form === 'T2036'));
@@ -966,7 +1047,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       await next();
       for (let i = 0; await page.locator('.scope-group').count(); i++) {
         assert.ok(i < 16);
-        for (const key of ['interestFromPrivateDebtor','familyTransferInterest','capitalGainsSplitIncome','splitIncome'])
+        for (const key of ['interestFromPrivateDebtor','familyTransferInterest','familyDividendTransfers','capitalGainsSplitIncome','splitIncome'])
           if (await field('questions.'+key).count()) {
             assert.equal(await page.locator('[name="questions.'+key+'"]:checked').count(),0);
             await radio('questions.'+key);
@@ -1052,6 +1133,104 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
   } catch (error) {
     console.error(file, error, (await page.locator('main').innerText()).slice(-540));
     throw error;
+  } finally { await page.close(); }
+}
+
+async function everydayReview() {
+  const page=await open(390);
+  const {field,radio,select,type,go,next,fit}=controls(page);
+  const blocked=async pattern=>{
+    await next();
+    assert.match(await page.locator('main').innerText(),pattern);
+    assert.equal(await page.locator('output,[data-line]').count(),0);
+  };
+  try {
+    await go('start');
+    await select('province','Saskatchewan');
+    await type('birthYear','2008');
+    await select('birthMonth','2');
+    await radio('residentOfSaskatchewanAllYear',true);
+    await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
+    await select('maritalStatus','single');
+    for (const key of ['statusChangedIn2025','children','hasDependants']) await radio(key);
+    await next();
+    assert.match(await page.locator('main').innerText(),/under \$50/);
+    for (const key of ['dividendsWithoutSlip','t5007Slips']) await field('year-'+key).click();
+    await next();
+    for (const key of ['investmentExpenses','taxInstalments']) await field('year-'+key).click();
+    await next();
+    await page.locator('summary').click();
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await field('listReviewed').click();
+    await next();
+    const joint='dividendsWithoutSlip.joint';
+    await radio(joint,'unsure');
+    await blocked(/Check what share belongs to you/);
+    await radio(joint,true);
+    await type('dividendsWithoutSlip.other','0');
+    await type('dividendsWithoutSlip.eligible','0.01');
+    await radio('jointInvestmentConditions','unsure');
+    await blocked(/Check each owner’s contributions/);
+    await radio('jointInvestmentConditions',true);
+    await radio(joint,false);
+    assert.equal(await field('jointInvestmentConditions').count(),0);
+    await radio(joint,true);
+    assert.equal(await page.locator('[name=jointInvestmentConditions]:checked').count(),0);
+    await radio('jointInvestmentConditions',true);
+    await next();
+    const at='t5007Slips.0.', code=at+'box13', check=at+'box11NeedsReview';
+    await select(code,'C');
+    await blocked(/This T5007 is cancelled/);
+    await select(code,'Other or unsure');
+    await type(at+'box11','500');
+    assert.match(await page.locator('main').innerText(),/even if you were single at year-end/);
+    assert.match(await page.locator('main').innerText(),/paid for someone else/);
+    await radio(check);
+    await field('slip-0').click();
+    await field('t5007Slips.latest').click();
+    await blocked(/Check the report code/);
+    await select(code,'A');
+    assert.match(await page.locator('main').innerText(),/Remove the copy this amended/);
+    assert.ok(!await field('slip-0').isChecked());
+    assert.ok(!await field('t5007Slips.latest').isChecked());
+    await type(at+'box10','10.00');
+    await select(code,'Blank on my slip');
+    for (const answer of [true,'unsure']) {
+      await radio(check,answer);
+      await blocked(/cannot determine who should report/);
+    }
+    await radio(check);
+    await field('slip-0').click();
+    await blocked(/Check that each valid T5007/);
+    await field('t5007Slips.latest').click();
+    await next();
+    const text=await page.locator('main').innerText();
+    assert.match(text,/safety deposit box charges, student loan interest/);
+    assert.match(text,/brokerage fees or commissions/);
+    for (const key of ['carryingCharges','interestExpenses','otherExpenses']) await type('investmentExpenses.'+key,'0');
+    assert.match(await page.locator('main').innerText(),/Are you claiming no investment expenses/);
+    await radio('investmentExpenses.meetsConditions',true);
+    await field('investmentExpenses.carryingCharges').fill('1.00');
+    await page.key('Tab');
+    assert.equal(await page.locator('[name="investmentExpenses.meetsConditions"]:checked').count(),0);
+    await radio('investmentExpenses.meetsConditions','unsure');
+    await blocked(/No estimate is shown/);
+    await radio('investmentExpenses.meetsConditions',true);
+    await fit();
+    await next();
+    assert.match(await page.locator('main').innerText(),/Do not include tax deducted on your slips/);
+    await blocked(/Enter the amount, including 0.00 if none/);
+    await type('taxInstalments','9.99');
+    await field('taxInstalments').fill('0.00');
+    await next();
+    assert.ok(await page.locator('.scope-group').count());
+    for (let i=0; await page.locator('.scope-group').count(); i++) {
+      assert.ok(i<24);
+      for (const no of await page.locator('.scope-group input[value=false]').all()) await no.click();
+      await next();
+    }
+    await blocked(/Dividends for someone under 18/);
+    console.log('Everyday ownership, T5007 copies and recipients, fees and instalments passed');
   } finally { await page.close(); }
 }
 
@@ -1221,7 +1400,7 @@ async function previousFamily(current='', hash=current ? 'c20fd48b0123655e55f5e5
       await select('birthMonth','6');
       await radio('residentOfSaskatchewanAllYear',true);
       await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
-      const solo=current==='claims'||current==='support';
+      const solo=current==='claims'||current==='support'||current==='resume';
       await select('maritalStatus',solo?'single':'married');
       await radio('statusChangedIn2025');
       await radio('children',!solo && current!=='split');
@@ -1236,7 +1415,14 @@ async function previousFamily(current='', hash=current ? 'c20fd48b0123655e55f5e5
         await page.locator('[name=listReviewed]:enabled').waitFor();
         await activate(field('listReviewed'));
         await next();
-        if (current==='support') {
+        if (current==='resume') {
+          for (let i=0;await page.locator('.scope-group').count();i++) {
+            assert.ok(i<20);
+            for(const no of await page.locator('.scope-group input[value=false]').all()) await no.click();
+            await next();
+          }
+          assert.ok(await page.locator('[data-go="edit:pick"]').count());
+        } else if (current==='support') {
           await select('supportPayments.direction','paid');
           await type('supportPayments.paid.total','427.12');
           await type('supportPayments.paid.childSupport','0.00');
@@ -1269,6 +1455,16 @@ async function previousFamily(current='', hash=current ? 'c20fd48b0123655e55f5e5
     await page.reload();
     await go('start');
     if (current) {
+      if (current==='resume') {
+        await go('edit:pick');
+        await activate(page.locator('summary'));
+        await page.locator('[name=listReviewed]:enabled').waitFor();
+        await activate(field('listReviewed'));
+        await next();
+        await next();
+        assert.ok(await page.locator('[data-line]').count(),(await page.locator('main').innerText()).slice(-300));
+        return console.log('Continued completed draft from',hash.slice(0,8),'after confirming the updated topic list');
+      }
       if (current==='support') {
         assert.equal(clean(await field('supportPayments.paid.total').inputValue()),'427.12');
         assert.equal(await field('supportPayments.direction').inputValue(),'paid');
@@ -1681,6 +1877,7 @@ async function corrections() {
 try {
   const cases = [
     ['app-family/08-couple-child-disability',390],
+    ['app-family/08-couple-child-disability',390,false,'','careRemoved'],
     ['app-family/09-single-infirm-parent',768],
     ['app-family/09-single-infirm-parent',390,false,'','parentPay'],
     ['app-family/09-single-infirm-parent',768,false,'','parentPension'],
@@ -1707,6 +1904,15 @@ try {
     ['other-dependants/06-tuition-medical-and-donations',390],
 
 
+    ...['app-everyday/0','ei-social-benefits/06','interest/02','dividends/01','dividends/03','dividends/06',
+      'dividends/07','dividends/08','dividends/09','dividends/21','investment-expenses/01','investment-expenses/02',
+      'investment-expenses/03','investment-expenses/04','investment-expenses/06','volunteer-educator-instalments/09',
+      'volunteer-educator-instalments/10','no-t4/07','combined/08','joint-investments/03'].flatMap(prefix => {
+      const [dir,start] = prefix.split('/');
+      const files = readdirSync('tests/returns/'+dir).filter(f=>f.startsWith(start) && f.endsWith('.json'));
+      assert.ok(files.length,prefix);
+      return files.sort().map(f=>dir+'/'+f.slice(0,-5));
+    }).map((file,i)=>[file,[390,768,1280][i%3]]),
     ['support-payments/04-senior-pays-and-reduces-oas-repayment',390],
     ['support-payments/04-senior-pays-and-reduces-oas-repayment',768,false,'','cppSupport'],
     ['t4a-students/06-workers-benefit',768],['rrsp-income/06-other-income-workers-benefit',1280],
@@ -1773,7 +1979,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [() => previousFamily('split','3f43570995493ba3f8b025bf961e83fd0c3e31a4'),() => previousFamily('family','3f43570995493ba3f8b025bf961e83fd0c3e31a4'),() => previousFamily('support','2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => pensionReview(open,controls), device, corrections, slipReview, previousFamily, () => previousFamily('','2637f8d7acd30dcd4b092f7ef9db0da866493d50'),() => previousFamily('','6bfe250aa3962136a497d4b2af89d325b58a6911'), () => previousFamily('family'), () => previousFamily('claims'), () => previousFamily('','367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
+  const jobs = [everydayReview,() => previousFamily('resume','3f43570995493ba3f8b025bf961e83fd0c3e31a4'),() => previousFamily('split','3f43570995493ba3f8b025bf961e83fd0c3e31a4'),() => previousFamily('family','3f43570995493ba3f8b025bf961e83fd0c3e31a4'),() => previousFamily('support','2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => pensionReview(open,controls), device, corrections, slipReview, previousFamily, () => previousFamily('','2637f8d7acd30dcd4b092f7ef9db0da866493d50'),() => previousFamily('','6bfe250aa3962136a497d4b2af89d325b58a6911'), () => previousFamily('family'), () => previousFamily('claims'), () => previousFamily('','367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

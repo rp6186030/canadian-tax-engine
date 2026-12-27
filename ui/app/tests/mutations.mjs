@@ -8,6 +8,9 @@ import { join } from 'node:path';
 
 const mistakes = [
   ['engine/input/sections/t4', 'const SLIP_KEYS = [', "const SLIP_KEYS = ['box99',"],
+  ['entries', "['O','A','Blank on my slip']", "['O','A','Blank on my slip','Other or unsure']"],
+  ['dependencies', "delete points![text];", "continue;"],
+  ['dependencies', "['t5007Slips.#.box11','t5007Slips.#.box13'", "['t5007Slips.#.box13'"],
   ['dependencies', "if (parsed(original ?? '') === parsed(text))", "if (false)"],
   ['entries', 'if (value === undefined) return fail(path);', 'if (value === undefined) return false;'],
   ['entries', "field === 'money' || control?.nullable)) return null", "field === 'money' || control?.nullable)) return '0.00'"],
@@ -65,14 +68,14 @@ const mistakes = [
   ['scope-dependencies', "rdspIncome:[...t4a('131'),...rsp('28'),", "rdspIncome:[...t4a('131'),"],
   ['scope-dependencies', "...rsp('22','24','26','36','spousal')", "...rsp('22','24','36','spousal')"],
   ['scope-dependencies', "cppPensionStarted:[...work,", 'cppPensionStarted:['],
-  ['dependencies', 'foreignIncomeConditions:foreign', 'foreignIncomeConditions:nothing'],
+  ['dependencies', 'foreignIncomeConditions:[...foreign,...expenses]', 'foreignIncomeConditions:nothing'],
   ['scope', "slip('t3Slips', 'box21',", "slip('t3Slips', 'box18',"],
   ['scope', "year > 2025 - ADULT_AGE", "year >= 2025 - ADULT_AGE"],
   ['entries', "if (path.endsWith('.treatyExempt')) all.push", "if (false) all.push"],
   ['entries', "const stops = id !== 't4Slips' &&", 'const stops = false &&'],
   ['questions', 't5013ConditionsQuestion(s.t5013Slips)', 't5013ConditionsQuestion([])'],
   ['scope', 'if (!keep.has(id)) delete draft.values', 'if (false) delete draft.values'],
-  ['entries', "if (code === 'C')", "if (false)"],
+  ['entries', "if (code === 'C') fail(path, 'Box 16", "if (false) fail(path, 'Box 16"],
   ['claims', 'if (v[key] === claimSignature(d,id))', 'if (true)'],
   ['claims', 'c.optional && !v[c.path]', '!v[c.path]'],
   ['claims', "String(outside === 'false')", "String(outside === 'true')"],
@@ -118,7 +121,9 @@ const mistakes = [
   ['dependants', "if (transfer) fields.push(...amounts(key+'transfer.',adult))", "if (false) fields.push(...amounts(key+'transfer.',adult))"],
   ['dependants', "if (v[at+'eligibleClaim']==='true') v[at+'care.federalCaregiver']='false'", "if (false) v[at+'care.federalCaregiver']='false'"],
   ['dependants', "box(at+'line109'", "box(at+'medicalExpenses'"],
-  ['dependants', "if (!d.selected.includes('childCare')) fields.push(careCost(at))", "fields.push(careCost(at))"],
+  ['dependants', "if (!d.selected.includes('childCare')) {", "if (true) {"],
+  ['dependencies', "if (removed && topic==='childCare' && before)", "if (false)"],
+  ['dependencies', "owner!==topic && gone.some", "false && gone.some"],
   ['comparisons', "amount('5000-D1','13',person)", "amount('T1','31800')"],
   ['comparisons', "amount('5008-D','12',person)", "amount('SK428','58480')"],
   ['comparisons', "amount('Schedule 5','3','Line 30450, '+person)", "0"],
@@ -163,7 +168,7 @@ export default {
   // npm test compares all production examples. Repeat one mixed return
   // from each batch along with the focused regressions for each mistake.
   test: { isolate: false, maxWorkers: 1,
-    testNamePattern: /^(?!.*(?:reaches identical parsed inputs|through the pension pages preserves))|app-(family|claims|slips)\/01-|app-family\/06-|child-care\/05-|partner-workers-benefit\/06-|support-payments\/06-/,
+    testNamePattern: /^(?!.*(?:reaches identical parsed inputs|through the pension pages preserves))|app-(family|claims|slips|everyday)\/01-|app-family\/06-|child-care\/05-|partner-workers-benefit\/06-|support-payments\/06-/,
     include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips,pensions,storage}.test.ts'], cache: false, fsModuleCache: false },
 };
 
