@@ -270,11 +270,15 @@ export function claimPage(s: Employee, id: Claim) {
     if (path.endsWith('.transfer.careExpenses') && id==='childCare') {
       const amount=deduction?.deduction;
       return [h2('Child '+(Number(path.split('.')[1])+1)+' · disability transfer'),
-        p(amount===undefined ? 'Finish the child care entries and statements to see your own deduction.' :
+        p(amount===undefined ? deduction?.issue?.message ?? 'Finish the child care entries and statements to see your own deduction.' :
           'Your own T1 line 21400 for all children · '+amount+'. Include only this child’s share. What did everyone else claim for this child? Include those amounts too.','notice'),
         field(path,c.label!,v[path],'decimal'),details('What to include',p(c.prompt!))];
     }
-    if (path.endsWith('.careChecked')) return [tick(path,c.prompt!,v[path]==='true')];
+    if (path.endsWith('.careChecked')) {
+      const confirm=tick(path,c.prompt!,deduction?.deduction!==undefined && v[path]==='true');
+      confirm.querySelector('input')!.disabled=deduction?.deduction===undefined;
+      return [confirm];
+    }
     if (path==='medicalExpenses.forOthers') return [question(path,c.prompt!,v[path]),
       el('div',{id:'other-medical',hidden:v[path]!=='true'},p('Enter those amounts once in Other dependants.'),
         !d.selected.includes('otherDependants') && btn('Add Other dependants','add-dependants'))];

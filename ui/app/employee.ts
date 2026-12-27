@@ -488,16 +488,14 @@ export function comparisons(s:Employee,beforeCare=false,readDeduction=false) {
   if (!values || active.some(id=>!ids.some(k=>k===id) && values['questions.'+id]===undefined)) return;
   for (const id of ids) values['questions.'+id]='false';
   values.pickedAll='true';
+  const excludeTransfers=beforeCare && careTransfers(s);
+  if (excludeTransfers) for (let i=0;i<(s.draft.counts.dependentChildren ?? 0);i++)
+    if (transferAt(s.draft,i)) values['dependentChildren.'+i+'.transferClaim']='false';
   const draft=withBlanks(s,values);
   draft.finished={...draft.finished};
   draft.ticks=structuredClone(draft.ticks);
   if (beforeCare) {
-    if (careTransfers(s)) {
-      for (let i=0;i<(draft.counts.dependentChildren ?? 0);i++) if (transferAt(draft,i))
-        values['dependentChildren.'+i+'.transferClaim']='false';
-      projectClaims(draft);
-      finish(draft,'dependentChildren');
-    }
+    if (excludeTransfers) finish(draft,'dependentChildren');
     draft.selected=draft.selected.filter(id=>id!=='childCare');
     for (const id of careChecks) values['questions.'+id]='false';
     finish(draft,'pick');
@@ -516,7 +514,7 @@ export function comparisons(s:Employee,beforeCare=false,readDeduction=false) {
   }
   if (readDeduction) {
     const line=result.lines.find(l=>l.ref.form==='T1' && l.ref.line==='21400')?.value;
-    return {deduction:line?.kind==='money' ? formatDollars(line.amount) : undefined};
+    return {deduction:line?.kind==='money' ? formatDollars(line.amount) : 'No amount on this line'};
   }
   const facts=comparisonFacts(draft,result.lines);
   if (!facts) return;

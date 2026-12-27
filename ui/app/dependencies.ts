@@ -101,7 +101,7 @@ export const dependencies: Record<string, readonly string[]> = {
   'dependentChildren.#.careChecked':['dependentChildren.selected','childCare.selected','dependentChildren.#.transferClaim','dependentChildren.#.disabilityClaim',
     'dependentChildren.#.disability.transfer.careExpenses','dependentChildren.#.careGroup','comparison.21400'],
   'dependentChildren.#.disability.meetsConditions':['dependentChildren.selected','dependentChildren.#.disabilityClaim','dependentChildren.#.transferClaim','dependentChildren.#.disability.caregiverAmount',
-    'dependentChildren.#.disability.transfer.line98','dependentChildren.#.disability.transfer.saskatchewanRow35','dependentChildren.#.disability.transfer.taxableIncome',
+    'dependentChildren.#.disability.transfer.careExpenses','dependentChildren.#.disability.transfer.line98','dependentChildren.#.disability.transfer.saskatchewanRow35','dependentChildren.#.disability.transfer.taxableIncome',
     'dependentChildren.#.claim','dependentChildren.#.netIncome',...relationship,
     'partnerTransfers.use.childCaregiver','partnerTransfers.federal.childCaregiver','supportPayments.*','medicalExpenses.attendantOrFacilityCare'],
   'otherDependants.#.adultClaim':nothing,'otherDependants.#.tuitionClaim':nothing,'otherDependants.#.medicalClaim':nothing,
@@ -206,6 +206,8 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       if (!visibilityChanged) {
         // The first explicit exclusion confirms the same condition
         // already reviewed for this child's disability transfer.
+        // With T778, the later care page reviews this figure separately.
+        if (path.endsWith('.disability.meetsConditions') && change.endsWith('.transfer.careExpenses') && d.selected.includes('childCare')) continue;
         if (path.endsWith('.disability.meetsConditions') && change==='medicalExpenses.attendantOrFacilityCare' &&
             before && before.facility===undefined && d.values[change]==='false') continue;
         // Schedule 6's study limit does not apply with an eligible dependant.

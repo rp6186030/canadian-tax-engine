@@ -33,6 +33,7 @@ const gains = [...t3('21','foreignCapitalGains'),...t5('18'),...partnership('151
 const investments = [...interest,...dividends,...joint,...gains,'t5013Slips.*'];
 const foreign = [...t3('25','34','foreignCapitalGains','foreignCountry','treatyExempt'),
   ...t5('15','16','foreignCountry','treatyExempt'),'foreignIncome.*','foreignPensions.*',...partnership('foreign.*')];
+const others = ['otherDependants.selected','otherDependants.count'];
 const children = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.claimant',
   'dependentChildren.*.claim','dependentChildren.*.included','dependentChildren.*.disabilityClaim','dependentChildren.*.transferClaim','dependentChildren.*.disability.caregiverAmount'];
 const cwb = ['canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement',
@@ -102,9 +103,9 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   cwbPartnerDied:cwb, // Schedule 6 and partner status
   cwbPartnerExemptIncome:[...cwb,'canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.includeExemptIncome'], // Exempt pay for an eligible partner
   cwbBox10Choice:[...cwb,'canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.advancedBasic'], // Basic claimant and both RC210 slips
-  disabilityAmount:[...children,'otherDependants.*','hasDependants'], // Disability transfer and selected dependants
-  tuitionTransferredToYou:['otherDependants.*','hasDependants'], // Signed designation from a dependant
-  medicalExpensesForOthers:['medicalExpenses.selected','medicalExpenses.expenses','medicalExpenses.forOthers','otherDependants.*'], // Which expenses belong on line 33199
+  disabilityAmount:[...children,...others,'otherDependants.*.adultClaim','otherDependants.*.transferClaim','otherDependants.*.care.transfer.*','hasDependants'], // Disability transfer and selected dependants
+  tuitionTransferredToYou:[...others,'otherDependants.*.tuitionClaim','otherDependants.*.tuitionTransferred','hasDependants'], // Signed designation from a dependant
+  medicalExpensesForOthers:['medicalExpenses.selected','medicalExpenses.expenses','medicalExpenses.forOthers',...others,'otherDependants.*.medicalClaim','otherDependants.*.medicalExpenses','otherDependants.*.line109'], // Which expenses belong on line 33199
   donations:receipts, // Gifts including T4 box 46
   splitIncome:[...investments,'birthYear'], // Investment sources subject to T1206
   splitIncomeReserve:nothing, // Prior-year reserve is fixed

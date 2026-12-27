@@ -37,8 +37,9 @@ test('all five raw shapes have reviewed fields, with only the documented compani
 
 // Populate only answers a person would type. No fixture form or silent No
 // answers reach the production controls. Each slip has to be confirmed.
-function typed(file: string) {
+function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
   const input = reference(file) as Record<string, unknown>;
+  variant?.(input);
   if (/^app-family\/(09|10)-/.test(file))
     input.medicalExpenses={expenses:'0.00',attendantOrFacilityCare:false,wageLossPlanIncome:false,meetsConditions:true};
   const s = fresh();
@@ -1123,7 +1124,14 @@ test('only people contributing a positive amount enter the T1206 comparison',()=
 });
 
 test('the child care deduction, disability transfer, supplement and split-income review follow the same edit',()=>{
-  const s=typed(childDtc), d=s.draft, v=d.values;
+  // Change only the incomes in this test so the medical supplement
+  // crosses zero. The hand-worked 08 return stays intact.
+  const s=typed(childDtc,input=>{
+    const couple=reference('app-family/06-married-daycare-and-advances');
+    input.t4Slips=couple.t4Slips;
+    input.partner=couple.partner;
+    (input.childCare as {otherPerson:unknown}).otherPerson=(couple.childCare as {otherPerson:unknown}).otherPerson;
+  }), d=s.draft, v=d.values;
   const checked='dependentChildren.0.careChecked';
   const cost='dependentChildren.0.disability.transfer.careExpenses';
   const again=(id:'childCare'|'medicalExpenses')=>{
@@ -1161,9 +1169,16 @@ test('the child care deduction, disability transfer, supplement and split-income
     return comparisons(s)?.facts?.otherPersonSplitIncome.join();
   };
   answerComparison(s,splitAnswer,'false');
-  expect(medical('10000')).not.toContain('45200');
-  expect(v[checked]).toBe('true');
+  expect(medical('10')).not.toContain('45200');
+  answerComparison(s,splitAnswer,'false');
+  expect(medical('10000')).toContain('45200');
+  expect(v[splitAnswer]).toBeUndefined();
+  answerComparison(s,splitAnswer,'false');
+  expect(medical('12000')).toContain('45200');
   expect(v[splitAnswer]).toBe('false');
+  expect(medical('10')).not.toContain('45200');
+  expect(v[splitAnswer]).toBeUndefined();
+  expect(v[checked]).toBe('true');
 });
 
 test('removing a middle dependant moves nested boxes and ticks, never recycling a saved number',()=>{
@@ -1288,4 +1303,33 @@ test('Review resumes at T778 before the final comparisons and after the earlier 
   expect(pending(s).map(item=>item.step)).toEqual(['childCare','scope']);
   delete s.draft.values['questions.employmentIncomeNotOnT4'];
   expect(pending(s)[0]?.step).toBe('scope');
+});
+
+test('a child transfer needs the exact T2201 approval statement, but a caregiver-only claim does not',()=>{
+  const s=typed(bothTransfers),d=s.draft,at='dependentChildren.0.';
+  const path=at+'disability.meetsConditions';
+  const statements=()=>claimFields(d,'dependentChildren').find(c=>c.path===path)!.statements!;
+  const approval=statements().find(text=>text.includes('T2201'))!;
+  expect(approval).toContain('CRA approval covers 2025');
+  tick(d,path,approval,false);
+  finish(withBlanks(s),'dependentChildren');
+  const result=employeeResult(s);
+  expect(result?.status).toBe('unsupported');
+  if (result?.status==='unsupported') expect(result.reasons.some(r=>r.box===path)).toBe(true);
+  invalidateAnswers(s,at+'disability.transfer.careExpenses');
+  expect(d.ticks[path]).toBeUndefined();
+  d.values[at+'transferClaim']='false';
+  d.values[at+'disability.caregiverAmount']='true';
+  expect(statements().some(text=>text.includes('CRA approval covers 2025'))).toBe(false);
+  expect(claimFields(d,'dependentChildren').some(c=>c.path.endsWith('careExpenses'))).toBe(false);
+});
+
+test('an unrelated tuition correction keeps medical and disability checks and the other person’s transfer',()=>{
+  const s=typed(bothTransfers),d=s.draft;
+  const first=d.ticks['dependentChildren.0.disability.meetsConditions'];
+  invalidateAnswers(s,'otherDependants.0.tuitionTransferred');
+  expect(d.values['questions.tuitionTransferredToYou']).toBeUndefined();
+  expect(d.values['questions.medicalExpensesForOthers']).toBe('false');
+  expect(d.values['questions.disabilityAmount']).toBe('false');
+  expect(d.ticks['dependentChildren.0.disability.meetsConditions']).toBe(first);
 });
