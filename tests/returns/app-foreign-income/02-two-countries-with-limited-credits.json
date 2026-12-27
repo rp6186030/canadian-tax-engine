@@ -1,0 +1,693 @@
+{
+  "description": "U.S. and New Zealand dividends require country calculations. Rounded U.S. source tax exceeds the 15% Canadian worksheet ceiling, and ordinary federal tax limits both claims.",
+  "input": {
+    "birthYear": 1971,
+    "birthMonth": 11,
+    "maritalStatus": "single",
+    "statusChangedIn2025": false,
+    "rrsp": null,
+    "t4Slips": [],
+    "t5Slips": [
+      {
+        "foreignCountry": "USA",
+        "box15": "1666.52",
+        "box16": "250.00",
+        "hasOtherBoxesOrCodes": false,
+        "box13": "16181.37"
+      },
+      {
+        "foreignCountry": "NZL",
+        "box15": "1742.38",
+        "box16": "261.36",
+        "hasOtherBoxesOrCodes": false
+      }
+    ],
+    "foreignIncomeConditions": true,
+    "foreignTaxConditions": true
+  },
+  "lines": [
+    {
+      "form": "5000-D1",
+      "line": "2",
+      "working": "Add T5 boxes 13 and 15, before any withholding.",
+      "part": "Line 12100 worksheet",
+      "amount": "19590.27"
+    },
+    {
+      "form": "5000-D1",
+      "line": "9",
+      "working": "Total reportable interest and foreign investment income.",
+      "part": "Line 12100 worksheet",
+      "amount": "19590.27"
+    },
+    {
+      "form": "5000-D1",
+      "line": "11",
+      "working": "No amounts previously reported. Carry to T1 12100.",
+      "part": "Line 12100 worksheet",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T2209",
+      "line": "43100",
+      "working": "Eligible investment tax for USA after the per-investment 15% limit.",
+      "part": "Country 1",
+      "amount": "249.98"
+    },
+    {
+      "form": "T2209",
+      "line": "43300",
+      "working": "Net taxable foreign property income for USA, within note 3 net income.",
+      "part": "Country 1",
+      "amount": "1666.52"
+    },
+    {
+      "form": "T2209",
+      "line": "2",
+      "working": "Apply the exact 1666.52/19590.27 ratio to note 4 basic federal tax of 501.88.",
+      "part": "Country 1",
+      "amount": "42.69"
+    },
+    {
+      "form": "T2209",
+      "line": "3",
+      "working": "Lesser of eligible tax, the row 2 limit and T1 42900.",
+      "part": "Country 1",
+      "amount": "42.69"
+    },
+    {
+      "form": "T2036",
+      "line": "1",
+      "working": "Copy T2209 line 1, code 43100.",
+      "part": "Country 1",
+      "amount": "249.98"
+    },
+    {
+      "form": "T2036",
+      "line": "2",
+      "working": "Copy T2209 row 3 for the same country.",
+      "part": "Country 1",
+      "amount": "42.69"
+    },
+    {
+      "form": "T2036",
+      "line": "3",
+      "working": "Subtract T2036 row 2 from row 1.",
+      "part": "Country 1",
+      "amount": "207.29"
+    },
+    {
+      "form": "T2036",
+      "line": "4",
+      "working": "Apply the exact 1666.52/19590.27 ratio to SK428 row 69 of 10.42.",
+      "part": "Country 1",
+      "amount": "0.89"
+    },
+    {
+      "form": "T2036",
+      "line": "5",
+      "working": "Lesser of rows 3 and 4, within provincial tax otherwise payable.",
+      "part": "Country 1",
+      "amount": "0.89"
+    },
+    {
+      "form": "T2209",
+      "line": "43100",
+      "working": "Eligible investment tax for NZL after the per-investment 15% limit.",
+      "part": "Country 2",
+      "amount": "261.36"
+    },
+    {
+      "form": "T2209",
+      "line": "43300",
+      "working": "Net taxable foreign property income for NZL, within note 3 net income.",
+      "part": "Country 2",
+      "amount": "1742.38"
+    },
+    {
+      "form": "T2209",
+      "line": "2",
+      "working": "Apply the exact 1742.38/19590.27 ratio to note 4 basic federal tax of 501.88.",
+      "part": "Country 2",
+      "amount": "44.64"
+    },
+    {
+      "form": "T2209",
+      "line": "3",
+      "working": "Lesser of eligible tax, the row 2 limit and T1 42900.",
+      "part": "Country 2",
+      "amount": "44.64"
+    },
+    {
+      "form": "T2036",
+      "line": "1",
+      "working": "Copy T2209 line 1, code 43100.",
+      "part": "Country 2",
+      "amount": "261.36"
+    },
+    {
+      "form": "T2036",
+      "line": "2",
+      "working": "Copy T2209 row 3 for the same country.",
+      "part": "Country 2",
+      "amount": "44.64"
+    },
+    {
+      "form": "T2036",
+      "line": "3",
+      "working": "Subtract T2036 row 2 from row 1.",
+      "part": "Country 2",
+      "amount": "216.72"
+    },
+    {
+      "form": "T2036",
+      "line": "4",
+      "working": "Apply the exact 1742.38/19590.27 ratio to SK428 row 69 of 10.42.",
+      "part": "Country 2",
+      "amount": "0.93"
+    },
+    {
+      "form": "T2036",
+      "line": "5",
+      "working": "Lesser of rows 3 and 4, within provincial tax otherwise payable.",
+      "part": "Country 2",
+      "amount": "0.93"
+    },
+    {
+      "form": "T2209",
+      "line": "12",
+      "working": "Total non-business foreign tax credit before the overall cap.",
+      "amount": "87.33"
+    },
+    {
+      "form": "T2209",
+      "line": "13",
+      "working": "Cap at T1 line 42900 and carry to line 40500.",
+      "amount": "87.33"
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "working": "Carry T1 33800.",
+      "part": "Line 34990 worksheet",
+      "amount": "2338.71"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "working": "No donations.",
+      "part": "Line 34990 worksheet",
+      "amount": "2338.71"
+    },
+    {
+      "form": "5000-D1",
+      "line": "4",
+      "working": "Printed threshold.",
+      "part": "Line 34990 worksheet",
+      "amount": "8319.38"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "working": "Row 3 less row 4, floored at zero.",
+      "part": "Line 34990 worksheet",
+      "amount": "0.00"
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "working": "3.45% of row 5.",
+      "part": "Line 34990 worksheet",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "working": "Carry T1 26000.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "working": "Carry to the applicable bracket.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "working": "Printed bracket floor.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "working": "Row 2 less row 3.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "working": "Row 4 times the bracket rate.",
+      "amount": "2056.98"
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "working": "Printed bracket constant.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "working": "Rows 6 and 7.",
+      "amount": "2056.98"
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "working": "Full Saskatchewan basic personal amount.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "working": "No additional personal amounts.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "working": "Carry row 20.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "working": "Add the applicable provincial amounts, rows 22 through 30.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "working": "Add rows 21 and 31.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "working": "Carry row 32 and any applicable home buyers\u2019 amount.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "working": "Add disability amount if applicable.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "working": "Carry row 38.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "working": "Add row 42 and the applicable medical amount.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "working": "10.5% of 58800.",
+      "amount": "2046.56"
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "working": "No donations.",
+      "amount": "2046.56"
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "working": "Carry row 8.",
+      "amount": "2056.98"
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "working": "No farm gains credit.",
+      "amount": "2056.98"
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "working": "No tax on split income.",
+      "amount": "2056.98"
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "working": "Carry line 61500.",
+      "amount": "2046.56"
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "working": "No dividend or minimum-tax carryover credit.",
+      "amount": "2046.56"
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "working": "Row 62 less row 66, floored.",
+      "amount": "10.42"
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "working": "No additional minimum tax.",
+      "amount": "10.42"
+    },
+    {
+      "form": "SK428",
+      "line": "70",
+      "working": "Total allowable T2036 provincial credit.",
+      "amount": "1.82"
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "working": "Row 69 less any provincial foreign tax credit.",
+      "amount": "8.60"
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "working": "No political credit.",
+      "amount": "8.60"
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "working": "No venture capital credit.",
+      "amount": "8.60"
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "working": "No mineral exploration credit.",
+      "amount": "8.60"
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "working": "No graduate tuition credit. Carry to T1 42800.",
+      "amount": "8.60"
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "working": "Federal Worksheet for line 12100.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "working": "Add the applicable income lines.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "working": "Add net self-employment to row 21.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "working": "Total income.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "working": "Carry line 15000.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "working": "Add the applicable deductions.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "working": "Row 34 less line 23300.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "working": "No EI or OAS repayment.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "working": "Line 23400 without a repayment.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "working": "Carry line 23600.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "working": "No Step 4 deductions.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "working": "Taxable income in the applicable bracket.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "working": "Printed bracket floor.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "working": "Row 70 less row 71.",
+      "amount": "19590.27"
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "working": "Row 72 times the bracket rate.",
+      "amount": "2840.59"
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "working": "Printed bracket constant.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "working": "Add rows 74 and 75.",
+      "amount": "2840.59"
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "working": "Full basic personal amount.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "working": "Applicable personal amounts.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "working": "Carry row 84.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "working": "Total applicable employment and home buyers\u2019 amounts.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "working": "Add personal and employment amounts.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "working": "Add disability amount if applicable.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "working": "Carry row 101.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "working": "Add medical expenses to row 106.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "working": "14.5% of line 33500.",
+      "amount": "2338.71"
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "working": "Federal worksheet row 7.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "working": "Line 33800 plus top-up.",
+      "amount": "2338.71"
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "working": "Carry row 76.",
+      "amount": "2840.59"
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "working": "No tax on split income.",
+      "amount": "2840.59"
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "working": "Carry line 35000.",
+      "amount": "2338.71"
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "working": "No dividend or minimum-tax carryover credit.",
+      "amount": "2338.71"
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "working": "Line 40400 less row 125, floored.",
+      "amount": "501.88"
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "working": "No surtax.",
+      "amount": "501.88"
+    },
+    {
+      "form": "T1",
+      "line": "40500",
+      "working": "Total allowable T2209 federal credit.",
+      "amount": "87.33"
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "working": "Row 128 less the federal foreign tax credit.",
+      "amount": "414.55"
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "working": "No recapture.",
+      "amount": "414.55"
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "working": "No logging credit.",
+      "amount": "414.55"
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "working": "No other federal credits.",
+      "amount": "414.55"
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "working": "Include advanced workers benefit when applicable.",
+      "amount": "414.55"
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "working": "Carry line 42000.",
+      "amount": "414.55"
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "working": "SK428 row 82.",
+      "amount": "8.60"
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "working": "Add federal tax, any CPP owing and Saskatchewan tax.",
+      "amount": "423.15"
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "working": "Carry line 43500.",
+      "amount": "423.15"
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "working": "Total refundable credits and payments.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "working": "Row 149 less line 48200.",
+      "amount": "423.15"
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "working": "Settlement according to the sign of row 167.",
+      "amount": "423.15"
+    }
+  ],
+  "compare": "listed"
+}
