@@ -5,20 +5,19 @@ All filers are Saskatchewan residents throughout 2025. Only return 03
 has a current spouse. The fixtures use the approved scope of
 [issue #281](https://github.com/rp6186030/canadian-tax-engine/issues/281).
 
-The files contain JSON and end in `.json.pending`. The engine and app
-fixture loaders discover only filenames ending in `.json`. After the
-engine changes join, remove `.pending` and run the suite to compare the
-hand-worked ledgers. In case 01, the slip input names preserve the four
-informational box amounts so the test can catch incorrect inclusion.
+The returns were worked before the engine supported these rules and ran for
+the first time after the join. Every expected number matched. The coordinator
+then left boxes 35 and 37 out of the input of case 01, because BrightTax has no
+entry for them. No expected amount changed.
 
 | Return | Key result | Tax settlement |
 | --- | --- | ---: |
-| [01 Direct transfers and ALDA](01-direct-transfers-and-alda.json.pending) | T1 lines 11500 and 12900 are $1,271.84 and $4,027.36 | $478.97 refund |
-| [02 Quebec withholding on OAS](02-oas-quebec-withholding.json.pending) | T1 line 43700 includes $127.46 from OAS box 23 | $127.46 refund |
-| [03 Pension split and OAS withholding](03-split-and-oas-withholding.json.pending) | T1032 transfers $2,931.58 of pension tax and leaves both OAS withholding amounts with the transferor | $2,416.15 refund |
-| [04 No CPP pensionable pay](04-no-cpp-pensionable-pay.json.pending) | CPP credits, deductions and overpayments are zero for every election month | $1,379.78 refund |
-| [05 T4RIF box 22 at 64](05-rrif-box-22-at-64.json.pending) | $523.42 on T1 line 13000 | $0.00 |
-| [05 T4RIF box 22 at 65](05-rrif-box-22-at-65-stop.json.pending) | Same facts apart from birth year. Expected stop for conflicting CRA instructions | — |
+| [01 Direct transfers and ALDA](01-direct-transfers-and-alda.json) | T1 lines 11500 and 12900 are $1,271.84 and $4,027.36 | $478.97 refund |
+| [02 Quebec withholding on OAS](02-oas-quebec-withholding.json) | T1 line 43700 includes $127.46 from OAS box 23 | $127.46 refund |
+| [03 Pension split and OAS withholding](03-split-and-oas-withholding.json) | T1032 transfers $2,931.58 of pension tax and leaves both OAS withholding amounts with the transferor | $2,416.15 refund |
+| [04 No CPP pensionable pay](04-no-cpp-pensionable-pay.json) | CPP credits, deductions and overpayments are zero for every election month | $1,379.78 refund |
+| [05 T4RIF box 22 at 64](05-rrif-box-22-at-64.json) | $523.42 on T1 line 13000 | $0.00 |
+| [05 T4RIF box 22 at 65](05-rrif-box-22-at-65-stop.json) | Same facts apart from birth year. Expected stop for conflicting CRA instructions | — |
 
 ## Form workings
 

@@ -13,8 +13,6 @@
       {
         "box22": "4027.36",
         "box30": "402.74",
-        "box35": "2325.18",
-        "box37": "3410.27",
         "spousal": false,
         "hasOtherAmounts": false,
         "meetsConditions": true
@@ -25,8 +23,6 @@
         "box16": "1271.84",
         "box22": null,
         "box28": "76.23",
-        "box35": "2173.64",
-        "box37": "1427.86",
         "spousal": false
       }
     ]
