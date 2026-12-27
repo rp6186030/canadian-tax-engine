@@ -2779,3 +2779,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Reviewed the pension and C2 join against both parents.
 - Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
 - Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
+
+### 2026-12-26 22:01 CST - #264 - Codex - app farming returns
+- Did: Worked a cash-method grain farm with an AGR-1 Fund 2 withdrawal and Class 8 CCA, plus a main-source farm loss with a winter job. Committed the expectations at 536bf567 before the engine ran.
+- Tested: Both fixtures matched on the first engine comparison. npm test passed all 6,957 tests with a temporary 15-second timeout for the shared UI suite. The independent arithmetic reconciled 13000, 14100, Schedule 8 and both settlements.
+- Left or unclear: T1163 program commodity codes stay on the paper form. The fixture enters the two applicable totals. No expected amounts changed.
