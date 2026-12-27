@@ -656,15 +656,16 @@ for (const first of ['taxPaid','country'] as const) test('moving one of two Germ
   expect(v[at+'amount']).toBe('20000.00');
 });
 
-test('a current partner needs T2205 for positive spousal RRSP box 22 or RRIF box 24 only',()=>{
+test('a current partner sees the app limit for a spousal RRSP box 22 or RRIF box 24 withdrawal',()=>{
   for (const [id,box] of [['t4rspSlips','box22'],['t4rifSlips','box24']] as const) {
     const s=fresh(),v=s.draft.values;
     choose(s,id,true);
     v.maritalStatus='married';
     v[id+'.0.spousal']='true';
-    for (const amount of ['0.00','0.01']) {
+    for (const amount of ['0.00','0.01','2500.00']) {
       v[id+'.0.'+box]=amount;
-      expect(issues(s,id).some(p=>p.message.includes('T2205'))).toBe(amount==='0.01');
+      expect(issues(s,id).find(p=>p.message.includes('T2205'))?.message).toBe(amount==='0.00' ? undefined :
+        'BrightTax cannot estimate this withdrawal from a spousal plan with a current spouse or common-law partner. Check Form T2205 if your current partner contributed to your plans in 2023, 2024 or 2025.');
     }
     v.maritalStatus='widowed';
     expect(issues(s,id).some(p=>p.message.includes('T2205'))).toBe(false);

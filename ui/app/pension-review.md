@@ -50,9 +50,10 @@ The screens display the live engine questions, including their exceptions.
   A blank needs an answer. Yes or Unsure stops. No keeps the ordinary
   income route, subject to all the other checks.
 - A former partner can have contributed to a marked plan. Read the
-  printed indicators without collecting a SIN. With a current partner,
-  a spousal T4RSP box 22 or T4RIF box 24 withdrawal needs Form T2205
-  and stops. A transfer of unused pension credits can go through the
+  printed indicators without collecting a SIN. For a spousal T4RSP box 22
+  or T4RIF box 24 withdrawal, the app explains its limit in these words.
+  “BrightTax cannot estimate this withdrawal from a spousal plan with a current spouse or common-law partner. Check Form T2205 if your current partner contributed to your plans in 2023, 2024 or 2025.”
+  A transfer of unused pension credits can go through the
   partner pages. A split on T1032 or a spouse-death payment still stops.
   These are limits of the estimate. The app adds no tax calculation.
 

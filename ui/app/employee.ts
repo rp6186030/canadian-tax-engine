@@ -511,7 +511,7 @@ function pensionIssues(d: Draft, id: PensionStep): Problem[] {
     for (const at of prefixes(d,id)) {
       if (coupled(d) && v[at+'spousal'] === 'true' &&
           (id === 't4rspSlips' && present(v[at+'box22']) || id === 't4rifSlips' && present(v[at+'box24'])))
-        add(at+'spousal','This spousal withdrawal needs your current partner’s contributions on Form T2205, even if all three years were zero. BrightTax cannot enter those contributions yet.');
+        add(at+'spousal','BrightTax cannot estimate this withdrawal from a spousal plan with a current spouse or common-law partner. Check Form T2205 if your current partner contributed to your plans in 2023, 2024 or 2025.');
       if (id === 't4aSlips') {
         if (present(v[at + 'box020'])) add(at + 'box020', 'T4A box 020 needs the commission income page. BrightTax cannot give an estimate with this amount yet.');
         if (present(v[at + 'box048'])) add(at + 'box048', 'T4A box 048 needs the business or farming pages. BrightTax cannot give an estimate with this amount yet.');

@@ -2693,3 +2693,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined c20fd48b and the retired couples into the pension pages. Saved open edits across reloads and shared the family comparison with treaty answers, including full refunds and both sides of a country change.
 - Tested: npm test passed 6,906 tests. Built the app, passed Chrome including both c20fd48b drafts and all 425 lines for the three couples, and caught all 97 mutations.
 - Left or unclear: Family 06 and 07 await C2. T1032 is still a named stop. The combined pages need independent review.
+
+### 2026-12-26 20:54 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Made a clear advance the shared revision so an older backup or queued write cannot restore a return. Corrected both spousal withdrawal stops and their checklist.
+- Tested: Passed npm test (6,907), app build, Chrome and 99 of 99 mutations. Covered two clears, a queued writer, reload across tabs, a new return, previous drafts without a revision and both spousal stops at zero, one cent and $2,500.
+- Left or unclear: Independent review of these two fixes. Spousal withdrawals with a current partner still stop.

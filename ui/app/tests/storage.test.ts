@@ -13,7 +13,8 @@ test('a second writer arrives between the read and write and cannot claim succes
   };
   let interleave: (() => void) | undefined;
   const tab = () => localDraft(() => ({
-    getItem() {
+    getItem(key) {
+      if (key !== storageKey) return null;
       const read = raw;
       const interrupt = interleave;
       interleave = undefined;
@@ -40,7 +41,7 @@ test('a second writer arrives between the read and write and cannot claim succes
 test('without locks, a silently lost write or removal fails verification', async () => {
   let raw: string | null = null;
   const tab = localDraft(() => ({
-    getItem: () => raw,
+    getItem: key => key===storageKey ? raw : null,
     setItem() { raw = 'another tab'; },
     removeItem() {},
   }));
@@ -50,11 +51,14 @@ test('without locks, a silently lost write or removal fails verification', async
   expect(await tab.clear()).toBe(false);
 });
 
+function memory() {
+  const values=new Map<string,string>();
+  return {values,getItem:(key:string)=>values.get(key) ?? null,
+    setItem:(key:string,value:string)=>values.set(key,value),removeItem:(key:string)=>values.delete(key)};
+}
+
 test('a queued edit survives reload only against its original copy and is removed after save',async()=>{
-  const memory = () => {
-    let raw:string|null=null;
-    return {getItem:()=>raw,setItem:(_:string,text:string)=>{raw=text;},removeItem:()=>{raw=null;}};
-  };
+
   const disk=memory(), tab=memory();
   const delayed: (()=>void)[]=[];
   const open=()=>localCopy(()=>disk,(value):value is string=>typeof value==='string',
@@ -68,11 +72,40 @@ test('a queued edit survives reload only against its original copy and is remove
   expect(open().load()).toEqual({status:'loaded',draft:'514.21'});
   delayed.shift()!();
   expect(await second).toBe(true);
-  expect(tab.getItem()).toBeNull();
+  expect(tab.getItem(storageKey+'.pending')).toBeNull();
   const old=a.save('514.22');
   disk.setItem(storageKey,'"different tab"');
   expect(open().load()).toEqual({status:'loaded',draft:'different tab'});
-  expect(tab.getItem()).toBeNull();
+  expect(tab.getItem(storageKey+'.pending')).toBeNull();
   delayed.shift()!();
   expect(await old).toBe(false);
+});
+
+test('clearing twice defeats a stale tab backup and queued save across reloads, even from an empty store', async()=>{
+  const disk=memory(), tab=memory();
+  const queued:(()=>void)[]=[];
+  const valid=(value:unknown):value is string=>typeof value==='string';
+  const open=()=>localCopy(()=>disk,valid,(_,write)=>new Promise(resolve=>queued.push(()=>resolve(write()))),undefined,()=>tab);
+  const first=open(), second=localCopy(()=>disk,valid);
+  expect(first.load().status).toBe('empty');
+  expect(second.load().status).toBe('empty');
+  const save=first.save('63121.88');
+  expect(open().load()).toEqual({status:'loaded',draft:'63121.88'});
+  expect(await second.save('another return')).toBe(true);
+  expect(await second.clear()).toBe(true);
+  expect([...disk.values]).toEqual([[storageKey+'.revision','1']]);
+  expect(open().load().status).toBe('empty');
+  expect(tab.values.size).toBe(0);
+  queued.shift()!();
+  expect(await save).toBe(false);
+  const between=open();
+  between.load();
+  const later=between.save('63121.89');
+  expect(await second.clear()).toBe(true);
+  expect([...disk.values]).toEqual([[storageKey+'.revision','2']]);
+  expect(open().load().status).toBe('empty');
+  expect(await second.save('new return')).toBe(true);
+  queued.shift()!();
+  expect(await later).toBe(false);
+  expect(open().load()).toEqual({status:'loaded',draft:'new return'});
 });
