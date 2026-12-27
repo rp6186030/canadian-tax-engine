@@ -51,9 +51,11 @@ export function supportFields(d:Draft) {
   }
   const text = parsed && supportConditionsQuestion(parsed.paid,parsed.received);
   if (text) fields.push(statements('supportPayments.meetsConditions',text));
-  return [...fields,...supportChecks.map(check)];
+  fields.splice(1,0,...supportChecks.map(check));
+  return fields;
 }
 
+export const receipts = 'I have receipts for every payment included in this amount.';
 export const careGroups = {
   childrenWithDisability:'Line 2 · Disability amount',
   childrenBorn2019OrLater:'Line 1 · 2019 or later',
@@ -79,21 +81,21 @@ export function careFields(d:Draft) {
     fields.push({path:'childCare.'+key,derived:true});
   fields.push({path:'childCare.expenses',label:'Eligible care paid for 2025 · '+(v['childCare.hasOther']==='true'?'both people together':'your costs'),prompt:care.expenses});
   if (v['childCare.hasOther']==='true') {
-    fields.push({path:'childCare.exceptions',prompt:'Did the other person claim child care, or could school, infirmity or confinement qualify you for Part C?\n'+care.claimed+'\n'+care.situation+'\n'+care.program});
+    fields.push({path:'childCare.exceptions',prompt:'Did the other person claim child care, or could school, infirmity or confinement qualify you for Part C?'});
     const derived = v['childCare.exceptions']!=='true';
     fields.push({path:other+'claimed',label:'Other person’s line 21400 · enter zero unless their income was higher',prompt:care.claimed,derived},
-      {path:other+'situation.weeks',label:'Part C · qualifying weeks',prompt:care.situation+'\n'+care.program,derived},
+      {path:other+'situation.weeks',label:'Part C · qualifying weeks',prompt:care.situation,derived},
       {path:other+'situation.partTimeMonths',label:'Part C · other qualifying part-time months',prompt:care.situation,derived});
   }
   fields.push(...careChecks.map(check));
   if (v['questions.childCareStudy']==='true') fields.push(
-    {path:'childCare.study.fullTimeWeeks',label:'Part D · full-time weeks',prompt:care.fullTimeWeeks+'\n'+care.program},
+    {path:'childCare.study.fullTimeWeeks',label:'Part D · full-time weeks',prompt:care.fullTimeWeeks},
     {path:'childCare.study.months',label:'Part D · other qualifying months',prompt:care.months});
   else fields.push(blank('childCare.study'));
   const [heading,...parts] = care.meetsConditions.split('\n');
   const notes = parts.filter(line=>!line.startsWith('- ') || line.startsWith('- Check for'));
   fields.push({path:'childCare.meetsConditions',prompt:[heading,...notes].join('\n'),
-    statements:parts.filter(line=>!notes.includes(line)).map(line=>line.slice(2))});
+    statements:[receipts,...parts.filter(line=>!notes.includes(line)).map(line=>line.slice(2))]});
   for (let i=0;i<(d.counts.dependentChildren ?? 0);i++) if (transferAt(d,i)) {
     const at='dependentChildren.'+i+'.';
     fields.push(careCost(at),{path:at+'careChecked',prompt:'I checked the care claimed for this child by everyone, including any care claimed on another return.'});
@@ -120,6 +122,7 @@ export function projectCare(d:Draft) {
 }
 
 const prefix = 'canadaWorkersBenefit.';
+export const advancesOnly = (d:Draft) => d.values[prefix+'claimBasic']==='false' && d.values[prefix+'claimDisabilitySupplement']==='false';
 const claiming = (d:Draft) => d.values[prefix+'claimBasic']==='true' || d.values[prefix+'claimDisabilitySupplement']==='true';
 // 5000-S6 E (25), Step 4 before line 44, when neither claims basic:
 // “one of you must report the amount from box 10 of all RC210 slips as if you were claiming it.”
@@ -131,8 +134,8 @@ export function workerFields(d:Draft) {
   ];
   const at = prefix+'partner.';
   if (pair) {
-    const derived= d.values[at+'isEligibleSpouse']!=='true';
-    fields.push({path:at+'isEligibleSpouse',prompt:cwb.isEligibleSpouse},
+    const derived= !claiming(d) || d.values[at+'isEligibleSpouse']!=='true';
+    fields.push({path:at+'isEligibleSpouse',prompt:cwb.isEligibleSpouse,derived:!claiming(d)},
       {path:at+'workingIncome',label:'Partner’s working income · Schedule 6, line 5, column 2',prompt:cwb.workingIncome,derived},
       {path:at+'hasDisabilityTaxCredit',prompt:cwb.hasDisabilityTaxCredit,derived});
   }
@@ -146,11 +149,19 @@ export function workerFields(d:Draft) {
   fields.push({path:prefix+'advancedBasic',label:'Your RC210 box 10 total',prompt:CWB_ADVANCES_QUESTION,optional:true},
     {path:prefix+'advancedDisability',label:'Your RC210 box 11 total',prompt:CWB_ADVANCES_QUESTION,optional:true});
   if (pair) fields.push({path:at+'advancedBasic',label:'Partner’s RC210 box 10 total',prompt:cwb.advancedBasic,optional:true});
+  if (pair && advancesOnly(d) && [prefix+'advancedBasic',at+'advancedBasic'].some(path=>
+    d.values[path] && dollars(d.values[path]!)!=='0.00')) {
+    fields.push({path:prefix+'reportsBoth',prompt:'Will you report both RC210 box 10 totals on your Schedule 6? Choose No if your partner will report both. If neither of you claims the basic benefit, agree who reports both before continuing.'});
+  }
   fields.push({path:prefix+'confirm',prompt:'I checked '+(pair?'both people’s RC210 slips':'my RC210 slips')+'. A blank box means no amount, including when there was no slip.'});
   return fields;
 }
 export function projectWorkers(d:Draft) {
   if (!claiming(d)) d.values[prefix+'meetsConditions']='false';
+  // The reader needs a complete partner object to carry their RC210.
+  // With both claims declined, Schedule 6 skips steps 1–3. These placeholders
+  // exist only on the projected copy, never as answers in the draft.
+  if (coupled(d) && advancesOnly(d)) d.values[prefix+'partner.isEligibleSpouse']='false';
   if (coupled(d) && d.values[prefix+'partner.isEligibleSpouse']==='false') {
     d.values[prefix+'partner.workingIncome']='0';
     d.values[prefix+'partner.hasDisabilityTaxCredit']='false';

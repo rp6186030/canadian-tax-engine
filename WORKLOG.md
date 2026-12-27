@@ -2669,3 +2669,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined origin/main and worked family return 10 with separate federal and Saskatchewan disability worksheets for the child and adult. Committed the expected amounts at 1ef3fc51 before running the engine. The child transfers $16,052.00 federally and $27,972.00 in Saskatchewan. The adult transfers zero and gives a $4,358.42 medical claim on T1 line 33199.
 - Tested: A separate exact calculation checked both worksheets, payroll, medical and settlement. The first comparison found a missed federal top-up. Federal Worksheet page 7, line 34990 rows 5 and 7 are $530.36 and $18.30, so T1 34990, the resulting credit and tax subtotals and the refund were corrected. After the correction, all 6,810 npm tests passed.
 - Left or unclear: No differences remain. The corrected refund is $8,103.61.
+
+### 2026-12-26 21:02 CST - #264 - Codex - App 3 C2 review fixes
+- Did: Kept unused partner answers off the RC210-only route, asked who reports both box 10 totals, added a receipt statement and instructions, moved both support questions above the amounts and put T778 before reopened final comparisons.
+- Tested: All 6,843 tests passed in 13 seconds after two timeouts on the first parallel run. Built the offline file and checked 74 Chrome settlements, the two extra review routes, a missing receipt and 112 isolated mistakes. All were caught. The rebuilt file matched a fresh build byte for byte.
+- Left or unclear: A direct engine input with both partner eligibility and disability true adds one partner reminder without a claim. The test checks that difference separately and verifies all app outputs stay identical. No changes to the engine, rates or expected numbers.

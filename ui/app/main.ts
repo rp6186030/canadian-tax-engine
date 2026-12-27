@@ -258,7 +258,8 @@ function advance(acceptUnchecked = false) {
     prompt.querySelector('button')!.focus();
     return;
   }
-  if (page==='scope' && !editing && s.chosen.includes('childCare') && part===parts(page)-2) return go('childCare');
+  if (page==='scope' && s.chosen.includes('childCare') && part===parts(page)-2 &&
+      (!editing || pending(s).some(item=>item.step==='childCare'))) return go('childCare');
   if (part + 1 < parts(page)) return go(page, part + 1);
   if (problems.length) return edit(page, problems[0]!.field);
   if (page === 'scope') s.checked = JSON.stringify(checks(s));
@@ -391,7 +392,8 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
     if (cleared.has(key)) input.checked = false;
   }
-  if (page === 'supportPayments' && input.type === 'text' ||
+  if (page === 'canadaWorkersBenefit' && name.endsWith('.advancedBasic') ||
+      page === 'supportPayments' && input.type === 'text' ||
       page === 'childCare' && (input.type==='text' || input instanceof HTMLSelectElement) ||
       (page === 'dependentChildren' || page === 'otherDependants' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
     // Keep the live input so month and claim names can be typed with the keyboard.

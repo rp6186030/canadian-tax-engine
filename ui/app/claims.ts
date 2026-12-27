@@ -23,7 +23,7 @@ export type ClaimField = Control & {
   warning?: string;
   option?: boolean; label?: string; more?: boolean; optional?: boolean; derived?: boolean; choices?: string[];
 };
-export const decisions = ['childCare.hasOther','childCare.sameIncome','childCare.exceptions','medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren', 'benefits.skip'];
+export const decisions = ['canadaWorkersBenefit.reportsBoth','childCare.hasOther','childCare.sameIncome','childCare.exceptions','medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren', 'benefits.skip'];
 export const confirmations = ['canadaWorkersBenefit.confirm','donations.confirm', 'tuition.confirm', 'partner.confirm', 'partnerTransfers.confirm'];
 const statement = 'I checked all the boxes on this page, including More. The boxes I left blank do not apply to me.';
 const gifts = DONATION_RECIPIENTS_QUESTION.split('\n');

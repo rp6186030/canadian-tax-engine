@@ -238,11 +238,10 @@ export function claimPage(s: Employee, id: Claim) {
       ...(v[claimant] === 'partner' ? [p('Your partner claims line 58210. If you choose No, this estimate leaves out the unused amount.', 'notice')] : []),
       ...(v['partnerTransfers.claim'] === 'true' ? [p('Copy the amounts before any transfer. Tick the types that apply. Enter 0.00 for a blank line.')] : [])],
     supportPayments:[p('Use the court order or written agreement and your records. Work out each person’s shortfall separately before adding amounts.'),
-      p('Check “What to include” before entering child support. The rule depends on when the order or agreement was made and whether any support was overdue.')],
+      p('For example, if one person paid $2,000 of $3,000 in child support due and another paid $20,000 in spousal support only, answer Yes below. Do not offset the shortfall against a different person’s payments.')],
     childCare:[p('The person with lower net income normally claims, even if their income is zero. If equal, agree who claims. If an exception applies, the higher earner works out their claim first.'),
       p('Compare both full-year incomes before lines 21400 and 23500. BrightTax works out yours.'),
-      p('If you both claim, each person completes a separate Form T778.'),
-      p('Count only payments for eligible care given in 2025. Keep the receipts. BrightTax does not keep them.')],
+      p('If you both claim, each person completes a separate Form T778.')],
     canadaWorkersBenefit:[p('Schedule 6 is part of your tax return. Complete it even if you only have RC210 advances.'),
       ...(coupled(d) ? [p('Only one partner can claim the basic benefit. That person reports both RC210 box 10 totals. If neither claims it, agree who reports both. Each person reports their own box 11.')] : [])],
     donations: [p('Enter only the eligible amounts you choose to claim this year. Your T4 box 46 gifts are already included.'),
@@ -297,6 +296,12 @@ export function claimPage(s: Employee, id: Claim) {
       }
       return [div('notice',c.warning && p(c.warning),hint,confirm)];
     }
+    if (path==='childCare.expenses') return [
+      div('',p('Count only payments for eligible care given in 2025. BrightTax does not keep receipts.'),
+        p('Enter only payments you have receipts for. If a receipt is missing, ask the provider for one before including the payment. If you cannot get one, check with the CRA before relying on a deduction. Keep your receipts yourself.'),
+        field(path,c.label!,v[path],'decimal'),details('What to include',...c.prompt!.split('\n').map(text=>p(text)))),
+      details('Check the exceptions',...[...(v['childCare.hasOther']==='true' ? [CHILD_CARE_QUESTIONS.claimed,CHILD_CARE_QUESTIONS.situation] : []),
+        CHILD_CARE_QUESTIONS.program].flatMap(text=>text.split('\n').map(line=>p(line))))];
     if (path==='childCare.exceptions') return [...(care?.incomes ?? []).map(text=>p(text,'notice')),p('Choose No only if the other person has no claim and you have no qualifying weeks or months.'),
       question(path,c.prompt!,v[path])];
     if (path==='partner.netIncome') return [div('',field(path,c.label!,v[path]),details('What to include',p(c.prompt!)),

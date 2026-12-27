@@ -87,6 +87,7 @@ export const dependencies: Record<string, readonly string[]> = {
     'dependentChildren.*.claim','dependentChildren.claimant'],
   'canadaWorkersBenefit.advancedBasic':nothing,'canadaWorkersBenefit.advancedDisability':nothing,
   'canadaWorkersBenefit.partner.advancedBasic':nothing,
+  'canadaWorkersBenefit.reportsBoth':[...workerClaim,'canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.advancedBasic'],
   'canadaWorkersBenefit.confirm':[...workers,'canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.advancedDisability','canadaWorkersBenefit.partner.advancedBasic'],
   'partner.nickname':nothing,'partner.netIncome':nothing,'partner.rdspIncome':nothing,'partner.rdspRepayment':nothing,
   'partner.confirm':[...relationship,'partner.rdspIncome','partner.rdspRepayment','partner.hasRdsp'],
