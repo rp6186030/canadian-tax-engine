@@ -1,4 +1,4 @@
-import { scopeSources } from './scope-dependencies';
+import { occupationalYear, scopeSources } from './scope-dependencies';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
 import { turningSeventyOne } from '../../engine/input/sections/seniors';
 import { ids, pageFor, type Page } from './answers';
@@ -60,6 +60,13 @@ export function beforeEdit(s:Employee) {
   return {year:s.draft.values.birthYear, active:applicableChecks(s.draft,s.chosen)};
 }
 
+// An incomplete year cannot reach Review. Compare the next complete edit
+// with the last valid year, even when the person deletes all four digits.
+// After reloading an incomplete year there is no trusted baseline, so the
+// completed correction reopens all year-dependent answers.
+const editingYear = new WeakMap<Employee, ReturnType<typeof beforeEdit>>();
+const validYear = (year?: string) => /^[1-9]\d{3}$/.test(year ?? '') && Number(year) <= 2025;
+
 const matches = (pattern: string, value: string) => {
   if (pattern === value) return true;
   if (!pattern.includes('*')) return false;
@@ -71,8 +78,17 @@ const matches = (pattern: string, value: string) => {
 };
 export function invalidateAnswers(s: Employee, change: string, replace = false, before?: ReturnType<typeof beforeEdit>) {
   const d = s.draft;
-  const after = before && applicableChecks(d,s.chosen);
   const cleared = new Set<string>();
+  if (change === 'birthYear' && before) {
+    if (!validYear(d.values.birthYear)) {
+      if (validYear(before.year)) editingYear.set(s,before);
+      return cleared;
+    }
+    before = editingYear.get(s) ?? before;
+    editingYear.delete(s);
+    if (before.year === d.values.birthYear) return cleared;
+  }
+  const after = before && applicableChecks(d,s.chosen);
   function clear(path: string, page: Page) {
     cleared.add(path);
     delete d.values[path];
@@ -94,8 +110,8 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       if (!visibilityChanged) {
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;
         if (!sources.some(src => matches(src.includes('#') ? src.replace('#',String(i)) : src,change))) continue;
-        if (change === 'birthYear' && before?.year && /^\d{4}$/.test(before.year) && /^\d{4}$/.test(d.values.birthYear ?? '')) {
-          const boundary = id === 'partnerPlanContributions' ? turningSeventyOne :
+        if (change === 'birthYear' && before && validYear(before.year)) {
+          const boundary = id === 'tuitionEligibilityUncertain' ? occupationalYear : id === 'partnerPlanContributions' ? turningSeventyOne :
             ['minorT5Dividends','interestFromPrivateDebtor','familyTransferInterest','capitalGainsSplitIncome','splitIncome'].includes(id) ? 2025-ADULT_AGE : undefined;
           // Turning 71 also changes early-next-year contributions.
           if (boundary) {

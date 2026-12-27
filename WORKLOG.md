@@ -2529,3 +2529,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Separated the 95 scope answers from their display triggers. Added the reason for each row to REPORT.md and independent expected edits, including age changes, combined topics and unrelated withholding. Version 5 accepts shipped version 4 drafts and refuses claim drafts from the unreleased build.
 - Tested two real Chrome drafts from 98924dc8 and 434fa642 using invented entries, npm test (6,707), build and Chrome (29 settlements and one stop), and caught 63 of 63 isolated mistakes.
 - Family entries will use the same rules in C1.
+
+### 2026-12-26 19:24 CST - #264 - Codex - batch B third review
+- Used the engine's T5 interest list for both linked-note checks. Added T3 cost and foreign tax shares, T5 foreign tax, option shares and T4 boxes 69 and 88 to the applicable checks. Compared completed birth years across the age boundaries and put the occupational fee reminder before the tuition confirmation.
+- A combined stop-box test exceeded five seconds under load. Split its 22 cases by box and reran 6,730 tests, three type checks, the offline build and Chrome including digit-by-digit changes across age 16. All 67 isolated mistakes were caught.
+- Future dependencies are noted beside the table. Partner and child rows follow on the family branch.

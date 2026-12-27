@@ -72,11 +72,11 @@ const expected: Record<string,string[]> = {
   dividendType:['t5Slips.1.box24'],
   familyDividendTransfers:['t3Slips.0.box49','t5Slips.0.joint'],
   relatedBusinessDividends:['t5Slips.0.box10'],
-  sharedDividends:['t5Slips.0.joint','t3Slips.0.box18'],
+  sharedDividends:['t3Slips.0.box42','t3Slips.0.box34','t5Slips.0.box16','t4Slips.1.box86','t5Slips.1.box30','t5Slips.0.joint','t3Slips.0.box18'],
   minorT5Dividends:['birthYear','t5Slips.0.box13','t5Slips.1.box14','t5Slips.count','t5Slips.selected'],
-  otherInvestmentIncome:['t3Slips.0.box26','t5Slips.0.box13'],
-  interestFromPrivateDebtor:['birthYear','t5Slips.0.box13','t5Slips.1.box14'],
-  familyTransferInterest:['birthYear','t5Slips.0.box13','t5Slips.1.joint'],
+  otherInvestmentIncome:['t5Slips.1.box30','t3Slips.0.box26','t5Slips.0.box13'],
+  interestFromPrivateDebtor:['t5Slips.1.box30','birthYear','t5Slips.0.box13','t5Slips.1.box14'],
+  familyTransferInterest:['t5Slips.1.box30','birthYear','t5Slips.0.box13','t5Slips.1.joint'],
   limitedPartnership:['t5013Slips.count'],
   rdspIncome:['t4aSlips.0.box131'],
   rentalExceptions:['rentalIncome.grossRents'],
@@ -86,7 +86,7 @@ const expected: Record<string,string[]> = {
   rrspWithdrawals:['t4rspSlips.0.box22'],
   scholarships:['tuition.disabilityOrImpairment','t4aSlips.0.box105'],
   otherIncome:['t4Slips.0.box66','t3Slips.0.box26'],
-  indianActExemptIncome:['t4Slips.0.box71'],
+  indianActExemptIncome:['t4Slips.0.box69','t4Slips.0.box71','t4Slips.1.box88'],
   rrspContributionsBeforeWithdrawal:['rrsp.contributionsJan1ToMar2of2026'],
   hbpOrLlpActivity:['rrspRepayments.hbpDesignated'],
   hbpLlpRepaymentDetails:['rrspRepayments.llpRequired'],
@@ -112,7 +112,7 @@ const expected: Record<string,string[]> = {
   tuitionTransferredToYou:['otherDependants.count'],
   medicalExpensesForOthers:['medicalExpenses.expenses','medicalExpenses.forOthers'],
   donations:['t4Slips.1.box46','t4Slips.count','donations.charities'],
-  splitIncome:['t5Slips.0.box24'],
+  splitIncome:['t5Slips.1.box30','t5Slips.0.box24'],
   splitIncomeReserve:[],
   minimumTaxExceptions:['t4Slips.0.box46','t4Slips.count','donations.ecologicalAndCultural'],
   foreignIncomeTax:['t3Slips.0.box25','t5Slips.1.foreignCountry'],
@@ -129,7 +129,7 @@ const expected: Record<string,string[]> = {
   skGraduateRetention:[],
   saskatchewanCredits:[],
   livedOutsideSaskatchewanAtEndOf2024:[],
-  tuitionEligibilityUncertain:['tuition.foreignFees','tuition.canadianFees'],
+  tuitionEligibilityUncertain:['birthYear','tuition.foreignFees','tuition.canadianFees'],
   foreignPropertyReporting:[],
   cppPensionStarted:['t4Slips.0.box14','t4aP.box14'],
   cppDisabilityPension:['t4Slips.1.box14','t4aP.box16'],
@@ -147,7 +147,7 @@ const expected: Record<string,string[]> = {
   partnerSocialAssistance:['t5007Slips.0.box11'],
   partnerPlanContributions:['birthYear','rrsp.contributionsMar4ToDec31of2025','maritalStatus'],
   spousalPlanIncome:['t4rspSlips.0.box24'],
-  partnerInvestments:['t5Slips.0.box13'],
+  partnerInvestments:['t5Slips.1.box30','t5Slips.0.box13'],
   partnerReceipts:['t4Slips.0.box46','donations.charities'],
   childInfirmity:['dependentChildren.0.claim'],
   childSupportPayable:['dependentChildren.0.claim'],
@@ -214,4 +214,65 @@ test('age boundaries, vanishing questions and precise medical, investment and tu
   expect(d.values['tuition.confirm']).toBeUndefined();
   invalidateAnswers(s,'residentOfSaskatchewanAllYear');
   expect(d.values['tuition.claimTraining']).toBeUndefined();
+});
+
+test('a final age edit keeps same-band answers and reopens only crossed boundaries', () => {
+  const s = fresh();
+  s.chosen = ['t5Slips','tuition','rrsp'];
+  const v = s.draft.values;
+  const fee = 'questions.tuitionEligibilityUncertain';
+  const family = 'questions.familyTransferInterest';
+  const privateDebt = 'questions.interestFromPrivateDebtor';
+  const set = (text:string) => {
+    const before = beforeEdit(s);
+    v.birthYear = text;
+    invalidateAnswers(s,'birthYear',false,before);
+  };
+  Object.assign(v,{birthYear:'2008',[fee]:'false',[family]:'false',[privateDebt]:'false',
+    'tuition.canadianFees':'4500','tuition.confirm':'checked'});
+  for (const partial of ['','2','20','200','2035']) {
+    set(partial);
+    expect(v[fee]).toBe('false');
+    expect(v[family]).toBe('false');
+    expect(v['tuition.confirm']).toBe('checked');
+  }
+  set('2009');
+  expect(v[fee]).toBe('false');
+  expect(v[privateDebt]).toBe('false');
+  v['tuition.confirm']='reviewed';
+  s.draft.finished.scope = 'done';
+  for (const partial of ['','2','20','201','2010']) set(partial);
+  expect(v[fee]).toBeUndefined();
+  expect(v['tuition.confirm']).toBeUndefined();
+  expect(v['tuition.canadianFees']).toBe('4500');
+  expect(s.draft.finished.scope).toBeUndefined();
+  expect(v[family]).toBe('false');
+  expect(v[privateDebt]).toBe('false');
+  v[fee]='false';
+  for (const partial of ['','2','20','200','2009']) set(partial);
+  expect(v[fee]).toBeUndefined();
+  expect(v[family]).toBe('false');
+  set('2007');
+  expect(v[family]).toBeUndefined();
+  expect(v[privateDebt]).toBeUndefined();
+});
+
+test('linked-note interest revisits a minor’s answers while report code and withholding edits keep them', () => {
+  const s = fresh();
+  s.chosen = ['t5Slips','t4Slips'];
+  const v = s.draft.values;
+  v.birthYear = '2010';
+  v['t5Slips.0.box13'] = '16000';
+  const affected = ['familyTransferInterest','interestFromPrivateDebtor','sharedDividends','otherInvestmentIncome','splitIncome'];
+  for (const k of [...affected,'minorT5Dividends','foreignPropertyReporting']) v['questions.'+k] = 'false';
+  for (const path of ['t5Slips.0.box21','t4Slips.0.box22','first']) {
+    invalidateAnswers(s,path,false,beforeEdit(s));
+    for (const k of affected) expect(v['questions.'+k]).toBe('false');
+  }
+  const previous = beforeEdit(s);
+  v['t5Slips.0.box30']='5000';
+  invalidateAnswers(s,'t5Slips.0.box30',false,previous);
+  for (const k of affected) expect(v['questions.'+k]).toBeUndefined();
+  expect(v['questions.minorT5Dividends']).toBe('false');
+  expect(v['questions.foreignPropertyReporting']).toBe('false');
 });

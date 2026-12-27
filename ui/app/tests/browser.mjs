@@ -342,6 +342,38 @@ async function run(file, width, stop = false) {
       await go('skip-benefits');
       await next();
     }
+    if (file === 'no-t4/05-interest-tuition') {
+      const editYear = async year => {
+        await go('edit:about');
+        await field('birthYear').fill('');
+        for (const digit of year) await page.type(digit);
+        await next();
+      };
+      await go('back');
+      await editYear('1991');
+      await go('edit:scope');
+      for (let step=0; !await field('questions.tuitionEligibilityUncertain').count();step++) {
+        assert.ok(step<24);
+        await next();
+      }
+      assert.ok(await page.locator('[name="questions.tuitionEligibilityUncertain"][value=false]').isChecked());
+      while (await page.locator('.scope-group').count()) await next();
+      await editYear('2010');
+      await go('edit:tuition');
+      assert.equal(await field('tuition.canadianFees').inputValue(),input.tuition.canadianFees);
+      assert.equal(await field('tuition.confirm').isChecked(),false);
+      assert.match(await page.locator('main').innerText(),/If you were under 16 at the end of 2025, leave out fees that qualify only under the occupational-skills rules\./);
+      await go('skip');
+      await go('edit:scope');
+      for (let step=0; !await field('questions.tuitionEligibilityUncertain').count();step++) {
+        assert.ok(step<24);
+        for (const answer of await page.locator('.scope-group input[value=false]').all())
+          if (!await answer.isChecked()) await activate(answer);
+        await next();
+      }
+      assert.equal(await page.locator('[name="questions.tuitionEligibilityUncertain"]:checked').count(),0);
+      return console.log(file,width,heading,outcome,shared,'shared lines, digit-by-digit tuition check');
+    }
     if (file === 'app-claims/02-t5-turning-nineteen') {
       await go('back');
       await go('edit:about');

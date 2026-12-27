@@ -238,7 +238,7 @@ export function claimPage(s: Employee, id: Claim) {
           hint.textContent = '';
         };
       }
-      return [div('notice',hint,confirm)];
+      return [div('notice',c.warning && p(c.warning),hint,confirm)];
     }
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
       c.prompt && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
