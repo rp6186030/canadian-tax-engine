@@ -8,7 +8,10 @@ import { deferPurchaseCredit, readLease, readVehicleCca, vehicleStatements, type
 const shared = ['fuel', 'insurance', 'licence', 'maintenance', 'electricity', 'other'] as const;
 const amounts = [...shared, 'parking', 'supplementaryInsurance'] as const;
 const vehicles = ['passengerAfter2023', 'passenger2001To2023', 'notPassenger'] as const;
-type Interest = { readonly amount: Cents; readonly days: number; readonly vehicle: typeof vehicles[number] };
+type Interest = { readonly amount: Cents } & (
+  | { readonly vehicle: 'notPassenger'; readonly days?: number }
+  | { readonly vehicle: Exclude<typeof vehicles[number], 'notPassenger'>; readonly days: number }
+);
 export type VehicleCost = typeof amounts[number];
 export type BusinessVehicle = Readonly<Record<VehicleCost, Cents>> & {
   readonly businessKm: number;
@@ -19,12 +22,16 @@ export type BusinessVehicle = Readonly<Record<VehicleCost, Cents>> & {
   readonly meetsConditions: boolean;
 };
 
-function readInterest(reader: Reader, raw: unknown, path: string, otherYear: boolean) {
+function readInterest(reader: Reader, raw: unknown, path: string, otherYear: boolean): Interest | null | undefined {
   if (raw === null) return null;
   const obj = reader.object(raw, path, ['amount', 'days', 'vehicle']);
   if (!obj) return undefined;
   const amount = reader.requiredMoney(obj, 'amount', path);
   const vehicle = reader.choice(obj, 'vehicle', path, vehicles);
+  // T4002 p54. Only passenger vehicles use Chart B. Keep validating days in older files.
+  if (vehicle === 'notPassenger' && reader.get(obj, 'days') == null) {
+    return amount === undefined ? undefined : amount ? { amount, vehicle } : null;
+  }
   const max = otherYear ? Number.MAX_SAFE_INTEGER : Number(federal.values.businessVehicleYearDays.multiplier);
   const days = reader.integer(obj, 'days', amount ? 1 : 0, max,
     'Enter whole days in the fiscal period. Include at least one day if you entered interest.', path);
@@ -67,7 +74,7 @@ export const businessVehicle: Section<BusinessVehicle | null> = {
       if (cca.passenger !== (interest.vehicle !== 'notPassenger') || (cca.cost && interest.vehicle === 'passenger2001To2023')) {
         return reader.fail(join(path, 'interest.vehicle'), 'Check that the vehicle type and purchase year agree with the depreciation claim.');
       }
-      if (cca.passenger && interest.days > cca.days) return reader.fail(join(path, 'interest.days'), 'Interest days cannot exceed the business year.');
+      if (interest.vehicle !== 'notPassenger' && interest.days > cca.days) return reader.fail(join(path, 'interest.days'), 'Interest days cannot exceed the business year.');
     }
     if (!interest && !lease && !amounts.some(k => values[k]) && (!cca || (!meetsConditions && cca.claim === ZERO))) return null;
     if (!totalKm && (cca || lease || interest || shared.some(k => values[k]))) {

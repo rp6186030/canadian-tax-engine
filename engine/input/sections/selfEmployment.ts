@@ -47,6 +47,8 @@ export type Business = {
   readonly kind: 'business' | 'professional' | 'commission';
   readonly sales: Cents;
   readonly t4aReportedEarlier?: Cents;
+  readonly commissionSplit?: { readonly gross: Cents; readonly net: Cents; readonly reportedEarlier?: Cents };
+  readonly courierDays?: number;
   readonly commissionMethod?: 'cash' | 'accrual';
   readonly otherIncome: Cents;
   readonly goodsSold: Amounts<typeof goodsKeys[number]> | null;
@@ -56,6 +58,8 @@ export type Business = {
 };
 
 export type BusinessSlips = readonly { readonly box020?: Cents | null; readonly box048?: Cents | null }[];
+export const commissionSplitQuestion = 'Did this same business earn both commissions and other business income? Enter the gross commissions included in line 8000 and the net commission profit or loss from your books after deductible costs. Use a minus sign for a loss.';
+export const courierDaysQuestion = 'On how many normal eight-hour days did you need extra food or drinks as a self-employed foot or bicycle courier or rickshaw driver? Count each day once. Leave this blank if you are not claiming the daily amount.';
 export const commissionMethodQuestion = 'Do you count commissions when you receive them (cash) or when you earn them (accrual)?';
 export function t4aReportedEarlierQuestion(commission: boolean) {
   const fees = commission ? 'commissions in box 020' : 'fees in box 048';
@@ -76,6 +80,7 @@ export function lateT4aConditionsQuestion(input: TaxInput) {
   const { selfEmployment, farming } = lateT4a;
   if (selfEmployment && farming) return null;
   const commission = selfEmployment?.kind === 'commission';
+  if (selfEmployment?.commissionSplit) return null;
   if (t4aSlips.some(s => commission ? s.box048 : s.box020)) return null;
   const earlier = farming && 'method' in farming ? farming.t4aReportedEarlier : selfEmployment?.t4aReportedEarlier;
   if (!earlier || BigInt(earlier) !== slipTotal(t4aSlips, commission ? 'box020' : 'box048')) return null;
@@ -97,18 +102,23 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
     'I included all regular sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments. I left out sales of equipment used in the business.',
   ];
   if (entry.kind === 'professional') statements.push('I accounted for work in progress under Guide T4002, Chapter 2.');
+  if (entry.commissionSplit) statements.push(
+    'The commissions and other business income belong to this one business. I used the accrual method for both.',
+    'My books show how I split deductible costs, including shared expenses and any allowed home costs. I counted each cost once.',
+    'I included all commissions earned in 2025 before GST/HST, even if unpaid. I left out commissions reported earlier.',
+  );
   if (slips.some(s => s.box020)) {
     statements.push('My T4A box 020 commissions were for this business.');
-    if (entry.commissionMethod !== 'accrual') statements.push('If I count income when received, I included all commissions received in 2025 in sales before GST/HST.');
-    if (entry.commissionMethod !== 'cash') statements.push('If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.');
+    if (!entry.commissionSplit && entry.commissionMethod !== 'accrual') statements.push('If I count income when received, I included all commissions received in 2025 in sales before GST/HST.');
+    if (!entry.commissionSplit && entry.commissionMethod !== 'cash') statements.push('If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.');
   }
   if (slips.some(s => s.box048)) statements.push('My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.');
-  if (entry.t4aReportedEarlier) statements.push(earlierConfirmation);
+  if (entry.t4aReportedEarlier || entry.commissionSplit?.reportedEarlier) statements.push(earlierConfirmation);
   if (entry.otherIncome) statements.push('I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.');
   const goods = entry.goodsSold;
   const home = entry.homeOffice;
   const costs = costKeys.filter(key => entry.expenses[key]);
-  if ((goods && Object.values(goods).some(Boolean)) || costs.length || home) statements.push(
+  if ((goods && Object.values(goods).some(Boolean)) || costs.length || entry.courierDays || home) statements.push(
     'I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.',
     'I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.',
     'I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.',
@@ -124,6 +134,10 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
   if (goods?.subcontracts) statements.push('Subcontracts cover outside help with the goods I sell.');
   if (goods?.otherCosts) statements.push('Other costs relate directly to the goods I sell.');
   statements.push(...costs.flatMap(key => expenseChecks[key]));
+  if (entry.courierDays) statements.push(
+    'I was a self-employed foot or bicycle courier or rickshaw driver. My log shows the dates and hours I worked.',
+    'I counted only normal eight-hour days when the work required extra food or drinks. I claimed only the daily amount for them and left them out of ordinary meals and all other expenses.',
+  );
   // T4002 chapters 2–3. Ask once for lines 8340 and 9060 together.
   if (goods?.directWages || entry.expenses.salaries) statements.push(
     'I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.',
@@ -185,17 +199,34 @@ export function businessDeadlines(field: string) {
   };
 }
 
+function readSplit(reader: Reader, raw: unknown, path: string): Business['commissionSplit'] | null {
+  if (raw == null) return null;
+  const obj = reader.object(raw, path, ['gross', 'net', 'reportedEarlier']);
+  if (!obj) return undefined;
+  const gross = reader.requiredMoney(obj, 'gross', path);
+  const net = reader.requiredMoney(obj, 'net', path, true);
+  const reportedEarlier = reader.optionalMoney(obj, 'reportedEarlier', path);
+  if (gross === undefined || net === undefined || reportedEarlier === undefined) return undefined;
+  if (net > gross) return reader.fail(join(path, 'net'), 'Net commissions cannot exceed gross commissions.');
+  return gross || net || reportedEarlier ? { gross, net, ...reportedEarlier && { reportedEarlier } } : null;
+}
+
 export const selfEmployment: Section<Business | null> = {
   none: null,
   read(reader, raw, path, otherYear) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['kind', 'sales', 't4aReportedEarlier', 'commissionMethod', 'otherIncome', 'goodsSold', 'expenses', 'homeOffice', 'meetsConditions']);
+    const obj = reader.object(raw, path, ['kind', 'sales', 't4aReportedEarlier', 'commissionMethod', 'commissionSplit', 'courierDays', 'otherIncome', 'goodsSold', 'expenses', 'homeOffice', 'meetsConditions']);
     if (!obj) return undefined;
     const kind = reader.choice(obj, 'kind', path, ['business', 'professional', 'commission']);
     const sales = reader.requiredMoney(obj, 'sales', path);
     const t4aReportedEarlier = reader.optionalMoney(obj, 't4aReportedEarlier', path);
     const commissionMethod = reader.get(obj, 'commissionMethod') == null ? null
       : reader.choice(obj, 'commissionMethod', path, ['cash', 'accrual']);
+    const commissionSplit = readSplit(reader, reader.get(obj, 'commissionSplit'), join(path, 'commissionSplit'));
+    const courierDays = reader.get(obj, 'courierDays') == null ? 0 : reader.integer(obj, 'courierDays', 0,
+      otherYear ? Number.MAX_SAFE_INTEGER : Number(federal.values.businessCcaYearDays.multiplier),
+      'Count whole eligible days once each, up to the number of days in the year.', path);
+    if (commissionSplit === undefined || courierDays === undefined) return undefined;
     const otherIncome = reader.requiredMoney(obj, 'otherIncome', path);
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
     const expenses = amounts(reader, reader.get(obj, 'expenses'), join(path, 'expenses'), costKeys);
@@ -205,6 +236,10 @@ export const selfEmployment: Section<Business | null> = {
     const homeOffice = readHome(reader, home, path, otherYear);
     if (!kind || sales === undefined || t4aReportedEarlier === undefined || commissionMethod === undefined || otherIncome === undefined || meetsConditions === undefined ||
         !expenses || goodsSold === undefined || homeOffice === undefined) return undefined;
+    if (!otherYear && commissionSplit) {
+      if (kind !== 'business') return reader.fail(join(path, 'commissionSplit'), 'Use the split only for one business with commissions and other business income. Professional income needs its own form.');
+      if (commissionSplit.gross > sales) return reader.fail(join(path, 'commissionSplit.gross'), 'Gross commissions cannot exceed the sales on line 8000.');
+    }
     if (goodsSold && kind !== 'business') return reader.fail(join(path, 'goodsSold'), 'Use Part 3D only for business income. Otherwise leave goods sold blank.');
     if (!otherYear && commissionMethod && kind !== 'commission') return reader.fail(join(path, 'commissionMethod'), 'Use the commission method only for a commission business.');
     if (!otherYear && t4aReportedEarlier && kind === 'commission' && !commissionMethod) {
@@ -212,11 +247,16 @@ export const selfEmployment: Section<Business | null> = {
     }
     if (!otherYear && t4aReportedEarlier && commissionMethod === 'cash') return reader.fail(join(path, 't4aReportedEarlier'), cashMethodMessage);
     return { kind, sales, otherIncome, goodsSold, expenses, homeOffice, meetsConditions,
+      ...commissionSplit && { commissionSplit }, ...courierDays && { courierDays },
       ...t4aReportedEarlier && { t4aReportedEarlier }, ...commissionMethod && { commissionMethod } };
   },
   reasons: (entry, path) => entry && !entry.meetsConditions ? [reasonAt(join(path, 'meetsConditions'), {
     code: 'BUSINESS_CONDITIONS', cra: 'Form T2125 and Guide T4002',
-    message: 'Check the income, any T4A slips and the expense rules that apply to you. BrightTax only handles meals subject to the ordinary limit.',
+    message: entry.commissionSplit || entry.courierDays
+      ? [entry.commissionSplit && 'Check the gross commissions and the commission profit or loss in your books. If you cannot split the costs, ask the CRA how to report the two amounts.',
+        entry.courierDays && 'Check your work log. BrightTax covers only the flat amount for normal eight-hour days. Ask the CRA about other shifts or higher costs.',
+        'Check the income and expense rules for this business.'].filter(Boolean).join(' ')
+      : 'Check the income, any T4A slips and the expense rules that apply to you. BrightTax only handles meals subject to the ordinary limit.',
   })] : [],
   warnings: (entry, field) => entry ? [businessDeadlines(field)] : [],
   feeds: () => [],
@@ -230,7 +270,7 @@ export function businessEntry(reader: Reader, { selfEmployment: entry, businessV
   }
   if (businessCca && !entry && !farming) reader.fail('businessCca', 'Enter your business details before claiming equipment depreciation.');
   if (businessVehicle && !entry && !farming) reader.fail('businessVehicle', 'Enter your business details before claiming vehicle costs.');
-  if (!entry || (!farming && (businessVehicle || businessCca)) || entry.sales || entry.otherIncome || entry.homeOffice) return entry;
+  if (!entry || (!farming && (businessVehicle || businessCca)) || entry.sales || entry.courierDays || entry.commissionSplit?.net || entry.otherIncome || entry.homeOffice) return entry;
   return Object.values(entry.expenses).some(Boolean) || Object.values(entry.goodsSold ?? {}).some(Boolean) ? entry : null;
 }
 
@@ -289,6 +329,17 @@ export function businessSlipReasons({ selfEmployment: entry, farming, t4aSlips }
     }
     const commission = box === 'box020';
     const name = commission ? '020' : '048';
+    if (entry?.commissionSplit) {
+      const split = entry.commissionSplit;
+      const earlier = commission ? split.reportedEarlier : entry.t4aReportedEarlier;
+      const sales = commission ? split.gross : entry.sales - split.gross;
+      if (total - BigInt(earlier ?? ZERO) > BigInt(sales)) reasons.push(reasonAt('t4aSlips', {
+        code: 'T4A_' + name + '_SALES', cra: 'T4A box ' + name + ' and T2125 line 8000',
+        message: 'Check box ' + name + ' against ' + (commission ? 'gross commissions' : 'sales excluding commissions') +
+          ' on line 8000. Leave out amounts already reported in an earlier year.',
+      }));
+      continue;
+    }
     const matches = entry && (entry.kind === 'commission') === commission;
     if (!matches || total - BigInt(entry.t4aReportedEarlier ?? ZERO) > BigInt(entry.sales)) {
       const lead = matches ? 'Check your T4A slips and sales on line 8000 before GST/HST.'

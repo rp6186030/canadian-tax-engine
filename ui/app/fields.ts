@@ -368,6 +368,8 @@ const sections = {
       ...boxes('money', 'carriedForward electricity heat insurance maintenance mortgageInterest other personalPart'),
       ...boxes('money', 'propertyTaxes'),
     },
+    commissionSplit: { ...boxes('money', 'gross net reportedEarlier') },
+    courierDays: 'number',
     ...boxes('string', 'kind commissionMethod'),
     ...boxes('money', 'sales t4aReportedEarlier otherIncome'),
     meetsConditions: 'boolean',

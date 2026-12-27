@@ -2871,3 +2871,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined #285 and the box 21 entry with main 97d8d436 and checked the join.
 - Tested: All 7,005 tests, type checks, app build and Chrome suite pass. Random check with seed 777675: no different amounts. One return is refused by both sides for different reasons. It has a partnership profit of $3,500.01 and no pensionable pay, which is inside the approved five-cent exception.
 - Left or unclear: The random check does not yet count that exception when its own calculation also refuses the return. Round 46 should add this.
+
+### 2026-12-26 22:54 CST - #292 - Codex GPT-6.3 Astra - builder (unfinished)
+- Did: Checked T4002 pages 27, 41 and 54 and the forms. Started Step A on main a59fdd8f. Added the daily food amount to federal data, registered the fields in ui/app/fields.ts, drafted the commission split and courier day entries and allowed missing interest days for non-passenger vehicles.
+- Tested: No tests, type checks, main comparison, build or browser checks ran before the stop request. No pass or failure results.
+- Left or unclear: Do not use this checkpoint for estimates. The new entries can pass validation before the tax calculations use them. Stopped at businessSlipReasons in engine/input/sections/selfEmployment.ts. Next finish the box 020 earlier-year check in checkT4aTotals and the closed-business handling. Then finish T2125 line 8523, allocation of 8299 and 9946, T1A and the comparison of earned-income claims when the two shares have opposite signs. Add tests and docs, compare legacy returns against main and run all queued checks. Step B waits for Step A to merge.
