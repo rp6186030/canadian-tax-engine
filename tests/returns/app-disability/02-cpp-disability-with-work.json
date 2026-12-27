@@ -1,5 +1,5 @@
 {
-  "description": "A 62-year-old employee received CPP disability benefits all year. The engine stops for wages alongside a CPP disability pension. Listed amounts are independent paper workings only.",
+  "description": "A 62-year-old employee has a CPP disability pension and a blank box 21. The T4 has zero pensionable earnings and CPP deductions.",
   "input": {
     "birthYear": 1963,
     "birthMonth": 2,
@@ -41,41 +41,6 @@
   "lines": [
     {
       "form": "S8",
-      "line": "A",
-      "working": "Count months when CPP applied.",
-      "part": "Part 2",
-      "count": 0
-    },
-    {
-      "form": "S8",
-      "line": "B",
-      "working": "Maximum pensionable earnings for the applicable period.",
-      "part": "Part 2",
-      "amount": "0.00"
-    },
-    {
-      "form": "S8",
-      "line": "C",
-      "working": "Maximum earnings subject to CPP2.",
-      "part": "Part 2",
-      "amount": "0.00"
-    },
-    {
-      "form": "S8",
-      "line": "D",
-      "working": "Additional maximum pensionable earnings.",
-      "part": "Part 2",
-      "amount": "0.00"
-    },
-    {
-      "form": "S8",
-      "line": "E",
-      "working": "Basic exemption.",
-      "part": "Part 2",
-      "amount": "0.00"
-    },
-    {
-      "form": "S8",
       "line": "1",
       "working": "T4 box 26.",
       "part": "Part 3",
@@ -84,14 +49,14 @@
     {
       "form": "S8",
       "line": "2",
-      "working": "Lesser of row 1 and Part 2 D.",
+      "working": "Box 26 is zero, so the lesser amount is zero for any maximum from Part 2.",
       "part": "Part 3",
       "amount": "0.00"
     },
     {
       "form": "S8",
       "line": "3",
-      "working": "Part 2 B.",
+      "working": "No month-dependent maximum is needed because there are no pensionable earnings.",
       "part": "Part 3",
       "amount": "0.00"
     },
@@ -112,7 +77,7 @@
     {
       "form": "S8",
       "line": "6",
-      "working": "Part 2 E.",
+      "working": "No month-dependent exemption is needed because no pensionable earnings remain.",
       "part": "Part 3",
       "amount": "0.00"
     },
@@ -241,6 +206,55 @@
       "working": "Add rows 20 and 23.",
       "part": "Part 3",
       "amount": "0.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "30",
+      "amount": "0.00",
+      "working": "No actual or required contributions at any month count."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "36",
+      "amount": "0.00",
+      "working": "No actual or required contributions at any month count."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "37",
+      "amount": "0.00",
+      "working": "No actual or required contributions at any month count."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "43",
+      "amount": "0.00",
+      "working": "No actual or required contributions at any month count."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "44",
+      "amount": "0.00",
+      "working": "No actual or required contributions at any month count."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "47",
+      "amount": "0.00",
+      "working": "No actual or required contributions at any month count."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "48",
+      "amount": "0.00",
+      "working": "No actual or required contributions at any month count."
     },
     {
       "form": "T2204",
@@ -1105,6 +1119,5 @@
       "working": "Settlement according to the sign of row 167.",
       "amount": "1705.81"
     }
-  ],
-  "expect": "CPP_QPP_DISABILITY"
+  ]
 }

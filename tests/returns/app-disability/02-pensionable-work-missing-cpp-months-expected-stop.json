@@ -1,0 +1,43 @@
+{
+  "description": "Pensionable wages were paid while the employee worked before starting the CPP disability pension. A blank T4A(P) box 21 leaves the Schedule 8 amount unresolved.",
+  "input": {
+    "birthYear": 1963,
+    "birthMonth": 2,
+    "maritalStatus": "single",
+    "statusChangedIn2025": false,
+    "rrsp": null,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "9062.56",
+        "box24": "9062.56",
+        "box26": "9062.56",
+        "box16": "435.10",
+        "box16A": "0.00",
+        "box18": "148.72",
+        "box22": "0.00"
+      }
+    ],
+    "t4aP": {
+      "box14": null,
+      "box15": null,
+      "box16": "13621.68",
+      "box18": null,
+      "box19": null,
+      "box20": "13621.68",
+      "box22": "302.91"
+    },
+    "disabilityAmount": {
+      "meetsConditions": true
+    },
+    "canadaWorkersBenefit": {
+      "claimBasic": true,
+      "claimDisabilitySupplement": true,
+      "meetsConditions": true,
+      "advancedBasic": "712.38",
+      "advancedDisability": "360.72"
+    }
+  },
+  "lines": [],
+  "expect": "CPP_QPP_DISABILITY"
+}

@@ -8,7 +8,8 @@ Saskatchewan.
 | Fixture | Key amounts | 2025 outcome |
 | --- | --- | --- |
 | 01 Employee, work supports and medical expenses | T1 21500 $3,277.59, T1 33200 $1,880.18, T1 45200 $1,018.02 | $3,818.99 refund |
-| 02 Employee and CPP disability pension | T1 11400 and 11410 $13,621.68, T1 45300 $2,476.00, T1 41500 $1,073.10 | Expected `CPP_QPP_DISABILITY` stop. Paper refund $1,705.81 |
+| 02 Employee and CPP disability pension | T1 11400 and 11410 $13,621.68, T1 45300 $2,476.00, T1 41500 $1,073.10 | $1,705.81 refund |
+| 02 Employee with pensionable pay and blank T4A(P) box 21 | Schedule 8 Part 2(b) needs the excluded months | Expected `CPP_QPP_DISABILITY` stop |
 | 02 Companion, employee without CPP disability pension | T1 45300 $2,476.00, T1 41500 $1,073.10 | $1,403.16 refund |
 | 03 Single parent, daycare and RDSP repayment | T1 21400 $7,081.39, 21500 $3,744.83, 23200 $1,884.62, 45200 $1,350.70 | $6,231.56 refund |
 
@@ -38,12 +39,16 @@ $271.42, leaving $1,018.02.
 The filer is 62 and received CPP disability all year. They reported
 their small job to Service Canada and their disability benefit
 continued. T4A(P) box 16 is included in box 20, so $13,621.68 is
-included once in total income. Schedule 8 Part 2(b) gives zero months
-of CPP contributions, consistent with zero CPP and pensionable
-earnings on the T4. The available engine entries do not let the person
-resolve the disability months when they have a job. The full fixture
-checks the stop. Its listed rows document the paper calculation, and
-the test checks the reason code.
+included once in total income. The T4 shows zero pensionable earnings and zero CPP deductions.
+Schedule 8 Part 3 gives no CPP credit, deduction or overpayment for
+any number of included months. Leave the unconfirmed count and limits
+from Part 2 out of the estimate. The tax withholding on the CPP slip
+still goes to line 43700.
+
+A second case has $9,062.56 of pensionable pay earned before disability
+and actual CPP in box 16. With T4A(P) box 21 blank, the Part 2(b)
+exclusions and the Part 3 exemption are unresolved. This case expects
+`CPP_QPP_DISABILITY`.
 
 Schedule 6 takes the $9,062.56 of wages as working income. Net income
 is $22,684.24, including CPP disability. The wages give the full
@@ -51,7 +56,7 @@ $1,633.00 basic benefit and $843.00 disability supplement. Income is
 below both reduction thresholds. RC210 boxes 10 and 11 are $712.38
 and $360.72. The $1,073.10 total is below the current-year benefit and
 carries to line 41500. With $302.91 of CPP tax withheld and $2,476.00
-of CWB, the paper refund is $1,705.81.
+of CWB, the refund is $1,705.81.
 
 The supported companion has the same wages, DTC and RC210 amounts
 with no CPP pension. It has ordinary pensionable earnings and CPP
@@ -63,7 +68,7 @@ The first comparison confirmed all amounts but exposed two entries for
 unused medical claims in the supported companion. T1 row 112 (33200)
 and SK428 row 50 (58769) total medical claims, and the companion has none.
 Those rows were left blank. The same convention is used in the full
-return's paper working. [T1, page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf#page=6) · [SK428, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf#page=2)
+return's working. [T1, page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf#page=6) · [SK428, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf#page=2)
 
 ## 03 Single parent with daycare, work supports and an RDSP repayment
 
