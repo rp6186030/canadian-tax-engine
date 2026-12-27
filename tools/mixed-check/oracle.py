@@ -4632,7 +4632,8 @@ def check_fixtures(fixture_root=None, **features):
         except Refusal as error:
             differences.append((label, "refusal", fixture.get("expect"), str(error)))
             continue
-        expected_refusal = {"MINIMUM_TAX_NEGATIVE_BASIC": "minimum tax negative basic"}.get(fixture.get("expect"))
+        expected_refusal = {"MINIMUM_TAX_NEGATIVE_BASIC": "minimum tax negative basic",
+                            "T4RIF_BOX22_CONFLICT": "RRIF box 22 at 65"}.get(fixture.get("expect"))
         if refusal != expected_refusal:
             differences.append((label, "refusal", expected_refusal, refusal))
         for line in fixture["lines"]:
