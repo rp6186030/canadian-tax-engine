@@ -2689,3 +2689,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the C2 fixes and the fields required in each route.
 - Tested: npm test, build, Chrome suite, seven RC210 cases and a claim round trip, receipt stop and recovery, support edit after reload, two projection tests.
 - Left or unclear: No C2 blockers at this commit. Review the pension join separately.
+
+### 2026-12-26 21:34 CST - #264 - Codex - hand-worked job expense and wage-loss returns
+- Did: Worked T777 and GST370 for a T2200 employee with workspace, supplies, vehicle costs and dues from payroll and a separate receipt. Worked tips and occasional earnings with one wage-loss plan and previously unused premiums. Committed the expected figures at 200dd3cc before testing.
+- Tested: Independently recalculated the vehicle and workspace allocations, GST-eligible costs, T1 lines 10100, 10130 and 10400 and both settlements. Both matched the first comparison. All 6,847 npm tests passed.
+- Left or unclear: The settlements are a $943.69 refund and $38.04 owing. No expected amounts changed.
