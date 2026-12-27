@@ -4627,13 +4627,14 @@ def check_fixtures(fixture_root=None, **features):
     for path in fixture_paths:
         fixture = json.loads(path.read_text())
         label = str(path.relative_to(fixture_root))
+        expected_refusal = {"MINIMUM_TAX_NEGATIVE_BASIC": "minimum tax negative basic",
+                            "T4RIF_BOX22_CONFLICT": "RRIF box 22 at 65"}.get(fixture.get("expect"))
         try:
             rows, refusal = calculate(fixture["input"], **features)
         except Refusal as error:
-            differences.append((label, "refusal", fixture.get("expect"), str(error)))
+            if str(error) != expected_refusal:
+                differences.append((label, "refusal", fixture.get("expect"), str(error)))
             continue
-        expected_refusal = {"MINIMUM_TAX_NEGATIVE_BASIC": "minimum tax negative basic",
-                            "T4RIF_BOX22_CONFLICT": "RRIF box 22 at 65"}.get(fixture.get("expect"))
         if refusal != expected_refusal:
             differences.append((label, "refusal", expected_refusal, refusal))
         for line in fixture["lines"]:

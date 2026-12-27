@@ -28,7 +28,7 @@
     "topic": "T4A(P) · CPP benefits — Include QPP, retirement, disability, child and death benefits, repayments and late or missing slips."
   },
   "pensionIncome": {
-    "ask": "Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.\nLeave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.\n- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).\n- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).\n- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.\n- You want to deduct past-service pension contributions on your 2025 return.\n- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.",
+    "ask": "Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.\nLeave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.\n- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).\n- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).\n- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.\n- You want to deduct past-service pension contributions on your 2025 return.\n- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37.",
     "id": "extraPlans",
     "topic": "Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts."
   },
@@ -124,7 +124,7 @@
     "topic": "Support paid or received — Include child support, arrears, refunds, third-party payments, repayments and legal or accounting fees."
   },
   "rrspWithdrawals": {
-    "ask": "Did you have any RRSP income or T4RSP slip you have not entered here? Leave out HBP and LLP repayment shortfalls entered separately. Answer yes if you are unsure.",
+    "ask": "Did you have any RRSP income or T4RSP slip you have not entered here? Leave out a T4RSP with amounts only in box 35 or 37. Leave out HBP and LLP repayment shortfalls entered separately. Answer yes if you are unsure.",
     "id": "t4rspSlips",
     "topic": "T4RSP · RRSP income — Include any RRSP income or withdrawals even without a slip."
   },
