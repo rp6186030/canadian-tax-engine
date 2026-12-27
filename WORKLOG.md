@@ -2689,3 +2689,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the C2 fixes and the fields required in each route.
 - Tested: npm test, build, Chrome suite, seven RC210 cases and a claim round trip, receipt stop and recovery, support edit after reload, two projection tests.
 - Left or unclear: No C2 blockers at this commit. Review the pension join separately.
+
+### 2026-12-26 21:45 CST - #264 - Codex - app pension splitting returns
+- Did: Worked both spouses in one election and a second receiving spouse aged 62 from the 2025 forms. Committed the expected numbers at ecb9ba34 before comparison.
+- Tested: All three fixtures agreed on the first engine run. npm test passed all 6,849 tests.
+- Left or unclear: Each fixture uses one return at a time and the two sides of the first election share the same T1032 amounts.
