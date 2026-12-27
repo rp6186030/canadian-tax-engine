@@ -2465,6 +2465,11 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: All three type checks and 6,629 tests passed, including 628 round trips and 12 comparisons of parsed inputs through production controls. Chrome matched 18 returns, stopped without an amount for Quebec employment and royalties, and checked middle removal, migration, reload and keyboard use. The local job took 17 seconds. All 43 isolated mistakes were caught in 38 seconds.
 - Left or unclear: Independent review remains. Other topics still block, including separate medical, donation, tuition, benefit and family entries. Chrome was checked at three widths. No separate screen reader audit.
 
+### 2026-12-26 18:10 CST - #264 - Codex - hand-worked app claims
+- Did: Added two Saskatchewan returns for the second app batch. The employee return combines payroll and receipt donations, medical premiums, tuition, the Canada training credit and student loan interest. The T5-only return exercises the ordinary age rule for someone turning 19. Committed the tax and benefit workings at 1e3821ca before running the engine.
+- Tested: The employee gets a $1,897.55 tax refund and $679.00 in ordinary groceries benefits. The younger filer has a nil tax balance and $222.50 in ordinary groceries benefits. A separate exact-arithmetic pass checked the dates and amounts. All 6,604 npm tests passed and the comparison required no changes to expected numbers.
+- Left or unclear: The fixtures cover the calculation and benefit results. App entry screens are outside this task.
+
 ### 2026-12-26 18:19 CST - #264 App 3 batch A review fixes - Codex
 - Did: Reopened affected Last checks, required the numbered groups on each slip, added T3 and T5 report-code safeguards and showed joint help only after Yes. Added an unticked-statement warning, exact links and one copy of each reason.
 - Tested: The three type checks and 6,630 tests passed. The parallel build and Chrome run passed the hand-worked cases and the new 390 px review routes, including the minor, amendments, cancellation and a saved tick after reload.
@@ -2514,3 +2519,42 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Updated the T4RSP and T4RIF questions to leave out boxes 35 and 37. Added optional T4A(OAS) box 23 to tax deducted on line 43700. Exported needsCppElection and let eligible CPP retirees skip election details when every T4 shows zero pensionable earnings, no CPP or CPP2 was deducted and there is no business. Schedule 8 omits the unknown months and limits.
 - Tested: All three type checks and 6,690 tests passed, along with the app build and browser checks. All 640 complete return results matched main at 98924dc8 byte for byte. Compared all 95 scope questions, their Yes outcomes and the T4RSP other amounts question. Only the three reviewed prompts and the OAS and RRIF stop messages changed. Of 2,160 additional CPP cases, only the 16 qualifying omissions changed.
 - Left or unclear: Positive T4RIF box 22 at 65 or older still stops because the CRA instructions disagree. The pension screens, independent returns, mixed check and review are separate work.
+### 2026-12-26 18:33 CST - #264 App 3 batch B - Codex GPT-6.3 Astra - builder
+- Did: Added donations, medical expenses, tuition, student loan interest and the separate groceries benefit for one person. Joined the two hand-worked returns at 0265eb55 unchanged and the batch A fixes through ece790c6. Updated the scope evidence and rebuilt ui/app/dist/BrightTax.html.
+- Tested: All three type checks and 6,652 tests passed, including 630 round trips and 24 comparisons through the production controls. Chrome matched 29 settlements and the benefit lines, checked the Quebec stop, premium shortfall, unticked statements, Skip and Unsure. The parallel job took 30 seconds. All 54 isolated mistakes were caught in 53 seconds. A fresh build matched the file byte for byte.
+- Left or unclear: Independent review remains. Partner and dependant claims, line 33199, wage-loss plan details and T3 box 48 still stop. Family and provincial benefits are outside this estimate. No separate screen reader audit.
+
+### 2026-12-26 18:53 CST - #264 - Codex - batch B review
+- Joined 98924dc8. Centralized answer dependencies, reopened the affected pages and added per-slip eligible premiums. Revised Medical, Donations, Tuition and benefit skip reasons.
+- Tested npm test (6,705), the offline build and Chrome (29 settlements and one stop), including the five review regressions, plus 59 of 59 isolated mistakes. The built file matches a fresh build.
+- Left for C1 are partner, children, partner transfers and family benefits.
+
+### 2026-12-26 19:10 CST - #264 - Codex - batch B second review
+- Separated the 95 scope answers from their display triggers. Added the reason for each row to REPORT.md and independent expected edits, including age changes, combined topics and unrelated withholding. Version 5 accepts shipped version 4 drafts and refuses claim drafts from the unreleased build.
+- Tested two real Chrome drafts from 98924dc8 and 434fa642 using invented entries, npm test (6,707), build and Chrome (29 settlements and one stop), and caught 63 of 63 isolated mistakes.
+- Family entries will use the same rules in C1.
+
+### 2026-12-26 19:24 CST - #264 - Codex - batch B third review
+- Used the engine's T5 interest list for both linked-note checks. Added T3 cost and foreign tax shares, T5 foreign tax, option shares and T4 boxes 69 and 88 to the applicable checks. Compared completed birth years across the age boundaries and put the occupational fee reminder before the tuition confirmation.
+- A combined stop-box test exceeded five seconds under load. Split its 22 cases by box and reran 6,730 tests, three type checks, the offline build and Chrome including digit-by-digit changes across age 16. All 67 isolated mistakes were caught.
+- Future dependencies are noted beside the table. Partner and child rows follow on the family branch.
+
+### 2026-12-26 18:41 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed batch B at 434fa6421481347423f1057b5b0313b8437ffeb4 against f8c788ce, including claim inputs, optional groceries and version 4 drafts.
+- Tested: npm test (6,652 passed), the app build, the repository Chrome check, eight independent tax routes, an independent groceries route, and targeted browser probes for editing, eligibility, premiums, migration and CSP.
+- Left or unclear: Fix the stale medical, donation, benefit and tuition paths and allow the eligible portion of each box 85 amount.
+
+### 2026-12-26 19:00 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the five batch B fixes and audited the dependency table and live questions.
+- Tested: 6,705 tests, the build, the repository Chrome check, two independent typed returns, real main and unreleased v4 drafts, 414 dependency changes and omitted-source mutations.
+- Left or unclear: Fix age and combined-topic dependencies, avoid unrelated resets, and prevent stale unreleased answers on upgrade.
+
+### 2026-12-26 19:17 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed Canadian pension batch P1 at 560113ff against main and the five printed 2025 slips. Requested changes to rollover screening, informational transfer stops, duplicate checks and the CPP election trigger.
+- Tested: 6,721 npm tests, the app build, repository Chrome checks, six independent typed mixtures with 698 rows, three targeted browser routes, 95 scope questions and 372 routing combinations, 390 px double-text rendering and CSP.
+- Left or unclear: The shared answer-clearing implementation is out of scope for this review. Engine and expected returns are unchanged.
+
+### 2026-12-26 19:29 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the batch B fixes and reviewed the changed dependencies against the live questions.
+- Tested: Both independent Chrome routes, age edits by keyboard, 16 focused dependency probes, npm test (6,730 passing), app build and the browser suite.
+- Left or unclear: No batch B blocker. Family, pension and later topics were outside this review.

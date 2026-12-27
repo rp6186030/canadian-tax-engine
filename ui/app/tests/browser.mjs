@@ -80,9 +80,10 @@ function controls(page, keyboard = false) {
 
 async function run(file, width, stop = false) {
   const page = await open(width);
-  const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only';
+  const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
-  const { input, lines, compare } = read(file);
+  const { input, lines, benefitLines = [], compare } = read(file);
+  const claims = ['donations','medicalExpenses','tuition','studentLoanInterest','benefits'].filter(k => input[k] != null);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
     await fit();
@@ -99,6 +100,7 @@ async function run(file, width, stop = false) {
     for (const id of topics) await activate(field('year-' + id));
     await fit();
     await next();
+    for (const id of claims) await activate(field('year-' + id));
     if (input.rrsp) await activate(field('year-rrsp'));
     await fit();
     await next();
@@ -157,6 +159,13 @@ async function run(file, width, stop = false) {
           else if (await field(at+key).evaluate(el => el?.tagName) === 'SELECT') await select(at+key, stop && key === 'box10' ? 'QC' : value);
           else await type(at + key, value);
         }
+        if (slip.box85) {
+          await radio(at + 'claim85', !!input.medicalExpenses);
+          if (input.medicalExpenses) {
+            assert.equal(await field(at+'portion85').inputValue(),'');
+            await type(at+'portion85',slip.box85);
+          }
+        }
         const check = at + (id === 't4eSlips' ? 'hasStoppingBoxes' : 'hasOtherBoxesOrCodes');
         const exceptions = await page.locator('[name="' + check + '"][value=true]').evaluate(n => {
           const field = n.closest('fieldset');
@@ -184,6 +193,65 @@ async function run(file, width, stop = false) {
       const chosen = input.rrsp.amountToDeduct != null;
       await activate(page.locator('[name=deduction][value=' + (chosen ? 'amount':'maximum') + ']'));
       for (const [key,value] of Object.entries(input.rrsp)) if (value != null) await type('rrsp.' + key, value);
+      await fit();
+      await next();
+    }
+    for (const id of claims) {
+      const data = input[id];
+      if (id === 'studentLoanInterest') await type(id,data);
+      else if (id === 'benefits') {
+        for (const prefix of ['stable','cgeb']) {
+          const boxes = await page.locator('[name^="benefits.' + prefix + '-"]').all();
+          assert.ok(boxes.length > 1);
+          for (const box of boxes) await activate(box);
+          if (prefix === 'stable') await radio('benefits.hasChildren');
+        }
+        if (data.under19Exception) await select('benefits.under19Exception',data.under19Exception);
+        await radio('benefits.newcomerInfo',data.newcomerInfo);
+      } else if (id === 'medicalExpenses') {
+        const checkPremiums = file === 'app-claims/01-employee-claims';
+        await type('medicalExpenses.expenses',checkPremiums ? '1' : data.expenses);
+        await radio('medicalExpenses.forOthers');
+        for (const key of ['attendantOrFacilityCare','wageLossPlanIncome']) await radio(id + '.' + key,data[key]);
+        await page.locator('fieldset[id="medicalExpenses.meetsConditions"] details summary').click();
+        const ticks = await page.locator('fieldset input[type=checkbox]').all();
+        for (const box of ticks) await activate(box);
+        if (checkPremiums) {
+          await next();
+          assert.equal(await page.locator(':focus').getAttribute('name'),'medicalExpenses.expenses');
+          assert.match(await page.locator('.error').innerText(),/less than the T4 box 85/);
+          await field('medicalExpenses.expenses').fill('');
+          await type('medicalExpenses.expenses', data.expenses);
+          await radio('medicalExpenses.forOthers');
+          await radio('medicalExpenses.attendantOrFacilityCare');
+          for (const box of ticks) {
+            assert.equal(await box.isChecked(),false);
+            await activate(box);
+          }
+        }
+        if (file === 'medical/05-supplement-at-max') {
+          await activate(ticks[0]);
+          await next();
+          assert.equal(await page.locator('.unticked').count(),1);
+          await go('focus:medicalExpenses.meetsConditions-0');
+          assert.equal(await page.locator(':focus').getAttribute('name'),'medicalExpenses.meetsConditions-0');
+          await activate(ticks[0]);
+        }
+      } else {
+        if (id === 'tuition') {
+          await radio('tuition.claimTraining',data.trainingCreditClaimed !== '0.00');
+          await radio('tuition.transfer',data.transferredOut !== '0.00');
+          await radio('tuition.disabilityOrImpairment',data.disabilityOrImpairment);
+        }
+        assert.ok(await field(id + '.confirm').isDisabled());
+        await activate(page.locator('.claim-more summary'));
+        await page.locator('[name="' + id + '.confirm"]:enabled').waitFor();
+        for (const [key,value] of Object.entries(data)) {
+          if (typeof value === 'boolean' || value === '0.00' && !['unusedFederal','unusedSaskatchewan','trainingCreditLimit'].includes(key)) continue;
+          await type(id + '.' + key,value);
+        }
+        await activate(field(id + '.confirm'));
+      }
       await fit();
       await next();
     }
@@ -225,20 +293,28 @@ async function run(file, width, stop = false) {
     assert.match(await page.locator('main').innerText(), /the former GST\/HST credit/);
     const summaries = await page.locator('.workings .form > summary').evaluateAll(nodes => nodes.map(n => n.textContent));
     assert.ok(summaries.every(text => text.includes(' · ')), summaries.join(', '));
-    if (input.t4Slips?.length) assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
+    if (input.t4Slips?.length && lines.some(l => l.form === 'S8')) assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
     const actual = await page.locator('.workings [data-line]').evaluateAll(rows => rows.map(row =>
       [row.dataset.form, row.dataset.part, row.dataset.line, row.querySelector('strong').textContent.replace(/[$,]/g, '')]));
     // Same convention as tests/returns/engine.test.ts. The handwritten
     // worksheets omit unused zeros, and ratio rows are not money or counts.
-    const expected = lines.filter(l => !l.ratio).map(l => [l.form, l.part ?? '', l.line, String(l.amount ?? l.count)]);
+    const expected = [...lines,...benefitLines].filter(l => !l.ratio).map(l => [l.form, l.part ?? '', l.line, String(l.amount ?? l.count)]);
     const keyed = rows => new Map(rows.map(([form, part, line, value]) => [JSON.stringify([form, part, line]), value]));
     const onPage = keyed(actual), onPaper = keyed(expected);
     assert.equal(onPage.size, actual.length);
     let shared = 0;
     for (const key of new Set([...onPage.keys(), ...onPaper.keys()])) {
-      if (compare === 'listed' && !onPaper.has(key)) continue;
+      if (compare === 'listed' && !key.includes('CGEB') && !onPaper.has(key)) continue;
       if (onPage.has(key) && onPaper.has(key)) shared++;
       assert.equal(onPage.get(key) ?? '0.00', onPaper.get(key) ?? '0.00', file + ' ' + key);
+    }
+    if (input.benefits) {
+      assert.match(await page.locator('main').innerText(), /separate from your refund/);
+      for (const { line, amount } of benefitLines.filter(l => l.line === 'Annual' || l.line.includes('-'))) {
+        const label = line === 'Annual' ? 'yearly amount' : line;
+        const rows = await page.locator('.row').evaluateAll(rows => rows.map(row => row.innerText));
+        assert.ok(rows.some(row => row.includes(label) && row.includes('$' + amount)), label);
+      }
     }
     assert.ok(shared > 0 && (file.includes('/') || shared > 130));
     if (file === 'no-t4/01-no-income')
@@ -248,6 +324,98 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
+    if (file === 'app-claims/01-employee-claims') {
+      await go('back');
+      await go('edit:benefits');
+      const first = field('benefits.cgeb-0');
+      const sentence = await first.evaluate(box => box.closest('label').innerText);
+      await activate(first);
+      await next();
+      assert.match(await page.locator('#statement-warning').innerText(), /still see your tax estimate/);
+      await go('anyway');
+      await next();
+      assert.equal(clean(await page.locator('output').innerText()), outcome.replace('-', ''));
+      assert.equal(await page.locator('[data-form=CGEB]').count(),0);
+      assert.ok((await page.locator('main').innerText()).includes(sentence));
+      await go('edit:benefits:benefits.cgeb-0');
+      assert.equal(await page.locator(':focus').getAttribute('name'),'benefits.cgeb-0');
+      await go('skip-benefits');
+      await next();
+    }
+    if (file === 'no-t4/05-interest-tuition') {
+      const editYear = async year => {
+        await go('edit:about');
+        await field('birthYear').fill('');
+        for (const digit of year) await page.type(digit);
+        await next();
+      };
+      await go('back');
+      await editYear('1991');
+      await go('edit:scope');
+      for (let step=0; !await field('questions.tuitionEligibilityUncertain').count();step++) {
+        assert.ok(step<24);
+        await next();
+      }
+      assert.ok(await page.locator('[name="questions.tuitionEligibilityUncertain"][value=false]').isChecked());
+      while (await page.locator('.scope-group').count()) await next();
+      await editYear('2010');
+      await go('edit:tuition');
+      assert.equal(await field('tuition.canadianFees').inputValue(),input.tuition.canadianFees);
+      assert.equal(await field('tuition.confirm').isChecked(),false);
+      assert.match(await page.locator('main').innerText(),/If you were under 16 at the end of 2025, leave out fees that qualify only under the occupational-skills rules\./);
+      await go('skip');
+      await go('edit:scope');
+      for (let step=0; !await field('questions.tuitionEligibilityUncertain').count();step++) {
+        assert.ok(step<24);
+        for (const answer of await page.locator('.scope-group input[value=false]').all())
+          if (!await answer.isChecked()) await activate(answer);
+        await next();
+      }
+      assert.equal(await page.locator('[name="questions.tuitionEligibilityUncertain"]:checked').count(),0);
+      return console.log(file,width,heading,outcome,shared,'shared lines, digit-by-digit tuition check');
+    }
+    if (file === 'app-claims/02-t5-turning-nineteen') {
+      await go('back');
+      await go('edit:about');
+      await field('birthYear').fill('2008');
+      // The T5 has dividends. Return to adult age for the tax estimate.
+      await field('birthYear').fill('2007');
+      await select('birthMonth','10');
+      await next();
+      await go('edit:benefits');
+      for (const prefix of ['stable','cgeb']) {
+        for (const box of await page.locator('[name^="benefits.'+prefix+'-"]').all()) {
+          assert.equal(await box.isChecked(),false);
+          await activate(box);
+        }
+      }
+      assert.equal(await field('benefits.under19Exception').inputValue(),'');
+      await go('skip-benefits');
+      await next();
+      for (let i = 0; await page.locator('.scope-group').count(); i++) {
+        assert.ok(i < 16);
+        for (const key of ['interestFromPrivateDebtor','familyTransferInterest','capitalGainsSplitIncome','splitIncome'])
+          if (await field('questions.'+key).count()) {
+            assert.equal(await page.locator('[name="questions.'+key+'"]:checked').count(),0);
+            await radio('questions.'+key);
+          }
+        await next();
+      }
+      await next();
+      assert.match(await page.locator('main').innerText(),/unanswered about the exception for someone under 19/);
+      for (const action of ['answer:benefits.stable:unsure','skip-benefits']) {
+        await go('back');
+        await go('edit:benefits');
+        if (await page.locator('[data-go="resume-benefits"]').count()) await go('resume-benefits');
+        await go(action);
+        if (action !== 'skip-benefits') await next();
+        await next();
+        assert.equal(await page.locator('h1').innerText(), heading);
+        assert.equal(await page.locator('[data-form=CGEB]').count(),0);
+        assert.match(await page.locator('main').innerText(), action === 'skip-benefits'
+          ? /you skipped the groceries benefit/ : /No benefit amount is shown/);
+      }
+    }
     if (file === 'app-slips/03-t5-t3-only') {
       await go('back');
       await go('edit:t3Slips');
@@ -283,6 +451,29 @@ async function run(file, width, stop = false) {
     assert.match(await page.locator('main').innerText(), /Still to finish/);
     await go('edit:t4Slips');
     assert.equal(await field('slip-0').isChecked(), false);
+    if (file === 'app-claims/01-employee-claims') {
+      await boxes(0);
+      await field('t4Slips.0.box46').fill('200');
+      await field('t4Slips.0.box85').fill('1200');
+      await radio('t4Slips.0.claim85',true);
+      await field('t4Slips.0.portion85').fill('600');
+      await go('skip');
+      await go('edit:medicalExpenses');
+      assert.equal(await field('medicalExpenses.expenses').inputValue(),input.medicalExpenses.expenses);
+      assert.equal(await page.locator('[name="medicalExpenses.wageLossPlanIncome"]:checked').count(),0);
+      assert.match(await page.locator('main').innerText(), /eligible portion of box 85 · 600/);
+      await go('skip');
+      await go('edit:donations');
+      assert.equal(await field('donations.confirm').isChecked(),false);
+      assert.match(await page.locator('main').innerText(),/box 46 · 200 · already included/);
+      await go('skip');
+      await go('edit:about');
+      await radio('questions.livedOutsideSaskatchewanAtEndOf2024',true);
+      await next();
+      await go('edit:tuition');
+      assert.equal(await field('tuition.confirm').isChecked(),false);
+      assert.equal(await page.locator('[name="tuition.claimTraining"]:checked').count(),1);
+    }
     console.log(file, width, heading, outcome, shared, 'shared lines');
   } catch (error) {
     console.error(file, error, (await page.locator('main').innerText()).slice(-540));
@@ -485,6 +676,19 @@ async function device() {
     await page.goBack();
     assert.equal(await saved(page), null);
     assert.match(await page.locator('main').innerText(), /Get started/);
+    for (const hash of ['434fa642','98924dc8']) {
+      const old = readFileSync(new URL('./drafts/'+hash+'.json',import.meta.url),'utf8').trim();
+      await page.evaluate(raw => localStorage.setItem('brighttax.app.2025.v1',raw),old);
+      await page.reload();
+      if (hash === '434fa642') {
+        assert.match(await page.locator('[role=alert]').innerText(),/unreadable/);
+        assert.equal(await page.locator('output,[data-line]').count(),0);
+      } else {
+        await go('start');
+        assert.match(await page.locator('[role=alert]').innerText(),/Review Last checks/);
+      }
+      assert.equal(await saved(page),old);
+    }
     const legacy = JSON.stringify({
       version: 2, draft: { version: 1, values: { 't4Slips.0.box14': '$12,345.67', 't4Slips.1.box14': '789.12',
         'questions.employmentIncomeNotOnT4': 'false', 'questions.gstHstRebate': 'false' },
@@ -502,7 +706,7 @@ async function device() {
     await next();
     await settled(page);
     const upgraded = JSON.parse(await saved(page));
-    assert.equal(upgraded.version, 4);
+    assert.equal(upgraded.version, 5);
     assert.equal(upgraded.draft.values['questions.employmentIncomeNotOnT4'], 'false');
     assert.equal(upgraded.draft.values['questions.gstHstRebate'], undefined);
     await page.reload();
@@ -572,15 +776,15 @@ async function corrections() {
     assert.match(await page.locator('#list').innerText(), /Tips and occasional pay missing from your T4/);
     assert.match(await page.locator('#list').innerText(), /T3 box 38 or T5013 box 209/);
     const search = page.locator('input[type=search]');
-    await search.fill('medical');
-    await field('topic-medicalExpenses').click();
+    await search.fill('moving');
+    await field('topic-movingExpenses').click();
     assert.ok(await field('listReviewed').isDisabled());
     await search.fill('');
     assert.equal(await search.inputValue(), '');
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await field('listReviewed').click();
-    await invalid('topic-medicalExpenses');
-    await field('topic-medicalExpenses').click();
+    await invalid('topic-movingExpenses');
+    await field('topic-movingExpenses').click();
     assert.ok(!await field('listReviewed').isChecked());
     await field('listReviewed').click();
     await next();
@@ -636,6 +840,15 @@ async function corrections() {
     await field('slip-0').click();
     await next();
     await next();
+    // The T4 list and wages changed after Last checks.
+    assert.equal(await page.locator('[name="questions.employmentIncomeNotOnT4"]:checked').count(),0);
+    for (let i=0;await page.locator('.scope-group').count();i++) {
+      assert.ok(i<8);
+      for (const answer of await page.locator('.scope-group input[value=false]').all())
+        if (!await answer.isChecked()) await answer.click();
+      await next();
+    }
+    await next();
     assert.match(await page.locator('main').innerText(), /refundable medical expense supplement on line 45200/);
     assert.equal(await page.locator('h1').innerText(), 'Estimated refund');
     assert.equal(await page.locator('output').innerText(), '$540.12');
@@ -646,6 +859,11 @@ async function corrections() {
 
 try {
   const cases = [
+    ['app-claims/01-employee-claims',390], ['app-claims/02-t5-turning-nineteen',768],
+    ['donations/01-all-entries-complete',390], ['no-t4/04-interest-donations',768],
+    ['medical/05-supplement-at-max',1280], ['medical/07-reduced-and-donations',390],
+    ['students/01-complete',390], ['students/09-transfer-at-cap',768], ['students/12-training-fees-limit',1280],
+    ['students/15-unused-first',768], ['no-t4/05-interest-tuition',390],
     ['01-no-tax', 390], ['04-middle', 768], ['07-multiple-overpaid', 1280],
     ['08-cpp-short', 768], ['10-ei-under-2000', 1280], ['11-ei-one-dollar', 390],
     ['03-federal-boundary', 390, true],

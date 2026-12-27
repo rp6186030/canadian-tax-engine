@@ -81,10 +81,10 @@ test('1. omitting box 46 cannot silently remove a gift, whether the box is fille
 
 test('1. a selected topic without an app definition blocks before calculation', () => {
   const { draft } = fixture('04-middle');
-  draft.selected.push('medicalExpenses');
+  draft.selected.push('movingExpenses');
   for (const page of pages(draft)) finish(draft, page);
   expect(estimate(draft)).toMatchObject({ status: 'invalid', problems: [
-    { box: 'medicalExpenses', message: expect.stringContaining('Not in the app yet') },
+    { box: 'movingExpenses', message: expect.stringContaining('Not in the app yet') },
   ] });
 });
 
