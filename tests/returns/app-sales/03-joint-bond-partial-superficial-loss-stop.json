@@ -1,0 +1,38 @@
+{
+  "description": "Full joint account with a loss on 100 listed shares and 25 identical replacement shares still held 30 days after sale. Partial superficial-loss allocation is outside the disposition fields.",
+  "input": {
+    "maritalStatus": "single",
+    "t4Slips": [],
+    "rrsp": null,
+    "birthYear": 1987,
+    "birthMonth": 8,
+    "capitalGains": {
+      "dispositions": [
+        {
+          "type": "bonds",
+          "proceeds": "6748.14",
+          "adjustedCostBase": "6481.40",
+          "outlaysAndExpenses": "7.74",
+          "joint": true
+        },
+        {
+          "type": "shares",
+          "proceeds": "658.35",
+          "adjustedCostBase": "1090.68",
+          "outlaysAndExpenses": "10.47",
+          "joint": true
+        }
+      ],
+      "meetsConditions": false
+    },
+    "jointInvestmentConditions": true,
+    "otherInterest": {
+      "noSlip": "27.54",
+      "onTaxRefund": "0.00",
+      "creditedNotReceived": "0.00",
+      "joint": true
+    }
+  },
+  "expect": "CAPITAL_GAINS_CONDITIONS_NOT_MET",
+  "lines": []
+}
