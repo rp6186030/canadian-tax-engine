@@ -1,9 +1,11 @@
+import { locate } from '../estimate';
 import { claims, claimFields, claimSignature, isClaim } from '../claims';
 import { test, expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { checkSlips, finish, toEntries } from '../entries';
-import { calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resetInvestments, resize, withBlanks } from '../employee';
+import { calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
+import { invalidateAnswers, rulesFor } from '../dependencies';
 import { fieldAt } from '../fields';
 import { listSignature } from '../scope';
 import { confirmation, fieldsFor, isSlip, label, rrsp, signature, slips, spec } from '../slips';
@@ -92,8 +94,10 @@ function typed(file: string) {
       }
       if (id === 'medicalExpenses') {
         d.values['medicalExpenses.forOthers'] = 'false';
-        for (const [i, slip] of (input.t4Slips as Record<string,string>[]).entries()) if (slip.box85)
+        for (const [i, slip] of (input.t4Slips as Record<string,string>[]).entries()) if (slip.box85) {
           d.values['t4Slips.' + i + '.claim85'] = 'true';
+          d.values['t4Slips.' + i + '.portion85'] = slip.box85;
+        }
       }
       for (const c of claimFields(d,id)) {
         const value = data[c.path.split('.')[1]!];
@@ -189,7 +193,7 @@ test('joint interest alone gets help, while other joint amounts need a fresh sta
   for (const text of c.statements!) tick(s.draft,c.path,text,true);
   finish(withBlanks(s),'t5Slips');
   expect(employeeResult(s)?.status).toBe('estimate');
-  resetInvestments(s);
+  invalidateAnswers(s,'t5Slips.0.box14');
   expect(s.draft.ticks[c.path]).toBeUndefined();
   expect(issues(s,'t5Slips').some(p => p.field === c.path + '-0')).toBe(true);
   expect(employeeResult(s)).toBeUndefined();
@@ -259,7 +263,8 @@ test('an investment answer cannot come from an invisible or unreviewed condition
   const s = typed('app-slips/03-t5-t3-only');
   for (const path of ['t3Conditions','foreignIncomeConditions','foreignTaxConditions']) {
     const copy = structuredClone(s);
-    delete copy.draft.ticks[path];
+    invalidateAnswers(copy,'t5Slips.0.box15');
+    expect(copy.draft.ticks[path]).toBeUndefined();
     expect(employeeResult(copy)).toBeUndefined();
     copy.draft.values[path] = 'true';
     expect(employeeResult(copy)).toBeUndefined();
@@ -272,6 +277,9 @@ const birthday = 'app-claims/02-t5-turning-nineteen';
 test('claims cover every single-person key, with only partner and child entries reserved', () => {
   const s = typed(mixed);
   for (const id of ['donations','tuition','medicalExpenses','benefits'] as const) {
+    const sample = id === 'benefits' ? typed(birthday).draft : s.draft;
+    for (const c of claimFields(sample,id)) if (!c.derived)
+      expect(rulesFor(sample,id).has(c.path),c.path).toBe(true);
     const fields = claimFields(id === 'benefits' ? typed(birthday).draft : s.draft,id)
       .map(c => c.path.split('.')[1]).filter(key => !['confirm','claimTraining','transfer','hasChildren','forOthers'].includes(key!));
     if (id === 'benefits') fields.push('partnerSplitIncome','cgebPartner');
@@ -319,9 +327,11 @@ test('medical review belongs to this total and all claimed T4 premiums, excludin
   const v = s.draft.values;
   v['t4Slips.0.box85'] = '480.30';
   expect(issues(s,'medicalExpenses').some(p => p.field === 'medicalExpenses.meetsConditions-0')).toBe(true);
+  v['t4Slips.0.portion85'] = '480.30';
   resize(s,2,'t4Slips');
   v['t4Slips.1.box85'] = '$1,000.00';
   v['t4Slips.1.claim85'] = 'true';
+  v['t4Slips.1.portion85'] = '1000';
   v['medicalExpenses.expenses'] = '1,480.29';
   const totalError = () => issues(s,'medicalExpenses').find(p => p.field === 'medicalExpenses.expenses');
   expect(totalError()?.message).toContain('less than');
@@ -368,4 +378,57 @@ test('cancelled T3 slips stop on box 16', () => {
   s.draft.values['t3Slips.0.box16'] = 'C';
   for (const errors of [checkSlips(withBlanks(s),'t3Slips'), issues(s,'t3Slips')])
     expect(errors.find(p => p.field === 't3Slips.0.box16')?.message).toContain('cancelled');
+});
+
+test('each slip can contribute only the part of premiums paid in the medical period', () => {
+  const s = typed(mixed);
+  const v = s.draft.values;
+  const portion = 't4Slips.0.portion85';
+  v['t4Slips.0.box85'] = '1200';
+  v['medicalExpenses.expenses'] = '600';
+  for (const amount of ['', '0', '1200.01']) {
+    v[portion] = amount;
+    expect(issues(s,'t4Slips').some(p=>p.field===portion),amount).toBe(true);
+  }
+  v[portion] = '600';
+  expect(issues(s,'t4Slips')).toEqual([]);
+  expect(issues(s,'medicalExpenses').some(p=>p.field==='medicalExpenses.expenses')).toBe(false);
+});
+
+test('a second wage edit revisits wage-loss payments, while box 46 revisits receipts', () => {
+  const s = typed(mixed);
+  const d = s.draft;
+  resize(s,2);
+  const v = d.values;
+  v['t4Slips.0.box14'] = '4000';
+  v['t4Slips.1.box14'] = '1000';
+  v['medicalExpenses.expenses'] = '1800';
+  v['medicalExpenses.wageLossPlanIncome'] = 'false';
+  v['donations.charities'] = '200';
+  v['donations.confirm'] = claimSignature(d,'donations');
+  v['t4Slips.1.box14'] = '1400';
+  invalidateAnswers(s,'t4Slips.1.box14');
+  expect(v['medicalExpenses.wageLossPlanIncome']).toBeUndefined();
+  expect(v['donations.confirm']).toBeTruthy();
+  v['t4Slips.1.box46'] = '200';
+  invalidateAnswers(s,'t4Slips.1.box46');
+  expect(v['donations.confirm']).toBeUndefined();
+  expect(v['donations.charities']).toBe('200');
+  expect(claimFields(d,'donations').at(-1)?.prompt).toContain('I left gifts already reported in T4 box 46 out');
+  expect(employeeResult(s)).toBeUndefined();
+});
+
+test('an edited birthday and 2024 province cannot reuse an old exception or tuition review', () => {
+  const s = typed(birthday);
+  s.draft.values.birthYear = '2008';
+  invalidateAnswers(s,'birthYear');
+  expect(s.draft.values['benefits.under19Exception']).toBeUndefined();
+  const t = typed(mixed);
+  const path = 'questions.livedOutsideSaskatchewanAtEndOf2024';
+  t.draft.values[path] = 'true';
+  invalidateAnswers(t,path);
+  expect(t.draft.values['tuition.confirm']).toBeUndefined();
+  expect(t.draft.values['tuition.claimTraining']).toBeUndefined();
+  expect(t.draft.values['tuition.trainingCreditClaimed']).toBe('325.00');
+  expect(locate('tuition.livedInSaskatchewanAtEndOf2024',t.draft)).toEqual({page:'about',box:path});
 });

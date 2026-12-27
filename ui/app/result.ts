@@ -25,7 +25,7 @@ function workings(lines: readonly ResultLine[]) {
           p(working)))));
 }
 
-export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false, children = false, skipBenefits = false) {
+export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false, children = false, skipBenefits = false, skippedQuestion = '') {
   if (result.status !== 'estimate') {
     const links = result.status === 'error' ? [p(result.message)] :
       (result.status === 'invalid' ? result.problems : result.reasons.filter((r,i,all) =>
@@ -35,6 +35,10 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
       p('BrightTax is not certified by the CRA and cannot file a return.')];
   }
   const { outcome, lines, benefits } = result;
+  const labels: Record<string,string> = {
+    stable:'whether your household will stay the same', hasChildren:'children living with you in July 2026',
+    cgeb:'groceries benefit conditions', under19Exception:'the exception for someone under 19', newcomerInfo:'newcomer information',
+  };
   const breakdown = new Map([['42000','Federal tax'],['42100','CPP contributions'],['42800','Saskatchewan tax'],
     ['43500','Total payable'],['43700','Income tax deducted'],['44800','CPP overpayment'],
     ['45000','EI overpayment'],['45200','Refundable medical expense supplement'],['45350','Canada training credit'],['48200','Total credits']]);
@@ -47,9 +51,11 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
   } else if (benefits?.status === 'unsupported') {
     separate.push(p('No benefit amount is shown.'), ...benefits.reasons.map(reason => p(reason.message)),
       btn('Check benefit answers','edit:benefits'));
-  } else if (benefits || skipBenefits) separate.push(p(children && !skipBenefits
+  } else if (skipBenefits || benefits) separate.push(p(children && !skipBenefits
     ? 'No benefit amount is shown because this version cannot estimate payments with children.'
     : 'No benefit amount is shown because you skipped the groceries benefit.'));
+  if (skipBenefits && skippedQuestion) separate.push(p('You left a question unanswered about ' +
+    (labels[skippedQuestion.split('.')[1]?.split('-')[0] ?? ''] ?? 'benefit eligibility') + '.'));
   return [div('kicker', person ? person + '’s 2025 estimate' : 'Your estimate'),
     h1(outcome.kind === 'zero' ? 'No refund or balance owing' : outcome.kind === 'refund' ? 'Estimated refund' : 'Estimated balance owing'),
     ...(outcome.kind === 'zero' ? [] : [el('output', { class: 'total' }, formatDollars(outcome.amount))]),

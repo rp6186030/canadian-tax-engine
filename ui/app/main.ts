@@ -1,10 +1,11 @@
+import { invalidateAnswers } from './dependencies';
 import { claimSignature, confirmations, isClaim, premiums } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
-import { checks, choose, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, resetClaim, resetInvestments, withBlanks, steps, validEmployee, type Step } from './employee';
+import { checks, choose, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
 import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
-import { confirmList, listSignature, resetChecks } from './scope';
+import { confirmList, listSignature } from './scope';
 import { localCopy } from './storage';
 import { claimPage, aboutYou, contributions, investments, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
 import { btn, div, el, p } from './elements';
@@ -45,8 +46,7 @@ let started = loaded.status === 'loaded';
 // Older files let the person confirm slips with whole groups unopened.
 // Revisit the related checks when reading such a confirmation.
 for (const id of Object.keys(s.slips)) if (isSlip(id) && s.slips[id].some(text => text && text !== signature(id))) {
-  s.slips[id].fill('');
-  resetChecks(s.draft,id);
+  invalidateAnswers(s,id+'.selected');
 }
 let incompatible = loaded.status === 'incompatible';
 let saving = !incompatible && loaded.status !== 'unavailable';
@@ -145,7 +145,7 @@ function draw(box = '') {
     const body = isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
-      result: () => resultPage(result!, nameOf(s), !!premiums(s.draft,false).length, !s.chosen.length, s.draft.values['benefits.hasChildren'] === 'true', s.draft.values['benefits.skip'] === 'true'), next: nextSteps,
+      result: () => resultPage(result!, nameOf(s), !!premiums(s.draft,false).length, !s.chosen.length, s.draft.values['benefits.hasChildren'] === 'true', s.draft.values['benefits.skip'] === 'true', s.draft.values['benefits.skippedQuestion']), next: nextSteps,
     }[page]();
     const next = page === 'review' ? pending(s).length ? 'Finish next item' : 'See estimate' :
       page === 'result' ? 'What to do next' : editing && part === parts(page)-1 ? 'Back to review' : 'Continue';
@@ -235,6 +235,7 @@ function advance(acceptUnchecked = false) {
   }
   if (unchecked.length && !acceptUnchecked) {
     clearWarning();
+    for (const box of unchecked) box.closest('details')?.setAttribute('open','');
     for (const box of unchecked) box.closest('label')!.append(el('b', { class: 'unticked' }, 'Unticked'));
     const prompt = div('notice', p(page === 'benefits' ? 'Unticked statements mean No. BrightTax cannot estimate this benefit, but you can still see your tax estimate.' :
       'BrightTax cannot give an estimate unless the unticked statements are true. Continue anyway to answer No.'),
@@ -298,10 +299,8 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   }
   result = undefined;
   const d = s.draft;
-  const topicEdit = (name.startsWith(page + '.') && !name.endsWith('.latest') && !confirmations.includes(name)) ||
-    name === page || name === 'deduction';
-  const changed = name === 'birthYear' ? name : supported(page) && topicEdit ? page : '';
-  if (changed) resetChecks(d,changed);
+  const path = name.replace(/-\d+$/,'');
+  const cleared = invalidateAnswers(s,path);
   delete d.finished[page as Page];
   if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
@@ -342,34 +341,11 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     const sentence = followUps(s,page).find(c => c.path === path)?.statements?.[Number(index)];
     if (sentence) tick(d,path!,sentence,checked);
   } else {
-    if (name === 'birthYear' || name === 'birthMonth' || name === 'maritalStatus') resetClaim(s,'benefits');
     d.values[name] = input.type === 'checkbox' ? String(checked) : value;
-    if (isClaim(page)) {
-      const confirm = page + '.confirm';
-      if (byName(confirm)) {
-        delete d.values[confirm];
-        byName(confirm)!.checked = false;
-      }
-      if (name === 'medicalExpenses.expenses') {
-        resetClaim(s,page);
-        app.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach(box => box.checked = false);
-      }
-    }
-    if (name.endsWith('.claim85') || name.endsWith('.box85')) resetClaim(s,'medicalExpenses');
-    if (name.endsWith('.treatyExempt')) {
-      const [owner] = name.split('.');
-      delete d.values[owner + '.latest'];
-      const latestBox = byName(owner + '.latest');
-      if (latestBox) latestBox.checked = false;
-      resetChecks(d,owner!);
-    }
     if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
-      if (page === 't5Slips' || page === 't3Slips') resetInvestments(s);
       const index = Number(name.split('.')[1]);
       const report = reportBox(page);
       if (report) {
-        delete d.values[page + '.latest'];
-        byName(page + '.latest')!.checked = false;
         document.getElementById('amended')!.hidden = !amended(page,d.values);
         if (name.endsWith('.' + report)) app.querySelector<HTMLButtonElement>('[data-go="remove:' + index + '"]')!.hidden =
           s.slips[page].length === 1 && value !== 'C';
@@ -377,26 +353,19 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       }
       if (name.endsWith('.box85')) {
         const prefix = 't4Slips.' + index + '.';
-        delete d.values[prefix + 'claim85'];
         document.getElementById(prefix + 'medical')!.hidden = !value;
-        for (const radio of document.getElementsByName(prefix + 'claim85')) (radio as HTMLInputElement).checked = false;
       }
-      s.slips[page][index] = '';
-      byName('slip-' + index)!.checked = false;
+      if (name.endsWith('.box85') || name.endsWith('.claim85'))
+        document.getElementById('t4Slips.' + index + '.portion')!.hidden = d.values['t4Slips.' + index + '.claim85'] !== 'true';
     }
   }
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
-  if (changed) resetChecks(d,changed);
-  if (s.checked && s.checked !== JSON.stringify(checks(s))) {
-    s.checked = '';
-    delete d.finished.scope;
-  }
-  if (name === 'benefits.hasChildren' || name.startsWith('benefits.stable-')) {
-    delete d.ticks['benefits.cgeb'];
-    delete d.subjects['benefits.cgeb'];
-    delete d.values['benefits.cgeb'];
+  for (const key of invalidateAnswers(s,path)) cleared.add(key);
+  for (const input of app.querySelectorAll<HTMLInputElement>('input:checked')) {
+    const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
+    if (cleared.has(key)) input.checked = false;
   }
   if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'benefits.hasChildren' || (page === 'benefits' && name.includes('-'))) draw(name);
@@ -410,22 +379,19 @@ async function handle(action: string) {
     case 'skip-benefits':
       result = undefined;
       migrating = false;
-      resetClaim(s,'benefits');
-      delete s.draft.values['benefits.stable'];
-      delete s.draft.values['benefits.cgeb'];
+      const missing = issues(s,'benefits')[0]?.field;
+      invalidateAnswers(s,'benefits.skip',true);
       if (op === 'resume-benefits') {
-        delete s.draft.values['benefits.skip'];
         save();
         return draw();
       }
+      if (missing) s.draft.values['benefits.skippedQuestion'] = missing;
       s.draft.values['benefits.skip'] = 'true';
       return advance();
     case 'answer':
       result = undefined;
       migrating = false;
-      delete s.draft.finished.benefits;
-      delete s.draft.ticks[arg];
-      delete s.draft.subjects[arg];
+      invalidateAnswers(s,arg,true);
       s.draft.values[arg] = box;
       save();
       return draw(arg);

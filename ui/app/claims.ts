@@ -21,12 +21,15 @@ export const decisions = ['medicalExpenses.forOthers', 'tuition.claimTraining', 
 export const confirmations = ['donations.confirm', 'tuition.confirm'];
 const statement = 'I checked all the boxes on this page, including More. The boxes I left blank do not apply to me.';
 const gifts = DONATION_RECIPIENTS_QUESTION.split('\n');
+export const payrollGifts = (d: Draft) => d.selected.includes('t4Slips')
+  ? Array.from({length:d.counts.t4Slips ?? 0},(_,i) => d.values['t4Slips.'+i+'.box46'] ?? '') : [];
 export function premiums(d: Draft, claim: boolean) {
   if (!d.selected.includes('t4Slips')) return [];
   return Array.from({ length: d.counts.t4Slips ?? 0 }, (_, i) => {
     const key = 't4Slips.' + i + '.';
-    const amount = d.values[key + 'box85'];
-    return amount && d.values[key + 'claim85'] === String(claim) ? [{ slip: i + 1, amount }] : [];
+    const total = d.values[key+'box85'];
+    const amount = claim ? d.values[key+'portion85'] ?? '' : total;
+    return total && d.values[key+'claim85'] === String(claim) ? [{ slip: i+1, amount:amount!, total }] : [];
   }).flat();
 }
 
@@ -35,7 +38,8 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
   const box = (key: string, label: string, prompt?: string, more = false, optional = false) =>
     ({ path: id + '.' + key, label, ...(prompt && { prompt }), more, optional });
   const ask = (key: string, prompt: string) => ({ path: id + '.' + key, prompt });
-  const confirm = { path: id + '.confirm', prompt: statement };
+  const confirm = { path: id + '.confirm', prompt: statement + (id === 'donations' && payrollGifts(d).some(Boolean)
+    ? ' I left gifts already reported in T4 box 46 out of the amounts I entered here.' : '') };
   switch (id) {
     case 'donations': return [
       box('charities', 'Charities · leave out T4 box 46', DONATIONS_QUESTION + '\n' + gifts[0], false, true),
@@ -51,8 +55,8 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
       for (const { slip } of premiums(d, true))
         statements.push('I included the eligible premiums from T4 slip ' + slip + ', box 85, once in this total.');
       return [
+        box('expenses', 'Eligible expenses for 12 months in a row ending in 2025 · line 33099', MEDICAL_EXPENSES_QUESTION),
         ask('forOthers', 'Are you claiming expenses for another dependant on line 33199?'),
-        box('expenses', 'Eligible expenses for the 12 months · line 33099', MEDICAL_EXPENSES_QUESTION),
         ask('attendantOrFacilityCare', MEDICAL_CARE_QUESTION), ask('wageLossPlanIncome', MEDICAL_WAGE_LOSS_QUESTION),
         { path: 'medicalExpenses.meetsConditions', prompt: heading!, statements },
       ];
@@ -81,7 +85,8 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
 }
 
 export function claimSignature(d: Draft, id: Claim) {
-  return JSON.stringify(claimFields(d, id).map(c => [c, c.path.endsWith('.confirm') ? null : d.values[c.path]]));
+  return JSON.stringify([id === 'donations' ? payrollGifts(d) : d.values['questions.livedOutsideSaskatchewanAtEndOf2024'],
+    claimFields(d, id).map(c => [c, c.path.endsWith('.confirm') ? null : d.values[c.path]])]);
 }
 
 // Work on a temporary copy. Optional amounts become no claim only after

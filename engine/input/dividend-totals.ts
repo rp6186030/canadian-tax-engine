@@ -197,7 +197,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // Sales losses can offset the gains on Schedule 3, but not the foreign footnotes on T2209.
   const foreignProblem = sumProblem([...foreign, ...footnotes, ...input.t5Slips.map((slip, i) => ({
     field: `t5Slips[${i}].box15`, amount: BigInt(slip.box15 ?? ZERO),
-  }))]);
+  })), ...input.foreignPensions.flatMap((p, i) => p.eligibleTax ? [{
+    field: `foreignPensions[${i}].amount`, amount: BigInt(p.amount) - BigInt(p.exemptAmount!),
+  }] : [])]);
   if (foreignProblem) return foreignProblem;
   // Shares already occupy the ordinary boxes. Include joint interest and sales
   // even when no dividend or foreign amount triggers the combined check.

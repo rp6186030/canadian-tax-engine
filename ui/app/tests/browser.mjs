@@ -159,7 +159,13 @@ async function run(file, width, stop = false) {
           else if (await field(at+key).evaluate(el => el?.tagName) === 'SELECT') await select(at+key, stop && key === 'box10' ? 'QC' : value);
           else await type(at + key, value);
         }
-        if (slip.box85) await radio(at + 'claim85', !!input.medicalExpenses);
+        if (slip.box85) {
+          await radio(at + 'claim85', !!input.medicalExpenses);
+          if (input.medicalExpenses) {
+            assert.equal(await field(at+'portion85').inputValue(),'');
+            await type(at+'portion85',slip.box85);
+          }
+        }
         const check = at + (id === 't4eSlips' ? 'hasStoppingBoxes' : 'hasOtherBoxesOrCodes');
         const exceptions = await page.locator('[name="' + check + '"][value=true]').evaluate(n => {
           const field = n.closest('fieldset');
@@ -203,10 +209,11 @@ async function run(file, width, stop = false) {
         if (data.under19Exception) await select('benefits.under19Exception',data.under19Exception);
         await radio('benefits.newcomerInfo',data.newcomerInfo);
       } else if (id === 'medicalExpenses') {
-        await radio('medicalExpenses.forOthers');
         const checkPremiums = file === 'app-claims/01-employee-claims';
         await type('medicalExpenses.expenses',checkPremiums ? '1' : data.expenses);
+        await radio('medicalExpenses.forOthers');
         for (const key of ['attendantOrFacilityCare','wageLossPlanIncome']) await radio(id + '.' + key,data[key]);
+        await page.locator('fieldset[id="medicalExpenses.meetsConditions"] details summary').click();
         const ticks = await page.locator('fieldset input[type=checkbox]').all();
         for (const box of ticks) await activate(box);
         if (checkPremiums) {
@@ -215,6 +222,8 @@ async function run(file, width, stop = false) {
           assert.match(await page.locator('.error').innerText(),/less than the T4 box 85/);
           await field('medicalExpenses.expenses').fill('');
           await type('medicalExpenses.expenses', data.expenses);
+          await radio('medicalExpenses.forOthers');
+          await radio('medicalExpenses.attendantOrFacilityCare');
           for (const box of ticks) {
             assert.equal(await box.isChecked(),false);
             await activate(box);
@@ -334,9 +343,33 @@ async function run(file, width, stop = false) {
       await next();
     }
     if (file === 'app-claims/02-t5-turning-nineteen') {
+      await go('back');
+      await go('edit:about');
+      await field('birthYear').fill('2008');
+      // The T5 has dividends. Return to adult age for the tax estimate.
+      await field('birthYear').fill('2007');
+      await select('birthMonth','10');
+      await next();
+      await go('edit:benefits');
+      for (const prefix of ['stable','cgeb']) {
+        for (const box of await page.locator('[name^="benefits.'+prefix+'-"]').all()) {
+          assert.equal(await box.isChecked(),false);
+          await activate(box);
+        }
+      }
+      assert.equal(await field('benefits.under19Exception').inputValue(),'');
+      await go('skip-benefits');
+      await next();
+      for (let i = 0; await page.locator('.scope-group').count(); i++) {
+        assert.ok(i < 16);
+        await next();
+      }
+      await next();
+      assert.match(await page.locator('main').innerText(),/unanswered about the exception for someone under 19/);
       for (const action of ['answer:benefits.stable:unsure','skip-benefits']) {
         await go('back');
         await go('edit:benefits');
+        if (await page.locator('[data-go="resume-benefits"]').count()) await go('resume-benefits');
         await go(action);
         if (action !== 'skip-benefits') await next();
         await next();
@@ -381,6 +414,29 @@ async function run(file, width, stop = false) {
     assert.match(await page.locator('main').innerText(), /Still to finish/);
     await go('edit:t4Slips');
     assert.equal(await field('slip-0').isChecked(), false);
+    if (file === 'app-claims/01-employee-claims') {
+      await boxes(0);
+      await field('t4Slips.0.box46').fill('200');
+      await field('t4Slips.0.box85').fill('1200');
+      await radio('t4Slips.0.claim85',true);
+      await field('t4Slips.0.portion85').fill('600');
+      await go('skip');
+      await go('edit:medicalExpenses');
+      assert.equal(await field('medicalExpenses.expenses').inputValue(),input.medicalExpenses.expenses);
+      assert.equal(await page.locator('[name="medicalExpenses.wageLossPlanIncome"]:checked').count(),0);
+      assert.match(await page.locator('main').innerText(), /eligible portion of box 85 · 600/);
+      await go('skip');
+      await go('edit:donations');
+      assert.equal(await field('donations.confirm').isChecked(),false);
+      assert.match(await page.locator('main').innerText(),/box 46 · 200 · already included/);
+      await go('skip');
+      await go('edit:about');
+      await radio('questions.livedOutsideSaskatchewanAtEndOf2024',true);
+      await next();
+      await go('edit:tuition');
+      assert.equal(await field('tuition.confirm').isChecked(),false);
+      assert.equal(await page.locator('[name="tuition.claimTraining"]:checked').count(),0);
+    }
     console.log(file, width, heading, outcome, shared, 'shared lines');
   } catch (error) {
     console.error(file, error, (await page.locator('main').innerText()).slice(-540));

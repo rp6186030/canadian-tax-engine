@@ -78,7 +78,7 @@ export function benefitFields(d: Draft): ClaimField[] {
   if (group('benefits.stable',title,stable) !== 'yes') return fields;
   const has = v['benefits.hasChildren'] === 'true';
   const pair = coupled(d);
-  fields.push({path:'benefits.hasChildren', prompt:'Do any children live with you at the start of July 2026? Include shared custody.'},
+  fields.push({path:'benefits.hasChildren', prompt:'Do any children under 19 who depend on you live with you at the start of July 2026? Include shared custody.'},
     { path:'benefits.children', derived:true });
   let ccb: 'yes'|'no'|'skip'|'unsure' = 'skip';
   if (has) {

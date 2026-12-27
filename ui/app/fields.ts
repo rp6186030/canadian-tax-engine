@@ -206,8 +206,8 @@ const sections = {
   }),
   foreignPensions: repeat({
     ...boxes('string', 'country kind'),
-    ...boxes('money', 'amount exemptAmount'),
-    ...boxes('boolean', 'meetsConditions longTerm sourceExempt'),
+    ...boxes('money', 'amount taxPaid exemptAmount eligibleTax'),
+    ...boxes('boolean', 'meetsConditions longTerm sourceExempt taxConditions'),
   }),
   homeAccessibility: { ...boxes('money', 'expenses claimedByOthers'), meetsConditions: 'boolean' },
   homeBuyers: {
@@ -480,6 +480,8 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
+  if (path === 'benefits.skippedQuestion') return 'string';
+  if (/^t4Slips\.(0|[1-9]\d{0,3})\.portion85$/.test(path)) return 'money';
   if (decisions.includes(path) || familyDecision(path)) return 'boolean';
   if (confirmations.includes(path)) return 'string';
   if (/^t3Slips\.(0|[1-9]\d{0,3})\.box16$/.test(path) || /^(t3|t5)Slips\.latest$/.test(path)) return 'string';

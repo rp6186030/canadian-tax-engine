@@ -146,6 +146,14 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       else if (!['', 'O', 'A'].includes(code ?? '?')) fail(path, 'Check the report code in box 16.');
       continue;
     }
+    if (path.endsWith('.portion85')) {
+      active.add(path);
+      const portion = dollars(draft.values[path] ?? '');
+      const full = dollars(draft.values[path.replace(/portion85$/, 'box85')] ?? '');
+      if (!portion || parseDollars(portion) <= 0) fail(path, 'Enter the eligible part of box 85, or choose No if none.');
+      else if (full && parseDollars(portion) > parseDollars(full)) fail(path, 'This amount cannot exceed box 85 on this slip.');
+      continue;
+    }
     if (path.endsWith('.claim85')) {
       active.add(path);
       if (draft.values[path] === 'true' && draft.selected.includes('medicalExpenses')) continue;

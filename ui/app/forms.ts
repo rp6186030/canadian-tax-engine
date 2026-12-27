@@ -1,7 +1,7 @@
 import { claimFields, isClaim, type Claim } from './claims';
 import type { Control, Draft, Form } from './answers';
 import { fieldAt } from './fields';
-import { askPremiums } from './labels';
+import { askPremiums, portionPrompt } from './labels';
 import { amended, latest, fieldsFor, isSlip, rrsp, signature, spec, type SlipId } from './slips';
 
 export const keys = fieldsFor('t4Slips');
@@ -16,8 +16,10 @@ export function slipControls(d: Draft, id: SlipId): Control[] {
       result.push({ path, nullable: fieldAt(path) === 'string' && !(id === 't4Slips' && key === 'box10'),
         ...(key === spec(id).check && { prompt: spec(id).prompt }) });
     }
-    if (id === 't4Slips' && d.values[prefix + 'box85'])
+    if (id === 't4Slips' && d.values[prefix + 'box85']) {
       result.push({ path: prefix + 'claim85', prompt: askPremiums });
+      if (d.values[prefix+'claim85'] === 'true') result.push({path:prefix+'portion85',prompt:portionPrompt});
+    }
   }
   if (amended(id,d.values)) result.push({ path: id + '.latest', prompt: latest(id) });
   return result;

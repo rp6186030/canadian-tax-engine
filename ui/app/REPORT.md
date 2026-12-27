@@ -6,6 +6,31 @@ topic still stops the estimate. An optional benefit can be skipped.
 
 ## App 3 batch B · December 26, 2026
 
+### Recheck after the review of 434fa642
+
+[The dependency table](dependencies.ts) covers decisions, reviews and
+confirmations. Last checks use their existing trigger rules. Each edit clears
+the affected answers and reopens their pages. [The tests](tests/dependencies.test.ts)
+exercise each source and preserve unrelated answers and amounts. The
+[production cases](tests/slips.test.ts) also check these five regressions.
+
+1. Changing pay or the T4 list reopens the wage-loss question. Changing
+   the medical total reopens care and other dependants. The period sits
+   beside line 33099. Medical records have a heading and the CRA travel
+   examples keep their checks together under Help.
+2. Each claimed slip asks for its eligible portion, initially blank.
+   A $600 portion of $1,200 is allowed. The total must cover all portions.
+   The app adds nothing to the medical total.
+3. T4 box 46 amounts appear by slip on Donations. Editing them requires
+   confirming that the same gifts are left out of receipts.
+4. Birth date, marital status, residence and dependant edits reopen the
+   affected benefits questions. Skipping a question names the missing
+   answer beside the tax result. The July question includes shared custody.
+5. The three notice amounts appear together. The 2024 residence refusal
+   links back to About you. Residence changes reopen tuition and the
+   training decision. A changed birthday reopens that decision too.
+
+
 [The claim definitions](claims.ts) follow the slips and RRSP entries. The
 engine provides the condition text and performs all tax calculations. Each
 donation or tuition review covers the displayed boxes, their labels, prompts
@@ -53,7 +78,7 @@ medical claims, six tuition claims, three student loan claims and the two
 benefit estimates. It used 390, 768 and 1280 px, including a keyboard-only
 T5 and donations route. The [production tests](tests/slips.test.ts) compare
 24 complete parsed inputs. The [round trips](tests/returns.test.ts) check
-630 files including topics that still need screens. All 54 isolated
+642 files including topics that still need screens. All 59 isolated
 [mistakes](tests/mutations.mjs) were caught. No separate screen reader
 audit was performed.
 
@@ -152,6 +177,15 @@ Checked the printed 2025 CRA [T5](https://www.canada.ca/content/dam/cra-arc/form
 and [Schedule 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf)
 on December 26, 2026. The [three new returns](../../tests/returns/app-slips/README.md)
 were worked independently and merged unchanged from `59507de7`.
+
+## Review of foreign pension tax for #278
+
+I compared `foreignIncomeTax` with the foreign income and pension topics.
+The first bullet now allows tax on pensions entered here. The existing
+foreign income help already covers any foreign tax paid, credit or exemption.
+Both topics still trigger the direct question. The topic text stays the same.
+The pension fields take gross tax and eligible tax as money and the tax
+confirmation as a yes or no answer.
 
 ## Review of self-employment after joining main at b1cb86a0
 
@@ -375,7 +409,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `splitIncome` | Must you pay tax on split income (Form T1206)? | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. |
 | `splitIncomeReserve` | Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025. | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. |
 | `minimumTaxExceptions` | Do any of these apply to you for 2025? Answer yes if unsure.<br>- You paid alternative minimum tax for any year from 2018 to 2024 and cannot confirm how much is still unused or how much is from 2018.<br>- You need the section 119 credit for a former resident of Canada.<br>- You have resource property or flow-through shares to report in Part 9 of Form T691.<br>- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business, or you have to pay income tax to more than one province or territory. Customers or online sales elsewhere do not count by themselves.<br>- You need the federal surtax on income earned outside Canada or the federal logging tax credit.<br>- You have a certified film property or tax shelter adjustment on Form T691. | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. |
-| `foreignIncomeTax` | Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.<br>- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.<br>- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.<br>- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay. | Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135. |
+| `foreignIncomeTax` | Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.<br>- You paid foreign tax on Canadian income or on anything other than the foreign pensions, interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.<br>- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.<br>- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay. | Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135. |
 | `investmentTaxCredit` | Do you have an investment tax credit to claim or pay back (Form T2038(IND))? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. |
 | `labourSponsoredFunds` | Do you want to claim a labour-sponsored fund or venture capital credit, federal or Saskatchewan? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. |
 | `excessRrspContributions` | Did you contribute more than allowed to your RRSP, PRPP or SPP or to your partner’s RRSP or SPP, so that you may need Form T1-OVP? Answer yes if you are unsure. | RRSP contributions — Include PRPP and SPP, transfers, excess, unused or refunded amounts and payments after the year the plan owner turned 71. Check both partners’ contributions to either plan, including HBP or LLP repayments. |

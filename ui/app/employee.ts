@@ -1,6 +1,7 @@
 import { coupled } from './family';
 import { statusChangedIn2025 } from '../../engine/input/sections/partner';
 import { DEPENDANTS_REASON } from '../../engine/input/scope';
+import { invalidateAnswers } from './dependencies';
 import { claims, claimFields, isClaim, projectClaims } from './claims';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
@@ -11,7 +12,7 @@ import { supported } from './forms';
 import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
 export { slipSignature } from './forms';
 import { estimate } from './estimate';
-import { lastChecks, listSignature, resetChecks, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
+import { lastChecks, listSignature, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
 
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
@@ -59,7 +60,7 @@ export function validEmployee(raw: unknown): raw is Employee {
       if (k.startsWith('benefits.children.')) return /^benefits\.children\.\d+\.(include|birthYear|birthMonth|sharedCustody|disabilityTaxCredit|birthdayOnFirst)$/.test(k);
       if (k.startsWith('dependentChildren.')) return /^dependentChildren\.\d+\.(netIncome|claim|disabilityClaim)$/.test(k);
       if (k === 'partner.meetsConditions') return false;
-      if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
+      if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.skippedQuestion','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
       if (['medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
       return about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!);
     });
@@ -100,34 +101,15 @@ export function migrate(raw: unknown): Employee | undefined {
 const claimTicks = ['medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb','benefits.ccb',
   'benefits.cgebPartner','partner.meetsConditions','eligibleDependantConditions'];
 const shared = ['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'];
-export function resetInvestments(s: Employee) {
-  for (const path of shared) {
-    delete s.draft.ticks[path];
-    delete s.draft.subjects[path];
-  }
-  for (const path of Object.keys(s.draft.values)) if (path.endsWith('.treatyExempt')) delete s.draft.values[path];
-  const owner = s.chosen.includes('t3Slips') ? 't3Slips' : 't5Slips';
-  delete s.draft.finished[owner];
-}
 
 export const checks = (s: Employee) => lastChecks(s.draft, s.chosen);
 export function choose(s: Employee, id: string, yes: boolean) {
-  resetChecks(s.draft,id);
-  if (isSlip(id)) {
-    s.slips[id].fill('');
-    delete s.draft.values[id + '.latest'];
-  }
+  invalidateAnswers(s,id+'.selected');
   s.chosen = yes ? [...new Set([...s.chosen, id])] : s.chosen.filter(k => k !== id);
-  s.list = '';
-  delete s.draft.finished.pick;
   if (!supported(id)) return;
   s.draft.selected = s.chosen.filter(supported);
   delete s.draft.finished[id];
-  if (isClaim(id)) delete s.draft.values[id + '.confirm'];
-  if (id === 'benefits') delete s.draft.values['benefits.skip'];
   if (yes && id === 'dependentChildren') s.draft.counts.dependentChildren ??= 1;
-  if (id === 't4Slips' || isClaim(id)) resetClaim(s,id === 't4Slips' ? 'medicalExpenses' : id);
-  if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
   if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);
 }
 export function syncFamily(s: Employee) {
@@ -149,7 +131,7 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', rem
   const nick = id === 'benefits' ? 'july' : 'child';
   const count = d.counts[list] ?? 0;
   if (remove === undefined && count >= 9999) return;
-  resetChecks(d,id);
+  invalidateAnswers(s,list+'.count');
   if (remove !== undefined) {
     if (remove < 0 || remove >= count || count === 1 && id === 'dependentChildren') return;
     for (let i = remove; i < count; i++) {
@@ -164,22 +146,13 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', rem
     if (count === 1) delete d.values['benefits.hasChildren'];
   }
   d.counts[list] = count + (remove === undefined ? 1 : -1);
-  if (id === 'dependentChildren') resetClaim(s,id);
-  else {
-    delete d.finished.benefits;
-    for (const key of Object.keys(d.ticks)) if (key.startsWith(list+'.')) {
-      delete d.ticks[key];
-      delete d.subjects[key];
-    }
-  }
-  resetChecks(d,id);
+  delete d.finished[id];
 }
 
 export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remove = count) {
   if (count < 1 || count > 9999) return;
   const rows = s.slips[id];
-  resetChecks(s.draft,id);
-  delete s.draft.values[id + '.latest'];
+  invalidateAnswers(s,id+'.count');
   if (count < rows.length) {
     const values = s.draft.values;
     const moved: typeof values = {};
@@ -192,20 +165,8 @@ export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remov
     Object.assign(values, moved);
     rows.splice(remove, 1);
   } else while (rows.length < count) rows.push('');
-  if (id === 't4Slips') resetClaim(s,'medicalExpenses');
   s.draft.counts[id] = count;
   delete s.draft.finished[id];
-  if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
-}
-
-export function resetClaim(s: Employee, id: string) {
-  if (!isClaim(id)) return;
-  delete s.draft.finished[id];
-  for (const path of Object.keys(s.draft.ticks)) if (path.startsWith(id + '.') ||
-      id === 'dependentChildren' && path === 'eligibleDependantConditions') {
-    delete s.draft.ticks[path];
-    delete s.draft.subjects[path];
-  }
 }
 
 // A person's confirmations only supply blanks on this temporary copy.
@@ -304,13 +265,13 @@ export function issues(s: Employee, step: Step): Problem[] {
       }
       const code = problems.find(p => p.field === prefix + 'box29');
       if (v[prefix + 'box29'] && code) { errors.push(code); continue; }
-      for (const key of [...fieldsFor(step), 'claim85']) {
+      for (const key of [...fieldsFor(step), 'claim85','portion85']) {
         const path = prefix + key;
         if (step === 't4Slips' && key === other && v[path] === 'true') add(path, OTHER_BOX_REASON.message + ' BrightTax cannot give an estimate.');
         else if (step === 't4Slips' && key === 'box14' && !v[path]) add(path, 'Enter employment income from box 14. If it shows zero, enter 0.00.');
         else if (step === 't4Slips' && key === 'box10' && !v[path]) add(path, 'Choose the province of employment from box 10.');
         else if ((key === spec(step).check || key === 'joint') && !['true','false'].includes(v[path] ?? '')) add(path, 'Answer yes or no.');
-        else if (saved === signature(step) || v[path] !== undefined || key === 'claim85') {
+        else if (saved === signature(step) || v[path] !== undefined || key === 'claim85' || key === 'portion85') {
           const issue = problems.find(p => p.field === path);
           if (issue) errors.push(issue);
         }
