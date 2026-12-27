@@ -35,3 +35,6 @@ Remove a batch when it lands on main. Every topic without an entry page keeps it
 | D20 | `farmLandSales`, `capitalGainsDeduction` | Unassigned |
 
 Bring the vehicle part of D10 into D7 if the first business page needs it. D1 also shares the joint investment check with T3 and T5. C3 includes medical expenses for other dependants on line 33199.
+
+Social assistance received while living together is covered by #287.
+The couple’s page follows Last checks when the couple reports these payments.

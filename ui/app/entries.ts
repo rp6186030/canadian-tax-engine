@@ -1,6 +1,6 @@
 import { inlineTopic, careGroups, directions } from './working-family';
 import sk from '../../data/2025/saskatchewan.json';
-import { earlierClaim, earlierClaimLimit, included, claimant, claimantOptions, familyBox, familyDecision } from './family';
+import { earlierClaim, earlierClaimLimit, included, claimant, claimantOptions, familyBox, familyDecision, coupled } from './family';
 import { confirmations, decisions, isClaim, premiums, type Claim } from './claims';
 import type { Section } from '../../engine/input/section';
 import { conditionalMoney, foreign, foreignFollowUps } from './foreignPensions';
@@ -17,6 +17,7 @@ import { baseControls, pages, subject, validDraft, type Page, type Draft, type F
 import { fieldAt, personal, type Field } from './fields';
 
 import { dollars } from './dollars';
+import { assistance, ownSlips, ownPortion } from './assistance';
 export { dollars };
 
 type Node = { children: Map<string, Node>; control?: Omit<Control, 'page'> };
@@ -345,6 +346,11 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       entries[key] = SECTIONS[id].none;
     }
   }
+  const payments = root.children.get(assistance);
+  if (payments) {
+    entries[assistance] = read(assistance,payments,fieldAt(assistance)!);
+    for (const index of ownSlips(draft)) for (const key of ['together','exempt'] as const) active.add(ownPortion(index,key));
+  }
   if (draft.selected.includes('medicalExpenses') && entries.medicalExpenses) {
     const total = (entries.medicalExpenses as { expenses?: string }).expenses;
     const claimed = premiums(draft, true).map(({ amount }) => dollars(amount));
@@ -365,14 +371,22 @@ export function checkSlips(draft: Draft, id: SlipId | PensionStep | Claim | 'rrs
   const reader = new Reader();
   const section = SECTIONS[id] as Section<unknown>;
   const parsed = section.read(reader, entries[id], id, false);
-  const stops = id !== 't4Slips' && !isClaim(id) && parsed !== undefined && !reader.problems.length
+  let stops = id !== 't4Slips' && !isClaim(id) && parsed !== undefined && !reader.problems.length
     ? section.reasons(parsed, id, { taxYear: 2025, birthYear: Number(draft.values.birthYear), birthMonth: Number(draft.values.birthMonth) })
     : [];
+  if (id==='t5007Slips' && coupled(draft)) stops=stops.filter(stop=>!ownSlips(draft)
+    .some(i=>stop.field==='t5007Slips['+i+'].box11NeedsReview'));
   for (const problem of [...reader.problems, ...stops]) {
     const field = familyBox(problem.field.replace(/\[(\d+)\]/g, '.$1'),draft);
     if (!issues.some(p => p.field === field)) issues.push({ field, message: problem.message });
   }
   return issues;
+}
+
+// The line 14500 preview can run before the remaining pages are finished.
+export function forAssistance(draft: Draft) {
+  const { entries, problems } = collect(draft, []);
+  return { entries, problems };
 }
 
 export function toEntries(draft: Draft, form: Form = []): Ready | Invalid {

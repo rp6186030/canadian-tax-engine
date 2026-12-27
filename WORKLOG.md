@@ -2889,3 +2889,9 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined #285 and the box 21 entry with main 97d8d436 and checked the join.
 - Tested: All 7,005 tests, type checks, app build and Chrome suite pass. Random check with seed 777675: no different amounts. One return is refused by both sides for different reasons. It has a partnership profit of $3,500.01 and no pensionable pay, which is inside the approved five-cent exception.
 - Left or unclear: The random check does not yet count that exception when its own calculation also refuses the return. Round 46 should add this.
+
+### 2026-12-26 22:54 CST - #287 - Codex gpt-6.2-sol high - builder
+
+- Did: Added the couple’s T5007 page, engine comparison and allocation, a separate final partner net income field, shared answer dependencies, and documentation. Added Chrome routes for hand-worked returns 01, 05 and 09. The engine, rates and expected amounts were untouched.
+- Tested: All ten hand-worked returns passed app adapter parity during development. The app build passed. The targeted Chrome run reached the final line 23600 on return 01, then failed because the inline note was empty when the test read it. An earlier slips test run had 10 passes and one obsolete assertion failure. The assertion was updated and has not been rerun.
+- Left or unclear: Unfinished checkpoint. Resume at `assistancePage.ts` `assistanceNote` and `main.ts` `settle`. Check when the inline engine note is populated after entering the partner’s final income and make the Chrome assertion match the engine’s wording. Verify Chrome routes 01, 05 and 09, the full browser suite, final `npm test`, a draft from main, and the dependency and removal cases.

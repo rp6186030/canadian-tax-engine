@@ -6,7 +6,9 @@ import { beforeEdit, invalidateAnswers, typeValue, settleEdit } from './dependen
 import { claimSignature, confirmations, isClaim } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
-import { answerComparison, checks, choose, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
+import { afterScope, hasFinalChecks, answerComparison, checks, choose, changeAssistanceSlip, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
+import { assistance, assistanceQuestion, comparisonIncome, detailsConfirmed, partnerSlips, removeAssistance } from './assistance';
+import { assistanceAllocation, assistanceComparison, assistanceNote, assistancePage } from './assistancePage';
 import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
@@ -182,13 +184,13 @@ function draw(box = '') {
     const index = route.indexOf(page);
     const aside = el('aside', {}, div('kicker', nameOf(s) ? nameOf(s) + '’s 2025 estimate' : '2025 estimate'),
       ...route.map((step, i) => el('div', { class: 'step', 'aria-current': step === page ? 'step' : false },
-        el('span', {}, String(i + 1)), div('', steps[step], supported(step) && el('small', { class: 'status' },
+        el('span', {}, String(i + 1)), div('', steps[step], (supported(step) || step===assistance) && el('small', { class: 'status' },
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
     const keepMoreOpen = page === 'tuition' && box.startsWith('tuition.') &&
       app.querySelector<HTMLDetailsElement>('.claim-more')?.open;
     const body = page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
-      rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
+      rrsp: () => contributions(s), scope: () => last(s, part), socialAssistance: () => assistancePage(s), review: () => reviewPage(s),
       result: () => resultPage(result!, nameOf(s), s), next: nextSteps,
     }[page]();
     const next = page === 'review' ? pending(s).length ? 'Finish next item' : 'See estimate' :
@@ -226,6 +228,7 @@ function go(to: Step | 'home', index = 0, box = '', push = true) {
   if (incompatible || !started) to = 'home';
   if ((to === 'result' || to === 'next') && !result) to = 'review';
   if (supported(to) && !order(s).includes(to)) to = 'pick';
+  if (to===assistance && !order(s).includes(to)) to='scope';
   page = to;
   part = page === 'home' ? 0 : Math.min(index, parts(page) - 1);
   if (page === 'pick') opened = s.list === listSignature(s.chosen) || box.startsWith('topic-');
@@ -294,14 +297,17 @@ function advance(acceptUnchecked = false) {
     prompt.querySelector('button')!.focus();
     return;
   }
-  if (page==='scope' && s.chosen.includes('childCare') && part===parts(page)-2 &&
-      (!editing || pending(s).some(item=>item.step==='childCare'))) return go('childCare');
+  const later = afterScope(s);
+  if (page==='scope' && later.length && part===parts(page)-2 && hasFinalChecks(s)) {
+    const next = editing ? later.find(step=>pending(s).some(item=>item.step===step)) : later[0];
+    if (next) return go(next);
+  }
   if (part + 1 < parts(page)) return go(page, part + 1);
-  if (problems.length) return edit(page, problems[0]!.field);
+  if (problems.length) return page===assistance ? draw(problems[0]!.field) : edit(page, problems[0]!.field);
   if (page === 'scope') s.checked = JSON.stringify(checks(s));
   finish(withBlanks(s), page);
-  if (!editing && s.chosen.includes('childCare')) {
-    if (page==='childCare') return go('scope',parts('scope')-1);
+  if (!editing && later.length && hasFinalChecks(s)) {
+    if (page===later.at(-1)) return go('scope',parts('scope')-1);
     if (page==='scope') return go('review');
   }
   go(editing ? 'review' : order(s)[order(s).indexOf(page) + 1]!);
@@ -427,6 +433,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     }
   }
   const cleared = typing ? new Set<string>() : invalidateAnswers(s,path,false,previous);
+  if (name===assistanceQuestion && value==='false') removeAssistance(d);
   if (page === foreign) updateForeign(withBlanks(s));
   else if (isPension(page)) updatePensionPage(d,page,input);
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
@@ -440,6 +447,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   if (name === 'children' || name === 'maritalStatus') syncFamily(s);
   if (name === 'benefits.hasChildren' && value === 'true') startJulyList(d);
   reflect(cleared);
+  if (page===assistance && name===detailsConfirmed) draw(name);
   if (page === 'canadaWorkersBenefit' && name.endsWith('.advancedBasic') ||
       page === 'supportPayments' && input.type === 'text' ||
       page === 'childCare' && (input.type==='text' || input instanceof HTMLSelectElement) ||
@@ -478,15 +486,41 @@ function reflect(cleared: Set<string>) {
 
 function settle() {
   if (!s.edit) return;
+  const {path} = s.edit;
   reflect(settleEdit(s));
+  if (page===assistance) {
+    if (path===comparisonIncome) {
+      const allocation=document.getElementById('assistance-allocation');
+      if (allocation) allocation.replaceChildren(...assistanceAllocation(s));
+      else updateAssistanceComparison();
+    } else if (path==='partner.netIncome') document.getElementById('assistance-note')?.replaceChildren(...assistanceNote(s));
+    else updateAssistanceComparison();
+  }
   if (page === foreign) updateForeign(withBlanks(s));
   save();
+}
+
+function updateAssistanceComparison() {
+  document.getElementById('assistance-comparison')?.replaceChildren(...assistanceComparison(s));
 }
 
 async function handle(action: string) {
   settle();
   const [op, arg = '', box = ''] = action.split(':');
   switch (op) {
+    case 'add-assistance-slip':
+    case 'remove-assistance-slip': {
+      if (page!==assistance) return;
+      const add=op==='add-assistance-slip';
+      const update=()=>{
+        changeAssistanceSlip(s,add ? undefined : Number(arg));
+        result=undefined;
+        save();
+        draw(add ? partnerSlips+'.'+((s.draft.counts[partnerSlips] ?? 1)-1)+'.box11' : '');
+      };
+      if (add) return update();
+      return confirmRemoval(app.querySelector('[data-go="'+action+'"]')!,'Remove this partner’s slip?',update);
+    }
     case 'add-child':
     case 'remove-child': {
       if (page !== 'dependentChildren' && page !== 'benefits') return;
@@ -554,9 +588,10 @@ async function handle(action: string) {
     }
     case 'back': {
       if (page === 'home') return;
-      if (!editing && s.chosen.includes('childCare')) {
-        if (page==='scope' && part===parts('scope')-1) return go('childCare');
-        if (page==='childCare') return go('scope',parts('scope')-2);
+      const later=afterScope(s);
+      if (!editing && later.length && hasFinalChecks(s)) {
+        if (page==='scope' && part===parts('scope')-1) return go(later.at(-1)!);
+        if (page===later[0]) return go('scope',parts('scope')-2);
         if (page==='review') return go('scope',parts('scope')-1);
       }
       if (part) return go(page, part - 1);
@@ -572,6 +607,7 @@ async function handle(action: string) {
     case 'none': {
       const group = checks(s)[part]![Number(arg)]!;
       answerNone(s.draft, group.ids);
+      if (group.ids.includes('partnerSocialAssistance')) removeAssistance(s.draft);
       result = undefined;
       save();
       draw('questions.' + group.ids[0]);

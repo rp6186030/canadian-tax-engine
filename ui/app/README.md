@@ -59,9 +59,17 @@ See [the pension review](pension-review.md) for limits and exceptions.
 
 For a **T5007**, copy boxes 10 and 11. Check who received the payments and
 whether you lived with a partner at the time. Confirm an empty box 11
-even when the slip shows only workers’ compensation. BrightTax cannot
-assign social assistance between partners. Include benefits missing
-from your slips under **Other government payments or repayments**.
+even when the slip shows only workers’ compensation. Include benefits
+missing from your slips under **Other government payments or repayments**.
+
+If either partner received social assistance while you lived together,
+answer Yes in **Last checks**. Use **Social assistance for couples** to
+enter each partner’s box 11 amounts and the dates and amounts actually
+paid while together. The page uses your existing T5007 slips. Share
+your comparison figure with your partner and enter theirs, leaving out
+lines 14500, 21400 and 23500. After seeing who reports each amount, copy
+your partner’s final line 23600 from their own return. BrightTax keeps
+those two figures separate.
 
 For **interest without a slip**, check small accounts, including amounts
 under $50. Include only the interest part of a tax refund. Enter actual

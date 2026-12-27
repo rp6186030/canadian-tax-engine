@@ -6,9 +6,10 @@ import { SECTION_IDS, type SectionId } from '../../engine/input/sections';
 import { deathOwner, exceptions } from './pensions';
 import { formFor, supported } from './forms';
 import { fieldAt, personal } from './fields';
+import { assistance, assistanceActive } from './assistance';
 
 export const storageKey = 'brighttax.app.2025.v1';
-export type Page = 'about' | 'year' | 'pick' | 'scope' | SectionId;
+export type Page = 'about' | 'year' | 'pick' | 'scope' | typeof assistance | SectionId;
 export type Draft = {
   version: 1;
   values: Record<string, string>;
@@ -55,6 +56,7 @@ const attached: Partial<Record<SectionId, Page>> = {
 
 export function pageFor(path: string, selected: readonly SectionId[]): Page | 'review' {
   const key = path.split('.')[0]!;
+  if (key===assistance || /^t5007Slips\.\d+\.assistance\./.test(path)) return assistance;
   if (key === 'questions') for (const id of selected)
     if ((id === 't4aOas' || id === 't4aP') && path === 'questions.' + exceptions[id]) return id;
   const topic = inlineTopic(path);
@@ -85,7 +87,8 @@ export function baseControls(draft: Draft, form: Form = []) {
 }
 
 export function pages(draft: Draft): Page[] {
-  return ['about', 'year', 'pick', ...new Set(draft.selected.map(id => pageFor(id, draft.selected) as Page)), 'scope'];
+  return ['about', 'year', 'pick', ...new Set(draft.selected.map(id => pageFor(id, draft.selected) as Page)), 'scope',
+    ...(assistanceActive(draft) ? [assistance] as const : [])];
 }
 
 export function answerNone(draft: Draft, shown: readonly QuestionId[]) {
@@ -137,7 +140,7 @@ const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 const text = (v: unknown): v is string => typeof v === 'string' && v.length <= 100_000;
 const section = (v: unknown): v is SectionId => SECTION_IDS.some(id => id === v);
-const isPage = (key: string) => section(key) || ['about', 'year', 'pick', 'scope'].includes(key);
+const isPage = (key: string) => section(key) || ['about', 'year', 'pick', 'scope', assistance].includes(key);
 
 export function validDraft(value: unknown): value is Draft {
   if (!record(value) || value.version !== 1 || Object.keys(value).some(k => !Object.hasOwn(newDraft(), k))) return false;

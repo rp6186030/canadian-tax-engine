@@ -479,7 +479,7 @@ export const fields: Group = {
   ...sections, ...personal, questions: boxes('boolean', Object.keys(QUESTIONS).join(' ')),
 };
 
-// Cross-slip entries. These are engine paths only until the app collects both partners' slips.
+// Cross-slip entries are separate from the ordinary T5007 boxes.
 const assistanceFields: Group = {
   socialAssistance: {
     own: repeat(boxes('money', 'together exempt')),
@@ -489,6 +489,7 @@ const assistanceFields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
+  if (/^t5007Slips\.(?:0|[1-9]\d{0,3})\.assistance\.(?:together|exempt)$/.test(path)) return 'money';
   if (/^(?:t4aOas|t4aP|t4(?:a|rif|rsp)Slips)\.(?:marked|latest|single|(?:\d+\.)?reviewed)$/.test(path) ||
       path === 'scholarships.program') return 'string';
   if (path === 'supportPayments.direction' || /^dependentChildren\.\d+\.careGroup$/.test(path)) return 'string';

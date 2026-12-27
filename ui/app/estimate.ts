@@ -1,14 +1,19 @@
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { parseRateFile } from '../../engine/rate-file';
-import { calculateReturn } from '../../engine/return';
+import { calculateReturn, previewSocialAssistance } from '../../engine/return';
+import { allocateAssistance, assistanceWarnings } from '../../engine/federal/social-assistance';
+import { checkComparisonEntries } from '../../engine/input/check-input';
+import { parseDollars } from '../../engine/money';
 import { pageFor, type Draft, type Form, type Page } from './answers';
 import { invalidate, toEntries, unfinished, type Ready } from './entries';
 import { familyBox, claimant } from './family';
 import { fieldAt } from './fields';
+import { assistanceBox } from './assistance';
+import { dollars } from './dollars';
 
 export function locate(field: string, draft: Draft, form: Form = [],code?: string) {
-  const path = familyBox(field.replace(/\[(\d+)\]/g, '.$1'),draft,code);
+  const path = assistanceBox(familyBox(field.replace(/\[(\d+)\]/g, '.$1'),draft,code),draft);
   if (path === claimant || path === 'benefits.hasChildren') return {page:pageFor(path,draft.selected),box:path};
   if (path === 'tuition.livedInSaskatchewanAtEndOf2024')
     return {page:'about', box:'questions.livedOutsideSaskatchewanAtEndOf2024'};
@@ -25,10 +30,20 @@ export function locate(field: string, draft: Draft, form: Form = [],code?: strin
 }
 
 // calculateReturn accepts unknown. Restrict the only call in the app to complete entries.
+const rates = () => ({ federal: parseRateFile(federal), saskatchewan: parseRateFile(saskatchewan) });
 function calculate(ready: Ready) {
-  return calculateReturn(ready.entries, {
-    federal: parseRateFile(federal), saskatchewan: parseRateFile(saskatchewan),
-  });
+  return calculateReturn(ready.entries, rates());
+}
+
+export function previewAssistance(entries: Ready['entries'], finalIncome?: string) {
+  const files = rates();
+  const figure = previewSocialAssistance(entries,files);
+  const amount = dollars(finalIncome ?? '');
+  if (figure.status !== 'allocation' || !amount || amount.startsWith('-')) return { figure };
+  const checked = checkComparisonEntries(entries);
+  if (checked.status !== 'supported' || !checked.input.partner) return { figure };
+  const input = {...checked.input, partner:{...checked.input.partner, netIncome:parseDollars(amount)}};
+  return { figure, note:assistanceWarnings(input,allocateAssistance(input,files))[0]?.message };
 }
 
 const failure = { status: 'error', message: 'We could not work out an estimate. Your entries are kept. Try again.' } as const;

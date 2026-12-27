@@ -3,6 +3,24 @@
 Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
 The copy works offline. The partner’s figures come from their own return.
 
+## Social assistance for couples (#287)
+
+- The existing Last checks question opens the new page for a married
+  or common-law couple. Answer No to continue without another page.
+  The engine still handles cases outside its supported scope.
+- Enter each positive box 11 once. The app links the filer's portions
+  to that slip and keeps separate rows for the partner. Confirm who
+  was named, actual payment dates and any care exemptions.
+- The engine previews the comparison without lines 14500, 21400 and
+  23500 and then supplies both allocations. The partner's final line
+  23600 stays separate, uses the existing partner field and is never
+  filled in from the comparison or allocations. The engine note
+  identifies both figures beside that field.
+- The dependency table reopens the affected confirmation after an edit.
+  Claims downstream still use the partner's final net income. The same
+  ten hand-worked returns run through the adapter, with 01, 05 and 09
+  also entered using Chrome controls. See the [engine guide](../../docs/ei-social-benefits-2025.md).
+
 ## App 3 batch D1 · December 26, 2026
 
 The five new pages use the engine for all tax calculations. See
@@ -13,9 +31,9 @@ The five new pages use the engine for all tax calculations. See
   cancelled and replaced copies. Confirm the list even for originals.
   The box 11 check concerns the recipient and living arrangements when
   the payment arrived. A partner can have a slip even if the filer has
-  none. BrightTax stops for assistance received while living together.
-  The engine does not choose who reports it by comparing net incomes.
-  Keep T4 code 77 separate and check benefits missing from either slip.
+  none. The couple’s assistance page uses both partners’ reportable
+  amounts to determine who reports them. Keep T4 code 77 separate and
+  check benefits missing from either slip.
 - **Canadian income without slips**. Use actual dividends. Keep refund
   interest separate from either owner’s investment share. The engine
   gives guidance alone for joint interest and requests a shared answer

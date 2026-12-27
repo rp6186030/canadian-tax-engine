@@ -12,23 +12,33 @@ import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { subject, newDraft, validDraft, type Draft } from './answers';
-import { finish, dollars, checkSlips, controls, unfinished } from './entries';
+import { finish, dollars, checkSlips, controls, unfinished, forAssistance } from './entries';
 import { supported } from './forms';
 import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
 export { slipSignature } from './forms';
-import { estimate } from './estimate';
+import { estimate, locate, previewAssistance } from './estimate';
+import { assistance, assistanceActive, comparisonIncome, detailsConfirmed, finalAmounts,
+  ownPortion, ownSlips, partnerSlips, positiveAmount, projectAssistance, removeAssistance, sharedPayments } from './assistance';
 import { hasWork, calculatedChecks, lastChecks, listSignature, unchangedList, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
 
 const {otherInterest,dividendsWithoutSlip,...laterClaims} = claims;
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
   t5Slips: 'T5 · Investment income', t3Slips: 'T3 · Trust income', ...savings, t4eSlips: 'T4E · Employment insurance', t5007Slips:'T5007 · Statement of Benefits',
-  ...pensionSteps, rrsp: 'RRSP contributions', ...laterClaims, scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
+  ...pensionSteps, rrsp: 'RRSP contributions', ...laterClaims, scope: 'Last checks',
+  socialAssistance: 'Social assistance for couples', review: 'Review', result: 'Your estimate', next: 'What to do next',
 };
 export type Step = keyof typeof steps;
+export const afterScope = (s: Employee): (typeof assistance|'childCare')[] => [
+  ...(assistanceActive(s.draft) ? [assistance] as const : []),
+  ...(s.chosen.includes('childCare') ? ['childCare' as const] : []),
+];
+export const hasFinalChecks = (s: Employee) =>
+  checks(s).at(-1)?.some(group=>group.ids.some(id=>calculatedChecks.some(key=>id===key)));
 export const order = (s: Employee) => {
   const route = (Object.keys(steps) as Step[]).filter(step =>
-    step === 'cppElection' ? election(s.draft) : !supported(step) || s.chosen.includes(step) || (step === 'scholarships' && awards(s.draft)));
+    step === assistance ? assistanceActive(s.draft) :
+      step === 'cppElection' ? election(s.draft) : !supported(step) || s.chosen.includes(step) || (step === 'scholarships' && awards(s.draft)));
   if (s.chosen.includes('childCare')) {
     route.splice(route.indexOf('childCare'),1);
     route.splice(route.indexOf('review'),0,'childCare');
@@ -76,7 +86,7 @@ function readable(raw: unknown): raw is Employee {
       const rows = s.slips[id as SlipId];
       return Array.isArray(rows) && rows.every(v => typeof v === 'string') && rows.length === (d.counts[id] ?? 0);
     }) && d.selected.join() === s.chosen.filter(supported).join() &&
-    Object.keys(d.counts).every(key => isSlip(key) || isPensionRows(key) || key === 'dependentChildren' || key === 'benefits.children') && !Object.keys(d.parts).length &&
+    Object.keys(d.counts).every(key => isSlip(key) || isPensionRows(key) || key === 'dependentChildren' || key === 'benefits.children' || key===partnerSlips) && !Object.keys(d.parts).length &&
     [d.ticks,d.subjects].every(record=>Object.keys(record).every(k => foreignTick(k) || shared.includes(k) || claimTicks.includes(k) ||
       /^benefits\.children\.\d+\.(ccb|cgeb)$/.test(k) || record===d.subjects && (careAnswers.includes(k) || k.endsWith('.treatyExempt') || k.endsWith('.sourceExempt') || calculatedChecks.some(id=>k==='questions.'+id)))) &&
     Object.keys(d.values).every(k => {
@@ -90,7 +100,8 @@ function readable(raw: unknown): raw is Employee {
       if (['childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','supportPayments.meetsConditions','partner.meetsConditions'].includes(k)) return false;
       if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.skippedQuestion','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
       if (['medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
-      return about.includes(k) || k === 'jointInvestmentConditions' || k === 'pensionFromSpouseDeath' || k.startsWith('questions.') || supported(k.split('.')[0]!);
+      return about.includes(k) || k === 'jointInvestmentConditions' || k === 'pensionFromSpouseDeath' || k.startsWith('questions.') ||
+        supported(k.split('.')[0]!) || k.startsWith(assistance+'.') && !k.startsWith(assistance+'.own.');
     });
 }
 
@@ -198,6 +209,9 @@ export function choose(s: Employee, id: string, yes: boolean) {
   s.chosen = yes ? [...new Set([...s.chosen, id])] : s.chosen.filter(k => k !== id);
   s.draft.selected = s.chosen.filter(supported);
   invalidateAnswers(s,id+'.selected',false,previous);
+  if (!yes && id==='partner') removeAssistance(s.draft);
+  if (!yes && id==='t5007Slips') for (const key of Object.keys(s.draft.values))
+    if (/^t5007Slips\.\d+\.assistance\./.test(key)) delete s.draft.values[key];
   if (!supported(id)) return;
   delete s.draft.finished[id];
   if (yes && isPensionRows(id)) s.draft.counts[id] ||= 1;
@@ -210,6 +224,20 @@ export function syncFamily(s: Employee) {
   if (s.children==='true' && !s.draft.counts.dependentChildren) changeChild(s,'dependentChildren');
   if (coupled(s.draft) && s.children === 'true' && !s.chosen.includes('partnerTransfers')) choose(s,'partnerTransfers',true);
   if (!coupled(s.draft) && s.chosen.includes('partnerTransfers')) choose(s,'partnerTransfers',false);
+}
+
+export function changeAssistanceSlip(s: Employee, remove?: number) {
+  const d = s.draft;
+  const count = d.counts[partnerSlips] ?? 0;
+  if (remove === undefined ? count>=9999 : remove<0 || remove>=count) return;
+  if (remove !== undefined) for (let i=remove; i<count; i++) for (const key of ['box11','together','exempt']) {
+    const path = partnerSlips+'.'+i+'.'+key;
+    const next = d.values[partnerSlips+'.'+(i+1)+'.'+key];
+    if (next === undefined) delete d.values[path];
+    else d.values[path] = next;
+  }
+  d.counts[partnerSlips] = count + (remove === undefined ? 1 : -1);
+  invalidateAnswers(s,partnerSlips+'.count');
 }
 
 export function startJulyList(d: Draft) {
@@ -318,6 +346,7 @@ export function withBlanks(s: Employee, values: Draft['values'] = { ...s.draft.v
   if (s.deduction === 'maximum') values['rrsp.amountToDeduct'] = '';
   const draft = { ...s.draft, values, counts: { ...s.draft.counts } };
   projectClaims(draft);
+  projectAssistance(draft);
   return pensionDraft(draft);
 }
 
@@ -370,6 +399,8 @@ export function issues(s: Employee, step: Step): Problem[] {
     if (!s.deduction) add('deduction', 'Choose the maximum or enter how much you want to deduct.');
     else if (s.deduction === 'amount' && !v['rrsp.amountToDeduct'])
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
+  } else if (step===assistance) {
+    return assistanceIssues(s);
   } else if (isPension(step)) {
     return pensionIssues(withBlanks(s),step);
   } else if (isClaim(step)) {
@@ -437,7 +468,8 @@ export function issues(s: Employee, step: Step): Problem[] {
       for (const key of [...fieldsFor(step), 'claim85','portion85']) {
         const path = prefix + key;
         if (step === 't5007Slips' && key === 'box13' && !v[path]) add(path,'Choose an answer before continuing.');
-        else if (step === 't5007Slips' && key === 'box11NeedsReview' && v[path] && v[path] !== 'false')
+        else if (step === 't5007Slips' && key === 'box11NeedsReview' && v[path] && v[path] !== 'false' &&
+            (v[path] !== 'true' || !coupled(s.draft) || !positiveAmount(v[prefix+'box11'])))
           add(path,'BrightTax cannot determine who should report these payments. Check box 11 with the CRA.');
         else if (step === 't4Slips' && key === other && v[path] === 'true') add(path, OTHER_BOX_REASON.message + ' BrightTax cannot give an estimate.');
         else if (step === 't4Slips' && key === 'box14' && !v[path]) add(path, 'Enter employment income from box 14. If it shows zero, enter 0.00.');
@@ -484,6 +516,63 @@ function evidence(s:Employee,id:string,facts:string[]) {
 // excludes that claim. The second uses the completed T778. Both set aside
 // the final comparison group, leaving every unrelated stop in force.
 const careAnswers=['childCare.exceptions','questions.childCareStudy'];
+
+type AssistanceState = Partial<ReturnType<typeof previewAssistance>> & { problems: readonly Problem[] };
+export function assistanceState(s: Employee): AssistanceState {
+  const d = s.draft, v = d.values;
+  const needed: Problem[] = [];
+  const require = (field: string, message: string) => { if (!v[field]) needed.push({field,message}); };
+  for (const i of ownSlips(d)) require(ownPortion(i,'together'),'Enter the amount paid while you lived together, including 0.00 if none.');
+  for (let i=0; i<(d.counts[partnerSlips] ?? 0); i++) {
+    require(partnerSlips+'.'+i+'.box11','Copy box 11 from this T5007 or remove this row.');
+    require(partnerSlips+'.'+i+'.together','Enter the amount paid while you lived together, including 0.00 if none.');
+  }
+  if (v[detailsConfirmed]!=='true') needed.push({field:detailsConfirmed,message:'Check both sets of slips, payment dates and any exemptions, then confirm.'});
+  if (needed.length) return { problems:needed };
+
+  const values = scopeValues(d,s.chosen,s.list);
+  if (!values) return { problems:[{field:'pick',message:'Confirm your list of slips and claims first.'}] };
+  const deferred = new Set<string>([...calculatedChecks,...careChecks]);
+  const missing = checks(s).flat(2).flatMap(group=>group.ids).find(id=>!deferred.has(id) && !['true','false'].includes(values['questions.'+id] ?? ''));
+  if (missing) return { problems:[{field:'questions.'+missing,message:'Finish this earlier check first.'}] };
+  for (const id of deferred) values['questions.'+id]='false';
+  // This read needs the income and deduction inputs. Partner credits and
+  // T778 rely on the allocation, so leave them out of the preview.
+  const draft = withBlanks(s,values);
+  draft.selected = draft.selected.filter(id=>!['partnerTransfers','childCare','canadaWorkersBenefit','benefits'].includes(id));
+  draft.ticks = {...draft.ticks};
+  delete draft.ticks['partner.meetsConditions'];
+  const shared = sharedPayments(d);
+  const entered = v[comparisonIncome] ?? '';
+  const amount = dollars(entered);
+  const badComparison = shared && !!entered && (!amount || amount.startsWith('-'));
+  Object.assign(values,{'partner.netIncome':'','partner.hasRdsp':'false','partner.claimPartnerAmount':'false',
+    'partner.caregiver':'false','partner.meetsConditions':'false',
+    [comparisonIncome]:shared && !badComparison ? entered : '',[finalAmounts]:'false'});
+  const ready = forAssistance(draft);
+  if (ready.problems.length) return { problems:ready.problems };
+  const result = previewAssistance(ready.entries,v['partner.netIncome']);
+  if (result.figure.status==='invalid' || result.figure.status==='unsupported') {
+    const problems=result.figure.status==='invalid' ? result.figure.problems : result.figure.reasons;
+    if (!values[comparisonIncome]) return { problems };
+    const input = ready.entries[assistance] as Record<string,unknown>;
+    return {...previewAssistance({...ready.entries,[assistance]:{...input,partnerComparison:null}}),problems};
+  }
+  if (badComparison) return {...result,problems:[{field:comparisonIncome,message:'Enter a non-negative amount in dollars and cents.'}]};
+  return { ...result, problems:[] };
+}
+
+function assistanceIssues(s: Employee): Problem[] {
+  const state = assistanceState(s);
+  if (state.problems.length) return state.problems.map(p=>({...p,field:locate(p.field,s.draft).box}));
+  const v = s.draft.values;
+  if (state.figure?.status==='comparison') return [{field:comparisonIncome,message:'Enter your partner’s comparison figure, including 0.00 if zero.'}];
+  const final = dollars(v['partner.netIncome'] ?? '');
+  if (!final || final.startsWith('-')) return [{field:'partner.netIncome',message:'Enter your partner’s final whole-year line 23600. Enter 0.00 only if it was zero.'}];
+  if (v[finalAmounts]!=='true') return [{field:finalAmounts,message:'Confirm the payments on both returns and your partner’s final line 23600.'}];
+  return [];
+}
+
 export function comparisons(s:Employee,beforeCare=false) {
   // The child care page may display the two incomes during typing. Its
   // provisional read excludes the claim. Only settled facts retire answers.
@@ -563,9 +652,13 @@ export function pending(s: Employee) {
   // T778 needs the earlier scope answers. The final comparison group in
   // turn needs T778. Resume at that same point after an edit.
   const index = todo.findIndex(item=>item.step==='scope');
-  if (index>=0 && todo[index+1]?.step==='childCare' &&
-      (!todo[index]!.box || calculatedChecks.some(id=>todo[index]!.box==='questions.'+id)))
-    todo.splice(index,0,...todo.splice(index+1,1));
+  if (index>=0 && hasFinalChecks(s) && (!todo[index]!.box || calculatedChecks.some(id=>todo[index]!.box==='questions.'+id)))
+    todo.push(...todo.splice(index,1));
+  // A skipped partner income is filled only after the allocation. Keep
+  // unrelated unfinished pages in their normal order.
+  const partner = todo.findIndex(item=>item.step==='partner' && item.box==='partner.netIncome');
+  const payments = todo.findIndex(item=>item.step===assistance);
+  if (partner>=0 && payments>partner && !s.draft.values['partner.netIncome']) todo.splice(payments,0,...todo.splice(partner,1));
   return todo;
 }
 

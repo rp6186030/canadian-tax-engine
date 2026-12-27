@@ -13,6 +13,7 @@ import { pensionPoints } from './foreignPensions';
 import { dollars } from './entries';
 import { fieldAt } from './fields';
 import type { Employee } from './employee';
+import { assistanceQuestion, comparisonIncome, detailsConfirmed, finalAmounts, partnerSlips, positiveAmount } from './assistance';
 
 // One entry per stored answer outside the printed slip boxes. [] means
 // nothing else supplies this answer. A trailing .* covers a whole topic,
@@ -47,6 +48,8 @@ const care = [...relationship,'childCare.selected','childCare.hasOther','childCa
   ...incomes,'comparison.T778','tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'];
 const workers = [...relationship,'canadaWorkersBenefit.selected'];
 const workerClaim = [...workers,'canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement'];
+const assistanceSlips = ['t5007Slips.selected','t5007Slips.count','t5007Slips.*.box11','t5007Slips.*.box11NeedsReview',
+  't5007Slips.*.assistance.*',partnerSlips+'.*'];
 export const dependencies: Record<string, readonly string[]> = {
   first:nothing, last:nothing, province:nothing, birthMonth:nothing, birthYear:nothing,
   maritalStatus:nothing, statusChangedIn2025:nothing, children:nothing,
@@ -57,6 +60,14 @@ export const dependencies: Record<string, readonly string[]> = {
   'investmentExpenses.carryingCharges':nothing,'investmentExpenses.interestExpenses':nothing,'investmentExpenses.otherExpenses':nothing,
   'investmentExpenses.meetsConditions':[...expenses,...investmentAmounts,'otherInterest.onTaxRefund','studentLoanInterest','studentLoanInterest.selected','foreignIncome.*','t5013Slips.*'],
   taxInstalments:nothing,
+  't5007Slips.#.assistance.together':nothing, 't5007Slips.#.assistance.exempt':nothing,
+  'socialAssistance.partner.#.box11':nothing, 'socialAssistance.partner.#.exempt':nothing, 'socialAssistance.partner.#.together':nothing,
+  [comparisonIncome]:[...relationship,'pensionSplit.*'],
+  [detailsConfirmed]:[...relationship,assistanceQuestion,...assistanceSlips],
+  [finalAmounts]:[...relationship,assistanceQuestion,...assistanceSlips,detailsConfirmed,comparisonIncome,...incomes,
+    'birthYear','birthMonth','pensionSplit.*','disabilitySupports.*','rrspRepayments.*','rdspRepayment.*',
+    'wageLossReplacement.*','employmentExpenses.*','otherDues.*','businessCca.*','farmCca.*','homeSales.*',
+    'limitedPartnershipLosses.*','businessInvestmentLoss.*','movingExpenses.*','fhsa.*','spousalPlan.*'],
   't3Slips.#.joint':nothing, 't5Slips.#.joint':nothing,
   listReviewed:['*.selected'], checked:['scope.changed'],
   't4Slips.#.claim85':['t4Slips.#.box85'], 't4Slips.#.portion85':nothing,
@@ -405,7 +416,7 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         s.list = '';
         delete d.finished.pick;
       } else if (isSlip(owner) && path.endsWith('.confirmed')) {
-        if (change.endsWith('.treatyExempt')) continue;
+        if (change.endsWith('.treatyExempt') || /^t5007Slips\.\d+\.assistance\./.test(change)) continue;
         s.slips[owner][i] = '';
         clear(path,owner);
       } else {
@@ -415,6 +426,11 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         clear(path,pageFor(path,d.selected) as Page);
       }
     }
+  }
+  if (/^t5007Slips\.\d+\.box11$/.test(change) && !positiveAmount(d.values[change])) {
+    const at = change.slice(0,-5)+'assistance.';
+    delete d.values[at+'together'];
+    delete d.values[at+'exempt'];
   }
   if (/^(foreignPensions|t3Slips|t5Slips)\./.test(change)) {
     const countries = creditSources(s);

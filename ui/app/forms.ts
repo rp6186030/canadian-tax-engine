@@ -4,6 +4,7 @@ import { claimFields, isClaim, type Claim } from './claims';
 import type { Control, Draft, Form } from './answers';
 import { fieldAt } from './fields';
 import { askPremiums, portionPrompt } from './labels';
+import { assistance, assistanceActive, assistanceControls } from './assistance';
 import { amended, latest, fieldsFor, isSlip, rrsp, signature, spec, type SlipId } from './slips';
 
 export const keys = fieldsFor('t4Slips');
@@ -46,8 +47,11 @@ export function formFor(draft: Draft, additional: Form = []): Control[] {
   const selected = new Set<string>(draft.selected);
   const result = additional.filter(c => {
     const key = c.path.split('.')[0]!;
+    if (key===assistance) return assistanceActive(draft);
     return (!supported(key) || isClaim(key) || c.path.endsWith('.treatyExempt')) && applicable(draft, key);
   });
+  if (assistanceActive(draft) && !additional.some(c=>c.path.startsWith(assistance+'.')))
+    result.push(...assistanceControls(draft));
   for (const id of selected) {
     if (!supported(id)) continue;
     // The test-only forms also exercise partner and child claims.

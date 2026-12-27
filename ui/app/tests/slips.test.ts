@@ -15,7 +15,7 @@ import { test, expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { checkSlips, finish, toEntries } from '../entries';
-import { pending, answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
+import { order, pending, answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
 import { typeValue, settleEdit, invalidateAnswers, dependencies } from '../dependencies';
 import { fieldAt } from '../fields';
 import { listSignature, scopeValues } from '../scope';
@@ -1246,7 +1246,10 @@ test('T5007 checks cover a partner without a slip and keep compensation separate
   settleEdit(s);
   expect(v[partner]).toBeUndefined();
   v['t5007Slips.0.box11NeedsReview']='true';
-  expect(issues(s,'t5007Slips').some(p=>p.message.includes('who should report'))).toBe(true);
+  expect(issues(s,'t5007Slips').map(p=>p.field)).not.toContain('t5007Slips.0.box11NeedsReview');
+  v[partner]='true';
+  expect(order(s)).toContain('socialAssistance');
+  expect(issues(s,'socialAssistance')[0]?.field).toBe('t5007Slips.0.assistance.together');
   expect(employeeResult(s)).toBeUndefined();
 });
 

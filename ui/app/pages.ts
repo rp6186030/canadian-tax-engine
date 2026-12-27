@@ -270,7 +270,7 @@ export function claimPage(s: Employee, id: Claim) {
     taxInstalments:[p('Use your CRA account, instalment reminder or payment summary and your own records.'),p(INSTALMENTS_QUESTION)],
     investmentExpenses:[p('Have your 2025 investment fee receipts and loan records handy.'),
       ...expenseRules()],
-    partner:[p('Copy line 23600 from your partner’s 2025 return, even if you claim nothing for them. If you don’t know it, leave this page unfinished until you can check.'),
+    partner:[p('Copy line 23600 from your partner’s 2025 return, even if you claim nothing for them. If you need to compare social assistance first, choose Skip for now. Enter your partner’s final income after comparing the payments.'),
       nick('partner','Partner'),p('Only one of you can claim the partner amount. Check both returns before choosing.')],
     dependentChildren:[details('Who qualifies for SK428 line 58210?',...QUESTIONS.childAmountExceptions.ask.split('\n').map(text=>p(text))),...CHILD_QUESTIONS.dependentChildren.split('\n').slice(1).map(line=>p(line)),
       p(coupled(d) ? 'Only one of you can claim line 58210. If you both qualify, the partner with lower taxable income (line 26000) claims first. The other can use the unused amount on Schedule SK(S2).' :

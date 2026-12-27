@@ -89,6 +89,8 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
   const keyboard = file === 'pensions/02-employer-pension-oas-cpp-at-70' || file === 'app-family/02-married-partner-amount' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, benefitLines = [], compare, expect } = read(file);
+  const assistance = input.socialAssistance;
+  const deferPartnerIncome = file.startsWith('couples-social-assistance/01');
   const editCPP=scenario==='survivor';
   const cppCare=scenario==='cppCare';
   const cppWorker=scenario==='cppWorker';
@@ -203,9 +205,8 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
           const at = id+'.'+i+'.';
           for (const box of ['box10','box11']) if (slip[box] != null) await type(at+box,slip[box]);
           await select(at+'box13',i ? 'A':'O');
-          assert.equal(slip.box11NeedsReview,false);
           if (await field(at+'box11NeedsReview').evaluate(el=>el.type) === 'checkbox') await activate(field(at+'box11NeedsReview'));
-          else await radio(at+'box11NeedsReview');
+          else await radio(at+'box11NeedsReview',slip.box11NeedsReview);
           await activate(field('slip-'+i));
         }
         await activate(field('t5007Slips.latest'));
@@ -317,7 +318,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
         await type('nickname.partner','Partner A');
         await next();
         assert.equal(await page.locator(':focus').getAttribute('name'),'partner.netIncome');
-        await type('partner.netIncome',data.netIncome);
+        if (!deferPartnerIncome) await type('partner.netIncome',data.netIncome);
         const rdsp = !!(data.rdspIncome || data.rdspRepayment);
         await radio('partner.hasRdsp',rdsp);
         if (rdsp) {
@@ -327,6 +328,10 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
         await radio('partner.claimPartnerAmount',data.claimPartnerAmount);
         await radio('partner.caregiver',!!data.caregiver);
         if (data.claimPartnerAmount) await agree('partner.meetsConditions');
+        if (deferPartnerIncome) {
+          await go('skip');
+          continue;
+        }
       } else if (id === 'dependentChildren') {
         for (const [i,child] of data.entries()) {
           if (i) await go('add-child');
@@ -511,7 +516,51 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     }
     await radio('questions.employmentIncomeNotOnT4');
     let edited=false;
-    for (let step = 0; await page.locator('.scope-group').count() || await field('childCare.hasOther').count(); step++) {
+    for (let step = 0; await page.locator('.scope-group').count() || await field('childCare.hasOther').count() ||
+        await field('socialAssistance.detailsConfirmed').count(); step++) {
+      if (await field('socialAssistance.detailsConfirmed').count()) {
+        assert.ok(assistance);
+        let i=0;
+        for (const [index,slip] of input.t5007Slips.entries()) if (Number(slip.box11)>0) {
+          const entry=assistance.own[i++];
+          const at='t5007Slips.'+index+'.assistance.';
+          assert.equal(await field('t5007Slips.'+index+'.box11').count(),0);
+          if (Number(entry.exempt)) await type(at+'exempt',entry.exempt);
+          await type(at+'together',entry.together);
+        }
+        for (const [index,slip] of assistance.partner.entries()) {
+          await go('add-assistance-slip');
+          const at='socialAssistance.partner.'+index+'.';
+          for (const key of ['box11','exempt','together']) if (key!=='exempt' || Number(slip[key])) await type(at+key,slip[key]);
+        }
+        assert.equal(await field('partner.netIncome').count(),0);
+        await activate(field('socialAssistance.detailsConfirmed'));
+        if (assistance.partnerComparison != null) {
+          assert.match(await page.locator('main').innerText(), /Your figure for the comparison/);
+          assert.equal(await field('partner.netIncome').count(),0);
+          await type('socialAssistance.partnerComparison',assistance.partnerComparison);
+          await page.key('Tab');
+        }
+        assert.match(await page.locator('main').innerText(), /Who reports the payments/);
+        if (deferPartnerIncome) {
+          assert.equal(await field('partner.netIncome').inputValue(),'');
+          await type('partner.netIncome',input.partner.netIncome);
+          await page.key('Tab');
+        } else assert.equal(await field('partner.netIncome').inputValue(),input.partner.netIncome);
+        if (assistance.partnerComparison != null)
+          assert.match(await page.locator('#assistance-note').innerText(), /You entered .* for the comparison and .* as their final line 23600/);
+        if (file.startsWith('couples-social-assistance/09')) {
+          await page.locator('main[aria-busy=false]').waitFor();
+          await page.reload();
+          await go('start');
+          assert.equal(await field('t5007Slips.0.assistance.exempt').inputValue(),assistance.own[0].exempt);
+          assert.equal(await field('socialAssistance.partnerComparison').inputValue(),assistance.partnerComparison);
+        }
+        await activate(field('socialAssistance.finalAmountsConfirmed'));
+        await fit();
+        await next();
+        continue;
+      }
       if (await field('childCare.hasOther').count()) {
         const data=input.childCare;
         const other = data.otherPerson;
@@ -658,6 +707,8 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
         if (single && !await page.locator('[name="' + single + '"]:checked').count()) await radio(single);
       }
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
+      if (assistance && await field('questions.partnerSocialAssistance').count())
+        await radio('questions.partnerSocialAssistance',true);
       if (file.startsWith('app-everyday/01') && await field('questions.benefitsOutsideSlips').count())
         assert.match(await page.locator('main').innerText(),/already entered under T4 code 77.*Still enter the full workers’ compensation amount from T5007 box 10\./s);
       if ((cppWorker || cppDisability) && await field('questions.cppDisabilityPension').count())
@@ -718,6 +769,13 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       return console.log('Changing',scenario,'reopens T778 before line 58210 and split income');
     }
     await next();
+    if (deferPartnerIncome && await field('partner.claimPartnerAmount').count()) {
+      await radio('partner.claimPartnerAmount',input.partner.claimPartnerAmount);
+      await radio('partner.caregiver',!!input.partner.caregiver);
+      if (input.partner.claimPartnerAmount) await agree('partner.meetsConditions');
+      await next();
+      await next();
+    }
     await fit();
     if (stop) {
       assert.match(await page.locator('main').innerText(), /Employment in Quebec/);
@@ -775,6 +833,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     const keyed = rows => new Map(rows.map(([form, part, line, value]) => [JSON.stringify([form, part, line]), value]));
     const onPage = keyed(actual);
     assert.equal(onPage.size, actual.length);
+    if (assistance) assert.deepEqual(onPage,keyed(directRows(file)));
     if (ownDisability) {
       assert.deepEqual(onPage,keyed(directRows(file,{disabilityAmount:null})));
       return console.log(file,'matched all',onPage.size,'rows for the variant without the separate DTC claim');
@@ -1746,6 +1805,9 @@ async function corrections() {
 
 try {
   const cases = [
+    ['couples-social-assistance/01-wages-report-spouses-slip',390],
+    ['couples-social-assistance/05-may-marriage-childcare',390],
+    ['couples-social-assistance/09-foster-and-relative-care',390],
     ['cpp-disability-pay/01-all-year-disability-workers-benefit',390],
     ['cpp-disability-pay/03-disability-starts-in-july',390],
     ...['app-everyday/0','ei-social-benefits/06','interest/02','dividends/01','dividends/03','dividends/06',
