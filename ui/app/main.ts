@@ -11,7 +11,7 @@ import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
 import { localCopy, type Removal } from './storage';
-import { claimPage, aboutYou, contributions, investments, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
+import { check11, expenseCheck, claimPage, aboutYou, contributions, investments, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
 import { btn, div, el, p } from './elements';
 import { nextSteps, resultPage } from './result';
 import type { ScreenResult } from './estimate';
@@ -40,7 +40,7 @@ const reviewNotice = 'Your entries are here. Review Last checks again before get
 let migrating = false;
 const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
   const converted = migrate(raw);
-  migrating = !!converted;
+  migrating = !!converted && converted.list!==listSignature(converted.chosen);
   return converted;
 }, () => window.sessionStorage, removedElsewhere);
 const loaded = store.load();
@@ -400,7 +400,10 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     const sentence = followUps(s,page).find(c => c.path === path)?.statements?.[Number(index)];
     if (sentence) tick(d,path!,sentence,checked);
   } else {
-    if (typing) typeValue(s,name,value);
+    if (input.type === 'checkbox' && name.endsWith('.box11NeedsReview')) {
+      if (checked) d.values[name] = 'false';
+      else delete d.values[name];
+    } else if (typing) typeValue(s,name,value);
     else if (!answerComparison(s,name,value)) d.values[name] = input.type === 'checkbox' ? String(checked) : value;
     if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
       const index = Number(name.split('.')[1]);
@@ -410,6 +413,11 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
         if (name.endsWith('.' + report)) app.querySelector<HTMLButtonElement>('[data-go="remove:' + index + '"]')!.hidden =
           s.slips[page].length === 1 && value !== 'C';
         if (name.endsWith('.joint')) document.getElementById(page + '.' + index + '.share')!.hidden = value !== 'true';
+      }
+      if (page === 't5007Slips') {
+        const prefix = page+'.'+index+'.';
+        if (name.endsWith('.box11')) document.getElementById(prefix+'review')!.replaceChildren(check11(s,prefix));
+        if (name.endsWith('.box13')) document.getElementById(prefix+'replace')!.hidden = value !== 'A';
       }
       if (name.endsWith('.box85')) {
         const prefix = 't4Slips.' + index + '.';
@@ -424,6 +432,11 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
+  if ((page === 'otherInterest' || page === 'dividendsWithoutSlip') && name.startsWith(page+'.')) {
+    if (name.endsWith('.joint')) document.getElementById('share-help')!.hidden = value !== 'true';
+    document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
+  }
+  if (page === 'investmentExpenses' && typing) document.getElementById('expense-check')!.replaceChildren(expenseCheck(s));
   if (name === 'children' || name === 'maritalStatus') syncFamily(s);
   if (name === 'benefits.hasChildren' && value === 'true') startJulyList(d);
   reflect(cleared);

@@ -76,6 +76,7 @@ export function fixture(file: string) {
   // preserving that precise raw encoding for comparison.
   for (const id of draft.selected) if (isSlip(id)) {
     for (let i = 0; i < (draft.counts[id] ?? 0); i++) for (const key of fieldsFor(id)) {
+      if (id === 't5007Slips' && key === 'box13') continue; // Local report code, never an engine box.
       const path = id + '.' + i + '.' + key;
       if (!Object.hasOwn(draft.values, path)) {
         draft.values[path] = '';

@@ -35,6 +35,9 @@ export const yearPages: [string, Record<string,string>, string[]][] = [
       foreignPensions: 'Receive a foreign pension or U.S. Social Security?',
       t4aP: 'Get CPP benefits?',
       t4aOas: 'Get Old Age Security?',
+      t5007Slips: 'Receive a T5007 for workers’ compensation or social assistance?',
+      otherInterest: 'Have Canadian interest without a slip, including interest on a tax refund or under $50?',
+      dividendsWithoutSlip: 'Receive Canadian dividends without a slip?',
       t4eSlips: 'Get employment insurance?',
     },
     ['Work', 'Savings and investments', 'Business and rental', 'Government benefits'],
@@ -42,6 +45,8 @@ export const yearPages: [string, Record<string,string>, string[]][] = [
   [
     'Sales, family and expenses',
     {
+      investmentExpenses: 'Pay investment fees or interest you want to deduct?',
+      taxInstalments: 'Pay income tax by instalments for 2025?',
       homeBuyers: 'Buy your first home?',
       homeSales: 'Sell a home, cottage or land?',
       farmLandSales: 'Sell farm land?',
