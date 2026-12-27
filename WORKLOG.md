@@ -2674,3 +2674,33 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Kept unused partner answers off the RC210-only route, asked who reports both box 10 totals, added a receipt statement and instructions, moved both support questions above the amounts and put T778 before reopened final comparisons.
 - Tested: All 6,843 tests passed in 13 seconds after two timeouts on the first parallel run. Built the offline file and checked 74 Chrome settlements, the two extra review routes, a missing receipt and 112 isolated mistakes. All were caught. The rebuilt file matched a fresh build byte for byte.
 - Left or unclear: A direct engine input with both partner eligibility and disability true adds one partner reminder without a claim. The test checks that difference separately and verifies all app outputs stay identical. No changes to the engine, rates or expected numbers.
+
+### 2026-12-26 20:30 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the P1 and P2 fixes at ab68774c and verified the final annotation-only change.
+- Tested: npm test, build, repository Chrome check, the original three routes and independent Chrome edit, reload, refund and country changes.
+- Left or unclear: Immediate reload can lose an unsaved edit. The full-refund and foreign pension country-change treaty paths still need fixes. The family join is a separate review.
+
+### 2026-12-26 20:47 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed C2 against the 2025 CRA forms and the shipped app.
+- Tested: 6,840 passing tests, build, browser suite, ten typed returns, both released-draft routes and targeted support, daycare and RC210 checks.
+- Left or unclear: Fix the RC210-only gate and the missing-receipt confirmation. Child disability, other dependants, line 33199 and pensions were outside this review.
+
+### 2026-12-26 20:49 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed the pension and family join at 781a7f94 against c20fd48b and repeated the three earlier pension fixes.
+- Tested: 6,906 npm tests, both builds, the repository Chrome suite, eight new returns with 1,042 displayed rows, comparison changes, three main drafts, delayed reloads and two-tab saves.
+- Left or unclear: Clear everything can leave a replayable backup in another tab. The RRSP and RRIF stops overstate when CRA Form T2205 is needed. Both findings were reproduced in Chrome.
+
+### 2026-12-26 20:58 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the clear revision and spousal withdrawal wording at 8d50b461.
+- Tested: npm test, build, repository Chrome check and two-tab, legacy draft and pending-edit routes.
+- Left or unclear: Clear blocks stale recovery and writes. The other open tab still retains the stale session backup until reload.
+
+### 2026-12-26 21:07 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked cross-tab clearing at 175d65f9 against 8d50b461.
+- Tested: npm test, app build, Chrome suite and independent two-tab, queued-save, reload and single-tab routes.
+- Left or unclear: Turning off saving now wipes the other tab’s live answers. Explicit Clear everything passed.
+
+### 2026-12-26 21:10 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the C2 fixes and the fields required in each route.
+- Tested: npm test, build, Chrome suite, seven RC210 cases and a claim round trip, receipt stop and recovery, support edit after reload, two projection tests.
+- Left or unclear: No C2 blockers at this commit. Review the pension join separately.
