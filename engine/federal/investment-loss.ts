@@ -1,4 +1,5 @@
 // T936 E (25), pages 1–4. Shared arithmetic with T657. See docs/farm-land-2025.md.
+import { dispositionResult } from '../input/sections/capitalGains';
 import { farmSales } from './farm-building';
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
@@ -48,7 +49,8 @@ function chartA(draft: Draft, input: SupportedTaxInput, rates: Rates, gain: Line
   const activity = draft.lines.some(({ ref, value }) =>
     ref.form === 'Schedule 3' && other.includes(ref.line) && value.kind === 'money' && value.amount);
   if (!activity && !farmSales(input).properties.some(s => s.qualified === 'no' && s.gain)
-    && !input.capitalGains?.dispositions.some(changed)
+    && !input.capitalGains?.dispositions.some(d => dispositionResult(d) !== 0n)
+    && !input.t4psSlips?.some(s => s.box34)
     && !input.homeSales.some(s => s.type === 'investmentLand' && changed(s))) return null;
   const s = worksheet(draft.taxYear, 'T936', 'Chart A', draft.lines);
   const one = copy(s, '1', 'Enter the amount from line 19900 of Schedule 3, Capital Gains or Losses (if negative, show the amount in brackets). If the amount is "0", do not complete lines 2 to 17, and enter "0" on line 20.', total);

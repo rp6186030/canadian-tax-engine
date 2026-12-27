@@ -1,5 +1,6 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { dispositionResult } from './sections/capitalGains';
 import { farmSales } from '../federal/farm-building';
 import { equipmentSales } from '../federal/equipment-sale';
 import { rentalPrices } from '../federal/rental-sale';
@@ -224,7 +225,8 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // T691 balances and charges are not new income. Check all income (including
   // Schedule 3) before reconstructing signed taxable income for a carryover.
   const hasLoss = !!rental || partnership.amount < 0n || input.t5013Slips.some(s => (s.box107 ?? 0) < 0 || (s.box110 ?? 0) < 0);
-  const checkSlips = !!input.t5013Slips.length || !!input.minimumTaxCarryover || input.clergyResidence !== null || input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
+  const checkSlips = !!input.t4psSlips?.length || !!input.negativeT5008 || !!input.capitalGains?.dispositions.some(d => d.superficialLoss) ||
+    !!input.t5013Slips.length || !!input.minimumTaxCarryover || input.clergyResidence !== null || input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
   const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
   const unused = planReduction(input.wageLossReplacement);
   const loss = input.businessInvestmentLoss;
@@ -312,12 +314,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     // Includes the carried cost and both periods of ownership for a home from a partner.
     const property = homeSaleRows(input.homeSales, file, undefined, rentals, equipment, sales.properties).reduce((n, line) => n + BigInt(line.amount), 0n);
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
-      sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), property);
+      sum + dispositionResult(sale), property + BigInt(input.negativeT5008?.box21 ?? ZERO));
     const t5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
-    const withT5 = slips('box151').reduce((sum, x) => sum + x.amount, t5);
+    const partnerships = slips('box151').reduce((sum, x) => sum + x.amount, t5);
+    const with17400 = (input.t4psSlips ?? []).reduce((sum, x) => sum + BigInt(x.box34), partnerships);
     // Only 17800 reduces Schedule 3 gains. Line 21700 enters 23300 after total income.
     const reduction = loss ? businessLossReduction(loss).reduction : ZERO;
-    const net = trustGains.reduce((sum, entry) => sum + entry.amount, withT5) - BigInt(reduction);
+    const net = trustGains.reduce((sum, entry) => sum + entry.amount, with17400) - BigInt(reduction);
     if (net > 0n) combined.push({ field: input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : property ? 'homeSales' : 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
   }
   // A rental loss can mask an oversized line even when T1 row 21 fits.

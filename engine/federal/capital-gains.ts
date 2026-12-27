@@ -1,5 +1,6 @@
 // Schedule 3 E (25), pages 3–4 and T1 E (25), page 3. Checked 2026-12-23.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf
+import { deniedLoss, dispositionResult } from '../input/sections/capitalGains';
 import { partnershipBoxes } from '../input/sections/t5013';
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
@@ -32,23 +33,50 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   const entries = input.capitalGains?.meetsConditions ? input.capitalGains.dispositions : [];
   const boxes = input.t5Slips.flatMap(({ box18 }, i) => box18 === null ? [] : [{ input: `t5Slips[${i}].box18`, amount: box18 }]);
   const partnerships = partnershipBoxes(input, 'box151');
-  const slipField = partnerships.length ? 't5013Slips' : 't5Slips';
-  const names = !partnerships.length ? 'T5 box 18' : boxes.length ? 'T5 box 18 and T5013 box 151' : 'T5013 box 151';
-  boxes.push(...partnerships);
+  const profitSharing = (input.t4psSlips ?? []).map(({ box34 }, i) => ({ input: `t4psSlips[${i}].box34`, amount: box34 }));
+  const slipField = profitSharing.length ? 't4psSlips' : partnerships.length ? 't5013Slips' : 't5Slips';
+  const names = [boxes.length && 'T5 box 18', partnerships.length && 'T5013 box 151', profitSharing.length && 'T4PS box 34']
+    .filter(Boolean).join(' and ');
+  boxes.push(...partnerships, ...profitSharing);
+  const negative = input.negativeT5008;
   const trusts = input.t3Slips.flatMap(({ box21 }, i) => box21 === null ? [] : [{ input: `t3Slips[${i}].box21`, amount: box21 }]);
   const reduction = businessInvestmentReduction(draft, input.businessInvestmentLoss);
   const equipment = equipmentSales(input);
   const rentals = rentalPrices(input.rentalIncome?.cca, files.federal);
-  if (!input.farmLandSales.length && !equipment.parts.length && !rentals.length && !input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
-  const field = input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : slipField;
+  if (!negative && !input.farmLandSales.length && !equipment.parts.length && !rentals.length && !input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
+  const field = input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : negative ? 'negativeT5008.box21' : trusts.length ? 't3Slips' : slipField;
   const sheet = worksheet(input.taxYear, 'Schedule 3', undefined, draft.lines);
   const totals = homeSaleRows(input.homeSales, files.federal, sheet, rentals, equipment, farmSales(input, draft.lines).properties);
+  if (negative) {
+    // T5008 (25), page 2 gives two independent amounts. No other share
+    // disposition can use these lines in the sole-slip case.
+    const reported = federalRates(files.federal, input.taxYear).amount('negativeT5008Proceeds');
+    const sources = [{ input: 'negativeT5008.box21' }, { input: 'negativeT5008.soleSlipConfirmed' },
+      { input: 'negativeT5008.capitalConditionsConfirmed' }];
+    sheet.money('13199', 'Total proceeds of disposition', reported.amount,
+      `The sole T5008 has a negative box 21. Enter ${show(reported.amount)} as instructed on the slip.`, [...sources, reported]);
+    totals.push(sheet.money('13200', 'Total gain or loss', negative.box21,
+      'Copy the negative amount from T5008 box 21 without adjusting it for line 13199 or box 20.', sources));
+  }
   for (const [type, proceedsLine, gainLine] of groups) {
     const sales = entries.flatMap((d, i) => {
       if (d.type !== type) return [];
       const path = `capitalGains.dispositions[${i}]`;
-      const gain = checked(BigInt(d.proceeds) - BigInt(d.adjustedCostBase) - BigInt(d.outlaysAndExpenses), path);
-      return [{ ...d, path, gain }];
+      const gain = checked(dispositionResult(d), path);
+      const costs = [{ input: path + '.adjustedCostBase' }, { input: path + '.outlaysAndExpenses' }];
+      const calculation = `${show(d.proceeds)} minus ${show(d.adjustedCostBase)} minus ${show(d.outlaysAndExpenses)}`;
+      let denial: LineAmount | null = null;
+      if (deniedLoss(d)) {
+        const amount = checked(BigInt(d.adjustedCostBase) + BigInt(d.outlaysAndExpenses) - BigInt(d.proceeds), path);
+        const advice = d.superficialLoss === 'fullSelf'
+          ? 'You can usually add this loss once to the cost of the replacement you bought outside a plan. Keep the calculation and use the revised average cost when you sell, this year or later.'
+          : 'Guide T4037 does not settle the replacement cost for this buyer. Check with the CRA before adjusting any cost.';
+        denial = worksheet(input.taxYear, 'Schedule 3', 'BrightTax superficial losses', draft.lines)
+          .money(String(i + 1), 'Loss denied on sale ' + (i + 1), amount,
+            `${calculation} = ${show(checked(-BigInt(amount), path))}. The whole loss is superficial. ${advice}`,
+            [{ input: path + '.proceeds' }, ...costs, { input: path + '.superficialLoss' }, { input: path + '.replacementConfirmed' }]);
+      }
+      return [{ ...d, path, gain, costs, calculation, denial }];
     });
     if (!sales.length) continue;
     const proceeds = sheet.money(proceedsLine, 'Total proceeds of disposition',
@@ -57,8 +85,8 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
       sales.flatMap(d => [{ input: d.path + '.type' }, { input: d.path + '.proceeds' }]));
     totals.push(sheet.money(gainLine, 'Total gain or loss',
       checked(sales.reduce((sum, d) => sum + BigInt(d.gain), 0n), field),
-      sales.map(d => `${show(d.proceeds)} minus ${show(d.adjustedCostBase)} minus ${show(d.outlaysAndExpenses)} = ${show(d.gain)}`).join('. '),
-      [proceeds, ...sales.flatMap(d => [{ input: d.path + '.adjustedCostBase' }, { input: d.path + '.outlaysAndExpenses' }])]));
+      sales.map(d => `${d.calculation}${d.denial ? ' plus denied loss ' + show(d.denial.amount) : ''} = ${show(d.gain)}`).join('. '),
+      [proceeds, ...sales.flatMap(d => d.denial ? [...d.costs, d.denial] : d.costs)]));
   }
   // Part 3 adds rows 2, 4, 5, 6, 7 and 9 in printed order.
   totals.sort((a, b) => Number(a.ref.line) - Number(b.ref.line));

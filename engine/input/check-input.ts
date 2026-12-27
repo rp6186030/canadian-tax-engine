@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { readCapitalSlips, capitalSlipReasons } from './capital-slips';
 import { checkVolunteer, VOLUNTEER_EXEMPT_PAY_REASON } from './sections/volunteer';
 import { checkPlan } from './sections/wageLossReplacement';
 import { checkClergy } from './sections/clergyResidence';
@@ -49,7 +50,7 @@ const QUESTION_IDS = Object.keys(QUESTIONS) as QuestionId[];
 
 const ROOT_KEYS = [
   'taxYear', 'birthYear', 'birthMonth', 'maritalStatus', 'hasDependants',
-  'residentOfSaskatchewanAllYear', ...SECTION_IDS, 'questions',
+  'residentOfSaskatchewanAllYear', ...SECTION_IDS, 'questions', 't4psSlips', 'negativeT5008',
 ];
 
 function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
@@ -106,7 +107,7 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
     ...!farming && values.farming && 'method' in values.farming && values.farming.t4aReportedEarlier && { farming: values.farming },
   };
   return {
-    ...values, selfEmployment, farming,
+    ...values, ...readCapitalSlips(reader, obj), selfEmployment, farming,
     ...Object.keys(lateT4a).length && { lateT4a },
     taxYear, birthYear, birthMonth, maritalStatus, hasDependants,
     residentOfSaskatchewanAllYear: resident, questions,
@@ -148,7 +149,7 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
     code: 'T5013_CONDITIONS', cra: 'T5013-INST, T4068 and T691',
     message: 'Check the points that apply to your partnership slips with the issuer or the CRA. BrightTax needs those conditions to give an estimate.',
   });
-  found.push(...jointReasons(input), ...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(statements));
+  found.push(...capitalSlipReasons(input), ...jointReasons(input), ...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(statements));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
   if (input.volunteer?.receivedExemptPay && !input.t4Slips.some(slip => slip.box87)) {

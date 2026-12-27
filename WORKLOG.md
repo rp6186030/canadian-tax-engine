@@ -2779,3 +2779,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Reviewed the pension and C2 join against both parents.
 - Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
 - Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
+
+### 2026-12-26 22:25 CST - #289 - Codex gpt-6.3-astra high - builder
+- Did: Added full superficial loss denials and replacement cost guidance, T4PS box 34, a sole negative T5008 and CRA-confirmed 2004–2014 converted losses on 25300. Registered the new keys in ui/app/fields.ts. No app pages or existing expected answers changed.
+- Tested: All 6,970 npm tests, app build and Chrome passed. Input checks and returns matched 3f435709 byte for byte for 662 saved returns and 420 extra cases. The four additional saved returns on 97d8d436 matched that revision too.
+- Left or unclear: The CRA sources checked give no partial replacement formula. Partial or uncertain cases still stop. For a negative T5008, BrightTax counts all tax slips because the slip does not define other slips. Sales pages and updated scope wording, independent returns, review and the mixed check remain separate.

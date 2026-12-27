@@ -3,6 +3,7 @@
 import type { ChecklistItem } from '../checklist';
 import type { Draft, LineCalculation } from '../draft';
 import { EntryError } from '../entry-error';
+import { unconfirmedConversion } from '../input/sections/netCapitalLosses';
 import { expiry } from '../input/sections/nonCapitalLosses';
 import type { SupportedTaxInput } from '../input/types';
 import { add, subtract, ZERO, type Cents } from '../money';
@@ -70,9 +71,12 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
         : 'The deductions on lines 25000 and 25300 are too large together. Check both entries.');
     }
 
+    const years = loss.convertedAbil?.map(row => row.year);
+    const conversion = years ? ` The balance includes CRA-confirmed net capital losses from allowable business investment losses incurred in ${years.join(', ')}. No further inclusion rate applies.` : '';
     return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25300', 'Net capital losses of other years',
-      loss.claimed, `You chose ${show(loss.claimed)}. The limit is the lesser of your unused losses (${show(loss.available)}) and line 12700 (${show(gains.amount)}).`,
-      [{ input: field }, { input: 'netCapitalLosses.available' }, { input: 'netCapitalLosses.meetsConditions' }, gains]);
+      loss.claimed, `You chose ${show(loss.claimed)}. The limit is the lesser of your unused losses (${show(loss.available)}) and line 12700 (${show(gains.amount)}).` + conversion,
+      [{ input: field }, { input: 'netCapitalLosses.available' }, { input: 'netCapitalLosses.meetsConditions' },
+        ...(years ?? []).flatMap((_, i) => [{ input: `netCapitalLosses.convertedAbil[${i}].year` }, { input: `netCapitalLosses.convertedAbil[${i}].craConfirmed` }]), gains]);
   };
 }
 
@@ -119,7 +123,8 @@ export function lossChecklist(input: SupportedTaxInput, result: Result,
   const total = claimed25200 || capital?.claimed ? moneyAt(result, { form: 'T1', line: '25700' }) : ZERO;
   const gains = result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '12700')?.value;
   const ordinaryRoom = ordinary?.meetsConditions && ordinary.available > ordinary.claimed && taxable > ZERO;
-  const capitalRoom = capital?.meetsConditions && capital.available > capital.claimed
+  const confirmed = capital?.meetsConditions && unconfirmedConversion(capital, input.birthYear) < 0;
+  const capitalRoom = confirmed && capital.available > capital.claimed
     && gains?.kind === 'money' && gains.amount > capital.claimed;
 
   const profit = farm?.available && input.farming ? moneyAt(result, { form: 'T1', line: '14100' }) : ZERO;
@@ -148,13 +153,13 @@ export function lossChecklist(input: SupportedTaxInput, result: Result,
         'You have taxable income left and unused non-capital losses. You can choose to claim more on line 25200.');
       if (ordinary.claimed && total > net) ordinaryNote('NON_CAPITAL_LOSS_EXCESS',
         'Part of your claim on line 25200 gives no further reduction in taxable income. You can lower the claim to keep that part until it expires.');
-      if (capital?.available && capital.meetsConditions) ordinaryNote('LOSS_CHOICE',
+      if (capital?.available && confirmed) ordinaryNote('LOSS_CHOICE',
         'You can use net capital losses only against taxable capital gains. Non-capital losses can reduce any type of income. You choose how much of each to claim.',
         'T1 lines 25200 and 25300');
     }
   }
   if (capital?.available) {
-    if (!capital.meetsConditions) note('CAPITAL_LOSS_UNCONFIRMED',
+    if (!confirmed) note('CAPITAL_LOSS_UNCONFIRMED',
       'You claimed none of these losses, so line 25300 is blank. Keep your records for each year. How and when you can use a loss depends on its type and year. Check with the CRA before you claim it.');
     else {
       if (capital.available > capital.claimed) note('CAPITAL_LOSS_CARRYFORWARD',

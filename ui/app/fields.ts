@@ -74,6 +74,8 @@ const sections = {
     dispositions: repeat({
       joint: 'boolean',
       type: 'string',
+      superficialLoss: 'string',
+      replacementConfirmed: 'boolean',
       ...boxes('money', 'proceeds adjustedCostBase outlaysAndExpenses'),
     }),
     meetsConditions: 'boolean',
@@ -250,7 +252,10 @@ const sections = {
     ...boxes('money', 'expenses reimbursed claimedByOthers'),
     meetsConditions: 'boolean',
   }),
-  netCapitalLosses: { ...boxes('money', 'available claimed'), meetsConditions: 'boolean' },
+  netCapitalLosses: {
+    ...boxes('money', 'available claimed'), meetsConditions: 'boolean',
+    convertedAbil: repeat({ year: 'number', craConfirmed: 'boolean' }),
+  },
   nonCapitalLosses: {
     ...boxes('money', 'available claimed'),
     ...boxes('boolean', 'meetsConditions rentalOrResource'),
@@ -479,6 +484,11 @@ export const fields: Group = {
   ...sections, ...personal, questions: boxes('boolean', Object.keys(QUESTIONS).join(' ')),
 };
 
+const capitalSlips: Group = {
+  t4psSlips: repeat({ box34: 'money', hasOtherAmounts: 'boolean' }),
+  negativeT5008: { box21: 'money', soleSlipConfirmed: 'boolean', capitalConditionsConfirmed: 'boolean' },
+};
+
 export function fieldAt(path: string): Field | undefined {
   if (/^(?:t4aOas|t4aP|t4(?:a|rif|rsp)Slips)\.(?:marked|latest|single|(?:\d+\.)?reviewed)$/.test(path) ||
       path === 'scholarships.program') return 'string';
@@ -493,7 +503,7 @@ export function fieldAt(path: string): Field | undefined {
   if (/^t3Slips\.(0|[1-9]\d{0,3})\.box16$/.test(path) || /^(t3|t5)Slips\.latest$/.test(path)) return 'string';
   if (/^t4Slips\.(0|[1-9]\d{0,3})\.claim85$/.test(path)) return 'boolean';
   if (path === 'rentalIncome.cca.includesHome' || path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') return 'boolean';
-  let field: Field = fields;
+  let field: Field = Object.hasOwn(capitalSlips, path.split('.')[0]!) ? capitalSlips : fields;
   for (const key of path.split('.')) {
     if (typeof field === 'string') return;
     if ('repeat' in field) {

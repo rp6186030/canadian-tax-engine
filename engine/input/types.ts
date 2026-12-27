@@ -1,5 +1,6 @@
 // What a person enters, after parsing. No names, SINs, addresses or account numbers, ever.
 // Each kind of slip or claim has its own type in sections/.
+import type { CapitalSlips } from './capital-slips';
 import type { QuestionId } from './scope';
 import type { SectionValues } from './sections/index';
 
@@ -12,7 +13,7 @@ export const MARITAL_STATUSES = [
 ] as const;
 export type MaritalStatus = (typeof MARITAL_STATUSES)[number];
 
-export type TaxInput = SectionValues & {
+export type TaxInput = SectionValues & CapitalSlips & {
   // Earlier fees with no current activity. Check the slips without starting a form or CPP.
   readonly lateT4a?: Partial<Pick<SectionValues, 'selfEmployment' | 'farming'>>;
   readonly taxYear: number;
