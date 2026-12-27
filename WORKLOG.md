@@ -2694,3 +2694,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added a worker with an approved disability amount, T929 job coaching, separate medical expenses and the medical supplement. Added a full CPP-disability-and-work stop, with paper workings, and a companion that tests the workers benefit and RC210. Committed the form-derived figures at 9e48a466 before comparison.
 - Tested: Independently verified T929, medical, Schedule 6, CPP and each settlement with exact arithmetic. The first comparison matched the amounts and the stop. The companion listed two unused medical totals as zero, so T1 33200 (page 6, row 112) and SK428 58769 (page 2, row 50) were left blank. All 6,806 npm tests passed on rerun.
 - Left or unclear: The worker gets a $3,818.99 refund and the supported companion gets $1,403.16. The current engine stops the CPP disability pension with a job. Its paper refund is $1,705.81.
+
+### 2026-12-26 21:31 CST - #264 - Codex - hand-worked disability and daycare return
+- Did: Added app-disability return 03 for a single parent with an approved disability amount, daycare, workplace disability supports, separate medical bills and previously reported RDSP income repaid this year. Joined origin/main and committed the expected figures at c9d4af86 before the comparison.
+- Tested: An exact-arithmetic pass checked T778, T929, the ordinary medical threshold, the RDSP add-back on the supplement worksheet and the settlement. All 6,851 npm tests passed. The fixture matched at its first comparison without an amount change.
+- Left or unclear: The refund is $6,231.56, including $1,350.70 at line 45200. Informational T778 code 67954 is documented for paper filing.
