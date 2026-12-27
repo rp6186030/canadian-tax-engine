@@ -1,6 +1,6 @@
 # App family returns for 2025
 
-All nine returns use invented facts and full-year Saskatchewan residence.
+All ten returns use invented facts and full-year Saskatchewan residence.
 The households that request benefits
 are stable through June 2027.
 
@@ -15,6 +15,7 @@ are stable through June 2027.
 | [07 Separated, support and daycare](07-separated-support-daycare-and-cwb.json) | $5,627.70 refund | — | — |
 | [08 Couple, child with a disability](08-couple-child-disability.json) | $5,825.02 refund | $7,314.86 including CDB | — |
 | [09 Single, infirm parent](09-single-infirm-parent.json) | $3,501.73 refund | — | — |
+| [10 Child and adult disability transfers](10-child-and-adult-disability-transfers.json) | $8,085.31 refund | — | — |
 
 ## Tax workings
 
@@ -163,6 +164,61 @@ prescription expenses for the parent. Subtracting $621.41, or 3% of
 the parent's net income, leaves $3,604.27 on T1 line 33199 and
 SK428 line 58729. [Schedule 5, page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf#page=5) · [Saskatchewan Worksheet, pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [Federal Worksheet, pages 6–7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf#page=6)
 
+**10.** The single filer and the 12-year-old child share a home. The
+child has no income and needs substantially more help with personal
+care than a child of the same age. The filer also regularly pays part
+of the 30-year-old sister’s rent and groceries. The sister lives in a
+separate accessible apartment and depends on that help after her
+disability-related costs. Both dependants have approved T2201s. No one
+claims child care, attendant care or a competing transfer. The filer
+claims the child on line 30400 and SK428 line 58160, and claims $2,687.00
+for the child on line 30500. The sister’s income is above the caregiver
+amount thresholds. That income does not prevent the filer from
+working out how much of her disability amount remains.
+
+The child has no CPP or EI amounts and no taxable income. The sister
+has $48,964.76 of wages and deducts $454.65 of enhanced CPP. The sister’s
+federal row 98 comprises $16,129.00 basic, $2,250.51 base CPP, $802.88
+EI and $1,471.00 for employment. Her SK428 row 35 comprises $19,491.00
+basic, $2,250.51 base CPP and $802.88 EI.
+
+| Federal Worksheet 31800 row | Child, age 12 | Sister, age 30 |
+| --- | ---: | ---: |
+| 1. Base amount | $10,138.00 | $10,138.00 |
+| 2. Maximum supplement | $5,914.00 | — |
+| 3. Claimed care expenses | $0.00 | — |
+| 4. Care threshold | $3,464.00 | — |
+| 5. Care reduction | $0.00 | — |
+| 6. Remaining supplement | $5,914.00 | — |
+| 7. Applicable supplement | $5,914.00 | $0.00 |
+| 8. Base and supplement | $16,052.00 | $10,138.00 |
+| 9. Dependant’s T1 row 98 | $16,129.00 | $20,653.39 |
+| 10. Rows 8 and 9 | $32,181.00 | $30,791.39 |
+| 11. Dependant’s taxable income | $0.00 | $48,510.11 |
+| 12. Row 10 less row 11, floored | $32,181.00 | $0.00 |
+| 13. Transfer, lesser of rows 8 and 12 | $16,052.00 | $0.00 |
+
+| Saskatchewan Worksheet 58480 row | Child, age 12 | Sister, age 30 |
+| --- | ---: | ---: |
+| 1. Base amount | $13,986.00 | $13,986.00 |
+| 2. Maximum supplement | $13,986.00 | — |
+| 3. Claimed care expenses | $0.00 | — |
+| 4. Care threshold | $3,277.00 | — |
+| 5. Care reduction | $0.00 | — |
+| 6. Applicable supplement | $13,986.00 | $0.00 |
+| 7. Base and supplement | $27,972.00 | $13,986.00 |
+| 8. Dependant’s SK428 row 35 | $19,491.00 | $22,544.39 |
+| 9. Rows 7 and 8 | $47,463.00 | $36,530.39 |
+| 10. Dependant’s taxable income | $0.00 | $48,510.11 |
+| 11. Row 9 less row 10, floored | $47,463.00 | $0.00 |
+| 12. Transfer, lesser of rows 7 and 11 | $27,972.00 | $0.00 |
+
+Only the child contributes to line 31800 ($16,052.00) and line 58480
+($27,972.00). The sister’s $5,813.72 of eligible physiotherapy and dental
+expenses were paid by the filer. The line 33199 worksheet subtracts
+$1,455.30, or 3% of the sister’s own $48,510.11 net income, leaving
+$4,358.42 on T1 line 33199 and SK428 line 58729. [Federal Worksheet, pages 6–7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf#page=6) · [Saskatchewan Worksheet, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf#page=2) · [Schedule 5, pages 3 and 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf)
+
 ## Benefit timing and rounding
 
 **01.** At $60,000.00 adjusted family net income, the CRA's two-child
@@ -213,7 +269,7 @@ cents and exceed the $50 quarterly threshold.
 [2025-base-year CCB amounts and birthdays](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) · [2026 CCB dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html) · [CRA guide RC4210](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/canada-groceries-essentials-benefit.html) · [Groceries benefit chart](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html) · [2026 groceries benefit dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/payment-dates.html) · [2027 CRA payment dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html)
 
 The saved 2025 editions were checked December 26, 2026. A separate
-integer-cent and exact-fraction pass verified all nine settlements,
+integer-cent and exact-fraction pass verified the settlements,
 the transfers and the dated benefit amounts. Payroll inputs use
 52 weekly pays with CPP and EI deducted per pay. [2025 payroll formulas](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jan-120th-edition-effective-january-1-2025/t4127-jan-payroll-deductions-formulas-computer-programs.html) · [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) · [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
 

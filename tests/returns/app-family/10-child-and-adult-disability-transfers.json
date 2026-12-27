@@ -1,0 +1,1335 @@
+{
+  "description": "Single worker supports a 12-year-old child and a 30-year-old sister with approved disability tax credits. The child transfers the full amounts, while the sister uses hers and has eligible medical expenses.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1988,
+    "birthMonth": 6,
+    "statusChangedIn2025": false,
+    "rrsp": null,
+    "maritalStatus": "single",
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "66708.20",
+        "box24": "65700.00",
+        "box26": "66708.20",
+        "box22": "9338.41",
+        "box16": "3761.16",
+        "box18": "1077.48"
+      }
+    ],
+    "dependentChildren": [
+      {
+        "netIncome": "0.00",
+        "claim": "eligibleDependant",
+        "disability": {
+          "caregiverAmount": true,
+          "meetsConditions": true,
+          "transfer": {
+            "careExpenses": "0.00",
+            "line98": "16129.00",
+            "saskatchewanRow35": "19491.00",
+            "taxableIncome": "0.00"
+          }
+        }
+      }
+    ],
+    "eligibleDependantConditions": true,
+    "otherDependants": [
+      {
+        "tuitionTransferred": "0.00",
+        "medicalExpenses": "5813.72",
+        "line109": "1455.30",
+        "care": {
+          "netIncome": "48510.11",
+          "federalCaregiver": false,
+          "saskatchewanAmount": "none",
+          "meetsConditions": true,
+          "transfer": {
+            "line98": "20653.39",
+            "saskatchewanRow35": "22544.39",
+            "taxableIncome": "48510.11"
+          }
+        }
+      }
+    ],
+    "otherDependantsConditions": true
+  },
+  "lines": [
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "A",
+      "working": "CPP applies all year.",
+      "count": 12
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "B",
+      "working": "Printed full-year pensionable maximum.",
+      "amount": "71300.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "C",
+      "working": "Printed full-year amount subject to CPP2.",
+      "amount": "9900.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "D",
+      "working": "Printed full-year additional maximum.",
+      "amount": "81200.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "E",
+      "working": "Printed full-year basic exemption.",
+      "amount": "3500.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "1",
+      "working": "T4 box 26.",
+      "amount": "66708.20"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "2",
+      "working": "Smaller than Part 2 D.",
+      "amount": "66708.20"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "3",
+      "working": "Part 2 B.",
+      "amount": "71300.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "4",
+      "working": "Row 2 less row 3, floored.",
+      "amount": "0.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "5",
+      "working": "Row 2 less row 4.",
+      "amount": "66708.20"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "6",
+      "working": "Part 2 E.",
+      "amount": "3500.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "7",
+      "working": "Row 5 less row 6.",
+      "amount": "63208.20"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "8",
+      "working": "T4 box 16.",
+      "amount": "3761.16"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "9",
+      "working": "83.1933% of row 8.",
+      "amount": "3129.03"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "10",
+      "working": "Row 8 less row 9.",
+      "amount": "632.13"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "11",
+      "working": "4.95% of row 7.",
+      "amount": "3128.81"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "12",
+      "working": "1% of row 7.",
+      "amount": "632.08"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "13",
+      "working": "Rows 11 and 12.",
+      "amount": "3760.89"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "14",
+      "working": "Carry row 9.",
+      "amount": "3129.03"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "15",
+      "working": "Carry row 11.",
+      "amount": "3128.81"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "16",
+      "working": "Row 14 less 15.",
+      "amount": "0.22"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "17",
+      "working": "Carry row 10.",
+      "amount": "632.13"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "18",
+      "working": "Carry row 12.",
+      "amount": "632.08"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "19",
+      "working": "Row 17 less row 18.",
+      "amount": "0.05"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "20",
+      "working": "Rows 16 plus 19.",
+      "amount": "0.27"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "21",
+      "working": "No T4 box 16A.",
+      "amount": "0.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "22",
+      "working": "4% of row 4.",
+      "amount": "0.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "23",
+      "working": "Rows 21 and 22 both zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "24",
+      "working": "Positive sum of rows 20 and 23; use Part 3a.",
+      "amount": "0.27"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3a",
+      "line": "25",
+      "working": "Carry required base contributions from Part 3 row 15.",
+      "amount": "3128.81"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3a",
+      "line": "26",
+      "working": "Carry required first enhanced contributions from Part 3 row 18.",
+      "amount": "632.08"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3a",
+      "line": "28",
+      "working": "No CPP2; to T1 22215.",
+      "amount": "632.08"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3a",
+      "line": "29",
+      "working": "Carry Part 3 row 24 to T1 44800.",
+      "amount": "0.27"
+    },
+    {
+      "form": "T2204",
+      "line": "1",
+      "working": "T4 box 24.",
+      "amount": "65700.00"
+    },
+    {
+      "form": "T2204",
+      "line": "2",
+      "working": "No self-employment.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T2204",
+      "line": "3",
+      "working": "Rows 1 and 2, capped at $65,700.",
+      "amount": "65700.00"
+    },
+    {
+      "form": "T2204",
+      "line": "4",
+      "working": "T4 box 18.",
+      "amount": "1077.48"
+    },
+    {
+      "form": "T2204",
+      "line": "5",
+      "working": "No Schedule 13 premiums.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T2204",
+      "line": "6",
+      "working": "Rows 4 and 5.",
+      "amount": "1077.48"
+    },
+    {
+      "form": "T2204",
+      "line": "7",
+      "working": "Row 3 less $2,000.",
+      "amount": "63700.00"
+    },
+    {
+      "form": "T2204",
+      "line": "8",
+      "working": "Row 6 less row 7, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T2204",
+      "line": "9",
+      "working": "Carry row 4.",
+      "amount": "1077.48"
+    },
+    {
+      "form": "T2204",
+      "line": "10",
+      "working": "Row 1 times 1.64%, capped at $1,077.48.",
+      "amount": "1077.48"
+    },
+    {
+      "form": "T2204",
+      "line": "12",
+      "working": "Carry row 10 outside Quebec.",
+      "amount": "1077.48"
+    },
+    {
+      "form": "T2204",
+      "line": "13",
+      "working": "Rows 9 minus 12, floored.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T2204",
+      "line": "14",
+      "working": "Larger of rows 8 and 13.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T2204",
+      "line": "15",
+      "working": "Smaller of rows 9 and 14. At most $1, so no line 45000 claim.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T2204",
+      "line": "16",
+      "working": "Actual premiums on row 9 are the least of rows 7, 9 and 12.",
+      "amount": "1077.48"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Dependant 1",
+      "line": "1",
+      "working": "Adult disability base.",
+      "amount": "10138.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Dependant 1",
+      "line": "7",
+      "working": "An adult receives no supplement.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Dependant 1",
+      "line": "8",
+      "working": "Rows 1 and 7.",
+      "amount": "10138.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Dependant 1",
+      "line": "9",
+      "working": "Adult dependant's T1 row 98.",
+      "amount": "20653.39"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Dependant 1",
+      "line": "10",
+      "working": "Rows 8 and 9.",
+      "amount": "30791.39"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Dependant 1",
+      "line": "11",
+      "working": "Adult dependant's T1 line 26000.",
+      "amount": "48510.11"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Dependant 1",
+      "line": "12",
+      "working": "Row 10 less row 11, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Dependant 1",
+      "line": "13",
+      "working": "Lesser of rows 8 and 12. The adult uses the entire disability amount.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Dependant 1",
+      "line": "1",
+      "working": "Adult disability base.",
+      "amount": "13986.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Dependant 1",
+      "line": "6",
+      "working": "An adult receives no supplement.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Dependant 1",
+      "line": "7",
+      "working": "Rows 1 and 6.",
+      "amount": "13986.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Dependant 1",
+      "line": "8",
+      "working": "Adult dependant's SK428 row 35.",
+      "amount": "22544.39"
+    },
+    {
+      "form": "5008-D",
+      "part": "Dependant 1",
+      "line": "9",
+      "working": "Rows 7 and 8.",
+      "amount": "36530.39"
+    },
+    {
+      "form": "5008-D",
+      "part": "Dependant 1",
+      "line": "10",
+      "working": "Adult dependant's T1 line 26000.",
+      "amount": "48510.11"
+    },
+    {
+      "form": "5008-D",
+      "part": "Dependant 1",
+      "line": "11",
+      "working": "Row 9 less row 10, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Dependant 1",
+      "line": "12",
+      "working": "Lesser of rows 7 and 11. The adult uses the entire disability amount.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "1",
+      "working": "Federal disability base.",
+      "amount": "10138.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "2",
+      "working": "Federal maximum supplement.",
+      "amount": "5914.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "3",
+      "working": "Nobody claimed child care or attendant care for this child.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "4",
+      "working": "Care expense threshold.",
+      "amount": "3464.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "5",
+      "working": "Row 3 less row 4, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "6",
+      "working": "Full supplement.",
+      "amount": "5914.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "7",
+      "working": "Carry row 6 for a child under 18.",
+      "amount": "5914.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "8",
+      "working": "Rows 1 and 7.",
+      "amount": "16052.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "9",
+      "working": "Child's T1 row 98, basic personal amount only.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "10",
+      "working": "Rows 8 and 9.",
+      "amount": "32181.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "11",
+      "working": "Child has zero taxable income.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "12",
+      "working": "Row 10 less row 11.",
+      "amount": "32181.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Child 1",
+      "line": "13",
+      "working": "Lesser of rows 8 and 12.",
+      "amount": "16052.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "1",
+      "working": "Saskatchewan disability base.",
+      "amount": "13986.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "2",
+      "working": "Saskatchewan maximum supplement.",
+      "amount": "13986.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "3",
+      "working": "Nobody claimed child care or attendant care for this child.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "4",
+      "working": "Care expense threshold.",
+      "amount": "3277.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "5",
+      "working": "Row 3 less row 4, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "6",
+      "working": "Full supplement.",
+      "amount": "13986.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "7",
+      "working": "Rows 1 and 6.",
+      "amount": "27972.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "8",
+      "working": "Child's SK428 row 35, basic personal amount only.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "9",
+      "working": "Rows 7 and 8.",
+      "amount": "47463.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "10",
+      "working": "Child has zero taxable income.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "11",
+      "working": "Row 9 less row 10.",
+      "amount": "47463.00"
+    },
+    {
+      "form": "5008-D",
+      "part": "Child 1",
+      "line": "12",
+      "working": "Lesser of rows 7 and 11.",
+      "amount": "27972.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 33199 worksheet, dependant 1",
+      "line": "1",
+      "working": "Eligible physiotherapy and dental receipts paid for the adult sibling.",
+      "amount": "5813.72"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 33199 worksheet, dependant 1",
+      "line": "2",
+      "working": "Lesser of 3% of the sibling's line 23600 and $2,834.",
+      "amount": "1455.30"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 33199 worksheet, dependant 1",
+      "line": "3",
+      "working": "Row 1 less row 2.",
+      "amount": "4358.42"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 33199 worksheet",
+      "line": "4",
+      "working": "Only the adult sibling has a line 33199 claim.",
+      "amount": "4358.42"
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30400",
+      "line": "1",
+      "working": "Filer's T1 line 30000.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30400",
+      "line": "3",
+      "working": "Line 51100 excludes the child under 18.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30400",
+      "line": "51106",
+      "working": "Child's T1 line 23600.",
+      "amount": "0.00"
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30400",
+      "line": "5",
+      "working": "Row 3 less line 51106.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "working": "Carry T1 33800.",
+      "amount": "8849.74"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "working": "No donations.",
+      "amount": "8849.74"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "working": "Printed threshold.",
+      "amount": "8319.38"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "working": "Row 3 is below row 4.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "working": "3.45% of row 5.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "working": "T1 26000.",
+      "amount": "66076.12"
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "working": "Carry to applicable bracket.",
+      "amount": "66076.12"
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "working": "Printed floor.",
+      "amount": "53463.00"
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "working": "Row 2 less 3.",
+      "amount": "12613.12"
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "working": "12.500% of row 4.",
+      "amount": "1576.64"
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "working": "Printed constant.",
+      "amount": "5613.62"
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "working": "Add rows 6 and 7.",
+      "amount": "7190.26"
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "working": "Full Saskatchewan basic personal amount.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "14",
+      "working": "Printed eligible dependant base.",
+      "amount": "21440.00"
+    },
+    {
+      "form": "SK428",
+      "line": "15",
+      "working": "Child's line 23600.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "58160",
+      "working": "Row 14 less row 15, capped at $19,491.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "working": "Subtotal including personal and applicable family amounts.",
+      "amount": "38982.00"
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "working": "Carry row 20.",
+      "amount": "38982.00"
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "working": "T1 30800.",
+      "amount": "3128.81"
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "working": "T1 31200.",
+      "amount": "1077.48"
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "working": "Add CPP and EI.",
+      "amount": "4206.29"
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "working": "Add rows 21 and 31.",
+      "amount": "43188.29"
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "working": "No pension or caregiver amount.",
+      "amount": "43188.29"
+    },
+    {
+      "form": "SK428",
+      "line": "58480",
+      "working": "Transferred disability amount from Worksheet SK428.",
+      "amount": "27972.00"
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "working": "Add line 58480 to row 35.",
+      "amount": "71160.29"
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "working": "Carry row 38.",
+      "amount": "71160.29"
+    },
+    {
+      "form": "SK428",
+      "line": "58729",
+      "working": "T1 line 33199.",
+      "amount": "4358.42"
+    },
+    {
+      "form": "SK428",
+      "line": "58769",
+      "working": "Add the applicable medical amounts.",
+      "amount": "4358.42"
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "working": "Row 42 plus any medical base.",
+      "amount": "75518.71"
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "working": "10.5% of 58800.",
+      "amount": "7929.46"
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "working": "No donations.",
+      "amount": "7929.46"
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "working": "Carry row 8.",
+      "amount": "7190.26"
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "working": "No farm gains credit.",
+      "amount": "7190.26"
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "working": "No split income tax.",
+      "amount": "7190.26"
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "working": "Carry line 61500.",
+      "amount": "7929.46"
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "working": "No dividend or minimum-tax carryover credit.",
+      "amount": "7929.46"
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "working": "Row 62 less 66, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "working": "No additional minimum tax.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "working": "No foreign tax credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "working": "No political credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "working": "No venture capital credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "working": "No mineral exploration credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "working": "No graduate tuition credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "working": "T4 box 14.",
+      "amount": "66708.20"
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "working": "Employment only.",
+      "amount": "66708.20"
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "working": "No self-employment.",
+      "amount": "66708.20"
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "working": "No other income.",
+      "amount": "66708.20"
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "working": "Carry line 15000.",
+      "amount": "66708.20"
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "working": "S8 Part 3a row 28.",
+      "amount": "632.08"
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "working": "Sum deductions.",
+      "amount": "632.08"
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "working": "Row 34 less 23300.",
+      "amount": "66076.12"
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "working": "No EI or OAS receipts.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "working": "No repayment.",
+      "amount": "66076.12"
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "working": "Carry 23600.",
+      "amount": "66076.12"
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "working": "No Step 4 deductions.",
+      "amount": "66076.12"
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "working": "Carry to applicable bracket.",
+      "amount": "66076.12"
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "working": "Printed floor.",
+      "amount": "57375.00"
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "working": "Row 70 less 71.",
+      "amount": "8701.12"
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "working": "20.500% of row 72.",
+      "amount": "1783.73"
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "working": "Printed bracket constant.",
+      "amount": "8319.38"
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "working": "Rows 74 plus 75.",
+      "amount": "10103.11"
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "working": "Full basic personal amount.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "30400",
+      "working": "Schedule 5 line 30400 calculation, row 5.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "30499",
+      "working": "One qualifying infirm child under 18.",
+      "count": 1
+    },
+    {
+      "form": "T1",
+      "line": "30500",
+      "working": "One qualifying child at $2,687.",
+      "amount": "2687.00"
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "working": "Add the personal and family amounts.",
+      "amount": "34945.00"
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "working": "Carry row 84.",
+      "amount": "34945.00"
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "working": "Schedule 8 Part 3a row 25.",
+      "amount": "3128.81"
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "working": "T2204 row 16.",
+      "amount": "1077.48"
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "working": "Employment amount limit.",
+      "amount": "1471.00"
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "working": "CPP plus EI plus employment amount.",
+      "amount": "5677.29"
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "working": "No pension amount.",
+      "amount": "40622.29"
+    },
+    {
+      "form": "T1",
+      "line": "31800",
+      "working": "Transferred disability amount from the Federal Worksheet.",
+      "amount": "16052.00"
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "working": "Add the transferred disability amount to row 98.",
+      "amount": "56674.29"
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "working": "Carry row 101.",
+      "amount": "56674.29"
+    },
+    {
+      "form": "T1",
+      "line": "33199",
+      "working": "Federal Worksheet, line 33199 row 4.",
+      "amount": "4358.42"
+    },
+    {
+      "form": "T1",
+      "line": "33200",
+      "working": "Add the applicable medical amounts.",
+      "amount": "4358.42"
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "working": "Row 106 plus any medical amount.",
+      "amount": "61032.71"
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "working": "14.5% of line 33500.",
+      "amount": "8849.74"
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "working": "Federal top-up worksheet row 7.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "working": "No donations or top-up.",
+      "amount": "8849.74"
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "working": "Carry row 76.",
+      "amount": "10103.11"
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "working": "No split income tax.",
+      "amount": "10103.11"
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "working": "Carry line 35000.",
+      "amount": "8849.74"
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "working": "No dividend or minimum tax carryover credit.",
+      "amount": "8849.74"
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "working": "Line 40400 less row 125, floored at zero.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "working": "No surtax.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "working": "No foreign tax credit.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "working": "No recapture.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "working": "No logging credit.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "working": "No other federal tax credits.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "working": "No advance CWB or special taxes.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "working": "Carry line 42000.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "working": "SK428 row 82.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "working": "Federal plus Saskatchewan tax.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "working": "Carry line 43500.",
+      "amount": "1253.37"
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "working": "T4 box 22.",
+      "amount": "9338.41"
+    },
+    {
+      "form": "T1",
+      "line": "44800",
+      "working": "Schedule 8 Part 3a row 29.",
+      "amount": "0.27"
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "working": "Add withholding and CPP overpayment.",
+      "amount": "9338.68"
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "working": "Row 149 less line 48200.",
+      "amount": "-8085.31"
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "working": "Refund or balance according to the sign of row 167.",
+      "amount": "8085.31"
+    }
+  ]
+}
