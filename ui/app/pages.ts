@@ -31,8 +31,8 @@ export function welcome(saved: boolean, incompatible: boolean) {
       div('actions', incompatible ? btn('Clear my answers', 'clear', 'primary') :
         btn(saved ? 'Resume my answers →' : 'Get started →', 'start', 'primary'))), desk),
     div('intro', el('section', {}, h2('What works today?'),
-      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3 and T4E slips, RRSP contributions, donations, medical expenses, tuition and student loan interest. Include a partner and dependent children. Check child and groceries benefits separately.'),
-      details('What’s outside this estimate?', p('Child care, the Canada workers benefit, support payments, child disability claims, other dependant claims and some slips are not in the app yet. BrightTax will stop if you need one.'))),
+      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3 and T4E slips, RRSP contributions, donations, medical expenses, tuition and student loan interest. Include a partner, dependent children, child care, support payments and the Canada workers benefit. Check child and groceries benefits separately.'),
+      details('What’s outside this estimate?', p('Child disability claims, other dependant claims and some slips are not in the app yet. BrightTax will stop if you need one.'))),
     el('section', {}, h2('What to have ready'), el('ul', {}, el('li', {}, 'Your 2025 slips, receipts, tuition certificates and latest notice of assessment'),
       el('li', {}, 'Your birth month and year'), el('li', {}, 'No SIN or account numbers needed')))),
     p('This is an estimate. BrightTax is not certified by the CRA and cannot file a return.', 'notice'),
@@ -61,7 +61,7 @@ export function aboutYou(s: Employee, save: boolean) {
     el('small', {}, 'We show one person’s estimate at a time. For a partner, have their return and Saskatchewan form SK428 ready.'),
     fullQuestion('statusChangedIn2025', PARTNER_QUESTIONS.statusChangedIn2025, v.statusChangedIn2025),
     question('children', 'Did you have dependent children in 2025?\n'+CHILD_QUESTIONS.dependentChildren, s.children),
-    p('Child care (T778/21400), Canada workers benefit (Schedule 6), support payments, child caregiver/disability and other dependants’ medical expenses (33199) are not available here.'),
+    p('Choose child care, the Canada workers benefit or support payments in Your year. Child caregiver and disability claims and other dependants’ medical expenses (33199) are not available here.'),
     fullQuestion('hasDependants', PARTNER_QUESTIONS.hasDependants, v.hasDependants)];
 }
 
@@ -234,6 +234,7 @@ export function claimPage(s: Employee, id: Claim) {
       p('Check “What to include” before entering child support. The rule depends on when the order or agreement was made and whether any support was overdue.')],
     childCare:[p('The person with lower net income normally claims, even if their income is zero. If equal, agree who claims. If an exception applies, the higher earner works out their claim first.'),
       p('Compare both full-year incomes before lines 21400 and 23500. BrightTax works out yours.'),
+      p('If you both claim, each person completes a separate Form T778.'),
       p('Count only payments for eligible care given in 2025. Keep the receipts. BrightTax does not keep them.')],
     canadaWorkersBenefit:[p('Schedule 6 is part of your tax return. Complete it even if you only have RC210 advances.'),
       ...(coupled(d) ? [p('Only one partner can claim the basic benefit. That person reports both RC210 box 10 totals. If neither claims it, agree who reports both. Each person reports their own box 11.')] : [])],
@@ -272,13 +273,15 @@ export function claimPage(s: Employee, id: Claim) {
       }
       return [div('notice',c.warning && p(c.warning),hint,confirm)];
     }
+    if (path==='childCare.exceptions') return [p('Choose No only if the other person has no claim and you have no qualifying weeks or months.'),
+      question(path,c.prompt!,v[path])];
     if (path==='partner.netIncome') return [div('',field(path,c.label!,v[path]),details('What to include',p(c.prompt!)),
       p(QUESTIONS.partnerNonResident.message),
       el('a',{href:officialURL('https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/ctb9.html'),target:'_blank',rel:'noopener noreferrer'},
         'Canada Child Benefit with a non-resident partner · CTB9 (opens canada.ca)'))];
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
       c.prompt && c.prompt !== c.label && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
-    if (!c.choices && ['childCare','supportPayments','canadaWorkersBenefit'].includes(id) && path!=='childCare.exceptions')
+    if (!c.choices && ['childCare','supportPayments','canadaWorkersBenefit'].includes(id))
       return [fullQuestion(path,c.prompt!,v[path])];
     return [question(path,c.prompt!,v[path],c.choices,c.labels ?? (path === claimant ? claimantOptions : path.endsWith('.claim') ? childClaims : undefined))];
   }
@@ -349,7 +352,7 @@ function claimReview(s: Employee,c: ClaimField) {
   const v = d.values[c.path];
   const match = /^(dependentChildren|benefits\.children)\.(\d+)\./.exec(c.path);
   const nick = match && d.displayNames[(match[1] === 'dependentChildren' ? 'child' : 'july')+match[2]];
-  const prefix = match ? 'Child '+(Number(match[2])+1)+(nick ? ' · '+nick : '')+' · ' : '';
+  const prefix = match && !c.path.endsWith('.careGroup') ? 'Child '+(Number(match[2])+1)+(nick ? ' · '+nick : '')+' · ' : '';
   const title = prefix+(c.label ?? c.prompt!.split('\n')[0]!);
   const labels: Record<string,string> = c.labels ?? (c.path === claimant ? claimantOptions : match && c.path.endsWith('.claim') ? childClaims : {});
   const answer = v ?? (c.statements && d.ticks[c.path] &&

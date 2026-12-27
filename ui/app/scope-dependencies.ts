@@ -91,7 +91,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   childCareOvernight:care, // Boarding and overnight care expenses
   childCareDisability:[...care,'childCare.childrenWithDisability'], // Age and disability group on T778
   childCareAbroad:[...care,'residentOfSaskatchewanAllYear','province'], // Residence during the care year
-  childCareStudy:[...care,...incomes,...relationship,'childCare.sameIncome','childCare.exceptions','childCare.otherPerson.*','tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'], // Study and other supporting person
+  childCareStudy:[...care,...incomes,'comparison.T778',...relationship,'childCare.sameIncome','childCare.exceptions','childCare.otherPerson.*','tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'], // Study and other supporting person
   supportPaid:['supportPayments.direction','supportPayments.selected','supportPayments.paid.*'], // Nature of deductible support
   explorationExpenses:nothing, // Separate exploration expense claim
   employmentExpenses:[...t4('42','77'),'employmentExpenses.*'], // Expenses and allowances

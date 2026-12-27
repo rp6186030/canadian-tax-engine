@@ -29,11 +29,11 @@ export const hasPremiums = (s: Employee) => s.chosen.includes('t4Slips') && s.sl
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
-  compared?: string; version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
+  careCompared?: string; compared?: string; version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
   slips: Record<SlipId, string[]>; deduction: string; checked: string; place: Step; part: number;
 };
 export function fresh(): Employee {
-  return { compared:'', version: 5, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
+  return { careCompared:'', compared:'', version: 5, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
     slips: { t4Slips: [], t5Slips: [], t3Slips: [], t4eSlips: [] },
     checked: '', place: 'about', part: 0 };
 }
@@ -42,7 +42,8 @@ export function validEmployee(raw: unknown): raw is Employee {
   const s = raw as Employee;
   if (s.version !== 5 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
   const d = s.draft;
-  return (s.compared===undefined || typeof s.compared==='string' && /^\d{0,16}$/.test(s.compared)) &&
+  return (s.careCompared===undefined || typeof s.careCompared==='string' && s.careCompared.length<1000) &&
+    (s.compared===undefined || typeof s.compared==='string' && /^\d{0,16}$/.test(s.compared)) &&
     ['', ...provinces].includes(s.province) && ['', 'true', 'false'].includes(s.children) &&
     Array.isArray(s.chosen) && s.chosen.every(id => typeof id === 'string' && Object.hasOwn(titles, id)) &&
     new Set(s.chosen).size === s.chosen.length && typeof s.list === 'string' && typeof s.checked === 'string' &&
@@ -366,16 +367,26 @@ export function employeeResult(s: Employee) {
   const result = estimate(draft);
   // Compare actual engine output, including CPP and all deductions. Use
   // complete entries only. No estimate is exposed until Review is accepted.
-  if (result.status==='estimate' && coupled(draft) && draft.selected.includes('dependentChildren') &&
+  if (result.status!=='estimate') return result;
+  let changed = false;
+  if (draft.selected.includes('childCare') && draft.values['childCare.hasOther']==='true') {
+    // The engine prints both pre-deduction incomes on the applicable
+    // T778 row. Keep its comparison intact. Never parse it as an amount.
+    const comparison = result.lines.find(l=>l.ref.form==='T778' && (l.ref.line==='8' || l.ref.line==='10'))?.working;
+    if (comparison && s.careCompared && s.careCompared!==comparison) {
+      invalidateAnswers(s,'comparison.T778');
+      changed = true;
+    } else s.careCompared=comparison ?? '';
+  }
+  if (coupled(draft) && draft.selected.includes('dependentChildren') &&
       ['me','partner'].includes(draft.values[claimant] ?? '')) {
     const taxable = result.lines.find(line=>line.ref.form==='T1' && line.ref.line==='26000')?.value;
     if (taxable?.kind!=='money') return;
     const now = String(taxable.amount);
     if (s.compared && s.compared!==now) {
       invalidateAnswers(s,'comparison.26000');
-      return;
-    }
-    s.compared = now;
+      changed=true;
+    } else s.compared = now;
   }
-  return result;
+  return changed ? undefined : result;
 }

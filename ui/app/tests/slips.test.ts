@@ -706,3 +706,112 @@ test('spelling changes do not reopen family answers, including RDSP and July sta
     expect(employeeResult(s)?.status).toBe('estimate');
   }
 });
+
+const careFile = 'child-care/04-married-lower-income';
+const workerFile = 'partner-workers-benefit/06-both-rc210-advances';
+const supportFile = 'support-payments/06-pays-one-partner-and-receives-from-another';
+
+test('each T778, support and Schedule 6 input has a page and each saved answer has a dependency rule',()=>{
+  for (const [file,id] of [[careFile,'childCare'],[workerFile,'canadaWorkersBenefit'],[supportFile,'supportPayments']] as const) {
+    const d=typed(file).draft;
+    Object.assign(d.values,{'childCare.sameIncome':'false','childCare.exceptions':'true','questions.childCareStudy':'true',
+      'supportPayments.received.childSupport':'99999','canadaWorkersBenefit.partner.isEligibleSpouse':'true','t4Slips.0.box87':'1'});
+    d.selected.push('dependentChildren');
+    const fields=claimFields(d,id);
+    const paths=fields.map(c=>c.path);
+    function cover(prefix:string) {
+      const kind=fieldAt(prefix);
+      if (typeof kind==='object' && kind) for (const key of Object.keys(kind)) cover(prefix+'.'+key);
+      else expect(paths,prefix).toContain(prefix);
+    }
+    cover(id);
+    for (const c of fields) if (!c.derived)
+      expect(Object.hasOwn(dependencies,c.path.replace(/\.\d+\./,'.#.')),c.path).toBe(true);
+  }
+});
+
+test('child care needs an explicit income choice, a group per child and all four checks on that page',()=>{
+  const s=typed(careFile), d=s.draft, v=d.values;
+  const ids=checks(s).flat().flatMap(group=>group.ids);
+  expect(v['childCare.otherPerson.netIncome']).toBeUndefined();
+  expect(withBlanks(s).values['childCare.otherPerson.netIncome']).toBe(v['partner.netIncome']);
+  for (const path of ['childCare.sameIncome','childCare.exceptions','dependentChildren.0.careGroup',
+    'questions.childCareStudy','questions.childCareOvernight','questions.childCareDisability','questions.childCareAbroad']) {
+    const answer=v[path]!;
+    delete v[path];
+    expect(issues(s,'childCare').map(p=>p.field),path).toContain(path);
+    expect(employeeResult(s)).toBeUndefined();
+    expect(ids).not.toContain(path.split('.')[1]);
+    v[path]=answer;
+  }
+  v['childCare.sameIncome']='false';
+  expect(issues(s,'childCare')[0]?.message).toContain('Do not guess');
+  v['childCare.otherPerson.netIncome']='100';
+  v['dependentChildren.0.careGroup']='adult';
+  expect(issues(s,'childCare').find(p=>p.field.endsWith('.careGroup'))?.message).toContain('18 or older');
+});
+
+test('T778 rechecks the comparison on a changed income, not withholding, labels or a new spelling of pay',()=>{
+  const s=typed(careFile), d=s.draft, v=d.values;
+  expect(employeeResult(s)?.status).toBe('estimate');
+  expect(s.careCompared).toContain('lower than');
+  const edit=(path:string,text:string)=>{
+    v[path]=text;
+    invalidateAnswers(s,path);
+    s.slips.t4Slips[0]=signature('t4Slips');
+    for (const group of checks(s).flat()) answerNone(d,group.ids);
+    s.checked=JSON.stringify(checks(s));
+    for (const page of pages(d)) finish(withBlanks(s),page);
+    return employeeResult(s);
+  };
+  expect(edit('t4Slips.0.box22','5000')?.status).toBe('estimate');
+  expect(edit('t4Slips.0.box14','$'+v['t4Slips.0.box14'])?.status).toBe('estimate');
+  expect(edit('t4Slips.0.box44','30')).toBeUndefined();
+  expect(d.finished.childCare).toBeUndefined();
+  expect(v['childCare.exceptions']).toBeUndefined();
+  expect(v['questions.childCareStudy']).toBeUndefined();
+  expect(d.ticks['childCare.meetsConditions']).toBeUndefined();
+  expect(v['childCare.expenses']).toBe('5750.25');
+  expect(v['childCare.sameIncome']).toBe('true');
+});
+
+test('both RC210 box 10 amounts need a current review and clearing a claim never drops the advances',()=>{
+  const s=typed(workerFile), d=s.draft, v=d.values;
+  const at='canadaWorkersBenefit.';
+  const active=checks(s).flat().flatMap(g=>g.ids);
+  expect(active).toEqual(expect.arrayContaining(['cwbBox10Choice','cwbPartnerDied','cwbPartnerExemptIncome','otherPersonSplitIncome']));
+  invalidateAnswers(s,at+'partner.advancedBasic');
+  expect(v[at+'confirm']).toBeUndefined();
+  expect(v['questions.cwbBox10Choice']).toBeUndefined();
+  expect(d.finished.canadaWorkersBenefit).toBeUndefined();
+  expect(employeeResult(s)).toBeUndefined();
+  v[at+'claimBasic']='false';
+  const fields=claimFields(d,'canadaWorkersBenefit');
+  expect(fields.filter(c=>c.optional).map(c=>c.path)).toEqual(['advancedBasic','advancedDisability','partner.advancedBasic'].map(k=>at+k));
+  expect(fields.find(c=>c.path.endsWith('meetsConditions'))?.derived).toBe(true);
+  const family=typed('family-workers-benefit/05-couple-with-child');
+  expect(checks(family).flat().flatMap(g=>g.ids)).toContain('sharedCustodyDisagreement');
+});
+
+test('only a received shortfall asks about personal support and a conflict leads back to that answer',()=>{
+  const s=typed(supportFile), d=s.draft, v=d.values;
+  const path='supportPayments.received.ownSupportDue';
+  const visible=()=>claimFields(d,'supportPayments').some(c=>c.path===path);
+  v['supportPayments.received.childSupport']='99999';
+  expect(visible()).toBe(true);
+  expect(issues(s,'supportPayments').map(p=>p.field)).toContain(path);
+  v[path]='true';
+  const c=claimFields(d,'supportPayments').find(c=>c.statements);
+  for (const text of c?.statements ?? []) tick(d,c!.path,text,true);
+  finish(withBlanks(s),'supportPayments');
+  expect(employeeResult(s)).toMatchObject({status:'unsupported',reasons:expect.arrayContaining([
+    expect.objectContaining({box:path,page:'supportPayments',message:expect.stringContaining('line 12800')})])});
+  v['supportPayments.received.childSupport']=v['supportPayments.received.total']!;
+  invalidateAnswers(s,'supportPayments.received.childSupport');
+  expect(v[path]).toBeUndefined();
+  expect(visible()).toBe(false);
+  expect(v['questions.supportReceived']).toBeUndefined();
+  expect(v['questions.supportPaid']).toBe('false');
+  v['supportPayments.direction']='paid';
+  expect(claimFields(d,'supportPayments').some(c=>c.path.startsWith('supportPayments.received.'))).toBe(false);
+});

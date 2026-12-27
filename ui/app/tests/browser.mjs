@@ -85,6 +85,11 @@ async function run(file, width, stop = false) {
   const keyboard = file === 'app-family/02-married-partner-amount' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, benefitLines = [], compare } = read(file);
+  const agree = async path => {
+    const boxes = await page.locator('[name^="'+path+'-"]').all();
+    assert.ok(boxes.length,path);
+    for (const box of boxes) await activate(box);
+  };
   const family = !!input.partner && !!input.dependentChildren?.length;
   const claims = ['partner','dependentChildren','partnerTransfers','supportPayments','childCare','donations','medicalExpenses','tuition','studentLoanInterest','canadaWorkersBenefit','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
     k === 'dependentChildren' && input[k]?.length || k === 'partnerTransfers' && family);
@@ -203,11 +208,6 @@ async function run(file, width, stop = false) {
     }
     for (const id of claims) {
       const data = input[id];
-      const agree = async path => {
-        const boxes = await page.locator('[name^="'+path+'-"]').all();
-        assert.ok(boxes.length,path);
-        for (const box of boxes) await activate(box);
-      };
       if (id === 'partner') {
         await type('nickname.partner','Partner A');
         await next();
@@ -275,6 +275,12 @@ async function run(file, width, stop = false) {
         for (const key of ['paid','received']) if (data[key]) {
           const at = id+'.'+key+'.';
           await type(at+'total',data[key].total);
+          if (key==='received' && file.startsWith('support-payments/03-')) {
+            await type(at+'childSupport','99999');
+            await radio(at+'ownSupportDue',true);
+            await field(at+'childSupport').fill('');
+            assert.equal(await field(at+'ownSupportDue').count(),0);
+          }
           await type(at+'childSupport',data[key].childSupport);
           if (data[key].ownSupportDue != null) await radio(at+'ownSupportDue',data[key].ownSupportDue);
         }
@@ -477,6 +483,21 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
+    if (file.startsWith('child-care/05-')) {
+      await go('back');
+      await go('edit:childCare');
+      await radio('childCare.exceptions',false);
+      assert.equal(await field('childCare.otherPerson.claimed').count(),0);
+      await radio('questions.childCareStudy',false);
+      await agree('childCare.meetsConditions');
+      await next();
+      await next();
+      assert.match(await page.locator('main').innerText(),/Your net income was higher.*no child care deduction.*other person normally claims/);
+      await go('edit:childCare:childCare.exceptions');
+      assert.equal(await page.locator(':focus').getAttribute('name'),'childCare.exceptions');
+      await go('back');
+      await next();
+    }
     if (file === 'benefits/05-one-child-shared-custody') {
       await go('edit:benefits:benefits.children.0.sharedCustody');
       assert.equal(await page.locator(':focus').getAttribute('name'),'benefits.children.0.sharedCustody');
@@ -816,9 +837,8 @@ async function slipReview() {
 
 // Rebuild the previous release where git history is available. Shallow
 // checkouts replay the exact saved bytes captured by the same test.
-async function previousFamily() {
-  const hash='3147686d4851c13480a88dcfedc58bc78a918a9f';
-  const fixture=new URL('./drafts/3147686d.json',import.meta.url);
+async function previousFamily(hash='3147686d4851c13480a88dcfedc58bc78a918a9f') {
+  const fixture=new URL('./drafts/'+hash.slice(0,8)+'.json',import.meta.url);
   const root=temporary();
   const path=join(root,'BrightTax.html');
   const available=spawnSync('git',['cat-file','-e',hash]).status===0;
@@ -1159,7 +1179,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, slipReview, previousFamily, ...cases.map(args => () => run(...args))];
+  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('16a6099f819639465a548f6218abb9af25fc13f3'), ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

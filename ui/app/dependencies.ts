@@ -1,3 +1,4 @@
+import federal from '../../data/2025/federal.json';
 import { PARTNER_TRANSFER_QUESTIONS as transfers } from '../../engine/input/sections/partnerTransfers';
 import { transferKinds } from './family';
 import { incomes, occupationalYear, scopeSources } from './scope-dependencies';
@@ -12,6 +13,7 @@ import type { Employee } from './employee';
 // nothing else supplies this answer. A trailing .* covers a whole topic,
 // including its count and selection. # denotes the same row on both sides.
 const nothing: string[] = [];
+const workersYear = Number(federal.values.cwbLatestBirthDate.date.slice(0,4));
 const eligibility = ['birthYear','birthMonth','maritalStatus','statusChangedIn2025','province',
   'residentOfSaskatchewanAllYear','children','hasDependants','benefits.selected','benefits.skip'];
 const relationship = ['maritalStatus','statusChangedIn2025','partner.selected'];
@@ -25,7 +27,7 @@ const foreign = ['t3Slips.selected','t5Slips.selected','t3Slips.count','t5Slips.
 const payroll = ['t4Slips.selected','t4Slips.count'];
 const kids = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.*.netIncome'];
 const care = [...relationship,'childCare.selected','childCare.hasOther','childCare.sameIncome','childCare.otherPerson.netIncome',
-  ...incomes,'tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'];
+  ...incomes,'comparison.T778','tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'];
 const workers = [...relationship,'canadaWorkersBenefit.selected'];
 const workerClaim = [...workers,'canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement'];
 const work = [...payroll,'t4Slips.*.box14','t4Slips.*.box87'];
@@ -158,6 +160,7 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
   }
   const after = before && applicableChecks(d,s.chosen);
   function clear(path: string, page: Page) {
+    if (path==='questions.childCareStudy') s.careCompared='';
     if (path==='questions.childAmountExceptions') s.compared='';
     cleared.add(path);
     delete d.values[path];
@@ -177,10 +180,14 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       const id = path.slice('questions.'.length);
       const visibilityChanged = path.startsWith('questions.') && before && before.active.has(id) !== after!.has(id);
       if (!visibilityChanged) {
+        if (s.careCompared && change!=='partner.netIncome' &&
+            ['questions.childCareStudy','childCare.exceptions','childCare.meetsConditions'].includes(path) &&
+            incomes.some(src=>matches(src,change))) continue;
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;
         if (!sources.some(src => matches(src.includes('#') ? src.replace('#',String(i)) : src,change))) continue;
         if (change === 'birthYear' && before && validYear(before.year)) {
-          const boundary = id === 'tuitionEligibilityUncertain' ? occupationalYear : id === 'partnerPlanContributions' ? turningSeventyOne :
+          const boundary = path === 'canadaWorkersBenefit.meetsConditions' ? workersYear :
+            id === 'tuitionEligibilityUncertain' ? occupationalYear : id === 'partnerPlanContributions' ? turningSeventyOne :
             ['minorT5Dividends','interestFromPrivateDebtor','familyTransferInterest','capitalGainsSplitIncome','splitIncome'].includes(id) ? 2025-ADULT_AGE : undefined;
           // Turning 71 also changes early-next-year contributions.
           if (boundary) {

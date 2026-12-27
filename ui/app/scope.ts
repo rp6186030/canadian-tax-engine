@@ -150,7 +150,7 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
   for (const id of ids) {
     if (visible.has(id) || chosen.includes(inlineTopic('questions.'+id) ?? '')) continue;
     const row = review[id];
-    if (id.startsWith('cwb') && chosen.includes('canadaWorkersBenefit') && !chosen.includes('partner')) {
+    if (['cwbBox10Choice','cwbPartnerDied','cwbPartnerExemptIncome'].includes(id) && chosen.includes('canadaWorkersBenefit') && !chosen.includes('partner')) {
       if (!['single','separated','divorced','widowed'].includes(values.maritalStatus ?? '') || values.statusChangedIn2025 !== 'false') return;
     } else if (id === 'minorT5Dividends' && chosen.includes('t5Slips')) {
       const year = Number(values.birthYear);

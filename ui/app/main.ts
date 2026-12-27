@@ -385,16 +385,9 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
     if (cleared.has(key)) input.checked = false;
   }
-  if (page === 'supportPayments' && input.type === 'text') {
-    // New shortfall questions must appear without replacing the active input.
-    const current = input.closest('.field')!.parentElement!;
-    const fields = claimPage(s,page);
-    const at = fields.findIndex(node=>node.querySelector('[name="'+name+'"]'));
-    if (at>=0) {
-      while (current.nextElementSibling && !current.nextElementSibling.classList.contains('bottom')) current.nextElementSibling.remove();
-      current.after(...fields.slice(at+1));
-    }
-  } else if ((page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
+  if (page === 'supportPayments' && input.type === 'text' ||
+      page === 'childCare' && (input.type==='text' || input instanceof HTMLSelectElement) ||
+      (page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
     // Keep the live input so month and claim names can be typed with the keyboard.
     const current = input.closest('form > *')!;
     const open = [...app.querySelectorAll('form details')].map(node=>node.hasAttribute('open'));

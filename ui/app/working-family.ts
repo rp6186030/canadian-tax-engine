@@ -25,7 +25,7 @@ const statements = (path:string,text:string) => {
 
 export const directions = {paid:'Paid',received:'Received',both:'Both'};
 export function supportFields(d:Draft) {
-  const fields:ClaimField[] = [{path:'supportPayments.direction',prompt:'Did you pay support, receive it or both?',choices:Object.keys(directions),labels:directions}];
+  const fields: ClaimField[] = [{path:'supportPayments.direction',prompt:'Did you pay support, receive it or both?',choices:Object.keys(directions),labels:directions}];
   const reader = new Reader();
   function side(key:'paid'|'received') {
     const at = 'supportPayments.'+key;
@@ -69,7 +69,7 @@ export function careFields(d:Draft) {
       prompt:'Is this your partner’s net income before any child care deduction and before repaying any benefits?\nLine 23600 · '+(v['partner.netIncome'] || 'Check Your partner')+
         '. Choose No if you are entering someone else or need to adjust this income.'});
     fields.push({path:other+'netIncome',label:'Other person’s net income before lines 21400 and 23500',prompt:care.netIncome,
-      derived:coupled(d) && v['childCare.sameIncome']==='true'});
+      derived:coupled(d) && v['childCare.sameIncome']!=='false'});
   } else fields.push(blank('childCare.otherPerson'));
   for (let i=0; i<(d.selected.includes('dependentChildren') ? d.counts.dependentChildren ?? 0 : 0); i++) {
     fields.push({path:carePath(i),prompt:'Child '+(i+1)+' · Which T778 group applies?',choices:Object.keys(careGroups),labels:careGroups});
@@ -102,7 +102,10 @@ export function projectCare(d:Draft) {
   for (const key of ['childrenWithDisability','childrenBorn2019OrLater','childrenBorn2009To2018'])
     v['childCare.'+key] = String(groups.filter(g=>g===key).length);
   if (v['childCare.hasOther']!=='true') return;
-  if (coupled(d) && v['childCare.sameIncome']==='true') v['childCare.otherPerson.netIncome']=v['partner.netIncome'] ?? '';
+  if (coupled(d) && v['childCare.sameIncome']!=='false') {
+    if (v['childCare.sameIncome']==='true') v['childCare.otherPerson.netIncome']=v['partner.netIncome'] ?? '';
+    else delete v['childCare.otherPerson.netIncome'];
+  }
   if (v['childCare.exceptions']!=='true') {
     for (const key of ['claimed','situation.weeks','situation.partTimeMonths']) {
       if (v['childCare.exceptions']==='false') v['childCare.otherPerson.'+key]='0';
@@ -112,7 +115,7 @@ export function projectCare(d:Draft) {
 }
 
 const prefix = 'canadaWorkersBenefit.';
-export const claiming = (d:Draft) => d.values[prefix+'claimBasic']==='true' || d.values[prefix+'claimDisabilitySupplement']==='true';
+const claiming = (d:Draft) => d.values[prefix+'claimBasic']==='true' || d.values[prefix+'claimDisabilitySupplement']==='true';
 // 5000-S6 E (25), Step 4 before line 44, when neither claims basic:
 // “one of you must report the amount from box 10 of all RC210 slips as if you were claiming it.”
 export function workerFields(d:Draft) {
@@ -123,7 +126,7 @@ export function workerFields(d:Draft) {
   ];
   const at = prefix+'partner.';
   if (pair) {
-    const derived = d.values[at+'isEligibleSpouse']!=='true';
+    const derived= d.values[at+'isEligibleSpouse']!=='true';
     fields.push({path:at+'isEligibleSpouse',prompt:cwb.isEligibleSpouse},
       {path:at+'workingIncome',label:'Partner’s working income · Schedule 6, line 5, column 2',prompt:cwb.workingIncome,derived},
       {path:at+'hasDisabilityTaxCredit',prompt:cwb.hasDisabilityTaxCredit,derived});
