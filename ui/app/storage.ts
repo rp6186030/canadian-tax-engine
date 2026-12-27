@@ -6,6 +6,7 @@ type Store = {
   removeItem(key: string): void;
 };
 
+export type Removal = 'clear' | 'stopSaving';
 type Lock = (name: string, change: () => boolean) => Promise<boolean>;
 
 // Getting window.localStorage itself may throw for a local file. A failed
@@ -14,7 +15,7 @@ export function localDraft(getStore: () => Store, lock?: Lock) {
   return localCopy(getStore, validDraft, lock);
 }
 
-export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T, lock?: Lock, upgrade?: (raw: unknown) => T | undefined, tab?: () => Store, onClear?: () => void) {
+export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T, lock?: Lock, upgrade?: (raw: unknown) => T | undefined, tab?: () => Store, onRemoval?: (reason:Removal) => void) {
   // While another tab holds the Web Lock, keep the newest edit in this
   // tab only. Replay it solely against the exact copy that it edited.
   const pending = storageKey + '.pending';
@@ -22,6 +23,9 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
   // by Clear everything. A draft from before revisions has revision zero.
   const revisionKey = storageKey + '.revision';
   const readRevision = (store:Store) => store.getItem(revisionKey) ?? '0';
+  // Keep the last clear number across any number of stops. A tab
+  // missing both events must still honour the earlier clear.
+  const clearNumber = (value:string) => value.split(':')[0]!;
   let revision = '0';
   let latest: string | null = null;
   let protectedWrite = true;
@@ -36,14 +40,15 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
   let previous: string | null | undefined;
   // Another tab cleared the return. A same-revision save is an
   // ordinary conflict and must leave this tab's work intact.
-  function checkClear() {
+  function checkRemoval() {
     let current: string;
     try { current = readRevision(getStore()); } catch { return; }
     if (current === revision) return;
+    const reason = clearNumber(current) === clearNumber(revision) ? 'stopSaving' : 'clear';
     revision = current;
     previous = latest = null;
     backup(null);
-    onClear?.();
+    onRemoval?.(reason);
   }
   function load() {
     previous = undefined;
@@ -74,13 +79,14 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
   }
   // A Web Lock serializes writers across tabs. Without one, a read after
   // writing can detect a conflict, but cannot make localStorage atomic.
-  async function replace(next: string | null, explicit = false) {
+  async function replace(next: string | null, reason?: Removal) {
+    const explicit = reason === 'clear';
     const queuedRevision = revision;
     function change() {
       const store = getStore();
       const current = readRevision(store);
       if (!explicit && queuedRevision !== current) {
-        checkClear();
+        checkRemoval();
         return false;
       }
       if (!explicit && (previous === undefined || store.getItem(storageKey) !== previous)) {
@@ -88,7 +94,8 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
         return false;
       }
       if (next === null) {
-        const advanced = String(BigInt(current) + 1n);
+        const advanced = explicit ? String(BigInt(clearNumber(current)) + 1n)
+          : clearNumber(current) + ':' + String(BigInt(current.split(':')[1] ?? '0') + 1n);
         store.setItem(revisionKey,advanced);
         if (readRevision(store) !== advanced) return false;
         revision = advanced;
@@ -118,10 +125,10 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
       return replace(latest);
     } catch { return false; }
   }
-  function clear(explicit = true) {
+  function remove(reason: Removal) {
     latest = null;
     backup(null);
-    return replace(null, explicit);
+    return replace(null, reason);
   }
-  return { load, save, clear, checkClear, protectedWrite: () => protectedWrite };
+  return { load, save, remove, checkRemoval, protectedWrite: () => protectedWrite };
 }

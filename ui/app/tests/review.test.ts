@@ -23,7 +23,7 @@ test('6. failed reads, invalid saves and concurrent tabs preserve the last store
     expect(await a.save(draft)).toBe(false);
     expect(raw).toBe(bad);
   }
-  expect(await a.clear()).toBe(true);
+  expect(await a.remove('clear')).toBe(true);
   expect(await a.save(draft)).toBe(true);
   const saved = raw;
   throws = true;
@@ -38,7 +38,7 @@ test('6. failed reads, invalid saves and concurrent tabs preserve the last store
   expect(await b.save({ ...draft, values: { birthYear: '1985' } })).toBe(true);
   const newer = raw;
   expect(await a.save(draft)).toBe(false);
-  expect(await a.clear(false)).toBe(false);
+  expect(await a.remove('stopSaving')).toBe(false);
   expect(raw).toBe(newer);
   expect(a.load().status).toBe('loaded');
   expect(await a.save(draft)).toBe(true);
