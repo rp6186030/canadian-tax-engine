@@ -1,0 +1,3508 @@
+{
+  "description": "Lower-income spouse claims daycare for two children and the family workers benefit, with an RC210 for each spouse.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1988,
+    "birthMonth": 6,
+    "statusChangedIn2025": false,
+    "rrsp": null,
+    "maritalStatus": "married",
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "23869.56",
+        "box24": "23869.56",
+        "box26": "23869.56",
+        "box22": "2026.37",
+        "box16": "1212.12",
+        "box18": "391.56"
+      }
+    ],
+    "partner": {
+      "netIncome": "27616.44",
+      "claimPartnerAmount": false,
+      "meetsConditions": true
+    },
+    "dependentChildren": [
+      {
+        "netIncome": "0.00",
+        "claim": "childAmount"
+      },
+      {
+        "netIncome": "0.00",
+        "claim": "childAmount"
+      }
+    ],
+    "childCare": {
+      "childrenBorn2019OrLater": 1,
+      "childrenBorn2009To2018": 1,
+      "expenses": "2781.50",
+      "otherPerson": {
+        "netIncome": "27616.44",
+        "claimed": "0.00",
+        "situation": {
+          "weeks": 0,
+          "partTimeMonths": 0
+        }
+      },
+      "meetsConditions": true
+    },
+    "canadaWorkersBenefit": {
+      "claimBasic": true,
+      "claimDisabilitySupplement": false,
+      "meetsConditions": true,
+      "hasEligibleDependant": true,
+      "advancedBasic": "442.63",
+      "advancedDisability": "0.00",
+      "partner": {
+        "isEligibleSpouse": true,
+        "workingIncome": "27860.04",
+        "hasDisabilityTaxCredit": false,
+        "advancedBasic": "291.36"
+      }
+    },
+    "benefits": {
+      "stable": true,
+      "ccb": "yes",
+      "cgeb": "yes",
+      "children": [
+        {
+          "birthYear": 2021,
+          "birthMonth": 9,
+          "sharedCustody": false,
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
+        },
+        {
+          "birthYear": 2016,
+          "birthMonth": 3,
+          "sharedCustody": false,
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
+        }
+      ],
+      "partnerSplitIncome": "no",
+      "cgebPartner": "yes"
+    }
+  },
+  "lines": [
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "A",
+      "working": "CPP applies all year.",
+      "count": 12
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "B",
+      "working": "Printed full-year pensionable maximum.",
+      "amount": "71300.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "C",
+      "working": "Printed full-year amount subject to CPP2.",
+      "amount": "9900.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "D",
+      "working": "Printed full-year additional maximum.",
+      "amount": "81200.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "E",
+      "working": "Printed full-year basic exemption.",
+      "amount": "3500.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "1",
+      "working": "T4 box 26.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "2",
+      "working": "Smaller than Part 2 D.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "3",
+      "working": "Part 2 B.",
+      "amount": "71300.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "4",
+      "working": "Row 2 less row 3, floored.",
+      "amount": "0.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "5",
+      "working": "Row 2 less row 4.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "6",
+      "working": "Part 2 E.",
+      "amount": "3500.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "7",
+      "working": "Row 5 less row 6.",
+      "amount": "20369.56"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "8",
+      "working": "T4 box 16.",
+      "amount": "1212.12"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "9",
+      "working": "83.1933% of row 8.",
+      "amount": "1008.40"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "10",
+      "working": "Row 8 less row 9.",
+      "amount": "203.72"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "11",
+      "working": "4.95% of row 7.",
+      "amount": "1008.29"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "12",
+      "working": "1% of row 7.",
+      "amount": "203.70"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "13",
+      "working": "Rows 11 and 12.",
+      "amount": "1211.99"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "14",
+      "working": "Carry row 9.",
+      "amount": "1008.40"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "15",
+      "working": "Carry row 11.",
+      "amount": "1008.29"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "16",
+      "working": "Row 14 less 15.",
+      "amount": "0.11"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "17",
+      "working": "Carry row 10.",
+      "amount": "203.72"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "18",
+      "working": "Carry row 12.",
+      "amount": "203.70"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "19",
+      "working": "Row 17 less row 18.",
+      "amount": "0.02"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "20",
+      "working": "Rows 16 plus 19.",
+      "amount": "0.13"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "21",
+      "working": "No T4 box 16A.",
+      "amount": "0.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "22",
+      "working": "4% of row 4.",
+      "amount": "0.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "23",
+      "working": "Rows 21 and 22 both zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "24",
+      "working": "Positive sum of rows 20 and 23; use Part 3a.",
+      "amount": "0.13"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3a",
+      "line": "25",
+      "working": "Carry required base contributions from Part 3 row 15.",
+      "amount": "1008.29"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3a",
+      "line": "26",
+      "working": "Carry required first enhanced contributions from Part 3 row 18.",
+      "amount": "203.70"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3a",
+      "line": "28",
+      "working": "No CPP2; to T1 22215.",
+      "amount": "203.70"
+    },
+    {
+      "form": "S8",
+      "part": "Part 3a",
+      "line": "29",
+      "working": "Carry Part 3 row 24 to T1 44800.",
+      "amount": "0.13"
+    },
+    {
+      "form": "T2204",
+      "line": "1",
+      "working": "T4 box 24.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "T2204",
+      "line": "2",
+      "working": "No self-employment.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T2204",
+      "line": "3",
+      "working": "Rows 1 and 2, capped at $65,700.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "T2204",
+      "line": "4",
+      "working": "T4 box 18.",
+      "amount": "391.56"
+    },
+    {
+      "form": "T2204",
+      "line": "5",
+      "working": "No Schedule 13 premiums.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T2204",
+      "line": "6",
+      "working": "Rows 4 and 5.",
+      "amount": "391.56"
+    },
+    {
+      "form": "T2204",
+      "line": "7",
+      "working": "Row 3 less $2,000.",
+      "amount": "21869.56"
+    },
+    {
+      "form": "T2204",
+      "line": "8",
+      "working": "Row 6 less row 7, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T2204",
+      "line": "9",
+      "working": "Carry row 4.",
+      "amount": "391.56"
+    },
+    {
+      "form": "T2204",
+      "line": "10",
+      "working": "Row 1 times 1.64%, capped at $1,077.48.",
+      "amount": "391.46"
+    },
+    {
+      "form": "T2204",
+      "line": "12",
+      "working": "Carry row 10 outside Quebec.",
+      "amount": "391.46"
+    },
+    {
+      "form": "T2204",
+      "line": "13",
+      "working": "Rows 9 minus 12, floored.",
+      "amount": "0.10"
+    },
+    {
+      "form": "T2204",
+      "line": "14",
+      "working": "Larger of rows 8 and 13.",
+      "amount": "0.10"
+    },
+    {
+      "form": "T2204",
+      "line": "15",
+      "working": "Smaller of rows 9 and 14. At most $1, so no line 45000 claim.",
+      "amount": "0.10"
+    },
+    {
+      "form": "T2204",
+      "line": "16",
+      "working": "Actual premiums on row 9 are the least of rows 7, 9 and 12.",
+      "amount": "391.56"
+    },
+    {
+      "form": "T778",
+      "line": "67950",
+      "working": "Add eligible daycare receipts.",
+      "amount": "2781.50"
+    },
+    {
+      "form": "T778",
+      "line": "1",
+      "working": "One child born in 2019 or later.",
+      "amount": "8000.00"
+    },
+    {
+      "form": "T778",
+      "line": "3",
+      "working": "One child born in 2009 to 2018.",
+      "amount": "5000.00"
+    },
+    {
+      "form": "T778",
+      "line": "4",
+      "working": "Add rows 1 to 3.",
+      "amount": "13000.00"
+    },
+    {
+      "form": "T778",
+      "line": "5",
+      "working": "Carry line 67950.",
+      "amount": "2781.50"
+    },
+    {
+      "form": "T778",
+      "line": "6",
+      "working": "Two-thirds of wages. Support payments do not enter earned income.",
+      "amount": "15913.04"
+    },
+    {
+      "form": "T778",
+      "line": "7",
+      "working": "Lesser of the annual, receipt and earned-income limits.",
+      "amount": "2781.50"
+    },
+    {
+      "form": "T778",
+      "line": "9",
+      "working": "No other person claims an amount. To T1 line 21400.",
+      "amount": "2781.50"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "1",
+      "working": "T1 line 10100. Support is outside working income.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "5",
+      "working": "No other working income.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "6",
+      "working": "Total for the family.",
+      "amount": "51729.60"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "7",
+      "working": "T1 line 23600, including any taxable support and after child care.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "10",
+      "working": "No exempt income or repayments to add.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "12",
+      "working": "No UCCB or RDSP adjustments.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "13",
+      "working": "Combine the net income amounts.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "14",
+      "working": "Lower working earner's smaller of working and net income, capped at $16,386.",
+      "amount": "16386.00"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "15",
+      "working": "Row 13 less any secondary-earner exemption.",
+      "amount": "32114.80"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "16",
+      "working": "Carry row 6.",
+      "amount": "51729.60"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "17",
+      "working": "Printed working income threshold.",
+      "amount": "3000.00"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "18",
+      "working": "Row 16 less row 17.",
+      "amount": "48729.60"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "20",
+      "working": "27% of row 18.",
+      "amount": "13156.99"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "21",
+      "working": "Family cap with eligible children or spouse.",
+      "amount": "2813.00"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "22",
+      "working": "Lesser of rows 20 and 21.",
+      "amount": "2813.00"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "23",
+      "working": "Carry row 15.",
+      "amount": "32114.80"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "24",
+      "working": "Family income threshold.",
+      "amount": "30639.00"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "25",
+      "working": "Row 23 less row 24, floored at zero.",
+      "amount": "1475.80"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "27",
+      "working": "15% of row 25.",
+      "amount": "221.37"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "28",
+      "working": "Row 22 less row 27. Carry to line 45300.",
+      "amount": "2591.63"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "43",
+      "working": "Basic CWB from row 28.",
+      "amount": "2591.63"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "38120",
+      "working": "Filer's RC210 box 10.",
+      "amount": "442.63"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "38121",
+      "working": "Partner's RC210 box 10.",
+      "amount": "291.36"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "46",
+      "working": "Add the two RC210 advances.",
+      "amount": "733.99"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "48",
+      "working": "No disability supplement advances.",
+      "amount": "733.99"
+    },
+    {
+      "form": "Schedule 6",
+      "line": "49",
+      "working": "Smaller of entitlement and advances, or zero with no RC210.",
+      "amount": "733.99"
+    },
+    {
+      "form": "Schedule 6",
+      "part": "Column 2",
+      "line": "38108",
+      "working": "Partner's working income.",
+      "amount": "27860.04"
+    },
+    {
+      "form": "Schedule 6",
+      "part": "Column 2",
+      "line": "7",
+      "working": "Partner's T1 line 23600.",
+      "amount": "27616.44"
+    },
+    {
+      "form": "Schedule 6",
+      "part": "Column 2",
+      "line": "10",
+      "working": "No adjustments to net income.",
+      "amount": "27616.44"
+    },
+    {
+      "form": "Schedule 6",
+      "part": "Column 2",
+      "line": "38110",
+      "working": "Carry column 2 row 10.",
+      "amount": "27616.44"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "working": "Carry T1 33800.",
+      "amount": "2754.96"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "working": "No donations.",
+      "amount": "2754.96"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "working": "Printed threshold.",
+      "amount": "8319.38"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "working": "Row 3 is below row 4.",
+      "amount": "0.00"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "working": "3.45% of row 5.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "working": "T1 26000.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "working": "Carry to first bracket.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "working": "Printed floor.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "working": "Row 2 less 3.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "working": "10.5% of row 4.",
+      "amount": "2192.86"
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "working": "Printed constant.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "working": "Add rows 6 and 7.",
+      "amount": "2192.86"
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "working": "Full Saskatchewan basic personal amount.",
+      "amount": "19491.00"
+    },
+    {
+      "form": "SK428",
+      "line": "58209",
+      "working": "The lower-taxable-income partner makes the sole initial claim for both children.",
+      "count": 2
+    },
+    {
+      "form": "SK428",
+      "line": "58210",
+      "working": "Two children times $7,704.",
+      "amount": "15408.00"
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "working": "Subtotal including personal and applicable family amounts.",
+      "amount": "34899.00"
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "working": "Carry row 20.",
+      "amount": "34899.00"
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "working": "T1 30800.",
+      "amount": "1008.29"
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "working": "T1 31200.",
+      "amount": "391.46"
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "working": "Add CPP and EI.",
+      "amount": "1399.75"
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "working": "Add rows 21 and 31.",
+      "amount": "36298.75"
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "working": "No pension or caregiver amount.",
+      "amount": "36298.75"
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "working": "No disability amount.",
+      "amount": "36298.75"
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "working": "Carry row 38.",
+      "amount": "36298.75"
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "working": "Row 42 plus any medical base.",
+      "amount": "36298.75"
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "working": "10.5% of 58800.",
+      "amount": "3811.37"
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "working": "No donations.",
+      "amount": "3811.37"
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "working": "Carry row 8.",
+      "amount": "2192.86"
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "working": "No farm gains credit.",
+      "amount": "2192.86"
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "working": "No split income tax.",
+      "amount": "2192.86"
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "working": "Carry line 61500.",
+      "amount": "3811.37"
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "working": "No dividend or minimum-tax carryover credit.",
+      "amount": "3811.37"
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "working": "Row 62 less 66, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "working": "No additional minimum tax.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "working": "No foreign tax credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "working": "No political credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "working": "No venture capital credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "working": "No mineral exploration credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "working": "No graduate tuition credit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "working": "T4 box 14.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "working": "Sum of applicable income.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "working": "No self-employment.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "working": "No other benefits.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "working": "Carry line 15000.",
+      "amount": "23869.56"
+    },
+    {
+      "form": "T1",
+      "line": "21400",
+      "working": "T778 row 9.",
+      "amount": "2781.50"
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "working": "S8 Part 3a row 28.",
+      "amount": "203.70"
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "working": "Sum of child care and enhanced CPP.",
+      "amount": "2985.20"
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "working": "Row 34 less 23300.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "working": "No EI or OAS receipts.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "working": "No repayment.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "working": "Carry 23600.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "working": "No Step 4 deductions.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "working": "Carry to first bracket.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "working": "Printed floor.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "working": "Row 70 less 71.",
+      "amount": "20884.36"
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "working": "14.5% of row 72.",
+      "amount": "3028.23"
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "working": "Printed first-bracket constant.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "working": "Rows 74 plus 75.",
+      "amount": "3028.23"
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "working": "Full basic personal amount.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "working": "Add the personal and family amounts.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "working": "Carry row 84.",
+      "amount": "16129.00"
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "working": "Schedule 8 Part 3a row 25.",
+      "amount": "1008.29"
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "working": "T2204 row 16.",
+      "amount": "391.46"
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "working": "Employment amount limit.",
+      "amount": "1471.00"
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "working": "CPP plus EI plus employment amount.",
+      "amount": "2870.75"
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "working": "No pension amount.",
+      "amount": "18999.75"
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "working": "No disability amount.",
+      "amount": "18999.75"
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "working": "Add any transfer to row 101.",
+      "amount": "18999.75"
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "working": "Row 106 plus any medical amount.",
+      "amount": "18999.75"
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "working": "14.5% of line 33500.",
+      "amount": "2754.96"
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "working": "Federal top-up worksheet row 7.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "working": "No donations or top-up.",
+      "amount": "2754.96"
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "working": "Carry row 76.",
+      "amount": "3028.23"
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "working": "No split income tax.",
+      "amount": "3028.23"
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "working": "Carry line 35000.",
+      "amount": "2754.96"
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "working": "No dividend or minimum tax carryover credit.",
+      "amount": "2754.96"
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "working": "Line 40400 less row 125, floored at zero.",
+      "amount": "273.27"
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "working": "No surtax.",
+      "amount": "273.27"
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "working": "No foreign tax credit.",
+      "amount": "273.27"
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "working": "No recapture.",
+      "amount": "273.27"
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "working": "No logging credit.",
+      "amount": "273.27"
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "working": "No other federal tax credits.",
+      "amount": "273.27"
+    },
+    {
+      "form": "T1",
+      "line": "41500",
+      "working": "Schedule 6 row 49.",
+      "amount": "733.99"
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "working": "Add federal tax and any advance CWB.",
+      "amount": "1007.26"
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "working": "Carry line 42000.",
+      "amount": "1007.26"
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "working": "SK428 row 82.",
+      "amount": "0.00"
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "working": "Federal plus Saskatchewan tax.",
+      "amount": "1007.26"
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "working": "Carry line 43500.",
+      "amount": "1007.26"
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "working": "T4 box 22.",
+      "amount": "2026.37"
+    },
+    {
+      "form": "T1",
+      "line": "44800",
+      "working": "Schedule 8 Part 3a row 29.",
+      "amount": "0.13"
+    },
+    {
+      "form": "T1",
+      "line": "45300",
+      "working": "Schedule 6 row 28.",
+      "amount": "2591.63"
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "working": "Add withholding, CPP overpayment and the workers benefit.",
+      "amount": "4618.13"
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "working": "Row 149 less line 48200.",
+      "amount": "-3610.87"
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "working": "Refund or balance according to the sign of row 167.",
+      "amount": "3610.87"
+    }
+  ],
+  "benefitLines": [
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "1",
+      "working": "Rate for children under six, through the sixth birthday month.",
+      "amount": "8157.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "2",
+      "working": "Rate from the following month until the eighteenth birthday month, inclusive.",
+      "amount": "6883.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "3",
+      "working": "Add age-band maxima.",
+      "amount": "15040.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "4",
+      "working": "Sum both partners\u2019 2025 line 23600 after child care.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "5",
+      "working": "First CRA threshold.",
+      "amount": "38237.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "6",
+      "working": "Row 4 less row 5, floored at zero.",
+      "amount": "10263.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "7",
+      "working": "Row 6 times 13.500% for the number of CCB-eligible children.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "8",
+      "working": "Carry row 4.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "9",
+      "working": "Upper CRA threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "10",
+      "working": "Row 8 less row 9, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "11",
+      "working": "Income remains below the upper threshold.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "12",
+      "working": "Rows 7 plus 11.",
+      "amount": "1385.61"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "13",
+      "working": "Row 3 less row 12, floored at zero.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "14",
+      "working": "No child disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "15",
+      "working": "Carry AFNI for the disability benefit test.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "16",
+      "working": "Disability benefit reduction threshold.",
+      "amount": "82847.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "17",
+      "working": "Row 15 less row 16, floored at zero.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "18",
+      "working": "No approved disability benefit.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "19",
+      "working": "No disability benefit after reduction.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "20",
+      "working": "Rows 13 and 19; full custody.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "21",
+      "working": "Divide row 20 by 12 and drop fractional cents.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "Annual",
+      "working": "Average of the 12 annualized monthly entitlements.",
+      "amount": "13654.39"
+    },
+    {
+      "form": "CCB",
+      "line": "2026-07-20",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2026-08-20",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2026-09-18",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2026-10-20",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2026-11-20",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2026-12-11",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2027-01-20",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2027-02-19",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2027-03-19",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2027-04-20",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2027-05-20",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CCB",
+      "line": "2027-06-18",
+      "working": "Monthly amount on the CRA payment date.",
+      "amount": "1137.86"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "1",
+      "working": "Basic amount for the filer.",
+      "amount": "445.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "2",
+      "working": "Spouse amount if applicable.",
+      "amount": "445.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "3",
+      "working": "Single parent's first eligible child if applicable.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "4",
+      "working": "$234 per remaining eligible child.",
+      "amount": "468.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "5",
+      "working": "Carry adjusted family net income.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "6",
+      "working": "Threshold for the single amount without children.",
+      "amount": "11564.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "7",
+      "working": "Row 5 less row 6.",
+      "amount": "36936.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "8",
+      "working": "Fixed $234 for a single parent, or zero for the couple.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "9",
+      "working": "Add benefit components.",
+      "amount": "1358.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "10",
+      "working": "Carry row 5.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "11",
+      "working": "CRA reduction threshold.",
+      "amount": "46432.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "12",
+      "working": "Row 10 less row 11, floored at zero.",
+      "amount": "2068.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "13",
+      "working": "5% of row 12.",
+      "amount": "103.44"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "14",
+      "working": "Row 9 less reduction.",
+      "amount": "1254.56"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "15",
+      "working": "One quarter, exact to cents.",
+      "amount": "313.64"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "1",
+      "working": "Basic amount for the filer.",
+      "amount": "445.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "2",
+      "working": "Spouse amount if applicable.",
+      "amount": "445.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "3",
+      "working": "Single parent's first eligible child if applicable.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "4",
+      "working": "$234 per remaining eligible child.",
+      "amount": "468.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "5",
+      "working": "Carry adjusted family net income.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "6",
+      "working": "Threshold for the single amount without children.",
+      "amount": "11564.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "7",
+      "working": "Row 5 less row 6.",
+      "amount": "36936.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "8",
+      "working": "Fixed $234 for a single parent, or zero for the couple.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "9",
+      "working": "Add benefit components.",
+      "amount": "1358.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "10",
+      "working": "Carry row 5.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "11",
+      "working": "CRA reduction threshold.",
+      "amount": "46432.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "12",
+      "working": "Row 10 less row 11, floored at zero.",
+      "amount": "2068.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "13",
+      "working": "5% of row 12.",
+      "amount": "103.44"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "14",
+      "working": "Row 9 less reduction.",
+      "amount": "1254.56"
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "15",
+      "working": "One quarter, exact to cents.",
+      "amount": "313.64"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "1",
+      "working": "Basic amount for the filer.",
+      "amount": "445.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "2",
+      "working": "Spouse amount if applicable.",
+      "amount": "445.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "3",
+      "working": "Single parent's first eligible child if applicable.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "4",
+      "working": "$234 per remaining eligible child.",
+      "amount": "468.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "5",
+      "working": "Carry adjusted family net income.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "6",
+      "working": "Threshold for the single amount without children.",
+      "amount": "11564.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "7",
+      "working": "Row 5 less row 6.",
+      "amount": "36936.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "8",
+      "working": "Fixed $234 for a single parent, or zero for the couple.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "9",
+      "working": "Add benefit components.",
+      "amount": "1358.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "10",
+      "working": "Carry row 5.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "11",
+      "working": "CRA reduction threshold.",
+      "amount": "46432.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "12",
+      "working": "Row 10 less row 11, floored at zero.",
+      "amount": "2068.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "13",
+      "working": "5% of row 12.",
+      "amount": "103.44"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "14",
+      "working": "Row 9 less reduction.",
+      "amount": "1254.56"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "15",
+      "working": "One quarter, exact to cents.",
+      "amount": "313.64"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "1",
+      "working": "Basic amount for the filer.",
+      "amount": "445.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "2",
+      "working": "Spouse amount if applicable.",
+      "amount": "445.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "3",
+      "working": "Single parent's first eligible child if applicable.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "4",
+      "working": "$234 per remaining eligible child.",
+      "amount": "468.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "5",
+      "working": "Carry adjusted family net income.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "6",
+      "working": "Threshold for the single amount without children.",
+      "amount": "11564.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "7",
+      "working": "Row 5 less row 6.",
+      "amount": "36936.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "8",
+      "working": "Fixed $234 for a single parent, or zero for the couple.",
+      "amount": "0.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "9",
+      "working": "Add benefit components.",
+      "amount": "1358.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "10",
+      "working": "Carry row 5.",
+      "amount": "48500.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "11",
+      "working": "CRA reduction threshold.",
+      "amount": "46432.00"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "12",
+      "working": "Row 10 less row 11, floored at zero.",
+      "amount": "2068.80"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "13",
+      "working": "5% of row 12.",
+      "amount": "103.44"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "14",
+      "working": "Row 9 less reduction.",
+      "amount": "1254.56"
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "15",
+      "working": "One quarter, exact to cents.",
+      "amount": "313.64"
+    },
+    {
+      "form": "CGEB",
+      "line": "Annual",
+      "working": "Yearly entitlement with all four quarters eligible.",
+      "amount": "1254.56"
+    },
+    {
+      "form": "CGEB",
+      "line": "2026-07-03",
+      "working": "Quarterly amount on published CRA date.",
+      "amount": "313.64"
+    },
+    {
+      "form": "CGEB",
+      "line": "2026-10-05",
+      "working": "Quarterly amount on published CRA date.",
+      "amount": "313.64"
+    },
+    {
+      "form": "CGEB",
+      "line": "2027-01-05",
+      "working": "Quarterly amount on published CRA date.",
+      "amount": "313.64"
+    },
+    {
+      "form": "CGEB",
+      "line": "2027-04-05",
+      "working": "Quarterly amount on published CRA date.",
+      "amount": "313.64"
+    }
+  ]
+}
