@@ -1,29 +1,32 @@
+import { earlierAmounts, earlierCause, foreign, foreignTick } from './foreignPensions';
+import { isPensionRows, isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, exceptions, latestCopy, noWork, rolloverBoxes, singleCopy, paperSignature, deathOwner, present, type PensionStep, type PensionList } from './pensions';
 import { careChecks } from './working-family';
 import { careIncomes, comparisonFacts } from './comparisons';
 import { coupled, included, claimant } from './family';
 import { statusChangedIn2025 } from '../../engine/input/sections/partner';
 import { DEPENDANTS_REASON } from '../../engine/input/scope';
-import { beforeEdit, invalidateAnswers } from './dependencies';
+import { answerChanged, beforeEdit, invalidateAnswers, validEdit, type Edit } from './dependencies';
 import { claims, claimFields, isClaim, projectClaims } from './claims';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
-import { RESIDENCY_REASON } from '../../engine/input/scope';
+import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { subject, newDraft, validDraft, type Draft } from './answers';
 import { finish, dollars, checkSlips, controls, unfinished } from './entries';
 import { supported } from './forms';
 import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
 export { slipSignature } from './forms';
 import { estimate } from './estimate';
-import { calculatedChecks, lastChecks, listSignature, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
+import { hasWork, calculatedChecks, lastChecks, listSignature, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
 
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
   t5Slips: 'T5 · Investment income', t3Slips: 'T3 · Trust income', t4eSlips: 'T4E · Employment insurance',
-  rrsp: 'RRSP contributions', ...claims, scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
+  ...pensionSteps, rrsp: 'RRSP contributions', ...claims, scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
 };
 export type Step = keyof typeof steps;
 export const order = (s: Employee) => {
-  const route=(Object.keys(steps) as Step[]).filter(step => !supported(step) || s.chosen.includes(step));
+  const route = (Object.keys(steps) as Step[]).filter(step =>
+    step === 'cppElection' ? election(s.draft) : !supported(step) || s.chosen.includes(step) || (step === 'scholarships' && awards(s.draft)));
   if (s.chosen.includes('childCare')) {
     route.splice(route.indexOf('childCare'),1);
     route.splice(route.indexOf('review'),0,'childCare');
@@ -38,7 +41,7 @@ export const hasPremiums = (s: Employee) => s.chosen.includes('t4Slips') && s.sl
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
-  childKeys?: number[]; nextChild?: number; compared?: string; version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
+  edit?: Edit; childKeys?: number[]; nextChild?: number; compared?: string; version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
   slips: Record<SlipId, string[]>; deduction: string; checked: string; place: Step; part: number;
 };
 export function fresh(): Employee {
@@ -53,7 +56,8 @@ export function validEmployee(raw: unknown): raw is Employee {
 function readable(raw: unknown): raw is Employee {
   if (!raw || typeof raw !== 'object') return false;
   const s = raw as Employee;
-  if (s.version !== 5 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
+  if (s.version !== 5 || !validDraft(s.draft) || Object.keys(s).some(k => k !== 'edit' && !Object.hasOwn(fresh(), k)) ||
+    (Object.hasOwn(s,'edit') && !validEdit(s.edit!, s.draft))) return false;
   const d = s.draft;
   return (s.childKeys===undefined || Array.isArray(s.childKeys) && (!s.childKeys.length || s.childKeys.length===d.counts.dependentChildren) &&
     new Set(s.childKeys).size===s.childKeys.length && s.childKeys.every(k=>Number.isSafeInteger(k) && k>=0)) &&
@@ -70,9 +74,9 @@ function readable(raw: unknown): raw is Employee {
       const rows = s.slips[id as SlipId];
       return Array.isArray(rows) && rows.every(v => typeof v === 'string') && rows.length === (d.counts[id] ?? 0);
     }) && d.selected.join() === s.chosen.filter(supported).join() &&
-    Object.keys(d.counts).every(key => isSlip(key) || key === 'dependentChildren' || key === 'benefits.children') && !Object.keys(d.parts).length &&
-    [d.ticks,d.subjects].every(record=>Object.keys(record).every(k => shared.includes(k) || claimTicks.includes(k) ||
-      /^benefits\.children\.\d+\.(ccb|cgeb)$/.test(k) || record===d.subjects && (careAnswers.includes(k) || calculatedChecks.some(id=>k==='questions.'+id)))) &&
+    Object.keys(d.counts).every(key => isSlip(key) || isPensionRows(key) || key === 'dependentChildren' || key === 'benefits.children') && !Object.keys(d.parts).length &&
+    [d.ticks,d.subjects].every(record=>Object.keys(record).every(k => foreignTick(k) || shared.includes(k) || claimTicks.includes(k) ||
+      /^benefits\.children\.\d+\.(ccb|cgeb)$/.test(k) || record===d.subjects && (careAnswers.includes(k) || k.endsWith('.treatyExempt') || k.endsWith('.sourceExempt') || calculatedChecks.some(id=>k==='questions.'+id)))) &&
     Object.keys(d.values).every(k => {
       if (['benefits.stable','benefits.cgeb','benefits.ccb','benefits.cgebPartner'].includes(k))
         return d.values[k] === 'unsure' || ['benefits.ccb','benefits.cgeb'].includes(k) && d.values[k] === 'skip';
@@ -84,7 +88,7 @@ function readable(raw: unknown): raw is Employee {
       if (['childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','supportPayments.meetsConditions','partner.meetsConditions'].includes(k)) return false;
       if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.skippedQuestion','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
       if (['medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
-      return about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!);
+      return about.includes(k) || k === 'pensionFromSpouseDeath' || k.startsWith('questions.') || supported(k.split('.')[0]!);
     });
 }
 
@@ -114,9 +118,10 @@ function readEmployee(raw:unknown):Employee|undefined {
   if (prior.version === 5 && validDraft(prior.draft) && Array.isArray(prior.chosen)) {
     // Previous releases let people mark unavailable topics without a form.
     const added = prior.chosen.filter(id=>supported(id) && !prior.draft.selected.some(key=>key===id));
-    if (added.length && added.every(isClaim) && readable({...prior,chosen:prior.chosen.filter(id=>!added.some(key=>key===id))})) {
+    if (added.length && added.every(id=>isClaim(id) || isPension(id)) && readable({...prior,chosen:prior.chosen.filter(id=>!added.some(key=>key===id))})) {
       const upgraded:Employee = {...prior,version:5,list:'',checked:'',place:'pick',part:0};
-      upgraded.draft.selected=prior.chosen.filter(supported);
+      upgraded.draft=structuredClone(prior.draft);
+      for (const id of added) choose(upgraded,id,true);
       syncFamily(upgraded);
       return upgraded;
     }
@@ -125,7 +130,7 @@ function readEmployee(raw:unknown):Employee|undefined {
     const d = prior.draft;
     const shipped = (id:string) => isSlip(id) || id === 'rrsp';
     if (!validDraft(d) || !Array.isArray(prior.chosen) || prior.chosen.some(id=>typeof id !== 'string') ||
-        !readable({...prior,version:5,chosen:prior.chosen.filter(id=>!isClaim(id))}) ||
+        !readable({...prior,version:5,chosen:prior.chosen.filter(id=>!isClaim(id) && !isPension(id))}) ||
         !d.selected.every(shipped) || isClaim(prior.place) ||
         !Object.keys(d.finished).every(page => shipped(page) || ['about','year','pick','scope'].includes(page)) ||
         !Object.keys(d.counts).every(isSlip) ||
@@ -135,6 +140,7 @@ function readEmployee(raw:unknown):Employee|undefined {
           (!shipped(k.split('.')[0]!) || k.endsWith('.portion85')))) return;
     const next = { ...prior, version:5, draft:{...d,values:{...d.values},finished:{...d.finished},selected:prior.chosen.filter(supported)},
       list:'',checked:'',place:'pick' as const };
+    for (const id of next.draft.selected) if (isPensionRows(id)) next.draft.counts[id] = 1;
     resetLegacyChecks(next.draft);
     if (readable(next)) return next;
     return;
@@ -150,7 +156,10 @@ function readEmployee(raw:unknown):Employee|undefined {
   if (!readable({ ...next, chosen: old.chosen.filter(id => !supported(id) || id === 't4Slips') })) return;
   next.draft.selected = old.chosen.filter(supported);
   if (!readable(next)) return;
-  for (const id of next.draft.selected) if (isSlip(id) && !next.slips[id].length) resize(next, 1, id);
+  for (const id of next.draft.selected) {
+    if (isSlip(id) && !next.slips[id].length) resize(next, 1, id);
+    if (isPensionRows(id)) next.draft.counts[id] = 1;
+  }
   resetLegacyChecks(next.draft);
   next.list = next.checked = '';
   next.place = 'pick';
@@ -166,10 +175,11 @@ export const checks = (s: Employee) => lastChecks(s.draft, s.chosen);
 export function choose(s: Employee, id: string, yes: boolean) {
   const previous = beforeEdit(s);
   s.chosen = yes ? [...new Set([...s.chosen, id])] : s.chosen.filter(k => k !== id);
+  s.draft.selected = s.chosen.filter(supported);
   invalidateAnswers(s,id+'.selected',false,previous);
   if (!supported(id)) return;
-  s.draft.selected = s.chosen.filter(supported);
   delete s.draft.finished[id];
+  if (yes && isPensionRows(id)) s.draft.counts[id] ||= 1;
   if (yes && id === 'dependentChildren' && !s.draft.counts.dependentChildren) changeChild(s,'dependentChildren');
   if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);
 }
@@ -235,20 +245,39 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', rem
   delete d.finished[id];
 }
 
-export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remove = count) {
+export function resize(s: Employee, count: number, id: SlipId | PensionList | typeof foreign = 't4Slips', remove = count) {
   if (count < 1 || count > 9999) return;
-  const rows = s.slips[id];
+  const rows = isSlip(id) ? s.slips[id] : prefixes(s.draft,id);
   const previous = beforeEdit(s);
   if (count < rows.length) {
     const values = s.draft.values;
     const moved: typeof values = {};
     for (const [path, value] of Object.entries(values)) if (path.startsWith(id + '.')) {
       const [,index,...key] = path.split('.');
-      if (Number(index) < remove) continue;
+      if (!Number.isInteger(Number(index)) || Number(index) < remove) continue;
       delete values[path];
       if (Number(index) > remove) moved[id + '.' + (Number(index)-1) + '.' + key.join('.')] = value;
     }
     Object.assign(values, moved);
+    // Move treaty evidence with its owner, including a surviving investment.
+    for (const key of Object.keys(s.draft.subjects)) if (key.startsWith(id+'.') &&
+        (key.endsWith('.sourceExempt') || key.endsWith('.treatyExempt'))) delete s.draft.subjects[key];
+    // Move a surviving pension's own ticks with its amounts. Never
+    // transfer the removed pension's answers to its neighbour.
+    if (id === foreign) {
+      const {ticks,subjects} = s.draft;
+      const shifted: typeof ticks = {};
+      for (const path of Object.keys(ticks)) {
+        const [,index,key] = path.split('.');
+        if (!foreignTick(path) || Number(index) < remove) continue;
+        if (Number(index) > remove && subjects[path] === path)
+          shifted[foreign + '.' + (Number(index) - 1) + '.' + key] = ticks[path]!;
+        delete ticks[path];
+        delete subjects[path];
+      }
+      Object.assign(ticks,shifted);
+      for (const path of Object.keys(shifted)) subjects[path] = path;
+    }
     rows.splice(remove, 1);
   } else while (rows.length < count) rows.push('');
   s.draft.counts[id] = count;
@@ -268,7 +297,7 @@ export function withBlanks(s: Employee, values: Draft['values'] = { ...s.draft.v
   if (s.deduction === 'maximum') values['rrsp.amountToDeduct'] = '';
   const draft = { ...s.draft, values, counts: { ...s.draft.counts } };
   projectClaims(draft);
-  return draft;
+  return pensionDraft(draft);
 }
 
 export function followUps(s: Employee, step: Step) {
@@ -312,6 +341,7 @@ export function issues(s: Employee, step: Step): Problem[] {
       add('topic-partnerTransfers','Partner transfers need a spouse or common-law partner at year-end. Check About you.');
     if (coupled(s.draft) && s.children === 'true' && !s.chosen.includes('partnerTransfers'))
       add('topic-partnerTransfers','Check transfers from your partner, even if neither of you expects an unused child amount.');
+    if (s.chosen.includes('cppElection') && !hasWork(s.chosen)) add('topic-cppElection', noWork);
     if (!reviewed()) add('list', 'The questions have changed. This version cannot give an estimate.');
     else if (s.list !== listSignature(s.chosen)) add('list', 'Open the whole list and confirm it before continuing.');
   } else if (step === 'rrsp') {
@@ -319,6 +349,8 @@ export function issues(s: Employee, step: Step): Problem[] {
     if (!s.deduction) add('deduction', 'Choose the maximum or enter how much you want to deduct.');
     else if (s.deduction === 'amount' && !v['rrsp.amountToDeduct'])
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
+  } else if (isPension(step)) {
+    return pensionIssues(withBlanks(s),step);
   } else if (isClaim(step)) {
     if (step === 'partnerTransfers' && v['partnerTransfers.claim'] === 'true' && s.children === 'true' &&
         v['dependentChildren.claimant'] === 'partner' && dollars(v['partnerTransfers.saskatchewan.dependentChildren'] ?? '') === '0.00')
@@ -388,8 +420,12 @@ export function issues(s: Employee, step: Step): Problem[] {
       } else if (!v[c.path]) add(c.path, 'Answer yes or no.');
     }
   } else if (step === 'scope') {
-    for (const { ids } of checks(s).flat()) for (const id of ids)
-      if (!['true', 'false'].includes(v['questions.' + id] ?? '')) add('questions.' + id, 'Answer yes or no.');
+    for (const { ids } of checks(s).flat()) for (const id of ids) {
+      const path = 'questions.' + id;
+      if (id === 'rdspIncome' && rolloverBoxes(s.draft).length && ['true','unsure'].includes(v[path] ?? ''))
+        add(path, 'BrightTax cannot give an estimate for these RDSP situations. An RDSP rollover needs a separate calculation.');
+      else if (!['true', 'false'].includes(v[path] ?? '')) add(path, 'Answer yes or no.');
+    }
   }
   return errors;
 }
@@ -409,6 +445,9 @@ function evidence(s:Employee,id:string,facts:string[]) {
 // the final comparison group, leaving every unrelated stop in force.
 const careAnswers=['childCare.exceptions','questions.childCareStudy'];
 export function comparisons(s:Employee,beforeCare=false) {
+  // The child care page may display the two incomes during typing. Its
+  // provisional read excludes the claim. Only settled facts retire answers.
+  if (s.edit && !(beforeCare && s.edit.path.startsWith('childCare.'))) return;
   const active = checks(s).flat().flatMap(g=>g.ids);
   const ids = calculatedChecks.filter(id=>active.includes(id));
   if (!ids.length && !beforeCare) return;
@@ -436,7 +475,7 @@ export function comparisons(s:Employee,beforeCare=false) {
   }
   if (beforeCare) {
     const incomes=careIncomes(draft,result.lines);
-    if (incomes && careAnswers.some(path=>s.draft.values[path]!==undefined && s.draft.subjects[path]!==JSON.stringify(incomes)))
+    if (!s.edit && incomes && careAnswers.some(path=>s.draft.values[path]!==undefined && s.draft.subjects[path]!==JSON.stringify(incomes)))
       invalidateAnswers(s,'comparison.T778');
     return {incomes};
   }
@@ -444,7 +483,7 @@ export function comparisons(s:Employee,beforeCare=false) {
   if (!facts) return;
   for (const id of ids) {
     const path='questions.'+id;
-    if (s.draft.values[path]!==undefined && s.draft.subjects[path]!==evidence(s,id,facts[id]))
+    if (answerChanged(s.draft,path,evidence(s,id,facts[id])))
       invalidateAnswers(s,id==='childAmountExceptions'?'comparison.26000':'comparison.claims');
   }
   return {facts};
@@ -491,7 +530,7 @@ export function pending(s: Employee) {
 }
 
 export function calculationDraft(s: Employee) {
-  if (!validEmployee(s) || pending(s).length) return;
+  if (s.edit || !validEmployee(s) || pending(s).length) return;
   const values = scopeValues(s.draft, s.chosen, s.list);
   if (!values) return;
   values.pickedAll = 'true';
@@ -502,4 +541,60 @@ export function employeeResult(s: Employee) {
   const draft = calculationDraft(s);
   if (!draft) return;
   return estimate(draft);
+}
+
+function pensionIssues(d: Draft, id: PensionStep): Problem[] {
+  const v = d.values;
+  const errors: Problem[] = [];
+  const add = (field: string, message: string) => errors.push({ field, message });
+  if (id === foreign) {
+    const active = controls(d).filter(c => c.page === id);
+    for (const path of earlierAmounts(d,active)) {
+      const box = path.endsWith('eligibleTax') ? 'tax that counts for the credit' : 'amount tax-free in Canada';
+      add(earlierCause(d,active,path),'Clear the earlier ' + box + ' for this pension or change your answers.');
+    }
+    for (const c of active) {
+      if (c.statements) {
+        const unseen = c.statements.findIndex(text => !Object.hasOwn(d.ticks[c.path] ?? {},text));
+        if (unseen >= 0) add(c.path + '-' + unseen,'Review these statements before continuing.');
+      }
+      if (c.path.endsWith('.treatyExempt') && !v[c.path]) add(c.path,'Answer the treaty question for this slip.');
+    }
+    // Unchecked statements use the same warning and refusal as investments.
+    return [...errors, ...checkSlips(d,id).filter(p => !foreignTick(p.field))];
+  }
+  if (isPaper(id)) {
+    if (!prefixes(d,id).length) add(id + '.marked','Enter at least one slip.');
+    for (const at of prefixes(d,id)) {
+      if (coupled(d) && v[at+'spousal'] === 'true' &&
+          (id === 't4rspSlips' && present(v[at+'box22']) || id === 't4rifSlips' && present(v[at+'box24'])))
+        add(at+'spousal','BrightTax cannot estimate this withdrawal from a spousal plan with a current spouse or common-law partner. Check Form T2205 if your current partner contributed to your plans in 2023, 2024 or 2025.');
+      if (id === 't4aSlips') {
+        if (present(v[at + 'box020'])) add(at + 'box020', 'T4A box 020 needs the commission income page. BrightTax cannot give an estimate with this amount yet.');
+        if (present(v[at + 'box048'])) add(at + 'box048', 'T4A box 048 needs the business or farming pages. BrightTax cannot give an estimate with this amount yet.');
+      }
+      if (v[at + 'reviewed'] !== paperSignature(id)) add(at + 'reviewed','Check this slip and confirm you copied every entry.');
+    }
+    if (!isPensionList(id) && v[id + '.single'] !== singleCopy(id))
+      add(id + '.single', 'BrightTax can use only one ' + pensionSteps[id].split(' ')[0] + ' slip. Do not add slips together.');
+    if (v[id + '.marked'] === 'unsure') add(id + '.marked','Check with the issuer which copy to use before continuing.');
+    else if (!['true','false'].includes(v[id + '.marked'] ?? '')) add(id + '.marked','Choose No, Yes or Unsure.');
+    if (v[id + '.latest'] !== latestCopy) add(id + '.latest','Remove duplicate, cancelled or replaced slips, then confirm the list.');
+    if (!isPensionList(id)) {
+      const path = 'questions.' + exceptions[id];
+      if (!['true','false'].includes(v[path] ?? '')) add(path,'Answer yes or no.');
+    }
+    if (deathOwner(d) === id && !['true','false'].includes(v.pensionFromSpouseDeath ?? '')) add('pensionFromSpouseDeath','Answer yes or no.');
+  }
+  if (id === 'scholarships' && awards(d) && !['true','false'].includes(v['scholarships.program'] ?? ''))
+    return [{ field: 'scholarships.program', message: v['scholarships.program'] === 'unsure'
+      ? 'Check your award and enrolment details before continuing.' : 'Choose No, Yes or Unsure.' }];
+  if (id === 'cppElection' && election(d)) {
+    for (const key of ['receivedRetirementPensionAllYear','status','month']) {
+      const field = id + '.' + key;
+      if (v[field] === 'unsure') add(field, QUESTIONS.cpt30ElectionOrRevocation.message);
+    }
+  }
+  // Until the person confirms the copy, untyped amounts are still unseen.
+  return errors.length ? errors : checkSlips(d,id);
 }

@@ -15,7 +15,7 @@ import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { checkSlips, finish, toEntries } from '../entries';
 import { pending, answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
-import { invalidateAnswers, dependencies } from '../dependencies';
+import { typeValue, settleEdit, invalidateAnswers, dependencies } from '../dependencies';
 import { fieldAt } from '../fields';
 import { listSignature, scopeValues } from '../scope';
 import { confirmation, fieldsFor, isSlip, label, rrsp, signature, slips, spec } from '../slips';
@@ -941,6 +941,22 @@ test('declining a transfer keeps the ordering answer, reopening only a changed T
   expect(v['questions.otherPersonSplitIncome']).toBeUndefined();
 });
 
+test('T778 checks CPP disability separately from the total CPP pension and Schedule 6',()=>{
+  const s=typed('app-family/06-married-daycare-and-advances'), d=s.draft;
+  const study='questions.childCareStudy', care='childCare.meetsConditions', cwb='canadaWorkersBenefit.meetsConditions';
+  for (const key of ['t4aP.box22','t4aOas.box23','t4aSlips.0.box022','t4rifSlips.0.box28','t4rspSlips.0.box30'])
+    invalidateAnswers(s,key);
+  expect(d.ticks[care]).toBeDefined();
+  expect(d.ticks[cwb]).toBeDefined();
+  for (const key of ['t4aP.box16','t4aSlips.0.box105','t4aSlips.0.box130']) {
+    d.ticks[care]=d.ticks[cwb]={seen:true};
+    invalidateAnswers(s,key);
+    expect(d.ticks[care]).toBeUndefined();
+    expect(d.values[study]).toBe('false');
+    expect(!!d.ticks[cwb]).toBe(key!=='t4aSlips.0.box105');
+  }
+});
+
 test('a pre-Review T778 answer belongs to the two incomes on screen, including after a reload',()=>{
   for (const file of [careFile,'child-care-study/03-couple-shared-full-time']) {
     const s=typed(file), d=s.draft, v=d.values;
@@ -993,6 +1009,29 @@ test('child numbers survive removal, reload and an empty list without assigning 
   changeChild(s,'dependentChildren');
   expect(s.childKeys).toEqual([3]);
   expect(s.nextChild).toBe(4);
+});
+
+test('compare family figures only after the edit settles and is complete', () => {
+  const s=typed('app-family/01-common-law-two-children');
+  const path='partnerTransfers.taxableIncome', order='questions.childAmountExceptions', split='questions.otherPersonSplitIncome';
+  const current=s.draft.values[path]!;
+  const saved=structuredClone(s.draft.subjects);
+  typeValue(s,path,current.slice(0,-1));
+  expect(comparisons(s)).toBeUndefined();
+  expect(employeeResult(s)).toBeUndefined();
+  expect(s.draft.subjects).toEqual(saved);
+  typeValue(s,path,current);
+  settleEdit(s);
+  expect(employeeResult(s)?.status).toBe('estimate');
+  expect(s.draft.subjects).toEqual(saved);
+  typeValue(s,path,'25000');
+  settleEdit(s);
+  expect(comparisons(s)?.facts).toBeUndefined();
+  expect(s.draft.values[order]).toBe('false');
+  finish(withBlanks(s),'partnerTransfers');
+  expect(comparisons(s)?.facts).toBeDefined();
+  expect(s.draft.values[order]).toBeUndefined();
+  expect(s.draft.values[split]).toBe('false');
 });
 
 test('upgrading after the eligible dependant was removed forgets both comparisons before reusing a key',()=>{

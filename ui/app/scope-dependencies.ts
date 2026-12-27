@@ -13,7 +13,7 @@ import type { QuestionId } from '../../engine/input/scope';
 // CRA tuition folio S1-F2-C2, paragraph 2.7. See the live Canadian fees prompt.
 export const occupationalYear = 2025 - 16;
 const nothing: string[] = [];
-function boxes(topic: string, ...keys: string[]) {
+export function boxes(topic: string, ...keys: string[]) {
   return [topic+'.selected',topic+'.count',...keys.map(k=>topic+'.*.'+(/^\d/.test(k) ? 'box' : '')+k)];
 }
 const t4 = (...keys:string[]) => boxes('t4Slips',...keys);
@@ -21,7 +21,12 @@ const t5 = (...keys:string[]) => boxes('t5Slips',...keys);
 const t3 = (...keys:string[]) => boxes('t3Slips',...keys);
 const partnership = (...keys:string[]) => boxes('t5013Slips',...keys);
 const relationship = ['maritalStatus','statusChangedIn2025','partner.selected'];
-const work = [...t4('14'),'otherEmploymentIncome.*','selfEmployment.*','farming.*'];
+const t4a = (...keys:string[]) => boxes('t4aSlips',...keys);
+const rif = (...keys:string[]) => boxes('t4rifSlips',...keys);
+const rsp = (...keys:string[]) => boxes('t4rspSlips',...keys);
+export const pensions = [...t4a('016','018','024'),...rif('16','22','24'),...rsp('16')];
+export const cppWork = [...t4('14','16','16A','26','28.cppQpp'),'t4aP.selected','t4aP.box14','t4aP.box16'];
+const work = [...t4('14','26'),'otherEmploymentIncome.*','selfEmployment.*','farming.*'];
 const plans = ['rrsp.selected','rrsp.unusedContributions','rrsp.contributionsMar4ToDec31of2025','rrsp.contributionsJan1ToMar2of2026'];
 const fees = ['tuition.selected','tuition.canadianFees','tuition.foreignFees'];
 const receipts = ['donations.*',...t4('46')];
@@ -31,8 +36,10 @@ const interest = [...t5(...INTEREST_BOXES),...t3('25','26'),'otherInterest.*'];
 const joint = [...t3('18','joint'),...t5('23','joint'),'jointInvestmentConditions'];
 const gains = [...t3('21','foreignCapitalGains'),...t5('18'),...partnership('151'),'capitalGains.*'];
 const investments = [...interest,...dividends,...joint,...gains,'t5013Slips.*'];
+const foreignPayments = boxes('foreignPensions','country','kind','amount','taxPaid','meetsConditions');
+const treaty = [...foreignPayments,...boxes('foreignPensions','exemptAmount','longTerm','sourceExempt','eligibleTax','taxConditions')];
 const foreign = [...t3('25','34','foreignCapitalGains','foreignCountry','treatyExempt'),
-  ...t5('15','16','foreignCountry','treatyExempt'),'foreignIncome.*','foreignPensions.*',...partnership('foreign.*')];
+  ...t5('15','16','foreignCountry','treatyExempt'),'foreignIncome.*',...treaty,...partnership('foreign.*')];
 const children = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.claimant',
   'dependentChildren.*.claim','dependentChildren.*.included','dependentChildren.*.disabilityClaim','dependentChildren.*.disability.*'];
 const cwb = ['canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement',
@@ -46,20 +53,24 @@ const care = ['childCare.selected','childCare.expenses','childCare.hasOther','de
 export const incomes = ['partner.netIncome','supportPayments.selected','supportPayments.direction',
   'supportPayments.received.total','supportPayments.received.childSupport','supportPayments.paid.total','supportPayments.paid.childSupport', ...work,...interest,...dividends,...gains,
   ...t4('16','16A','20','26','28.cppQpp','44','66','67','77','87'),
+  't4aOas.selected','t4aOas.box18','t4aOas.box20','t4aOas.box21','t4aP.selected','t4aP.box20',
+  ...t4a('016','018','024','028','042','105','130','131'),...rif('16','22'),...rsp('16','22','26','28'),
+  ...boxes('foreignPensions','amount'),'scholarships.*','cppElection.*',
   ...boxes('t4eSlips','7','14','15','17','20','33','37'),...plans,
   'rrsp.deductionLimit','rrsp.amountToDeduct','deduction'];
 // C1 asks directly about the partner’s age-71 limit and UCCB in Last checks.
 // No separate partner birth date or UCCB amount is stored. The July 2026
 // child list does not supply 2025 age, eligibility, custody or death dates.
 export const scopeSources: Record<QuestionId, readonly string[]> = {
-  selfEmployment:['selfEmployment.*','farming.*','farmCca.*','businessCca.*','farmLandSales.*','rentalIncome.*','homeSales.*',...boxes('t4aSlips','028')], // Business count, unreported work, disposals and CCA
+  selfEmployment:['selfEmployment.*','farming.*','farmCca.*','businessCca.*','farmLandSales.*','rentalIncome.*','homeSales.*',...t4a('020','028','048')], // Business count, unreported work, disposals and CCA
   employmentIncomeNotOnT4:t4('14','87'), // Missing wages or taxable volunteer pay
   wageLossReplacement:[...t4('14'),'wageLossReplacement.*'], // Plan payments inside and outside T4 pay
   otherLine10400Income:[...t4('14','30','40'),'otherEmploymentIncome.*'], // Separately reported employment amounts
-  oldAgeSecurity:['t4aOas.*'], // Missing pension or supplement entries
-  cppBenefits:['t4aP.*'], // Missing CPP amounts and exceptional benefits
-  pensionIncome:['t4aSlips.*','foreignPensions.*','t4rifSlips.*','pensionSplit.*','rrsp.selected'], // Pension sources and transfers
-  rrifExceptions:boxes('t4rifSlips','18','20','22','30','35','36'), // RRIF exception boxes and adjustment
+  oldAgeSecurity:['t4aOas.selected','t4aOas.box18','t4aOas.box20','t4aOas.box21','t4aOas.box22','t4aOas.box23'], // Missing pension or supplement entries
+  cppBenefits:['t4aP.selected',...['14','15','16','17','18','19','20','22'].map(k=>'t4aP.box'+k)], // Missing CPP amounts and exceptional benefits
+  pensionIncome:[...pensions,...t4a('022','032','hasOtherBoxes'),...rif('28'),...rsp('30'),'pensionFromSpouseDeath',
+    ...foreignPayments,'pensionSplit.*',...plans], // Pension sources and transfers
+  rrifExceptions:rif('18','20','22','30','36'), // RRIF exception boxes and adjustment
   universalChildCareBenefit:nothing, // Receipt or repayment of RC62 is independent
   benefitsOutsideSlips:[...boxes('t4eSlips','14','15','17','20','33','37'),...boxes('t5007Slips','10','11')], // Benefits missing from entered slips
   dividends:[...gains,'dividendsWithoutSlip.*'], // Capital gain dividends outside listed slips
@@ -72,22 +83,22 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   interestFromPrivateDebtor:['birthYear',...t5(...INTEREST_BOXES),...t5Dividends,'otherInterest.*','dividendsWithoutSlip.*'], // Private debtor rule changes at 18
   familyTransferInterest:['birthYear',...interest,...joint], // Family interest attribution changes at 18
   limitedPartnership:['t5013Slips.*','limitedPartnershipLosses.*'], // Omitted partnership income or losses
-  rdspIncome:[...boxes('t4aSlips','131'),'rdspRepayment.*'], // RDSP amounts and repayment
+  rdspIncome:[...t4a('131'),...rsp('28'),...rif('22'),'rdspRepayment.*'], // RDSP amounts and repayment
   rentalExceptions:['rentalIncome.*','t5013Slips.*',...relationship], // Rentals, ownership and partnership reporting
   capitalGains:[...gains,'homeSales.*','rentalIncome.*','farmLandSales.*','farmCca.*','businessCca.*','netCapitalLosses.*','nonCapitalLosses.*'], // Gains and exceptions to separate reporting
   capitalGainsSplitIncome:['birthYear',...gains], // Age at 18 changes private gain test
   supportReceived:['supportPayments.direction','supportPayments.received.*','supportPayments.selected'], // Taxability of received support
-  rrspWithdrawals:[...boxes('t4rspSlips','22','24','26','28'),'rrspRepayments.*'], // Missing withdrawals or repayment shortfalls
-  scholarships:[...boxes('t4aSlips','105'),'scholarships.*','tuition.disabilityOrImpairment','tuition.monthsPartTime'], // Awards and student status
-  otherIncome:[...t4('66','67'),...t3('26'),...boxes('t4aSlips','028','040'),'supportPayments.received.*','agriInvest.*'], // Other income excludes amounts already entered
-  indianActExemptIncome:t4('69','71','88'), // Exempt income on the slip
+  rrspWithdrawals:[...rsp('16','22','26','28'),'rrspRepayments.*'], // Missing withdrawals or repayment shortfalls
+  scholarships:[...boxes('t4aSlips','105'),'scholarships.*','tuition.disabilityOrImpairment','tuition.monthsPartTime','tuition.monthsFullTime','tuition.selected'], // Awards and student status
+  otherIncome:[...t4('66','67'),...t3('26'),...t4a('028','040','106','hasOtherBoxes'),'t4aP.box18','t4aP.selected','supportPayments.received.*','agriInvest.*'], // Other income excludes amounts already entered
+  indianActExemptIncome:[...t4('69','71','88'),...t4a('144','146','148','195','hasOtherBoxes')], // Exempt income on the slip
   rrspContributionsBeforeWithdrawal:[...plans,'rrspRepayments.*',...boxes('t4rspSlips','25','27')], // Contributions before HBP or LLP withdrawals
   hbpOrLlpActivity:['rrspRepayments.*',...boxes('t4rspSlips','25','27')], // Withdrawals and repayment activity
   hbpLlpRepaymentDetails:['rrspRepayments.*',...plans], // Repayment requirements and designations
-  rrspTransfer:[...plans,...t4('66','67'),'rrsp.deductionLimit','rrsp.amountToDeduct','deduction'], // Transfers including retiring allowances
+  rrspTransfer:[...plans,...pensions,...foreignPayments,...rsp('22','26','28'),...t4('66','67'),'rrsp.deductionLimit','rrsp.amountToDeduct','deduction'], // Transfers including retiring allowances
   employerPrpp:nothing, // Employer PRPP contribution is separate
   fhsaActivity:['fhsa.*','t4fhsaSlips.*'], // FHSA slips, deductions and transfers
-  pensionContributionsNotInBox20:t4('20'), // Pension contributions outside box 20
+  pensionContributionsNotInBox20:[...t4('20'),...t4a('032','hasOtherBoxes')], // Pension contributions outside box 20
   childCareOvernight:care, // Boarding and overnight care expenses
   childCareDisability:[...care,'childCare.childrenWithDisability'], // Age and disability group on T778
   childCareAbroad:[...care,'residentOfSaskatchewanAllYear','province'], // Residence during the care year
@@ -98,7 +109,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   securityOptions:options, // Option benefits, deductions and dispositions
   lossesOfOtherYears:['nonCapitalLosses.*','netCapitalLosses.*','businessInvestmentLoss.*'], // Earlier losses claimed
   capitalGainsDeduction:[...gains,'farmLandSales.*','capitalGainsDeduction.*'], // Gain type and deduction sought
-  otherDeductions:['rdspRepayment.*','t4aOas.box20','foreignPensions.*'], // Exceptions on lines 23200 and 25600
+  otherDeductions:['rdspRepayment.*','t4aOas.box20','t4aOas.selected',...rsp('22','28'),...rif('22'),...boxes('foreignPensions','country','amount','kind','exemptAmount','longTerm')], // Exceptions on lines 23200 and 25600
   cwbPartnerDied:cwb, // Schedule 6 and partner status
   cwbPartnerExemptIncome:[...cwb,'canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.includeExemptIncome'], // Exempt pay for an eligible partner
   cwbBox10Choice:[...cwb,'canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.advancedBasic'], // Basic claimant and both RC210 slips
@@ -113,7 +124,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   investmentTaxCredit:[...t3('40','41','43'),'investmentTaxCredit.*'], // Credits claimed or repaid
   labourSponsoredFunds:nothing, // Separate venture capital decision
   excessRrspContributions:[...plans,'rrsp.deductionLimit',...relationship], // Contributions against limit for either partner
-  specialTaxes:boxes('t4aSlips','040'), // Accumulated income payments
+  specialTaxes:t4a('040','hasOtherBoxes'), // Accumulated income payments
   partXii2Credit:[...t3('38'),...partnership('209')], // T3 or T5013 trust credit
   gstHstRebate:[...t4('44','77'),'employmentExpenses.*','otherDues.*','employeeGstRebate.*','t5013Slips.selected'], // GST370 expense and dues sources
   journalismLabour:partnership('236'), // Partnership credit box
@@ -127,8 +138,8 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   foreignPropertyReporting:nothing, // Total cost of specified property independent of income
   cppPensionStarted:[...work,'t4aP.selected','t4aP.box14','t4aP.box20'], // Work plus retirement pension start
   cppDisabilityPension:[...work,'t4aP.selected','t4aP.box16','t4aP.box20'], // Work plus disability pension
-  cpt30ElectionOrRevocation:[...work,...t4('16','16A','26','28.cppQpp'),'cppElection.*','birthYear','birthMonth','t4aP.box14'], // CPP election months and work
-  cpt20Election:[...work,'cppElection.*'], // Additional CPP on work
+  cpt30ElectionOrRevocation:[...work,...cppWork,'cppElection.*','birthYear','birthMonth'], // CPP election months and work
+  cpt20Election:[...work,...t4('16','16A','28.cppQpp')], // Additional CPP on work
   diedIn2025:nothing, // Death of claimant is a separate fact
   bankruptcy:nothing, // Bankruptcy is a separate fact
   partnerApart:relationship, // Relationship at year-end
@@ -140,7 +151,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   partnerMedicalAdjustments:[...relationship,'partner.netIncome','partner.hasRdsp','partner.rdspIncome','partner.rdspRepayment'], // Missing partner UCCB or RDSP amounts
   partnerSocialAssistance:[...relationship,...boxes('t5007Slips','11')], // Couple and social assistance
   partnerPlanContributions:['birthYear',...relationship,...plans,'rrspRepayments.*'], // Schedule 7 plan owner and age 71 rule
-  spousalPlanIncome:[...relationship,'spousalPlan.*',...boxes('t4rspSlips','22','24','36','spousal'),...boxes('t4rifSlips','24','26','32','spousal')], // Spousal withdrawals and transfers
+  spousalPlanIncome:[...relationship,'spousalPlan.*',...rsp('22','24','26','36','spousal'),...rif('16','24','26','32','spousal'),...plans,'residentOfSaskatchewanAllYear'], // Spousal withdrawals and transfers
   partnerInvestments:[...relationship,...investments,'partner.claimPartnerAmount'], // Ownership and attribution between partners
   partnerReceipts:[...relationship,...receipts,'politicalContributions.*'], // Gifts and receipts on both returns
   childInfirmity:children, // Child aged 18 and claims chosen
