@@ -204,8 +204,8 @@ const sections = {
   }),
   foreignPensions: repeat({
     ...boxes('string', 'country kind'),
-    ...boxes('money', 'amount exemptAmount'),
-    ...boxes('boolean', 'meetsConditions longTerm sourceExempt'),
+    ...boxes('money', 'amount taxPaid exemptAmount eligibleTax'),
+    ...boxes('boolean', 'meetsConditions longTerm sourceExempt taxConditions'),
   }),
   homeAccessibility: { ...boxes('money', 'expenses claimedByOthers'), meetsConditions: 'boolean' },
   homeBuyers: {

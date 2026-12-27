@@ -1,0 +1,566 @@
+{
+  "description": "U.S. periodic pension with gross withholding above the treaty limit and Canadian interest.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1962,
+    "birthMonth": 5,
+    "maritalStatus": "single",
+    "t4Slips": [],
+    "rrsp": null,
+    "foreignPensions": [
+      {
+        "country": "USA",
+        "kind": "other",
+        "amount": "10013.27",
+        "meetsConditions": true,
+        "exemptAmount": "0.00",
+        "taxPaid": "2002.65",
+        "eligibleTax": "1501.99",
+        "sourceExempt": false,
+        "taxConditions": true
+      }
+    ],
+    "t5Slips": [
+      {
+        "box13": "22083.45",
+        "hasOtherBoxesOrCodes": false
+      }
+    ]
+  },
+  "lines": [
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "2",
+      "amount": "22083.45",
+      "working": "T5 box 13."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "9",
+      "amount": "22083.45",
+      "working": "Add Canadian interest and all foreign interest and dividends."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "11",
+      "amount": "22083.45",
+      "working": "No amounts reported in a prior year."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "1",
+      "amount": "10013.27",
+      "working": "Gross foreign pensions on T1 line 11500."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "No other exclusions from the pension base."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "6",
+      "amount": "10013.27",
+      "working": "Row 1 minus row 5."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "8",
+      "amount": "10013.27",
+      "working": "No annuity payments from line 12900."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2628.71",
+      "working": "T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2628.71",
+      "working": "No donations."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 is below row 4."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 times 3.45%."
+    },
+    {
+      "form": "T2209",
+      "line": "43100",
+      "amount": "1501.99",
+      "working": "USA: note 1 qualifying pension and investment tax after refunds and treaty exclusions."
+    },
+    {
+      "form": "T2209",
+      "line": "43300",
+      "amount": "10013.27",
+      "working": "USA: note 2 income after exemptions, capped at note 3 net income."
+    },
+    {
+      "form": "T2209",
+      "line": "2",
+      "amount": "631.84",
+      "working": "10013.27 / 32096.72 (note 3) \u00d7 2025.31 (note 4, T1 42900 plus 40425)."
+    },
+    {
+      "form": "T2209",
+      "line": "3",
+      "amount": "631.84",
+      "working": "Least of eligible tax, income limit and T1 line 42900."
+    },
+    {
+      "form": "T2209",
+      "line": "12",
+      "amount": "631.84",
+      "working": "Total non-business credit subject to T1 line 42900; row 13 goes to T1 line 40500."
+    },
+    {
+      "form": "T2209",
+      "line": "13",
+      "amount": "631.84",
+      "working": "Total non-business credit subject to T1 line 42900; row 13 goes to T1 line 40500."
+    },
+    {
+      "form": "T2036",
+      "line": "1",
+      "amount": "1501.99",
+      "working": "USA: carry T2209 line 1."
+    },
+    {
+      "form": "T2036",
+      "line": "2",
+      "amount": "631.84",
+      "working": "Carry T2209 row 3."
+    },
+    {
+      "form": "T2036",
+      "line": "3",
+      "amount": "870.15",
+      "working": "Row 1 less row 2."
+    },
+    {
+      "form": "T2036",
+      "line": "4",
+      "amount": "380.17",
+      "working": "Use the T2209 income fraction times SK428 row 69 of 1218.60."
+    },
+    {
+      "form": "T2036",
+      "line": "5",
+      "amount": "380.17",
+      "working": "Lesser of rows 3 and 4, capped at provincial tax before this credit."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "32096.72",
+      "working": "T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "32096.72",
+      "working": "Carry to the applicable bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed bracket floor."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "32096.72",
+      "working": "Row 2 less 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "3370.16",
+      "working": "Row 4 times 10.500%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed tax constant."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "3370.16",
+      "working": "Rows 6 plus 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58360",
+      "amount": "1000.00",
+      "working": "Eligible foreign pension, capped at $1,000."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "20491.00",
+      "working": "Basic personal and pension amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2151.56",
+      "working": "10.5% of line 58800."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2151.56",
+      "working": "No donations."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "3370.16",
+      "working": "Carry row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "3370.16",
+      "working": "No split income or farm tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2151.56",
+      "working": "Carry line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2151.56",
+      "working": "Add tax credits at rows 63 to 65."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "1218.60",
+      "working": "Row 62 minus 66, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "1218.60",
+      "working": "Row 67 plus any row 68."
+    },
+    {
+      "form": "SK428",
+      "line": "70",
+      "amount": "380.17",
+      "working": "Total from T2036 row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "838.43",
+      "working": "Row 69 less foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "838.43",
+      "working": "No further Saskatchewan credits."
+    },
+    {
+      "form": "T1",
+      "line": "11500",
+      "amount": "10013.27",
+      "working": "Gross foreign pensions before withholding or treaty deduction."
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "22083.45",
+      "working": "All Canadian interest and foreign investment income."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "32096.72",
+      "working": "Add the applicable Step 2 income lines."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "32096.72",
+      "working": "No self-employment."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "32096.72",
+      "working": "No other benefits or supplements."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "32096.72",
+      "working": "Carry line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "0.00",
+      "working": "No Step 3 deductions. No line 23200 pension-tax deduction."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "32096.72",
+      "working": "Row 34 less line 23300."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No EI or OAS subject to recovery."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "32096.72",
+      "working": "Net income before the Step 4 treaty deduction."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "32096.72",
+      "working": "Carry 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "32096.72",
+      "working": "Row 57 less treaty deductions."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "32096.72",
+      "working": "Carry 26000 to the applicable bracket."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed bracket floor."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "32096.72",
+      "working": "Row 70 less 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "4654.02",
+      "working": "Row 72 times 14.500%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed tax constant."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "4654.02",
+      "working": "Rows 74 plus 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Basic personal amount under the 2025 worksheet."
+    },
+    {
+      "form": "T1",
+      "line": "31400",
+      "amount": "2000.00",
+      "working": "Eligible foreign pension, capped at $2,000."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "18129.00",
+      "working": "Basic personal and pension amounts."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2628.71",
+      "working": "14.5% of line 33500."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "No top-up from the federal worksheet."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2628.71",
+      "working": "No donations or top-up."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "4654.02",
+      "working": "Carry row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "4654.02",
+      "working": "No tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2628.71",
+      "working": "Carry line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2628.71",
+      "working": "Rows 122 to 124."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "2025.31",
+      "working": "Line 40400 less row 125, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "2025.31",
+      "working": "No surtax."
+    },
+    {
+      "form": "T1",
+      "line": "40500",
+      "amount": "631.84",
+      "working": "T2209 row 13, the regular federal credit."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "1393.47",
+      "working": "Row 128 less regular foreign credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "1393.47",
+      "working": "No recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "1393.47",
+      "working": "No logging credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "1393.47",
+      "working": "No other federal credits."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "1393.47",
+      "working": "No ACWB or special taxes."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "1393.47",
+      "working": "Carry line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "838.43",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "2231.90",
+      "working": "Federal plus Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "2231.90",
+      "working": "Carry line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "0.00",
+      "working": "No Canadian withholding or refundable credits."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "2231.90",
+      "working": "Row 149 less line 48200."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "2231.90",
+      "working": "Positive amount on row 167."
+    }
+  ]
+}
