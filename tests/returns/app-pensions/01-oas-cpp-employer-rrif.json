@@ -8,7 +8,6 @@
     "pensionFromSpouseDeath": false,
     "t4aOas": {
       "box18": "8641.35",
-      "box19": "8641.35",
       "box20": "0.00",
       "box21": "0.00",
       "box22": "1217.44"
@@ -16,7 +15,11 @@
     "t4aP": {
       "box14": "10764.26",
       "box20": "10764.26",
-      "box22": "1060.21"
+      "box22": "1060.21",
+      "box15": null,
+      "box16": null,
+      "box18": null,
+      "box19": null
     },
     "cppElection": null,
     "birthYear": 1951,
@@ -33,7 +36,8 @@
         "box16": "24312.61",
         "box24": "8179.38",
         "box28": "1635.88",
-        "spousal": false
+        "spousal": false,
+        "box22": null
       }
     ]
   },

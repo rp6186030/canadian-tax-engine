@@ -21,7 +21,11 @@
     "t4aP": {
       "box14": "8168.52",
       "box20": "8168.52",
-      "box22": "796.70"
+      "box22": "796.70",
+      "box15": null,
+      "box16": null,
+      "box18": null,
+      "box19": null
     },
     "cppElection": {
       "receivedRetirementPensionAllYear": true,
@@ -41,7 +45,8 @@
       {
         "box16": "4713.89",
         "box28": "0.00",
-        "spousal": false
+        "spousal": false,
+        "box22": null
       }
     ]
   },

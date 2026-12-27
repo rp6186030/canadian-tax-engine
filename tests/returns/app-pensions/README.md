@@ -24,6 +24,8 @@ Line 23400 is $105,923.71. The $12,469.71 excess above $93,454.00
 gives a $1,870.46 recovery at 15%. It is below the OAS received, so
 the full $1,870.46 goes to both lines 23500 and 42200. The $1,217.44
 of withholding in OAS box 22 is part of the tax paid on line 43700.
+The slip also shows gross pension of $8,641.35 in informational
+box 19. The fixture supplies the taxable amount from box 18.
 The age amounts use line 23600 after recovery, $104,053.25. That
 leaves $248.31 for the federal age amount and zero for the
 Saskatchewan age amount. The $2,028.00 Saskatchewan senior
