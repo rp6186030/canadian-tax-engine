@@ -3,7 +3,7 @@ import type { ResultLine } from '../../engine/result';
 import { locate, type ScreenResult } from './estimate';
 import { premiums } from './claims';
 import type { Employee } from './employee';
-import { omittedTransfer } from './family';
+import { coupled, earlierClaimLimit, omittedTransfer } from './family';
 import { officialURL } from './labels';
 import { btn, div, el, h1, h2, p, row, tick } from './elements';
 
@@ -95,7 +95,8 @@ export function resultPage(result: ScreenResult, person: string, s: Employee) {
     p(result.notice, 'notice'), h2('How it adds up'),
     ...lines.flatMap(({ ref, value }) => ref.form === 'T1' && breakdown.has(ref.line) && value.kind === 'money'
       ? [row(breakdown.get(ref.line) + ' · ' + ref.line, formatDollars(value.amount))] : []),
-    ...separate, h2('Checklist'), el('ul', { class: 'result-list' }, ...result.checklist.map(item => el('li', {}, item.message))),
+    ...separate, h2('Checklist'), el('ul', { class: 'result-list' }, ...result.checklist.map(item => el('li', {}, item.message)),
+      coupled(d) && d.selected.includes('dependentChildren') && el('li',{},'If you had no partner or lived apart without support for part of 2025, check lines 30400 and 58160. '+earlierClaimLimit)),
     el('section', { class: 'screen print-options' }, h2('Print your estimate'),
       tick('full', 'I want to print the full line-by-line workings.', false), btn('Print', 'print', 'outline')),
     div('workings', h2('Line by line'), ...workings(lines))];

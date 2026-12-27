@@ -1,6 +1,8 @@
 // Run after npm run app:build. Drive the installed Chrome through the visible controls.
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { readFileSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch } from './chrome.mjs';
@@ -232,12 +234,25 @@ async function run(file, width, stop = false) {
         }
         if (family) {
           assert.match(await page.locator('main').innerText(),/lower taxable income.*26000/);
-          await select('dependentChildren.claimant',data[0].claim==='childAmount'?'me':'partner');
+          const who = data.some(child=>child.claim==='childAmount') ? 'me' : input.partnerTransfers?.saskatchewan?.dependentChildren && Number(input.partnerTransfers.saskatchewan.dependentChildren) ? 'partner':'neither';
+          await select('dependentChildren.claimant',who);
+          if (file==='app-family/01-common-law-two-children') {
+            for (const answer of ['yes','unsure']) {
+              await select('dependentChildren.earlierClaim',answer);
+              await next();
+              assert.match(await page.locator('main').innerText(),/Check Schedule 5, even if you had a partner on December 31/);
+              assert.equal(await page.locator(':focus').getAttribute('name'),'dependentChildren.earlierClaim');
+            }
+          }
+          await select('dependentChildren.earlierClaim','no');
+          if (who!=='neither') for (const [i,child] of data.entries())
+            await radio('dependentChildren.'+i+'.included',who==='partner' || child.claim==='childAmount');
         }
         if (input.eligibleDependantConditions) await agree('eligibleDependantConditions');
       } else if (id === 'partnerTransfers') {
         await radio('partnerTransfers.claim',!!data);
         if (data) {
+          if (await field('partnerTransfers.childCount').count()) await type('partnerTransfers.childCount',input.dependentChildren.length);
           await type('partnerTransfers.taxableIncome',data.taxableIncome);
           for (const key of ['ageAmount','pensionIncomeAmount','childCaregiver','disabilityAmount','tuitionTransferred'])
             if (Number(data.federal[key]) || Number(data.saskatchewan[key])) await activate(field('partnerTransfers.use.'+key));
@@ -245,6 +260,13 @@ async function run(file, width, stop = false) {
             const name = 'partnerTransfers.'+region+'.'+key;
             if (await field(name).count()) await type(name,value);
             else assert.equal(value,'0.00',name);
+          }
+          if (file==='app-family/04-married-child-amount-transfer') {
+            await field('partnerTransfers.childCount').fill('1');
+            await activate(field('partnerTransfers.confirm'));
+            await next();
+            assert.equal(await page.locator(':focus').getAttribute('name'),'partnerTransfers.childCount');
+            await field('partnerTransfers.childCount').fill('2');
           }
           await activate(field('partnerTransfers.confirm'));
         }
@@ -325,6 +347,13 @@ async function run(file, width, stop = false) {
           await radio(at+'include',true);
           assert.equal(await field(at+'birthYear').inputValue(),'');
           await type(at+'birthYear',child.birthYear);
+          if (file==='benefits/03-couple-three-children' && !i) {
+            await field(at+'birthYear').fill('2020');
+            await field(at+'birthYear').fill(String(child.birthYear));
+            assert.equal(await field(at+'birthMonth').count(),1);
+            assert.equal(await field(at+'sharedCustody').count(),2);
+            assert.equal(await field('nickname.july1').count(),1);
+          }
           await select(at+'birthMonth',String(child.birthMonth));
           await radio(at+'sharedCustody',child.sharedCustody);
           if (child.ccb) await agree(at+'ccb');
@@ -464,6 +493,8 @@ async function run(file, width, stop = false) {
       assert.ok(await field('benefits.children.1.ccb-0').isChecked());
       await go('back');
       await go('edit:dependentChildren');
+      await field('dependentChildren.0.netIncome').fill('100');
+      assert.equal(await field('nickname.child1').count(),1);
       assert.equal(await field('nickname.child1').inputValue(),'Child 2');
       assert.equal(await field('nickname.child2').inputValue(),'Child 3');
       return console.log(file,width,heading,outcome,shared,'shared lines, independent lists');
@@ -783,6 +814,65 @@ async function slipReview() {
   } finally { await page.close(); }
 }
 
+// Rebuild the previous release where git history is available. Shallow
+// checkouts replay the exact saved bytes captured by the same test.
+async function previousFamily() {
+  const hash='3147686d4851c13480a88dcfedc58bc78a918a9f';
+  const fixture=new URL('./drafts/3147686d.json',import.meta.url);
+  const root=temporary();
+  const path=join(root,'BrightTax.html');
+  const available=spawnSync('git',['cat-file','-e',hash]).status===0;
+  let context;
+  try {
+    if (available) {
+      const files=execFileSync('git',['archive',hash,'ui','engine','data','package.json','tsconfig.json'],{maxBuffer:32_000_000});
+      execFileSync('tar',['-xf','-','-C',root],{input:files});
+      symlinkSync(join(process.cwd(),'node_modules'),join(root,'node_modules'),'dir');
+      execFileSync(process.execPath,['ui/app/build.mjs'],{cwd:root});
+      copyFileSync(join(root,'ui/app/dist/BrightTax.html'),path);
+    } else copyFileSync(fileURLToPath(url),path);
+    context=launch(join(root,'profile'),pathToFileURL(path).href,errors);
+    const page=await context.newPage(390);
+    const {field,type,go,radio,select,next,activate}=controls(page);
+    if (available) {
+      await go('start');
+      await type('first','Example');
+      await select('province','Saskatchewan');
+      await type('birthYear','1988');
+      await select('birthMonth','6');
+      await radio('residentOfSaskatchewanAllYear',true);
+      await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
+      await select('maritalStatus','married');
+      await radio('statusChangedIn2025');
+      await radio('children',true);
+      await radio('hasDependants');
+      await page.locator('main[aria-busy=false]').waitFor();
+      const raw=await page.evaluate(()=>localStorage.getItem('brighttax.app.2025.v1'));
+      if (process.env.CAPTURE_PREVIOUS==='1') writeFileSync(fixture,raw+'\n');
+      assert.equal(raw,readFileSync(fixture,'utf8').trim());
+      copyFileSync(fileURLToPath(url),path);
+    } else await page.evaluate(raw=>localStorage.setItem('brighttax.app.2025.v1',raw),readFileSync(fixture,'utf8').trim());
+    await page.reload();
+    await go('start');
+    assert.equal(await field('first').inputValue(),'Example');
+    await next();
+    await next();
+    await next();
+    await activate(page.locator('summary'));
+    for (const id of ['partner','dependentChildren','partnerTransfers']) assert.ok(await field('topic-'+id).isChecked());
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await activate(field('listReviewed'));
+    await next();
+    assert.equal(await page.locator('h1').innerText(),'Your partner');
+    await go('skip');
+    assert.equal(await field('dependentChildren.0.netIncome').count(),1);
+    console.log('Previous married draft continued without changing About you',available?'from git':'from saved bytes');
+  } finally {
+    if (context) await context.close();
+    rmSync(root,{recursive:true,force:true});
+  }
+}
+
 async function device() {
   const profile = temporary();
   const saved = page => page.evaluate(() => localStorage.getItem('brighttax.app.2025.v1'));
@@ -1069,7 +1159,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, slipReview, ...cases.map(args => () => run(...args))];
+  const jobs = [device, corrections, slipReview, previousFamily, ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

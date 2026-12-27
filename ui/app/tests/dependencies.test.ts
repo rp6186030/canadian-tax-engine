@@ -153,7 +153,7 @@ const expected: Record<string,string[]> = {
   childInfirmity:['dependentChildren.0.claim','dependentChildren.0.disabilityClaim'],
   childSupportPayable:['dependentChildren.0.claim'],
   sharedCustodyDisagreement:['dependentChildren.claimant'],
-  childAmountExceptions:['partner.netIncome','t4Slips.0.box14','t5Slips.1.box30','partnerTransfers.saskatchewan.dependentChildren','partnerTransfers.taxableIncome','dependentChildren.1.claim'],
+  childAmountExceptions:['partner.netIncome','comparison.26000','dependentChildren.1.included','partnerTransfers.childCount','partnerTransfers.saskatchewan.dependentChildren','partnerTransfers.taxableIncome','dependentChildren.1.claim'],
 };
 
 test('the 95 independent examples clear only relevant answers, including both sides of combined topics', () => {

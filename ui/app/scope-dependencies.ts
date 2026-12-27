@@ -34,7 +34,7 @@ const investments = [...interest,...dividends,...joint,...gains,'t5013Slips.*'];
 const foreign = [...t3('25','34','foreignCapitalGains','foreignCountry','treatyExempt'),
   ...t5('15','16','foreignCountry','treatyExempt'),'foreignIncome.*','foreignPensions.*',...partnership('foreign.*')];
 const children = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.claimant',
-  'dependentChildren.*.claim','dependentChildren.*.disabilityClaim','dependentChildren.*.disability.*'];
+  'dependentChildren.*.claim','dependentChildren.*.included','dependentChildren.*.disabilityClaim','dependentChildren.*.disability.*'];
 const cwb = ['canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement',
   'canadaWorkersBenefit.selected','canadaWorkersBenefit.partner.isEligibleSpouse',...relationship];
 const options = [...t4('38','39','41','86','90','91','92'),'deferredSecurityOptions.*'];
@@ -146,5 +146,5 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   childInfirmity:children, // Child aged 18 and claims chosen
   childSupportPayable:[...children,'supportPayments.direction','supportPayments.selected','supportPayments.paid.total','supportPayments.paid.childSupport'], // Support for the chosen eligible dependant
   sharedCustodyDisagreement:[...children,...cwb,'canadaWorkersBenefit.hasEligibleDependant'], // Dispute over tax or workers benefit claimant
-  childAmountExceptions:[...children,...transfer,...incomes,'childCare.*','partnerTransfers.taxableIncome','partnerTransfers.saskatchewan.dependentChildren'], // Which children and who claims first
+  childAmountExceptions:[...children,...transfer,'comparison.26000','partner.netIncome','partnerTransfers.childCount','partnerTransfers.taxableIncome','partnerTransfers.saskatchewan.dependentChildren'], // Which children and who claims first
 };

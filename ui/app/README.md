@@ -43,13 +43,20 @@ even if you claim nothing for them. If you don’t know it, save and come back.
 Use optional nicknames to tell people apart. These labels stay out of the engine.
 
 Enter each dependent child’s net income for 2025. For a couple, choose who
-claims Saskatchewan line 58210 once for all the children. If both qualify,
+claims Saskatchewan line 58210 once for the household. Mark Yes or No for each
+child on that claim. If both partners qualify,
 the partner with lower taxable income on line 26000 claims first. The other
 can claim an unused amount through Schedule SK(S2). Answer **Transfers from
 your partner** even if you expect no transfer. If you choose Yes, use the
-partner’s federal return, SK428 and any signed tuition certificate. The page
+partner’s federal return, SK428 and any signed tuition certificate. Copy the
+child count from 58209 and full amount from 58210 if your partner claims it.
+If your taxable income changes, check who claims first again. The page
 names each line to copy. If you have no children, choose transfers in **Your
 year** only if they apply.
+
+If you had no partner for part of the year or lived apart without supporting
+each other, check Schedule 5. BrightTax cannot include an eligible-dependant
+claim for that period if you had a partner on December 31.
 
 Child care, Canada workers benefit, support payments, child caregiver or
 disability tax claims and other dependants still need a later version.
@@ -104,7 +111,7 @@ removes the copy. Wait for **Saving…** to disappear before reloading or closin
 If saving fails, keep the page open and check the other tab for changes. If this
 browser cannot lock the draft, use only one tab. Unreadable copies are left alone.
 
-The app only opens canada.ca when you follow a marked link for medical expenses or filing.
+The app only opens canada.ca when you follow a marked link for CTB9, medical expenses or filing.
 It opens a separate tab without sending your answers or the file address.
 
 ## Building and checking a copy
@@ -120,8 +127,11 @@ The generated file stays out of Git.
 - `npm run app:build && node ui/app/tests/browser.mjs` uses Chrome with temporary
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
+  The browser check rebuilds the prior app at `3147686d` and types a married
+  draft, then replaces the file and resumes. A shallow checkout uses the same
+  saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 80 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 85 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

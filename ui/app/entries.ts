@@ -1,5 +1,6 @@
 import { inlineTopic, careGroups, directions } from './working-family';
-import { claimant, claimantOptions, familyBox, familyDecision } from './family';
+import sk from '../../data/2025/saskatchewan.json';
+import { earlierClaim, earlierClaimLimit, included, claimant, claimantOptions, familyBox, familyDecision } from './family';
 import { confirmations, decisions, isClaim, premiums, type Claim } from './claims';
 import type { Section } from '../../engine/input/section';
 import type { SlipId } from './slips';
@@ -168,6 +169,25 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       const answer = draft.values[path] ?? '';
       if (!Object.hasOwn(path.endsWith('.careGroup') ? careGroups : directions,answer)) fail(path);
       if (answer === 'adult') fail(path, 'BrightTax cannot check the eligibility of a child aged 18 or older on Form T778.');
+      continue;
+    }
+    if (path === earlierClaim) {
+      active.add(path);
+      const answer = draft.values[path];
+      if (answer !== 'no') fail(path,answer ? earlierClaimLimit : 'Choose Yes, No or Unsure.');
+      continue;
+    }
+    if (path === 'partnerTransfers.childCount') {
+      active.add(path);
+      const count = draft.values[path] ?? '';
+      if (!/^\d+$/.test(count) || Number(count)!==included(draft))
+        fail(path,'Check line 58209 against the children marked Yes on Dependent children.');
+      // Validate the copied pair against the same unit as checkPartnerTransfers.
+      // The engine checks for whole units but allows fewer than the list size.
+      const amount = 'partnerTransfers.saskatchewan.dependentChildren';
+      const full = dollars(draft.values[amount] ?? '');
+      if (full && parseDollars(full) !== included(draft) * parseDollars(sk.values.dependentChildAmount.amount))
+        fail(amount,'Copy the full line 58210 before the transfer. Check line 58209 and the children marked Yes.');
       continue;
     }
     if (path === claimant) {

@@ -481,6 +481,8 @@ export const fields: Group = {
 
 export function fieldAt(path: string): Field | undefined {
   if (path === 'supportPayments.direction' || /^dependentChildren\.\d+\.careGroup$/.test(path)) return 'string';
+  if (path === 'partnerTransfers.childCount') return 'number';
+  if (path === 'dependentChildren.earlierClaim') return 'string';
   if (path === 'dependentChildren.claimant') return 'string';
   if (path === 'benefits.skippedQuestion') return 'string';
   if (/^t4Slips\.(0|[1-9]\d{0,3})\.portion85$/.test(path)) return 'money';
