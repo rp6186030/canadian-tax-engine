@@ -158,6 +158,13 @@ function typed(file: string) {
   for (const group of checks(s).flat()) answerNone(d,group.ids);
   s.checked = JSON.stringify(checks(s));
   for (const page of pages(d)) finish(withBlanks(s),page);
+  if (d.values['childCare.hasOther']==='true') {
+    const answers=['childCare.exceptions','questions.childCareStudy'].map(path=>[path,d.values[path]!] as const);
+    for (const [path,answer] of answers) answerComparison(s,path,answer);
+    for (const sentence of claimFields(d,'childCare').find(c=>c.path==='childCare.meetsConditions')!.statements!)
+      tick(d,'childCare.meetsConditions',sentence,true);
+    finish(withBlanks(s),'childCare');
+  }
   for (const id of checks(s).flat().flatMap(g=>g.ids))
     answerComparison(s,'questions.'+id,'false');
   s.checked=JSON.stringify(checks(s));
@@ -767,7 +774,7 @@ test('child care needs an explicit income choice, a group per child and all four
 test('T778 rechecks the comparison on a changed income, not withholding, labels or a new spelling of pay',()=>{
   const s=typed(careFile), d=s.draft, v=d.values;
   expect(employeeResult(s)?.status).toBe('estimate');
-  expect(s.careCompared).toContain('lower than');
+  expect(d.subjects['questions.childCareStudy']).toContain('74,000.00');
   const edit=(path:string,text:string)=>{
     v[path]=text;
     invalidateAnswers(s,path);
@@ -924,4 +931,39 @@ test('declining a transfer keeps the ordering answer, reopening only a changed T
   expect(comparisons(s)?.facts?.childAmountExceptions).toHaveLength(3);
   expect(v['questions.childAmountExceptions']).toBe('false');
   expect(v['questions.otherPersonSplitIncome']).toBeUndefined();
+});
+
+test('a pre-Review T778 answer belongs to the two incomes on screen, including after a reload',()=>{
+  for (const file of [careFile,'child-care-study/03-couple-shared-full-time']) {
+    const s=typed(file), d=s.draft, v=d.values;
+    const path='questions.childCareStudy';
+    const first=v[path];
+    const both=comparisons(s,true)?.incomes;
+    expect(both).toHaveLength(2);
+    expect(d.subjects[path]).toBe(JSON.stringify(both));
+    const saved=migrate(JSON.parse(JSON.stringify(s)))!;
+    expect(comparisons(saved,true)?.incomes).toEqual(both);
+    expect(saved.draft.values[path]).toBe(first);
+    v['t4Slips.0.box44']='33.70';
+    invalidateAnswers(s,'t4Slips.0.box44');
+    s.slips.t4Slips[0]=signature('t4Slips');
+    for (const group of checks(s).flat()) for (const key of group.ids) v['questions.'+key] ??= 'false';
+    finish(withBlanks(s),'t4Slips');
+    expect(comparisons(s,true)?.incomes?.[0]).not.toBe(both?.[0]);
+    expect(v[path]).toBeUndefined();
+    expect(v['childCare.exceptions']).toBeUndefined();
+    expect(d.ticks['childCare.meetsConditions']).toBeUndefined();
+    expect(employeeResult(s)).toBeUndefined();
+  }
+});
+
+test('the T778 study entry leaves Schedule 6 eligibility intact only with an eligible dependant',()=>{
+  const s=typed('child-care-study/03-couple-shared-full-time');
+  const d=s.draft;
+  const at='canadaWorkersBenefit.meetsConditions';
+  invalidateAnswers(s,'childCare.study.fullTimeWeeks');
+  expect(d.ticks[at]).toBeDefined();
+  d.values['canadaWorkersBenefit.hasEligibleDependant']='false';
+  invalidateAnswers(s,'childCare.study.fullTimeWeeks');
+  expect(d.ticks[at]).toBeUndefined();
 });

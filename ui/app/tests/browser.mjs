@@ -223,6 +223,7 @@ async function run(file, width, stop = false, correction = '') {
       await next();
     }
     for (const id of claims) {
+      if (id==='childCare') continue;
       const data = input[id];
       if (id === 'partner') {
         await type('nickname.partner','Partner A');
@@ -314,35 +315,6 @@ async function run(file, width, stop = false, correction = '') {
         if (data.meetsConditions) await agree(id+'.meetsConditions');
         await radio('questions.supportPaid');
         await radio('questions.supportReceived');
-      } else if (id === 'childCare') {
-        const other = data.otherPerson;
-        await radio('childCare.hasOther',!!other);
-        if (other) {
-          const same = other.netIncome === input.partner?.netIncome;
-          if (input.partner) {
-            assert.ok((await page.locator('main').innerText()).includes(input.partner.netIncome));
-            await radio('childCare.sameIncome',same);
-          }
-          if (!same) await type('childCare.otherPerson.netIncome',other.netIncome);
-          else assert.equal(await field('childCare.otherPerson.netIncome').count(),0);
-        }
-        let i=0;
-        for (const key of ['childrenWithDisability','childrenBorn2019OrLater','childrenBorn2009To2018'])
-          for (let n=0;n<(data[key] ?? 0);n++) await select('dependentChildren.'+(i++)+'.careGroup',key);
-        while (i<input.dependentChildren.length) await select('dependentChildren.'+(i++)+'.careGroup','outside');
-        await type('childCare.expenses',data.expenses);
-        if (other) {
-          const exceptions=!!(Number(other.claimed) || other.situation.weeks || other.situation.partTimeMonths);
-          await radio('childCare.exceptions',exceptions);
-          if (exceptions) {
-            // T778 Part B before line 8. The higher earner skips lines 8 and 9.
-            await type('childCare.otherPerson.claimed',file.startsWith('child-care/05-')?'0.00':other.claimed);
-            for (const key of ['weeks','partTimeMonths']) await type('childCare.otherPerson.situation.'+key,other.situation[key]);
-          }
-        }
-        for (const key of ['Overnight','Disability','Abroad','Study']) await radio('questions.childCare'+key,!!input.questions?.['childCare'+key]);
-        if (data.study) for (const key of ['fullTimeWeeks','months']) await type('childCare.study.'+key,data.study[key]);
-        await agree('childCare.meetsConditions');
       } else if (id === 'canadaWorkersBenefit') {
         const at = id+'.';
         await radio(at+'claimBasic',data.claimBasic);
@@ -443,7 +415,43 @@ async function run(file, width, stop = false, correction = '') {
     }
     await radio('questions.employmentIncomeNotOnT4');
     let edited=false;
-    for (let step = 0; await page.locator('.scope-group').count(); step++) {
+    for (let step = 0; await page.locator('.scope-group').count() || await field('childCare.hasOther').count(); step++) {
+      if (await field('childCare.hasOther').count()) {
+        const data=input.childCare;
+        const other = data.otherPerson;
+        await radio('childCare.hasOther',!!other);
+        if (other) {
+          const same = other.netIncome === input.partner?.netIncome;
+          if (input.partner) {
+            assert.ok((await page.locator('main').innerText()).includes(input.partner.netIncome));
+            await radio('childCare.sameIncome',same);
+          }
+          if (!same) await type('childCare.otherPerson.netIncome',other.netIncome);
+          else assert.equal(await field('childCare.otherPerson.netIncome').count(),0);
+        }
+        let i=0;
+        for (const key of ['childrenWithDisability','childrenBorn2019OrLater','childrenBorn2009To2018'])
+          for (let n=0;n<(data[key] ?? 0);n++) await select('dependentChildren.'+(i++)+'.careGroup',key);
+        while (i<input.dependentChildren.length) await select('dependentChildren.'+(i++)+'.careGroup','outside');
+        await type('childCare.expenses',data.expenses);
+        if (other) {
+          const exceptions=!!(Number(other.claimed) || other.situation.weeks || other.situation.partTimeMonths);
+          await radio('childCare.exceptions',exceptions);
+          if (exceptions) {
+            // T778 Part B before line 8. The higher earner skips lines 8 and 9.
+            await type('childCare.otherPerson.claimed',file.startsWith('child-care/05-')?'0.00':other.claimed);
+            for (const key of ['weeks','partTimeMonths']) await type('childCare.otherPerson.situation.'+key,other.situation[key]);
+          }
+        }
+        for (const key of ['Overnight','Disability','Abroad','Study']) await radio('questions.childCare'+key,!!input.questions?.['childCare'+key]);
+        if (data.study) for (const key of ['fullTimeWeeks','months']) await type('childCare.study.'+key,data.study[key]);
+        await agree('childCare.meetsConditions');
+        if (other) assert.match(await page.locator('main').innerText(), /Your net income before lines 21400 and 23500/);
+        await fit();
+        await next();
+        assert.equal(await field('childCare.hasOther').count(),0,(await page.locator('main').innerText()).slice(-480));
+        continue;
+      }
       assert.ok(step < (correction ? 72 : 32), 'Last checks did not advance');
       const path=medical?'questions.otherPersonSplitIncome':'questions.childAmountExceptions';
       if (correction && await field(path).count()) {
@@ -1255,7 +1263,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('16a6099f819639465a548f6218abb9af25fc13f3'), ...cases.map(args => () => run(...args))];
+  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('5921a97d3feb1b74ad2d60ed3e948b641a7f8454'), ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

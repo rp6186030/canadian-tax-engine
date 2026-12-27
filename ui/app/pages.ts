@@ -217,6 +217,7 @@ function statements(s: Employee, c: Omit<ClaimField,'page'>) {
 export function claimPage(s: Employee, id: Claim) {
   const d = s.draft;
   const v = d.values;
+  const care=id==='childCare' && v['childCare.hasOther']==='true' ? comparisons(s,true) : undefined;
   const fields = claimFields(d,id);
   if (id === 'benefits' && v['benefits.skip'] === 'true') return [h1(steps[id]), p('You skipped this estimate.'),
     btn('Review benefit questions','resume-benefits','outline')];
@@ -273,7 +274,7 @@ export function claimPage(s: Employee, id: Claim) {
       }
       return [div('notice',c.warning && p(c.warning),hint,confirm)];
     }
-    if (path==='childCare.exceptions') return [p('Choose No only if the other person has no claim and you have no qualifying weeks or months.'),
+    if (path==='childCare.exceptions') return [...(care?.incomes ?? []).map(text=>p(text,'notice')),p('Choose No only if the other person has no claim and you have no qualifying weeks or months.'),
       question(path,c.prompt!,v[path])];
     if (path==='partner.netIncome') return [div('',field(path,c.label!,v[path]),details('What to include',p(c.prompt!)),
       p(QUESTIONS.partnerNonResident.message),
@@ -294,6 +295,13 @@ export function claimPage(s: Employee, id: Claim) {
   const list = july ? 'benefits.children' : 'dependentChildren';
   const rows = id !== 'childCare' && fields.some(c => c.path.startsWith(list+'.0.'));
   return [h1(steps[id]), ...intro[id], ...fields.flatMap(c => {
+    if (id==='childCare' && v['childCare.hasOther']==='true' && !care?.incomes &&
+        fields.findIndex(item=>item.path==='childCare.exceptions')<=fields.indexOf(c)) {
+      if (c.path!=='childCare.exceptions') return [];
+      const issue=care?.issue;
+      return [p(issue?.message ?? 'Finish both income entries and the earlier checks to compare incomes.'),
+        ...(issue ? [btn('Check my entry','edit:'+issue.page+':'+issue.box)] : [btn('Review my answers','review')])];
+    }
     if (c.path.endsWith('.careGroup')) {
       const index = Number(c.path.split('.')[1]);
       const name = d.displayNames['child'+index];

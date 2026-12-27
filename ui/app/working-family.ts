@@ -9,7 +9,7 @@ import type { ClaimField } from './claims';
 import { coupled } from './family';
 import { dollars } from './dollars';
 
-const careChecks = ['childCareOvernight','childCareDisability','childCareAbroad','childCareStudy'] as const;
+export const careChecks = ['childCareOvernight','childCareDisability','childCareAbroad','childCareStudy'] as const;
 const supportChecks = ['supportPaid','supportReceived'] as const;
 export function inlineTopic(path:string) {
   if (!path.startsWith('questions.')) return;

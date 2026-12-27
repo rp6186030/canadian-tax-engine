@@ -258,10 +258,15 @@ function advance(acceptUnchecked = false) {
     prompt.querySelector('button')!.focus();
     return;
   }
+  if (page==='scope' && !editing && s.chosen.includes('childCare') && part===parts(page)-2) return go('childCare');
   if (part + 1 < parts(page)) return go(page, part + 1);
   if (problems.length) return edit(page, problems[0]!.field);
   if (page === 'scope') s.checked = JSON.stringify(checks(s));
   finish(withBlanks(s), page);
+  if (!editing && s.chosen.includes('childCare')) {
+    if (page==='childCare') return go('scope',parts('scope')-1);
+    if (page==='scope') return go('review');
+  }
   go(editing ? 'review' : order(s)[order(s).indexOf(page) + 1]!);
 }
 
@@ -464,6 +469,11 @@ async function handle(action: string) {
     case 'focus': return focusBox(arg);
     case 'back': {
       if (page === 'home') return;
+      if (!editing && s.chosen.includes('childCare')) {
+        if (page==='scope' && part===parts('scope')-1) return go('childCare');
+        if (page==='childCare') return go('scope',parts('scope')-2);
+        if (page==='review') return go('scope',parts('scope')-1);
+      }
       if (part) return go(page, part - 1);
       if (editing) return go('review');
       const prev = order(s)[order(s).indexOf(page)-1];

@@ -178,7 +178,10 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       const id = path.slice('questions.'.length);
       const visibilityChanged = path.startsWith('questions.') && before && before.active.has(id) !== after!.has(id);
       if (!visibilityChanged) {
-        if (s.careCompared && change!=='partner.netIncome' &&
+        // Schedule 6's study limit does not apply with an eligible dependant.
+        if (path==='canadaWorkersBenefit.meetsConditions' && change==='childCare.study.fullTimeWeeks' &&
+            d.values['canadaWorkersBenefit.hasEligibleDependant']==='true') continue;
+        if (d.values['childCare.hasOther']==='true' && (d.subjects['questions.childCareStudy'] || d.subjects['childCare.exceptions']) && change!=='partner.netIncome' &&
             ['questions.childCareStudy','childCare.exceptions','childCare.meetsConditions'].includes(path) &&
             incomes.some(src=>matches(src,change))) continue;
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;

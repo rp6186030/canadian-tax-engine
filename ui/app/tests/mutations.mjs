@@ -44,7 +44,7 @@ const mistakes = [
   ['employee', 'saved !== signature(step)', 'false'],
   ['employee', "if (!s.deduction) add", "if (false) add"],
   ['employee', "old.slips.map(() => '')", 'old.slips.slice()'],
-  ['dependencies', "'t4Slips.*.box14'", "'t4Slips.*.box16'"],
+  ['dependencies', "'t4Slips.*.box14']", "'t4Slips.*.box16']"],
   ['dependencies', "'t4Slips.*.box46'", "'t4Slips.*.box44'"],
   ['dependencies', "'benefits.under19Exception':[...eligibility,", "'benefits.under19Exception':["],
   ['entries', 'parseDollars(portion) > parseDollars(full)', 'false'],
@@ -96,6 +96,21 @@ const mistakes = [
   ['employee', "if (marked) {", "if (false) {"],
   ['employee', "s.draft.subjects[path]=evidence(s,id,facts[id])", "s.draft.subjects[path]=''"],
   ['scope-dependencies', "otherPersonSplitIncome:['comparison.claims']", "otherPersonSplitIncome:[]"],
+  ['working-family', "reader.problems.some(p=>p.field===path)", "false"],
+  ['working-family', "direction !== 'both' && direction !== key", "direction !== key"],
+  ['working-family', "supportChecks.map(check)", "[]"],
+  ['working-family', "careChecks.map(check)", "[]"],
+  ['working-family', "if (v['childCare.sameIncome']==='true')", "if (false)"],
+  ['working-family', "groups.filter(g=>g===key)", "groups.filter(g=>true)"],
+  ['working-family', "v['childCare.exceptions']==='false'", "false"],
+  ['working-family', "at+'advancedBasic',label:", "at+'advancedDisability',label:"],
+  ['working-family', "if (claiming(d))", "if (true)"],
+  ['working-family', "value && dollars(value)!=='0.00'", "false"],
+  ['entries', "if (answer === 'adult')", "if (false)"],
+  ['comparisons', "value('23400')", "value('15000')"],
+  ['employee', "s.draft.subjects[path]!==JSON.stringify(incomes)", "false"],
+  ['scope-dependencies', "'canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.advancedBasic'", "'canadaWorkersBenefit.advancedBasic'"],
+  ['scope-dependencies', "'childCare.sameIncome','childCare.exceptions','childCare.otherPerson.*'", "'childCare.sameIncome','childCare.exceptions'"],
   ['scope', "partner+medicalExpenses partnerTransfers", "partner+medicalExpenses"],
 ];
 
@@ -111,10 +126,10 @@ export default {
       return code.replace(before, () => after);
     },
   }],
-  // npm test compares all 45 production examples. Repeat one mixed return
+  // npm test compares all production examples. Repeat one mixed return
   // from each batch along with the focused regressions for each mistake.
   test: { isolate: false, maxWorkers: 1,
-    testNamePattern: /^(?!.*reaches identical parsed inputs)|app-(family|claims|slips)\/01-/,
+    testNamePattern: /^(?!.*reaches identical parsed inputs)|app-(family|claims|slips)\/01-|child-care\/05-|partner-workers-benefit\/06-|support-payments\/06-/,
     include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
 };
 

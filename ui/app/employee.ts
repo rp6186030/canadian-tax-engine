@@ -1,4 +1,5 @@
-import { comparisonFacts } from './comparisons';
+import { careChecks } from './working-family';
+import { careIncomes, comparisonFacts } from './comparisons';
 import { coupled, included, claimant } from './family';
 import { statusChangedIn2025 } from '../../engine/input/sections/partner';
 import { DEPENDANTS_REASON } from '../../engine/input/scope';
@@ -21,7 +22,14 @@ export const steps = {
   rrsp: 'RRSP contributions', ...claims, scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
 };
 export type Step = keyof typeof steps;
-export const order = (s: Employee) => (Object.keys(steps) as Step[]).filter(step => !supported(step) || s.chosen.includes(step));
+export const order = (s: Employee) => {
+  const route=(Object.keys(steps) as Step[]).filter(step => !supported(step) || s.chosen.includes(step));
+  if (s.chosen.includes('childCare')) {
+    route.splice(route.indexOf('childCare'),1);
+    route.splice(route.indexOf('review'),0,'childCare');
+  }
+  return route;
+};
 export const reviewSteps = (s: Employee) => order(s).filter(k => k !== 'review' && k !== 'result' && k !== 'next');
 export const provinces = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador',
   'Northwest Territories', 'Nova Scotia', 'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'];
@@ -58,7 +66,7 @@ export function validEmployee(raw: unknown): raw is Employee {
     }) && d.selected.join() === s.chosen.filter(supported).join() &&
     Object.keys(d.counts).every(key => isSlip(key) || key === 'dependentChildren' || key === 'benefits.children') && !Object.keys(d.parts).length &&
     [d.ticks,d.subjects].every(record=>Object.keys(record).every(k => shared.includes(k) || claimTicks.includes(k) ||
-      /^benefits\.children\.\d+\.(ccb|cgeb)$/.test(k) || record===d.subjects && calculatedChecks.some(id=>k==='questions.'+id))) &&
+      /^benefits\.children\.\d+\.(ccb|cgeb)$/.test(k) || record===d.subjects && (careAnswers.includes(k) || calculatedChecks.some(id=>k==='questions.'+id)))) &&
     Object.keys(d.values).every(k => {
       if (['benefits.stable','benefits.cgeb','benefits.ccb','benefits.cgebPartner'].includes(k))
         return d.values[k] === 'unsure' || ['benefits.ccb','benefits.cgeb'].includes(k) && d.values[k] === 'skip';
@@ -371,13 +379,15 @@ function evidence(s:Employee,id:string,facts:string[]) {
   return JSON.stringify([facts.map(t=>t.replace(/^Child \d+ · /,'Child · ')),rows]);
 }
 
-// Put aside only the final comparison group. All other checks, including
-// unsupported answers and unfinished topics, still go through the engine.
-export function comparisons(s:Employee) {
+// Complete the ordinary checks before asking for T778. The first read
+// excludes that claim. The second uses the completed T778. Both set aside
+// the final comparison group, leaving every unrelated stop in force.
+const careAnswers=['childCare.exceptions','questions.childCareStudy'];
+export function comparisons(s:Employee,beforeCare=false) {
   const active = checks(s).flat().flatMap(g=>g.ids);
   const ids = calculatedChecks.filter(id=>active.includes(id));
-  if (!ids.length) return;
-  for (const step of reviewSteps(s)) if (step!=='scope') {
+  if (!ids.length && !beforeCare) return;
+  for (const step of reviewSteps(s)) if (step!=='scope' && !(beforeCare && step==='childCare')) {
     const problem=issues(s,step)[0];
     if (problem) return {issue:{page:step,box:problem.field,message:problem.message}};
   }
@@ -388,11 +398,22 @@ export function comparisons(s:Employee) {
   const draft=withBlanks(s,values);
   draft.finished={...draft.finished};
   draft.ticks=structuredClone(draft.ticks);
+  if (beforeCare) {
+    draft.selected=draft.selected.filter(id=>id!=='childCare');
+    for (const id of careChecks) values['questions.'+id]='false';
+    finish(draft,'pick');
+  }
   finish(draft,'scope');
   const result=estimate(draft);
   if (result.status!=='estimate') {
     const issue=result.status==='invalid' ? result.problems[0] : result.status==='unsupported' ? result.reasons[0] : undefined;
     return {issue};
+  }
+  if (beforeCare) {
+    const incomes=careIncomes(draft,result.lines);
+    if (incomes && careAnswers.some(path=>s.draft.values[path]!==undefined && s.draft.subjects[path]!==JSON.stringify(incomes)))
+      invalidateAnswers(s,'comparison.T778');
+    return {incomes};
   }
   const facts=comparisonFacts(draft,result.lines);
   if (!facts) return;
@@ -405,6 +426,15 @@ export function comparisons(s:Employee) {
 }
 
 export function answerComparison(s:Employee,path:string,answer:string) {
+  if (careAnswers.includes(path) && s.draft.values['childCare.hasOther']==='true') {
+    const incomes=comparisons(s,true)?.incomes;
+    if (incomes && ['true','false'].includes(answer)) {
+      s.draft.values[path]=answer;
+      s.draft.subjects[path]=JSON.stringify(incomes);
+      delete s.draft.finished.childCare;
+    }
+    return true;
+  }
   const id=calculatedChecks.find(id=>path==='questions.'+id);
   if (!id) return false;
   const facts=comparisons(s)?.facts;
@@ -417,11 +447,13 @@ export function answerComparison(s:Employee,path:string,answer:string) {
 }
 
 export function pending(s: Employee) {
+  const needsCare=s.chosen.includes('childCare') && s.draft.values['childCare.hasOther']==='true';
+  const missingIncomes=needsCare && !comparisons(s,true)?.incomes;
   if (calculatedChecks.some(id=>s.draft.values['questions.'+id]!==undefined)) comparisons(s);
   const open = unfinished(withBlanks(s));
   return reviewSteps(s).flatMap(step => {
     const problem = issues(s, step)[0];
-    return problem || open.includes(step) || (step === 'scope' && s.checked !== JSON.stringify(checks(s)))
+    return problem || open.includes(step) || (step==='childCare' && missingIncomes) || (step === 'scope' && s.checked !== JSON.stringify(checks(s)))
       ? [{ step, box: problem?.field ?? (isSlip(step) ? step + '.0.' + spec(step).common[0] : '') }] : [];
   });
 }
