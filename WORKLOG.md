@@ -2634,3 +2634,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Verified the released-draft path at the merge candidate.
 - Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
 - Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
+
+### 2026-12-26 20:47 CST - #264 - Codex - hand-worked investment sales
+- Did: Added three sales returns for T5008 average cost and a prior loss, separate USD and GBP conversion with a T3 return of capital, and joint bond proceeds and accrued interest. Added a companion expected stop for the joint account with a partial superficial loss. Committed the expected amounts at 38d6392f before running the engine.
+- Tested: Separate exact arithmetic checked the cost bases, prorated shares, gains, carryforward and settlements. All four fixtures matched on the first comparison. Two existing app tests timed out during concurrent suites, then all 6,808 npm tests passed on a serial rerun.
+- Left or unclear: No expected figure changed after engine comparison. The available investment entries do not represent the partial superficial-loss allocation in the full joint account. The README gives the calculation for that stop.

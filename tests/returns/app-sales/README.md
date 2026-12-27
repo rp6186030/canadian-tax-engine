@@ -89,8 +89,12 @@ after the sale and still held them on day 30. There were no other
 identical shares or rights and no exception. Allocating the $681.24
 joint loss over the identical shares, $170.31 relates to the
 25 replacements and is denied. The other $510.93 remains a capital
-loss before allocation to the owners. The denied amount can normally
-increase the replacement shares’ adjusted cost. The available
+loss before allocation to the owners. The filer’s 65% share is
+$332.10 of allowable loss. Netting it against the $259.00 bond gain
+leaves a $73.10 capital loss, or a $36.55 net capital loss after
+the 50% inclusion rate. T1 line 12700 receives no amount from this
+loss. The denied amount can normally increase the replacement
+shares’ adjusted cost. The available
 disposition entries do not express that partial denial. The full
 fixture sets the conditions answer to No and expects
 `CAPITAL_GAINS_CONDITIONS_NOT_MET` with no settlement.
