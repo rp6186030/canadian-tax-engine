@@ -55,6 +55,7 @@ export const yearPages: [string, Record<string,string>, string[]][] = [
       donations: 'Give to charity?',
       movingExpenses: 'Move for work?',
       partnerTransfers: 'Check unused child, age, pension, disability, caregiver or tuition amounts from your partner?',
+      canadaWorkersBenefit: 'Claim the Canada workers benefit or get an RC210 slip, including your partner’s?',
       benefits: 'Check the Canada Child Benefit or groceries benefit?',
     },
     ['Family', 'Health', 'Home', 'School', 'Giving', 'Past years'],
