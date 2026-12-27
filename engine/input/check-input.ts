@@ -166,7 +166,8 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
     if (id === 'cpt30ElectionOrRevocation' && omittedEmploymentElection(input)) continue;
     // Schedule 8 can settle a business with zero CPP for every possible month count.
     if (id === 'cpt30ElectionOrRevocation' && (input.selfEmployment || input.farming || hasPartnershipBusiness(input)) && !hasPay(input)) continue;
-    if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
+    // With box 16, pensionReasons and selfCppReason check the slip for either answer.
+    if (id === 'cppDisabilityPension' && (input.t4aP?.box16 || !hasPay(input))) continue;
     add(`questions.${id}`, QUESTIONS[id]);
   }
   return found;
