@@ -2584,3 +2584,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Second look at 207df849. The RRSP and RRIF questions now leave out slips showing only box 35 or 37, as asked. The engine differs from 1c0f28a9 only in those two questions. Approved.
 - Tested: npm test (6,754), the app build and browser checks pass. All 95 REPORT.md question rows match the reviewed text. The oracle agrees with all 648 hand-worked returns and still notices a missing, unexpected or wrong box 22 stop.
 - Left or unclear: Did not rerun the random part of mixed check round 43. Only the CRA can settle T4RIF box 22 at 65 or older. The pension pages in #264 still need the box 35, 37 and OAS box 23 changes.
+
+### 2026-12-26 20:20 CST - #264 - Codex - hand-worked everyday returns
+- Did: Added four Saskatchewan app returns for workers' compensation, EI, joint no-slip investments, foreign tax, investment expenses, instalments and the OAS recovery threshold. Committed the CRA-form expectations at 1c43deb0 before running the engine. The four settlements are a $593.90 refund, nil, $3,627.83 owing and $700.30 owing.
+- Tested: Independently verified the key workings and settlements with integer cents and exact fractions. All 6,762 npm tests passed on the first comparison. No expected figures changed.
+- Left or unclear: No differences remain. Family returns 06 and 07 were finished and pushed first at f0ac3367 on the family branch.
