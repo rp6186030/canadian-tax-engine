@@ -1,3 +1,4 @@
+import { supportFields, careFields, workerFields, projectWorkers, projectCare } from './working-family';
 import { benefitFields, childFields, childChoice, coupled, partnerFields, transferFields } from './family';
 import { DONATIONS_QUESTION, DONATION_RECIPIENTS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION,
   ECOLOGICAL_FEB_2014_TO_2015_QUESTION } from '../../engine/input/sections/donations';
@@ -10,17 +11,19 @@ import type { Control, Draft } from './answers';
 
 export const claims = {
   partner: 'Your partner', dependentChildren: 'Dependent children', partnerTransfers: 'Transfers from your partner',
+  supportPayments:'Support payments', childCare:'Child care · Form T778',
   donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', tuition: 'Tuition and Canada training credit',
-  studentLoanInterest: 'Student loan interest', benefits: 'Child and groceries benefits',
+  studentLoanInterest: 'Student loan interest', canadaWorkersBenefit:'Canada workers benefit · Schedule 6 and RC210', benefits: 'Child and groceries benefits',
 };
 export type Claim = keyof typeof claims;
 export const isClaim = (id: string): id is Claim => Object.hasOwn(claims, id);
 export type ClaimField = Control & {
+  labels?: Record<string,string>;
   warning?: string;
   option?: boolean; label?: string; more?: boolean; optional?: boolean; derived?: boolean; choices?: string[];
 };
-export const decisions = ['medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren', 'benefits.skip'];
-export const confirmations = ['donations.confirm', 'tuition.confirm', 'partner.confirm', 'partnerTransfers.confirm'];
+export const decisions = ['canadaWorkersBenefit.reportsBoth','childCare.hasOther','childCare.sameIncome','childCare.exceptions','medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren', 'benefits.skip'];
+export const confirmations = ['canadaWorkersBenefit.confirm','donations.confirm', 'tuition.confirm', 'partner.confirm', 'partnerTransfers.confirm'];
 const statement = 'I checked all the boxes on this page, including More. The boxes I left blank do not apply to me.';
 const gifts = DONATION_RECIPIENTS_QUESTION.split('\n');
 export const payrollGifts = (d: Draft) => d.selected.includes('t4Slips')
@@ -82,6 +85,9 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
       { ...box('transferredOut', 'Federal amount signed over · back of T2202 Certificate 2 or equivalent', fees.transferredOut), derived: v['tuition.transfer'] !== 'true' },
       confirm,
     ];
+    case 'childCare': return careFields(d);
+    case 'supportPayments': return supportFields(d);
+    case 'canadaWorkersBenefit': return workerFields(d);
     case 'partnerTransfers': return transferFields(d);
     case 'partner': return partnerFields(d);
     case 'dependentChildren': return childFields(d);
@@ -90,6 +96,8 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
 }
 
 export function claimSignature(d: Draft, id: Claim) {
+  if (id === 'canadaWorkersBenefit') return JSON.stringify(workerFields(d).filter(c=>c.optional || c.path.endsWith('.confirm'))
+    .map(c=>[c,c.optional && d.values[c.path]]));
   if (id === 'partner') return JSON.stringify([d.values['partner.rdspIncome'],d.values['partner.rdspRepayment'],partnerFields(d).filter(c=>c.optional || c.path==='partner.confirm')]);
   return JSON.stringify([id === 'donations' ? payrollGifts(d) : id === 'tuition' && d.values['questions.livedOutsideSaskatchewanAtEndOf2024'],
     claimFields(d, id).map(c => [c, c.path.endsWith('.confirm') || c.derived ? null : d.values[c.path]])]);
@@ -106,12 +114,14 @@ export function projectClaims(d: Draft) {
       if (claim) v[path] = claim;
       else delete v[path];
     }
-    if (id === 'tuition' || id === 'donations' || id === 'partner' && v['partner.hasRdsp'] === 'true' || id === 'partnerTransfers' && v['partnerTransfers.claim'] === 'true') {
+    if (id === 'childCare') projectCare(d);
+    if (id === 'canadaWorkersBenefit') projectWorkers(d);
+    if (id === 'canadaWorkersBenefit' || id === 'tuition' || id === 'donations' || id === 'partner' && v['partner.hasRdsp'] === 'true' || id === 'partnerTransfers' && v['partnerTransfers.claim'] === 'true') {
       const key = id + '.confirm';
       if (v[key] === claimSignature(d,id)) {
         v[key] = 'true';
         for (const c of claimFields(d,id)) {
-          if (c.optional && !v[c.path] || id === 'partnerTransfers' && c.derived) v[c.path] = id === 'partner' ? '' : '0';
+          if (c.optional && !v[c.path] || id === 'partnerTransfers' && c.derived) v[c.path] = id === 'partner' || id === 'canadaWorkersBenefit' ? '' : '0';
           if (c.option) v[c.path] ??= 'false';
         }
       } else delete v[key];
