@@ -2558,3 +2558,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the batch B fixes and reviewed the changed dependencies against the live questions.
 - Tested: Both independent Chrome routes, age edits by keyboard, 16 focused dependency probes, npm test (6,730 passing), app build and the browser suite.
 - Left or unclear: No batch B blocker. Family, pension and later topics were outside this review.
+
+### 2026-12-26 19:40 CST - #281 - Codex - hand-worked pension-stop returns
+- Did: Worked five 2025 Saskatchewan returns and the paired age-65 stop from official forms. The four refunds are $478.97, $127.46, $2,416.15 and $1,379.78. The age-64 return has a nil settlement. The 2025 CRA line 11500 page and T4RIF page 2 still conflict on the age-65 non-death box 22 amount.
+- Tested: Independently checked the key calculations, the five settlements and the structure of 458 form rows without using engine output. All 6,730 existing npm tests passed with one Vitest worker.
+- Left or unclear: Engine comparison awaits the #281 build. Remove .pending from the fixture filenames after the changes join to activate them in the engine and app comparison suites.
