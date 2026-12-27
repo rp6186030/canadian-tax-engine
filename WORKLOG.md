@@ -2649,3 +2649,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Verified the released-draft path at the merge candidate.
 - Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
 - Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
+
+### 2026-12-26 20:31 CST - #264 - Codex - App 3 C2
+- Did: Added support paid and received, Schedule 6 and both RC210s, and child care with both incomes from the return and the supporting person. Joined main c20fd48b and the two hand-worked returns at f0ac3367. Older drafts without a child counter now discard the two comparison answers and keep the family entries.
+- Tested: 6,840 tests, build and Chrome passed together in 54 seconds on the final run. Earlier parallel runs hit timeouts. Compared 655 raw returns, 72 production inputs and 74 browser estimates, including $3,610.87 and $5,627.70 for family 06 and 07. Replayed removal before upgrade from 5921a97d. All 107 isolated mistakes were caught separately. The offline HTML matched a fresh build.
+- Left or unclear: Independent review and C3. No manual screen reader audit. See ui/app/REPORT.md for the T778 line 8 exception in child-care/05 and the unchanged examples with inactive answers.

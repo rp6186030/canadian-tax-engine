@@ -7,7 +7,8 @@
 The file works offline for one person who lived in Saskatchewan all year and
 on December 31, 2024. You can enter T4, T5, T3 and T4E slips, RRSP
 contributions, donations, medical expenses, tuition and student loan interest
-in any combination. You can include a partner and dependent children. If you have nothing to enter, confirm an
+in any combination. You can include a partner, dependent children, support
+payments, child care and the Canada workers benefit. If you have nothing to enter, confirm an
 empty list and answer Last checks. BrightTax is not certified by the CRA and
 cannot file a return.
 
@@ -62,10 +63,33 @@ If you had no partner for part of the year or lived apart without supporting
 each other, check Schedule 5. BrightTax cannot include an eligible-dependant
 claim for that period if you had a partner on December 31.
 
-Child care, Canada workers benefit, support payments, child caregiver or
-disability tax claims and other dependants still need a later version.
+Child caregiver and disability tax claims, medical expenses on line 33199
+and other dependants still need a later version.
 A separation, divorce or death that needs a review of dates and income
 also stops the estimate. Check the details on **About you**.
+
+## Working parents and support payments
+
+- **Support payments** — Use your order or agreement and records of payments.
+  Choose Paid, Received or Both. Enter what changed hands and the child
+  support due, including earlier shortfalls. Check each person separately
+  before combining amounts.
+- **Canada workers benefit** — Select this topic even if you only have an
+  RC210. Check who claims the basic benefit. Only one partner can claim it.
+  Copy your partner’s working income from Schedule 6, line 5, column 2 if
+  asked. Enter each person’s box 10 separately and your own box 11.
+  Lines 45300 and 41500 are part of the tax estimate. The child and
+  groceries benefits appear separately.
+- **Child care** — List the children in About you. During Last checks, use
+  your receipts for eligible care given in 2025. Keep them yourself.
+  Choose each child’s group on Form T778. Enter both people’s eligible
+  expenses together if there is another supporting person. Compare both
+  incomes before deductions on lines 21400 and 23500. Use your partner’s
+  line 23600 only if it is already the right figure. If you need another
+  figure, choose No and enter it when you have it.
+  The lower-income person generally claims. If your incomes are equal,
+  agree who claims. Open the exceptions for school, infirmity, confinement
+  or a claim on the other return.
 
 ## Claims and benefits
 
@@ -131,11 +155,12 @@ The generated file stays out of Git.
 - `npm run app:build && node ui/app/tests/browser.mjs` uses Chrome with temporary
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
-  The browser check rebuilds the prior app at `3147686d` and types a married
-  draft, then replaces the file and resumes. A shallow checkout uses the same
+  The browser check rebuilds `3147686d` and `367e120f`, types a married
+  draft in each and resumes it in this build. It also replays a draft from
+  `5921a97d` saved between removing and replacing a child. A shallow checkout uses the same
   saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 91 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 107 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic
