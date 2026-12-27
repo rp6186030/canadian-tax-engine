@@ -29,7 +29,7 @@ function sale(s:Return,i:number,type='shares',price='1200') {
   const at=trades+'.'+i+'.';
   Object.assign(s.draft.values,{[at+'type']:type,[at+'record']:'own',[at+'joint']:'false',
     [at+'proceeds']:price,[at+'adjustedCostBase']:'800',[at+'outlaysAndExpenses']:'10',
-    'capitalGains.loss':'false','capitalGains.checked':'true','capitalGains.meetsConditions':'true'});
+    'capitalGains.checked':'true','capitalGains.meetsConditions':'true'});
   return at;
 }
 function edit(s:Return,path:string,value:string) {
@@ -65,7 +65,7 @@ test('loss help stays together. Both tests and partial superficial losses are ex
   expect(lossHelp.join(' ')).toContain('30 calendar days after');
   const s=example(),v=s.draft.values;
   sale(s,0,'shares','750');
-  v['capitalGains.loss']='true';
+
   for (const answer of ['','unsure','true','false']) {
     v['capitalGains.superficial']=answer;
     complete(s);
@@ -75,6 +75,25 @@ test('loss help stays together. Both tests and partial superficial losses are ex
       expect(employeeResult(s)).toBeUndefined();
     }
   }
+});
+
+test('a loss after selling costs requires a separate check even with a larger gain',()=>{
+  const s=example(),v=s.draft.values,at=sale(s,0,'shares','1000');
+  sale(s,1,'crypto','2810'); // Gain 2,000. Shares cost 990 plus selling costs.
+  v[at+'adjustedCostBase']='990';
+  for(const fees of ['9.99','10','10.01','25']) {
+    v[at+'outlaysAndExpenses']=fees;
+    const problems=issues(s,'capitalGains').map(p=>p.field);
+    expect(problems.includes('capitalGains.superficial')).toBe(['10.01','25'].includes(fees));
+  }
+  complete(s);
+  expect(employeeResult(s)).toBeUndefined();
+  v['capitalGains.superficial']='false';
+  complete(s);
+  const result=employeeResult(s);
+  if(result?.status!=='estimate') throw Error(JSON.stringify(result));
+  // No repurchase. (2,000 - 15) × 50% = 992.50.
+  expect(result.lines.find(l=>l.ref.line==='12700')?.value).toMatchObject({amount:99250});
 });
 
 test('a matching sale requires review but two real identical trades are allowed',()=>{
@@ -121,7 +140,7 @@ test('sale 3 reopens dependent statements and leaves the other 29 rows intact',(
   expect(employeeResult(s)).toBeUndefined();
   settleEdit(s);
   expect(others()).toEqual(before);
-  for (const k of ['capitalGains.checked','capitalGains.meetsConditions','capitalGains.loss','questions.capitalGains'])
+  for (const k of ['capitalGains.checked','capitalGains.meetsConditions','questions.capitalGains'])
     expect(v[k]).toBeUndefined();
 });
 

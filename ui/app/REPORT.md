@@ -13,7 +13,7 @@ The copy works offline. The partner’s figures come from their own return.
   Equal amounts prompt review and allow two separate sales. The engine
   gets the person’s share once. T5 box 18 and T3 box 21 stay on 17400
   and 17600. The shared ownership check follows the last investment page.
-- **Losses**. Ask whether any sale made a loss. Only Yes opens the two
+- **Losses**. Use the engine’s per-sale Schedule 3 result after selling costs. Any negative row opens the two
   events and exceptions from the live disposition question. A full,
   partial or uncertain superficial loss stops the estimate. BrightTax
   cannot average costs or identify the same trade across two records.
@@ -27,7 +27,7 @@ The copy works offline. The partner’s figures come from their own return.
   calculation leaves out the proposed claim and later child care claim.
   It exposes only T1 12700, distinguishing a blank line from a missing
   result. The final calculation checks 25300 against the unused balance
-  and 12700. An explicit zero keeps the balance. The family comparisons
+  and 12700. Confirm only the oldest losses used in this claim, keeping the full assessed balance. An explicit zero keeps the balance. The family comparisons
   follow the claim.
 - **Review and edits**. Compared the existing topics with `capitalGains`,
   `capitalGainsSplitIncome`, `capitalGainsDeduction` and

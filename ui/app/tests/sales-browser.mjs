@@ -46,7 +46,7 @@ export async function salesReview(open,controls) {
         await select(key+'owner','2');
       }
       await radio(key+'joint',i===2);
-      await type(key+'proceeds',i===1 ? '100' : String(100+i));
+      await type(key+'proceeds',i===2 ? '90.50' : i===1 ? '100' : String(100+i));
       await type(key+'adjustedCostBase','90');
       await type(key+'outlaysAndExpenses','1');
       await page.key('Tab');
@@ -56,7 +56,7 @@ export async function salesReview(open,controls) {
     assert.equal(await page.locator('details[open] select[name$=".type"]').count(),1);
     await field('capitalGains.separate').click();
     await field('capitalGains.checked').click();
-    await radio('capitalGains.loss',true);
+    assert.equal(await page.locator('#loss-check[hidden]').count(),0);
     await radio('capitalGains.superficial',true);
     await radio('jointInvestmentConditions',true);
     await radio('capitalGains.meetsConditions',true);
@@ -66,6 +66,8 @@ export async function salesReview(open,controls) {
       .filter(n=>!n.name.startsWith('capitalGains.dispositions.2.')).map(n=>[n.name,n.value,n.checked]));
     const before=await unchanged();
     await page.locator('#sale-2 > summary').click();
+    assert.match(await page.locator('main').innerText(),/Your proceeds are less than your adjusted cost plus selling costs/);
+    assert.match(await page.locator('main').innerText(),/box 21 may show only the cash portion/);
     await field(at(2)+'proceeds').fill('103.50');
     await page.key('Tab');
     assert.equal(await field(at(2)+'proceeds').inputValue(),'103.50');
@@ -73,7 +75,6 @@ export async function salesReview(open,controls) {
     assert.ok(await field('capitalGains.separate').isChecked()); // Still the same pair, rows 1 and 2.
     assert.ok(!await field('capitalGains.checked').isChecked());
     await field('capitalGains.checked').click();
-    await radio('capitalGains.loss');
     assert.ok(await field('capitalGains.superficial').evaluateAll(nodes=>nodes.every(n=>!n.getClientRects().length)));
     await radio('jointInvestmentConditions',true);
     await radio('capitalGains.meetsConditions',true);
@@ -129,23 +130,23 @@ export async function priorLossReview(open,controls) {
     await select(at+'type','crypto');
     await select(at+'record','own');
     await radio(at+'joint');
-    await type(at+'proceeds','1200');
+    assert.match(await page.locator('main').innerText(),/time of the swap/);
+    await type(at+'proceeds','1410');
     await type(at+'adjustedCostBase','800');
     await type(at+'outlaysAndExpenses','10');
     await field('capitalGains.checked').click();
-    await radio('capitalGains.loss');
     await radio('capitalGains.meetsConditions',true);
     await next();
     await last(page,next);
     await fit();
-    // Row 7 is 390. Row 23 applies once. Choose 100 of the 250 unused balance.
-    assert.match(await page.locator('main').innerText(),/12700 · \$195.00/);
-    await type('netCapitalLosses.available','250');
-    await type('netCapitalLosses.claimed','100');
+    // Row 7 is 600. Row 23 halves once. Use 300 from December 1987 (500), leaving 1999 (200) unused.
+    assert.match(await page.locator('main').innerText(),/12700 · \$300.00/);
+    await type('netCapitalLosses.available','700');
+    await type('netCapitalLosses.claimed','300');
     await radio('netCapitalLosses.meetsConditions',true);
     await next();
     await next();
-    assert.equal(await page.locator('[data-form="T1"][data-line="25300"] strong').textContent(),'$100.00');
+    assert.equal(await page.locator('[data-form="T1"][data-line="25300"] strong').textContent(),'$300.00');
     console.log('Crypto sale, available line 12700 and partial line 25300 claim passed');
   } finally { await page.close(); }
 }

@@ -1,3 +1,5 @@
+import { dispositionGain } from '../../engine/federal/capital-gains';
+import { parseDollars } from '../../engine/money';
 import { saleConditions } from '../../engine/input/sections/homeSaleQuestions';
 import { CAPITAL_GAINS_QUESTION } from '../../engine/input/sections/capitalGains';
 import type { Control, Draft } from './answers';
@@ -24,6 +26,12 @@ export const conditions = [...points.slice(0,9),...points.slice(12)].join('\n- '
 
 export function prefixes(d: Draft,list=trades) {
   return Array.from({length:d.counts[list] ?? 0},(_,i)=>list+'.'+i+'.');
+}
+
+export function soldAtLoss(d:Draft,at:string) {
+  const [price,cost,fees]=amounts.map(k=>dollars(d.values[at+k] ?? ''));
+  if (!price || !cost || !fees) return false;
+  return dispositionGain(parseDollars(price),parseDollars(cost),parseDollars(fees)) < 0n;
 }
 
 export function matching(d: Draft) {
@@ -62,14 +70,14 @@ export function saleControls(d:Draft, id:SaleStep):Control[] {
       fields.push({path:at+key});
   }
   if (matching(d).length) fields.push({path:'capitalGains.separate',prompt:repeatCheck});
-  fields.push({path:'capitalGains.checked',prompt:reconciled},{path:'capitalGains.loss'});
-  if (d.values['capitalGains.loss']==='true') fields.push({path:'capitalGains.superficial'});
+  fields.push({path:'capitalGains.checked',prompt:reconciled});
+  if (prefixes(d).some(at=>soldAtLoss(d,at))) fields.push({path:'capitalGains.superficial'});
   fields.push({path:'capitalGains.meetsConditions',prompt:CAPITAL_GAINS_QUESTION});
   return fields;
 }
 
 // These guide the interview and never become additional Schedule 3 entries.
-export const saleLocal = (path:string) => /^capitalGains\.(?:dispositions\.\d+\.(?:record|report|owner)|checked|separate|loss|superficial)$/.test(path);
+export const saleLocal = (path:string) => /^capitalGains\.(?:dispositions\.\d+\.(?:record|report|owner)|checked|separate|superficial)$/.test(path);
 export function saleProblem(d:Draft,path:string) {
   const answer=d.values[path] ?? '';
   if (!answer) return 'Check this entry before continuing.';
@@ -83,8 +91,6 @@ export function saleProblem(d:Draft,path:string) {
     if (!['1','2'].includes(answer)) return 'BrightTax covers individual and joint accounts only. Check box 11.';
     const joint=d.values[path.replace(/owner$/,'joint')];
     if (joint && (joint==='true') !== (answer==='2')) return 'Check your joint answer against box 11. Code 2 means joint.';
-  } else if (path.endsWith('.loss')) {
-    if (!['true','false'].includes(answer)) return 'Check which sales made a loss before continuing.';
   } else if (path.endsWith('.superficial')) {
     if (answer!=='false') return lossStop;
   } else if (answer!=='true') return 'Check your list and confirm that each sale appears once.';

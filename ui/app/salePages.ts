@@ -1,7 +1,7 @@
 import { HOME_SALE_QUESTIONS as land } from '../../engine/input/sections/homeSaleQuestions';
 import { QUESTIONS } from '../../engine/input/scope';
 import { JOINT_ENTRY_HELP } from '../../engine/input/sections/jointInvestments';
-import { amounts, conditions, kinds, landQuestion, landStop, landTypes, saleList, lossHelp, matching, owners, prefixes, reconciled, repeatCheck, reports, sources, trades, type SaleStep } from './sales';
+import { amounts, conditions, kinds, landQuestion, landStop, landTypes, saleList, lossHelp, matching, owners, prefixes, reconciled, repeatCheck, reports, sources, soldAtLoss, trades, type SaleStep } from './sales';
 import { steps, type Employee } from './employee';
 import { decision, investments } from './pages';
 import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
@@ -23,8 +23,7 @@ function checks(s:Employee) {
   return [
     el('div',{id:'duplicates'},...duplicateCheck(s)),
     tick('capitalGains.checked',reconciled,v['capitalGains.checked']==='true'),
-    decision('capitalGains.loss','Did you sell any of these investments at a loss? Check each sale separately, even if you made a gain overall.',v['capitalGains.loss']),
-    el('div',{id:'loss-check',hidden:v['capitalGains.loss']!=='true'},
+    el('div',{id:'loss-check',hidden:!prefixes(s.draft).some(at=>soldAtLoss(s.draft,at))},
       h2('Check for a superficial loss'),
       p('A loss can be denied if you or someone connected to you bought back the investment and still held it. BrightTax cannot handle a superficial loss, even on part of a sale.'),
       ...lossHelp.flatMap(point=>point.split('\n').map(line=>p(line))),
@@ -74,7 +73,13 @@ export function salePage(s:Employee,id:SaleStep) {
           p('Use the latest valid copy. Omit void and cancelled slips. A negative box 21 needs a separate check.')),
         question(at+'joint','Was this a joint sale?',v[at+'joint']),
         el('p',{id:at+'share',hidden:v[at+'joint']!=='true',class:'notice'},JOINT_ENTRY_HELP.capitalGains),
-        ...amounts.map((key,j)=>field(at+key,labels[j]!,v[at+key])),
+        field(at+'proceeds',labels[0]!,v[at+'proceeds']),
+        el('p',{id:at+'swap',hidden:v[at+'type']!=='crypto'},'Enter the Canadian-dollar value of what you received at the time of the swap, even if you received no cash.'),
+        el('p',{id:at+'property',hidden:v[at+'record']!=='slip'},'If T5008 boxes 22 to 24 show property you received, box 21 may show only the cash portion. Check the value of what you received and any deferral before using this page.'),
+        field(at+'adjustedCostBase',labels[1]!,v[at+'adjustedCostBase']),
+        p('Use your records if box 20 is blank. Include purchase costs and any applicable T3 box 42 adjustments once.'),
+        field(at+'outlaysAndExpenses',labels[2]!,v[at+'outlaysAndExpenses']),
+        el('p',{id:at+'loss',hidden:!soldAtLoss(d,at),class:'notice'},'Your proceeds are less than your adjusted cost plus selling costs. Check whether this loss is superficial.'),
         btn('Remove sale '+(i+1),'remove-sale:'+i));
       card.id='sale-'+i;
       card.open=i===rows.length-1;
@@ -92,6 +97,9 @@ export function updateSales(s:Employee,path:string) {
   }
   if (path.startsWith(trades+'.')) {
     const v=s.draft.values;
+    document.getElementById(at+'swap')!.hidden=v[at+'type']!=='crypto';
+    document.getElementById(at+'property')!.hidden=v[at+'record']!=='slip';
+    document.getElementById(at+'loss')!.hidden=!soldAtLoss(s.draft,at);
     document.getElementById(at+'slip')!.hidden=v[at+'record']!=='slip';
     document.getElementById(at+'exception')!.hidden=v[at+'type']!=='other';
     document.getElementById(at+'share')!.hidden=v[at+'joint']!=='true';
@@ -100,7 +108,7 @@ export function updateSales(s:Employee,path:string) {
     document.getElementById('duplicates')!.replaceChildren(...duplicateCheck(s));
     document.getElementById('joint-sales')!.replaceChildren(...investments(s,'capitalGains'));
   }
-  document.getElementById('loss-check')!.hidden=s.draft.values['capitalGains.loss']!=='true';
+  document.getElementById('loss-check')!.hidden=!prefixes(s.draft).some(key=>soldAtLoss(s.draft,key));
 }
 
 export function saleReview(s:Employee,id:SaleStep) {

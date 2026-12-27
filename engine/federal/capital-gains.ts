@@ -22,6 +22,11 @@ function checked(value: bigint, field: string): Cents {
   return cents(Number(value));
 }
 
+// Schedule 3 Part 3 column 5, before any grouping or inclusion rate.
+export function dispositionGain(proceeds: Cents, adjustedCostBase: Cents, outlaysAndExpenses: Cents) {
+  return BigInt(proceeds) - BigInt(adjustedCostBase) - BigInt(outlaysAndExpenses);
+}
+
 const groups = [
   ['shares', '13199', '13200'],
   ['bonds', '15199', '15300'],
@@ -47,7 +52,7 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
     const sales = entries.flatMap((d, i) => {
       if (d.type !== type) return [];
       const path = `capitalGains.dispositions[${i}]`;
-      const gain = checked(BigInt(d.proceeds) - BigInt(d.adjustedCostBase) - BigInt(d.outlaysAndExpenses), path);
+      const gain = checked(dispositionGain(d.proceeds, d.adjustedCostBase, d.outlaysAndExpenses), path);
       return [{ ...d, path, gain }];
     });
     if (!sales.length) continue;
