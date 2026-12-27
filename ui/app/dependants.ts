@@ -97,7 +97,11 @@ export function childDisability(d:Draft,at:string) {
   const caregiver=v[key+'caregiverAmount']==='true';
   if (transfer) {
     fields.push(...amounts(key+'transfer.',child));
-    if (!d.selected.includes('childCare')) fields.push(careCost(at));
+    if (!d.selected.includes('childCare')) {
+      fields.push(careCost(at));
+      if (d.subjects[at+'careChecked']==='removed')
+        fields.push(ask(at+'careChecked','I checked the care still claimed for this child on all returns.'));
+    }
   } else fields.push(empty(key+'transfer'));
   if (transfer || caregiver) fields.push(conditions(key+'meetsConditions',child.meetsConditions,{
     'If you chose the caregiver':caregiver,'If you chose a disability':transfer,'For either':true,

@@ -28,7 +28,7 @@ export function slipControls(d: Draft, id: SlipId): Control[] {
 }
 
 const companions: Record<string, string[]> = {
-  jointInvestmentConditions: ['jointInvestmentConditions','t3Slips','t5Slips','t5013Slips','foreignIncome','capitalGains','dividendsWithoutSlip'],
+  jointInvestmentConditions: ['jointInvestmentConditions','t3Slips','t5Slips','t5013Slips','foreignIncome','capitalGains','dividendsWithoutSlip','otherInterest'],
   t3Conditions: ['t3Slips'], t5013Conditions: ['t5013Slips'],
   foreignIncomeConditions: ['foreignIncome', 't5Slips'], foreignTaxConditions: ['foreignIncome', 't5Slips', 't3Slips'],
   eligibleDependantConditions: ['dependentChildren'], otherDependantsConditions: ['otherDependants'],
@@ -58,6 +58,7 @@ export function formFor(draft: Draft, additional: Form = []): Control[] {
       : Object.keys(rrsp).map(key => ({ path: 'rrsp.' + key }));
     const supplied = new Map(additional.filter(c => c.path.split('.')[0] === id).map(c => [c.path, c]));
     for (const control of defined) {
+      if (supplied.size && id === 't5007Slips' && (control.path.endsWith('.box13') || control.path.endsWith('.latest'))) continue;
       if (supplied.size && !supplied.has(control.path)) result.push({ ...control, missing: true });
       else if (supplied.get(control.path)?.omitBlank) result.push({ ...control, omitBlank: true });
       else result.push(control);

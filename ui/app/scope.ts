@@ -17,8 +17,26 @@ export const titles: Record<string, string> = Object.assign({}, ...Object.values
 for (const [id, title] of Object.entries(names)) if (Object.hasOwn(titles, id)) titles[id] = title;
 export const topicText = (id: string) => titles[id] + (help[id] ? ' — ' + help[id] : '');
 export const statement = 'I read the whole list. Nothing else on it applied to me in 2025.';
-export const listSignature = (chosen: string[]) => JSON.stringify([statement, chosen,
-  Object.entries(categories).map(([category, items]) => [category, Object.keys(items).map(id => [id, topicText(id)])])]);
+function signature(chosen: string[], text: (id:string)=>string) {
+  return JSON.stringify([statement, chosen, Object.entries(categories).map(([category, items]) =>
+    [category, Object.keys(items).map(id => [id, text(id)])])]);
+}
+export const listSignature = (chosen: string[]) => signature(chosen,topicText);
+
+// Main 3f435709 already covered all six topics, including payments without
+// slips. Only accept its exact list, and only if none of these was chosen.
+const beforeEveryday: Record<string,string> = {
+  otherInterest:'Interest without a slip',
+  dividendsWithoutSlip:'Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust.',
+  jointInvestmentConditions:'Joint investments — Include any shared account, private company shares or property held for another person, and co-owners including trusts and estates.',
+  extraBenefits:'Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips.',
+  t5007Slips:'T5007 · Workers’ compensation and social assistance',
+  taxInstalments:'Tax instalments for 2025',
+};
+export function unchangedList(chosen:string[], list:string) {
+  return !chosen.some(id=>Object.hasOwn(beforeEveryday,id)) &&
+    list===signature(chosen,id=>beforeEveryday[id] ?? topicText(id));
+}
 
 // The review is evidence only. The browser always asks the live engine question.
 // An added or reworded question must be reviewed before this list can stand in for it.
@@ -45,7 +63,7 @@ export function resetLegacyChecks(draft: Draft) {
 const also: Record<string, string> = {
   minimumTaxExceptions: 'payrollGift', medicalExpensesForOthers: 'medicalExpenses',
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
-  sharedDividends: 't3Slips t5Slips', spousalPlanIncome: 'markedPlan',
+  sharedDividends: 't3Slips t5Slips otherInterest', spousalPlanIncome: 'markedPlan',
   partnerSocialAssistance: 'partner', partnerInvestments: 'partner', partnerReceipts: 'partner',
   partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+disabilitySupports partner+medicalExpenses partnerTransfers partner+canadaWorkersBenefit',
   childAmountExceptions: 'dependentChildren', partnerTransferChildren:'partnerTransfers',
@@ -106,7 +124,7 @@ function triggers(draft: Draft, chosen: readonly string[]) {
   if (slip('t3Slips', 'box21', 'foreignCapitalGains')) active.add('t3Gain');
   if (slip('t5Slips', 'box15', 'box16') || slip('t3Slips', 'box25', 'box34', 'foreignCapitalGains'))
     active.add('foreignBoxes');
-  if (slip('t5Slips', 'box10','box11','box12','box24','box25','box26') ||
+  if (has('dividendsWithoutSlip') || slip('t5Slips', 'box10','box11','box12','box24','box25','box26') ||
       slip('t3Slips', 'box23','box32','box39','box49','box50','box51')) active.add('dividendIncome');
   if (has('t4Slips')) {
     if (marked('box38', 'box39', 'box41', 'box86', 'box90', 'box91', 'box92')) active.add('optionBoxes');

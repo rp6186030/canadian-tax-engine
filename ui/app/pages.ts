@@ -3,6 +3,10 @@ import { rdspSlips, approvalHelp, careOptions, once, medicalHelp, needsMedical }
 import { DISABILITY_SUPPORTS_HELP, DISABILITY_SUPPORTS_URL } from '../../engine/input/sections/disabilitySupports';
 import { careTransfers, ownCare } from './employee';
 import { approval, noReturn, otherHelp } from './dependants';
+import { DIVIDENDS_WITHOUT_SLIP_QUESTION } from '../../engine/input/sections/dividends';
+import { INSTALMENTS_QUESTION } from '../../engine/input/sections/taxInstalments';
+import { INVESTMENT_EXPENSES_QUESTION } from '../../engine/input/sections/investmentExpenses';
+import { dollars } from './entries';
 import { foreignReview } from './foreignPage';
 import { isPension, noWork, rolloverBoxes } from './pensions';
 import { pensionReview } from './pensionPages';
@@ -39,7 +43,7 @@ export function welcome(saved: boolean, incompatible: boolean) {
       div('actions', incompatible ? btn('Clear my answers', 'clear', 'primary') :
         btn(saved ? 'Resume my answers →' : 'Get started →', 'start', 'primary'))), desk),
     div('intro', el('section', {}, h2('What works today?'),
-      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3, T4E, Canadian and foreign pensions, T4A awards, RRSP contributions, donations, medical expenses, tuition and student loan interest. Include a partner, dependent children, child care, other dependants, support payments and the Canada workers benefit. Check child and groceries benefits separately.'),
+      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3, T4E, T5007, Canadian interest and dividends without slips, investment expenses, tax instalments, Canadian and foreign pensions, T4A awards, RRSP contributions, donations, medical expenses, disability amounts and supports, RDSP repayments, tuition and student loan interest. Include a partner, dependent children, child care, other dependants, support payments and the Canada workers benefit. Check child and groceries benefits separately.'),
       details('What’s outside this estimate?', p('Shared claims, some slips and some special care arrangements are outside this estimate. BrightTax will stop if you need one.'))),
     el('section', {}, h2('What to have ready'), el('ul', {}, el('li', {}, 'Your 2025 slips, receipts, tuition certificates and latest notice of assessment'),
       el('li', {}, 'Your birth month and year'), el('li', {}, 'No SIN or account numbers needed')))),
@@ -125,17 +129,29 @@ export function picker(s: Employee, opened: boolean) {
   return [h1('Your slips'), p('Keep only the slips and situations you have. Untick anything that does not apply.', 'lead'),
     p('If you have nothing to enter, leave the list empty and confirm it after reading all the topics.'),
     coupled(s.draft) && p('This estimate leaves out pension splitting. If you or your partner are splitting a pension on Form T1032, select Pension splitting. BrightTax cannot estimate that return yet. A transfer of an unused pension credit is a separate choice.', 'notice'),
-    p('If your T5, T3 or T4E already covers an amount, select just the slip for it. This includes joint income, dividends, foreign amounts, capital gains and EI. Choose another topic for anything else that applies.'),
+    p('Enter a payment only once. Use the slip if you received one. For a joint investment, choose its slip or the income without a slip and enter only your share.'),
+    p('If your T5, T3, T5007 or T4E already covers an amount, select just the slip for it. This includes joint income, dividends, foreign amounts, capital gains and EI. Choose another topic for anything else that applies.'),
     p('Choose just the slip for amounts you entered on a T4A, T4A(OAS), T4A(P), T4RIF or T4RSP. This includes supplements, annuities, box 105 awards, box 131 income and payments from a former partner’s plan. Leave out a T4RSP or T4RIF with amounts only in box 35 or 37. Select other topics for anything else, including repayments.'),
     p('Enter foreign pension income, its treaty exemption and tax together under Foreign pensions. Choose Foreign income and tax for anything else that applies.'),
     ...selected, list, div('notice', confirm, el('small', { id: 'confirmHelp' }, opened ?
       'Check this only after reading every topic.' : 'Open More and read the whole list first.'))];
 }
 
-export function investments(s: Employee, id: SlipId) {
+function decision(path:string, prompt:string, value?:string) {
+  const control = fullQuestion(path,prompt,value);
+  control.append(el('label',{class:'choice'},el('input',{name:path,type:'radio',value:'unsure',checked:value==='unsure'}),'Unsure'));
+  return control;
+}
+export function check11(s: Employee, prefix: string) {
+  const v = s.draft.values, path = prefix+'box11NeedsReview';
+  return /[1-9]/.test(v[prefix+'box11'] ?? '') ? decision(path,spec('t5007Slips').prompt,v[path])
+    : tick(path,'I checked box 11. There were no payments in that box.',v[path]==='false');
+}
+export function investments(s: Employee, id: SlipId | 'otherInterest' | 'dividendsWithoutSlip') {
   const checks = followUps(s, id);
   if (!checks.length) return [];
   return [h2('Check your investments'), ...checks.map(c => {
+    if (!c.statements && c.path === 'jointInvestmentConditions') return decision(c.path,c.prompt!,s.draft.values[c.path]);
     if (!c.statements) {
       const [topic, index] = c.path.split('.');
       return question(c.path, steps[topic as SlipId].split(' ')[0] + ' ' + (Number(index)+1) + ' · ' + c.prompt, s.draft.values[c.path]);
@@ -146,7 +162,8 @@ export function investments(s: Employee, id: SlipId) {
 
 export function slips(s: Employee, id: SlipId) {
   const { common, more, stops, check, prompt, choices } = spec(id);
-  return [h1(steps[id]), ...(id === 't4Slips' ? [details('Questions and instructions',
+  return [h1(steps[id]), id === 't5007Slips' && p('Have your 2025 T5007 slips handy. Leave out box 12 and all names and addresses. Keep T4 code 77 on your T4.'),
+    ...(id === 't4Slips' ? [details('Questions and instructions',
     ...[T4_AMOUNTS_HELP, T4_OPTIONS_HELP].flatMap(text => text.split('\n').map(line => p(line))))] : []),
     ...s.slips[id].map((saved, i) => {
       const prefix = id + '.' + i + '.';
@@ -193,7 +210,7 @@ export function slips(s: Employee, id: SlipId) {
         div('grid', ...common.filter(k => k !== 'joint').map(box)),
         id === 't4Slips' && el('fieldset', {}, el('legend', {}, boxLabel('box28')), ...exemptions.map((key, j) =>
           tick(prefix + key, ['CPP/QPP', 'EI', 'PPIP'][j]!, value(key) === 'true'))),
-        group('More · boxes and codes', more),
+        !!more.length && group('More · boxes and codes', more),
         !!stops.length && group('Boxes BrightTax can’t use yet', stops),
         id === 't4Slips' && el('div', { id: prefix + 'medical', hidden: !value('box85') },
           question(prefix + 'claim85', askPremiums, value('claim85')),
@@ -201,7 +218,9 @@ export function slips(s: Employee, id: SlipId) {
             field(prefix+'portion85',portionPrompt,value('portion85')),
             p('Use the same 12 months in a row ending in 2025 as the rest of your medical claim.')),
           !s.chosen.includes('medicalExpenses') && btn('Add Medical expenses to Your slips', 'add-medical', 'outline')),
-        other, div('notice', hint, confirm), remove);
+        id === 't5007Slips' ? div('', el('p',{id:prefix+'replace',hidden:value('box13')!=='A'},'Remove the copy this amended slip replaces.'),
+          el('div',{id:prefix+'review'},check11(s,prefix))) : other,
+        div('notice', hint, confirm), remove);
     }), btn('+ Add slip', 'add', 'outline'),
     !!reportBox(id) && el('div', { id: 'amended', hidden: !amended(id,s.draft.values) },
       tick(id + '.latest', latest(id), s.draft.values[id + '.latest'] === latest(id))), el('div', { id: 'investment-checks' }, ...investments(s,id))];
@@ -231,6 +250,19 @@ function statements(s: Employee, c: Omit<ClaimField,'page'>) {
     benefit && !!answer && p((answer === 'skip' ? 'Skipped.' : 'Unsure.') + ' Tick a statement to review this answer again.', 'notice'));
 }
 
+function expenseRules() {
+  // Keep the engine's exclusions visible. Group the examples for each receipt.
+  const points = INVESTMENT_EXPENSES_QUESTION.split('\n- ').slice(1).map(line=>p(line));
+  return [...points.slice(0,2),details('Carrying charges',...points.slice(2,4)),
+    details('Interest on borrowed money',...points.slice(4,8)),details('Other expenses',...points.slice(8,10)),
+    h2('What to leave out'),...points.slice(10)];
+}
+
+export function expenseCheck(s:Employee) {
+  const path = 'investmentExpenses.meetsConditions';
+  const zero = claimFields(s.draft,'investmentExpenses').filter(c=>c.label).every(c => dollars(s.draft.values[c.path] ?? '') === '0.00');
+  return decision(path,zero ? 'Are you claiming no investment expenses?' : INVESTMENT_EXPENSES_QUESTION.split('\n')[0]!,s.draft.values[path]);
+}
 export function claimPage(s: Employee, id: Claim) {
   const d = s.draft;
   const v = d.values;
@@ -241,6 +273,14 @@ export function claimPage(s: Employee, id: Claim) {
     btn('Review benefit questions','resume-benefits','outline')];
   const nick = (key:string,label:string) => field('nickname.'+key,label+' nickname (optional)',d.displayNames[key],'text');
   const intro = {
+    otherInterest:[p('Have your statements and notices of assessment or reassessment handy.'),
+      p('Leave out registered plans, foreign income and anything already on a slip. Choose Foreign income and tax for foreign interest. Count each amount once. Enter 0.00 in a box if none.'),
+      p('For a tax refund, enter just the interest. Leave that interest and reinvested interest out of the last box.')],
+    dividendsWithoutSlip:[p('Have your dividend statements handy. Enter 0.00 for a type you did not receive.'),
+      p(DIVIDENDS_WITHOUT_SLIP_QUESTION), p('If you do not know the type, check with the payer. BrightTax cannot estimate uncertain dividends.')],
+    taxInstalments:[p('Use your CRA account, instalment reminder or payment summary and your own records.'),p(INSTALMENTS_QUESTION)],
+    investmentExpenses:[p('Have your 2025 investment fee receipts and loan records handy.'),
+      ...expenseRules()],
     partner:[p('Copy line 23600 from your partner’s 2025 return, even if you claim nothing for them. If you don’t know it, leave this page unfinished until you can check.'),
       nick('partner','Partner'),p('Only one of you can claim the partner amount. Check both returns before choosing.')],
     otherDependants:[p('List each person once. Include a parent or grandparent who lived with you even if healthy when checking eligibility.'),
@@ -310,6 +350,8 @@ export function claimPage(s: Employee, id: Claim) {
         field(path,c.label!,v[path],'decimal'),details('What to include',p(c.prompt!))];
     }
     if (path.endsWith('.careChecked')) {
+      if (id==='dependentChildren') return [p('You removed the child care deduction from this return. Check the total claimed for this child. Leave out care you no longer claim. Keep any care still claimed on another return.','notice'),
+        tick(path,c.prompt!,v[path]==='true')];
       const confirm=tick(path,c.prompt!,deduction?.deduction!==undefined && v[path]==='true');
       confirm.querySelector('input')!.disabled=deduction?.deduction===undefined;
       return [confirm];
@@ -349,6 +391,10 @@ export function claimPage(s: Employee, id: Claim) {
         'Canada Child Benefit with a non-resident partner · CTB9 (opens canada.ca)'))];
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
       c.prompt && c.prompt !== c.label && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
+    if (path === 'investmentExpenses.meetsConditions') return [el('div',{id:'expense-check'},expenseCheck(s))];
+    if (path.endsWith('.joint') && (id === 'otherInterest' || id === 'dividendsWithoutSlip'))
+      return [decision(path,c.prompt!,v[path]),el('div',{id:'share-help',hidden:v[path]!=='true'},p(JOINT_ENTRY_HELP[id]),
+        id==='otherInterest' && p(JOINT_INVESTMENT_QUESTION.split('\n- ')[1]!))];
     if (!c.choices && ['disabilitySupports','childCare','supportPayments','canadaWorkersBenefit'].includes(id))
       return [fullQuestion(path,c.prompt!,v[path])];
     return [question(path,c.prompt!,v[path],c.choices,c.labels ?? (path === claimant ? claimantOptions : path.endsWith('.claim') ? childClaims : undefined))];
@@ -391,7 +437,8 @@ export function claimPage(s: Employee, id: Claim) {
     if (c.more) return c === more[0] ? [group] : [];
     if (notice.includes(c)) return c === notice[0] ? [el('fieldset', {},el('legend',{},'Your 2024 notice of assessment'),...notice.flatMap(render))] : [];
     return render(c);
-  }),...(id==='otherDependants' ? [btn('Add another person','add-child','outline'),...(!d.selected.includes('medicalExpenses') && d.selected.includes('t4Slips') ? [btn('Add Medical expenses','add-medical','outline')] : [])] : []),...(rows ? [btn('Add another child','add-child','outline')] : [])];
+  }),...(id==='otherDependants' ? [btn('Add another person','add-child','outline'),...(!d.selected.includes('medicalExpenses') && d.selected.includes('t4Slips') ? [btn('Add Medical expenses','add-medical','outline')] : [])] : []),...(rows ? [btn('Add another child','add-child','outline')] : []),
+    ...(id === 'otherInterest' || id === 'dividendsWithoutSlip' ? [el('div',{id:'investment-checks'},...investments(s,id))] : [])];
 }
 
 export function contributions(s: Employee) {

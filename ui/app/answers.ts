@@ -67,6 +67,10 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
   if (key === 'taxYear' || Object.hasOwn(personal, key)) return 'about';
   if (key === 'pensionFromSpouseDeath')
     return deathOwner({selected}) ?? (selected.includes('pensionSplit') ? 'pensionSplit' : 't4aSlips');
+  if (key === 'jointInvestmentConditions' && selected.every(supported)) {
+    if (selected.includes('dividendsWithoutSlip')) return 'dividendsWithoutSlip';
+    if (selected.includes('otherInterest')) return 'otherInterest';
+  }
   if ((key === 'jointInvestmentConditions' || key === 'foreignIncomeConditions' || key === 'foreignTaxConditions' ||
       path.endsWith('.treatyExempt')) && selected.every(supported))
     return selected.includes('t3Slips') ? 't3Slips' : 't5Slips';
