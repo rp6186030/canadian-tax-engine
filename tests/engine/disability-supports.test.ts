@@ -278,7 +278,12 @@ test('employment and taxable awards count once. Other slip amounts stay out', ()
   expect(a.amount('21500')).toBe(100000);
   expect(a.amount('45200')).toBe(0);
   const t4aP = { box14: null, box15: '600.00', box16: '900.00', box18: null, box19: null, box20: '1500.00', box22: null };
-  blocked(school, { t4aP, t4Slips: [t4('100.00')] }, 'CPP_QPP_DISABILITY');
+  // T929 E (24) p. 2, checked 2026-12-26. “Your earned income is the total of the following amounts:”
+  // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf#page=2
+  // The list includes employment income and omits CPP disability and survivor pensions.
+  // Row 4 = $100 T4 + $10,000 tips. Zero in box 26 leaves CPP at zero for every month count.
+  expect(estimate(school, { t4aP, t4Slips: [t4('100.00')] }).row('4')).toBe(1010000);
+  blocked(school, { t4aP, t4Slips: [{ ...t4('5000.00'), box26: '5000.00', box16: '89.25' }] }, 'CPP_QPP_DISABILITY');
   expect(estimate(school, { t4aP, otherEmploymentIncome: null }).row('4')).toBe(0);
   // At the basic exemption there is no taxable award.
   expect(estimate(claim, { otherEmploymentIncome: null, t4aSlips: [{ box105: '500.00', hasOtherBoxes: false }] }).row('4')).toBe(0);

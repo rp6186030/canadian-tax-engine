@@ -20,6 +20,7 @@ import { typeValue, settleEdit, invalidateAnswers, dependencies } from '../depen
 import { fieldAt } from '../fields';
 import { listSignature, scopeValues } from '../scope';
 import { latest, confirmation, fieldsFor, isSlip, label, rrsp, signature, slips, spec } from '../slips';
+import { latestCopy, paperSignature, singleCopy } from '../pensions';
 import { fixture, reference } from './fixtures';
 
 test('all live slip and contribution shapes have reviewed fields, with only the documented companions outside the box list', () => {
@@ -793,8 +794,8 @@ test('T778 rechecks the comparison on a changed income, not withholding, labels 
   expect(employeeResult(s)?.status).toBe('estimate');
   expect(d.subjects['questions.childCareStudy']).toContain('74,000.00');
   const edit=(path:string,text:string)=>{
-    v[path]=text;
-    invalidateAnswers(s,path);
+    typeValue(s,path,text);
+    settleEdit(s);
     s.slips.t4Slips[0]=signature('t4Slips');
     for (const group of checks(s).flat()) answerNone(d,group.ids);
     s.checked=JSON.stringify(checks(s));
@@ -965,6 +966,62 @@ test('T778 checks CPP disability separately from the total CPP pension and Sched
     expect(!!d.ticks[cwb]).toBe(key!=='t4aSlips.0.box105');
   }
 });
+
+test('settling CPP disability months reopens only comparisons whose engine evidence changes', () => {
+  const s = typed('app-family/06-married-daycare-and-advances'), d = s.draft, v = d.values;
+  choose(s,'t4aP',true);
+  Object.assign(v,{'t4aP.box16':'1000','t4aP.box20':'1000','t4aP.box21':'6',
+    't4aP.marked':'false','t4aP.single':singleCopy('t4aP'),'t4aP.latest':latestCopy,
+    'questions.cppBenefits':'false'});
+  s.list = listSignature(s.chosen);
+  finish(withBlanks(s),'pick');
+  const copy = () => {
+    v['t4aP.reviewed'] = paperSignature('t4aP');
+    finish(withBlanks(s),'t4aP');
+  };
+  const care = 'childCare.meetsConditions', worker = 'canadaWorkersBenefit.meetsConditions';
+  const order = 'questions.childAmountExceptions', split = 'questions.otherPersonSplitIncome';
+  const careAnswers = ['childCare.exceptions','questions.childCareStudy'];
+  copy();
+  for (const group of checks(s).flat()) answerNone(d,group.ids.filter(id =>
+    ![...careAnswers,order,split].includes('questions.'+id)));
+  const confirmCare = () => {
+    for (const key of careAnswers) answerComparison(s,key,'false');
+    const statements = claimFields(d,'childCare').find(c=>c.path===care)!.statements!;
+    for (const sentence of statements) tick(d,care,sentence,true);
+    finish(withBlanks(s),'childCare');
+  };
+  confirmCare();
+  for (const key of [order,split]) answerComparison(s,key,'false');
+  const oldIncome = comparisons(s,true)?.incomes;
+  expect(oldIncome).toHaveLength(2);
+  const oldSplit = d.subjects[split];
+  expect(oldSplit).toContain('45300');
+  expect(v[order]).toBe('false');
+  expect(d.ticks[worker]).toBeDefined();
+
+  // The cap still covers all wages at seven months, with the same deduction.
+  typeValue(s,'t4aP.box21','5');
+  settleEdit(s);
+  copy();
+  expect(comparisons(s,true)?.incomes).toEqual(oldIncome);
+  expect(v[careAnswers[0]!]).toBe('false');
+  expect(comparisons(s)?.facts).toBeDefined();
+  expect(v[order]).toBe('false');
+
+  typeValue(s,'t4aP.box21','12');
+  expect(comparisons(s)).toBeUndefined();
+  settleEdit(s);
+  copy();
+  expect(comparisons(s,true)?.incomes?.[0]).not.toBe(oldIncome?.[0]);
+  for (const key of careAnswers) expect(v[key],key).toBeUndefined();
+  expect(d.ticks[worker]).toBeDefined();
+  confirmCare();
+  expect(comparisons(s)?.facts).toBeDefined();
+  expect(v[order]).toBeUndefined();
+  expect(v[split]).toBe('false');
+  expect(d.subjects[split]).toBe(oldSplit);
+}, 20_000);
 
 test('a pre-Review T778 answer belongs to the two incomes on screen, including after a reload',()=>{
   for (const file of [careFile,'child-care-study/03-couple-shared-full-time']) {
