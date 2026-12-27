@@ -706,12 +706,6 @@
     },
     {
       "form": "SK428",
-      "line": "58769",
-      "working": "Allowable medical expenses.",
-      "amount": "0.00"
-    },
-    {
-      "form": "SK428",
       "line": "58800",
       "working": "Add row 42 and the applicable medical amount.",
       "amount": "33900.98"
@@ -973,12 +967,6 @@
       "line": "106",
       "working": "Carry row 101.",
       "amount": "28161.98"
-    },
-    {
-      "form": "T1",
-      "line": "33200",
-      "working": "Allowable medical expenses.",
-      "amount": "0.00"
     },
     {
       "form": "T1",

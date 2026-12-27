@@ -58,6 +58,12 @@ deductions. That return verifies the $2,476.00 refundable benefit and
 $1,073.10 of advances on working inputs. The companion gets a $0.26
 CPP overpayment and a $1,403.16 refund.
 
+The first comparison confirmed all amounts but exposed two entries for
+unused medical claims in the supported companion. T1 row 112 (33200)
+and SK428 row 50 (58769) total medical claims, and the companion has none.
+Those rows were left blank. The same convention is used in the full
+return's paper working. [T1, page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf#page=6) · [SK428, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf#page=2)
+
 ## Sources
 
 Checked against the saved 2025 return and CRA instructions on
