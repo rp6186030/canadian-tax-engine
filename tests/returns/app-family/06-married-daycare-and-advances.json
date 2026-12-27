@@ -406,8 +406,8 @@
     {
       "form": "T2204",
       "line": "16",
-      "working": "Actual premiums on row 9 are the least of rows 7, 9 and 12.",
-      "amount": "391.56"
+      "working": "The least of rows 7, 9 and 12 is the $391.46 required premium on row 12.",
+      "amount": "391.46"
     },
     {
       "form": "T778",

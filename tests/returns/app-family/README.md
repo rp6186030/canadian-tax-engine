@@ -101,7 +101,9 @@ $32,114.80 on row 15. Applying the family reduction above $30,639.00
 to the $2,813.00 maximum gives $2,591.63 on line 45300. The same filer
 reports both RC210 box 10 amounts. Schedule 6 rows 44 and 45 add
 $442.63 and $291.36, and $733.99 carries to line 41500 because it
-is below the current-year benefit. [T778, pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6, pages 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf#page=2)
+is below the current-year benefit. The first comparison caught a transcription on T2204 row 16. The
+least of rows 7, 9 and 12 is $391.46, so row 16 was corrected from
+$391.56. Line 31200 and the settlement already used $391.46. [T778, pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6, pages 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf#page=2)
 
 **07.** The common-law relationship ended before 2025. The child lives
 with the filer full time and the filer receives support under a
