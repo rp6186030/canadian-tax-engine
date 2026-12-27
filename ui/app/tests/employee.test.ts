@@ -86,14 +86,14 @@ test('premiums need a decision on each T4 and a medical claim stops', () => {
     expect(pending(s)[0]?.box).toBe(field);
     expect(employeeResult(s)).toBeUndefined();
     s.draft.values[field] = 'true';
-    expect(issues(s, 't4Slips')[0]?.message).toContain('Medical claims');
+    expect(issues(s, 't4Slips')[0]?.message).toContain('Add Medical expenses');
     expect(employeeResult(s)).toBeUndefined();
     s.draft.values[field] = 'false';
     expect(employeeResult(s)?.status).toBe('estimate');
   }
   s.children = 'true';
   expect(issues(s, 'about')[0]?.message).toContain('Canada Child Benefit is separate');
-  choose(s, 'benefits', true);
+  choose(s, 'dependentChildren', true);
   expect(issues(s, 'pick')[0]?.message).toContain('Canada Child Benefit is separate');
 });
 

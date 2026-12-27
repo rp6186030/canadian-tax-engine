@@ -1,3 +1,4 @@
+import { claims, claimFields, isClaim, projectClaims } from './claims';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { RESIDENCY_REASON } from '../../engine/input/scope';
@@ -12,7 +13,7 @@ import { lastChecks, listSignature, residence, reviewed, scopeValues, titles } f
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
   t5Slips: 'T5 · Investment income', t3Slips: 'T3 · Trust income', t4eSlips: 'T4E · Employment insurance',
-  rrsp: 'RRSP contributions', scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
+  rrsp: 'RRSP contributions', ...claims, scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
 };
 export type Step = keyof typeof steps;
 export const order = (s: Employee) => (Object.keys(steps) as Step[]).filter(step => !supported(step) || s.chosen.includes(step));
@@ -49,14 +50,28 @@ export function validEmployee(raw: unknown): raw is Employee {
       return Array.isArray(rows) && rows.every(v => typeof v === 'string') && rows.length === (d.counts[id] ?? 0);
     }) && d.selected.join() === s.chosen.filter(supported).join() &&
     Object.keys(d.counts).every(isSlip) && !Object.keys(d.parts).length &&
-    [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k)) &&
-    Object.keys(d.values).every(k => about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!));
+    [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k) || claimTicks.includes(k)) &&
+    Object.keys(d.values).every(k => {
+      if (k === 'benefits.stable' || k === 'benefits.cgeb') return d.values[k] === 'unsure' || k === 'benefits.cgeb' && d.values[k] === 'skip';
+      if (k.startsWith('benefits.')) return ['benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren'].includes(k);
+      if (['medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
+      return about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!);
+    });
 }
 
 // Keep the original bytes for the lock comparison. The first edit writes v3.
 export function migrate(raw: unknown): Employee | undefined {
   if (validEmployee(raw)) return raw;
   if (!raw || typeof raw !== 'object') return;
+  // A v3 list could already contain a then-unsupported topic. Preserve
+  // its entries but require a fresh confirmation of the expanded route.
+  const prior = raw as Employee;
+  if (prior.version === 3 && Array.isArray(prior.chosen) && prior.chosen.some(isClaim) &&
+      validEmployee({ ...prior, chosen: prior.chosen.filter(id => !isClaim(id)) })) {
+    const next = { ...prior, draft: { ...prior.draft, selected: prior.chosen.filter(supported) },
+      list: '', checked: '', place: 'pick' as const };
+    if (validEmployee(next)) return next;
+  }
   const old = raw as Omit<Employee, 'version'|'slips'|'deduction'> & { version: number; slips: string[] };
   if (old.version !== 2 || !validDraft(old.draft) || !Array.isArray(old.slips) ||
       !old.slips.every(v => typeof v === 'string') || !Array.isArray(old.chosen) ||
@@ -75,10 +90,13 @@ export function migrate(raw: unknown): Employee | undefined {
   return next;
 }
 
+const claimTicks = ['medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb'];
 const shared = ['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'];
 export function resetInvestments(s: Employee) {
-  s.draft.ticks = {};
-  s.draft.subjects = {};
+  for (const path of shared) {
+    delete s.draft.ticks[path];
+    delete s.draft.subjects[path];
+  }
   for (const path of Object.keys(s.draft.values)) if (path.endsWith('.treatyExempt')) delete s.draft.values[path];
   const owner = s.chosen.includes('t3Slips') ? 't3Slips' : 't5Slips';
   delete s.draft.finished[owner];
@@ -92,6 +110,8 @@ export function choose(s: Employee, id: string, yes: boolean) {
   if (!supported(id)) return;
   s.draft.selected = s.chosen.filter(supported);
   delete s.draft.finished[id];
+  if (isClaim(id)) delete s.draft.values[id + '.confirm'];
+  if (id === 't4Slips' || isClaim(id)) resetClaim(s,id === 't4Slips' ? 'medicalExpenses' : id);
   if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
   if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);
 }
@@ -110,9 +130,19 @@ export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remov
     Object.assign(values, moved);
     rows.splice(remove, 1);
   } else while (rows.length < count) rows.push('');
+  if (id === 't4Slips') resetClaim(s,'medicalExpenses');
   s.draft.counts[id] = count;
   delete s.draft.finished[id];
   if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
+}
+
+export function resetClaim(s: Employee, id: string) {
+  if (!isClaim(id)) return;
+  delete s.draft.finished[id];
+  for (const path of claimTicks) if (path.startsWith(id + '.')) {
+    delete s.draft.ticks[path];
+    delete s.draft.subjects[path];
+  }
 }
 
 // A person's confirmations only supply blanks on this temporary copy.
@@ -125,7 +155,9 @@ export function withBlanks(s: Employee, values: Draft['values'] = { ...s.draft.v
     }
   });
   if (s.deduction === 'maximum') values['rrsp.amountToDeduct'] = '';
-  return { ...s.draft, values };
+  const draft = { ...s.draft, values, counts: { ...s.draft.counts } };
+  projectClaims(draft);
+  return draft;
 }
 
 export function followUps(s: Employee, step: Step) {
@@ -167,6 +199,23 @@ export function issues(s: Employee, step: Step): Problem[] {
     if (!s.deduction) add('deduction', 'Choose the maximum or enter how much you want to deduct.');
     else if (s.deduction === 'amount' && !v['rrsp.amountToDeduct'])
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
+  } else if (isClaim(step)) {
+    const problems = checkSlips(withBlanks(s), step);
+    for (const c of claimFields(s.draft, step)) {
+      if (c.derived) continue;
+      if (c.statements && !v[c.path]) {
+        const unseen = c.statements.findIndex(text => !Object.hasOwn(s.draft.ticks[c.path] ?? {}, text));
+        if (unseen >= 0) add(c.path + '-' + unseen, 'Review these statements before continuing.');
+        else if (problems.some(p => p.field === c.path)) add(c.path + '-0', 'Review these statements again.');
+        continue;
+      }
+      const issue = problems.find(p => p.field === c.path);
+      if (issue) errors.push(issue);
+      else if (c.label && !c.optional && !v[c.path]) add(c.path, 'Enter the amount, including 0.00 if none.');
+      else if (c.choices && !c.choices.includes(v[c.path] ?? '')) add(c.path, 'Choose one of these answers.');
+      else if (c.path === 'medicalExpenses.wageLossPlanIncome' && v[c.path] === 'true')
+        add(c.path, 'Wage-loss plan entries are not in the app yet. BrightTax cannot separate these payments from your T4 pay.');
+    }
   } else if (isSlip(step)) {
     const rows = s.slips[step];
     if (!rows.length) add('topic-' + step, 'Enter at least one slip.');

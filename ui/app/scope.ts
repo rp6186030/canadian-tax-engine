@@ -31,6 +31,7 @@ export function reviewed() {
 const foreign = 'foreignPropertyReporting';
 // Extend the preview's triggers without duplicating the question groups.
 const also: Record<string, string> = {
+  minimumTaxExceptions: 'payrollGift', medicalExpensesForOthers: 'medicalExpenses',
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
   sharedDividends: 't3Slips t5Slips',
 };

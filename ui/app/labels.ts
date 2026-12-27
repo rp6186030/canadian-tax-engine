@@ -52,7 +52,7 @@ export const yearPages: [string, Record<string,string>, string[]][] = [
       supportPayments: 'Pay or receive support?',
       donations: 'Give to charity?',
       movingExpenses: 'Move for work?',
-      benefits: 'Check child or groceries benefits?',
+      benefits: 'Check the groceries benefit?',
     },
     ['Family', 'Health', 'Home', 'School', 'Giving', 'Past years'],
   ],

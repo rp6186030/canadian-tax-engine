@@ -1,3 +1,4 @@
+import { claims, claimFields, claimSignature, isClaim } from '../claims';
 import { test, expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
@@ -52,6 +53,37 @@ function typed(file: string) {
     for (const [key,v] of Object.entries(input.rrsp)) if (v != null) d.values['rrsp.' + key] = String(v);
     s.deduction = Object.hasOwn(d.values,'rrsp.amountToDeduct') ? 'amount' : 'maximum';
   }
+  for (const id of Object.keys(claims)) if (isClaim(id) && input[id] != null) {
+    choose(s,id,true);
+    const data = input[id] as Record<string,unknown>;
+    if (id === 'studentLoanInterest') d.values[id] = String(input[id]);
+    else if (id === 'benefits') {
+      d.values['benefits.hasChildren'] = 'false';
+      for (const key of ['stable','cgeb']) {
+        const c = claimFields(d,id).find(c => c.path === 'benefits.' + key)!;
+        for (const text of c.statements!) tick(d,c.path,text,true);
+      }
+      if (data.under19Exception) d.values['benefits.under19Exception'] = String(data.under19Exception);
+      d.values['benefits.newcomerInfo'] = String(!!data.newcomerInfo);
+    } else {
+      if (id === 'tuition') {
+        d.values['tuition.claimTraining'] = String(data.trainingCreditClaimed !== '0.00');
+        d.values['tuition.transfer'] = String(data.transferredOut !== '0.00');
+      }
+      if (id === 'medicalExpenses') {
+        d.values['medicalExpenses.forOthers'] = 'false';
+        for (const [i, slip] of (input.t4Slips as Record<string,string>[]).entries()) if (slip.box85)
+          d.values['t4Slips.' + i + '.claim85'] = 'true';
+      }
+      for (const c of claimFields(d,id)) {
+        const value = data[c.path.split('.')[1]!];
+        if (c.derived || value == null || (c.optional && (value === '0.00' || value === 0))) continue;
+        if (c.statements) for (const text of c.statements) tick(d,c.path,text,!!value);
+        else d.values[c.path] = String(value);
+      }
+      if (id !== 'medicalExpenses') d.values[id + '.confirm'] = claimSignature(d,id);
+    }
+  }
   for (const id of ['t5Slips','t3Slips'] as const) for (const c of followUps(s,id))
     for (const text of c.statements ?? []) tick(d,c.path,text,true);
   s.list = listSignature(s.chosen);
@@ -61,14 +93,17 @@ function typed(file: string) {
   return s;
 }
 
-test.each(['app-slips/01-mixed','app-slips/02-t4e-only','app-slips/03-t5-t3-only',
+test.each(['donations/01-all-entries-complete','donations/18-zero','no-t4/04-interest-donations',
+  'medical/05-supplement-at-max','medical/07-reduced-and-donations','students/01-complete',
+  'students/09-transfer-at-cap','students/12-training-fees-limit','students/15-unused-first','no-t4/05-interest-tuition',
+  'app-slips/01-mixed','app-slips/02-t4e-only','app-slips/03-t5-t3-only',
   '12-rrsp-limit','14-rrsp-partial','no-t4/01-no-income','no-t4/02-interest-under-basic',
   'foreign-income/02-saskatchewan-credit','t3-slips/02-three-t3-and-t5',
   't3-slips/06-other-income-and-cost-base','ei-social-benefits/01-zero-rate','ei-social-benefits/02-maternity-parental'
 ])('%s reaches identical parsed inputs through the production pages', file => {
   const s = typed(file);
   const draft = calculationDraft(s);
-  expect(draft).toBeDefined();
+  expect(draft, JSON.stringify(s.chosen.map(id => isClaim(id) ? issues(s,id) : []))).toBeDefined();
   const parsed = toEntries(draft!);
   expect(parsed.kind).toBe('ready');
   if (parsed.kind !== 'ready') throw Error('Expected complete pages');

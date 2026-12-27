@@ -1,11 +1,13 @@
+import { claimSignature, confirmations, isClaim, premiums } from './claims';
+import { resetClaim } from './employee';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
-import { checks, choose, employeeResult, fresh, hasPremiums, issues, order, pending, resize, followUps, migrate, resetInvestments, withBlanks, steps, validEmployee, type Step } from './employee';
+import { checks, choose, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, resetInvestments, withBlanks, steps, validEmployee, type Step } from './employee';
 import { supported } from './forms';
 import { fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
 import { localCopy } from './storage';
-import { aboutYou, contributions, investments, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
+import { claimPage, aboutYou, contributions, investments, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
 import { btn, div, el, p } from './elements';
 import { nextSteps, resultPage } from './result';
 import type { ScreenResult } from './estimate';
@@ -57,7 +59,7 @@ app.before(status, writing);
 let saves = 0;
 async function save() {
   if (migrating) {
-    status.textContent = 'Your T4 entries are here. Review your list and slips again. Your first edit saves this version.';
+    status.textContent = 'Your entries are here. Review your list and slips again. Your first edit saves this version.';
     return;
   }
   if (!started || !saving || incompatible) { status.textContent = warning; return; }
@@ -121,6 +123,7 @@ function parts(step: Step) {
 }
 
 function draw(box = '') {
+  delete app.dataset.warned;
   const clear = div('screen clear', btn('Clear my answers', 'clear'));
   if (page === 'home') {
     app.replaceChildren(...welcome(started, incompatible), ...(!incompatible && started ? [clear] : []));
@@ -131,16 +134,22 @@ function draw(box = '') {
       ...route.map((step, i) => el('div', { class: 'step', 'aria-current': step === page ? 'step' : false },
         el('span', {}, String(i + 1)), div('', steps[step], supported(step) && el('small', { class: 'status' },
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
-    const body = isSlip(page) ? slips(s, page) : {
+    const body = isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
-      result: () => resultPage(result!, nameOf(s), hasPremiums(s), !s.chosen.length), next: nextSteps,
+      result: () => resultPage(result!, nameOf(s), !!premiums(s.draft,false).length, !s.chosen.length, s.draft.values['benefits.hasChildren'] === 'true'), next: nextSteps,
     }[page]();
     const next = page === 'review' ? pending(s).length ? 'Finish next item' : 'See estimate' :
       page === 'result' ? 'What to do next' : editing && part === parts(page)-1 ? 'Back to review' : 'Continue';
     const nav = div('bottom screen', btn('← Back', 'back'), supported(page) && btn('Skip for now', 'skip'),
       page === 'next' || (page === 'result' && result?.status !== 'estimate') ? btn('Review', 'review', 'outline') :
       !(page === 'about' && s.province !== 'Saskatchewan') && btn(next + ' →', 'next', 'primary'));
+    if (page === 'result') for (const step of s.draft.selected) if (supported(step)) {
+      for (const c of followUps(s,step)) c.statements?.forEach((text,i) => {
+        if (!s.draft.values[c.path] && s.draft.ticks[c.path]?.[text] === false)
+          body.push(div('notice', p('Statement left unticked · ' + text), btn('Check my answer', 'edit:' + step + ':' + c.path + '-' + i)));
+      });
+    }
     app.replaceChildren(div('layout', aside, el('form', { autocomplete: 'off', novalidate: true },
       div('mobile', 'Step ' + (index+1) + ' of ' + route.length + ' · ' + steps[page]), ...body, nav)), clear);
     if (page === 'pick') {
@@ -202,9 +211,13 @@ function advance() {
     return go('result');
   }
   // Only a deliberate Continue reviews the visible statements. Skip never does.
-  if (isSlip(page)) for (const c of followUps(s,page)) c.statements?.forEach((text,i) => {
-    const input = byName(c.path + '-' + i);
-    if (input) tick(s.draft, c.path, text, input.checked);
+  const unchecked: Problem[] = [];
+  if (supported(page)) for (const c of followUps(s,page)) c.statements?.forEach((text,i) => {
+    const field = c.path + '-' + i;
+    const input = byName(field);
+    if (!input || s.draft.values[c.path]) return;
+    tick(s.draft, c.path, text, input.checked);
+    if (!input.checked) unchecked.push({ field, message: 'You left this unticked. Continue again to answer No. ' + text });
   });
   const problems = issues(s, page);
   const visible = problems.filter(p => p.field === 'list' || byName(p.field));
@@ -212,6 +225,10 @@ function advance() {
     const search = app.querySelector<HTMLInputElement>('input[type=search]');
     if (search?.value) { search.value = ''; change(search); }
     return showErrors(visible);
+  }
+  if (unchecked.length && app.dataset.warned !== JSON.stringify(unchecked)) {
+    app.dataset.warned = JSON.stringify(unchecked);
+    return showErrors(unchecked);
   }
   if (part + 1 < parts(page)) return go(page, part + 1);
   if (problems.length) return edit(page, problems[0]!.field);
@@ -245,6 +262,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     document.getElementById('confirmHelp')!.textContent = query ? 'Clear your search to read the full list.' : 'Read every topic before confirming.';
     return;
   }
+  delete app.dataset.warned;
   if (name === 'full') return;
   migrating = false;
   if (name === 'save') {
@@ -254,7 +272,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   }
   const topic = name.split('-')[1] ?? '';
   if (!confirmed && input instanceof HTMLInputElement && supported(topic) && !checked &&
-      Object.keys(s.draft.values).some(k => k.startsWith(topic + '.'))) {
+      Object.keys(s.draft.values).some(k => k === topic || k.startsWith(topic + '.'))) {
     input.checked = true;
     return confirmRemoval(input, 'Leave out ' + steps[topic] + '? Your entries will be kept if you add them again.',
       () => { input.checked = false; change(input, true); });
@@ -290,13 +308,28 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       change(current);
       focusBox(byName(name) ? name : name.replace('suggest-', 'topic-'));
     }
-  } else if (isSlip(page) && name.includes('-')) {
+  } else if (isClaim(page) && confirmations.includes(name)) {
+    d.values[name] = checked ? claimSignature(d,page) : '';
+  } else if (supported(page) && name.includes('-')) {
     const [path,index] = name.split('-');
     const sentence = followUps(s,page).find(c => c.path === path)?.statements?.[Number(index)];
     if (sentence) tick(d,path!,sentence,checked);
   } else {
+    if (name === 'birthYear' || name === 'birthMonth') resetClaim(s,'benefits');
     if (name === 'birthYear') delete d.values['questions.minorT5Dividends'];
     d.values[name] = input.type === 'checkbox' ? String(checked) : value;
+    if (isClaim(page)) {
+      const confirm = page + '.confirm';
+      if (byName(confirm)) {
+        delete d.values[confirm];
+        byName(confirm)!.checked = false;
+      }
+      if (name === 'medicalExpenses.expenses') {
+        resetClaim(s,page);
+        app.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach(box => box.checked = false);
+      }
+    }
+    if (name.endsWith('.claim85') || name.endsWith('.box85')) resetClaim(s,'medicalExpenses');
     if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
       if (page === 't5Slips' || page === 't3Slips') resetInvestments(s);
       const index = Number(name.split('.')[1]);
@@ -317,13 +350,32 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     s.checked = '';
     delete d.finished.scope;
   }
-  if (name === 'province') draw(name);
+  if (name === 'benefits.hasChildren' || name.startsWith('benefits.stable-')) {
+    delete d.ticks['benefits.cgeb'];
+    delete d.subjects['benefits.cgeb'];
+    delete d.values['benefits.cgeb'];
+  }
+  if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
+      name === 'benefits.hasChildren' || (page === 'benefits' && name.includes('-'))) draw(name);
   save();
 }
 
 async function handle(action: string) {
   const [op, arg = '', box = ''] = action.split(':');
   switch (op) {
+    case 'answer':
+      result = undefined;
+      migrating = false;
+      delete s.draft.finished.benefits;
+      delete s.draft.ticks[arg];
+      delete s.draft.subjects[arg];
+      s.draft.values[arg] = box;
+      save();
+      return draw(arg);
+    case 'add-medical':
+      choose(s,'medicalExpenses',true);
+      result = undefined;
+      return go('pick');
     case '0': return go('home');
     case 'start': started = true; return go(s.place, s.part);
     case 'next': return advance();

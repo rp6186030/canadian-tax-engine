@@ -74,6 +74,7 @@ async function run(file, width, stop = false) {
   const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only';
   const { field, radio, go, next, type, fit, select, activate } = controls(page, keyboard);
   const { input, lines, compare } = read(file);
+  const claims = ['donations','medicalExpenses','tuition','studentLoanInterest','benefits'].filter(k => input[k] != null);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
     await fit();
@@ -90,6 +91,7 @@ async function run(file, width, stop = false) {
     for (const id of topics) await activate(field('year-' + id));
     await fit();
     await next();
+    for (const id of claims) await activate(field('year-' + id));
     if (input.rrsp) await activate(field('year-rrsp'));
     await fit();
     await next();
@@ -137,7 +139,7 @@ async function run(file, width, stop = false) {
         if (i) await go('add');
         const at = id + '.' + i + '.';
         if (id === 't5Slips' || id === 't3Slips') await radio(at + 'joint', slip.joint ?? (slip[id === 't3Slips' ? 'box18':'box23'] === '2'));
-        if (id !== 't4Slips') {
+        if (id !== 't4Slips' || slip.box46 || slip.box85) {
           const groups = await page.locator('section > details:first-of-type > summary').all();
           if (!await groups[i].evaluate(n => n.parentNode.open)) await activate(groups[i]);
         }
@@ -149,6 +151,7 @@ async function run(file, width, stop = false) {
           else if (await field(at+key).evaluate(el => el?.tagName) === 'SELECT') await select(at+key, stop && key === 'box10' ? 'QC' : value);
           else await type(at + key, value);
         }
+        if (slip.box85) await radio(at + 'claim85', !!input.medicalExpenses);
         await radio(at + (id === 't4eSlips' ? 'hasStoppingBoxes' : 'hasOtherBoxesOrCodes'));
         await activate(field('slip-' + i));
       }
@@ -165,6 +168,39 @@ async function run(file, width, stop = false) {
       const chosen = input.rrsp.amountToDeduct != null;
       await activate(page.locator('[name=deduction][value=' + (chosen ? 'amount':'maximum') + ']'));
       for (const [key,value] of Object.entries(input.rrsp)) if (value != null) await type('rrsp.' + key, value);
+      await fit();
+      await next();
+    }
+    for (const id of claims) {
+      const data = input[id];
+      if (id === 'studentLoanInterest') await type(id,data);
+      else if (id === 'benefits') {
+        for (const prefix of ['stable','cgeb']) {
+          const boxes = await page.locator('[name^="benefits.' + prefix + '-"]').all();
+          assert.ok(boxes.length > 1);
+          for (const box of boxes) await activate(box);
+          if (prefix === 'stable') await radio('benefits.hasChildren');
+        }
+        if (data.under19Exception) await select('benefits.under19Exception',data.under19Exception);
+        await radio('benefits.newcomerInfo',data.newcomerInfo);
+      } else if (id === 'medicalExpenses') {
+        await radio('medicalExpenses.forOthers');
+        await type('medicalExpenses.expenses',data.expenses);
+        for (const key of ['attendantOrFacilityCare','wageLossPlanIncome']) await radio(id + '.' + key,data[key]);
+        for (const box of await page.locator('fieldset input[type=checkbox]').all()) await activate(box);
+      } else {
+        if (id === 'tuition') {
+          await radio('tuition.claimTraining',data.trainingCreditClaimed !== '0.00');
+          await radio('tuition.transfer',data.transferredOut !== '0.00');
+          await radio('tuition.disabilityOrImpairment',data.disabilityOrImpairment);
+        }
+        await activate(page.locator('form > details:last-of-type > summary'));
+        for (const [key,value] of Object.entries(data)) {
+          if (typeof value === 'boolean' || value === '0.00' && !['unusedFederal','unusedSaskatchewan','trainingCreditLimit'].includes(key)) continue;
+          await type(id + '.' + key,value);
+        }
+        await activate(field(id + '.confirm'));
+      }
       await fit();
       await next();
     }
@@ -206,7 +242,7 @@ async function run(file, width, stop = false) {
     assert.match(await page.locator('main').innerText(), /the former GST\/HST credit/);
     const summaries = await page.locator('.workings .form > summary').evaluateAll(nodes => nodes.map(n => n.textContent));
     assert.ok(summaries.every(text => text.includes(' · ')), summaries.join(', '));
-    if (input.t4Slips?.length) assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
+    if (input.t4Slips?.length && lines.some(l => l.form === 'S8')) assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
     const actual = await page.locator('.workings [data-line]').evaluateAll(rows => rows.map(row =>
       [row.dataset.form, row.dataset.part, row.dataset.line, row.querySelector('strong').textContent.replace(/[$,]/g, '')]));
     // Same convention as tests/returns/engine.test.ts. The handwritten
@@ -382,15 +418,15 @@ async function corrections() {
     assert.match(await page.locator('#list').innerText(), /Tips and occasional pay missing from your T4/);
     assert.match(await page.locator('#list').innerText(), /T3 box 38 or T5013 box 209/);
     const search = page.locator('input[type=search]');
-    await search.fill('medical');
-    await field('topic-medicalExpenses').click();
+    await search.fill('moving');
+    await field('topic-movingExpenses').click();
     assert.ok(await field('listReviewed').isDisabled());
     await search.fill('');
     assert.equal(await search.inputValue(), '');
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await field('listReviewed').click();
-    await invalid('topic-medicalExpenses');
-    await field('topic-medicalExpenses').click();
+    await invalid('topic-movingExpenses');
+    await field('topic-movingExpenses').click();
     assert.ok(!await field('listReviewed').isChecked());
     await field('listReviewed').click();
     await next();
@@ -456,6 +492,10 @@ async function corrections() {
 
 try {
   const cases = [
+    ['donations/01-all-entries-complete',390], ['no-t4/04-interest-donations',768],
+    ['medical/05-supplement-at-max',1280], ['medical/07-reduced-and-donations',390],
+    ['students/01-complete',390], ['students/09-transfer-at-cap',768], ['students/12-training-fees-limit',1280],
+    ['students/15-unused-first',768], ['no-t4/05-interest-tuition',390],
     ['01-no-tax', 390], ['04-middle', 768], ['07-multiple-overpaid', 1280],
     ['08-cpp-short', 768], ['10-ei-under-2000', 1280], ['11-ei-one-dollar', 390],
     ['03-federal-boundary', 390, true],

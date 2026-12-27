@@ -1,3 +1,4 @@
+import { confirmations, decisions, isClaim, premiums, type Claim } from './claims';
 import type { Section } from '../../engine/input/section';
 import type { SlipId } from './slips';
 import { applicable } from './forms';
@@ -141,9 +142,20 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     }
     if (path.endsWith('.claim85')) {
       active.add(path);
+      if (draft.values[path] === 'true' && draft.selected.includes('medicalExpenses')) continue;
       if (draft.values[path] !== 'false') fail(path, draft.values[path] === 'true'
-        ? 'Medical claims are not in the app yet. BrightTax cannot give an estimate with this claim.'
+        ? 'Add Medical expenses to Your slips to include these premiums.'
         : 'Choose whether to claim the premiums in box 85.');
+      continue;
+    }
+    if (decisions.includes(path) || confirmations.includes(path)) {
+      active.add(path);
+      const answer = draft.values[path];
+      if (confirmations.includes(path)) {
+        if (answer !== 'true') fail(path, 'Check this page and confirm which boxes do not apply.');
+      } else if (answer !== 'true' && answer !== 'false') fail(path, 'Answer yes or no.');
+      else if (path === 'medicalExpenses.forOthers' && answer === 'true')
+        fail(path, 'Medical expenses for another dependant go on line 33199. BrightTax cannot include them yet.');
       continue;
     }
     if (path === 'rentalIncome.cca.includesHome') {
@@ -241,6 +253,13 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       entries[key] = SECTIONS[id].none;
     }
   }
+  if (draft.selected.includes('medicalExpenses') && entries.medicalExpenses) {
+    const total = (entries.medicalExpenses as { expenses?: string }).expenses;
+    const claimed = premiums(draft, true).map(({ amount }) => dollars(amount));
+    if (total && claimed.every(x => x !== undefined) &&
+        claimed.reduce((sum, amount) => sum + BigInt(parseDollars(amount!)), 0n) > BigInt(parseDollars(total)))
+      fail('medicalExpenses.expenses', 'This total is less than the T4 box 85 premiums you chose to claim. Include them once or change your choice on the T4.');
+  }
   const leftOut = [...new Set([...Object.keys(draft.values), ...Object.keys(draft.ticks)])]
     .filter(path => !active.has(path));
   return { entries, problems, leftOut, acquisition, includesHome };
@@ -248,13 +267,13 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 
 // Read one page while other pages may be incomplete. No calculation or
 // temporary scope answers are needed to find a mistake on a T4.
-export function checkSlips(draft: Draft, id: SlipId | 'rrsp' = 't4Slips'): Problem[] {
+export function checkSlips(draft: Draft, id: SlipId | 'rrsp' | Claim = 't4Slips'): Problem[] {
   const { entries, problems } = collect(draft, []);
-  const issues = problems.filter(p => p.field.startsWith(id + '.') && !p.field.endsWith('.treatyExempt'));
+  const issues = problems.filter(p => (p.field === id || p.field.startsWith(id + '.')) && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();
   const section = SECTIONS[id] as Section<unknown>;
   const parsed = section.read(reader, entries[id], id, false);
-  const stops = id !== 't4Slips' && parsed !== undefined && !reader.problems.length
+  const stops = id !== 't4Slips' && !isClaim(id) && parsed !== undefined && !reader.problems.length
     ? section.reasons(parsed, id, { taxYear: 2025, birthYear: Number(draft.values.birthYear), birthMonth: Number(draft.values.birthMonth) })
     : [];
   for (const problem of [...reader.problems, ...stops]) {
