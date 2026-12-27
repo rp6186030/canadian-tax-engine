@@ -87,7 +87,7 @@ const expected: Record<string,string[]> = {
   rentalExceptions:['rentalIncome.grossRents'],
   capitalGains:['t3Slips.0.box21','t5Slips.0.box18'],
   capitalGainsSplitIncome:['birthYear','t3Slips.0.foreignCapitalGains','t5Slips.0.box18'],
-  supportReceived:['supportPayments.received.total'],
+  supportReceived:['supportPayments.received.total','supportPayments.direction'],
   rrspWithdrawals:['t4rspSlips.0.box22','t4rspSlips.0.box16'],
   scholarships:['tuition.monthsFullTime','tuition.disabilityOrImpairment','t4aSlips.0.box105'],
   otherIncome:['t4Slips.0.box66','t3Slips.0.box26'],
@@ -100,10 +100,10 @@ const expected: Record<string,string[]> = {
   fhsaActivity:['fhsa.selected'],
   pensionContributionsNotInBox20:['t4Slips.0.box20'],
   childCareOvernight:['childCare.expenses'],
-  childCareDisability:['childCare.childrenWithDisability'],
+  childCareDisability:['childCare.childrenWithDisability','dependentChildren.1.careGroup'],
   childCareAbroad:['residentOfSaskatchewanAllYear'],
-  childCareStudy:['partner.netIncome','t4Slips.1.box14','t5Slips.1.box30','childCare.study.fullTimeWeeks'],
-  supportPaid:['supportPayments.paid.total'],
+  childCareStudy:['comparison.T778','t5007Slips.0.box10','t5007Slips.1.box11','investmentExpenses.carryingCharges','otherInterest.noSlip','dividendsWithoutSlip.eligible','t4aP.box20','t4aOas.box21','t4aSlips.0.box016','t4rifSlips.1.box16','t4rspSlips.0.box28','foreignPensions.0.amount','partner.netIncome','t4Slips.1.box14','t5Slips.1.box30','childCare.otherPerson.netIncome','childCare.sameIncome','childCare.otherPerson.situation.weeks','supportPayments.received.total','supportPayments.paid.childSupport'],
+  supportPaid:['supportPayments.paid.total','supportPayments.direction'],
   explorationExpenses:[],
   employmentExpenses:['t4Slips.0.box77'],
   securityOptions:['t4Slips.0.box86','t4Slips.0.box39'],
@@ -111,8 +111,8 @@ const expected: Record<string,string[]> = {
   capitalGainsDeduction:['t3Slips.0.box21'],
   otherDeductions:['rdspRepayment.amount'],
   cwbPartnerDied:['statusChangedIn2025'],
-  cwbPartnerExemptIncome:['canadaWorkersBenefit.partner.isEligibleSpouse'],
-  cwbBox10Choice:['canadaWorkersBenefit.partner.advancedBasic','canadaWorkersBenefit.claimBasic'],
+  cwbPartnerExemptIncome:['canadaWorkersBenefit.partner.isEligibleSpouse','canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.includeExemptIncome'],
+  cwbBox10Choice:['canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.partner.advancedBasic','canadaWorkersBenefit.claimBasic'],
   disabilityAmount:['hasDependants'],
   tuitionTransferredToYou:['otherDependants.count'],
   medicalExpensesForOthers:['medicalExpenses.expenses','medicalExpenses.forOthers'],
@@ -155,8 +155,8 @@ const expected: Record<string,string[]> = {
   partnerInvestments:['t5Slips.1.box30','t5Slips.0.box13'],
   partnerReceipts:['t4Slips.0.box46','donations.charities'],
   childInfirmity:['dependentChildren.0.claim','dependentChildren.0.disabilityClaim'],
-  childSupportPayable:['dependentChildren.0.claim'],
-  sharedCustodyDisagreement:['dependentChildren.claimant'],
+  childSupportPayable:['dependentChildren.0.claim','supportPayments.paid.childSupport','supportPayments.direction'],
+  sharedCustodyDisagreement:['dependentChildren.claimant','canadaWorkersBenefit.hasEligibleDependant','canadaWorkersBenefit.claimBasic'],
   childAmountExceptions:['comparison.26000','dependentChildren.1.included','dependentChildren.markedRemoved','dependentChildren.1.claim'],
 };
 
@@ -403,4 +403,28 @@ test('a saved edit is compared with its initial amount before the next estimate'
   expect(resumed.draft.values[key]).toBe('1514.21');
   expect(resumed.draft.values[plan]).toBeUndefined();
   expect(resumed.draft.values.pensionFromSpouseDeath).toBeUndefined();
+});
+
+test('Schedule 6 reopens for a completed change across age 19, not partial years or an RC210 correction',()=>{
+  const s=fresh(), d=s.draft;
+  const conditions='canadaWorkersBenefit.meetsConditions';
+  d.values.birthYear='2005';
+  d.values['canadaWorkersBenefit.advancedBasic']='340';
+  d.ticks[conditions]={statement:true};
+  d.finished.canadaWorkersBenefit='done';
+  const edit=(year:string)=>{
+    const before=beforeEdit(s);
+    d.values.birthYear=year;
+    invalidateAnswers(s,'birthYear',false,before);
+  };
+  for (const year of ['','2','20','200','2006','2','20','200']) edit(year);
+  expect(d.ticks[conditions]).toBeDefined();
+  expect(d.finished.canadaWorkersBenefit).toBeDefined();
+  edit('2007');
+  expect(d.ticks[conditions]).toBeUndefined();
+  expect(d.finished.canadaWorkersBenefit).toBeUndefined();
+  expect(d.values['canadaWorkersBenefit.advancedBasic']).toBe('340');
+  d.ticks[conditions]={statement:true};
+  invalidateAnswers(s,'canadaWorkersBenefit.advancedBasic');
+  expect(d.ticks[conditions]).toBeDefined();
 });

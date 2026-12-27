@@ -159,9 +159,11 @@ const byName = (match: string) => typed(returns.find(f => f.startsWith(match))!)
 
 test('a previously blocked saved list gains empty slips and must be checked again', () => {
   const s = fresh();
-  s.chosen = ['t4aSlips','t4aP','t4rifSlips'];
+  delete s.nextChild;
+  s.chosen = ['t4aSlips','t4aP','t4rifSlips','supportPayments'];
   s.list = listSignature(s.chosen);
   const next = migrate(s)!;
+  expect(next.nextChild).toBe(0);
   expect(next.list).toBe('');
   expect(next.draft.selected).toEqual(s.chosen);
   expect(next.draft.counts).toEqual({t4aSlips:1,t4rifSlips:1});

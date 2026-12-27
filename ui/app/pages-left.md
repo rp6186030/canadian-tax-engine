@@ -6,7 +6,6 @@ Remove a batch when it lands on main. Every topic without an entry page keeps it
 
 - P1 (pension builder) — `t4aOas`, `t4aP`, `cppElection`, `t4rifSlips`, `pensionFromSpouseDeath`, `t4aSlips`, `scholarships`, `t4rspSlips`
 - P2 (pension builder) — `foreignPensions`
-- C2 (family builder) — `childCare`, `canadaWorkersBenefit`, `supportPayments`
 - C3 (family builder) — `otherDependants`, `otherDependantsConditions`
 - Pension splitting (family builder) — `pensionSplit`
 
@@ -15,10 +14,10 @@ Remove a batch when it lands on main. Every topic without an entry page keeps it
 | Batch | Sections | Owner |
 | --- | --- | --- |
 | D1 | `t5007Slips`, `otherInterest`, `dividendsWithoutSlip`, `investmentExpenses`, `taxInstalments` | Pension builder |
-| D2 | `capitalGains`, `netCapitalLosses` | Unassigned |
-| D5 | `disabilityAmount`, `disabilitySupports`, `rdspRepayment` | Unassigned |
-| D7 | `selfEmployment` | Unassigned |
-| D8 | `rentalIncome` | Unassigned |
+| D2 | `capitalGains`, `netCapitalLosses` | Pension builder |
+| D5 | `disabilityAmount`, `disabilitySupports`, `rdspRepayment` | Family builder |
+| D7 | `selfEmployment` | Pension builder |
+| D8 | `rentalIncome` | Pension builder |
 | D4 | `otherEmploymentIncome`, `wageLossReplacement`, `otherDues`, `employeeGstRebate` | Unassigned |
 | D6 | `fhsa`, `homeBuyers`, `rrspRepayments` | Unassigned |
 | D9 | `employmentExpenses` | Unassigned |

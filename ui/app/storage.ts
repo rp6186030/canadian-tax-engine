@@ -49,6 +49,7 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
     previous = latest = null;
     backup(null);
     onRemoval?.(reason);
+    return reason;
   }
   function load() {
     previous = undefined;

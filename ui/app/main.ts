@@ -117,6 +117,8 @@ async function save() {
     writing.textContent = 'Saving… Keep this file open.';
   }
   const saved = await store.save(s);
+  // A queued writer can see the old revision just after the lock changes hands.
+  setTimeout(store.checkRemoval,100);
   if (!--saves) {
     app.setAttribute('aria-busy', 'false');
     writing.textContent = '';
@@ -292,10 +294,16 @@ function advance(acceptUnchecked = false) {
     prompt.querySelector('button')!.focus();
     return;
   }
+  if (page==='scope' && s.chosen.includes('childCare') && part===parts(page)-2 &&
+      (!editing || pending(s).some(item=>item.step==='childCare'))) return go('childCare');
   if (part + 1 < parts(page)) return go(page, part + 1);
   if (problems.length) return edit(page, problems[0]!.field);
   if (page === 'scope') s.checked = JSON.stringify(checks(s));
   finish(withBlanks(s), page);
+  if (!editing && s.chosen.includes('childCare')) {
+    if (page==='childCare') return go('scope',parts('scope')-1);
+    if (page==='scope') return go('review');
+  }
   go(editing ? 'review' : order(s)[order(s).indexOf(page) + 1]!);
 }
 
@@ -316,6 +324,7 @@ function clearWarning() {
 }
 
 async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) {
+  if (store.checkRemoval() === 'clear') return;
   clearWarning();
   const { name, value } = input;
   const checked = input instanceof HTMLInputElement && input.checked;
@@ -431,7 +440,10 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   if (name === 'children' || name === 'maritalStatus') syncFamily(s);
   if (name === 'benefits.hasChildren' && value === 'true') startJulyList(d);
   reflect(cleared);
-  if ((page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
+  if (page === 'canadaWorkersBenefit' && name.endsWith('.advancedBasic') ||
+      page === 'supportPayments' && input.type === 'text' ||
+      page === 'childCare' && (input.type==='text' || input instanceof HTMLSelectElement) ||
+      (page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
     // Keep the live input so month and claim names can be typed with the keyboard.
     const current = input.closest('form > *')!;
     const open = [...app.querySelectorAll('form details')].map(node=>node.hasAttribute('open'));
@@ -444,7 +456,9 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     }
   } else if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||
-      name.startsWith('partnerTransfers.use.') ||
+      name.startsWith('partnerTransfers.use.') || name === 'supportPayments.direction' ||
+      ['childCare.hasOther','childCare.sameIncome','childCare.exceptions','questions.childCareStudy',
+        'canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement','canadaWorkersBenefit.partner.isEligibleSpouse'].includes(name) ||
       (page === 'benefits' && (name.includes('-') || input.type === 'radio'))) draw(name);
   save();
 }
@@ -540,6 +554,11 @@ async function handle(action: string) {
     }
     case 'back': {
       if (page === 'home') return;
+      if (!editing && s.chosen.includes('childCare')) {
+        if (page==='scope' && part===parts('scope')-1) return go('childCare');
+        if (page==='childCare') return go('scope',parts('scope')-2);
+        if (page==='review') return go('scope',parts('scope')-1);
+      }
       if (part) return go(page, part - 1);
       if (editing) return go('review');
       const prev = order(s)[order(s).indexOf(page)-1];

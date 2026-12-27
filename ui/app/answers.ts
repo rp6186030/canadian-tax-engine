@@ -1,3 +1,4 @@
+import { inlineTopic } from './working-family';
 import { premiums } from './claims';
 import { SPOUSE_DEATH_QUESTION } from '../../engine/input/sections/pensions';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
@@ -56,6 +57,9 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
   const key = path.split('.')[0]!;
   if (key === 'questions') for (const id of selected)
     if ((id === 't4aOas' || id === 't4aP') && path === 'questions.' + exceptions[id]) return id;
+  const topic = inlineTopic(path);
+  if (topic && selected.includes(topic)) return topic;
+  if (path.endsWith('.careGroup')) return 'childCare';
   if (key === 'questions') return path === 'questions.livedOutsideSaskatchewanAtEndOf2024' ? 'about' : 'scope';
   if (key === 'taxYear' || Object.hasOwn(personal, key)) return 'about';
   if (key === 'pensionFromSpouseDeath')
@@ -75,7 +79,7 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
 
 export function baseControls(draft: Draft, form: Form = []) {
   const active = new Set<string>(pages(draft));
-  return [...core, ...formFor(draft, form)].map(control => ({
+  return [...core, ...formFor(draft, form).filter(c=>!inlineTopic(c.path))].map(control => ({
     ...control, ...(control.path === 'pensionFromSpouseDeath' && { prompt: SPOUSE_DEATH_QUESTION }), page: control.page ?? pageFor(control.path, draft.selected),
   })).filter(c => active.has(c.page));
 }
