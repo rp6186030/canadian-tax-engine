@@ -479,6 +479,15 @@ export const fields: Group = {
   ...sections, ...personal, questions: boxes('boolean', Object.keys(QUESTIONS).join(' ')),
 };
 
+// Cross-slip entries. These are engine paths only until the app collects both partners' slips.
+const assistanceFields: Group = {
+  socialAssistance: {
+    own: repeat(boxes('money', 'together exempt')),
+    partner: repeat(boxes('money', 'box11 together exempt')),
+    partnerComparison: 'money', detailsConfirmed: 'boolean', finalAmountsConfirmed: 'boolean',
+  },
+};
+
 export function fieldAt(path: string): Field | undefined {
   if (path === 'supportPayments.direction' || /^dependentChildren\.\d+\.careGroup$/.test(path)) return 'string';
   if (path === 'partnerTransfers.childCount') return 'number';
@@ -491,7 +500,7 @@ export function fieldAt(path: string): Field | undefined {
   if (/^t3Slips\.(0|[1-9]\d{0,3})\.box16$/.test(path) || /^(t3|t5)Slips\.latest$/.test(path)) return 'string';
   if (/^t4Slips\.(0|[1-9]\d{0,3})\.claim85$/.test(path)) return 'boolean';
   if (path === 'rentalIncome.cca.includesHome' || path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') return 'boolean';
-  let field: Field = fields;
+  let field: Field = path.split('.')[0] === 'socialAssistance' ? assistanceFields : fields;
   for (const key of path.split('.')) {
     if (typeof field === 'string') return;
     if ('repeat' in field) {

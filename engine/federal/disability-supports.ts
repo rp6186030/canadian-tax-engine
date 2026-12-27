@@ -1,10 +1,10 @@
 // T929 E (24), both pages. CRA's 2025 edition checked 2026-12-25.
 import { hasBusinessNet, type PensionableNet } from './employment';
 import type { addedLinesFor, AddedLine } from '../added-lines';
-import { createDraft, type LineCalculation } from '../draft';
+import { createDraft, type Draft, type LineCalculation } from '../draft';
 import { feedsOf } from '../input/sections';
 import type { SupportedTaxInput } from '../input/types';
-import { add, cents, floorAtZero, minCents, subtract, ZERO } from '../money';
+import { add, cents, type Cents, floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFiles } from '../rate-file';
 import { lineKey } from '../result';
 import { UnsupportedError } from '../unsupported-error';
@@ -24,12 +24,12 @@ const payments: LineCalculation = draft => ['14400', '14500', '14600'].some(line
 
 // Page 2 defines row 5 as line 23600 without 21500. Both child care and benefit
 // repayments can change. Nothing in the temporary draft reaches the real return.
-function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor: typeof addedLinesFor) {
+function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor: typeof addedLinesFor, assigned14500?: Cents) {
   const input = { ...original, disabilitySupports: null };
   // Row 5 stops at line 23600. A Step 4 deduction cannot change it, so its checks must not refuse
   // the return here. Line 25000 only has to be present when 14700 is. The real return runs them all.
   const added = Object.fromEntries(Object.entries(linesFor(input, files)).filter(([line]) => !STEP_4.has(line)));
-  const draft = createDraft(input.taxYear, feedsOf(input), { ...added, 'T1 25000': payments });
+  const draft = createDraft(input.taxYear, feedsOf(input, assigned14500), { ...added, 'T1 25000': payments });
   writePartnerDetails(input, draft);
   const contributions = (net?: PensionableNet) => {
     const cpp = calculateCpp({ status: 'supported', input, warnings: [] }, files.federal, net);
@@ -38,13 +38,19 @@ function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor
   };
   const income = calculateIncome(input, hasBusinessNet(input) ? contributions : contributions(), files.federal, draft);
 
-  // Cite the shared earlier lines. Trace later rows back to their entries and
-  // rates, since they may have different amounts in the real return.
-  const needed = new Set([lineKey(income.netIncome.ref)]);
+  const sources = trialSources(draft, [income.netIncome], ['15000', '20700', '20800', '20805', '21000', '21200', '21300']);
+  const total = draft.get('T1', '23300');
+  return { amount: income.netIncome.amount, sources,
+    working: `Recalculate T1 line 23600 without line 21500: ${show(income.totalIncome.amount)} minus ${show(total.amount)} in deductions minus ${show(income.socialBenefitsRepayment.amount)} in benefit repayments, not below zero` };
+}
+
+// Cite shared earlier lines. Trace later or changed rows back to their entries and rates.
+export function trialSources(draft: Draft, rows: LineAmount[], shared: string[]) {
+  const needed = new Set(rows.map(row => lineKey(row.ref)));
   const sources = new Map<string, Source>();
   for (const { ref, basis } of [...draft.lines].reverse()) {
     if (!needed.has(lineKey(ref))) continue;
-    if (ref.form === 'T1' && !ref.part && ['15000', '20700', '20800', '20805', '21000', '21200', '21300'].includes(ref.line)) {
+    if (ref.form === 'T1' && !ref.part && shared.includes(ref.line)) {
       sources.set(lineKey(ref), { ref });
       continue;
     }
@@ -54,12 +60,10 @@ function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor
       else sources.set(b.id, { rateId: b.id, jurisdiction: b.jurisdiction });
     }
   }
-  const total = draft.get('T1', '23300');
-  return { amount: income.netIncome.amount, sources: [...sources.values()],
-    working: `Recalculate T1 line 23600 without line 21500: ${show(income.totalIncome.amount)} minus ${show(total.amount)} in deductions minus ${show(income.socialBenefitsRepayment.amount)} in benefit repayments, not below zero` };
+  return [...sources.values()];
 }
 
-export const disabilitySupportsDeduction = (linesFor: typeof addedLinesFor): AddedLine => (input, files) => draft => {
+export const disabilitySupportsDeduction = (linesFor: typeof addedLinesFor, comparisonNet?: LineAmount): AddedLine => (input, files) => draft => {
   const claim = input.disabilitySupports;
   if (!claim) return null;
   const { paid, reimbursed, schoolWeeks } = claim;
@@ -86,7 +90,10 @@ export const disabilitySupportsDeduction = (linesFor: typeof addedLinesFor): Add
   if (!schoolWeeks) {
     ten = form.money('10', label, ZERO, 'No weeks of attendance, so enter zero', [entry('schoolWeeks')]);
   } else {
-    const net = withoutSupports(input, files, linesFor);
+    // In the line 14500 comparison the draft already omits 14500, 21400, 21500 and 23500.
+    const net = comparisonNet
+      ? { amount: floorAtZero(comparisonNet.amount), sources: [comparisonNet], working: 'Comparison net income before disability supports' }
+      : withoutSupports(input, files, linesFor, input.socialAssistance ? draft.find('T1', '14500')?.amount ?? ZERO : undefined);
     const five = form.money('5', 'Enter your net income', net.amount, net.working, net.sources);
     const six = form.money('6', 'Enter your earned income from line 4', earned, 'Line 4', [four]);
     const seven = form.money('7', 'Line 5 minus line 6 (if negative, enter "0")', floorAtZero(subtract(net.amount, earned)),

@@ -75,6 +75,15 @@ export const statusChangedIn2025: Section<boolean> = {
 
 // Validation has no supplied rate file. At or above the higher limit both claims are zero.
 const limit = parseDollars(sk.values.partnerBase.amount);
+// The comparison does not use or display partner net income. Keep a missing amount
+// local to this read. Ordinary returns always require the person's own final entry.
+export function readComparisonPartner(reader: Reader, raw: unknown, path: string) {
+  if (raw === null) return null;
+  const obj = reader.object(raw, path, ['netIncome', 'claimPartnerAmount', 'meetsConditions', 'caregiver', 'rdspIncome', 'rdspRepayment']);
+  if (!obj) return undefined;
+  return partner.read(reader, { ...obj, netIncome: '0.00' }, path, false);
+}
+
 export const partner: Section<Partner | null> = {
   none: null,
   read: (reader, raw, path) => {

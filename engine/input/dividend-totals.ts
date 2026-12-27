@@ -13,7 +13,7 @@ import { rentalTotals } from '../federal/rental';
 import { awardAmounts } from '../federal/scholarships';
 import { rrspAmounts, spousalForm } from '../federal/spousal-plan';
 import { federalRates } from '../federal/worksheet';
-import { ZERO } from '../money';
+import { ZERO, type Cents } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
 import { t4esWithAmounts } from './sections/eiSocialBenefits';
@@ -58,7 +58,7 @@ function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
   return value / rate.denominator + (2n * (value % rate.denominator) >= rate.denominator ? 1n : 0n);
 }
 
-export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
+export function checkDividendTotals(input: SupportedTaxInput, file: RateFile, assigned14500?: Cents): Problem | undefined {
   if (BigInt(input.rdspRepayment?.amount ?? ZERO) + BigInt(input.t4aOas?.box20 ?? ZERO) > LIMIT) {
     return tooLarge('rdspRepayment.amount');
   }
@@ -228,7 +228,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
   const unused = planReduction(input.wageLossReplacement);
   const loss = input.businessInvestmentLoss;
-  if (!joint && !input.farmLandSales.length && !input.homeSales.length && !loss && !volunteerPay.length && !due && !checkSlips && !northern && !supports && !priorLoss && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  if (!assigned14500 && !joint && !input.farmLandSales.length && !input.homeSales.length && !loss && !volunteerPay.length && !due && !checkSlips && !northern && !supports && !priorLoss && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
@@ -257,8 +257,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     { field: 't4aOas.box21', amount: BigInt(supplement > ZERO ? supplement : ZERO) },
     ...t4es.map(({ slip, index }) => ({ field: `t4eSlips[${index}].box14`, amount: BigInt(slip.box14 ?? ZERO) })),
     ...input.t5007Slips.flatMap((slip, i) => (['box10', 'box11'] as const).map(box => ({
-      field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
+      field: `t5007Slips[${i}].${box}`, amount: BigInt(box === 'box11' && assigned14500 !== undefined ? ZERO : slip[box] ?? ZERO),
     }))),
+    ...assigned14500 ? [{ field: 'socialAssistance', amount: BigInt(assigned14500) }] : [],
   ];
   const t4aIncome: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box028', 'box042', 'box130'] as const).map(box => ({
     field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
@@ -281,7 +282,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // Check repayment shortfalls together with taxable withdrawals and other income before adding them.
   const plans = input.rrspRepayments;
   const rrspIncome: Entry[] = [];
-  if (plans && (joint || loss || checkSlips || volunteerPay.length || due || supports || support || hasT3 || hasForeign || business || hasBenefits || rental || fhsa.length || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+  if (plans && (assigned14500 || joint || loss || checkSlips || volunteerPay.length || due || supports || support || hasT3 || hasForeign || business || hasBenefits || rental || fhsa.length || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
@@ -308,7 +309,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const equipment = equipmentSales(input);
   const sales = farmSales(input);
   const rentals = rentalPrices(rental?.cca, file);
-  if (rdsp.some(box => box.amount) || joint || rentals.length || input.farmLandSales.length || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  if (assigned14500 || rdsp.some(box => box.amount) || joint || rentals.length || input.farmLandSales.length || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     // Includes the carried cost and both periods of ownership for a home from a partner.
     const property = homeSaleRows(input.homeSales, file, undefined, rentals, equipment, sales.properties).reduce((n, line) => n + BigInt(line.amount), 0n);
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>

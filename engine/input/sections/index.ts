@@ -16,6 +16,7 @@ import { employmentExpenses } from './employmentExpenses';
 import { clergyResidence } from './clergyResidence';
 import { movingExpenses } from './movingExpenses';
 import { medicalExpenses } from './medicalExpenses';
+import type { Cents } from '../../money';
 import type { Feed, Section } from '../section';
 import { dividendsWithoutSlip } from './dividends';
 import { donations } from './donations';
@@ -98,6 +99,11 @@ export function eachSection<R>(values: SectionValues, run: (section: Section<unk
   return SECTION_IDS.flatMap(id => run(SECTIONS[id] as Section<unknown>, values[id], id));
 }
 
-export function feedsOf(values: SectionValues): Feed[] {
-  return eachSection(values, (section, value, id) => section.feeds(value, id));
+export function feedsOf(values: SectionValues, assigned14500?: Cents): Feed[] {
+  const feeds = eachSection(values, (section, value, id) => section.feeds(value, id));
+  if (assigned14500 === undefined) return feeds;
+  // Use only the allocated amount, including in T929's separate draft and the HBP overflow check.
+  const others = feeds.filter(item => item.line !== '14500');
+  if (assigned14500) others.push({ line: '14500', input: 'socialAssistance', amount: assigned14500 });
+  return others;
 }

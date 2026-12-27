@@ -15,6 +15,8 @@ import { medicalSupplementReasons } from './federal/medical';
 import { calculateEi, type EiResult } from './federal/ei';
 import { employmentTotal, hasBusinessNet, hasEmployment, hasEmploymentCpp, type PensionableNet } from './federal/employment';
 import { foreignTotals } from './federal/foreign-income';
+import { allocateAssistance, assistanceLine, checkStudentAllocation } from './federal/social-assistance';
+export { previewSocialAssistance } from './federal/social-assistance';
 import { calculateIncome } from './federal/income';
 import { minimumTaxNotes } from './federal/minimum-tax-return';
 import { farmLandNotes } from './federal/farm-land-notes';
@@ -145,10 +147,13 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   if (check.status === 'unsupported') return { status: 'unsupported', reasons: check.reasons };
   const { input } = check;
   const { taxYear } = input;
-  const dividendProblem = checkDividendTotals(input, rateFiles.federal);
+  const allocation = allocateAssistance(input, rateFiles);
+  const dividendProblem = checkDividendTotals(input, rateFiles.federal, allocation?.own14500);
   if (dividendProblem !== undefined) return { status: 'invalid', problems: [dividendProblem] };
 
-  const draft = createDraft(taxYear, feedsOf(input), addedLinesFor(input, rateFiles));
+  const added = addedLinesFor(input, rateFiles);
+  const draft = createDraft(taxYear, feedsOf(input, allocation?.own14500),
+    allocation ? { ...added, 'T1 14500': assistanceLine(input, allocation) } : added);
   writePartnerDetails(input, draft);
   let ei: EiResult | undefined;
   let cpp: CppResult | undefined;
@@ -159,6 +164,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     return cpp.enhancedDeduction;
   };
   const income = calculateIncome(input, hasBusinessNet(input) ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
+  if (allocation) checkStudentAllocation(input, allocation, draft);
   if (input.businessInvestmentLoss) checkBusinessInvestmentCarry(draft);
   if (!cpp || !ei) throw new Error('CPP and EI contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;

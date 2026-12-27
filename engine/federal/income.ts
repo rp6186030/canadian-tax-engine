@@ -1,6 +1,7 @@
 // T1 (5000-R E (25)) Steps 2 to 4, lines 10100 to 26000, with Schedule 7 ahead of them.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf
 // Blank lines are left out. Lines this file does not work out are asked for (see draft.ts).
+import { EntryError } from '../entry-error';
 import { createDraft, type Draft } from '../draft';
 import { feedsOf } from '../input/sections/index';
 import type { SupportedTaxInput } from '../input/types';
@@ -30,10 +31,11 @@ export type IncomeResult = {
 };
 
 // A sole owner's employment deduction must wait for Schedule 8 Part 5 after row 27.
-export function calculateIncome(
-  input: SupportedTaxInput, enhancedCpp: LineAmount | null | ((net: PensionableNet) => LineAmount | null), rateFile: RateFile,
-  draft: Draft = createDraft(input.taxYear, feedsOf(input)),
-): IncomeResult {
+type EnhancedCpp = LineAmount | null | ((net: PensionableNet) => LineAmount | null);
+
+export function beforeRepayment(
+  input: SupportedTaxInput, enhancedCpp: EnhancedCpp, rateFile: RateFile, draft: Draft, comparison = false,
+) {
   const rates = federalRates(rateFile, input.taxYear);
   const employed = hasEmployment(input);
   const rrsp = calculateRrsp(input);
@@ -73,7 +75,9 @@ export function calculateIncome(
     checkBusinessLoss(business, income, repayment, payments, claimNote);
     if (partnership) checkBusinessLoss(partnership.amount, income, repayment, payments, claimNote, 't5013Slips');
   };
-  checkLosses(l15000.amount);
+  // The line 14500 comparison stops before repayments and loss claims. Only the real
+  // return can decide whether a loss needs a carryover.
+  if (!comparison) checkLosses(l15000.amount);
   // Schedule 8 prorates the signed sum once. Neither amount changes T1 row 27.
   const net = (): PensionableNet => partnership && row27[0]
     ? { ref: row27[0].ref, amount: add(row27[0].amount, partnership.amount), partnership }
@@ -113,8 +117,20 @@ export function calculateIncome(
   const deductions = [l20700, l20800, ...beforeCare, l21400, ...afterCare];
   checkDeductionTotal(deductions);
   const l23300 = employmentTotal(employed, t1, '23300', 'Add lines 35 to 52.', deductions);
+  if (comparison && BigInt(row34.amount) - BigInt(l23300.amount) < BigInt(Number.MIN_SAFE_INTEGER)) {
+    throw new EntryError('socialAssistance', 'The deductions and losses make the comparison too large. Check both amounts.');
+  }
   const l23400 = t1.money('23400', 'Net income before adjustments', subtract(row34.amount, l23300.amount),
     `${show(row34.amount)} minus ${show(l23300.amount)}`, [row34, l23300]);
+  return { t1, l10100, l14700, l15000, l23400, checkLosses, rrsp };
+}
+
+export function calculateIncome(
+  input: SupportedTaxInput, enhancedCpp: EnhancedCpp, rateFile: RateFile,
+  draft: Draft = createDraft(input.taxYear, feedsOf(input)),
+): IncomeResult {
+  const { lines } = draft;
+  const { t1, l10100, l14700, l15000, l23400, checkLosses, rrsp } = beforeRepayment(input, enhancedCpp, rateFile, draft);
   const l23500 = draft.ask('T1', '23500') ?? noRepayment(draft, t1);
   const difference = subtract(l23400.amount, l23500.amount);
   const l23600 = t1.money('23600', 'Net income', floorAtZero(difference),
