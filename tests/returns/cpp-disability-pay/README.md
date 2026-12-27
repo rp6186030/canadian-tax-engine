@@ -4,11 +4,8 @@ Five invented single Saskatchewan residents for issue #285. No one
 received QPP benefits, a CPP retirement pension or a prior-year CPP
 payment. No other Schedule 8 Part 2 condition applies.
 
-All five fixtures end in `.json.pending`. The return suite discovers
-files ending in `.json`, so it skips these while T4A(P) box 21 is
-unsupported. When the builder's work joins, rename the files to
-`.json` and compare the listed rows. These expectations were calculated
-from the forms before running any engine comparison.
+The returns were worked before the engine supported box 21 and ran for the
+first time after the join. All five matched, and no expected amount changed.
 
 | Return | T4A(P) box 21 | Schedule 8 A | 30800 | 22215 | 31000 | 22200 | 42100 | 44800 | Settlement |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
