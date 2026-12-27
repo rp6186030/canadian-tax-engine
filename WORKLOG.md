@@ -2818,3 +2818,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Checked the last change to batch D1 at 52220616: the reworded benefits question, the foreign interest line, the carry-over of drafts from 3f435709 and the join with main. Approved.
 - Tested: All 6,974 tests in two shards, type checks, app build and Chrome suite pass. Rates and existing returns are unchanged. The only engine change is the question's wording.
 - Left or unclear: The builder saw one Chrome select fail once and pass on the second run. It did not happen in my run.
+### 2026-12-26 20:47 CST - #264 - Codex - hand-worked investment sales
+- Did: Added three sales returns for T5008 average cost and a prior loss, separate USD and GBP conversion with a T3 return of capital, and joint bond proceeds and accrued interest. Added a companion expected stop for the joint account with a partial superficial loss. Committed the expected amounts at 38d6392f before running the engine.
+- Tested: Separate exact arithmetic checked the cost bases, prorated shares, gains, carryforward and settlements. All four fixtures matched on the first comparison. Two existing app tests timed out during concurrent suites, then all 6,808 npm tests passed on a serial rerun.
+- Left or unclear: No expected figure changed after engine comparison. The available investment entries do not represent the partial superficial-loss allocation in the full joint account. The README gives the calculation for that stop.
