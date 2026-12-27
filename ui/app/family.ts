@@ -14,10 +14,17 @@ export const childClaims = { eligibleDependant: 'Eligible dependant · 30400 and
   childAmount: 'Saskatchewan child amount · 58210', none: 'Neither' };
 export const claimant = 'dependentChildren.claimant';
 export const claimantOptions = { me:'I claim it', partner:'My partner claims it', neither:'Neither of us claims it' };
+export const earlierClaim = 'dependentChildren.earlierClaim';
+export const earlierClaimLimit = 'BrightTax cannot estimate this eligible-dependant claim. Check Schedule 5, even if you had a partner on December 31.';
+export const included = (d:Draft) => Array.from({length:d.counts.dependentChildren ?? 0},(_,i)=>
+  d.values['dependentChildren.'+i+'.included']==='true').filter(Boolean).length;
 export function childChoice(d: Draft,i: number) {
   if (!coupled(d)) return d.values['dependentChildren.'+i+'.claim'];
   const who = d.values[claimant];
-  return who === 'me' ? 'childAmount' : who === 'partner' || who === 'neither' ? 'none' : undefined;
+  const mark = d.values['dependentChildren.'+i+'.included'];
+  if (who === 'neither' || mark === 'false') return 'none';
+  if (mark !== 'true') return;
+  return who === 'me' ? 'childAmount' : who === 'partner' ? 'none' : undefined;
 }
 export const omittedTransfer = (d: Draft) => d.selected.includes('partnerTransfers') &&
   d.selected.includes('dependentChildren') && d.values['partnerTransfers.claim'] === 'false' && d.values[claimant] === 'partner';
@@ -25,7 +32,8 @@ export const omittedTransfer = (d: Draft) => d.selected.includes('partnerTransfe
 // The engine sees only included July rows and a claim per child.
 export function familyBox(path: string,d: Draft,code?: string) {
   const v = d.values;
-  if (/^dependentChildren\.\d+\.claim$/.test(path) && coupled(d) && v[claimant]) return claimant;
+  if (/^dependentChildren\.\d+\.claim$/.test(path) && coupled(d) && v[claimant])
+    return v[claimant]==='neither' ? claimant : path.replace(/claim$/,'included');
   if (!path.startsWith('benefits.children') || !d.counts['benefits.children']) return path;
   const rows = Array.from({length:d.counts['benefits.children']},(_,i)=>'benefits.children.'+i)
     .filter(at => v[at+'.include'] !== 'false');
@@ -39,7 +47,7 @@ export function familyBox(path: string,d: Draft,code?: string) {
 
 export const familyDecision = (path: string) => path === 'partner.hasRdsp' ||
   path === 'partnerTransfers.claim' || path.startsWith('partnerTransfers.use.') && Object.hasOwn(transferKinds,path.slice('partnerTransfers.use.'.length)) ||
-  /^dependentChildren\.\d+\.disabilityClaim$/.test(path) || /^benefits\.children\.\d+\.include$/.test(path);
+  /^dependentChildren\.\d+\.(included|disabilityClaim)$/.test(path) || /^benefits\.children\.\d+\.include$/.test(path);
 
 function bullets(path: string, text: string) {
   const [prompt,...statements] = text.split('\n- ');
@@ -65,10 +73,14 @@ export function partnerFields(d: Draft): ClaimField[] {
 export function childFields(d: Draft): ClaimField[] {
   const fields: ClaimField[] = [];
   if (coupled(d)) fields.push({path:claimant,prompt:'Who is claiming the Saskatchewan child amount on line 58210 for all these children?',choices:Object.keys(claimantOptions)});
+  if (coupled(d)) fields.push({path:earlierClaim,choices:['yes','no','unsure'],
+    prompt:'Do you want to claim an eligible dependant on line 30400 or 58160 based on a time in 2025 when you had no partner, or were living apart and neither supported the other?'});
   let eligible = false;
   for (let i = 0; i < (d.counts.dependentChildren ?? 0); i++) {
     const at = 'dependentChildren.' + i + '.';
     fields.push({ path: at + 'netIncome', label: 'Child’s 2025 net income · line 23600', prompt: child.netIncome },
+      ...(coupled(d) && ['me','partner'].includes(d.values[claimant] ?? '') ?
+        [{ path:at+'included',prompt:'Is this child included on the claimant’s SK428 line 58210?' }] : []),
       { path: at + 'claim', prompt: child.claim, choices: Object.keys(childClaims), derived:coupled(d) },
       { path: at + 'disabilityClaim', prompt: 'Are you claiming a caregiver amount or a disability transfer for this child?' });
     if (childChoice(d,i) === 'eligibleDependant') eligible = true;
@@ -89,9 +101,11 @@ export function transferFields(d: Draft): ClaimField[] {
   const fields: ClaimField[] = [{path:'partnerTransfers.claim',prompt:transfer.claim}];
   if (v['partnerTransfers.claim'] !== 'true')
     return [...fields,{path:'partnerTransfers',derived:true,group:'blank'}];
-  fields.push({path:'partnerTransfers.taxableIncome',label:transfer.taxableIncome});
   for (const [key,prompt] of Object.entries(transferKinds))
     fields.push({path:'partnerTransfers.use.'+key, prompt, option:true});
+  fields.push({path:'partnerTransfers.taxableIncome',label:transfer.taxableIncome});
+  if (d.selected.includes('dependentChildren') && v[claimant]==='partner')
+    fields.push({path:'partnerTransfers.childCount',label:'Number of children on your partner’s SK428 line 58209'});
   for (const region of ['federal','saskatchewan'] as const) {
     for (const [key,prompt] of Object.entries(transfer[region])) {
       const kind = key === 'seniorSupplementary' ? 'ageAmount' : key;
@@ -179,7 +193,7 @@ export function benefitFields(d: Draft): ClaimField[] {
     }
     fields.push({path:at+'birthYear',label:'Birth year',prompt:help.birthYear},
       {path:at+'birthMonth',prompt:help.birthMonth,choices:Array.from({length:12},(_,i)=>String(i+1))},
-      {path:at+'sharedCustody',prompt:help.sharedCustody.join('\n')});
+      {path:at+'sharedCustody',prompt:help.sharedCustody[0]});
     const birth = {birthYear:Number(v[at+'birthYear']),birthMonth:Number(v[at+'birthMonth'])};
     if (!birth.birthYear || !birth.birthMonth) continue;
     const applicable = childQuestions(birth,request,person);

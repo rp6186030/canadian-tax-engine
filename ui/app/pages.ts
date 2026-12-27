@@ -1,4 +1,5 @@
 import { childClaims, claimant, claimantOptions, coupled, omittedTransfer } from './family';
+import { BENEFIT_QUESTIONS } from '../../engine/input/sections/benefit-questions';
 import { CHILD_QUESTIONS } from '../../engine/input/sections/dependentChildren';
 import { MEDICAL_ELIGIBLE_EXPENSES_URL } from '../../engine/input/sections/medicalExpenses';
 import { DONATIONS_CARRYFORWARD_WARNING } from '../../engine/input/sections/donations';
@@ -59,6 +60,7 @@ export function aboutYou(s: Employee, save: boolean) {
     el('small', {}, 'We show one person’s estimate at a time. For a partner, have their return and Saskatchewan form SK428 ready.'),
     fullQuestion('statusChangedIn2025', PARTNER_QUESTIONS.statusChangedIn2025, v.statusChangedIn2025),
     question('children', 'Did you have dependent children in 2025?\n'+CHILD_QUESTIONS.dependentChildren, s.children),
+    p('Child care (T778/21400), Canada workers benefit (Schedule 6), support payments, child caregiver/disability and other dependants’ medical expenses (33199) are not available here.'),
     fullQuestion('hasDependants', PARTNER_QUESTIONS.hasDependants, v.hasDependants)];
 }
 
@@ -221,7 +223,7 @@ export function claimPage(s: Employee, id: Claim) {
   const intro = {
     partner:[p('Copy line 23600 from your partner’s 2025 return, even if you claim nothing for them. If you don’t know it, leave this page unfinished until you can check.'),
       nick('partner','Partner'),p('Only one of you can claim the partner amount. Check both returns before choosing.')],
-    dependentChildren:[...CHILD_QUESTIONS.dependentChildren.split('\n').slice(1).map(line=>p(line)),
+    dependentChildren:[details('Who qualifies for SK428 line 58210?',...QUESTIONS.childAmountExceptions.ask.split('\n').map(text=>p(text))),...CHILD_QUESTIONS.dependentChildren.split('\n').slice(1).map(line=>p(line)),
       p(coupled(d) ? 'Only one of you can claim line 58210. If you both qualify, the partner with lower taxable income (line 26000) claims first. The other can use the unused amount on Schedule SK(S2).' :
         'Only one person can claim an eligible dependant. Check the conditions for each child and choose at most one eligible dependant.')],
     partnerTransfers:[p('Schedule 2 and Schedule SK(S2) · Check your partner’s return for unused age, pension, disability, caregiver, tuition and Saskatchewan child amounts.'),
@@ -239,7 +241,7 @@ export function claimPage(s: Employee, id: Claim) {
       details('Which fees and unused amounts count?', p(TUITION_QUESTION))],
     studentLoanInterest: [p('Use your interest receipt or loan statement. Leave out the part of your payment that repaid the loan itself.')],
     benefits: [p('July 2026 to June 2027 · This optional estimate is separate from your refund. It leaves out provincial credits and one-time payments.'),
-      ...(v['benefits.hasChildren'] === 'true' ? [p('Check each child for July 2026. Only the nicknames carry over. Adding or removing a child here leaves your 2025 tax claims alone.')] : [])],
+      ...(v['benefits.hasChildren'] === 'true' ? [details('How to count shared custody',...BENEFIT_QUESTIONS.sharedCustody.slice(1).map(line=>p(line))),p('Check each child for July 2026. Only the nicknames carry over. Adding or removing a child here leaves your 2025 tax claims alone.')] : [])],
   };
   function render(c: ClaimField): HTMLElement[] {
     const path = c.path;
@@ -262,6 +264,10 @@ export function claimPage(s: Employee, id: Claim) {
       }
       return [div('notice',c.warning && p(c.warning),hint,confirm)];
     }
+    if (path==='partner.netIncome') return [div('',field(path,c.label!,v[path]),details('What to include',p(c.prompt!)),
+      p(QUESTIONS.partnerNonResident.message),
+      el('a',{href:officialURL('https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/ctb9.html'),target:'_blank',rel:'noopener noreferrer'},
+        'Canada Child Benefit with a non-resident partner · CTB9 (opens canada.ca)'))];
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
       c.prompt && c.prompt !== c.label && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
     return [question(path,c.prompt!,v[path],c.choices,path === claimant ? claimantOptions : path.endsWith('.claim') ? childClaims : undefined)];

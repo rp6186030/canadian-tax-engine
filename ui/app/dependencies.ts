@@ -17,7 +17,7 @@ const eligibility = ['birthYear','birthMonth','maritalStatus','statusChangedIn20
 const relationship = ['maritalStatus','statusChangedIn2025','partner.selected'];
 const july = [...eligibility,'benefits.hasChildren','benefits.stable'];
 const julyChild = [...july,'benefits.children.#.include','benefits.children.#.birthYear','benefits.children.#.birthMonth',
-  'benefits.children.#.sharedCustody','benefits.children.#.nickname'];
+  'benefits.children.#.sharedCustody'];
 const training = ['birthYear','province','residentOfSaskatchewanAllYear'];
 const income = ['t3Slips.*','t5Slips.*'];
 const foreign = ['t3Slips.selected','t5Slips.selected','t3Slips.count','t5Slips.count','t3Slips.*.box25','t3Slips.*.box34',
@@ -52,18 +52,20 @@ export const dependencies: Record<string, readonly string[]> = {
   'tuition.claimTraining':training, 'tuition.confirm':['tuition.*',...training,'questions.'+residence,'maritalStatus'],
   studentLoanInterest:nothing,
   'partner.nickname':nothing,'partner.netIncome':nothing,'partner.rdspIncome':nothing,'partner.rdspRepayment':nothing,
-  'partner.confirm':[...relationship,'partner.rdspIncome','partner.rdspRepayment','partner.hasRdsp','partner.nickname'],
+  'partner.confirm':[...relationship,'partner.rdspIncome','partner.rdspRepayment','partner.hasRdsp'],
   'partner.hasRdsp':relationship, 'partner.claimPartnerAmount':[...relationship,'partner.netIncome'],
   'partner.caregiver':[...relationship,'partner.netIncome','partner.claimPartnerAmount'],
-  'partner.meetsConditions':[...relationship,'partner.claimPartnerAmount','partner.caregiver','partner.nickname','partner.netIncome'],
+  'partner.meetsConditions':[...relationship,'partner.claimPartnerAmount','partner.caregiver','partner.netIncome'],
   'dependentChildren.#.nickname':nothing,'dependentChildren.#.netIncome':nothing,
   'dependentChildren.#.claim':[...relationship,'dependentChildren.selected','dependentChildren.#.netIncome'],
   'dependentChildren.#.disabilityClaim':['dependentChildren.selected'],
   'dependentChildren.claimant':[...relationship,'dependentChildren.selected','dependentChildren.count'],
-  eligibleDependantConditions:[...relationship,'dependentChildren.*'],
+  'dependentChildren.earlierClaim':[...relationship,'dependentChildren.selected','dependentChildren.count','dependentChildren.*.netIncome','partner.claimPartnerAmount'],
+  'dependentChildren.#.included':[...relationship,'dependentChildren.selected','dependentChildren.count','dependentChildren.claimant'],
+  eligibleDependantConditions:[...relationship,'dependentChildren.selected','dependentChildren.count','dependentChildren.*.claim','dependentChildren.*.netIncome','dependentChildren.*.disabilityClaim'],
   'partnerTransfers.claim':[...relationship,'partnerTransfers.selected','dependentChildren.claimant','dependentChildren.count','dependentChildren.selected'],
-  'partnerTransfers.taxableIncome':nothing,
-  'partnerTransfers.confirm':[...relationship,'partnerTransfers.*','dependentChildren.claimant','dependentChildren.selected','dependentChildren.count','partner.netIncome'],
+  'partnerTransfers.taxableIncome':nothing, 'partnerTransfers.childCount':nothing,
+  'partnerTransfers.confirm':[...relationship,'partnerTransfers.*','dependentChildren.*.included','dependentChildren.claimant','dependentChildren.selected','dependentChildren.count','partner.netIncome'],
   'benefits.ccb':july,'benefits.cgebPartner':[...july,'benefits.cgeb','partner.netIncome'],
   'benefits.partnerSplitIncome':[...july,'benefits.ccb','benefits.cgeb','partner.netIncome'],
   'benefits.children.#.nickname':nothing,'benefits.children.#.birthYear':nothing,'benefits.children.#.birthMonth':nothing,
@@ -121,6 +123,7 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
   }
   const after = before && applicableChecks(d,s.chosen);
   function clear(path: string, page: Page) {
+    if (path==='questions.childAmountExceptions') s.compared='';
     cleared.add(path);
     delete d.values[path];
     delete d.ticks[path];

@@ -84,8 +84,13 @@ const mistakes = [
   ['employee', "d.displayNames['child'+i] ?? ''", "''"],
   ['employee', "move[list+'.'+(Number(index)-1)", "move[list+'.'+Number(index)"],
   ['scope-dependencies', "saskatchewanCredits:['children','dependentChildren.selected','dependentChildren.count']", "saskatchewanCredits:[]"],
-  ['scope-dependencies', "childAmountExceptions:[...children,...transfer,...incomes,", "childAmountExceptions:[...children,...transfer,"],
+  ['scope-dependencies', "childAmountExceptions:[...children,...transfer,'comparison.26000',", "childAmountExceptions:[...children,...transfer,"],
   ['scope-dependencies', "'partnerTransfers.federal.childCaregiver','partnerTransfers.use.childCaregiver'", "'partnerTransfers.federal.childCaregiver'"],
+  ['family', "who === 'neither' || mark === 'false'", "who === 'neither'"],
+  ['entries', "if (answer !== 'no') fail", "if (false) fail"],
+  ['entries', 'Number(count)!==included(draft)', 'false'],
+  ['entries', 'full && parseDollars(full) !== included(draft)', 'false && parseDollars(full) !== included(draft)'],
+  ['employee', 's.compared && s.compared!==now', 'false'],
   ['scope', "partner+medicalExpenses partnerTransfers", "partner+medicalExpenses"],
 ];
 

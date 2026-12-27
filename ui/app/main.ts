@@ -43,6 +43,15 @@ const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
 const loaded = store.load();
 let s = loaded.status === 'loaded' ? loaded.draft : fresh();
 let started = loaded.status === 'loaded';
+if (started) {
+  const previous = s.chosen.join();
+  syncFamily(s);
+  if (s.chosen.join()!==previous) {
+    invalidateAnswers(s,'scope.changed');
+    s.place='about';
+    s.part=0;
+  }
+}
 // Older files let the person confirm slips with whole groups unopened.
 // Revisit the related checks when reading such a confirmation.
 for (const id of Object.keys(s.slips)) if (isSlip(id) && s.slips[id].some(text => text && text !== signature(id))) {
@@ -186,6 +195,7 @@ function go(to: Step | 'home', index = 0, box = '', push = true) {
   part = page === 'home' ? 0 : Math.min(index, parts(page) - 1);
   if (page === 'pick') opened = s.list === listSignature(s.chosen) || box.startsWith('topic-');
   if (page === 'home' || page === 'review') editing = false;
+  if (page === 'review' && s.chosen.includes('dependentChildren')) employeeResult(s);
   if (page !== 'home') {
     s.place = page === 'result' || page === 'next' ? 'review' : page;
     s.part = part;
@@ -208,7 +218,7 @@ function advance(acceptUnchecked = false) {
     const todo = pending(s)[0];
     if (todo) return edit(todo.step, todo.box);
     result = employeeResult(s);
-    if (!result) return go('pick');
+    if (!result) return go(pending(s).length ? 'review' : 'pick');
     if (result.status === 'invalid' && result.problems.length) {
       const first = result.problems[0]!;
       if (Object.hasOwn(steps, first.page) && first.page !== 'review') {
@@ -305,7 +315,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     (kind === 'july' ? 'benefits.children.' : 'dependentChildren.')+i+'.nickname').replace('nickname.partner','partner.nickname')
     : name.replace(/-\d+$/,'');
   const previous = beforeEdit(s);
-  delete d.finished[page as Page];
+  if (!name.startsWith('nickname.')) delete d.finished[page as Page];
   if (name.startsWith('nickname.')) d.displayNames[name.slice(9)] = value;
   else if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
@@ -370,18 +380,21 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
   if (name === 'children' || name === 'maritalStatus') syncFamily(s);
   if (name === 'benefits.hasChildren' && value === 'true') startJulyList(d);
+  for (const select of app.querySelectorAll('select')) if (cleared.has(select.name)) select.value='';
   for (const input of app.querySelectorAll<HTMLInputElement>('input:checked')) {
     const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
     if (cleared.has(key)) input.checked = false;
   }
   if ((page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
     // Keep the live input so month and claim names can be typed with the keyboard.
-    const current = input.closest('.field')!;
+    const current = input.closest('form > *')!;
+    const open = [...app.querySelectorAll('form details')].map(node=>node.hasAttribute('open'));
     const fields = claimPage(s,page);
     const at = fields.findIndex(node => node.querySelector('[name="'+name+'"]'));
     if (at >= 0) {
       while (current.nextElementSibling && !current.nextElementSibling.classList.contains('bottom')) current.nextElementSibling.remove();
       current.after(...fields.slice(at+1));
+      app.querySelectorAll('form details').forEach((node,i)=>{ if (open[i]) node.setAttribute('open',''); });
     }
   } else if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||

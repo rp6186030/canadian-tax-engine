@@ -5,6 +5,37 @@ The copy works offline. The partner’s figures come from their own return.
 
 ## App 3 batch C1 · December 26, 2026
 
+### C1 review follow-up
+
+- One partner claims first. Every child has a separate Yes or No for inclusion
+  when someone claims. The app projects only the marked children as the
+  filer's claim. When the partner claims, the transfer page checks the marked
+  count against SK428 line 58209 and checks the full line 58210 against the
+  same unit in the Saskatchewan rate file that the engine validates.
+- Yes or Unsure about a part-year eligible dependant stops beside that choice.
+  The checklist repeats the limit. See [Schedule 5, pages 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf).
+  The partner page points to [CTB9](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/ctb9.html).
+  Both were checked December 26, 2026.
+- The only live C1 question comparing a calculated line is
+  `questions.childAmountExceptions`. With a couple making a claim, the
+  first complete Review binds this answer to T1 line 26000 from the engine.
+  Every subsequent complete Review and estimate checks the saved cents.
+  If they differ, the app reopens Last checks and keeps the claimant visible.
+  No running refund appears. The regression keeps T4 box 44 at $382.96
+  and reproduces the reviewer’s November-to-January change from $59,052.04
+  to $59,527.54. Changing only tax withheld keeps the answer.
+  Partner social assistance is a direct fact and stops for separate review.
+  The higher-income study question on T778 belongs to C2.
+- The browser check watches IDs and control names on every edit, including
+  typing and correcting July birth years and child income. Redrawing starts
+  after the actual form item and keeps focus, caret and open help. Nicknames
+  never identify a legal answer. A spelling edit preserves all checks.
+- Chrome rebuilds the prior release at 3147686d, saves a married draft with
+  children and replaces the HTML at the same path. It resumes without
+  changing About you. Shallow checkouts replay the saved bytes in
+  [the fixture](tests/drafts/3147686d.json). The new route requires a fresh
+  list confirmation and Last checks.
+
 ### Decisions and checks
 
 - About you uses the engine’s full status-change and other-dependant questions.
@@ -12,7 +43,7 @@ The copy works offline. The partner’s figures come from their own return.
   children or transfers has one partner page. Line 23600 is required even
   with no partner claim. Blank means unfinished. RDSP amounts, support
   conditions and transfer boxes appear only when needed.
-- A couple chooses one claimant for the entire list on SK428 line 58210.
+- A couple chooses one claimant and marks each child included on line 58210.
   If both qualify, the lower taxable income on line 26000 goes first.
   Choosing the partner puts every child at `none` here and opens the
   transfer decision. No leaves out any remainder, with a warning on the
@@ -47,8 +78,8 @@ The copy works offline. The partner’s figures come from their own return.
   `dependentChildren.*.disabilityClaim`, `partnerTransfers.claim` and
   `partnerTransfers.use.childCaregiver`. Changing the 2025 list reopens
   the Saskatchewan credit check for the SK479 active families exception.
-  Changes to wages, investment or EI income, deductions or a partner’s
-  income reopen the question about who claims line 58210 first.
+  Changes to the filer’s actual taxable income or the partner’s copied
+  figures reopen the question about who claims line 58210 first.
 - The engine asks about the partner’s age-71 limit in
   `partnerPlanContributions` and their UCCB in `partnerMedicalAdjustments`.
   C1 collects neither a separate partner birth date nor separate UCCB
@@ -86,13 +117,13 @@ compared with the unchanged original. The seven files are
 - `app-family/01-common-law-two-children`
 - `app-family/05-married-age-pension-transfer`
 
-The combined run took 40 seconds for the build, three TypeScript checks,
-6,767 tests and Chrome. The married partner amount case used keyboard
+The combined run took 31 seconds for the build, three TypeScript checks,
+6,771 tests and Chrome. The married partner amount case used keyboard
 controls and double-size text. Chrome matched 52 settlements and one no-number stop at 390, 768 or 1280 px.
 The tests include keyboard navigation, larger text, labelled fields, correction
 focus, reload, the two lists, declining a transfer and a partial benefit stop.
 No manual screen reader audit was performed. The separate mutation run
-caught all 80 isolated changes in 149 seconds under heavy load. It runs the
+caught all 85 isolated changes. It runs the
 focused tests and one mixed case from each batch per mistake. See
 [how to rerun](README.md).
 
