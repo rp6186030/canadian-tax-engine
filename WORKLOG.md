@@ -2599,3 +2599,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined current main and added app-family returns 06 and 07. Worked the lower-income spouse's child care claim, both RC210 advances, CCB and the groceries benefit. Worked the separated parent's child care, child and spousal support, eligible dependant and workers benefit. Committed the expected figures at 350d4d66 before using the engine.
 - Tested: Independently checked the key calculations and exact benefit amounts. The first comparison found one transcription in return 06. T2204 row 16 is the least of rows 7, 9 and 12, so it was corrected from $391.56 to $391.46. The refunds of $3,610.87 and $5,627.70 and both benefit estimates stayed the same. All 6,768 npm tests passed.
 - Left or unclear: No return differences remain. Return 07 assumes the common-law relationship ended before 2025 and the spousal support is from the former partner.
+
+### 2026-12-26 20:31 CST - #264 - Codex - hand-worked disability and dependant returns
+- Did: Added family returns 08 and 09 with the disability child-care limit, disability transfers, dependant medical expenses and the child disability benefit. The separate-home parent qualifies for 30450 and 58200. Committed the expected figures at b7b8c298 before using the engine.
+- Tested: Checked the deductions, credits, settlements and benefit payments independently with exact arithmetic. Both returns matched at the first engine comparison and no expected amount changed. An existing app test timed out under parallel load. The serial npm test passed all 6,772 tests.
+- Left or unclear: No return differences remain. The refunds are $5,825.02 and $3,501.73. Return 08 has $7,314.86 in combined annual CCB and CDB.
