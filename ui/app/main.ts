@@ -2,7 +2,7 @@ import { beforeEdit, invalidateAnswers } from './dependencies';
 import { claimSignature, confirmations, isClaim } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
-import { checks, choose, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
+import { answerComparison, checks, choose, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
 import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
@@ -195,7 +195,7 @@ function go(to: Step | 'home', index = 0, box = '', push = true) {
   part = page === 'home' ? 0 : Math.min(index, parts(page) - 1);
   if (page === 'pick') opened = s.list === listSignature(s.chosen) || box.startsWith('topic-');
   if (page === 'home' || page === 'review') editing = false;
-  if (page === 'review' && s.chosen.includes('dependentChildren')) employeeResult(s);
+  if (page === 'review') pending(s);
   if (page !== 'home') {
     s.place = page === 'result' || page === 'next' ? 'review' : page;
     s.part = part;
@@ -356,7 +356,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     const sentence = followUps(s,page).find(c => c.path === path)?.statements?.[Number(index)];
     if (sentence) tick(d,path!,sentence,checked);
   } else {
-    d.values[name] = input.type === 'checkbox' ? String(checked) : value;
+    if (!answerComparison(s,name,value)) d.values[name] = input.type === 'checkbox' ? String(checked) : value;
     if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
       const index = Number(name.split('.')[1]);
       const report = reportBox(page);

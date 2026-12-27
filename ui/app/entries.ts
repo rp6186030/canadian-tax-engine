@@ -169,6 +169,14 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       if (answer !== 'no') fail(path,answer ? earlierClaimLimit : 'Choose Yes, No or Unsure.');
       continue;
     }
+    if (path === 'partnerTransfers.taxableIncome' && draft.values['partnerTransfers.claim']==='false') {
+      active.add(path);
+      const amount = dollars(draft.values[path] ?? '');
+      const net = dollars(draft.values['partner.netIncome'] ?? '');
+      if (!amount || amount.startsWith('-')) fail(path,'Copy your partner’s line 26000, including 0.00 for zero.');
+      else if (net && parseDollars(amount)>parseDollars(net)) fail(path,'Your partner’s taxable income cannot exceed their net income. Check lines 26000 and 23600.');
+      continue;
+    }
     if (path === 'partnerTransfers.childCount') {
       active.add(path);
       const count = draft.values[path] ?? '';

@@ -59,13 +59,13 @@ export const dependencies: Record<string, readonly string[]> = {
   'dependentChildren.#.nickname':nothing,'dependentChildren.#.netIncome':nothing,
   'dependentChildren.#.claim':[...relationship,'dependentChildren.selected','dependentChildren.#.netIncome'],
   'dependentChildren.#.disabilityClaim':['dependentChildren.selected'],
-  'dependentChildren.claimant':[...relationship,'dependentChildren.selected','dependentChildren.count'],
+  'dependentChildren.claimant':[...relationship,'dependentChildren.selected','dependentChildren.lastMarkedRemoved'],
   'dependentChildren.earlierClaim':[...relationship,'dependentChildren.selected','dependentChildren.count','dependentChildren.*.netIncome','partner.claimPartnerAmount'],
-  'dependentChildren.#.included':[...relationship,'dependentChildren.selected','dependentChildren.count','dependentChildren.claimant'],
+  'dependentChildren.#.included':[...relationship,'dependentChildren.selected','dependentChildren.claimant'],
   eligibleDependantConditions:[...relationship,'dependentChildren.selected','dependentChildren.count','dependentChildren.*.claim','dependentChildren.*.netIncome','dependentChildren.*.disabilityClaim'],
-  'partnerTransfers.claim':[...relationship,'partnerTransfers.selected','dependentChildren.claimant','dependentChildren.count','dependentChildren.selected'],
+  'partnerTransfers.claim':[...relationship,'partnerTransfers.selected','dependentChildren.claimant','dependentChildren.selected'],
   'partnerTransfers.taxableIncome':nothing, 'partnerTransfers.childCount':nothing,
-  'partnerTransfers.confirm':[...relationship,'partnerTransfers.*','dependentChildren.*.included','dependentChildren.claimant','dependentChildren.selected','dependentChildren.count','partner.netIncome'],
+  'partnerTransfers.confirm':[...relationship,'partnerTransfers.*','dependentChildren.*.included','dependentChildren.claimant','dependentChildren.selected','dependentChildren.markedRemoved','partner.netIncome'],
   'benefits.ccb':july,'benefits.cgebPartner':[...july,'benefits.cgeb','partner.netIncome'],
   'benefits.partnerSplitIncome':[...july,'benefits.ccb','benefits.cgeb','partner.netIncome'],
   'benefits.children.#.nickname':nothing,'benefits.children.#.birthYear':nothing,'benefits.children.#.birthMonth':nothing,
@@ -123,7 +123,6 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
   }
   const after = before && applicableChecks(d,s.chosen);
   function clear(path: string, page: Page) {
-    if (path==='questions.childAmountExceptions') s.compared='';
     cleared.add(path);
     delete d.values[path];
     delete d.ticks[path];

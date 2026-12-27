@@ -47,10 +47,14 @@ claims Saskatchewan line 58210 once for the household. Mark Yes or No for each
 child on that claim. If both partners qualify,
 the partner with lower taxable income on line 26000 claims first. The other
 can claim an unused amount through Schedule SK(S2). Answer **Transfers from
-your partner** even if you expect no transfer. If you choose Yes, use the
+your partner** even if you expect no transfer. If either of you claims the
+child amount, copy your partner’s line 26000 there even if you choose No.
+If you choose Yes, use the
 partner’s federal return, SK428 and any signed tuition certificate. Copy the
 child count from 58209 and full amount from 58210 if your partner claims it.
-If your taxable income changes, check who claims first again. The page
+At the end of Last checks, compare both taxable incomes. For split income,
+check the people and lines listed with the question. If a correction changes
+the figures needed for an answer, BrightTax asks again. The page
 names each line to copy. If you have no children, choose transfers in **Your
 year** only if they apply.
 
@@ -131,7 +135,7 @@ The generated file stays out of Git.
   draft, then replaces the file and resumes. A shallow checkout uses the same
   saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 85 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 90 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

@@ -5,6 +5,60 @@ The copy works offline. The partner’s figures come from their own return.
 
 ## App 3 batch C1 · December 26, 2026
 
+### C1 recheck · answers that depend on the calculation
+
+I checked all 95 questions in `engine/input/questions` and the partner,
+child care, pension splitting and senior questions. Two checks in C1 and
+one more in C2 depend on figures calculated on this return.
+
+- **Saskatchewan child amount** (`childAmountExceptions`). Show both
+  taxable incomes for a couple claiming 58210. The filer’s 26000 comes
+  from the engine. Copy the partner’s 26000 on Transfers, even after No.
+  Never substitute net income from 23600. A declined transfer still sends
+  null to the engine. The typed examples without a transfer assume a
+  partner with no deductions after 23600. The tests enter 26000 separately.
+  The claimant and marked rows matter. The draft keeps row numbers
+  independent of nicknames. Removing an unmarked sibling preserves the
+  other choices. Removing the last marked child requires a new claimant.
+  See the [2025 Saskatchewan guide, line 58210](https://www.canada.ca/en/revenue-agency/services/tax/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html#line-58210).
+- **Split income** (`otherPersonSplitIncome`). The person and the set of
+  positive claims matter, not the size of a positive claim. The page lists
+  partner amounts 30300, 58120 and 30425, eligible child amounts 30400
+  and 58160, the partner for 45200, and partner transfers 32600 and 58640.
+  C2 also checks the eligible spouse on 45300. For C3, identify the person
+  for 30450, 58200, 58400, 31800 and 58480 before enabling those claims.
+  See [Form T1206, charts A to C](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t1206.html)
+  and the matching engine check in `federal/other-person-split-income.ts`.
+- **Child care** (`childCareStudy`, C2). Compare both full-year net
+  incomes before lines 21400 and 23500. The Part C periods, other claim
+  and equal-income agreement also use this comparison. The other 92
+  scope questions ask about records, eligibility or choices. For example,
+  `partnerSocialAssistance` asks about payments and stops for a separate
+  check. It does not ask the person to calculate a higher income. Support
+  shortfalls use the payments entered. Pension dates, CPP elections,
+  T2205 attribution and the completed joint T1032 figures are direct
+  entries. A receiving partner checks lines 21 and 22 on that joint form.
+  Later pension income changes will also affect the two checks above.
+
+[The comparison read](employee.ts) sets aside only the closing comparison
+group on a temporary copy. The two questions can apply together and either
+can stop a return. All earlier checks must be complete. If the engine cannot
+supply the figures, the page withholds the questions and points back to the
+problem. Only [the facts being checked](comparisons.ts) reach the page.
+Neither the temporary answers nor an estimate are saved. Every Yes
+(including uncertainty) and No records the facts at that moment. A changed
+fact clears that answer through the shared dependency table. The actual
+estimate still needs every answer and a completed Review.
+
+Chrome reloaded on the comparison page and corrected T4 pay before the
+first Review. The original $59,052.04 became $61,052.04 or $54,052.04.
+The original No and Yes each reopened. With $6,500 in medical costs, a
+change from $80,000 to $45,000 added 45200 to the split-income check.
+The reverse change removed it. No refund appeared during these corrections.
+The November to January CPP regression, unchanged withholding, changes
+that leave the same claims positive, declined transfer and missing 26000
+are also covered.
+
 ### C1 review follow-up
 
 - One partner claims first. Every child has a separate Yes or No for inclusion
@@ -16,16 +70,8 @@ The copy works offline. The partner’s figures come from their own return.
   The checklist repeats the limit. See [Schedule 5, pages 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf).
   The partner page points to [CTB9](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/ctb9.html).
   Both were checked December 26, 2026.
-- The only live C1 question comparing a calculated line is
-  `questions.childAmountExceptions`. With a couple making a claim, the
-  first complete Review binds this answer to T1 line 26000 from the engine.
-  Every subsequent complete Review and estimate checks the saved cents.
-  If they differ, the app reopens Last checks and keeps the claimant visible.
-  No running refund appears. The regression keeps T4 box 44 at $382.96
-  and reproduces the reviewer’s November-to-January change from $59,052.04
-  to $59,527.54. Changing only tax withheld keeps the answer.
-  Partner social assistance is a direct fact and stops for separate review.
-  The higher-income study question on T778 belongs to C2.
+- Last checks now asks the income questions last. The figures and the
+  answer are saved together, before the first Review. See the audit below.
 - The browser check watches IDs and control names on every edit, including
   typing and correcting July birth years and child income. Redrawing starts
   after the actual form item and keeps focus, caret and open help. Nicknames
@@ -616,7 +662,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `partnerNonResident` | Was your spouse or common-law partner a non-resident of Canada for tax purposes at any time in 2025? Answer yes if you are unsure. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Which partner lived abroad |
 | `partnerInfirmity` | Are you trying to split a caregiver claim for your partner or claim it while someone else claims them on line 30400, 30425 or 30450? Answer no if you have no caregiver claim or neither applies. Answer yes if unsure. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Competing partner caregiver claims |
 | `partnerTransferProvince` | For this transfer, was your partner a tax resident outside Saskatchewan on December 31, 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim. | Transfers from your partner — Include any transfer involving a partner, even if you both claim the same child. | Partner residence for the transfer |
-| `otherPersonSplitIncome` | Is either statement below true for a claim you are making for 2025? Answer no if neither applies or you have none of these claims.<br>- For each person, skip claims that are zero using the income you entered. Answer yes if unsure about any remaining claim.<br>- Form T1206 covers tax on split income. Examples include taxable dividends or shareholder benefits on unlisted shares of a private company. Certain interest, taxable capital gains or profits can also count.<br>- Income from a partnership or trust can count if it comes from a related business or certain rentals. Leave out rent from property the person owns directly, interest on bank or credit union deposits and pension splitting.<br>1. The person deducted split income from Form T1206 on line 23200 of their return.<br>  - For the partner amount (30300 or 58120), check your partner.<br>  - For an eligible dependant (30400 or 58160), check that child or adult.<br>  - For a caregiver or infirm dependant amount (30425, 30450, 58200 or 58400), check the person you claim it for.<br>  - For the refundable medical expense supplement (45200), check only your partner. For the Canada workers benefit (45300), check only your eligible spouse or common-law partner on Schedule 6.<br>2. The person transferring an amount to you completed or needed to complete Form T1206.<br>  - For a disability transfer (31800 or 58480), check the child or adult transferring it. For a partner transfer (32600 or 58640), check your partner. | Other dependants — Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | Persons whose income affects a claim or transfer |
+| `otherPersonSplitIncome` | Is either statement below true for a claim you are making for 2025? Answer no if neither applies or you have none of these claims.<br>- For each person, skip claims that are zero using the income you entered. Answer yes if unsure about any remaining claim.<br>- Form T1206 covers tax on split income. Examples include taxable dividends or shareholder benefits on unlisted shares of a private company. Certain interest, taxable capital gains or profits can also count.<br>- Income from a partnership or trust can count if it comes from a related business or certain rentals. Leave out rent from property the person owns directly, interest on bank or credit union deposits and pension splitting.<br>1. The person deducted split income from Form T1206 on line 23200 of their return.<br>  - For the partner amount (30300 or 58120), check your partner.<br>  - For an eligible dependant (30400 or 58160), check that child or adult.<br>  - For a caregiver or infirm dependant amount (30425, 30450, 58200 or 58400), check the person you claim it for.<br>  - For the refundable medical expense supplement (45200), check only your partner. For the Canada workers benefit (45300), check only your eligible spouse or common-law partner on Schedule 6.<br>2. The person transferring an amount to you completed or needed to complete Form T1206.<br>  - For a disability transfer (31800 or 58480), check the child or adult transferring it. For a partner transfer (32600 or 58640), check your partner. | Other dependants — Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | People and positive claims from the calculation |
 | `partnerTransferChildren` | For this transfer, are you and your partner both claiming the same child on line 30500, or is it undecided who will claim that line? Answer no if neither applies or you are making no transfer claim. Answer yes if unsure. | Transfers from your partner — Include any transfer involving a partner, even if you both claim the same child. | Same children on both caregiver claims |
 | `partnerMedicalAdjustments` | Does either statement apply to your partner for 2025? Answer yes if you are unsure. Answer no if neither applies or you had no partner.<br>- They had universal child care benefit income or repayments on line 11700 or 21300.<br>- You could not enter all their registered disability savings plan income from line 12500 or repayments from line 23200. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Missing partner UCCB or RDSP amounts |
 | `partnerSocialAssistance` | Did either of you receive social assistance or provincial or territorial supplements while living together as spouses or common-law partners in 2025? Answer yes if you are unsure.<br>- Include payments on your partner’s T5007 even if you received no slip.<br>- Leave out workers’ compensation in box 10. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Couple and social assistance |
@@ -627,4 +673,4 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `childInfirmity` | For a child who turned 18 in 2025, did you fill in the child disability section or choose eligible dependant on the children list when they depended on you because of an infirmity? Answer no if neither applies, including when you made those claims only under other dependants. Answer yes if unsure. | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Child aged 18 and claims chosen |
 | `childSupportPayable` | Did you have to pay child support in 2025 for the child you are claiming as an eligible dependant on line 30400 or 58160? Include non-deductible support. Answer yes if you are unsure. Answer no if you are making no such claim. | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Support for the chosen eligible dependant |
 | `sharedCustodyDisagreement` | Is it still undecided or disputed who will claim a child you selected? Include shared custody. If you are claiming the Canada workers benefit, also answer yes if it is still undecided or disputed who counts a child for that benefit, even if neither line 30400 nor line 58210 is claimed. Answer yes if you are unsure. Answer no if you are claiming none of these amounts, if there is nothing to decide, or if everyone agrees who will claim. | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Dispute over tax or workers benefit claimant |
-| `childAmountExceptions` | Does any of this apply to a child you or your partner counted on SK428 line 58210? Answer yes if you are unsure. Answer no if neither of you claims this amount.<br>- The child was never under 18 in 2025.<br>- The child did not live with the claimant at year-end. For a child who died in 2025, use the date of death instead.<br>- Someone received a payment for the child under the Children’s Special Allowances Act.<br>- Someone is claiming the child as a spouse or partner on line 58120 or as an eligible dependant on line 58160.<br>- You and your spouse or common-law partner both claimed line 58210. Only one of you can claim it.<br>- Both of you qualify but the person with the higher taxable income claimed first. Compare line 26000. If you both qualify, the person with the lower taxable income must claim first. The other can claim any unused amount on Schedule SK(S2). | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Claims, transfers and incomes for the line 58210 comparison |
+| `childAmountExceptions` | Does any of this apply to a child you or your partner counted on SK428 line 58210? Answer yes if you are unsure. Answer no if neither of you claims this amount.<br>- The child was never under 18 in 2025.<br>- The child did not live with the claimant at year-end. For a child who died in 2025, use the date of death instead.<br>- Someone received a payment for the child under the Children’s Special Allowances Act.<br>- Someone is claiming the child as a spouse or partner on line 58120 or as an eligible dependant on line 58160.<br>- You and your spouse or common-law partner both claimed line 58210. Only one of you can claim it.<br>- Both of you qualify but the person with the higher taxable income claimed first. Compare line 26000. If you both qualify, the person with the lower taxable income must claim first. The other can claim any unused amount on Schedule SK(S2). | Dependent children — Include all child claims, shared or disputed claims, child support obligations and children who turned 18 or died in 2025. | Claimant, marked rows and both taxable incomes |

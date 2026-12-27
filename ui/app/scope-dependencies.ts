@@ -133,7 +133,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   partnerNonResident:relationship, // Which partner lived abroad
   partnerInfirmity:[...relationship,'partner.caregiver','partner.claimPartnerAmount'], // Competing partner caregiver claims
   partnerTransferProvince:transfer, // Partner residence for the transfer
-  otherPersonSplitIncome:[...children,...cwb,...transfer,'partner.netIncome','partner.claimPartnerAmount','partner.caregiver','partnerTransfers.*','dependentChildren.*.netIncome','otherDependants.*','medicalExpenses.expenses','medicalExpenses.selected'], // Persons whose income affects a claim or transfer
+  otherPersonSplitIncome:['comparison.claims'], // Non-zero lines and the person for each claim
   partnerTransferChildren:[...transfer,...children,'partnerTransfers.federal.childCaregiver','partnerTransfers.use.childCaregiver'], // Same children on both caregiver claims
   partnerMedicalAdjustments:[...relationship,'partner.netIncome','partner.hasRdsp','partner.rdspIncome','partner.rdspRepayment'], // Missing partner UCCB or RDSP amounts
   partnerSocialAssistance:[...relationship,...boxes('t5007Slips','11')], // Couple and social assistance
@@ -144,5 +144,6 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   childInfirmity:children, // Child aged 18 and claims chosen
   childSupportPayable:[...children,'supportPayments.paid.childSupport'], // Support for the chosen eligible dependant
   sharedCustodyDisagreement:[...children,...cwb,'canadaWorkersBenefit.hasEligibleDependant'], // Dispute over tax or workers benefit claimant
-  childAmountExceptions:[...children,...transfer,'comparison.26000','partner.netIncome','partnerTransfers.childCount','partnerTransfers.taxableIncome','partnerTransfers.saskatchewan.dependentChildren'], // Which children and who claims first
+  childAmountExceptions:['comparison.26000','dependentChildren.markedRemoved','dependentChildren.claimant',
+    'dependentChildren.*.included','dependentChildren.*.claim','dependentChildren.selected'], // Both 26000s and the marked children
 };

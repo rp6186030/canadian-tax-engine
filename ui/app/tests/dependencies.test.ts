@@ -142,7 +142,7 @@ const expected: Record<string,string[]> = {
   partnerNonResident:['partner.selected'],
   partnerInfirmity:['partner.caregiver'],
   partnerTransferProvince:['partnerTransfers.claim'],
-  otherPersonSplitIncome:['partner.claimPartnerAmount','dependentChildren.1.netIncome','medicalExpenses.expenses'],
+  otherPersonSplitIncome:['comparison.claims'],
   partnerTransferChildren:['partnerTransfers.claim','partnerTransfers.use.childCaregiver','dependentChildren.claimant','dependentChildren.0.disabilityClaim','dependentChildren.0.claim','dependentChildren.count','partnerTransfers.federal.childCaregiver'],
   partnerMedicalAdjustments:['partner.hasRdsp','partner.netIncome','partner.rdspIncome','partner.rdspRepayment'],
   partnerSocialAssistance:['t5007Slips.0.box11'],
@@ -153,7 +153,7 @@ const expected: Record<string,string[]> = {
   childInfirmity:['dependentChildren.0.claim','dependentChildren.0.disabilityClaim'],
   childSupportPayable:['dependentChildren.0.claim'],
   sharedCustodyDisagreement:['dependentChildren.claimant'],
-  childAmountExceptions:['partner.netIncome','comparison.26000','dependentChildren.1.included','partnerTransfers.childCount','partnerTransfers.saskatchewan.dependentChildren','partnerTransfers.taxableIncome','dependentChildren.1.claim'],
+  childAmountExceptions:['comparison.26000','dependentChildren.1.included','dependentChildren.markedRemoved','dependentChildren.1.claim'],
 };
 
 test('the 95 independent examples clear only relevant answers, including both sides of combined topics', () => {
