@@ -33,19 +33,28 @@ function dynamic(draft: Draft, path: string) {
 
 export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseControls> {
   const all = baseControls(draft, form);
+  const savings = draft.selected.filter(id => id === 'otherInterest' || id === 'dividendsWithoutSlip');
+  const investments = draft.selected.filter(id => id === 't3Slips' || id === 't5Slips');
   // The last investment page owns the checks that depend on both slip types.
   // Read only those slips here. A later, incomplete RRSP or T4E cannot hide a question.
-  if (!form.length && draft.selected.some(id => id === 't3Slips' || id === 't5Slips')) {
-    const selected = draft.selected.filter(id => id === 't3Slips' || id === 't5Slips');
+  if (!form.length && investments.length) {
+    const selected = investments;
     const page = selected.includes('t3Slips') ? 't3Slips' : 't5Slips';
     const { prompts } = forQuestions({ ...draft, selected });
     for (const [path, prompt] of Object.entries(prompts)) {
+      if (path === 'jointInvestmentConditions' && savings.length) continue;
       if (path.endsWith('.treatyExempt')) all.push({ page, path, prompt });
       if (['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'].includes(path)) {
         const statements = prompt.split('\n- ').slice(1);
         all.push({ page, path, prompt, statements });
       }
     }
+  }
+  if (!form.length && savings.length) {
+    const {prompts} = forQuestions({...draft,selected:[...investments,...savings]});
+    const path = 'jointInvestmentConditions';
+    const prompt = prompts[path];
+    if (prompt) all.push({path, page:savings.includes('dividendsWithoutSlip') ? 'dividendsWithoutSlip' : 'otherInterest',prompt});
   }
   if (!form.length && draft.selected.includes(foreign)) {
     const selected = draft.selected.filter(id => id === 't3Slips' || id === 't5Slips');
@@ -148,6 +157,14 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     if (path.endsWith('.latest')) {
       active.add(path);
       if (draft.values[path] !== control.prompt) fail(path, 'Remove replaced slips, then confirm the list.');
+      continue;
+    }
+    if (path.startsWith('t5007Slips.') && path.endsWith('.box13')) {
+      active.add(path);
+      const code = draft.values[path];
+      if (code === 'C') fail(path, 'This T5007 is cancelled. Remove it and use only valid slips.');
+      else if (!['O','A','Blank on my slip'].includes(code ?? ''))
+        fail(path,'Check the report code in box 13 with the payer. BrightTax cannot tell which copy is valid.');
       continue;
     }
     if (path.startsWith('t3Slips.') && path.endsWith('.box16')) {
