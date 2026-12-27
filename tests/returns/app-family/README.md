@@ -10,7 +10,7 @@ claim. The households that request benefits are stable through June 2027.
 | [02 Married, partner amount](02-married-partner-amount.json) | $2,722.27 refund | — | — |
 | [03 Separated, eligible dependant](03-separated-eligible-dependant.json) | $3,838.28 refund | $2,133.80 | $1,124.00 |
 | [04 Married, child amount transfer](04-married-child-amount-transfer.json) | $4,219.64 refund | $9,747.36 | $279.36 |
-| [05 Married, age and pension transfer](05-married-age-pension-transfer.json) | $1,503.29 refund | — | — |
+| [05 Married, age and pension transfer](05-married-age-pension-transfer.json) | $1,491.60 refund | — | — |
 
 ## Tax workings
 
@@ -103,7 +103,7 @@ tax settlement.
 
 **04.** Adjusted family net income is $68,004.75. Both children are
 aged 6 to 17 throughout the payment year. The CCB starts with
-$13,766.00 and the 13.5% reduction above $37,487.00 is $4,018.64,
+$13,766.00 and the 13.5% reduction above $38,237.00 is $4,018.64,
 giving $9,747.36, or $812.28 a month. The groceries benefit starts
 with $1,358.00 and the 5% reduction above $46,432.00 is $1,078.64,
 giving $279.36, or $69.84 a quarter. Both schedules run through
@@ -121,3 +121,34 @@ The saved 2025 editions were checked December 26, 2026. A separate
 integer-cent and exact-fraction pass verified all five settlements,
 the transfers and the dated benefit amounts. Payroll inputs use
 52 weekly pays with CPP and EI deducted per pay. [2025 payroll formulas](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jan-120th-edition-effective-january-1-2025/t4127-jan-payroll-deductions-formulas-computer-programs.html) · [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) · [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
+
+## Correction after the first comparison
+
+The fabricated T4 for return 05 initially carried gross pay and
+uncapped premiums into the EI boxes. For a single employer withholding
+ordinary EI in 2025, T4 box 24 is capped at $65,700.00 and box 18 at
+$1,077.48. T2204 rows 3 and 10 print these limits. Rows 7, 9 and 12
+give $63,700.00, $1,077.48 and $1,077.48. Their minimum goes from
+row 16 to T1 line 31200 and SK428 line 58300. Rows 13 to 15 remain
+zero because the corrected slip reports premiums at the limit.
+These are all the resulting changes. [CRA 2025 T4 employer guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4120/employers-guide-filing-t4-slip-summary.html) · [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
+
+| Return 05 input or form lines | Before | Corrected |
+| --- | ---: | ---: |
+| T4 box 24 and T2204 rows 1, 3 | $68,561.48 | $65,700.00 |
+| T4 box 18, T2204 rows 4, 6, 9, 16, T1 line 31200 and SK428 line 58300 | $1,124.24 | $1,077.48 |
+| T2204 row 7 | $66,561.48 | $63,700.00 |
+| T2204 rows 10, 12 | $1,124.41 | $1,077.48 |
+| Federal Worksheet 34990 rows 1, 3 and T1 lines 33800, 35000, 122, 125 | $3,869.25 | $3,862.47 |
+| SK428 row 31 | $4,344.78 | $4,298.02 |
+| SK428 rows 32, 35, 38 | $23,835.78 | $23,789.02 |
+| SK428 lines 42, 58800 | $29,722.47 | $29,675.71 |
+| SK428 lines 58840, 61500, 63, 66 | $3,120.86 | $3,115.95 |
+| SK428 rows 67, 69, 71, 74, 78, 80, 82 and T1 line 42800 | $4,298.74 | $4,303.65 |
+| T1 row 96 | $5,815.78 | $5,769.02 |
+| T1 rows 98, 101 | $21,944.78 | $21,898.02 |
+| T1 lines 106, 33500 | $26,684.47 | $26,637.71 |
+| T1 lines 42900, 128, 130, 132, 40600, 41700, 42000, 143 | $6,609.98 | $6,616.76 |
+| T1 lines 43500, 149 | $10,908.72 | $10,920.41 |
+| T1 row 167 | −$1,503.29 | −$1,491.60 |
+| T1 line 48400 | $1,503.29 | $1,491.60 |
