@@ -91,7 +91,10 @@ The combined run took 40 seconds for the build, three TypeScript checks,
 controls and double-size text. Chrome matched 52 settlements and one no-number stop at 390, 768 or 1280 px.
 The tests include keyboard navigation, larger text, labelled fields, correction
 focus, reload, the two lists, declining a transfer and a partial benefit stop.
-No manual screen reader audit was performed. See [how to rerun](README.md).
+No manual screen reader audit was performed. The separate mutation run
+caught all 80 isolated changes in 149 seconds under heavy load. It runs the
+focused tests and one mixed case from each batch per mistake. See
+[how to rerun](README.md).
 
 ### Sources
 
