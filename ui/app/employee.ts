@@ -8,7 +8,7 @@ import { supported } from './forms';
 import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
 export { slipSignature } from './forms';
 import { estimate } from './estimate';
-import { lastChecks, listSignature, resetChecks, residence, reviewed, scopeValues, titles } from './scope';
+import { lastChecks, listSignature, resetChecks, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
 
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
@@ -26,18 +26,18 @@ export const hasPremiums = (s: Employee) => s.chosen.includes('t4Slips') && s.sl
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
-  version: 3; draft: Draft; province: string; children: string; chosen: string[]; list: string;
+  version: 4; draft: Draft; province: string; children: string; chosen: string[]; list: string;
   slips: Record<SlipId, string[]>; deduction: string; checked: string; place: Step; part: number;
 };
 export function fresh(): Employee {
-  return { version: 3, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
+  return { version: 4, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
     slips: { t4Slips: [], t5Slips: [], t3Slips: [], t4eSlips: [] },
     checked: '', place: 'about', part: 0 };
 }
 export function validEmployee(raw: unknown): raw is Employee {
   if (!raw || typeof raw !== 'object') return false;
   const s = raw as Employee;
-  if (s.version !== 3 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
+  if (s.version !== 4 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
   const d = s.draft;
   return ['', ...provinces].includes(s.province) && ['', 'true', 'false'].includes(s.children) &&
     Array.isArray(s.chosen) && s.chosen.every(id => typeof id === 'string' && Object.hasOwn(titles, id)) &&
@@ -59,14 +59,14 @@ export function validEmployee(raw: unknown): raw is Employee {
     });
 }
 
-// Keep the original bytes for the lock comparison. The first edit writes v3.
+// Keep the original bytes for the lock comparison. The first edit writes v4.
 export function migrate(raw: unknown): Employee | undefined {
   if (validEmployee(raw)) return raw;
   if (!raw || typeof raw !== 'object') return;
-  // A v3 list could already contain a then-unsupported topic. Preserve
+  // A v4 list could already contain a then-unsupported topic. Preserve
   // its entries but require a fresh confirmation of the expanded route.
   const prior = raw as Employee;
-  if (prior.version === 3 && Array.isArray(prior.chosen) && prior.chosen.some(isClaim) &&
+  if (prior.version === 4 && Array.isArray(prior.chosen) && prior.chosen.some(isClaim) &&
       validEmployee({ ...prior, chosen: prior.chosen.filter(id => !isClaim(id)) })) {
     const next = { ...prior, draft: { ...prior.draft, selected: prior.chosen.filter(supported) },
       list: '', checked: '', place: 'pick' as const };
@@ -79,11 +79,12 @@ export function migrate(raw: unknown): Employee | undefined {
       Object.keys(old.draft.counts).some(id => id !== 't4Slips') || Object.keys(old.draft.ticks).length ||
       Object.keys(old.draft.values).some(k => !about.includes(k) && !k.startsWith('questions.') && !k.startsWith('t4Slips.')) ||
       Object.hasOwn(old, 'deduction')) return;
-  const next = { ...old, version: 3, slips: { ...fresh().slips, t4Slips: old.slips.map(() => '') }, deduction: '' };
+  const next = { ...old, version: 4, slips: { ...fresh().slips, t4Slips: old.slips.map(() => '') }, deduction: '' };
   if (!validEmployee({ ...next, chosen: old.chosen.filter(id => !supported(id) || id === 't4Slips') })) return;
   next.draft.selected = old.chosen.filter(supported);
   if (!validEmployee(next)) return;
   for (const id of next.draft.selected) if (isSlip(id) && !next.slips[id].length) resize(next, 1, id);
+  resetLegacyChecks(next.draft);
   next.list = next.checked = '';
   next.place = 'pick';
   delete next.draft.finished.t4Slips;

@@ -2454,3 +2454,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Reopened affected Last checks, required the numbered groups on each slip, added T3 and T5 report-code safeguards and showed joint help only after Yes. Added an unticked-statement warning, exact links and one copy of each reason.
 - Tested: The three type checks and 6,630 tests passed. The parallel build and Chrome run passed the hand-worked cases and the new 390 px review routes, including the minor, amendments, cancellation and a saved tick after reload.
 - Left or unclear: Independent recheck remains. The claims branch will take these changes too.
+
+### 2026-12-26 18:28 CST - #264 App 3 batch A recheck - Codex
+- Did: Moved drafts to version 4. Reopened all conditional Last checks on version 2 upgrades, kept version 3 copies untouched and made the four other-box exceptions visible before Yes and No.
+- Tested: Built main at cc41e47f and upgraded a real draft after editing T4 box 44 from $5 to $15. The stale GST/HST rebate answer cleared, the entries stayed and the notice appeared. All three type checks, 6,630 tests, the build and Chrome passed in 25 seconds.
+- Left or unclear: Independent recheck remains. Batch B will use the same upgrade.

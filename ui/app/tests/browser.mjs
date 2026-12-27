@@ -160,7 +160,18 @@ async function run(file, width, stop = false) {
           else await type(at + key, value);
         }
         if (slip.box85) await radio(at + 'claim85', !!input.medicalExpenses);
-        await radio(at + (id === 't4eSlips' ? 'hasStoppingBoxes' : 'hasOtherBoxesOrCodes'));
+        const check = at + (id === 't4eSlips' ? 'hasStoppingBoxes' : 'hasOtherBoxesOrCodes');
+        const exceptions = await page.locator('[name="' + check + '"][value=true]').evaluate(n => {
+          const field = n.closest('fieldset');
+          return [...field.children].slice(1,-2).map(p => p.innerText).join(' ');
+        });
+        assert.ok(exceptions.includes({
+          t4Slips: "Ignore your SIN (box 12), the pension plan registration number (box 50) and the employer's account number (box 54).",
+          t5Slips: 'Ignore your SIN (box 22), transit number (box 28) and account number (box 29). Ignore box 27 if you converted every amount to Canadian dollars.',
+          t3Slips: 'Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you alone or jointly.',
+          t4eSlips: 'Ignore box 12. Never enter your SIN.',
+        }[id]), exceptions);
+        await radio(check);
         await activate(field('slip-' + i));
       }
       for (const box of await page.locator('#investment-checks input[type=checkbox]').all()) await activate(box);
@@ -521,26 +532,36 @@ async function device() {
     assert.equal(await saved(page), null);
     assert.match(await page.locator('main').innerText(), /Get started/);
     const legacy = JSON.stringify({
-      version: 2, draft: { version: 1, values: { 't4Slips.0.box14': '$12,345.67', 't4Slips.1.box14': '789.12' },
+      version: 2, draft: { version: 1, values: { 't4Slips.0.box14': '$12,345.67', 't4Slips.1.box14': '789.12',
+        'questions.employmentIncomeNotOnT4': 'false', 'questions.gstHstRebate': 'false' },
         counts: { t4Slips: 2 }, parts: {}, selected: ['t4Slips'], finished: {}, ticks: {}, subjects: {}, displayNames: {} },
-      slips: ['old', ''], chosen: ['t4Slips'], place: 't4Slips', part: 0, province: 'Saskatchewan', children: '', list: '', checked: '',
+      slips: ['', ''], chosen: ['t4Slips'], place: 't4Slips', part: 0, province: 'Saskatchewan', children: '', list: '', checked: '',
     });
     await page.evaluate(raw => localStorage.setItem('brighttax.app.2025.v1', raw), legacy);
     await page.reload();
     await go('start');
     assert.equal(await saved(page), legacy);
+    assert.match(await page.locator('[role=alert]').innerText(), /Your entries are here. Review Last checks again before getting an estimate./);
     await page.locator('summary').click();
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await field('listReviewed').click();
     await next();
     await settled(page);
-    assert.equal(JSON.parse(await saved(page)).version, 3);
+    const upgraded = JSON.parse(await saved(page));
+    assert.equal(upgraded.version, 4);
+    assert.equal(upgraded.draft.values['questions.employmentIncomeNotOnT4'], 'false');
+    assert.equal(upgraded.draft.values['questions.gstHstRebate'], undefined);
     await page.reload();
     await go('start');
     assert.equal(await field('t4Slips.0.box14').inputValue(), '$12,345.67');
     assert.equal(await field('t4Slips.1.box14').inputValue(), '789.12');
     assert.equal(await field('slip-0').isChecked(), false);
     await settled(page);
+    const unreleased = JSON.stringify({ ...upgraded, version: 3 });
+    await page.evaluate(raw => localStorage.setItem('brighttax.app.2025.v1', raw), unreleased);
+    await page.reload();
+    assert.match(await page.locator('[role=alert]').innerText(), /unreadable/);
+    assert.equal(await saved(page), unreleased);
     await page.evaluate(() => localStorage.setItem('brighttax.app.2025.v1', 'damaged'));
     await page.reload();
     assert.match(await page.locator('[role=alert]').innerText(), /unreadable/);

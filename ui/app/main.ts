@@ -32,6 +32,7 @@ function browserLock() {
 }
 const lock = browserLock();
 const limited = lock ? '' : 'Keep just one copy open. This browser cannot prevent two tabs from overwriting each other’s answers.';
+const reviewNotice = 'Your entries are here. Review Last checks again before getting an estimate.';
 let migrating = false;
 const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
   const converted = migrate(raw);
@@ -63,10 +64,7 @@ const writing = el('div', { role: 'status', class: 'wrap screen' });
 app.before(status, writing);
 let saves = 0;
 async function save() {
-  if (migrating) {
-    status.textContent = 'Your entries are here. Review your list and slips again. Your first edit saves this version.';
-    return;
-  }
+  if (migrating) return;
   if (!started || !saving || incompatible) { status.textContent = warning; return; }
   const current = generation;
   if (!saves++) {
@@ -174,7 +172,7 @@ function draw(box = '') {
   window.scrollTo(0, 0);
   if (box) focusBox(box);
   else app.querySelector('h1')!.focus({ preventScroll: true });
-  status.textContent = warning;
+  status.textContent = migrating ? reviewNotice : warning;
 }
 
 function go(to: Step | 'home', index = 0, box = '', push = true) {

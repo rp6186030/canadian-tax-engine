@@ -189,8 +189,12 @@ test('version 2 migration retains the exact T4 text and refuses missing rows', (
   const old = { ...rest, version: 2, slips: ['old'] };
   expect(migrate({ ...old, slips: [] })).toBeUndefined();
   const next = migrate(old)!;
-  expect(next.version).toBe(3);
-  expect(next.draft.values).toEqual(s.draft.values);
+  expect(next.version).toBe(4);
+  expect(next.draft.values['t4Slips.0.box14']).toBe('140123.45');
+  expect(next.draft.values['questions.otherIncome']).toBe('false');
+  expect(next.draft.values['questions.employerPrpp']).toBeUndefined();
+  expect(next.draft.finished.scope).toBeUndefined();
+  expect(migrate({ ...next, version: 3 })).toBeUndefined();
   expect(next.slips.t4Slips).toEqual(['']);
   expect(next.deduction).toBe(deduction);
   expect(employeeResult(next)).toBeUndefined();
@@ -319,7 +323,7 @@ test('age controls the extra benefit question and skipping or uncertainty keeps 
   if (result?.status === 'estimate') expect(result.benefits).toBeFalsy();
 });
 
-test('a v3 list with a previously unsupported claim reopens without losing a slip', () => {
+test('a v4 list with a previously unsupported claim reopens without losing a slip', () => {
   const old = typed('04-middle');
   old.chosen.push('tuition');
   const next = migrate(old)!;

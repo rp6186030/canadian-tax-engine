@@ -29,6 +29,14 @@ export function reviewed() {
 
 // T1135 is always a separate decision, even without foreign income.
 const foreign = 'foreignPropertyReporting';
+
+// The previous release used the design triggers plus T1135. Never carry
+// its conditional answers across, even if the triggering box is now blank.
+export function resetLegacyChecks(draft: Draft) {
+  const keep = new Set([residence, foreign, ...sections.filter(group => group.when === 'always').flatMap(group => group.ids)]);
+  for (const id of ids) if (!keep.has(id)) delete draft.values['questions.' + id];
+  delete draft.finished.scope;
+}
 // Extend the preview's triggers without duplicating the question groups.
 const also: Record<string, string> = {
   minimumTaxExceptions: 'payrollGift', medicalExpensesForOthers: 'medicalExpenses',
