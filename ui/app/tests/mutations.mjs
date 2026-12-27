@@ -44,7 +44,12 @@ const mistakes = [
   ['employee', 'saved !== signature(step)', 'false'],
   ['employee', "if (!s.deduction) add", "if (false) add"],
   ['employee', "old.slips.map(() => '')", 'old.slips.slice()'],
-  ['employee', 'for (const path of shared) {', 'for (const path of []) {'],
+  ['dependencies', "'t4Slips.*.box14'", "'t4Slips.*.box16'"],
+  ['dependencies', "'t4Slips.*.box46'", "'t4Slips.*.box44'"],
+  ['dependencies', "'benefits.under19Exception':[...eligibility,", "'benefits.under19Exception':["],
+  ['entries', 'parseDollars(portion) > parseDollars(full)', 'false'],
+  ['estimate', "path === 'tuition.livedInSaskatchewanAtEndOf2024'", 'false'],
+  ['dependencies', 'foreignIncomeConditions:income', 'foreignIncomeConditions:nothing'],
   ['scope', "slip('t3Slips', 'box21',", "slip('t3Slips', 'box18',"],
   ['scope', "year > 2025 - ADULT_AGE", "year >= 2025 - ADULT_AGE"],
   ['entries', "if (path.endsWith('.treatyExempt')) all.push", "if (false) all.push"],
@@ -75,7 +80,7 @@ export default {
       return code.replace(before, () => after);
     },
   }],
-  test: { isolate: false, maxWorkers: 1, include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
+  test: { isolate: false, maxWorkers: 1, include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
 };
 
 async function run(i) {

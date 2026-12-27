@@ -1,3 +1,4 @@
+export const portionPrompt = 'How much of this slip’s box 85 did you pay during your chosen 12 months and can you claim?';
 export const askPremiums = 'Do you want to claim the eligible premiums in box 85 as a medical expense?';
 
 export function officialURL(address: string) {
@@ -8,6 +9,7 @@ export function officialURL(address: string) {
 }
 
 export function boxLabel(key: string) {
+  if (key === 'portion85') return portionPrompt;
   if (key === 'claim85') return askPremiums;
   const code = key.slice(3);
   const heading = Number(code) >= 30 && !['44','45','46','52','55','56'].includes(code) ? 'Code ' : 'Box ';

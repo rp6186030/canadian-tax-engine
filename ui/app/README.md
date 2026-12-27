@@ -16,7 +16,9 @@ including topics marked **Not in the app yet**. If you need one of those, Bright
 will tell you why it cannot give an estimate. On each slip, copy every amount, code
 and check mark. Open every numbered box group before confirming each slip. Leave empty boxes blank. Enter a printed zero as `0.00`.
 On a T4, a code in box 29 stops the estimate. Copy box 46 on the slip only.
-If box 85 has an amount, choose whether you want to claim the premiums.
+If box 85 has an amount, choose whether to claim premiums. For each Yes,
+enter the part you paid during your chosen 12 months and can claim. The app
+leaves this box empty until you type the amount.
 
 Check T5 box 21 or T3 box 16 for the report code. For an amendment (A),
 remove the copy it replaces. Remove any cancelled slip (C). Keep an original
@@ -35,13 +37,18 @@ limit. Choose the maximum or type a specific amount, including zero.
 
 ## Claims and benefits
 
+Editing an entry reopens the questions that depend on it. For example,
+correcting pay in T4 box 14 asks you to check wage-loss payments again.
+Changing box 46 asks you to check the receipts against each payroll gift.
+Amounts you typed stay on the page.
+
 **Donations** — Enter the eligible gifts you choose to claim for 2025. Include
 older unused gifts first. T4 box 46 is already counted. Open **More** on both
 the donations and tuition pages before confirming which boxes do not apply.
 
 **Medical expenses** — Check the CRA list linked on the page. Pick 12 months
 in a row ending in 2025 and enter one eligible total. Include any T4 box 85
-premiums you chose to claim once. The app checks that the total covers them
+portions you chose to claim once. The app checks that the total covers them
 and uses the engine’s refundable supplement on line 45200. Claims for other
 dependants need a later version.
 
@@ -89,7 +96,7 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 54 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 59 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

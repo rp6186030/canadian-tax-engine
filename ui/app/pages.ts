@@ -1,7 +1,7 @@
 import { MEDICAL_ELIGIBLE_EXPENSES_URL } from '../../engine/input/sections/medicalExpenses';
 import { DONATIONS_CARRYFORWARD_WARNING } from '../../engine/input/sections/donations';
 import { TUITION_QUESTION } from '../../engine/input/sections/tuition';
-import { premiums, claimFields, claimSignature, isClaim, type Claim, type ClaimField } from './claims';
+import { payrollGifts, premiums, claimFields, claimSignature, isClaim, type Claim, type ClaimField } from './claims';
 import { officialURL } from './labels';
 import { MARITAL_STATUSES } from '../../engine/input/types';
 import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
@@ -13,7 +13,7 @@ import { fieldAt } from './fields';
 import { supported } from './forms';
 import { help } from './topic-help';
 import { categories, listSignature, residence, statement, titles } from './scope';
-import { askPremiums } from './labels';
+import { askPremiums, portionPrompt } from './labels';
 import { amended, latest, reportBox, confirmation, exemptions, label, rrsp, signature, spec, type SlipId } from './slips';
 import { boxLabel, yearPages } from './labels';
 import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
@@ -172,6 +172,9 @@ export function slips(s: Employee, id: SlipId) {
         !!stops.length && group('Boxes BrightTax can’t use yet', stops),
         id === 't4Slips' && el('div', { id: prefix + 'medical', hidden: !value('box85') },
           question(prefix + 'claim85', askPremiums, value('claim85')),
+          el('div', {id:prefix+'portion',hidden:value('claim85') !== 'true'},
+            field(prefix+'portion85',portionPrompt,value('portion85')),
+            p('Use the same 12 months in a row ending in 2025 as the rest of your medical claim.')),
           !s.chosen.includes('medicalExpenses') && btn('Add Medical expenses to Your slips', 'add-medical', 'outline')),
         other, div('notice', hint, confirm), remove);
     }), btn('+ Add slip', 'add', 'outline'),
@@ -183,10 +186,16 @@ function statements(s: Employee, c: Omit<ClaimField,'page'>) {
   const [heading, ...notes] = c.prompt!.split('\n');
   const answer = s.draft.values[c.path];
   const benefit = c.path.startsWith('benefits.');
+  const items: HTMLElement[] = c.statements!.map((text,i) => tick(c.path + '-' + i, text, !!s.draft.ticks[c.path]?.[text]));
+  if (c.path === 'medicalExpenses.meetsConditions') {
+    items.splice(6,2,details('CRA help · Meals, travel and accommodation · check both statements',items[6]!,items[7]!));
+    items.splice(5,0,h2('Records and supporting documents'));
+    items.splice(9,0,h2('Other claims'));
+  }
   return el('fieldset', { id: c.path, tabindex: '-1' },
     el('legend', {}, heading!), ...notes.map(line => p(line)),
     p('Tick every statement you can confirm. When you continue, an unticked statement means No.'),
-    ...c.statements!.map((text,i) => tick(c.path + '-' + i, text, !!s.draft.ticks[c.path]?.[text])),
+    ...items,
     benefit && btn('I’m unsure', 'answer:' + c.path + ':unsure', 'outline'),
     benefit && !!answer && p((answer === 'skip' ? 'Skipped.' : 'Unsure.') + ' Tick a statement to review this answer again.', 'notice'));
 }
@@ -199,11 +208,12 @@ export function claimPage(s: Employee, id: Claim) {
     btn('Review benefit questions','resume-benefits','outline')];
   const intro = {
     donations: [p('Enter only the eligible amounts you choose to claim this year. Your T4 box 46 gifts are already included.'),
+      ...payrollGifts(d).flatMap((amount,i) => amount ? [p('T4 slip '+(i+1)+' · box 46 · '+amount+' · already included','notice')] : []),
       p(DONATIONS_CARRYFORWARD_WARNING)],
     medicalExpenses: [p('Choose 12 months in a row ending in 2025. Check each receipt, then enter one total. Keep private details off this page.'),
       el('a', { href: officialURL(MEDICAL_ELIGIBLE_EXPENSES_URL), target: '_blank', rel: 'noopener noreferrer' },
         'CRA list of eligible expenses and records (opens canada.ca)'),
-      ...premiums(d,true).map(({slip, amount}) => p('T4 slip ' + slip + ' · box 85 · ' + amount + '. Include these premiums once in the total below. BrightTax does not add them.', 'notice'))],
+      ...premiums(d,true).map(({slip, amount}) => p('T4 slip ' + slip + ' · eligible portion of box 85 · ' + amount + '. Include these premiums once in the total below. BrightTax does not add them.', 'notice'))],
     tuition: [p('Use your 2025 certificates and your 2024 notice of assessment or reassessment. Enter 0.00 if you have no unused amount or limit.'),
       p('Look for the message about unused amounts you can carry forward to 2025. Copy the federal and Saskatchewan amounts separately. Find your Canada training credit limit for 2025 on your latest notice.'),
       details('Which fees and unused amounts count?', p(TUITION_QUESTION))],
@@ -241,7 +251,12 @@ export function claimPage(s: Employee, id: Claim) {
   const group = details('More · other amounts', ...more.flatMap(render));
   group.className = 'claim-more';
   group.open = more.some(c => !!v[c.path]);
-  return [h1(steps[id]), ...intro[id], ...fields.flatMap(c => c.more ? c === more[0] ? [group] : [] : render(c))];
+  const notice = fields.filter(c => ['tuition.unusedFederal','tuition.unusedSaskatchewan','tuition.trainingCreditLimit'].includes(c.path));
+  return [h1(steps[id]), ...intro[id], ...fields.flatMap(c => {
+    if (c.more) return c === more[0] ? [group] : [];
+    if (notice.includes(c)) return c === notice[0] ? [el('fieldset', {},el('legend',{},'Your 2024 notice of assessment'),...notice.flatMap(render))] : [];
+    return render(c);
+  })];
 }
 
 export function contributions(s: Employee) {

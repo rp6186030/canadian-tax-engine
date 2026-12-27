@@ -103,7 +103,8 @@ const triggered = (when: string, active: Set<string>) =>
 
 // Use the same trigger rules for asking and invalidating. Run before and
 // after editing, so both disappearing and newly applicable checks reopen.
-export function resetChecks(draft: Draft, topic: string) {
+export function checksForEdit(draft: Draft, topic: string) {
+  const result: string[] = [];
   const active = triggers(draft, [topic]);
   const base = triggers(draft, []);
   for (const group of routing) {
@@ -111,15 +112,9 @@ export function resetChecks(draft: Draft, topic: string) {
     const applies = minor ? topic === 't5Slips' || topic === 'birthYear'
       : topic === 'birthYear' ? group.when!.includes('cppElection')
       : !triggered(group.when!,base) && triggered(group.when!,active);
-    if (!applies) continue;
-    for (const id of group.ids) {
-      const key = 'questions.' + id;
-      if (draft.values[key] !== undefined) {
-        delete draft.values[key];
-        delete draft.finished.scope;
-      }
-    }
+    if (applies) result.push(...group.ids);
   }
+  return result;
 }
 
 export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[][] {

@@ -6,6 +6,31 @@ topic still stops the estimate. An optional benefit can be skipped.
 
 ## App 3 batch B · December 26, 2026
 
+### Recheck after the review of 434fa642
+
+[The dependency table](dependencies.ts) covers decisions, reviews and
+confirmations. Last checks use their existing trigger rules. Each edit clears
+the affected answers and reopens their pages. [The tests](tests/dependencies.test.ts)
+exercise each source and preserve unrelated answers and amounts. The
+[production cases](tests/slips.test.ts) also check these five regressions.
+
+1. Changing pay or the T4 list reopens the wage-loss question. Changing
+   the medical total reopens care and other dependants. The period sits
+   beside line 33099. Medical records have a heading and the CRA travel
+   examples keep their checks together under Help.
+2. Each claimed slip asks for its eligible portion, initially blank.
+   A $600 portion of $1,200 is allowed. The total must cover all portions.
+   The app adds nothing to the medical total.
+3. T4 box 46 amounts appear by slip on Donations. Editing them requires
+   confirming that the same gifts are left out of receipts.
+4. Birth date, marital status, residence and dependant edits reopen the
+   affected benefits questions. Skipping a question names the missing
+   answer beside the tax result. The July question includes shared custody.
+5. The three notice amounts appear together. The 2024 residence refusal
+   links back to About you. Residence changes reopen tuition and the
+   training decision. A changed birthday reopens that decision too.
+
+
 [The claim definitions](claims.ts) follow the slips and RRSP entries. The
 engine provides the condition text and performs all tax calculations. Each
 donation or tuition review covers the displayed boxes, their labels, prompts
@@ -53,7 +78,7 @@ medical claims, six tuition claims, three student loan claims and the two
 benefit estimates. It used 390, 768 and 1280 px, including a keyboard-only
 T5 and donations route. The [production tests](tests/slips.test.ts) compare
 24 complete parsed inputs. The [round trips](tests/returns.test.ts) check
-630 files including topics that still need screens. All 54 isolated
+642 files including topics that still need screens. All 59 isolated
 [mistakes](tests/mutations.mjs) were caught. No separate screen reader
 audit was performed.
 

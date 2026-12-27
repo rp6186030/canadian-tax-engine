@@ -14,7 +14,7 @@ test('7. every key accepted by an engine reader, including omitted and stopping 
     visited.add(identity);
     const key = path.replace(/\[\d+\]/g, '.0');
     if (key === 'taxYear') return;
-    if (key === 't3Slips.0.box16' || key === 't4Slips.0.claim85') missing.add(key + ' is currently app-only');
+    if (key === 't3Slips.0.box16' || key === 't4Slips.0.claim85' || key === 't4Slips.0.portion85') missing.add(key + ' is currently app-only');
     const field = fieldAt(key);
     // These are rejection-only T5 identifiers. They must stay out of the app.
     if (/^t5Slips\.0\.box(22|28|29)$/.test(key)) {

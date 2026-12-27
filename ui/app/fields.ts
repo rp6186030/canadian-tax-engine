@@ -479,6 +479,8 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
+  if (path === 'benefits.skippedQuestion') return 'string';
+  if (/^t4Slips\.(0|[1-9]\d{0,3})\.portion85$/.test(path)) return 'money';
   if (decisions.includes(path)) return 'boolean';
   if (confirmations.includes(path)) return 'string';
   if (/^t3Slips\.(0|[1-9]\d{0,3})\.box16$/.test(path) || /^(t3|t5)Slips\.latest$/.test(path)) return 'string';

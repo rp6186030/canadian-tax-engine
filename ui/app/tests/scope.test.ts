@@ -2,7 +2,9 @@ import { test, expect } from 'vitest';
 import { QUESTIONS } from '../../../engine/input/scope';
 import { newDraft, ids } from '../answers';
 import { help } from '../topic-help';
-import { resetChecks, confirmList, lastChecks, listSignature, reviewed, scopeValues, topicText } from '../scope';
+import { fresh } from '../employee';
+import { invalidateAnswers } from '../dependencies';
+import { confirmList, lastChecks, listSignature, reviewed, scopeValues, topicText } from '../scope';
 import report from '../scope-review.json';
 
 test('every live question and its covering topic match the line-by-line review', () => {
@@ -164,7 +166,7 @@ test('each edit reopens only the checks triggered by that topic, leaving uncondi
     const all = new Set([...unchanged,...Object.values(affected).flat()]);
     for (const key of all) d.values['questions.' + key] = 'false';
     d.finished.scope = 'done';
-    resetChecks(d,topic);
+    invalidateAnswers({ ...fresh(), draft:d }, topic === 'birthYear' ? topic : topic + '.count');
     expect(d.finished.scope).toBeUndefined();
     for (const key of all) expect(d.values['questions.' + key],topic+' '+key).toBe(removed.includes(key) ? undefined : 'false');
   }

@@ -2519,3 +2519,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added donations, medical expenses, tuition, student loan interest and the separate groceries benefit for one person. Joined the two hand-worked returns at 0265eb55 unchanged and the batch A fixes through ece790c6. Updated the scope evidence and rebuilt ui/app/dist/BrightTax.html.
 - Tested: All three type checks and 6,652 tests passed, including 630 round trips and 24 comparisons through the production controls. Chrome matched 29 settlements and the benefit lines, checked the Quebec stop, premium shortfall, unticked statements, Skip and Unsure. The parallel job took 30 seconds. All 54 isolated mistakes were caught in 53 seconds. A fresh build matched the file byte for byte.
 - Left or unclear: Independent review remains. Partner and dependant claims, line 33199, wage-loss plan details and T3 box 48 still stop. Family and provincial benefits are outside this estimate. No separate screen reader audit.
+
+### 2026-12-26 18:53 CST - #264 - Codex - batch B review
+- Joined 98924dc8. Centralized answer dependencies, reopened the affected pages and added per-slip eligible premiums. Revised Medical, Donations, Tuition and benefit skip reasons.
+- Tested npm test (6,705), the offline build and Chrome (29 settlements and one stop), including the five review regressions, plus 59 of 59 isolated mistakes. The built file matches a fresh build.
+- Left for C1 are partner, children, partner transfers and family benefits.
