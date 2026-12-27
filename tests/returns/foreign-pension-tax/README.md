@@ -7,26 +7,26 @@ tax and refund amounts are facts of each example. There is no pension
 split, regional tax, business foreign tax, prior minimum-tax carryover,
 Canadian withholding or instalment. [Approved contract](https://github.com/rp6186030/canadian-tax-engine/issues/278#issuecomment-8106817395)
 
-The files end in `.json.pending`. Both return discovery and the mixed
-check select files ending in `.json`. When #278 joins main, rename each
-file to remove `.pending` and run the engine comparison. The files already
-use the existing listed-lines format. This preparation used the forms
-and exact arithmetic. It did not compare any of these cases with the engine.
+The amounts were worked from the forms before any comparison. When the
+engine was joined, every amount matched. Rows it does not print were then
+removed from the lists: two zero rows of the Saskatchewan dividend
+worksheet in 05a and 05b, and Form T691 in 08b, where the hand-worked
+Part 5 row 11 is zero and no minimum tax is due.
 
 | Return | Main check | T1 40500 | SK428 row 70 | Settlement |
 | --- | --- | ---: | ---: | ---: |
-| [01](01-pension-below-basic.json.pending) | Below both basic amounts | $0.00 | $0.00 | Nil |
-| [02](02-us-treaty-limit.json.pending) | U.S. treaty limit, then federal and provincial credit limits | $631.84 | $380.17 | Owing $2,231.90 |
-| [03](03-us-final-tax.json.pending) | The full final tax fits federally after a U.S. refund | $804.15 | $0.00 | Owing $29,050.76 |
-| [04](04-german-partial-exemption.json.pending) | Partial German exemption, unused tax and no pension-tax deduction | $1,402.45 | $942.63 | Owing $5,629.97 |
-| [05a](05a-us-direct-investments.json.pending) | Same-country pension, direct dividends and source-exempt interest | $1,660.66 | $48.99 | Owing $11,887.80 |
-| [05b](05b-us-t3-investments.json.pending) | Same income and tax through T3 allocations | $1,660.66 | $48.99 | Owing $11,887.80 |
-| [06a](06a-two-countries-200.json.pending) | Two countries pooled at $200.00 | $200.00 | $0.00 | Owing $6,290.68 |
-| [06b](06b-two-countries-over-200.json.pending) | Separate sheets at $200.01 | $200.01 | $0.00 | Owing $6,290.67 |
-| [06c](06c-third-country-no-tax.json.pending) | Untaxed third-country income enters the denominator only | $200.01 | $0.00 | Owing $6,658.99 |
-| [07](07-exempt-and-social-security.json.pending) | Fully Canada-exempt pension and U.S. Social Security withholding excluded from both credit inputs | $283.28 | $52.19 | Owing $15,947.73 |
-| [08a](08a-minimum-tax.json.pending) | Special federal credit and Saskatchewan credit when minimum tax applies | $4,082.27 | $2,306.89 | Owing $59,188.05 |
-| [08b](08b-lower-gain.json.pending) | Same pension and tax with a lower share gain and no minimum tax owed | $3,758.52 | $2,169.82 | Owing $44,710.92 |
+| [01](01-pension-below-basic.json) | Below both basic amounts | $0.00 | $0.00 | Nil |
+| [02](02-us-treaty-limit.json) | U.S. treaty limit, then federal and provincial credit limits | $631.84 | $380.17 | Owing $2,231.90 |
+| [03](03-us-final-tax.json) | The full final tax fits federally after a U.S. refund | $804.15 | $0.00 | Owing $29,050.76 |
+| [04](04-german-partial-exemption.json) | Partial German exemption, unused tax and no pension-tax deduction | $1,402.45 | $942.63 | Owing $5,629.97 |
+| [05a](05a-us-direct-investments.json) | Same-country pension, direct dividends and source-exempt interest | $1,660.66 | $48.99 | Owing $11,887.80 |
+| [05b](05b-us-t3-investments.json) | Same income and tax through T3 allocations | $1,660.66 | $48.99 | Owing $11,887.80 |
+| [06a](06a-two-countries-200.json) | Two countries pooled at $200.00 | $200.00 | $0.00 | Owing $6,290.68 |
+| [06b](06b-two-countries-over-200.json) | Separate sheets at $200.01 | $200.01 | $0.00 | Owing $6,290.67 |
+| [06c](06c-third-country-no-tax.json) | Untaxed third-country income enters the denominator only | $200.01 | $0.00 | Owing $6,658.99 |
+| [07](07-exempt-and-social-security.json) | Fully Canada-exempt pension and U.S. Social Security withholding excluded from both credit inputs | $283.28 | $52.19 | Owing $15,947.73 |
+| [08a](08a-minimum-tax.json) | Special federal credit and Saskatchewan credit when minimum tax applies | $4,082.27 | $2,306.89 | Owing $59,188.05 |
+| [08b](08b-lower-gain.json) | Same pension and tax with a lower share gain and no minimum tax owed | $3,758.52 | $2,169.82 | Owing $44,710.92 |
 
 ## T2209 notes 1–4
 

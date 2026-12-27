@@ -114,23 +114,9 @@
     {
       "form": "5008-D",
       "part": "Line 61520 worksheet",
-      "line": "B",
-      "amount": "0.00",
-      "working": "No other-than-eligible Canadian dividends."
-    },
-    {
-      "form": "5008-D",
-      "part": "Line 61520 worksheet",
       "line": "C",
       "amount": "354.66",
       "working": "A less B."
-    },
-    {
-      "form": "5008-D",
-      "part": "Line 61520 worksheet",
-      "line": "1",
-      "amount": "0.00",
-      "working": "2.519% of B."
     },
     {
       "form": "5008-D",
@@ -225,7 +211,7 @@
       "form": "T2209",
       "line": "2",
       "amount": "1660.66",
-      "working": "14094.65 / 69641.67 (note 3) \u00d7 8205.34 (note 4, T1 42900 plus 40425)."
+      "working": "14094.65 / 69641.67 (note 3) × 8205.34 (note 4, T1 42900 plus 40425)."
     },
     {
       "form": "T2209",
