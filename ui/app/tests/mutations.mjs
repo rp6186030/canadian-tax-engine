@@ -8,6 +8,7 @@ import { join } from 'node:path';
 
 const mistakes = [
   ['engine/input/sections/t4', 'const SLIP_KEYS = [', "const SLIP_KEYS = ['box99',"],
+  ['dependencies', "if (parsed(original ?? '') === parsed(text))", "if (false)"],
   ['entries', 'if (value === undefined) return fail(path);', 'if (value === undefined) return false;'],
   ['entries', "field === 'money' || control?.nullable)) return null", "field === 'money' || control?.nullable)) return '0.00'"],
   ['entries', "return dollars(value) ??", "return (value === '0.00' ? null : dollars(value)) ??"],
@@ -30,6 +31,10 @@ const mistakes = [
   ['forms', "require('pensionFromSpouseDeath')", 'void 0'],
   ['entries', "(!count && !path.includes('.'))", 'false'],
   ['entries', '...Object.keys(draft.ticks)', ''],
+  ['storage', 'savedRevision === revision && ', ''],
+  ['storage', 'if (!explicit && queuedRevision !== current)', 'if (false)'],
+  ['storage', "const explicit = reason === 'clear';", "const explicit = true;"],
+  ['storage', 'previous = latest = null;', 'previous = null;'],
   ['storage', '!valid(draft) || previous === undefined', 'previous === undefined'],
   ['answers', 'if (validDraft(value)) return value;', 'return value;'],
   ['estimate', "field.replace(/\\[(\\d+)\\]/g, '.$1')", 'field'],
@@ -56,6 +61,9 @@ const mistakes = [
   ['scope-dependencies', "interestFromPrivateDebtor:['birthYear',...t5(...INTEREST_BOXES)", "interestFromPrivateDebtor:['birthYear',...t5('13','14','15')"],
   ['scope-dependencies', "tuitionEligibilityUncertain:['birthYear',", "tuitionEligibilityUncertain:["],
   ['dependencies', "if (!validYear(d.values.birthYear))", 'if (false)'],
+  ['scope-dependencies', "'exemptAmount','longTerm','sourceExempt','eligibleTax','taxConditions'", "'exemptAmount','longTerm','sourceExempt','taxConditions'"],
+  ['scope-dependencies', "rdspIncome:[...t4a('131'),...rsp('28'),", "rdspIncome:[...t4a('131'),"],
+  ['scope-dependencies', "...rsp('22','24','26','36','spousal')", "...rsp('22','24','36','spousal')"],
   ['scope-dependencies', "cppPensionStarted:[...work,", 'cppPensionStarted:['],
   ['dependencies', 'foreignIncomeConditions:foreign', 'foreignIncomeConditions:nothing'],
   ['scope', "slip('t3Slips', 'box21',", "slip('t3Slips', 'box18',"],
@@ -90,7 +98,9 @@ const mistakes = [
   ['entries', "if (answer !== 'no') fail", "if (false) fail"],
   ['entries', 'Number(count)!==included(draft)', 'false'],
   ['entries', 'full && parseDollars(full) !== included(draft)', 'false && parseDollars(full) !== included(draft)'],
-  ['employee', 's.draft.subjects[path]!==evidence(s,id,facts[id])', 'false'],
+  ['employee', 'answerChanged(s.draft,path,evidence(s,id,facts[id]))', 'false'],
+  ['dependencies', '!paid(\'eligibleTax\')', 'false'],
+  ['dependencies', '(result.get(country) ?? 0)+1', '1'],
   ['comparisons', "'30425','45200','32600'", "'30425','32600'"],
   ['comparisons', "formatDollars(parseDollars(partner))", "formatDollars(mine)"],
   ['employee', "for (const path of paths) invalidateAnswers(s,path,true);", ""],
@@ -105,6 +115,7 @@ const mistakes = [
   ['employee', "todo.splice(index,0,...todo.splice(index+1,1))", "void 0"],
   ['working-family', "reader.problems.some(p=>p.field===path)", "false"],
   ['working-family', "direction !== 'both' && direction !== key", "direction !== key"],
+  ['dependencies', "const careEarnings = ['t4aP.selected','t4aP.box16',", "const careEarnings = ['t4aP.selected',"],
   ['working-family', "supportChecks.map(check)", "[]"],
   ['working-family', "careChecks.map(check)", "[]"],
   ['working-family', "if (v['childCare.sameIncome']==='true')", "if (false)"],
@@ -136,8 +147,8 @@ export default {
   // npm test compares all production examples. Repeat one mixed return
   // from each batch along with the focused regressions for each mistake.
   test: { isolate: false, maxWorkers: 1,
-    testNamePattern: /^(?!.*reaches identical parsed inputs)|app-(family|claims|slips)\/01-|app-family\/06-|child-care\/05-|partner-workers-benefit\/06-|support-payments\/06-/,
-    include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
+    testNamePattern: /^(?!.*(?:reaches identical parsed inputs|through the pension pages preserves))|app-(family|claims|slips)\/01-|app-family\/06-|child-care\/05-|partner-workers-benefit\/06-|support-payments\/06-/,
+    include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips,pensions,storage}.test.ts'], cache: false, fsModuleCache: false },
 };
 
 async function run(i) {

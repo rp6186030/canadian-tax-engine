@@ -3,6 +3,8 @@ import sk from '../../data/2025/saskatchewan.json';
 import { earlierClaim, earlierClaimLimit, included, claimant, claimantOptions, familyBox, familyDecision } from './family';
 import { confirmations, decisions, isClaim, premiums, type Claim } from './claims';
 import type { Section } from '../../engine/input/section';
+import { conditionalMoney, foreign, foreignFollowUps } from './foreignPensions';
+import type { PensionStep } from './pensions';
 import type { SlipId } from './slips';
 import { applicable } from './forms';
 import { Reader } from '../../engine/input/reader';
@@ -45,6 +47,11 @@ export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseC
       }
     }
   }
+  if (!form.length && draft.selected.includes(foreign)) {
+    const selected = draft.selected.filter(id => id === 't3Slips' || id === 't5Slips');
+    const { entries } = collect({ ...draft, selected }, [], new Set());
+    all.push(...foreignFollowUps(draft,entries,new Set(all.map(c => c.path))));
+  }
   if (!form.length) return all;
   if (!all.some(c => dynamic(draft, c.path) || c.path.startsWith('benefits.children.'))) return all;
   const questions = forQuestions(draft, form);
@@ -73,7 +80,8 @@ export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseC
 
 type Current = ReturnType<typeof controls>;
 function signature(draft: Draft, page: Page, current: Current): string {
-  if (page === 'pick') return JSON.stringify(draft.selected);
+  // These follow-up pages can appear after the slip list was confirmed.
+  if (page === 'pick') return JSON.stringify(draft.selected.filter(id => id !== 'cppElection' && id !== 'scholarships'));
   return JSON.stringify(current.filter(c => c.page === page)
     .map(c => [c.path, c.prompt, c.statements, c.group, c.nullable, c.whenOff, draft.parts[c.path], draft.counts[c.path],
       c.statements && subject(draft, c.path), c.path.endsWith('includesHome') && draft.values[c.path]]));
@@ -84,6 +92,7 @@ export function invalidate(draft: Draft, form: Form = []) {
   const current = controls(draft, form);
   for (const [path, points] of Object.entries(draft.ticks)) {
     const group = current.find(c => c.path === path);
+    if (!group && path.startsWith('foreignPensions.')) continue; // A confirmation can temporarily hide another one.
     const same = draft.subjects[path] === subject(draft, path);
     for (const sentence of Object.keys(points))
       if (!same || !group?.statements?.includes(sentence)) delete points[sentence];
@@ -247,7 +256,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     if (typeof field !== 'string') {
       if (path === 'partnerTransfers' && control?.group === 'blank' && draft.values['partnerTransfers.claim'] === 'false') return null;
       if (path === 'benefits' && draft.values['benefits.skip'] === 'true' && control?.group === 'blank') return null;
-      if (control?.group && (!path.includes('.') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');
+      if (control?.group && ((!path.includes('.') && path !== 'scholarships' && path !== 'cppElection') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');
       if (control?.group === 'blank') return null;
       if ('repeat' in field) {
         if (path === 'benefits.children' && !at.children.size && control) return [];
@@ -284,6 +293,10 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       return field === 'string' ? (yes ? 'yes' : 'no') : yes;
     }
     if (value === undefined) return fail(path);
+    if (conditionalMoney(path)) {
+      if (value === 'unsure' && control?.nullable) return null;
+      if (value === '') return control?.nullable && form.length ? null : fail(path, 'Enter the amount, enter 0.00 for none or choose Unsure.');
+    }
     if (value === '' && (field === 'money' || control?.nullable)) return null;
     if (value === '') return fail(path);
     if (field === 'stable' && value === 'unsure') return value;
@@ -329,7 +342,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 
 // Read one page while other pages may be incomplete. No calculation or
 // temporary scope answers are needed to find a mistake on a T4.
-export function checkSlips(draft: Draft, id: SlipId | 'rrsp' | Claim = 't4Slips'): Problem[] {
+export function checkSlips(draft: Draft, id: SlipId | PensionStep | Claim | 'rrsp' = 't4Slips'): Problem[] {
   const { entries, problems } = collect(draft, []);
   const issues = problems.filter(p => (inlineTopic(p.field) === id || id === 'childCare' && p.field.endsWith('.careGroup') || p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();
