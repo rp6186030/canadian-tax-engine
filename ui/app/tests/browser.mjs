@@ -85,9 +85,13 @@ async function run(file, width, stop = false, correction = '') {
   const keyboard = file === 'app-family/02-married-partner-amount' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, benefitLines = [], compare } = read(file);
+  const replaceChild = correction==='replacement';
   const medical = correction.startsWith('medical');
   const reverse = correction.endsWith('reverse');
-  if (correction) {
+  if (replaceChild) {
+    delete input.benefits;
+    input.dependentChildren=[{netIncome:'0',claim:'childAmount'},{netIncome:'0',claim:'eligibleDependant'}];
+  } else if (correction) {
     if (medical) {
       input.partner.claimPartnerAmount=false;
       input.t4Slips[0].box14=reverse?'45000':'80000';
@@ -264,7 +268,7 @@ async function run(file, width, stop = false, correction = '') {
           if (who!=='neither') for (const [i,child] of data.entries())
             await radio('dependentChildren.'+i+'.included',who==='partner' || child.claim==='childAmount');
         }
-        if (correction && !medical) {
+        if (correction && !medical && !replaceChild) {
           assert.match(await page.locator('main').innerText(),/line 58210 for the children who qualify/);
           await go('remove-child:1');
           await go('confirm-removal');
@@ -379,10 +383,11 @@ async function run(file, width, stop = false, correction = '') {
     let edited=false;
     for (let step = 0; await page.locator('.scope-group').count(); step++) {
       assert.ok(step < (correction ? 72 : 32), 'Last checks did not advance');
-      const path=medical?'questions.otherPersonSplitIncome':'questions.childAmountExceptions';
+      const path=medical || replaceChild?'questions.otherPersonSplitIncome':'questions.childAmountExceptions';
       if (correction && await field(path).count()) {
         const text=await page.locator('main').innerText();
-        if (medical) assert.equal(text.includes('Your partner · 45200'),edited!==reverse,text.slice(0,220));
+        if (replaceChild) assert.match(text,/Child 2 · 30400, 58160/);
+        else if (medical) assert.equal(text.includes('Your partner · 45200'),edited!==reverse,text.slice(0,220));
         else {
           assert.ok(text.includes('Your line 26000 · $'+(!edited?'59,052.04':reverse?'54,052.04':'61,052.04')),text.slice(0,250));
           assert.ok(text.includes('Your partner’s line 26000 · $'+(reverse?'58,000.00':'59,500.00')));
@@ -400,6 +405,26 @@ async function run(file, width, stop = false, correction = '') {
           return console.log('Before first Review, corrected',correction);
         }
         await radio(path,reverse);
+        if (replaceChild) {
+          for (let n=0;!await field('dependentChildren.1.netIncome').count();n++) {
+            assert.ok(n<40);
+            await go('back');
+          }
+          await go('remove-child:1');
+          await go('confirm-removal');
+          await page.locator('main[aria-busy=false]').waitFor();
+          await page.reload();
+          await go('start');
+          await go('add-child');
+          await type('nickname.child1','Replacement');
+          await type('dependentChildren.1.netIncome','1000');
+          await select('dependentChildren.1.claim','eligibleDependant');
+          await radio('dependentChildren.1.disabilityClaim');
+          for (const box of await page.locator('[name^="eligibleDependantConditions-"]').all()) await activate(box);
+          await next();
+          edited=true;
+          continue;
+        }
         await page.locator('main[aria-busy=false]').waitFor();
         await page.reload();
         await go('start');
@@ -1126,6 +1151,7 @@ async function corrections() {
 
 try {
   const cases = [
+    ['app-family/03-separated-eligible-dependant',390,false,'replacement'],
     ['app-family/01-common-law-two-children',390,false,'children'],
     ['app-family/01-common-law-two-children',768,false,'children-reverse'],
     ['partner/05-medical-supplement',390,false,'medical'],

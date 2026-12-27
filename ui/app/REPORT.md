@@ -5,6 +5,24 @@ The copy works offline. The partner’s figures come from their own return.
 
 ## App 3 batch C1 · December 26, 2026
 
+### Child identity after a removal
+
+The next child number is saved on the device. It stays above every active
+key, even when the list becomes empty. Older drafts initialize it before
+a row changes. The split-income check follows the person, so a replacement
+gets a fresh question even if the same lines stay positive. Chrome removes
+the eligible dependant, reloads, adds a different child in the same place
+and checks that Yes stops the estimate. The mutation restores the former
+numbering and fails the empty-list and replacement test.
+
+I checked the other lists. July 2026 rows move with their own evidence and
+a new row has no legal answers. Removed slip values and confirmations are
+deleted together. Slip count changes also reopen the checks about the list.
+Donations use totals, with no separate receipt rows. The C2 care groups
+move with the 2025 children and child count changes reopen child care.
+Support paid and received and the two RC210 entries have separate fields.
+None of these lists reuses a removed person’s saved comparison.
+
 ### C1 recheck · answers that depend on the calculation
 
 I checked all 95 questions in `engine/input/questions` and the partner,

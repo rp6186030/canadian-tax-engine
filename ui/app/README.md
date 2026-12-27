@@ -135,7 +135,7 @@ The generated file stays out of Git.
   draft, then replaces the file and resumes. A shallow checkout uses the same
   saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 90 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 91 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic
