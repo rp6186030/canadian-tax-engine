@@ -7,7 +7,7 @@ have confirmed the allocation and entered the other person's final
 line 23600. These figures were worked from the forms before running
 the engine. All figures are in dollars.
 
-| Return | Comparison before the three exclusions are put back | Line 14500 and deduction at 25000 | Final line 23600 | Line 26000 | Refund or balance |
+| Return | Line 14500 comparison | Line 14500 and deduction at 25000 | Final line 23600 | Line 26000 | Refund or balance |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 01 Worker | 45,200.60 | 6,812.34 | 52,012.94 | 45,200.60 | 3,225.71 refund |
 | 02 Lower earner with slip | 678.91 | 0.00 | 678.91 | 678.91 | 0.00 |
@@ -115,3 +115,16 @@ Checked December 26, 2026 against the saved 2025 forms and CRA guidance.
 - [2025 T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), pages 3–8, and [Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), pages 2, 4 and 5.
 - [Schedule 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf), page 2, [T778](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf), pages 1–3, [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf), pages 1–3, and [T929](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf), both pages.
 - [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf), [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) and [2025 Saskatchewan tax information](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html), line 58210.
+
+## Verification
+
+The expected amounts were committed at `5e2a795a`. The initial
+`npm test` run failed input validation on these ten files. Commit
+`e235d917` completes the scope answers and records zero older
+children on return 05, consistent with T778 row 3. That count was
+already zero in the hand calculation. The first amount comparison
+then passed all ten returns.
+
+The same initial suite also showed that the app parity tests
+automatically pick up these fixtures but the app cannot capture
+`socialAssistance` yet. These files exercise the engine entries.
