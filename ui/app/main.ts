@@ -237,7 +237,9 @@ function advance(acceptUnchecked = false) {
     clearWarning();
     for (const box of unchecked) box.closest('details')?.setAttribute('open','');
     for (const box of unchecked) box.closest('label')!.append(el('b', { class: 'unticked' }, 'Unticked'));
-    const prompt = div('notice', p(page === 'benefits' ? 'Unticked statements mean No. BrightTax cannot estimate this benefit, but you can still see your tax estimate.' :
+    const childOnly = unchecked.every(box=>box.name.startsWith('benefits.children.'));
+    const prompt = div('notice', p(childOnly ? 'An unticked statement means No. This child will be left out of that payment. You can still see your tax estimate.' :
+      page === 'benefits' ? 'Unticked statements mean No. BrightTax cannot estimate this benefit, but you can still see your tax estimate.' :
       'BrightTax cannot give an estimate unless the unticked statements are true. Continue anyway to answer No.'),
       btn('Go back and tick', 'focus:' + unchecked[0]!.name, 'outline'), btn('Continue anyway', 'anyway', 'primary'));
     prompt.id = 'statement-warning';

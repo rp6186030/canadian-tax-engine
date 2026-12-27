@@ -80,7 +80,7 @@ function controls(page, keyboard = false) {
 
 async function run(file, width, stop = false) {
   const page = await open(width);
-  const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
+  const keyboard = file === 'app-family/02-married-partner-amount' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, benefitLines = [], compare } = read(file);
   const family = !!input.partner && !!input.dependentChildren?.length;

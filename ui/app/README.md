@@ -121,7 +121,7 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 77 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 80 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

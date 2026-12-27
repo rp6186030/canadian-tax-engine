@@ -83,6 +83,9 @@ const mistakes = [
   ['family', "key === 'seniorSupplementary' ? 'ageAmount' : key", 'key'],
   ['employee', "d.displayNames['child'+i] ?? ''", "''"],
   ['employee', "move[list+'.'+(Number(index)-1)", "move[list+'.'+Number(index)"],
+  ['scope-dependencies', "saskatchewanCredits:['children','dependentChildren.selected','dependentChildren.count']", "saskatchewanCredits:[]"],
+  ['scope-dependencies', "childAmountExceptions:[...children,...transfer,...incomes,", "childAmountExceptions:[...children,...transfer,"],
+  ['scope-dependencies', "'partnerTransfers.federal.childCaregiver','partnerTransfers.use.childCaregiver'", "'partnerTransfers.federal.childCaregiver'"],
   ['scope', "partner+medicalExpenses partnerTransfers", "partner+medicalExpenses"],
 ];
 

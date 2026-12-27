@@ -238,7 +238,8 @@ export function claimPage(s: Employee, id: Claim) {
       p('Look for the message about unused amounts you can carry forward to 2025. Copy the federal and Saskatchewan amounts separately. Find your Canada training credit limit for 2025 on your latest notice.'),
       details('Which fees and unused amounts count?', p(TUITION_QUESTION))],
     studentLoanInterest: [p('Use your interest receipt or loan statement. Leave out the part of your payment that repaid the loan itself.')],
-    benefits: [p('July 2026 to June 2027 · This optional estimate is separate from your refund. It leaves out provincial credits and one-time payments.')],
+    benefits: [p('July 2026 to June 2027 · This optional estimate is separate from your refund. It leaves out provincial credits and one-time payments.'),
+      ...(v['benefits.hasChildren'] === 'true' ? [p('Check each child for July 2026. Only the nicknames carry over. Adding or removing a child here leaves your 2025 tax claims alone.')] : [])],
   };
   function render(c: ClaimField): HTMLElement[] {
     const path = c.path;
@@ -320,6 +321,21 @@ export function last(s: Employee, part: number) {
         ids.length > 1 && btn('None of these apply to me', 'none:' + i, 'outline')))];
 }
 
+function claimReview(s: Employee,c: ClaimField) {
+  const d = s.draft;
+  const v = d.values[c.path];
+  const match = /^(dependentChildren|benefits\.children)\.(\d+)\./.exec(c.path);
+  const nick = match && d.displayNames[(match[1] === 'dependentChildren' ? 'child' : 'july')+match[2]];
+  const prefix = match ? 'Child '+(Number(match[2])+1)+(nick ? ' · '+nick : '')+' · ' : '';
+  const title = prefix+(c.label ?? c.prompt!.split('\n')[0]!);
+  const labels: Record<string,string> = c.path === claimant ? claimantOptions : match && c.path.endsWith('.claim') ? childClaims : {};
+  const answer = v ?? (c.statements && d.ticks[c.path] &&
+    c.statements.every(text => Object.hasOwn(d.ticks[c.path]!,text)) ?
+    String(c.statements.every(text => d.ticks[c.path]?.[text])) : undefined);
+  return row(title,!answer ? 'Blank' : Object.hasOwn(labels,answer) ? labels[answer]! :
+    answer === 'true' ? 'Yes' : answer === 'false' ? 'No' : answer);
+}
+
 export function reviewPage(s: Employee) {
   const todo = pending(s);
   const person = nameOf(s);
@@ -342,12 +358,10 @@ export function reviewPage(s: Employee) {
         step === 'year' ? p(topics) : details('View entries',
           ...step === 'scope' ? checks(s).flat().flatMap(g => g.ids.map(id => row(QUESTIONS[id].ask.split('\n')[0]!, pretty(v['questions.' + id])))) :
             step === 'about' ? [row('Province', s.province), row('Birth year', pretty(v.birthYear)), row('Birth month', pretty(v.birthMonth)),
-              row('Marital status', pretty(v.maritalStatus)), row('Dependent children', pretty(s.children)),
+              row('Marital status', v.maritalStatus === 'commonLaw' ? 'Common-law' : pretty(v.maritalStatus)), row('Dependent children', pretty(s.children)),
               ...['residentOfSaskatchewanAllYear', 'questions.' + residence, 'statusChangedIn2025', 'hasDependants'].map((key,i) =>
                 row(['Saskatchewan all year', 'Outside Saskatchewan at the end of 2024', 'Status changed', 'Other dependant claims'][i]!, pretty(v[key])))] :
-            isClaim(step) ? claimFields(s.draft,step).filter(c => !c.derived && !c.path.endsWith('.confirm')).map(c =>
-              row(c.label ?? c.prompt!.split('\n')[0]!, pretty(v[c.path] ?? (c.statements && s.draft.ticks[c.path]
-                ? String(c.statements.every(text => s.draft.ticks[c.path]?.[text])) : undefined)))) :
+            isClaim(step) ? claimFields(s.draft,step).filter(c => !c.derived && !c.path.endsWith('.confirm')).map(c=>claimReview(s,c)) :
             step === 'rrsp' ? Object.entries(rrsp).map(([k,text]) => row(text,
               k === 'amountToDeduct' && s.deduction === 'maximum' ? 'Maximum' : pretty(v['rrsp.' + k]))) :
             Object.entries(v).filter(([key,value]) => key.startsWith(step + '.') && !key.endsWith('.latest') && value).map(([path,value]) => {
