@@ -2884,3 +2884,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined main a59fdd8f. Shared the engine's per-sale Schedule 3 arithmetic with the interview. Flagged each loss after costs, added crypto, T5008 and cost hints and clarified the live line 25300 question and guide for oldest-first claims.
 - Tested: All 7,025 tests, app build and Chrome passed through the shared queue. Checked one cent around break-even, a loss beside a larger gain, 30 sales and a claim of $300 from the older part of a $700 balance.
 - Left or unclear: Partial and full superficial losses still stop under #289. No calculation, rate or expected return changed.
+
+### 2026-12-26 22:54 CST - #264 - Codex - D7 unfinished checkpoint
+- Did: Added the one-business T2125 pages for sales and T4A fees or commissions, inventory, costs, home workspace, vehicle running costs and purchase-loan interest. Connected the live checks and CPP route. Added the T2125 result label and four invented Chrome cases. Stopped at the requested wind-down.
+- Tested: Seven focused business tests passed. App build and focused Chrome at 390 px passed for the driver, cleaner, shop and consultant after switching the consultant to the existing slip helper. No outstanding focused failure. The full D7 suite, full browser check and mutations have not run. D2 passed separately before D7.
+- Left or unclear: Unfinished and not ready for review. Resume in ui/app/dependencies.ts at dependencies and invalidateAnswers. Add per-statement business and vehicle sources, check the implied route on T4A removal, and test settled edits and #285 disability months with business income. Finish scope and draft checks, pages-left.md and REPORT.md, then run the full checks through the shared queue.

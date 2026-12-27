@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-async function start(page,controls,topics) {
+export async function start(page,controls,topics) {
   const {field,go,radio,select,type,next}=controls(page);
   await go('start');
   await select('province','Saskatchewan');
@@ -20,7 +20,7 @@ async function start(page,controls,topics) {
   await next();
 }
 
-async function last(page,next) {
+export async function last(page,next) {
   assert.ok(await page.locator('.scope-group').count(),(await page.locator('main').innerText()).slice(-400));
   for(let i=0;await page.locator('.scope-group').count();i++) {
     assert.ok(i<30);

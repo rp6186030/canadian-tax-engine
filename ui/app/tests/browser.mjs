@@ -1,3 +1,4 @@
+import { businessReview } from './business-browser.mjs';
 // Run after npm run app:build. Drive the installed Chrome through the visible controls.
 import { runnerImport } from 'vite';
 import assert from 'node:assert/strict';
@@ -1824,7 +1825,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [() => previousFamily('resume','3f43570995493ba3f8b025bf961e83fd0c3e31a4'), () => priorLossReview(open,controls), () => landReview(open,controls), () => salesReview(open,controls), () => previousFamily('support','2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => pensionReview(open,controls), device, corrections, slipReview, everydayReview, previousFamily, () => previousFamily('family'), () => previousFamily('claims'), () => previousFamily('','367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
+  const jobs = [() => businessReview(open,controls), () => previousFamily('resume','3f43570995493ba3f8b025bf961e83fd0c3e31a4'), () => priorLossReview(open,controls), () => landReview(open,controls), () => salesReview(open,controls), () => previousFamily('support','2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => pensionReview(open,controls), device, corrections, slipReview, everydayReview, previousFamily, () => previousFamily('family'), () => previousFamily('claims'), () => previousFamily('','367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));
