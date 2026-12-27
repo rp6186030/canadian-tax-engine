@@ -2634,3 +2634,9 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Verified the released-draft path at the merge candidate.
 - Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
 - Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
+
+### 2026-12-26 21:16 CST - #285 - Codex gpt-6.3-astra high - builder
+- Did: Used T4A(P) box 21 for Schedule 8 with pay, business income or both. Documented the CRA rules, the approved zero-month row and stops. Registered the number field in the app.
+- Changed one expected result with coordinator approval. The T929 case with $100 pay, zero in box 26 and no CPP or CPP2 now gives an estimate because missing months cannot affect contributions. Row 4 is $10,100 including tips. Kept the stop test with pensionable pay and deductions.
+- Tested: npm test passed all 6,811 tests and type checks. The app build and Chrome suite passed. Against main 2637f8d7, all 654 returns without a positive box 16 and 288 extra cases matched byte for byte, including input checks, election visibility and complete results. All 95 scope questions matched.
+- Left or unclear: Independent returns, review, mixed checks and the app screen are separate work. Payments for earlier years and disability with retirement remain outside this calculation.
