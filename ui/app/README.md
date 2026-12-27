@@ -7,7 +7,7 @@
 The file works offline for one person who lived in Saskatchewan all year and
 on December 31, 2024. You can enter T4, T5, T3, T4E, T4A, T4A(OAS), T4A(P), T4RIF and T4RSP slips, RRSP
 contributions, donations, medical expenses, tuition and student loan interest
-in any combination. If you have nothing to enter, confirm an
+in any combination. You can include a partner and dependent children. If you have nothing to enter, confirm an
 empty list and answer Last checks. BrightTax is not certified by the CRA and
 cannot file a return.
 
@@ -45,6 +45,10 @@ Leave T4A box 135 off the slip. A claim needs Medical expenses.
 Answer the OAS and CPP checks on those slips. For income in T4RSP box 28
 or T4RIF box 22, Last checks asks about transfers to an RDSP. BrightTax
 cannot estimate a return with that rollover.
+If you are married or common-law, use your partner’s figures from their
+own return. A transfer of unused age or pension credits goes on the partner
+transfer page. Select **Pension splitting** for a T1032 election. BrightTax
+cannot yet estimate that return or enter spousal plan amounts on T2205.
 See [the pension review](pension-review.md) for limits and exceptions.
 
 On a joint T5 or T3, enter only your share. Include the box 21 footnote on a
@@ -56,6 +60,38 @@ later and leaves them out of the estimate.
 
 For RRSPs, enter your unused contributions, both periods and your deduction
 limit. Choose the maximum or type a specific amount, including zero.
+
+## One return at a time
+
+Answer **About you** for the person whose estimate you want. For a married
+or common-law couple, copy the partner’s full-year net income from line 23600,
+even if you claim nothing for them. If you don’t know it, save and come back.
+Use optional nicknames to tell people apart. These labels stay out of the engine.
+
+Enter each dependent child’s net income for 2025. For a couple, choose who
+claims Saskatchewan line 58210 once for the household. Mark Yes or No for each
+child on that claim. If both partners qualify,
+the partner with lower taxable income on line 26000 claims first. The other
+can claim an unused amount through Schedule SK(S2). Answer **Transfers from
+your partner** even if you expect no transfer. If either of you claims the
+child amount, copy your partner’s line 26000 there even if you choose No.
+If you choose Yes, use the
+partner’s federal return, SK428 and any signed tuition certificate. Copy the
+child count from 58209 and full amount from 58210 if your partner claims it.
+At the end of Last checks, compare both taxable incomes. For split income,
+check the people and lines listed with the question. If a correction changes
+the figures needed for an answer, BrightTax asks again. The page
+names each line to copy. If you have no children, choose transfers in **Your
+year** only if they apply.
+
+If you had no partner for part of the year or lived apart without supporting
+each other, check Schedule 5. BrightTax cannot include an eligible-dependant
+claim for that period if you had a partner on December 31.
+
+Child care, Canada workers benefit, support payments, child caregiver or
+disability tax claims and other dependants still need a later version.
+A separation, divorce or death that needs a review of dates and income
+also stops the estimate. Check the details on **About you**.
 
 ## Claims and benefits
 
@@ -82,11 +118,14 @@ that you know are zero. If you signed a transfer, use the amount on your
 certificate. If you were under 16 at the end of 2025, leave out fees that
 qualify only under the occupational-skills rules. Use your loan statement for **Student loan interest**.
 
-**Canada Groceries and Essentials Benefit** — This optional estimate covers
-July 2026 to June 2027 for one person without children. It leaves out the
-Canada Child Benefit, provincial credits and one-time payments. You can skip
-it or choose **I’m unsure** and still see your tax estimate. Benefit payments
-are separate from your refund.
+**Child and groceries benefits** — The Canada Child Benefit and Canada
+Groceries and Essentials Benefit estimates cover July 2026 to June 2027.
+Check the separate July list. It starts with the same nicknames in the
+same order. Add or remove children there without changing your 2025 claims.
+Answer the custody and eligibility questions for each child. Skipping
+these estimates or choosing **I’m unsure** still lets you see your tax
+estimate. Payments stay separate from the refund. Provincial credits and
+one-time payments are excluded.
 
 Answer the foreign property question even if you only invest through a Canadian
 broker. Your total appears only after Review. An edit clears it.
@@ -98,11 +137,13 @@ again. It leaves version 3 and unreleased version 4 claim drafts untouched.
 
 Your browser can keep names and answers on this device. On a shared computer,
 untick **Save my answers on this device**. **Clear my answers** asks before it
-removes the copy. Wait for **Saving…** to disappear before reloading or closing.
+removes the copy. While saving is on, this tab keeps a temporary recovery
+copy until the write finishes. Reloading can recover an open edit only if
+the saved copy still matches the one you edited. Wait for **Saving…** to disappear before reloading or closing.
 If saving fails, keep the page open and check the other tab for changes. If this
 browser cannot lock the draft, use only one tab. Unreadable copies are left alone.
 
-The app only opens canada.ca when you follow a marked link for medical expenses or filing.
+The app only opens canada.ca when you follow a marked link for CTB9, medical expenses or filing.
 It opens a separate tab without sending your answers or the file address.
 
 ## Building and checking a copy
@@ -118,8 +159,11 @@ The generated file stays out of Git.
 - `npm run app:build && node ui/app/tests/browser.mjs` uses Chrome with temporary
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
+  The browser check rebuilds the prior app at `3147686d` and types a married
+  draft, then replaces the file and resumes. A shallow checkout uses the same
+  saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 67 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 91 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

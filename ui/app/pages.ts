@@ -1,6 +1,9 @@
 import { foreignReview } from './foreignPage';
 import { isPension, noWork, rolloverBoxes } from './pensions';
 import { pensionReview } from './pensionPages';
+import { childClaims, claimant, claimantOptions, coupled, omittedTransfer } from './family';
+import { BENEFIT_QUESTIONS } from '../../engine/input/sections/benefit-questions';
+import { CHILD_QUESTIONS } from '../../engine/input/sections/dependentChildren';
 import { MEDICAL_ELIGIBLE_EXPENSES_URL } from '../../engine/input/sections/medicalExpenses';
 import { DONATIONS_CARRYFORWARD_WARNING } from '../../engine/input/sections/donations';
 import { TUITION_QUESTION } from '../../engine/input/sections/tuition';
@@ -11,11 +14,11 @@ import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { T4_AMOUNTS_HELP, T4_OPTIONS_HELP } from '../../engine/input/sections/t4';
 import { JOINT_ENTRY_HELP, JOINT_INVESTMENT_QUESTION } from '../../engine/input/sections/jointInvestments';
-import { withBlanks, checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
+import { withBlanks, comparisons, checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
 import { fieldAt } from './fields';
 import { supported } from './forms';
 import { help } from './topic-help';
-import { categories, hasWork, listSignature, residence, statement, titles } from './scope';
+import { calculatedChecks, categories, hasWork, listSignature, residence, statement, titles } from './scope';
 import { askPremiums, portionPrompt } from './labels';
 import { amended, latest, reportBox, confirmation, exemptions, label, rrsp, signature, spec, type SlipId } from './slips';
 import { boxLabel, yearPages } from './labels';
@@ -30,8 +33,8 @@ export function welcome(saved: boolean, incompatible: boolean) {
       div('actions', incompatible ? btn('Clear my answers', 'clear', 'primary') :
         btn(saved ? 'Resume my answers →' : 'Get started →', 'start', 'primary'))), desk),
     div('intro', el('section', {}, h2('What works today?'),
-      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3, T4E, Canadian and foreign pensions, T4A awards, RRSP contributions, donations, medical expenses, tuition and student loan interest. Check the groceries benefit separately.'),
-      details('What’s outside this estimate?', p('Other slips, claims, partner and dependant entries are not in the app yet. BrightTax will stop if you need one.'))),
+      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3, T4E, Canadian and foreign pensions, T4A awards, RRSP contributions, donations, medical expenses, tuition and student loan interest. Include a partner and dependent children. Check child and groceries benefits separately.'),
+      details('What’s outside this estimate?', p('Child care, the Canada workers benefit, support payments, child disability claims, other dependant claims and some slips are not in the app yet. BrightTax will stop if you need one.'))),
     el('section', {}, h2('What to have ready'), el('ul', {}, el('li', {}, 'Your 2025 slips, receipts, tuition certificates and latest notice of assessment'),
       el('li', {}, 'Your birth month and year'), el('li', {}, 'No SIN or account numbers needed')))),
     p('This is an estimate. BrightTax is not certified by the CRA and cannot file a return.', 'notice'),
@@ -57,17 +60,26 @@ export function aboutYou(s: Employee, save: boolean) {
     question('residentOfSaskatchewanAllYear', 'Did you live there all year?', v.residentOfSaskatchewanAllYear),
     question(last, QUESTIONS[residence].ask, v[last]),
     question('maritalStatus', PARTNER_QUESTIONS.maritalStatus, v.maritalStatus, MARITAL_STATUSES),
-    el('small', {}, 'We show one person’s estimate at a time. Partner entries are not in the app yet.'),
-    question('statusChangedIn2025', PARTNER_QUESTIONS.statusChangedIn2025, v.statusChangedIn2025),
-    question('children', 'Do you have dependent children?', s.children),
-    question('hasDependants', PARTNER_QUESTIONS.hasDependants, v.hasDependants)];
+    el('small', {}, 'We show one person’s estimate at a time. For a partner, have their return and Saskatchewan form SK428 ready.'),
+    fullQuestion('statusChangedIn2025', PARTNER_QUESTIONS.statusChangedIn2025, v.statusChangedIn2025),
+    question('children', 'Did you have dependent children in 2025?\n'+CHILD_QUESTIONS.dependentChildren, s.children),
+    p('Child care (T778/21400), Canada workers benefit (Schedule 6), support payments, child caregiver/disability and other dependants’ medical expenses (33199) are not available here.'),
+    fullQuestion('hasDependants', PARTNER_QUESTIONS.hasDependants, v.hasDependants)];
 }
 
+function topicChoice(s: Employee, kind: string, id: string, title: string) {
+  const item = tick(kind+'-'+id,title,s.chosen.includes(id));
+  if (id === 'partner' || id === 'dependentChildren' || id === 'partnerTransfers' && coupled(s.draft) && s.children === 'true') {
+    item.querySelector('input')!.disabled = true;
+    item.querySelector('span')!.append(el('small',{},'From About you · edit there'));
+  }
+  return item;
+}
 const counter = (title: string, index: number, count: number) =>
   el('div', { class: 'kicker', id: 'part-count' }, title + ' · Step ' + (index + 1) + ' of ' + count);
 export function year(s: Employee, i: number) {
   const [title, questions, groups] = yearPages[i]!;
-  const choice = (id: string, label: string) => tick('year-' + id, label, s.chosen.includes(id));
+  const choice = (id: string, label: string) => topicChoice(s,'year',id,label);
   const usual = ['rrsp', 'fhsa', ...yearPages.flatMap(([, entries]) => Object.keys(entries))];
   const name = s.draft.displayNames.first || s.draft.displayNames.last;
   const extra = Object.keys(categories['Other income, claims and special taxes'])
@@ -76,7 +88,7 @@ export function year(s: Employee, i: number) {
     i ? el('fieldset', {}, el('legend', {}, 'Put money into an RRSP or first home savings account (FHSA)?'),
       choice('rrsp', 'RRSP'), choice('fhsa', 'FHSA')) :
       p((name ? 'Hi, ' + name + '! ' : '') + 'In 2025, did you do any of these? Tick all that apply. You can adjust the list next.', 'lead'),
-    ...Object.entries(questions).map(([id, label]) => choice(id, label)),
+    ...Object.entries(questions).filter(([id])=>id !== 'partnerTransfers' || coupled(s.draft)).map(([id, label]) => choice(id, label)),
     details(i ? 'More claims and past years' : 'More income and benefits',
       ...groups.flatMap(group => {
         const ids = Object.keys(categories[group as keyof typeof categories]).filter(id => !usual.includes(id));
@@ -85,12 +97,12 @@ export function year(s: Employee, i: number) {
 }
 
 export function picker(s: Employee, opened: boolean) {
-  const selected = s.chosen.map(id => div('item', tick('suggest-' + id,
-    id === 't4Slips' ? 'Employment income · T4' : titles[id]!, true),
+  const selected = s.chosen.map(id => div('item', topicChoice(s,'suggest',id,
+    id === 't4Slips' ? 'Employment income · T4' : titles[id]!),
     id === 'cppElection' && !hasWork(s.chosen) && el('small', { role: 'alert' }, noWork),
     !supported(id) && el('small', { role: 'alert' }, 'Not in the app yet. BrightTax cannot give an estimate with this topic.')));
   const topic = (id: string) => {
-    const label = tick('topic-' + id, titles[id]!, s.chosen.includes(id));
+    const label = topicChoice(s,'topic',id,titles[id]!);
     if (help[id]) label.querySelector('span')!.append(el('small', { class: 'topic-help' }, help[id]!));
     return label;
   };
@@ -106,6 +118,7 @@ export function picker(s: Employee, opened: boolean) {
   confirm.querySelector('input')!.disabled = !opened;
   return [h1('Your slips'), p('Keep only the slips and situations you have. Untick anything that does not apply.', 'lead'),
     p('If you have nothing to enter, leave the list empty and confirm it after reading all the topics.'),
+    coupled(s.draft) && p('This estimate leaves out pension splitting. If you or your partner are splitting a pension on Form T1032, select Pension splitting. BrightTax cannot estimate that return yet. A transfer of an unused pension credit is a separate choice.', 'notice'),
     p('If your T5, T3 or T4E already covers an amount, select just the slip for it. This includes joint income, dividends, foreign amounts, capital gains and EI. Choose another topic for anything else that applies.'),
     p('Choose just the slip for amounts you entered on a T4A, T4A(OAS), T4A(P), T4RIF or T4RSP. This includes supplements, annuities, box 105 awards, box 131 income and payments from a former partner’s plan. Leave out a T4RSP or T4RIF with amounts only in box 35 or 37. Select other topics for anything else, including repayments.'),
     p('Enter foreign pension income, its treaty exemption and tax together under Foreign pensions. Choose Foreign income and tax for anything else that applies.'),
@@ -191,7 +204,7 @@ export function slips(s: Employee, id: SlipId) {
 function statements(s: Employee, c: Omit<ClaimField,'page'>) {
   const [heading, ...notes] = c.prompt!.split('\n');
   const answer = s.draft.values[c.path];
-  const benefit = c.path.startsWith('benefits.');
+  const benefit = /^benefits\.(ccb|cgeb|stable|cgebPartner)$/.test(c.path);
   const items: HTMLElement[] = c.statements!.map((text,i) => tick(c.path + '-' + i, text, !!s.draft.ticks[c.path]?.[text]));
   if (c.path === 'medicalExpenses.meetsConditions') {
     items.splice(6,2,details('CRA help · Meals, travel and accommodation · check both statements',items[6]!,items[7]!));
@@ -202,6 +215,7 @@ function statements(s: Employee, c: Omit<ClaimField,'page'>) {
     el('legend', {}, heading!), ...notes.map(line => p(line)),
     p('Tick every statement you can confirm. When you continue, an unticked statement means No.'),
     ...items,
+    (c.path === 'benefits.ccb' || c.path === 'benefits.cgeb') && btn('Skip this payment','answer:'+c.path+':skip','outline'),
     benefit && btn('I’m unsure', 'answer:' + c.path + ':unsure', 'outline'),
     benefit && !!answer && p((answer === 'skip' ? 'Skipped.' : 'Unsure.') + ' Tick a statement to review this answer again.', 'notice'));
 }
@@ -212,7 +226,16 @@ export function claimPage(s: Employee, id: Claim) {
   const fields = claimFields(d,id);
   if (id === 'benefits' && v['benefits.skip'] === 'true') return [h1(steps[id]), p('You skipped this estimate.'),
     btn('Review benefit questions','resume-benefits','outline')];
+  const nick = (key:string,label:string) => field('nickname.'+key,label+' nickname (optional)',d.displayNames[key],'text');
   const intro = {
+    partner:[p('Copy line 23600 from your partner’s 2025 return, even if you claim nothing for them. If you don’t know it, leave this page unfinished until you can check.'),
+      nick('partner','Partner'),p('Only one of you can claim the partner amount. Check both returns before choosing.')],
+    dependentChildren:[details('Who qualifies for SK428 line 58210?',...QUESTIONS.childAmountExceptions.ask.split('\n').map(text=>p(text))),...CHILD_QUESTIONS.dependentChildren.split('\n').slice(1).map(line=>p(line)),
+      p(coupled(d) ? 'Only one of you can claim line 58210. If you both qualify, the partner with lower taxable income (line 26000) claims first. The other can use the unused amount on Schedule SK(S2).' :
+        'Only one person can claim an eligible dependant. Check the conditions for each child and choose at most one eligible dependant.')],
+    partnerTransfers:[p('Schedule 2 and Schedule SK(S2) · Check your partner’s return for unused age, pension, disability, caregiver, tuition and Saskatchewan child amounts.'),
+      ...(v[claimant] === 'partner' ? [p('Your partner claims line 58210. If you choose No, this estimate leaves out the unused amount.', 'notice')] : []),
+      ...(v['partnerTransfers.claim'] === 'true' ? [p('Copy the amounts before any transfer. Tick the types that apply. Enter 0.00 for a blank line.')] : [])],
     donations: [p('Enter only the eligible amounts you choose to claim this year. Your T4 box 46 gifts are already included.'),
       ...payrollGifts(d).flatMap((amount,i) => amount ? [p('T4 slip '+(i+1)+' · box 46 · '+amount+' · already included','notice')] : []),
       p(DONATIONS_CARRYFORWARD_WARNING)],
@@ -224,18 +247,20 @@ export function claimPage(s: Employee, id: Claim) {
       p('Look for the message about unused amounts you can carry forward to 2025. Copy the federal and Saskatchewan amounts separately. Find your Canada training credit limit for 2025 on your latest notice.'),
       details('Which fees and unused amounts count?', p(TUITION_QUESTION))],
     studentLoanInterest: [p('Use your interest receipt or loan statement. Leave out the part of your payment that repaid the loan itself.')],
-    benefits: [p('July 2026 to June 2027 · This optional estimate is separate from your refund. It leaves out the Canada Child Benefit, provincial credits and one-time payments.')],
+    benefits: [p('July 2026 to June 2027 · This optional estimate is separate from your refund. It leaves out provincial credits and one-time payments.'),
+      ...(v['benefits.hasChildren'] === 'true' ? [details('How to count shared custody',...BENEFIT_QUESTIONS.sharedCustody.slice(1).map(line=>p(line))),p('Check each child for July 2026. Only the nicknames carry over. Adding or removing a child here leaves your 2025 tax claims alone.')] : [])],
   };
   function render(c: ClaimField): HTMLElement[] {
     const path = c.path;
     if (c.derived) return [];
+    if (c.option) return [tick(path,c.prompt!,v[path]==='true')];
     if (c.statements) return [statements(s,c)];
     if (path.endsWith('.confirm')) {
       const ticked = v[path] === claimSignature(d,id);
       const confirm = tick(path,c.prompt!,ticked);
       const control = confirm.querySelector('input')!;
       const hint = el('small', { role: 'status' });
-      if (!ticked && !group.open) {
+      if (more.length && !ticked && !group.open) {
         control.disabled = true;
         hint.textContent = 'Open More and check the other amounts before confirming.';
         group.ontoggle = () => {
@@ -246,23 +271,35 @@ export function claimPage(s: Employee, id: Claim) {
       }
       return [div('notice',c.warning && p(c.warning),hint,confirm)];
     }
+    if (path==='partner.netIncome') return [div('',field(path,c.label!,v[path]),details('What to include',p(c.prompt!)),
+      p(QUESTIONS.partnerNonResident.message),
+      el('a',{href:officialURL('https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/ctb9.html'),target:'_blank',rel:'noopener noreferrer'},
+        'Canada Child Benefit with a non-resident partner · CTB9 (opens canada.ca)'))];
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
-      c.prompt && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
-    const entry = question(path,c.prompt!,v[path],c.choices);
-    if (path === 'benefits.hasChildren' && v[path] === 'true')
-      return [entry, p('This version cannot estimate benefits with children. You can still see your tax estimate.', 'notice')];
-    return [entry];
+      c.prompt && c.prompt !== c.label && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
+    return [question(path,c.prompt!,v[path],c.choices,path === claimant ? claimantOptions : path.endsWith('.claim') ? childClaims : undefined)];
   }
   const more = fields.filter(c => c.more);
   const group = details('More · other amounts', ...more.flatMap(render));
   group.className = 'claim-more';
   group.open = more.some(c => !!v[c.path]);
   const notice = fields.filter(c => ['tuition.unusedFederal','tuition.unusedSaskatchewan','tuition.trainingCreditLimit'].includes(c.path));
+  const july = id === 'benefits';
+  const list = july ? 'benefits.children' : 'dependentChildren';
+  const rows = fields.some(c => c.path.startsWith(list+'.0.'));
   return [h1(steps[id]), ...intro[id], ...fields.flatMap(c => {
+    const match = /^(dependentChildren|benefits\.children)\.(\d+)\.(netIncome|include)$/.exec(c.path);
+    if (match) {
+      const index = Number(match[2]);
+      const key = (july ? 'july' : 'child') + index;
+      const label = (july ? 'July 2026 · Child ' : 'Child ')+(index+1);
+      const title = d.displayNames[key] ? label+' · '+d.displayNames[key] : label;
+      return [h2(title),nick(key,label),...(july || d.counts[list]! > 1 ? [btn('Remove this child','remove-child:'+index)] : []), ...render(c)];
+    }
     if (c.more) return c === more[0] ? [group] : [];
     if (notice.includes(c)) return c === notice[0] ? [el('fieldset', {},el('legend',{},'Your 2024 notice of assessment'),...notice.flatMap(render))] : [];
     return render(c);
-  })];
+  }),...(rows ? [btn('Add another child','add-child','outline')] : [])];
 }
 
 export function contributions(s: Employee) {
@@ -290,16 +327,39 @@ function rdspCheck(s: Employee) {
 
 export function last(s: Employee, part: number) {
   const pages = checks(s);
+  const compare=pages[part]!.some(group=>group.ids.some(id=>calculatedChecks.some(key=>key===id)));
+  const current=compare ? comparisons(s) : undefined;
+  if (compare && !current?.facts) {
+    const issue=current?.issue;
+    return [h1('Finish the earlier entries first'),p('BrightTax needs the figures from your return before you can answer these checks.'),
+      issue && p(issue.message), issue && btn('Check my entry','edit:'+issue.page+':'+issue.box),btn('Review my answers','review')];
+  }
   return [counter('Last checks', part, pages.length),
     ...pages[part]!.map(({ title, ids }, i) =>
       el('section', { class: 'scope-group' }, i ? h2(title) : h1(title),
-        !i && p('Answer each question or choose “None of these apply to me” for a whole group.', 'lead'),
+        !i && !compare && p('Answer each question or choose “None of these apply to me” for a whole group.', 'lead'),
         ...ids.flatMap(id => id === 'rdspIncome' ? rdspCheck(s) : [
+          ...calculatedChecks.filter(key=>key===id).flatMap(key=>current?.facts?.[key].map(text=>p(text,'notice')) ?? []),
           id === 'foreignPropertyReporting' && p('For Form T1135, count the total cost at any one time, even for property you still own. Include foreign bank accounts and non-registered foreign shares held through a Canadian broker.'),
           id === 'cpt30ElectionOrRevocation' && p('Include an earlier election still in effect or a midyear stop or restart, even if box 28 is blank.'),
           fullQuestion('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]),
         ]),
         ids.length > 1 && btn('None of these apply to me', 'none:' + i, 'outline')))];
+}
+
+function claimReview(s: Employee,c: ClaimField) {
+  const d = s.draft;
+  const v = d.values[c.path];
+  const match = /^(dependentChildren|benefits\.children)\.(\d+)\./.exec(c.path);
+  const nick = match && d.displayNames[(match[1] === 'dependentChildren' ? 'child' : 'july')+match[2]];
+  const prefix = match ? 'Child '+(Number(match[2])+1)+(nick ? ' · '+nick : '')+' · ' : '';
+  const title = prefix+(c.label ?? c.prompt!.split('\n')[0]!);
+  const labels: Record<string,string> = c.path === claimant ? claimantOptions : match && c.path.endsWith('.claim') ? childClaims : {};
+  const answer = v ?? (c.statements && d.ticks[c.path] &&
+    c.statements.every(text => Object.hasOwn(d.ticks[c.path]!,text)) ?
+    String(c.statements.every(text => d.ticks[c.path]?.[text])) : undefined);
+  return row(title,!answer ? 'Blank' : Object.hasOwn(labels,answer) ? labels[answer]! :
+    answer === 'true' ? 'Yes' : answer === 'false' ? 'No' : answer);
 }
 
 export function reviewPage(s: Employee) {
@@ -309,7 +369,8 @@ export function reviewPage(s: Employee) {
   const topics = s.chosen.map(id => titles[id]).join(' · ') || 'None selected';
   const pretty = (value?: string) => value === 'true' ? 'Yes' : value === 'false' ? 'No' : value || 'Blank';
   return [h1(person ? 'Review for ' + person : 'Review'), p('Check your answers before asking for an estimate.', 'lead'),
-    ...(v['benefits.skip'] === 'true' ? [p('You skipped the groceries benefit estimate.')] : []),
+    ...(s.chosen.includes('benefits') && v['benefits.skip'] === 'true' ? [p('You skipped the separate benefit estimate.')] : []),
+    ...(omittedTransfer(s.draft) ? [p('Your partner claims line 58210. You chose not to include any unused amount.', 'notice')] : []),
     ...(['trainingCreditClaimed','transferredOut'] as const).flatMap((key,i) => s.chosen.includes('tuition') && v['tuition.' + key] &&
       v[i ? 'tuition.transfer' : 'tuition.claimTraining'] === 'false'
       ? [p('Left out of this estimate · ' + (i ? 'Tuition transfer' : 'Canada training credit claim'), 'notice')] : []),
@@ -323,14 +384,12 @@ export function reviewPage(s: Employee) {
         step === 'year' ? p(topics) : details('View entries',
           ...step === 'scope' ? checks(s).flat().flatMap(g => g.ids.map(id => row(QUESTIONS[id].ask.split('\n')[0]!, pretty(v['questions.' + id])))) :
             step === 'about' ? [row('Province', s.province), row('Birth year', pretty(v.birthYear)), row('Birth month', months[Number(v.birthMonth)-1] ?? 'Blank'),
-              row('Marital status', pretty(v.maritalStatus)), row('Dependent children', pretty(s.children)),
+              row('Marital status', v.maritalStatus === 'commonLaw' ? 'Common-law' : pretty(v.maritalStatus)), row('Dependent children', pretty(s.children)),
               ...['residentOfSaskatchewanAllYear', 'questions.' + residence, 'statusChangedIn2025', 'hasDependants'].map((key,i) =>
                 row(['Saskatchewan all year', 'Outside Saskatchewan at the end of 2024', 'Status changed', 'Other dependant claims'][i]!, pretty(v[key])))] :
             step === 'foreignPensions' ? foreignReview(withBlanks(s)) :
             isPension(step) ? pensionReview(s.draft,step) :
-            isClaim(step) ? claimFields(s.draft,step).filter(c => !c.derived && !c.path.endsWith('.confirm')).map(c =>
-              row(c.label ?? c.prompt!.split('\n')[0]!, pretty(v[c.path] ?? (c.statements && s.draft.ticks[c.path]
-                ? String(c.statements.every(text => s.draft.ticks[c.path]?.[text])) : undefined)))) :
+            isClaim(step) ? claimFields(s.draft,step).filter(c => !c.derived && !c.path.endsWith('.confirm')).map(c=>claimReview(s,c)) :
             step === 'rrsp' ? Object.entries(rrsp).map(([k,text]) => row(text,
               k === 'amountToDeduct' && s.deduction === 'maximum' ? 'Maximum' : pretty(v['rrsp.' + k]))) :
             Object.entries(v).filter(([key,value]) => key.startsWith(step + '.') && !key.endsWith('.latest') && value).map(([path,value]) => {

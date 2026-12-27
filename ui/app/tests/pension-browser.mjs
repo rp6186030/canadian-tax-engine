@@ -167,10 +167,27 @@ export async function pensionReview(open,controls) {
     await page.key('Tab');
     assert.equal(await field(second+'box018Plan').inputValue(),'yes');
     assert.ok(await page.locator('[name="pensionFromSpouseDeath"][value="false"]').isChecked());
-    await field(second+'box018').fill('514.21');
-    await page.key('Tab');
-    assert.equal(await field(second+'box018Plan').inputValue(),'');
-    assert.equal(await page.locator('[name="pensionFromSpouseDeath"]:checked').count(),0);
+    for (const delayed of [true,false]) {
+      await page.locator('main[aria-busy="false"]').waitFor();
+      if (delayed) await page.evaluate(() => new Promise(ready => {
+        // Keep this lock until the document goes away. The ordinary
+        // writer cannot complete before the reload.
+        navigator.locks.request('brighttax.app.2025.v1', () => new Promise(() => ready(true)));
+      }));
+      const amount = delayed ? '514.21' : '514.22';
+      await field(second+'box018').fill(amount);
+      if (!delayed) await page.locator('main[aria-busy="false"]').waitFor();
+      await page.reload();
+      await go('start');
+      assert.equal(await field(second+'box018').inputValue(),amount);
+      assert.equal(await field(second+'box018Plan').inputValue(),'');
+      assert.equal(await page.locator('[name="pensionFromSpouseDeath"]:checked').count(),0);
+      assert.equal(await page.locator('output,[data-line]').count(),0);
+      if (delayed) {
+        await select(second+'box018Plan','yes');
+        await radio('pensionFromSpouseDeath');
+      }
+    }
     await go('remove:0');
     await go('confirm-removal');
     assert.equal(await field(at + 'box016').inputValue(),'8000');
