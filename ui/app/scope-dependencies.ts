@@ -34,12 +34,21 @@ const investments = [...interest,...dividends,...joint,...gains,'t5013Slips.*'];
 const foreign = [...t3('25','34','foreignCapitalGains','foreignCountry','treatyExempt'),
   ...t5('15','16','foreignCountry','treatyExempt'),'foreignIncome.*','foreignPensions.*',...partnership('foreign.*')];
 const children = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.claimant',
-  'dependentChildren.*.claim','dependentChildren.*.disabilityClaim','dependentChildren.*.disability.*'];
+  'dependentChildren.*.claim','dependentChildren.*.included','dependentChildren.*.disabilityClaim','dependentChildren.*.disability.*'];
 const cwb = ['canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement',
   'canadaWorkersBenefit.selected','canadaWorkersBenefit.partner.isEligibleSpouse',...relationship];
 const options = [...t4('38','39','41','86','90','91','92'),'deferredSecurityOptions.*'];
 const transfer = [...relationship,'partnerTransfers.selected','partnerTransfers.claim'];
 const care = ['childCare.selected','childCare.expenses'];
+// Recheck income comparisons on the inputs that can change the two
+// returns. A tax-withheld box or report code never changes that comparison.
+const incomes = ['partner.netIncome', ...work,...interest,...dividends,...gains,
+  ...t4('16','16A','20','26','28.cppQpp','44','66','67','77','87'),
+  ...boxes('t4eSlips','7','14','15','17','20','33','37'),...plans,
+  'rrsp.deductionLimit','rrsp.amountToDeduct','deduction'];
+// C1 asks directly about the partner’s age-71 limit and UCCB in Last checks.
+// No separate partner birth date or UCCB amount is stored. The July 2026
+// child list does not supply 2025 age, eligibility, custody or death dates.
 export const scopeSources: Record<QuestionId, readonly string[]> = {
   selfEmployment:['selfEmployment.*','farming.*','farmCca.*','businessCca.*','farmLandSales.*','rentalIncome.*','homeSales.*',...boxes('t4aSlips','028')], // Business count, unreported work, disposals and CCA
   employmentIncomeNotOnT4:t4('14','87'), // Missing wages or taxable volunteer pay
@@ -80,7 +89,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   childCareOvernight:care, // Boarding and overnight care expenses
   childCareDisability:[...care,'childCare.childrenWithDisability'], // Age and disability group on T778
   childCareAbroad:[...care,'residentOfSaskatchewanAllYear','province'], // Residence during the care year
-  childCareStudy:[...care,'childCare.study.*','childCare.otherPerson.*','tuition.monthsFullTime','tuition.monthsPartTime'], // Study and other supporting person
+  childCareStudy:[...care,...incomes,'childCare.study.*','childCare.otherPerson.*','tuition.monthsFullTime','tuition.monthsPartTime'], // Study and other supporting person
   supportPaid:['supportPayments.selected','supportPayments.paid.*'], // Nature of deductible support
   explorationExpenses:nothing, // Separate exploration expense claim
   employmentExpenses:[...t4('42','77'),'employmentExpenses.*'], // Expenses and allowances
@@ -110,7 +119,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   otherFederalCredits:nothing, // Other federal items outside the listed claims
   skMineralExploration:nothing, // Separate mineral exploration decision
   skGraduateRetention:nothing, // Separate graduate retention claim
-  saskatchewanCredits:nothing, // Other provincial credits
+  saskatchewanCredits:['children','dependentChildren.selected','dependentChildren.count'], // SK479 exception when children are listed
   livedOutsideSaskatchewanAtEndOf2024:nothing, // Historical residence supplied directly
   tuitionEligibilityUncertain:['birthYear',...fees], // Occupational course eligibility changes at 16
   foreignPropertyReporting:nothing, // Total cost of specified property independent of income
@@ -124,9 +133,9 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   partnerNonResident:relationship, // Which partner lived abroad
   partnerInfirmity:[...relationship,'partner.caregiver','partner.claimPartnerAmount'], // Competing partner caregiver claims
   partnerTransferProvince:transfer, // Partner residence for the transfer
-  otherPersonSplitIncome:[...children,...cwb,...transfer,'partner.netIncome','partner.claimPartnerAmount','partner.caregiver','partnerTransfers.*','dependentChildren.*.netIncome','otherDependants.*','medicalExpenses.expenses','medicalExpenses.selected'], // Persons whose income affects a claim or transfer
+  otherPersonSplitIncome:['comparison.claims'], // Non-zero lines and the person for each claim
   partnerTransferChildren:[...transfer,...children,'partnerTransfers.federal.childCaregiver','partnerTransfers.use.childCaregiver'], // Same children on both caregiver claims
-  partnerMedicalAdjustments:[...relationship,'partner.hasRdsp','partner.rdspIncome','partner.rdspRepayment'], // Missing partner UCCB or RDSP amounts
+  partnerMedicalAdjustments:[...relationship,'partner.netIncome','partner.hasRdsp','partner.rdspIncome','partner.rdspRepayment'], // Missing partner UCCB or RDSP amounts
   partnerSocialAssistance:[...relationship,...boxes('t5007Slips','11')], // Couple and social assistance
   partnerPlanContributions:['birthYear',...relationship,...plans,'rrspRepayments.*'], // Schedule 7 plan owner and age 71 rule
   spousalPlanIncome:[...relationship,'spousalPlan.*',...boxes('t4rspSlips','22','24','36','spousal'),...boxes('t4rifSlips','24','26','32','spousal')], // Spousal withdrawals and transfers
@@ -135,5 +144,6 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   childInfirmity:children, // Child aged 18 and claims chosen
   childSupportPayable:[...children,'supportPayments.paid.childSupport'], // Support for the chosen eligible dependant
   sharedCustodyDisagreement:[...children,...cwb,'canadaWorkersBenefit.hasEligibleDependant'], // Dispute over tax or workers benefit claimant
-  childAmountExceptions:[...children,...transfer,'partnerTransfers.taxableIncome','partnerTransfers.saskatchewan.dependentChildren'], // Which children and who claims first
+  childAmountExceptions:['comparison.26000','dependentChildren.markedRemoved','dependentChildren.claimant',
+    'dependentChildren.*.included','dependentChildren.*.claim','dependentChildren.selected'], // Both 26000s and the marked children
 };

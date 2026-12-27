@@ -1,3 +1,5 @@
+import sk from '../../data/2025/saskatchewan.json';
+import { earlierClaim, earlierClaimLimit, included, claimant, claimantOptions, familyBox, familyDecision } from './family';
 import { confirmations, decisions, isClaim, premiums, type Claim } from './claims';
 import type { Section } from '../../engine/input/section';
 import type { SlipId } from './slips';
@@ -11,16 +13,8 @@ import type { Problem } from '../../engine/input/types';
 import { baseControls, pages, subject, validDraft, type Page, type Draft, type Form, type Control } from './answers';
 import { fieldAt, personal, type Field } from './fields';
 
-// Strip only unambiguous Canadian grouping. Never convert a dollar amount to a float.
-export function dollars(text: string): string | undefined {
-  const match = /^(-?)(?: *\$)? *(\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)(?:\.(\d{1,2}))?$/
-    .exec(text.trim().replace(/[\u00a0\u202f]/g, ' '));
-  if (!match) return;
-  const whole = match[2]!.replace(/[ ,]/g, '').replace(/^0+(?=\d)/, '');
-  if (whole.length > 14) return;
-  const amount = match[1] + whole + '.' + (match[3] ?? '').padEnd(2, '0');
-  try { parseDollars(amount); return amount; } catch { return; }
-}
+import { dollars } from './dollars';
+export { dollars };
 
 type Node = { children: Map<string, Node>; control?: Omit<Control, 'page'> };
 const node = (): Node => ({ children: new Map() });
@@ -50,6 +44,7 @@ export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseC
       }
     }
   }
+  if (!form.length) return all;
   if (!all.some(c => dynamic(draft, c.path) || c.path.startsWith('benefits.children.'))) return all;
   const questions = forQuestions(draft, form);
   return all.filter(c => {
@@ -168,12 +163,47 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         : 'Choose whether to claim the premiums in box 85.');
       continue;
     }
-    if (decisions.includes(path) || confirmations.includes(path)) {
+    if (path === earlierClaim) {
+      active.add(path);
+      const answer = draft.values[path];
+      if (answer !== 'no') fail(path,answer ? earlierClaimLimit : 'Choose Yes, No or Unsure.');
+      continue;
+    }
+    if (path === 'partnerTransfers.taxableIncome' && draft.values['partnerTransfers.claim']==='false') {
+      active.add(path);
+      const amount = dollars(draft.values[path] ?? '');
+      const net = dollars(draft.values['partner.netIncome'] ?? '');
+      if (!amount || amount.startsWith('-')) fail(path,'Copy your partner’s line 26000, including 0.00 for zero.');
+      else if (net && parseDollars(amount)>parseDollars(net)) fail(path,'Your partner’s taxable income cannot exceed their net income. Check lines 26000 and 23600.');
+      continue;
+    }
+    if (path === 'partnerTransfers.childCount') {
+      active.add(path);
+      const count = draft.values[path] ?? '';
+      if (!/^\d+$/.test(count) || Number(count)!==included(draft))
+        fail(path,'Check line 58209 against the children marked Yes on Dependent children.');
+      // Validate the copied pair against the same unit as checkPartnerTransfers.
+      // The engine checks for whole units but allows fewer than the list size.
+      const amount = 'partnerTransfers.saskatchewan.dependentChildren';
+      const full = dollars(draft.values[amount] ?? '');
+      if (full && parseDollars(full) !== included(draft) * parseDollars(sk.values.dependentChildAmount.amount))
+        fail(amount,'Copy the full line 58210 before the transfer. Check line 58209 and the children marked Yes.');
+      continue;
+    }
+    if (path === claimant) {
+      active.add(path);
+      if (!Object.hasOwn(claimantOptions,draft.values[path] ?? '')) fail(path);
+      continue;
+    }
+    if (decisions.includes(path) || familyDecision(path) || confirmations.includes(path)) {
       active.add(path);
       const answer = draft.values[path];
       if (confirmations.includes(path)) {
         if (answer !== 'true') fail(path, 'Check this page and confirm which boxes do not apply.');
-      } else if (answer !== 'true' && answer !== 'false') fail(path, 'Answer yes or no.');
+      } else if (path.startsWith('partnerTransfers.use.') && answer === undefined) continue;
+      else if (answer !== 'true' && answer !== 'false') fail(path, 'Answer yes or no.');
+      else if (path.endsWith('.disabilityClaim') && answer === 'true')
+        fail(path, 'Child caregiver amounts and disability transfers are not in the app yet. BrightTax cannot estimate this claim.');
       else if (path === 'medicalExpenses.forOthers' && answer === 'true')
         fail(path, 'Medical expenses for another dependant go on line 33199. BrightTax cannot include them yet.');
       continue;
@@ -207,10 +237,12 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   function read(path: string, at: Node, field: Field): unknown {
     const control = at.control;
     if (typeof field !== 'string') {
+      if (path === 'partnerTransfers' && control?.group === 'blank' && draft.values['partnerTransfers.claim'] === 'false') return null;
       if (path === 'benefits' && draft.values['benefits.skip'] === 'true' && control?.group === 'blank') return null;
       if (control?.group && (!path.includes('.') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');
       if (control?.group === 'blank') return null;
       if ('repeat' in field) {
+        if (path === 'benefits.children' && !at.children.size && control) return [];
         const count = draft.counts[path];
         if (count === undefined || count !== at.children.size || (!count && !path.includes('.')))
           return fail(path, 'Check the number of entries in this list.');
@@ -218,6 +250,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         for (let i = 0; i < count; i++) {
           const row = at.children.get(String(i));
           if (!row) return fail(path, 'Finish every entry in this list.');
+          if (path === 'benefits.children' && draft.values[path + '.' + i + '.include'] === 'false') continue;
           list.push(read(path + '.' + i, row, field.repeat));
         }
         return list;
@@ -290,7 +323,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 // temporary scope answers are needed to find a mistake on a T4.
 export function checkSlips(draft: Draft, id: SlipId | 'rrsp' | Claim = 't4Slips'): Problem[] {
   const { entries, problems } = collect(draft, []);
-  const issues = problems.filter(p => (p.field === id || p.field.startsWith(id + '.')) && !p.field.endsWith('.treatyExempt'));
+  const issues = problems.filter(p => (p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();
   const section = SECTIONS[id] as Section<unknown>;
   const parsed = section.read(reader, entries[id], id, false);
@@ -298,7 +331,7 @@ export function checkSlips(draft: Draft, id: SlipId | 'rrsp' | Claim = 't4Slips'
     ? section.reasons(parsed, id, { taxYear: 2025, birthYear: Number(draft.values.birthYear), birthMonth: Number(draft.values.birthMonth) })
     : [];
   for (const problem of [...reader.problems, ...stops]) {
-    const field = problem.field.replace(/\[(\d+)\]/g, '.$1');
+    const field = familyBox(problem.field.replace(/\[(\d+)\]/g, '.$1'),draft);
     if (!issues.some(p => p.field === field)) issues.push({ field, message: problem.message });
   }
   return issues;

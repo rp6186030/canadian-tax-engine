@@ -92,9 +92,9 @@ test('premiums need a decision on each T4 and a medical claim stops', () => {
     expect(employeeResult(s)?.status).toBe('estimate');
   }
   s.children = 'true';
-  expect(issues(s, 'about')[0]?.message).toContain('Canada Child Benefit is separate');
+  expect(issues(s, 'pick')[0]?.field).toBe('topic-dependentChildren');
   choose(s, 'dependentChildren', true);
-  expect(issues(s, 'pick')[0]?.message).toContain('Canada Child Benefit is separate');
+  expect(issues(s,'dependentChildren')[0]?.field).toBe('dependentChildren.0.netIncome');
 });
 
 test('missing and bad boxes stay visible, including on a second slip', () => {

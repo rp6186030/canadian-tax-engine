@@ -8,7 +8,7 @@ export const names = {
   "rrspRepayments": "Home Buyers’ Plan and Lifelong Learning Plan withdrawals and repayments",
   "employeeGstRebate": "GST/HST rebate for employees or partners · GST370",
   "canadaWorkersBenefit": "Canada workers benefit · Schedule 6 and RC210",
-  "benefits": "Canada Groceries and Essentials Benefit"
+  "benefits": "Canada Child Benefit and Canada Groceries and Essentials Benefit"
 };
 export const split = {
   "familyInvestments": "Investments funded by a relative or by you for a relative",
@@ -50,7 +50,7 @@ export const help: Record<string, string> = {
   "otherDependants": "Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement.",
   "donations": "Include unused gifts, gifts of property or securities, and any gifts you are unsure about. T4 box 46 is included automatically.",
   "medicalExpenses": "Include eligible T4 box 85 premiums you want to claim. For another dependant on line 33199 choose Other dependants.",
-  "benefits": "Optional estimate for one person without children. The Canada Child Benefit is not in the app yet.",
+  "benefits": "Optional payments for July 2026 to June 2027, separate from your refund. Include children in shared custody.",
   "extraTax": "Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes.",
   "foreignIncome": "Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135.",
   "employeeGstRebate": "Include GST/HST you paid on deductible job or partnership expenses, eligible professional dues or depreciable property (CCA). Check earlier years too.",
