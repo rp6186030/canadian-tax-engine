@@ -476,11 +476,18 @@ export function pending(s: Employee) {
   const missingIncomes=needsCare && !comparisons(s,true)?.incomes;
   if (calculatedChecks.some(id=>s.draft.values['questions.'+id]!==undefined)) comparisons(s);
   const open = unfinished(withBlanks(s));
-  return reviewSteps(s).flatMap(step => {
+  const todo = reviewSteps(s).flatMap(step => {
     const problem = issues(s, step)[0];
     return problem || open.includes(step) || (step==='childCare' && missingIncomes) || (step === 'scope' && s.checked !== JSON.stringify(checks(s)))
       ? [{ step, box: problem?.field ?? (isSlip(step) ? step + '.0.' + spec(step).common[0] : '') }] : [];
   });
+  // T778 needs the earlier scope answers. The final comparison group in
+  // turn needs T778. Resume at that same point after an edit.
+  const index = todo.findIndex(item=>item.step==='scope');
+  if (index>=0 && todo[index+1]?.step==='childCare' &&
+      (!todo[index]!.box || calculatedChecks.some(id=>todo[index]!.box==='questions.'+id)))
+    todo.splice(index,0,...todo.splice(index+1,1));
+  return todo;
 }
 
 export function calculationDraft(s: Employee) {

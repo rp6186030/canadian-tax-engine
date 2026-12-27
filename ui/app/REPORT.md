@@ -9,6 +9,50 @@ This build includes main through c20fd48b and the two new
 [hand-worked family returns](../../tests/returns/app-family/README.md)
 through f0ac3367. The engine, rates and expected numbers are unchanged.
 
+### C2 review changes · December 26, 2026
+
+- On the advances-only route both claims must be explicitly declined.
+  The page asks for both RC210 box 10 totals and the filer's box 11.
+  If either box 10 has an amount, answer `canadaWorkersBenefit.reportsBoth`.
+  This answer is for the page only. Changing either amount, a claim choice
+  or the relationship reopens it. The current engine does not allocate box 10
+  in this case. Schedule 6 lines 43 and 49 and T1 line 41500 are zero.
+- The engine reader requires all four partner fields to carry box 10.
+  The calculation copy uses false, zero and false for the three unused
+  details. A change back to claiming restores the entered details.
+  The live prompts for `cwbPartnerExemptIncome` and `cwbBox10Choice`
+  say to answer No without a claim. We derive those answers only after
+  both No answers. The death check still applies to a Schedule 6.
+- The full app output is identical for either reporter across eight
+  combinations of saved eligibility, income and disability answers. Feeding
+  those combinations straight to the engine gives the same entire result
+  with one exception. If eligibility and disability are both true, the
+  engine adds `CWB_PARTNER_SUPPLEMENT_CHECK` even without a claim
+  ([reader](../../engine/input/sections/canadaWorkersBenefit.ts#L244)).
+  The test checks that exact difference separately.
+- Form T778 page 1 requires the provider to issue a receipt. The amount
+  now has instructions for a missing receipt and a separate statement
+  in the same group as the live conditions. A missing tick on a positive
+  claim prevents an estimate. The full Part C and school definitions are
+  under **Check the exceptions**. Chrome checks this disclosure and the
+  receipt warning, both RC210s without a claim and an edit to support from
+  $1,000 to $33,000. After the earlier checks, Review returns to T778
+  before the final line 58210 and split-income questions.
+- Both support checks are above the totals with an example. The checks
+  cover more than the selected direction, including a recipient's legal
+  fees and a refund of previously deducted support. An unused side has
+  no amount questions. No other supporting person on T778 means no
+  comparison, separate income or Part C entries. Part D can still apply
+  to a student. Declining transfers leaves only line 26000 when needed
+  to compare incomes for marked children. Otherwise no transfer figures
+  are required.
+
+All 6,843 tests passed on a standalone rerun in 13 seconds after two
+five-second timeouts in a busy parallel run. Chrome passed all 74 return
+comparisons and the two additional review routes. The mutation check
+caught all 112 isolated mistakes, including the new reporter, unused
+partner fields, receipt statement and order of reopened questions.
+
 ### Pages and inputs
 
 Choose the topics in Your year or Your slips. RC210 already appears in
@@ -28,7 +72,7 @@ derived entries.
 - **Canada workers benefit** follows the other claims. This is also where
   to enter advances without claiming the benefit. Under
   `canadaWorkersBenefit`, answer `claimBasic` and
-  `claimDisabilitySupplement`. For a couple, answer
+  `claimDisabilitySupplement`. For a couple claiming either part, answer
   `partner.isEligibleSpouse`. If eligible, enter `partner.workingIncome`
   from Schedule 6, line 5, column 2 and answer
   `partner.hasDisabilityTaxCredit`. Otherwise the live help calls for zero
@@ -42,7 +86,7 @@ derived entries.
   children and `includeExemptIncome` with positive T4 box 87. Neither
   line 58210 nor July benefit answers decide eligibility. Last checks
   includes `cwbPartnerDied`, `cwbPartnerExemptIncome` and `cwbBox10Choice`
-  for a couple. An unchanged status without a partner answers the
+  for a couple claiming either part. An unchanged status without a partner answers the
   no-partner cases on the calculation copy. Children with a workers
   benefit claim bring up `sharedCustodyDisagreement`. The partner checks
   include `partnerMedicalAdjustments` and the final

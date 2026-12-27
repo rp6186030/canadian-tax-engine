@@ -1,3 +1,8 @@
+import federal from '../../../data/2025/federal.json';
+import saskatchewan from '../../../data/2025/saskatchewan.json';
+import { parseRateFile } from '../../../engine/rate-file';
+import { calculateReturn } from '../../../engine/return';
+import { receipts } from '../working-family';
 import { isDeepStrictEqual } from 'node:util';
 import { transferKinds, omittedTransfer } from '../family';
 import { locate, estimate } from '../estimate';
@@ -9,7 +14,7 @@ import { test, expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { checkSlips, finish, toEntries } from '../entries';
-import { answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
+import { pending, answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
 import { invalidateAnswers, dependencies } from '../dependencies';
 import { fieldAt } from '../fields';
 import { listSignature, scopeValues } from '../scope';
@@ -1016,4 +1021,87 @@ test('upgrading after the eligible dependant was removed forgets both comparison
   expect(next.draft.values['questions.childAmountExceptions']).toBeUndefined();
   expect(next.draft.subjects['questions.childAmountExceptions']).toBeUndefined();
   expect(next.draft.values['dependentChildren.claimant']).toBe(claimant);
+});
+
+test('only RC210 advances require both box 10s and their reporter, never unused partner details',()=>{
+  const s=typed(workerFile), d=s.draft, v=d.values, id='canadaWorkersBenefit', at=id+'.', partner=at+'partner.';
+  const worker = v[partner+'workingIncome'];
+  for (const [path,value] of [[at+'claimBasic','false'],[at+'advancedBasic','500'],[partner+'advancedBasic','150']] as const) {
+    v[path]=value;
+    invalidateAnswers(s,path);
+  }
+  const visible=()=>claimFields(d,id).filter(c=>!c.derived).map(c=>c.path);
+  expect(visible()).toEqual(['claimBasic','claimDisabilitySupplement','advancedBasic','advancedDisability','partner.advancedBasic','reportsBoth','confirm'].map(k=>at+k));
+  const scope=checks(s).flat().flatMap(g=>g.ids);
+  expect(scope).toContain('cwbPartnerDied');
+  expect(scope).not.toContain('cwbBox10Choice');
+  expect(scope).not.toContain('cwbPartnerExemptIncome');
+  expect(issues(s,id).some(i=>i.field===at+'reportsBoth')).toBe(true);
+  const rates={federal:parseRateFile(federal),saskatchewan:parseRateFile(saskatchewan)};
+  for (const answer of ['true','false']) {
+    v[at+'reportsBoth']=answer;
+    v[at+'confirm']=claimSignature(d,id);
+    for (const group of checks(s).flat()) answerNone(d,group.ids);
+    finish(withBlanks(s),id);
+    for (const key of checks(s).flat().flatMap(g=>g.ids)) answerComparison(s,'questions.'+key,'false');
+    s.checked=JSON.stringify(checks(s));
+    finish(withBlanks(s),'scope');
+    expect(pending(s)).toEqual([]);
+    expect(validEmployee(s)).toBe(true);
+    const ready=toEntries(calculationDraft(s)!);
+    if (ready.kind!=='ready') throw Error(JSON.stringify(ready));
+    const raw=ready.entries as Record<string,unknown>;
+    const entry=raw.canadaWorkersBenefit as Record<string,unknown>;
+    expect(entry.partner).toEqual({advancedBasic:'150.00',isEligibleSpouse:false,workingIncome:'0.00',hasDisabilityTaxCredit:false});
+    expect(entry.advancedBasic).toBe('500.00');
+    expect(entry).not.toHaveProperty('reportsBoth');
+    const expected=calculateReturn(raw,rates);
+    expect(expected.status).toBe('estimate');
+    const app=employeeResult(s);
+    expect(app?.status).toBe('estimate');
+    const saved={...d.values};
+    for (const isEligibleSpouse of [true,false]) for (const workingIncome of ['0.00','9017.63']) for (const hasDisabilityTaxCredit of [true,false]) {
+      const alternate={...raw,canadaWorkersBenefit:{...entry,partner:{advancedBasic:'150.00',isEligibleSpouse,workingIncome,hasDisabilityTaxCredit}}};
+      const result=calculateReturn(alternate,rates);
+      if (result.status!=='estimate') throw Error(result.status);
+      // The engine reminds an eligible partner to check their own supplement,
+      // even without a claim. No other part of the return may differ.
+      const reminder='CWB_PARTNER_SUPPLEMENT_CHECK';
+      expect(result.checklist.filter(c=>c.code===reminder)).toHaveLength(isEligibleSpouse && hasDisabilityTaxCredit ? 1 : 0);
+      expect({...result,checklist:result.checklist.filter(c=>c.code!==reminder)}).toStrictEqual(expected);
+      Object.assign(v,{[partner+'isEligibleSpouse']:String(isEligibleSpouse),[partner+'workingIncome']:workingIncome,
+        [partner+'hasDisabilityTaxCredit']:String(hasDisabilityTaxCredit)});
+      expect(employeeResult(s)).toStrictEqual(app);
+    }
+    Object.assign(v,saved);
+  }
+  v[at+'claimBasic']='true';
+  invalidateAnswers(s,at+'claimBasic');
+  expect(v[at+'reportsBoth']).toBeUndefined();
+  expect(visible()).toContain(partner+'workingIncome');
+  expect(v[partner+'workingIncome']).toBe(worker);
+});
+
+test('T778 receipt statement is required beside the engine conditions, including after an edit',()=>{
+  const s=typed('child-care/01-single-expenses-limit'),d=s.draft,at='childCare.meetsConditions';
+  const visible=claimFields(d,'childCare').filter(c=>!c.derived);
+  expect(visible.some(c=>c.path.startsWith('childCare.otherPerson') || c.path==='childCare.exceptions')).toBe(false);
+  expect(visible.find(c=>c.path===at)?.statements).toContain('I have receipts for every payment included in this amount.');
+  delete d.ticks[at]![receipts];
+  expect(issues(s,'childCare')[0]?.field).toBe(at+'-0');
+  tick(d,at,receipts,false);
+  finish(withBlanks(s),'childCare');
+  expect(employeeResult(s)?.status).toBe('unsupported');
+  invalidateAnswers(s,'childCare.expenses');
+  expect(d.ticks[at]).toBeUndefined();
+});
+
+test('Review resumes at T778 before the final comparisons and after the earlier scope questions',()=>{
+  const s=typed('app-family/06-married-daycare-and-advances');
+  invalidateAnswers(s,'comparison.T778');
+  invalidateAnswers(s,'comparison.26000');
+  invalidateAnswers(s,'comparison.claims');
+  expect(pending(s).map(item=>item.step)).toEqual(['childCare','scope']);
+  delete s.draft.values['questions.employmentIncomeNotOnT4'];
+  expect(pending(s)[0]?.step).toBe('scope');
 });

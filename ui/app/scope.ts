@@ -1,4 +1,4 @@
-import { inlineTopic } from './working-family';
+import { advancesOnly, inlineTopic } from './working-family';
 import { childChoice, coupled, claimant } from './family';
 import { seniorBirthYear, turningSeventy } from '../../engine/input/sections/seniors';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
@@ -119,9 +119,16 @@ const triggered = (when: string, active: Set<string>) =>
 
 // Unlike lastChecks, this ignores any stored answer. A disappearing
 // trigger must not keep its own question visible through that answer.
+function noClaimCheck(d: Draft, chosen: readonly string[], id: string) {
+  // Both live questions explicitly say to answer No without a claim.
+  // The death question still applies to someone completing Schedule 6.
+  return (id==='cwbBox10Choice' || id==='cwbPartnerExemptIncome') &&
+    chosen.includes('canadaWorkersBenefit') && advancesOnly(d);
+}
+
 export function applicableChecks(d:Draft,chosen:readonly string[]) {
   const active = triggers(d,chosen);
-  return new Set(routing.filter(group=>triggered(group.when!,active)).flatMap(group=>group.ids));
+  return new Set(routing.filter(group=>triggered(group.when!,active)).flatMap(group=>group.ids).filter(id=>!noClaimCheck(d,chosen,id)));
 }
 
 export const calculatedChecks = ['childAmountExceptions','otherPersonSplitIncome'] as const;
@@ -137,7 +144,7 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
     if (!group.ids.some(id => v['questions.' + id] !== undefined) &&
         !triggered(group.when!,active)) continue;
     if (group.ids.every(id=>chosen.includes(inlineTopic('questions.'+id) ?? ''))) continue;
-    const ids = group.ids.filter(id=>!calculatedChecks.some(key=>id===key));
+    const ids = group.ids.filter(id=>!calculatedChecks.some(key=>id===key) && !noClaimCheck(draft,chosen,id));
     for (const key of calculatedChecks) if (group.ids.includes(key))
       comparisons.push({title:group.title!,ids:[key]});
     if (!ids.length) continue;
@@ -156,6 +163,10 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
   const values = { ...draft.values };
   for (const id of ids) {
     if (visible.has(id) || chosen.includes(inlineTopic('questions.'+id) ?? '')) continue;
+    if (noClaimCheck(draft,chosen,id)) {
+      values['questions.'+id]='false';
+      continue;
+    }
     const row = review[id];
     if (['cwbBox10Choice','cwbPartnerDied','cwbPartnerExemptIncome'].includes(id) && chosen.includes('canadaWorkersBenefit') && !chosen.includes('partner')) {
       if (!['single','separated','divorced','widowed'].includes(values.maritalStatus ?? '') || values.statusChangedIn2025 !== 'false') return;

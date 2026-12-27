@@ -76,12 +76,17 @@ also stops the estimate. Check the details on **About you**.
   before combining amounts.
 - **Canada workers benefit** — Select this topic even if you only have an
   RC210. Check who claims the basic benefit. Only one partner can claim it.
+  When neither of you claims it, agree who reports both box 10 totals.
+  If you decline both parts, you can skip the partner eligibility and income
+  questions on Schedule 6.
   Copy your partner’s working income from Schedule 6, line 5, column 2 if
   asked. Enter each person’s box 10 separately and your own box 11.
   Lines 45300 and 41500 are part of the tax estimate. The child and
   groceries benefits appear separately.
 - **Child care** — List the children in About you. During Last checks, use
-  your receipts for eligible care given in 2025. Keep them yourself.
+  your receipts for eligible care given in 2025. Confirm you have a receipt
+  for each payment. Ask the provider for a missing receipt before including
+  the payment. Keep the receipts yourself.
   Choose each child’s group on Form T778. Enter both people’s eligible
   expenses together if there is another supporting person. Compare both
   incomes before deductions on lines 21400 and 23500. Use your partner’s
@@ -160,7 +165,7 @@ The generated file stays out of Git.
   `5921a97d` saved between removing and replacing a child. A shallow checkout uses the same
   saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 107 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 112 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic
