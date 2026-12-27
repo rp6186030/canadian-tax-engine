@@ -82,7 +82,7 @@ function update(d: Draft, root: ParentNode, current: Control[]) {
     }
     if (control && conditionalMoney(path)) slot.querySelector('button')!.disabled = !!d.values[path] && d.values[path] !== 'unsure';
   }
-  const investments = root.querySelector('#pension-investments')!;
+  const investments = root.querySelector<HTMLElement>('#pension-investments')!;
   const treaty = current.filter(c => c.path.endsWith('.treatyExempt'));
   // Keep a pending click on the same question when focus leaves a money field.
   const key = JSON.stringify(treaty.map(c => [c.path,c.prompt]));
