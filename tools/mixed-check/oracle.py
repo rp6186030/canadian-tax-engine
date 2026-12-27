@@ -564,9 +564,15 @@ def foreign_pension_income(data):
     """T1 11500 and 25600: work each pension except the annual U.S. total."""
     gross = exempt = us_total = 0
     us_histories, other = set(), []
-    for entry in data.get("foreignPensions") or ():
+    for index, entry in enumerate(data.get("foreignPensions") or ()):
         amount = money(entry, "amount")
+        tax, eligible = money(entry, "taxPaid"), money(entry, "eligibleTax")
+        field = f"foreignPensions[{index}]"
+        if tax and not amount:
+            raise Refusal(f"{field}.taxPaid")
         if not amount:
+            if eligible:
+                raise Refusal(f"{field}.eligibleTax")
             continue
         if not entry.get("meetsConditions"):
             raise Refusal("foreign pension conditions")
@@ -574,6 +580,7 @@ def foreign_pension_income(data):
         if entry["country"] == "USA" and entry["kind"] == "socialSecurity":
             us_histories.add(entry.get("longTerm"))
             us_total += amount
+            pension_tax(entry, field, source_exempt=True)
         else:
             if "exemptAmount" not in entry:
                 raise Refusal("foreign pension missing exemption")
@@ -584,7 +591,9 @@ def foreign_pension_income(data):
                 raise Refusal("foreign pension exemption exceeds payment")
             exempt += deduction
             if amount > deduction:
-                other.append((entry, amount - deduction))
+                other.append((entry, amount - deduction, field))
+            elif eligible:
+                raise Refusal(f"{field}.eligibleTax")
     if None in us_histories or len(us_histories) > 1:
         raise Refusal("U.S. Social Security history")
     if us_total:
@@ -593,22 +602,58 @@ def foreign_pension_income(data):
     return gross, exempt, bool(us_total), other
 
 
+def pension_tax(entry, field, *, source_exempt):
+    """The confirmed non-refundable portion under T2209 note 1 and Folio 1.32–1.35."""
+    tax, eligible = money(entry, "taxPaid"), money(entry, "eligibleTax")
+    if eligible and (eligible > tax or source_exempt):
+        raise Refusal(f"{field}.eligibleTax")
+    if not tax:
+        return 0
+    if not source_exempt:
+        if "eligibleTax" not in entry:
+            raise Refusal(f"{field}.eligibleTax")
+        if entry["eligibleTax"] is None:
+            raise Refusal("foreign pension tax unknown")
+        if entry["country"] == "USA" and eligible > times(
+                money(entry, "amount"), LIMITS["us_regular_pension_treaty_limit"]):
+            raise Refusal(f"{field}.eligibleTax")
+    if "taxConditions" not in entry:
+        raise Refusal(f"{field}.taxConditions")
+    if entry["taxConditions"] is not True:
+        raise Refusal("foreign pension tax conditions")
+    return eligible
+
+
 def foreign_pension_positions(other, investments, split):
     """T2209 note 2: keep only income taxable in both countries."""
-    taxed_countries = {entry.country for entry in investments if entry.tax}
+    investment_countries = {entry.country for entry in investments if entry.tax}
+    pension_countries = {entry["country"] for entry, _, _ in other if money(entry, "eligibleTax")}
+    countries = investment_countries | pension_countries
+    giving = split.get("role") == "transferring" and money(split, "splitAmount")
     positions = []
-    for entry, taxable in other:
+    for entry, taxable, field in other:
         country = entry["country"]
-        if country not in taxed_countries:
+        paid = money(entry, "taxPaid")
+        if not paid and country not in countries:
+            if money(entry, "eligibleTax"):
+                raise Refusal(f"{field}.eligibleTax")
             continue
         if "sourceExempt" not in entry:
-            raise Refusal("foreign pension missing source answer")
+            raise Refusal(f"{field}.sourceExempt")
         if entry["sourceExempt"] is None:
             raise Refusal("foreign pension source unknown")
-        if not entry["sourceExempt"]:
-            if split.get("role") == "transferring" and money(split, "splitAmount"):
+        tax = pension_tax(entry, field, source_exempt=entry["sourceExempt"])
+        if not entry["sourceExempt"] and country in countries:
+            if giving:
                 raise Refusal("foreign pension split with credit")
-            positions.append(ForeignPosition(country, taxable, 0, False, "foreign pension", 0))
+            positions.append(ForeignPosition(country, taxable, tax, False, "foreign pension"))
+        elif paid and giving:
+            raise Refusal("foreign pension split with credit")
+    for investment in investments:
+        if (investment.country in pension_countries and not investment.tax
+                and investment.exempt is None and (investment.income or investment.taxable_gain)
+                and (investment.source != "T3" or investment.country not in investment_countries)):
+            raise Refusal("foreign treaty answer")
     return positions
 
 
@@ -631,7 +676,7 @@ def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out, *, speci
         group = country if total_paid > separate_threshold else ""
         amounts = claims.setdefault(group, [0, 0])
         amounts[0] += income + taxable_gain
-        amounts[1] += tax if source == "T3" else min(tax, times(income, property_rate))
+        amounts[1] += tax if source in ("T3", "foreign pension") else min(tax, times(income, property_rate))
         if tax:
             taxed_income += income + taxable_gain
         foreign_gains += taxable_gain
@@ -3893,7 +3938,19 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                        or election.get("receivedRetirementPensionAllYear") is False
                        or questions.get("cppPensionStarted"))
     employment_pension_start = birth_year >= 1955 and pensionable_pay and pension_started
-    (moved_rrsp, moved_rrif), (copied_rrsp, copied_rrif) = t2205(data, out)
+    try:
+        (moved_rrsp, moved_rrif), (copied_rrsp, copied_rrif) = t2205(data, out)
+    except Refusal as rrif_error:
+        if str(rrif_error) != "spousal RRIF split withholding":
+            raise
+        # Each withholding rule can independently stop the same pension election.
+        try:
+            _, _, _, pensions = foreign_pension_income(data)
+            foreign_pension_positions(pensions, (), data.get("pensionSplit") or {})
+        except Refusal as pension_error:
+            if str(pension_error) == "foreign pension split with credit":
+                raise Refusal(str(rrif_error), str(pension_error)) from None
+        raise
     foreign_gross, treaty, us_pension, other_foreign_pensions = foreign_pension_income(data)
     if treaty or us_pension:
         t1[25600] = treaty

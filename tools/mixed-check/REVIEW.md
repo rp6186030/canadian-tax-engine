@@ -1,5 +1,53 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #278 Foreign pension tax
+
+Round 42 checks candidate `54e0588c8fa1652860ad97e930d20862a2ef5454`
+joined to main `cc41e47f`. The oracle was worked from the printed 2025
+forms, the CRA guide and folio, and the approved contract. The sources
+were checked December 26, 2026. [#278 contract](https://github.com/rp6186030/canadian-tax-engine/issues/278#issuecomment-8106817395) · [2025 T1 guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html) · [Folio S5-F2-C1, paragraphs 1.32–1.45 and 1.66–1.74](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-5-international-residency/folio-2-foreign-tax-credits-deductions/income-tax-folio-s5-f2-c1-foreign-tax-credit.html)
+
+- After refunds the $200.00 case pools $120.00 from Germany and $80.00
+  from Norway. Adding one cent to the German tax requires two country
+  sheets and reduces T1 row 167 from $17,238.26 to $17,238.25. The
+  U.S. case accepts $1,500.00 on a $10,000.00 gross regular pension
+  with a Canadian exemption and stops at $1,500.01. A fully exempt
+  pension and withholding on U.S. Social Security contribute no
+  pension income or tax to the credit. [T2209 (25), pages 1 and 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf)
+- A partially exempt pension shares a country with a T3, T5, T5013
+  and direct investments. T2209 lines 43100 and 43300 are $4,360.02
+  and $23,900.07. The return with no Canadian capital gain receives a
+  $3,067.03 federal credit and a $1,292.99 Saskatchewan credit. The
+  same case with a large capital gain owes $12,863.26 on T691 Part 5
+  row 11. The oracle takes Part 4 row 2 from the printed form. The
+  interpretation difference in folio paragraph 1.71 remains recorded
+  in the pension-tax guide. [T2036 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf) · [T691 (25), pages 7–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [Foreign pension tax guide](../../docs/foreign-pension-2025.md)
+- The first full pass had 121 refusal-reason differences per seed and
+  zero amount differences. Each affected return had two independently
+  valid stops for the same transfer. For example, seed `777631` return
+  `162` attempts a $791.66 split with an attributed spousal RRIF and
+  foreign pensions with $1,293.23 in eligible tax. The original oracle
+  reported the spousal RRIF withholding stop and the engine reported
+  the foreign pension stop. Both withheld an estimate. The oracle now
+  checks each applicable restriction in this overlap. Directed
+  controls with one or both triggers show which restrictions apply.
+  T1032 rows 35–42 allocate Canadian withholding, and the contract
+  defines which elections BrightTax can handle. [T1032 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf) · [#278 contract](https://github.com/rp6186030/canadian-tax-engine/issues/278#issuecomment-8106817395)
+
+Each seed checked 12,000 random returns, including 4,000 with pension
+withholding, 6,112 directed cases, 1,200 reconciled couples and 637
+hand-worked fixtures with 79,253 compared fixture values. The 12 new
+pension-tax fixtures all agree. Both completed seeds had zero amount,
+status, benefit, invariant or couple differences. All three type checks
+and 6,643 npm tests passed. The sequential timings below used Node
+26.10.0 and eight workers. The five-worker parallel runs took 116.55
+and 117.78 seconds, with identical comparison results.
+
+| Seed | Seconds | Cases outside fixture comparison | Tax rows | T691 rows | Benefit rows | Withholding and OAS repayment | Withholding and minimum tax owed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777631 | 74.45 | 21,151 | 6,324,080 | 219,646 | 406,819 | 501 | 370 |
+| 777632 | 43.18 | 21,149 | 6,369,094 | 219,416 | 407,438 | 491 | 378 |
+
 ## December 26, 2026 · #258 Rental building selling costs
 
 The checker and all six new hand-worked returns agree on the order of

@@ -23,7 +23,8 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
                    child_care_study_boundaries, clergy_boundaries, co_owned_rental_boundaries, couple_boundaries, earlier_t4a_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
-                   foreign_pension_boundaries, foreign_pension_variants,
+                   foreign_pension_boundaries, foreign_pension_tax_boundaries, foreign_pension_variants,
+                   sample_foreign_pension_tax,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
                    farm_building_boundaries, farm_building_worked_cases,
                    farm_structure_boundaries, farm_structure_worked_cases,
@@ -196,6 +197,8 @@ REFUSALS = {
     "foreign pension conditions": {"FOREIGN_PENSION_CONDITIONS"},
     "foreign pension exemption unknown": {"FOREIGN_PENSION_EXEMPTION"},
     "foreign pension source unknown": {"FOREIGN_PENSION_SOURCE"},
+    "foreign pension tax unknown": {"FOREIGN_PENSION_TAX_UNKNOWN"},
+    "foreign pension tax conditions": {"FOREIGN_PENSION_TAX_CONDITIONS"},
     "foreign pension split with credit": {"FOREIGN_PENSION_SPLIT"},
     "U.S. Social Security history": {"US_SOCIAL_SECURITY_HISTORY"},
     "foreign income conditions": {"FOREIGN_INCOME_CONDITIONS"},
@@ -813,6 +816,27 @@ def prepare(case, invariant_stride, **features):
             tax_countries.update(slip["foreignCountry"] for slips, field in ((inputs.get("t5Slips", ()), "box16"),
                 (trusts, "box34")) for slip in slips if money(slip, field))
             pension_countries = {entry["country"] for entry in pensions}
+            withheld = [entry for entry in pensions if money(entry, "taxPaid")]
+            eligible = [entry for entry in withheld if money(entry, "eligibleTax")]
+            if withheld:
+                threshold_signals.update({
+                    "foreign pension with tax withheld": True,
+                    "foreign pension with withholding and no eligible tax": not eligible,
+                    "foreign pension with withholding and a treaty deduction": treaty > 0,
+                    "foreign pension with withholding and a partner": partner is not None,
+                    "foreign pension with withholding and benefits": inputs.get("benefits") is not None,
+                    "foreign pension with withholding and OAS repayment": oas_chart > 0,
+                    "foreign pension with withholding and tax owed on T691": threshold_signals[
+                        "minimum tax owed and calculated"],
+                    "foreign pension with withholding and no minimum tax owed": not threshold_signals[
+                        "minimum tax owed and calculated"],
+                    "foreign pension with withholding on U.S. Social Security": any(
+                        entry["kind"] == "socialSecurity" and entry["country"] == "USA" for entry in withheld),
+                    "foreign pension with eligible tax in multiple countries": len({
+                        entry["country"] for entry in eligible}) > 1,
+                    "foreign pension with eligible tax and separate country sheets": bool(eligible)
+                        and ("T2209", "Country 2", "43100") in ledger,
+                })
             threshold_signals.update({
                 "foreign pension with OAS repayment": oas_chart > 0,
                 "foreign pension with age amount": ledger["T1", "", "30100"] > 0,
@@ -1392,7 +1416,7 @@ INVALID_FIELDS = {
     "support shortfall answer missing": {"supportPayments.received.ownSupportDue"},
     "business CCA without business": {"businessCca"},
     "T3 foreign gain exceeds taxable half": {"t3Slips[0].foreignCapitalGains"},
-    "foreign treaty answer": {"foreignIncome[0].treatyExempt", "t5Slips[0].treatyExempt"},
+    "foreign treaty answer": {"foreignIncome[0].treatyExempt", "t5Slips[0].treatyExempt", "t3Slips[0].treatyExempt"},
     "net capital loss exceeds balance": {"netCapitalLosses.claimed"},
     "net capital loss exceeds gains": {"netCapitalLosses.claimed"},
     "partner caregiver without partner claim": {"partner.caregiver"},
@@ -1448,7 +1472,7 @@ def match_refusal(oracle, answer, alternatives=()):
     if answer["status"] == "invalid":
         return any(
             reason.get("field") in INVALID_FIELDS.get(expected, ())
-            or (expected.startswith(("otherDependants[", "farmCca.classes[", "businessCca.classes[", "t4Slips[", "t5Slips[", "t3Slips[", "t5013Slips[", "farming.income.",
+            or (expected.startswith(("otherDependants[", "farmCca.classes[", "businessCca.classes[", "t4Slips[", "t5Slips[", "t3Slips[", "t5013Slips[", "foreignPensions[", "farming.income.",
                                      "farming.expenses.")) and reason.get("field") == expected)
             for reason in answer.get("reasons", ()) for expected in reasons
         )
@@ -1633,9 +1657,12 @@ def couple_differences(giver, receiver):
 
 def random_cases(args, features, split_rng):
     rng = Random(args.seed)
+    pension_rng = Random(args.seed)
     for index in range(args.count):
         inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
         sample_equipment_sales(inputs, parts, index)
+        if args.foreign_income:
+            sample_foreign_pension_tax(pension_rng, inputs, parts, index)
         sample_minimum_tax(inputs, parts, index)
         sample_northern_residents(inputs, parts, index)
         if args.benefits:
@@ -1679,6 +1706,8 @@ def directed_cases(args):
     yield from (("property", name, inputs, ["farm land sale"], transformed)
                 for name, inputs, transformed in farm_land_variants())
     yield from (("targeted", *case) for case in foreign_pension_boundaries())
+    if args.foreign_income:
+        yield from (("targeted", *case) for case in foreign_pension_tax_boundaries())
     yield from (("property", name, inputs, ["foreign pension"], transformed)
                 for name, inputs, transformed in foreign_pension_variants())
     yield ("property", *spouse_home_variant())

@@ -412,11 +412,21 @@ and tax withheld, with the treaty deduction kept by the filer who received
 the foreign pension.
 
 T2209 line 43300 includes any supported taxable pension from a country
-that charged investment tax only when the pension is taxable in both
-countries. T2209 note 3 and T2036 row 4 reduce worldwide income by the
-Canadian treaty deduction. T691 includes the deduction through Part 1
-row 1, without an add-back on row 17. Compare this round with a revision
-that supports #251. [Foreign-pension rules and CRA sources](../../docs/foreign-pension-2025.md) · [T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+with eligible pension or investment tax when the pension is taxable in
+both countries. T2209 line 43100 includes the confirmed eligible pension
+tax in full. The $200 test uses eligible pension tax and qualifying
+investment tax before the investment property cap. T2209 note 3 and
+T2036 row 4 reduce worldwide income by the Canadian treaty deduction.
+T691 includes the deduction through Part 1 row 1. Its Part 4 row 2 uses
+income on which eligible tax was paid. Foreign withholding stays out of
+T1032's tax split.
+
+Round 42 adds a pension with withholding to every third random return.
+The directed cases check country grouping at $200.00 and $200.01,
+the 15% U.S. regular pension limit, same-country investments, treaty
+exemptions, zero eligible tax, unclear answers and splitting stops.
+They also exercise pension withholding with benefits, OAS repayment
+and federal and Saskatchewan minimum tax. [Foreign-pension rules and CRA sources](../../docs/foreign-pension-2025.md) · [T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
 ### Minimum tax and carryover
 
