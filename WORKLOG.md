@@ -2535,6 +2535,26 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - A combined stop-box test exceeded five seconds under load. Split its 22 cases by box and reran 6,730 tests, three type checks, the offline build and Chrome including digit-by-digit changes across age 16. All 67 isolated mistakes were caught.
 - Future dependencies are noted beside the table. Partner and child rows follow on the family branch.
 
+### 2026-12-26 18:41 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed batch B at 434fa6421481347423f1057b5b0313b8437ffeb4 against f8c788ce, including claim inputs, optional groceries and version 4 drafts.
+- Tested: npm test (6,652 passed), the app build, the repository Chrome check, eight independent tax routes, an independent groceries route, and targeted browser probes for editing, eligibility, premiums, migration and CSP.
+- Left or unclear: Fix the stale medical, donation, benefit and tuition paths and allow the eligible portion of each box 85 amount.
+
+### 2026-12-26 19:00 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the five batch B fixes and audited the dependency table and live questions.
+- Tested: 6,705 tests, the build, the repository Chrome check, two independent typed returns, real main and unreleased v4 drafts, 414 dependency changes and omitted-source mutations.
+- Left or unclear: Fix age and combined-topic dependencies, avoid unrelated resets, and prevent stale unreleased answers on upgrade.
+
+### 2026-12-26 19:17 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed Canadian pension batch P1 at 560113ff against main and the five printed 2025 slips. Requested changes to rollover screening, informational transfer stops, duplicate checks and the CPP election trigger.
+- Tested: 6,721 npm tests, the app build, repository Chrome checks, six independent typed mixtures with 698 rows, three targeted browser routes, 95 scope questions and 372 routing combinations, 390 px double-text rendering and CSP.
+- Left or unclear: The shared answer-clearing implementation is out of scope for this review. Engine and expected returns are unchanged.
+
+### 2026-12-26 19:29 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked the batch B fixes and reviewed the changed dependencies against the live questions.
+- Tested: Both independent Chrome routes, age edits by keyboard, 16 focused dependency probes, npm test (6,730 passing), app build and the browser suite.
+- Left or unclear: No batch B blocker. Family, pension and later topics were outside this review.
+
 ### 2026-12-26 19:29 CST - #264 - Codex - batch C1 family
 - Built one return at a time with partner income, support for the partner, dependent children, a single Saskatchewan child claimant, both partner transfer schedules, and separate child and groceries benefits. Included the five hand-worked cases unchanged from 6c1bee9b. Joined the batch B fixes through 33c5350a.
 - Three type checks, 6,767 tests including 647 raw round trips, an offline build and Chrome took 40 seconds together. Chrome matched 52 settlements, including all five family cases, and stopped without a number on the unsupported case. Checked keyboard use, enlarged text, labels, correction links, separate July children and the declined transfer warning. The separate mutation run caught 80 of 80 mistakes in 149 seconds under load.
