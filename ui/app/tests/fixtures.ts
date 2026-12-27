@@ -5,6 +5,7 @@ import { NO_ENTRIES, SECTION_IDS } from '../../../engine/input/sections';
 import { QUESTIONS } from '../../../engine/input/scope';
 import { ids, newDraft, pages, tick, type Control } from '../answers';
 import { controls, finish } from '../entries';
+import { boxNames, isPaper, prefixes } from '../pensions';
 import { fieldsFor, isSlip } from '../slips';
 import { fieldAt, personal } from '../fields';
 
@@ -75,11 +76,22 @@ export function fixture(file: string) {
   // preserving that precise raw encoding for comparison.
   for (const id of draft.selected) if (isSlip(id)) {
     for (let i = 0; i < (draft.counts[id] ?? 0); i++) for (const key of fieldsFor(id)) {
+      if (id === 't5007Slips' && key === 'box13') continue; // Local report code, never an engine box.
       const path = id + '.' + i + '.' + key;
       if (!Object.hasOwn(draft.values, path)) {
         draft.values[path] = '';
         form.push({ path, omitBlank: true });
       }
+    }
+  }
+  for (const id of draft.selected) if (isPaper(id)) {
+    const keys = Object.keys(boxNames(id));
+    if (id === 't4rifSlips' || id === 't4rspSlips') keys.push('spousal');
+    for (const at of prefixes(draft,id)) for (const key of keys) {
+      const path = at + key;
+      if (Object.hasOwn(draft.values,path)) continue;
+      draft.values[path] = '';
+      form.push({ path, omitBlank: true });
     }
   }
   if (input.rrsp && draft.values['rrsp.amountToDeduct'] === undefined) {

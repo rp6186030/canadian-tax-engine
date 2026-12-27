@@ -47,7 +47,8 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    t5013_boundaries, t5013_variants, t5013_worked_cases,
                    zero_capital_loss_variants)
 from oracle import (JOINT_SLIP_CODES, LIMITS, ROOT, T3_AMOUNTS, T5_AMOUNTS, Ledger, Refusal, boxes, calculate,
-                    check_fixtures, dividend_box_error, farm_is_building, farm_linked_sales, joint_investment_activity, joint_slip, money, partner_rdsp,
+                    check_fixtures, cpp_disability_period, dividend_box_error, farm_is_building, farm_linked_sales,
+                    joint_investment_activity, joint_slip, money, partner_rdsp,
                     printed_minimum_tax, rental_groups, rental_ownership,
                     transferred_amounts, whole_dollars)
 
@@ -358,6 +359,18 @@ def prepare(case, invariant_stride, **features):
     except Refusal as error:
         ledger, refusal = {}, str(error)
         alternatives = error.alternatives
+        # A known pay-side Schedule 8 stop can be checked even if another
+        # form prevented the oracle from reaching the CPP calculation.
+        slips = inputs.get("t4Slips") or ()
+        pensionable = any(money(slip, "box14" if slip.get("box26") is None else "box26") for slip in slips)
+        pay = bool(boxes(slips, "box14") or pensionable)
+        if pay and money(inputs.get("t4aP"), "box16"):
+            try:
+                cpp_disability_period(inputs, pay, pensionable, False, False, 0)
+            except Refusal as cpp_error:
+                alternative = str(cpp_error)
+                if alternative not in (refusal, *alternatives):
+                    alternatives = (*alternatives, alternative)
     if kind == "couple setup stop" and refusal != facts[0]:
         raise ValueError(f"Couple {name} setup stop did not reproduce: {refusal}")
     if kind in ("farm land worked", "T5013 worked", "farm building worked", "farm structure worked"):
@@ -2100,15 +2113,20 @@ def main():
                     code = reason.get("code") or reason["message"]
                     refusals[code] += 1
                     refusal_judgments[f"{case['refusal']} -> {code}"] += 1
-                # Approved #285 exception. The oracle still calculates the
-                # return, and the report keeps every observed conservative stop.
+                # #285: This is a known over-cautious engine stop, not a CRA
+                # rule. The oracle calculates the estimate and still compares
+                # all amounts if the engine gives an estimate.
                 codes = {reason.get("code") for reason in answer.get("reasons", ())}
                 slip = case["input"].get("t4aP") or {}
+                no_count = slip.get("box21") is None
+                unknown_with_both = not no_count and bool(money(slip, "box14"))
                 rounding_stop = (case["refusal"] is None and "cpp_disability_rounding_profit" in case
-                                 and slip.get("box21") is None and answer["status"] == "unsupported"
-                                 and codes == {"CPP_QPP_DISABILITY"})
+                                 and answer["status"] == "unsupported"
+                                 and ((no_count and codes == {"CPP_QPP_DISABILITY"})
+                                      or (unknown_with_both and codes == {"CPP_DISABILITY_RETIREMENT"})))
                 if rounding_stop:
                     counts["approved CPP disability rounding stops"] += 1
+                    counts[f"approved CPP disability rounding stops: {next(iter(codes))}"] += 1
                     cpp_disability_rounding_stops.append({**case, "engine_reasons": answer["reasons"]})
                 mismatch = not rounding_stop and not match_refusal(
                     case["refusal"], answer, case.get("alternative_refusals", ()))

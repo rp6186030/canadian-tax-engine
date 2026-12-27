@@ -880,15 +880,24 @@ also check the separate effects of pension income and CPP deductions
 on child care, disability supports, the workers benefit, the medical
 supplement and the separate benefit estimate.
 
-The report lists a narrow approved exception for an engine stop with
-box 21 blank. The oracle still computes the amounts and the report
-preserves the inputs, its T1 amounts and the engine reason. To qualify,
-the filer must have a disability benefit and both employment and
-business entries, with profit above $3,500.00. The oracle must confirm
-all Schedule 8 T1 amounts agree at every possible month count and the
-engine must give only `CPP_QPP_DISABILITY`. An estimate with a wrong
-amount, a remaining difference outside these conditions, or a refusal
-at or below $3,500.00 still fails. [Schedule 8 (25), Parts 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3) · [T4A(P) box 21](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html)
+Round 45 adds losses, small profits, both CPP benefits on one slip and
+T4s with deductions but no wages. With no wages or pensionable pay, the
+oracle can give an estimate with the count omitted when every possible
+count gives zero CPP payable. Condition (g) fixes the count at zero for
+someone already 70 at the start of the year. A positive profit with both
+benefits in the year someone turns 65 before December can require a
+separate basic exemption calculation. The checker recognizes an
+independent CPP stop on pay when another form also requires a stop.
+
+The report lists the approved exception for a conservative engine
+stop on $3,500.01 through $3,500.05 of net self-employment earnings,
+with no pensionable pay and the same amounts at every plausible month
+count. It counts `CPP_QPP_DISABILITY` with box 21 blank and
+`CPP_DISABILITY_RETIREMENT` with box 21 filled and both benefits
+separately. The report preserves each return, the oracle's T1 amounts
+and the engine's stop reason. Estimates still have every applicable
+amount compared, and a stop at or below $3,500.00 still fails when CPP
+is certain. [Schedule 8 (25), Parts 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3) · [T4A(P) box 21](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html)
 
 ## Workplace allocation and slip checks
 
