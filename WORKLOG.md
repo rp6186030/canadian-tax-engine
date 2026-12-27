@@ -2882,5 +2882,5 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 
 ### 2026-12-26 22:42 CST - #264 - Codex - D2 review
 - Did: Joined main a59fdd8f. Shared the engine's per-sale Schedule 3 arithmetic with the interview. Flagged each loss after costs, added crypto, T5008 and cost hints and clarified the live line 25300 question and guide for oldest-first claims.
-- Tested: All 7,025 tests, app build and Chrome passed through the shared queue. Checked one cent around break-even, a loss beside a larger gain, 30 sales and a claim of  from the older part of a  balance.
+- Tested: All 7,025 tests, app build and Chrome passed through the shared queue. Checked one cent around break-even, a loss beside a larger gain, 30 sales and a claim of $300 from the older part of a $700 balance.
 - Left or unclear: Partial and full superficial losses still stop under #289. No calculation, rate or expected return changed.
