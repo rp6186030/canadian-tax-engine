@@ -4,6 +4,19 @@ import type { Draft } from './answers';
 import { dollars } from './dollars';
 import { claimant, coupled, included } from './family';
 
+// In the read without the T778 deduction, T1 23400 is before both
+// 21400 and 23500. For a loss use the engine's already floored 23600.
+// Return only the two comparison figures, never a projected refund.
+export function careIncomes(d:Draft,lines:readonly ResultLine[]) {
+  const value=(code:string)=>lines.find(l=>l.ref.form==='T1' && l.ref.line===code)?.value;
+  const before=value('23400');
+  const mine=before?.kind==='money' && before.amount<0 ? value('23600') : before;
+  const other=dollars(d.values['childCare.otherPerson.netIncome'] ?? '');
+  if (mine?.kind!=='money' || !other || other.startsWith('-')) return;
+  return ['Your net income before lines 21400 and 23500 · '+formatDollars(mine.amount),
+    'Other person’s net income before those lines · '+formatDollars(parseDollars(other))];
+}
+
 // The last page of checks depends on the return. Only the facts on that
 // page can leave this read. Never expose the provisional settlement.
 export function comparisonFacts(d:Draft, lines:readonly ResultLine[]) {

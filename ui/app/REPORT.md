@@ -3,6 +3,33 @@
 Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
 The copy works offline. The partner’s figures come from their own return.
 
+## C2 with pensions · December 26, 2026
+
+- Income and support come before Form T778. Its two figures can show
+  while entering care expenses. An open edit cannot replace an answer or
+  produce an estimate. A settled change to the two figures reopens the
+  comparison before checking line 58210 and the claims affected by split
+  income. Changing CPP survivor income on family 06 exercises that order.
+- T4A(P) box 20 supplies total CPP. Box 16 is already included. Check
+  it separately for T778 line 6, alongside T4A box 130 and taxable
+  awards. Schedule 6 uses taxable awards. Neither CPP disability nor
+  survivor benefits count as working income there. The disability
+  supplement has its own explicit choice and eligibility statements.
+  With T4 pay and CPP disability, the Schedule 8 question stops the
+  estimate. See [child care](../../docs/child-care-2025.md) and
+  [seniors](../../docs/seniors-2025.md).
+- Chrome includes family 06 and 07, support-payments 04, rrsp-income
+  06, t4a-students 06, the pension cases and all three retired couples.
+  A separate run adds CPP to support-payments 04 and compares all lines
+  with a direct call. Two examples put CPP disability beside survivor
+  benefits, one with child care and one with a taxable award and the
+  workers benefit supplement. A draft made in 2637f8d7 resumes with
+  its support answers. The older family and claims drafts still resume.
+- The two removal actions keep their own meaning. Recheck the revision
+  before the next edit and 100 ms after a completed save, outside the
+  write lock. Chrome simulates the first verification read seeing the
+  old copy and no storage event. The follow-up check clears the tab.
+
 ## Family and pension pages together · December 26, 2026
 
 - In `dependencies.ts`, `employee.ts` and `main.ts`, save the original and
@@ -30,6 +57,194 @@ The copy works offline. The partner’s figures come from their own return.
   and confirmed exemption in the paying country. The page explained
   the refund, skipped the credit amount, and showed the engine’s refund
   reminder without a T2209 or T2036.
+
+## App 3 batch C2 · December 26, 2026
+
+This build includes main through c20fd48b and the two new
+[hand-worked family returns](../../tests/returns/app-family/README.md)
+through f0ac3367. The engine, rates and expected numbers are unchanged.
+
+### C2 review changes · December 26, 2026
+
+- On the advances-only route both claims must be explicitly declined.
+  The page asks for both RC210 box 10 totals and the filer's box 11.
+  If either box 10 has an amount, answer `canadaWorkersBenefit.reportsBoth`.
+  This answer is for the page only. Changing either amount, a claim choice
+  or the relationship reopens it. The current engine does not allocate box 10
+  in this case. Schedule 6 lines 43 and 49 and T1 line 41500 are zero.
+- The engine reader requires all four partner fields to carry box 10.
+  The calculation copy uses false, zero and false for the three unused
+  details. A change back to claiming restores the entered details.
+  The live prompts for `cwbPartnerExemptIncome` and `cwbBox10Choice`
+  say to answer No without a claim. We derive those answers only after
+  both No answers. The death check still applies to a Schedule 6.
+- The full app output is identical for either reporter across eight
+  combinations of saved eligibility, income and disability answers. Feeding
+  those combinations straight to the engine gives the same entire result
+  with one exception. If eligibility and disability are both true, the
+  engine adds `CWB_PARTNER_SUPPLEMENT_CHECK` even without a claim
+  ([reader](../../engine/input/sections/canadaWorkersBenefit.ts#L244)).
+  The test checks that exact difference separately.
+- Form T778 page 1 requires the provider to issue a receipt. The amount
+  now has instructions for a missing receipt and a separate statement
+  in the same group as the live conditions. A missing tick on a positive
+  claim prevents an estimate. The full Part C and school definitions are
+  under **Check the exceptions**. Chrome checks this disclosure and the
+  receipt warning, both RC210s without a claim and an edit to support from
+  $1,000 to $33,000. After the earlier checks, Review returns to T778
+  before the final line 58210 and split-income questions.
+- Both support checks are above the totals with an example. The checks
+  cover more than the selected direction, including a recipient's legal
+  fees and a refund of previously deducted support. An unused side has
+  no amount questions. No other supporting person on T778 means no
+  comparison, separate income or Part C entries. Part D can still apply
+  to a student. Declining transfers leaves only line 26000 when needed
+  to compare incomes for marked children. Otherwise no transfer figures
+  are required.
+
+All 6,843 tests passed on a standalone rerun in 13 seconds after two
+five-second timeouts in a busy parallel run. Chrome passed all 74 return
+comparisons and the two additional review routes. The mutation check
+caught all 112 isolated mistakes, including the new reporter, unused
+partner fields, receipt statement and order of reopened questions.
+
+### Pages and inputs
+
+Choose the topics in Your year or Your slips. RC210 already appears in
+the reviewed topic name and help. The [95-question review](scope-review.json)
+still covers the same wording. The new pages use the engine prompts in
+[working-family.ts](working-family.ts). Only the calculation copy gets
+derived entries.
+
+- **Support payments** comes after family details. Choose paid, received or
+  both. For each selected side enter `supportPayments.paid` or
+  `supportPayments.received` with `total` and `childSupport`. An unused side
+  is null. The engine reader asks for `received.ownSupportDue` on a
+  shortfall. Its condition function supplies `meetsConditions` statements.
+  Both `supportPaid` and `supportReceived` are asked here even when totals
+  match. Check each person before combining amounts. An eligible dependant
+  still brings up `childSupportPayable`.
+- **Canada workers benefit** follows the other claims. This is also where
+  to enter advances without claiming the benefit. Under
+  `canadaWorkersBenefit`, answer `claimBasic` and
+  `claimDisabilitySupplement`. For a couple claiming either part, answer
+  `partner.isEligibleSpouse`. If eligible, enter `partner.workingIncome`
+  from Schedule 6, line 5, column 2 and answer
+  `partner.hasDisabilityTaxCredit`. Otherwise the live help calls for zero
+  and No on these two entries. Copy `advancedBasic` and
+  `advancedDisability` from your RC210 boxes 10 and 11. Copy
+  `partner.advancedBasic` from their box 10 even if they are ineligible.
+  Confirm any blanks. Only one partner may claim the basic benefit. Each
+  person reports their own box 11. Lines 45300 and 41500 affect the tax
+  estimate. Child and groceries benefits remain separate.
+- A claim brings up `meetsConditions`, plus `hasEligibleDependant` with
+  children and `includeExemptIncome` with positive T4 box 87. Neither
+  line 58210 nor July benefit answers decide eligibility. Last checks
+  includes `cwbPartnerDied`, `cwbPartnerExemptIncome` and `cwbBox10Choice`
+  for a couple claiming either part. An unchanged status without a partner answers the
+  no-partner cases on the calculation copy. Children with a workers
+  benefit claim bring up `sharedCustodyDisagreement`. The partner checks
+  include `partnerMedicalAdjustments` and the final
+  `otherPersonSplitIncome` comparison checks line 45300.
+- **Child care** appears during Last checks, after the other entries needed
+  for the income comparison and before the checks that need the resulting
+  deduction. Identify the other supporting person under Form T778. That
+  person can be a parent other than a partner. No means
+  `childCare.otherPerson` is null. A coupled filer can confirm the displayed
+  partner income only if it is the correct person and figure before lines
+  21400 and 23500. Otherwise enter `childCare.otherPerson.netIncome`.
+- Choose one T778 group per 2025 child. The three counts are
+  `childCare.childrenWithDisability`, `childrenBorn2019OrLater` and
+  `childrenBorn2009To2018`. Exclude children outside the claim. Enter
+  `childCare.expenses` from receipts for eligible care given in 2025.
+  With another supporting person enter both people’s eligible payments
+  together. With no other supporting person enter your own payments.
+  BrightTax keeps no receipts.
+- Compare both full-year incomes. The lower earner generally claims.
+  On a tie agree who claims. If an exception applies the higher earner
+  works out their claim first. One No to the question about another claim
+  and Part C periods supplies zero for `otherPerson.claimed`,
+  `otherPerson.situation.weeks` and `otherPerson.situation.partTimeMonths`.
+  Yes opens all three boxes. When the engine gives a higher earner no
+  deduction because there is no exception, the estimate says why and links
+  back to the answer.
+- Answer `childCareOvernight`, `childCareDisability`, `childCareAbroad` and
+  `childCareStudy` on this page. Only Yes to study opens
+  `childCare.study.fullTimeWeeks` and `childCare.study.months`. Finish
+  `childCare.meetsConditions`. The six direct care and support checks
+  are stored as `questions.*` and do not repeat later.
+
+### Changes and stops
+
+The engine first reads the return without child care, keeping unrelated
+checks in force. T1 line 23400 in that read is before both deductions.
+For a loss the engine’s floored 23600 supplies the comparison figure.
+Only the two incomes appear. No projected refund leaves this read.
+`childCare.exceptions` and `questions.childCareStudy` save both displayed
+figures with the answer. A change in either reopens them. Withholding
+alone does not. The final comparison checks use the return with child care.
+
+The [answer table](dependencies.ts) tracks the child on each T778 row,
+the other person, amounts and periods, support direction and shortfalls,
+work, school, residence, age 19, claim choices, eligibility and both
+RC210s. The [Last checks rows](scope-dependencies.ts) cover the same
+sources where they affect a scope answer. Typed amounts remain available.
+An unfinished year does not cross an age boundary. A draft from before
+the child counter now goes through migration even if otherwise readable.
+It loses the two old comparison answers and their evidence when they
+could refer to an earlier child. The counter starts above active keys.
+The claimant, children, amounts and unrelated answers stay.
+
+Missing comparison figures leave the page unfinished. Claiming for
+someone 18 or older on T778 points to that child. Overnight limits,
+foreign care, unsupported support arrangements, unresolved child
+support shortfalls, a partner’s death or exempt income, competing claims
+and some RC210 allocations can stop an estimate. Follow the linked answer
+and the engine’s reason. Child disability tax claims, other dependants
+and medical expenses on line 33199 are still outside this build.
+
+### Sources and verification
+
+Checked December 26, 2026. [Schedule 6 E (25), page 5, Step 4 before line 44](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+says that when neither claims the basic benefit, “one of you must report
+the amount from box 10 of all RC210 slips as if you were claiming it.”
+See also the [partner and RC210 notes](../../docs/partner-workers-benefit-2025.md),
+[Form T778 E (25), pages 1–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf),
+[CRA Folio S1-F3-C1](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c1-child-care-expense-deduction.html)
+and the existing [support payment sources](../../docs/support-payments-2025.md).
+
+| New household | Refund | Lines checked in Chrome |
+| --- | ---: | ---: |
+| 06 · Two working parents, daycare, both RC210s and benefits | $3,610.87 | 510 |
+| 07 · Separated parent, support received, daycare and workers benefit | $5,627.70 | 176 |
+
+Chrome checked $23,665.86 and $27,616.44 beside the comparison in 06.
+The full run included all 655 raw returns, 72 production input comparisons
+and 74 browser settlements, including 22 C2 cases. It also checked a stop,
+the higher earner with no exception, and the saved draft from 5921a97d
+after removing the claimant and before adding a replacement. The latter
+uses bytes captured by running the replacement route against that build.
+Both released drafts and unreleased ones with stale comparison evidence
+were tested. The 6,840 tests and browser run passed together in 54 seconds.
+The separate mutation run caught all 107 isolated mistakes in 3 minutes
+27 seconds, including restoring the old row numbering and removing the
+upgrade reset. The offline file matched a fresh build byte for byte.
+Chrome exercised 390, 768 and 1280 px. There was no manual screen reader
+audit.
+
+The raw round trips preserve every entry. The production tests compare
+the remaining entries and all results when live instructions differ.
+
+- In `child-care/05-married-higher-income-studies` the file records
+  $7,775.00 for the lower earner’s claim. T778 Part B directs the higher
+  earner to skip lines 8 and 9. Line 8 is for a higher earner’s claim on
+  the other return. Chrome followed the live help and entered $0.00 here.
+- `partner.meetsConditions` is true without a claim in child-care 04–06,
+  family-workers-benefit 05, partner-workers-benefit 02 and 06 and
+  app-family 06. The live question calls for No without a claim.
+- workers-benefit 06 has the same unused Yes for CWB conditions.
+  partner-workers-benefit 07 records $14,000.00 working income for an
+  ineligible spouse. The live instructions use No and zero respectively.
 
 ## App 3 batch C1 · December 26, 2026
 

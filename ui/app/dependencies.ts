@@ -1,5 +1,6 @@
+import federal from '../../data/2025/federal.json';
 import { usSocialSecurity } from '../../engine/input/sections/foreignPensionTax';
-import { boxes, cppWork, pensions, occupationalYear, scopeSources } from './scope-dependencies';
+import { incomes, boxes, cppWork, pensions, occupationalYear, scopeSources } from './scope-dependencies';
 import { PARTNER_TRANSFER_QUESTIONS as transfers } from '../../engine/input/sections/partnerTransfers';
 import { transferKinds } from './family';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
@@ -17,6 +18,7 @@ import type { Employee } from './employee';
 // nothing else supplies this answer. A trailing .* covers a whole topic,
 // including its count and selection. # denotes the same row on both sides.
 const nothing: string[] = [];
+const workersYear = Number(federal.values.cwbLatestBirthDate.date.slice(0,4));
 const eligibility = ['birthYear','birthMonth','maritalStatus','statusChangedIn2025','province',
   'residentOfSaskatchewanAllYear','children','hasDependants','benefits.selected','benefits.skip'];
 const relationship = ['maritalStatus','statusChangedIn2025','partner.selected'];
@@ -34,6 +36,14 @@ const payment = ['foreignPensions.selected','foreignPensions.#.country','foreign
 const exemption = [...payment,'foreignPensions.#.exemptAmount'];
 const treaty = [...foreign,...boxes('t3Slips','18','joint'),...boxes('t5Slips','23','joint')];
 const payroll = ['t4Slips.selected','t4Slips.count'];
+const kids = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.*.netIncome'];
+const taxableAwards = [...boxes('t4aSlips','105'),'scholarships.*'];
+const careEarnings = ['t4aP.selected','t4aP.box16','t4aSlips.*.box130',...taxableAwards];
+const care = [...relationship,'childCare.selected','childCare.hasOther','childCare.sameIncome','childCare.otherPerson.netIncome',
+  ...incomes,'comparison.T778','tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'];
+const workers = [...relationship,'canadaWorkersBenefit.selected'];
+const workerClaim = [...workers,'canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement'];
+const work = [...payroll,'t4Slips.*.box14','t4Slips.*.box87'];
 export const dependencies: Record<string, readonly string[]> = {
   first:nothing, last:nothing, province:nothing, birthMonth:nothing, birthYear:nothing,
   maritalStatus:nothing, statusChangedIn2025:nothing, children:nothing,
@@ -83,6 +93,38 @@ export const dependencies: Record<string, readonly string[]> = {
   'tuition.disabilityOrImpairment':nothing, 'tuition.transfer':['maritalStatus'],
   'tuition.claimTraining':training, 'tuition.confirm':['tuition.*',...training,'questions.'+residence,'maritalStatus'],
   studentLoanInterest:nothing,
+  'supportPayments.direction':nothing,
+  'supportPayments.paid.total':nothing, 'supportPayments.paid.childSupport':nothing,
+  'supportPayments.received.total':nothing, 'supportPayments.received.childSupport':nothing,
+  'supportPayments.received.ownSupportDue':['supportPayments.selected','supportPayments.direction','supportPayments.received.total','supportPayments.received.childSupport'],
+  'supportPayments.meetsConditions':['supportPayments.*',...relationship,'partner.claimPartnerAmount'],
+  'childCare.hasOther':[...relationship,'childCare.selected','dependentChildren.count','dependentChildren.selected'],
+  'childCare.sameIncome':[...relationship,'childCare.selected','childCare.hasOther','partner.netIncome','dependentChildren.count','dependentChildren.selected'],
+  'dependentChildren.#.careGroup':['childCare.selected','dependentChildren.selected','dependentChildren.#.netIncome','dependentChildren.#.disabilityClaim'],
+  'childCare.expenses':nothing, 'childCare.otherPerson.netIncome':nothing,
+  'childCare.exceptions':[...care,'dependentChildren.count','dependentChildren.selected'],
+  'childCare.otherPerson.claimed':nothing,'childCare.otherPerson.situation.weeks':nothing,'childCare.otherPerson.situation.partTimeMonths':nothing,
+  'childCare.study.fullTimeWeeks':nothing,'childCare.study.months':nothing,
+  // T778 line 6 also uses CPP disability, taxable awards and apprenticeship
+  // grants. A change to these can matter even if both net incomes stay put.
+  'childCare.meetsConditions':[...careEarnings,...care,...kids,'dependentChildren.*.careGroup','dependentChildren.*.claim','dependentChildren.claimant',
+    'dependentChildren.*.disabilityClaim','childCare.*','questions.childCareStudy','questions.childCareAbroad',
+    'questions.childCareDisability','questions.childCareOvernight','residentOfSaskatchewanAllYear','province'],
+  'canadaWorkersBenefit.claimBasic':workers,
+  'canadaWorkersBenefit.claimDisabilitySupplement':['canadaWorkersBenefit.selected','tuition.disabilityOrImpairment','tuition.selected'],
+  'canadaWorkersBenefit.partner.isEligibleSpouse':[...workers,...kids],
+  'canadaWorkersBenefit.partner.workingIncome':nothing,
+  'canadaWorkersBenefit.partner.hasDisabilityTaxCredit':[...workers,'canadaWorkersBenefit.partner.isEligibleSpouse',...kids],
+  'canadaWorkersBenefit.hasEligibleDependant':[...workerClaim,...kids,'dependentChildren.*.claim','dependentChildren.claimant'],
+  'canadaWorkersBenefit.includeExemptIncome':[...workerClaim,...payroll,'t4Slips.*.box87'],
+  'canadaWorkersBenefit.meetsConditions':[...workerClaim,...work,...taxableAwards,...kids,'birthYear','province','residentOfSaskatchewanAllYear',
+    'canadaWorkersBenefit.hasEligibleDependant','canadaWorkersBenefit.includeExemptIncome','canadaWorkersBenefit.partner.isEligibleSpouse',
+    'tuition.selected','tuition.monthsFullTime','tuition.disabilityOrImpairment','childCare.study.fullTimeWeeks','childCare.selected',
+    'dependentChildren.*.claim','dependentChildren.claimant'],
+  'canadaWorkersBenefit.advancedBasic':nothing,'canadaWorkersBenefit.advancedDisability':nothing,
+  'canadaWorkersBenefit.partner.advancedBasic':nothing,
+  'canadaWorkersBenefit.reportsBoth':[...workerClaim,'canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.advancedBasic'],
+  'canadaWorkersBenefit.confirm':[...workers,'canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.advancedDisability','canadaWorkersBenefit.partner.advancedBasic'],
   'partner.nickname':nothing,'partner.netIncome':nothing,'partner.rdspIncome':nothing,'partner.rdspRepayment':nothing,
   'partner.confirm':[...relationship,'partner.rdspIncome','partner.rdspRepayment','partner.hasRdsp'],
   'partner.hasRdsp':relationship, 'partner.claimPartnerAmount':[...relationship,'partner.netIncome'],
@@ -260,6 +302,13 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       const id = path.slice('questions.'.length);
       const visibilityChanged = path.startsWith('questions.') && before && before.active.has(id) !== after!.has(id);
       if (!visibilityChanged) {
+        // Schedule 6's study limit does not apply with an eligible dependant.
+        if (path==='canadaWorkersBenefit.meetsConditions' && change==='childCare.study.fullTimeWeeks' &&
+            d.values['canadaWorkersBenefit.hasEligibleDependant']==='true') continue;
+        if (d.values['childCare.hasOther']==='true' && (d.subjects['questions.childCareStudy'] || d.subjects['childCare.exceptions']) && change!=='partner.netIncome' &&
+            ['questions.childCareStudy','childCare.exceptions','childCare.meetsConditions'].includes(path) &&
+            incomes.some(src=>matches(src,change)) && !(path==='childCare.meetsConditions' &&
+              careEarnings.some(src=>matches(src,change)))) continue;
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;
         if (!sources.some(src => matches(src.includes('#') ? src.replace('#',String(i)) : src,change))) continue;
         if (before && path.endsWith('.treatyExempt')) {
@@ -312,7 +361,8 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
               year < seniorBirthYear ? 1 : year === seniorBirthYear ? 2 : 3;
             if (band(Number(before.year)) === band(Number(d.values.birthYear))) continue;
           }
-          const boundary = id === 'tuitionEligibilityUncertain' ? occupationalYear : id === 'partnerPlanContributions' ? turningSeventyOne :
+          const boundary = path === 'canadaWorkersBenefit.meetsConditions' ? workersYear :
+            id === 'tuitionEligibilityUncertain' ? occupationalYear : id === 'partnerPlanContributions' ? turningSeventyOne :
             ['minorT5Dividends','interestFromPrivateDebtor','familyTransferInterest','capitalGainsSplitIncome','splitIncome'].includes(id) ? 2025-ADULT_AGE : undefined;
           // Turning 71 also changes early-next-year contributions.
           if (boundary) {
