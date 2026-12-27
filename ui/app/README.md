@@ -45,6 +45,12 @@ Leave T4A box 135 off the slip. A claim needs Medical expenses.
 Answer the OAS and CPP checks on those slips. For income in T4RSP box 28
 or T4RIF box 22, Last checks asks about transfers to an RDSP. BrightTax
 cannot estimate a return with that rollover.
+For CPP disability benefits, copy the number in T4A(P) box 21 if shown.
+Enter a whole number from 1 to 12. If box 16 has an amount and box 21 is
+empty, leave box 21 blank. Check the slip or ask Service Canada if BrightTax
+needs the count to calculate your CPP contributions. See the
+[CRA’s T4A(P) box guide](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html)
+(checked December 26, 2026).
 If you are married or common-law, use your partner’s figures from their
 own return. A transfer of unused age or pension credits goes on the partner
 transfer page. Select **Pension splitting** for a T1032 election. BrightTax

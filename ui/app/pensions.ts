@@ -23,6 +23,13 @@ export const isPensionRows = (id: string): id is PensionList | 'foreignPensions'
 export const isPensionList = (id: string): id is PensionList => lists.some(key => key === id);
 export type Paper = PensionList | 't4aP' | 't4aOas';
 export const isPaper = (id: string): id is Paper => isPensionList(id) || id === 't4aP' || id === 't4aOas';
+// The released pension page confirmed these boxes before it collected disability months.
+const cppPaper = {
+  common: { box20: 'Taxable CPP benefits', box14: 'Retirement benefit', box22: 'Income tax deducted' },
+  more: { box15: 'Survivor benefit', box16: 'Disability benefit', box19: 'Post-retirement benefit' },
+  stops: '17 Child benefit · 18 Death benefit',
+  help: 'Copy box 20 as printed. It already includes the other benefits. Leave out your SIN and benefit number. You may need the dates and month counts later if you worked in 2025. Report child or death benefits below.',
+};
 export const papers: Record<Paper, {
   common: Record<string,string>; more: Record<string,string>; stops: string; help: string;
 }> = {
@@ -33,10 +40,8 @@ export const papers: Record<Paper, {
     help: 'Copy box 18, even if box 19 is different. Leave out boxes 12, 13 and 19. Copy any minus sign. Keep Quebec income tax in box 23 separate from box 22.',
   },
   t4aP: {
-    common: { box20: 'Taxable CPP benefits', box14: 'Retirement benefit', box22: 'Income tax deducted' },
-    more: { box15: 'Survivor benefit', box16: 'Disability benefit', box19: 'Post-retirement benefit' },
-    stops: '17 Child benefit · 18 Death benefit',
-    help: 'Copy box 20 as printed. It already includes the other benefits. Leave out your SIN and benefit number. You may need the dates and month counts later if you worked in 2025. Report child or death benefits below.',
+    ...cppPaper,
+    more: { ...cppPaper.more, box21: 'Number of months – disability' },
   },
   t4aSlips: {
     common: { box016: 'Pension or superannuation', box022: 'Income tax deducted', box018: 'Lump-sum payments', box024: 'Annuities' },
@@ -146,8 +151,8 @@ export function pensionDraft(d: Draft): Draft {
   if (awards(d) && !selected.includes('scholarships')) selected.push('scholarships');
   if (election(d)) selected.push('cppElection');
   for (const id of selected) if (isPaper(id)) for (const at of prefixes(d,id)) {
-    if (d.values[at + 'reviewed'] !== paperSignature(id)) continue;
-    for (const key of Object.keys(boxNames(id))) d.values[at + key] ??= '';
+    if (!paperReviewed(d,id,at)) continue;
+    for (const key of paperFields(d,id,at)) d.values[at + key] ??= '';
   }
   if (selected.includes('foreignPensions')) for (const at of prefixes(d,'foreignPensions')) d.values[at + 'taxPaid'] ??= '';
   if (selected.includes('cppElection') && !changeMonth(d.values['cppElection.status'])) d.values['cppElection.month'] = '';
@@ -161,6 +166,18 @@ export function paperSignature(id: Paper) {
     id === 't4aP' && death,
     id === 't4rifSlips' && [SPOUSAL_PLAN_QUESTIONS.spousal, SPOUSAL_PLAN_QUESTIONS.box24],
     id === 't4rspSlips' && [SPOUSAL_PLAN_QUESTIONS.spousal, OTHER_AMOUNTS, WITHDRAWAL_CONDITIONS]]);
+}
+const cppBeforeMonths = JSON.stringify([cppPaper, copied, false, death, false, false]);
+function previouslyReviewedCpp(d: Draft, id: Paper, at: string) {
+  return id === 't4aP' && d.values[at + 'reviewed'] === cppBeforeMonths && !d.values[at + 'box21'];
+}
+export function paperReviewed(d: Draft, id: Paper, at: string) {
+  return d.values[at + 'reviewed'] === paperSignature(id) || previouslyReviewedCpp(d,id,at);
+}
+function paperFields(d: Draft, id: Paper, at: string, supplied = false) {
+  const keys = Object.keys(boxNames(id));
+  // Keep the old completion signature and send no month count for an old draft.
+  return !supplied && previouslyReviewedCpp(d,id,at) ? keys.filter(key => key !== 'box21') : keys;
 }
 export function rowPrompts(d: Draft, id: Paper, at: string): Record<string,string> {
   if (id === 't4aSlips') return {
@@ -187,7 +204,8 @@ export function pensionControls(d: Draft, id: Exclude<PensionStep,'foreignPensio
   return [
     ...isPensionList(id) ? [{ path: id }] : [],
     ...prefixes(d,id).flatMap(at => [
-      ...Object.keys(boxNames(id)).map(key => ({ path: at + key })),
+      ...paperFields(d,id,at,supplied).map(key => key === 'box21'
+        ? { path: at + key, nullable: true } : { path: at + key }),
       ...Object.entries(rowPrompts(d,id,at)).map(([key,prompt]) => ({ path: at + key, prompt })),
     ]),
   ];

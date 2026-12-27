@@ -26,6 +26,10 @@ const rif = (...keys:string[]) => boxes('t4rifSlips',...keys);
 const rsp = (...keys:string[]) => boxes('t4rspSlips',...keys);
 export const pensions = [...t4a('016','018','024'),...rif('16','22','24'),...rsp('16')];
 export const cppWork = [...t4('14','16','16A','26','28.cppQpp'),'t4aP.selected','t4aP.box14','t4aP.box16'];
+export const businessEarnings = ['selfEmployment.selected','selfEmployment.sales','selfEmployment.otherIncome',
+  'selfEmployment.goodsSold.*','selfEmployment.expenses.*','selfEmployment.homeOffice.*',
+  'farming.selected','farming.income.*','farming.expenses.*','farming.inventory.*','farming.homeOffice.*',
+  'farming.method','farming.lossType','farming.t4aReportedEarlier','businessVehicle.*','businessCca.*','farmCca.*'];
 const work = [...t4('14','26'),'otherEmploymentIncome.*','selfEmployment.*','farming.*'];
 const plans = ['rrsp.selected','rrsp.unusedContributions','rrsp.contributionsMar4ToDec31of2025','rrsp.contributionsJan1ToMar2of2026'];
 const fees = ['tuition.selected','tuition.canadianFees','tuition.foreignFees'];
@@ -50,6 +54,8 @@ const care = ['childCare.selected','childCare.expenses','childCare.hasOther','de
   'dependentChildren.count','dependentChildren.*.careGroup'];
 // Recheck income comparisons on the inputs that can change the two
 // returns. A tax-withheld box or report code never changes that comparison.
+// CPP disability months affect deductions through Schedule 8. Compare the
+// calculated figures before retiring a family answer.
 export const incomes = ['partner.netIncome','supportPayments.selected','supportPayments.direction',
   'supportPayments.received.total','supportPayments.received.childSupport','supportPayments.paid.total','supportPayments.paid.childSupport', ...work,...interest,...dividends,...gains,'homeSales.*',
   ...t4('16','16A','20','26','28.cppQpp','44','66','67','77','87'),
@@ -139,7 +145,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   tuitionEligibilityUncertain:['birthYear',...fees], // Occupational course eligibility changes at 16
   foreignPropertyReporting:['capitalGains.selected','capitalGains.dispositions.count','capitalGains.dispositions.*.type','capitalGains.dispositions.*.joint','capitalGains.dispositions.*.adjustedCostBase'], // Includes property sold during the year
   cppPensionStarted:[...work,'t4aP.selected','t4aP.box14','t4aP.box20'], // Work plus retirement pension start
-  cppDisabilityPension:[...work,'t4aP.selected','t4aP.box16','t4aP.box20'], // Work plus disability pension
+  cppDisabilityPension:[...work,'t4aP.selected','t4aP.box16','t4aP.box20'], // Work plus receipt of a disability pension, regardless of the month count
   cpt30ElectionOrRevocation:[...work,...cppWork,'cppElection.*','birthYear','birthMonth'], // CPP election months and work
   cpt20Election:[...work,...t4('16','16A','28.cppQpp')], // Additional CPP on work
   diedIn2025:nothing, // Death of claimant is a separate fact

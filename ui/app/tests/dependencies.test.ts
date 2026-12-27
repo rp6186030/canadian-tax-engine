@@ -329,6 +329,29 @@ test('a positive withholding correction reopens the copied boxes only', () => {
   }
 });
 
+test('changing disability months reopens the copy check and leaves other answers for the calculated comparison', () => {
+  const s = fresh(), d = s.draft, v = d.values;
+  s.chosen = ['t4Slips','t4aP','partner','dependentChildren','childCare','canadaWorkersBenefit'];
+  Object.assign(v,{'t4aP.box16':'4200','t4aP.box21':'4','t4aP.reviewed':'copied',
+    'questions.cppBenefits':'false','questions.cppDisabilityPension':'true','childCare.exceptions':'false',
+    'questions.childAmountExceptions':'false','questions.otherPersonSplitIncome':'false'});
+  d.ticks['childCare.meetsConditions'] = { reviewed: true };
+  d.ticks['canadaWorkersBenefit.meetsConditions'] = { reviewed: true };
+  const before = beforeEdit(s);
+  v['t4aP.box21'] = '6';
+  expect([...invalidateAnswers(s,'t4aP.box21',false,before)]).toEqual(['t4aP.reviewed']);
+  expect(v['t4aP.box16']).toBe('4200');
+  expect(v['questions.cppDisabilityPension']).toBe('true');
+
+  for (const path of ['t4Slips.0.box14','selfEmployment.sales','farming.income.grain']) {
+    d.ticks['childCare.meetsConditions'] = { reviewed: true };
+    d.ticks['canadaWorkersBenefit.meetsConditions'] = { reviewed: true };
+    invalidateAnswers(s,path);
+    expect(d.ticks['childCare.meetsConditions'],path).toBeUndefined();
+    expect(d.ticks['canadaWorkersBenefit.meetsConditions'],path).toBeUndefined();
+  }
+});
+
 test('LLP statements span only slips with LLP withdrawals, including a removed copy', () => {
   const s = fresh(), d = s.draft, v = d.values;
   s.chosen = ['t4rspSlips'];
