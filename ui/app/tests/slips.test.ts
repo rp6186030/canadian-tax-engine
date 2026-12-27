@@ -1,3 +1,7 @@
+import { DISABILITY_CONDITIONS_QUESTION } from '../../../engine/input/sections/disabilityAmount';
+import { DISABILITY_SUPPORTS_QUESTIONS } from '../../../engine/input/sections/disabilitySupports';
+import { approvalHelp, careOptions } from '../disability';
+import { beforeEdit } from '../dependencies';
 import federal from '../../../data/2025/federal.json';
 import saskatchewan from '../../../data/2025/saskatchewan.json';
 import { parseRateFile } from '../../../engine/rate-file';
@@ -69,8 +73,10 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
     for (const [key,v] of Object.entries(input.rrsp)) if (v != null) d.values['rrsp.' + key] = String(v);
     s.deduction = Object.hasOwn(d.values,'rrsp.amountToDeduct') ? 'amount' : 'maximum';
   }
-  for (const id of Object.keys(claims)) if (isClaim(id) && input[id] != null && (id!=='otherDependants' || (input[id] as unknown[]).length) && (id !== 'dependentChildren' || s.children === 'true')) {
-    choose(s,id,true);
+  // Your slips precedes the pages, so select the topics before entering the answers.
+  const chosen = Object.keys(claims).filter(isClaim).filter(id=>input[id] != null && (id!=='otherDependants' || (input[id] as unknown[]).length) && (id !== 'dependentChildren' || s.children === 'true'));
+  for (const id of chosen) choose(s,id,true);
+  for (const id of chosen) {
     const data = input[id] as Record<string,unknown>;
     if (id === 'studentLoanInterest') d.values[id] = String(input[id]);
     else if (id==='otherDependants' || id === 'childCare' || id === 'supportPayments' || id === 'canadaWorkersBenefit' || id === 'partnerTransfers' || id === 'partner' || id === 'dependentChildren' || id === 'benefits') {
@@ -1346,4 +1352,131 @@ test('an unrelated tuition correction keeps medical and disability checks and th
   expect(d.values['questions.medicalExpensesForOthers']).toBe('false');
   expect(d.values['questions.disabilityAmount']).toBe('false');
   expect(d.ticks['dependentChildren.0.disability.meetsConditions']).toBe(first);
+});
+
+const mixedCosts='app-disability/01-work-supports-disability-and-medical';
+const own='disabilityAmount.meetsConditions', costs='disabilitySupports.meetsConditions';
+
+test('D5 covers every field, every care exception and each of the five T929 statements',()=>{
+  const {draft}=typed(mixedCosts);
+  for (const topic of ['disabilityAmount','disabilitySupports'] as const) {
+    const paths=claimFields(draft,topic).map(c=>c.path);
+    expect(paths.sort()).toEqual(Object.keys(fieldAt(topic)!).map(k=>topic+'.'+k).sort());
+    for (const path of paths) expect(dependencies[path],path).toBeDefined();
+  }
+  const [approval,care]=claimFields(draft,'disabilityAmount')[0]!.statements!;
+  expect(['Answer yes only if all of this is true.',approval,approvalHelp,
+    care!.slice(0,-1)+':',...careOptions].join(' ')).toBe(DISABILITY_CONDITIONS_QUESTION);
+  expect(draft.subjects[own]).toBe(DISABILITY_CONDITIONS_QUESTION);
+  const group=claimFields(draft,'disabilitySupports').find(c=>c.statements)!;
+  expect(group.statements).toHaveLength(5);
+  expect([group.prompt,...group.statements!].join('\n- ')).toBe(DISABILITY_SUPPORTS_QUESTIONS.meetsConditions);
+});
+
+test('D5 each eligibility answer survives reload, refuses an unseen item and never accepts a raw Yes',()=>{
+  const s=typed(mixedCosts);
+  expect(validEmployee(JSON.parse(JSON.stringify(s)))).toBe(true);
+  for (const path of [own,costs]) {
+    for (const statement of Object.keys(s.draft.ticks[path]!)) {
+      const copy=structuredClone(s);
+      delete copy.draft.ticks[path]![statement];
+      expect(employeeResult(copy)).toBeUndefined();
+      tick(copy.draft,path,statement,false);
+      finish(withBlanks(copy),path===own?'disabilityAmount':'disabilitySupports');
+      expect(employeeResult(copy)).toMatchObject({status:'unsupported',reasons:[{field:path}]});
+    }
+    const copy=structuredClone(s);
+    delete copy.draft.ticks[path];
+    copy.draft.values[path]='true';
+    expect(validEmployee(copy)).toBe(false);
+  }
+});
+
+test('D5 stops for a minor and contradictory approval but T929 never proves Schedule 11 eligibility',()=>{
+  const minor=typed('disability/05-turns-eighteen-december',input=>input.birthYear=2008);
+  expect(employeeResult(minor)).toMatchObject({status:'unsupported',reasons:expect.arrayContaining([
+    expect.objectContaining({code:'DISABILITY_UNDER_18',box:own+'-0'})])});
+  const school='disability-supports/02-full-time-student';
+  const s=typed(school,input=>input.disabilityAmount={meetsConditions:true});
+  expect(issues(s,'tuition')).toContainEqual(expect.objectContaining({field:'tuition.disabilityOrImpairment'}));
+  expect(employeeResult(s)).toBeUndefined();
+  expect(issues(typed(school),'tuition')).toEqual([]);
+  const cwb=typed('app-disability/02-supported-wages-disability-and-rc210');
+  choose(cwb,'disabilityAmount',false);
+  expect(cwb.draft.values['canadaWorkersBenefit.claimDisabilitySupplement']).toBe('true');
+});
+
+test('D5 age-18 boundary waits for the final digit and leaves unrelated support evidence alone',()=>{
+  const s=typed(mixedCosts), d=s.draft;
+  for (const year of ['','2','20','200','2007','','2','20','200','2008']) {
+    const before=beforeEdit(s);
+    d.values.birthYear=year;
+    invalidateAnswers(s,'birthYear',false,before);
+    expect(!!d.ticks[own]).toBe(year!=='2008');
+    expect(d.ticks[costs]).toBeDefined();
+  }
+  expect(d.finished.disabilityAmount).toBeUndefined();
+});
+
+test('D5 medical overlap, omitted zero, payer edits, removed rows and special income',()=>{
+  const s=typed(mixedCosts), d=s.draft;
+  const paid=d.values['disabilitySupports.paid'];
+  for (const change of ['first','t4Slips.0.box22','partner.nickname','otherDependants.0.line109']) {
+    invalidateAnswers(s,change);
+    expect(d.ticks[own]).toBeDefined();
+    expect(d.ticks[costs]).toBeDefined();
+  }
+  for (const change of ['medicalExpenses.expenses','otherDependants.1.medicalExpenses','otherDependants.count']) {
+    const copy=structuredClone(s);
+    invalidateAnswers(copy,change);
+    expect(copy.draft.ticks[own]).toBeUndefined();
+    expect(copy.draft.ticks[costs]).toBeUndefined();
+    expect(copy.draft.values['disabilitySupports.paid']).toBe(paid);
+  }
+  for (const key of ['paid','reimbursed','schoolWeeks','otherEarnedIncome']) {
+    const copy=structuredClone(s);
+    delete copy.draft.values['disabilitySupports.'+key];
+    expect(employeeResult(copy)).toBeUndefined();
+  }
+  choose(s,'medicalExpenses',false);
+  expect(issues(s,'disabilitySupports')[0]?.message).toContain('refundable medical expense supplement');
+  const program=typed(mixedCosts,input=>Object.assign(input.disabilitySupports as object,{paid:'90000.00',otherEarnedIncome:true}));
+  expect(employeeResult(program)).toMatchObject({status:'unsupported',reasons:[{code:'DISABILITY_SUPPORTS_INCOME',box:'disabilitySupports.otherEarnedIncome'}]});
+  const covered=typed(mixedCosts,input=>Object.assign(input.disabilitySupports as object,{paid:'100.00',reimbursed:'100.00',meetsConditions:false}));
+  expect(employeeResult(covered)?.status).toBe('estimate');
+  const extra=typed(mixedCosts,input=>Object.assign(input.disabilitySupports as object,{paid:'100.00',reimbursed:'101.00'}));
+  expect(issues(extra,'disabilitySupports')[0]?.field).toBe('disabilitySupports.reimbursed');
+});
+
+test('D5 T929 changes reopen T778 only on changed income and T1206 only on changed positive claims',()=>{
+  const s=typed('app-family/06-married-daycare-and-advances',input=>{
+    input.disabilitySupports={paid:'8000.00',reimbursed:'0.00',schoolWeeks:0,otherEarnedIncome:false,meetsConditions:true};
+    input.medicalExpenses={expenses:'0.00',meetsConditions:true,attendantOrFacilityCare:false,wageLossPlanIncome:false};
+  });
+  const d=s.draft;
+  const confirm=()=>{
+    for (const sentence of claimFields(d,'disabilitySupports').find(c=>c.path===costs)!.statements!) tick(d,costs,sentence,true);
+    finish(withBlanks(s),'disabilitySupports');
+  };
+  const first=comparisons(s,true)?.incomes;
+  expect(first,JSON.stringify(comparisons(s,true))).toBeDefined();
+  expect(comparisons(s)?.facts?.otherPersonSplitIncome.join()).toContain('45200');
+  d.values['disabilitySupports.schoolWeeks']='2';
+  invalidateAnswers(s,'disabilitySupports.schoolWeeks');
+  confirm();
+  expect(comparisons(s,true)?.incomes).toEqual(first);
+  expect(d.values['childCare.exceptions']).toBe('false');
+  expect(d.values[splitAnswer]).toBe('false');
+  d.values['disabilitySupports.paid']='0.00';
+  invalidateAnswers(s,'disabilitySupports.paid');
+  confirm();
+  expect(comparisons(s,true)?.incomes).not.toEqual(first);
+  expect(d.values['childCare.exceptions']).toBeUndefined();
+  for (const key of ['childCare.exceptions','questions.childCareStudy']) answerComparison(s,key,'false');
+  for (const sentence of claimFields(d,'childCare').find(c=>c.statements)!.statements!) tick(d,'childCare.meetsConditions',sentence,true);
+  finish(withBlanks(s),'childCare');
+  expect(comparisons(s)?.facts?.otherPersonSplitIncome.join()).not.toContain('45200');
+  expect(d.values[splitAnswer]).toBeUndefined();
+  expect(d.values['questions.childAmountExceptions']).toBeUndefined();
+  expect(d.values['childCare.expenses']).toBe('2781.50');
 });

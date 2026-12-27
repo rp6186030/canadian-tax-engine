@@ -359,6 +359,11 @@ export function issues(s: Employee, step: Step): Problem[] {
       add(claimant,'Include at least one child, or choose Neither of us claims it.');
     if (step === 'dependentChildren' && !s.draft.counts.dependentChildren)
       add('children','List each dependent child or correct About you.');
+    if (step==='tuition' && v['tuition.disabilityOrImpairment']==='false' && s.draft.selected.includes('disabilityAmount')) {
+      const approval=claimFields(s.draft,'disabilityAmount')[0]!;
+      if (s.draft.ticks[approval.path]?.[approval.statements![0]!])
+        add('tuition.disabilityOrImpairment','You confirmed CRA approval for 2025 on Disability amount for yourself. Check that answer and Schedule 11 box 32005 together.');
+    }
     if (step==='disabilitySupports' && needsMedical(s.draft)) add('disabilitySupports.paid',medicalHelp);
     if (step==='otherDependants') {
       if (!s.draft.counts.otherDependants) add('otherDependants','List a dependant or deselect this topic.');

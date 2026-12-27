@@ -206,7 +206,7 @@ function statements(s: Employee, c: Omit<ClaimField,'page'>) {
   const items: HTMLElement[] = c.statements!.map((text,i) => tick(c.path + '-' + i, text, !!s.draft.ticks[c.path]?.[text]));
   if (c.path==='disabilityAmount.meetsConditions') {
     items.splice(1,0,details('When is an earlier approval still valid?',p(approvalHelp)));
-    items.push(details('Which attendant or facility care claims rule it out?',...careOptions.map(text=>p(text))));
+    items.splice(2,0,details('If anyone claimed attendant or facility care for you, check the exceptions',...careOptions.map(text=>p(text))));
   }
   if (c.path === 'medicalExpenses.meetsConditions') {
     items.splice(6,2,details('CRA help · Meals, travel and accommodation · check both statements',items[6]!,items[7]!));
@@ -262,7 +262,7 @@ export function claimPage(s: Employee, id: Claim) {
       ...(needsMedical(d) ? [p(medicalHelp,'notice'),btn('Add Medical expenses','add-medical','outline')] : []),
       details('Eligible costs and documents',...DISABILITY_SUPPORTS_HELP.split('\n').map(line=>p(line))),
       el('a',{href:officialURL(DISABILITY_SUPPORTS_URL),target:'_blank',rel:'noopener noreferrer'},'CRA disability supports list (opens canada.ca)')],
-    medicalExpenses: [...(d.selected.includes('disabilitySupports') ? [p(once),p(medicalHelp)] : []),p('Choose 12 months in a row ending in 2025. Check each receipt, then enter one total. Keep private details off this page.'),
+    medicalExpenses: [...(d.selected.includes('disabilitySupports') ? [p(once),...(d.selected.includes('t4Slips') ? [p(medicalHelp)] : [])] : []),p('Choose 12 months in a row ending in 2025. Check each receipt, then enter one total. Keep private details off this page.'),
       el('a', { href: officialURL(MEDICAL_ELIGIBLE_EXPENSES_URL), target: '_blank', rel: 'noopener noreferrer' },
         'CRA list of eligible expenses and records (opens canada.ca)'),
       ...premiums(d,true).map(({slip, amount}) => p('T4 slip ' + slip + ' · eligible portion of box 85 · ' + amount + '. Include these premiums once in the total below. BrightTax does not add them.', 'notice'))],

@@ -9,6 +9,7 @@ import { fieldAt } from './fields';
 
 export function locate(field: string, draft: Draft, form: Form = [],code?: string) {
   const path = familyBox(field.replace(/\[(\d+)\]/g, '.$1'),draft,code);
+  if (path==='disabilityAmount') return {page:'disabilityAmount' as const,box:'disabilityAmount.meetsConditions-0'};
   if (path === claimant || path === 'benefits.hasChildren') return {page:pageFor(path,draft.selected),box:path};
   if (path === 'tuition.livedInSaskatchewanAtEndOf2024')
     return {page:'about', box:'questions.livedOutsideSaskatchewanAtEndOf2024'};
