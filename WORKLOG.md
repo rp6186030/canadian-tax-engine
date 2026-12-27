@@ -2460,6 +2460,21 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Built main at cc41e47f and upgraded a real draft after editing T4 box 44 from $5 to $15. The stale GST/HST rebate answer cleared, the entries stayed and the notice appeared. All three type checks, 6,630 tests, the build and Chrome passed in 25 seconds.
 - Left or unclear: Independent recheck remains. Batch B will use the same upgrade.
 
+### 2026-12-26 18:11 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed batch A at 7cd958e652f51e09bed867c7536c03a3230a69d2 against main, including the 95 scope questions, the slip instructions and the saved draft change.
+- Tested: npm test (6,629 passed), the app build, the repository Chrome run, six additional hand-worked Chrome routes with direct-engine ledger comparisons, and independent confirmation, editing, storage and CSP probes.
+- Left or unclear: Fix stale Last checks answers, the slip confirmation gate and report-code handling. No standalone reordering control was available to exercise.
+
+### 2026-12-26 18:25 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked batch A at 77dc5515510c9e9d96996fb6eb7fd59a106e6423 against the previous review and the owner’s follow-up decisions.
+- Tested: npm test (6,630 passed), the app build, the repository Chrome check, and independent click-and-key routes for scope edits, old T5 and RRSP drafts, 390 px slip review and two tabs.
+- Left or unclear: Invalidate unverified topic answers in previous drafts and put the other-box exceptions beside Yes and No.
+
+### 2026-12-26 18:31 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Verified the final migration and visible slip instructions.
+- Tested: All 6,630 tests, the app build, the Chrome check and an independent typed 01-mixed run. All 191 hand-worked ledger entries matched, with $1,503.68 owing.
+- Left or unclear: No blockers in this recheck.
+
 ### 2026-12-26 18:33 CST - #264 App 3 batch B - Codex GPT-6.3 Astra - builder
 - Did: Added donations, medical expenses, tuition, student loan interest and the separate groceries benefit for one person. Joined the two hand-worked returns at 0265eb55 unchanged and the batch A fixes through ece790c6. Updated the scope evidence and rebuilt ui/app/dist/BrightTax.html.
 - Tested: All three type checks and 6,652 tests passed, including 630 round trips and 24 comparisons through the production controls. Chrome matched 29 settlements and the benefit lines, checked the Quebec stop, premium shortfall, unticked statements, Skip and Unsure. The parallel job took 30 seconds. All 54 isolated mistakes were caught in 53 seconds. A fresh build matched the file byte for byte.
