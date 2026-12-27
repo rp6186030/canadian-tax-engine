@@ -13,15 +13,21 @@ cannot file a return.
 Open **More** on Your slips and read the whole list. Select every topic that applies,
 including topics marked **Not in the app yet**. If you need one of those, BrightTax
 will tell you why it cannot give an estimate. On each slip, copy every amount, code
-and check mark. Check More and the listed unsupported boxes before confirming. Leave empty boxes blank. Enter a printed zero as `0.00`.
+and check mark. Open every numbered box group before confirming each slip. Leave empty boxes blank. Enter a printed zero as `0.00`.
 On a T4, a code in box 29 stops the estimate. If box 85 is filled, choose whether
 to claim those premiums. A claim needs the medical form, which is still to come.
 If you leave the claim out, the estimate excludes the refundable medical expense
 supplement on line 45200. The Canada Child Benefit is separate from your refund.
 
+Check T5 box 21 or T3 box 16 for the report code. For an amendment (A),
+remove the copy it replaces. Remove any cancelled slip (C). Keep an original
+(O) only if it is still valid. For T4E, a printed zero in an amount box does
+not by itself stop the estimate.
+
 On a joint T5 or T3, enter only your share. Include the box 21 footnote on a
 T3. Check the investment statements after entering all slips. Changing an
-investment can require another review. Use Add slip for each extra copy and
+investment reopens the checks it affects. Unticked statements are listed
+before you continue and again on the result page. Use Add slip for each extra copy and
 Remove slip to delete just that row. Unticking a topic keeps the entries for
 later and leaves them out of the estimate.
 

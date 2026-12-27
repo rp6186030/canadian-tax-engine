@@ -2449,3 +2449,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added two Saskatchewan returns for the second app batch. The employee return combines payroll and receipt donations, medical premiums, tuition, the Canada training credit and student loan interest. The T5-only return exercises the ordinary age rule for someone turning 19. Committed the tax and benefit workings at 1e3821ca before running the engine.
 - Tested: The employee gets a $1,897.55 tax refund and $679.00 in ordinary groceries benefits. The younger filer has a nil tax balance and $222.50 in ordinary groceries benefits. A separate exact-arithmetic pass checked the dates and amounts. All 6,604 npm tests passed and the comparison required no changes to expected numbers.
 - Left or unclear: The fixtures cover the calculation and benefit results. App entry screens are outside this task.
+
+### 2026-12-26 18:19 CST - #264 App 3 batch A review fixes - Codex
+- Did: Reopened affected Last checks, required the numbered groups on each slip, added T3 and T5 report-code safeguards and showed joint help only after Yes. Added an unticked-statement warning, exact links and one copy of each reason.
+- Tested: The three type checks and 6,630 tests passed. The parallel build and Chrome run passed the hand-worked cases and the new 390 px review routes, including the minor, amendments, cancellation and a saved tick after reload.
+- Left or unclear: Independent recheck remains. The claims branch will take these changes too.

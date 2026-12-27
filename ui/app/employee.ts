@@ -5,10 +5,10 @@ import { RESIDENCY_REASON } from '../../engine/input/scope';
 import { newDraft, validDraft, type Draft } from './answers';
 import { checkSlips, controls, unfinished } from './entries';
 import { supported } from './forms';
-import { exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
+import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
 export { slipSignature } from './forms';
 import { estimate } from './estimate';
-import { lastChecks, listSignature, residence, reviewed, scopeValues, titles } from './scope';
+import { lastChecks, listSignature, resetChecks, residence, reviewed, scopeValues, titles } from './scope';
 
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
@@ -104,6 +104,11 @@ export function resetInvestments(s: Employee) {
 
 export const checks = (s: Employee) => lastChecks(s.draft, s.chosen);
 export function choose(s: Employee, id: string, yes: boolean) {
+  resetChecks(s.draft,id);
+  if (isSlip(id)) {
+    s.slips[id].fill('');
+    delete s.draft.values[id + '.latest'];
+  }
   s.chosen = yes ? [...new Set([...s.chosen, id])] : s.chosen.filter(k => k !== id);
   s.list = '';
   delete s.draft.finished.pick;
@@ -118,6 +123,8 @@ export function choose(s: Employee, id: string, yes: boolean) {
 export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remove = count) {
   if (count < 1 || count > 9999) return;
   const rows = s.slips[id];
+  resetChecks(s.draft,id);
+  delete s.draft.values[id + '.latest'];
   if (count < rows.length) {
     const values = s.draft.values;
     const moved: typeof values = {};
@@ -222,6 +229,11 @@ export function issues(s: Employee, step: Step): Problem[] {
     const problems = checkSlips(withBlanks(s), step);
     for (const [i, saved] of rows.entries()) {
       const prefix = step + '.' + i + '.';
+      const report = reportBox(step);
+      if (report && v[prefix + report] === 'C') {
+        add(prefix + report, 'This slip is cancelled. Remove it before continuing.');
+        continue;
+      }
       const code = problems.find(p => p.field === prefix + 'box29');
       if (v[prefix + 'box29'] && code) { errors.push(code); continue; }
       for (const key of [...fieldsFor(step), 'claim85']) {
@@ -238,6 +250,8 @@ export function issues(s: Employee, step: Step): Problem[] {
       if (saved !== signature(step) && !(step === 't4Slips' && v[prefix + other] === 'true'))
         add('slip-' + i, 'Check this slip and confirm you copied every entry.');
     }
+    if (amended(step,v) && v[step + '.latest'] !== latest(step))
+      add(step + '.latest', 'Remove replaced slips, then confirm the list.');
     for (const c of followUps(s, step)) {
       if (c.statements) {
         const unseen = c.statements.findIndex(text => !Object.hasOwn(s.draft.ticks[c.path] ?? {}, text));

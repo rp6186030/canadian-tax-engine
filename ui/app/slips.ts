@@ -17,8 +17,18 @@ const country = 'Source country · three capital letters or VARIOUS';
 const dividends = (kind: string) => ['Actual amount of ', 'Taxable amount of ', 'Tax credit for '].map(label => label + kind + ' dividends');
 const eligible = dividends('eligible');
 const other = dividends('other than eligible');
-const t3Stops = numbers('22 24 30 31 33 35 37 38 40 41 43 45 46 47 48 55 57');
-const t5Stops = numbers('17 19');
+const t3Stops = {
+  box22: 'Lump-sum pension income', box24: 'Foreign business income', box30: 'Capital gains eligible for deduction',
+  box31: 'Qualifying pension income', box33: 'Foreign business income tax paid', box35: 'Eligible death benefits',
+  box37: 'Insurance segregated fund net capital losses', box38: 'Part XII.2 tax credit',
+  box40: 'Investment tax credit', box41: 'Investment tax credit', box43: 'Investment tax credit', box45: 'Other credits',
+  box46: 'Pension income qualifying for the annuity purchase for a minor',
+  box47: 'Retiring allowance qualifying for transfer to an RPP or RRSP', box48: 'Eligible amount of charitable donations',
+  box55: 'Capital gains eligible for deduction from dispositions of QFFP', box57: 'Capital gains eligible for deduction from dispositions of QSBCS',
+};
+const t5Stops = { box17: 'Royalties', box19: 'Accrued income from annuities and life insurance policies' };
+const report = 'Report code · O means original, A means amended, C means cancelled';
+const codes = ['O','A','C'];
 
 interface Slip {
   common: string[];
@@ -38,30 +48,24 @@ export const slips = {
   },
   t5Slips: {
     common: ['box23','joint', ...numbers('13 24 25 26 10 11 12')],
-    more: [...numbers('14 15 16'), 'foreignCountry', ...numbers('18 21 27 30')], stops: t5Stops,
+    more: [...numbers('14 15 16'), 'foreignCountry', ...numbers('18 21 27 30')], stops: Object.keys(t5Stops),
     labels: { joint, foreignCountry: country, box23: 'Recipient type', box13: 'Interest from Canadian sources',
       ...names(numbers('24 25 26 10 11 12'), [...eligible, ...other]),
       box14: 'Other income from Canadian sources', box15: 'Foreign income', box16: 'Foreign tax paid',
-      box17: 'Royalties from Canadian sources', box18: 'Capital gains dividends', box19: 'Accrued income · annuities',
-      box21: 'Report code', box27: 'Foreign currency', box30: 'Equity linked notes interest' },
-    choices: { box23: RECIPIENT_TYPES, box21: ['O','A','C'] }, check: flag, prompt: T5_OTHER_BOX_QUESTION,
+      ...t5Stops, box18: 'Capital gains dividends',
+      box21: report, box27: 'Foreign currency', box30: 'Equity linked notes interest' },
+    choices: { box23: RECIPIENT_TYPES, box21: codes }, check: flag, prompt: T5_OTHER_BOX_QUESTION,
   },
   t3Slips: {
-    common: ['box18','joint','box21','foreignCapitalGains','box26', ...numbers('49 50 51 23 32 39')],
-    more: ['box25','box34','foreignCountry','box42'], stops: t3Stops,
-    labels: { joint, foreignCountry: country, box18: 'Beneficiary code', box21: 'Capital gains',
+    common: ['box16','box18','joint','box21','foreignCapitalGains','box26', ...numbers('49 50 51 23 32 39')],
+    more: ['box25','box34','foreignCountry','box42'], stops: Object.keys(t3Stops),
+    labels: { joint, foreignCountry: country, box16: report, box18: 'Beneficiary code', box21: 'Capital gains',
       foreignCapitalGains: 'Box 21 footnote · taxable foreign capital gains', box26: 'Other income',
       ...names(numbers('49 50 51 23 32 39'), [...eligible, ...other]),
       box25: 'Foreign non-business income', box34: 'Foreign non-business income tax paid',
       box42: 'Amount resulting in cost base adjustment',
-      ...names(t3Stops, ['Lump-sum pension income','Foreign business income','Capital gains eligible for deduction',
-        'Qualifying pension income','Foreign business income tax paid','Eligible death benefits',
-        'Insurance segregated fund net capital losses','Part XII.2 tax credit',
-        'Investment tax credit','Investment tax credit','Investment tax credit','Other credits',
-        'Pension income for an annuity purchase for a minor','Retiring allowance transferable to an RPP or RRSP',
-        'Eligible amount of charitable donations','Deductible gains on qualified farm or fishing property',
-        'Deductible gains on qualified small business corporation shares']) },
-    choices: { box18: RECIPIENT_TYPES }, check: flag, prompt: T3_OTHER_BOX_QUESTION,
+      ...t3Stops },
+    choices: { box16: codes, box18: RECIPIENT_TYPES }, check: flag, prompt: T3_OTHER_BOX_QUESTION,
   },
   t4eSlips: {
     common: numbers('7 14 15 22'), more: numbers('17 20 23 33 37'), stops: [],
@@ -70,7 +74,7 @@ export const slips = {
       box22: 'Income tax deducted', box23: 'Quebec income tax deducted', box33: 'Payments out of the consolidated revenue fund',
       box37: 'EI maternity and parental benefits payments' },
     choices: { box7: [federal.values.eiNoRepaymentRate.rate, federal.values.eiRepaymentRate.rate] },
-    check: 'hasStoppingBoxes', prompt: T4E_STOPPING_BOXES_QUESTION,
+    check: 'hasStoppingBoxes', prompt: T4E_STOPPING_BOXES_QUESTION + '\nA printed 0.00 in an amount box does not count as a stopping amount. Still answer Yes for an unknown code or instruction.',
   },
 } satisfies Record<string, Slip>;
 export type SlipId = keyof typeof slips;
@@ -89,8 +93,16 @@ export function confirmation(id: SlipId) {
   const stops = spec(id).stops;
   return entered + (id === 't3Slips' ? ' I checked the box 21 footnote.' : '') + (stops.length ? ' I checked boxes ' + stops.map(key => key.slice(3)).join(', ') + ' too.' : '');
 }
+export const reportBox = (id: SlipId) => id === 't3Slips' ? 'box16' : id === 't5Slips' ? 'box21' : undefined;
+export function latest(id: SlipId) {
+  return 'I entered only the latest valid copy of each ' + id.slice(0,2).toUpperCase() + '. I removed any original that an amended slip replaces.';
+}
+export function amended(id: SlipId, values: Record<string,string>) {
+  const code = reportBox(id);
+  return !!code && Object.entries(values).some(([key,v]) => key.startsWith(id + '.') && key.endsWith('.' + code) && v === 'A');
+}
 export function signature(id: SlipId) {
-  return JSON.stringify([id, confirmation(id), fieldsFor(id).map(k => [k, label(id,k), spec(id).choices[k]]),
+  return JSON.stringify(['opened', id, confirmation(id), fieldsFor(id).map(k => [k, label(id,k), spec(id).choices[k]]),
     id === 't4Slips' && askPremiums]);
 }
 export const rrsp = {

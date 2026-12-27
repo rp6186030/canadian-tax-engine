@@ -28,7 +28,8 @@ function workings(lines: readonly ResultLine[]) {
 export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false, children = false) {
   if (result.status !== 'estimate') {
     const links = result.status === 'error' ? [p(result.message)] :
-      (result.status === 'invalid' ? result.problems : result.reasons).map(({ page, box, message }) =>
+      (result.status === 'invalid' ? result.problems : result.reasons.filter((r,i,all) =>
+        all.findIndex(other => other.message === r.message) === i)).map(({ page, box, message }) =>
         el('section', {}, p(message), btn('Check my entry', 'edit:' + page + ':' + box)));
     return [h1('BrightTax cannot estimate this'), ...links,
       p('BrightTax is not certified by the CRA and cannot file a return.')];

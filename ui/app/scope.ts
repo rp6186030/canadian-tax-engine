@@ -49,7 +49,7 @@ export function confirmList(chosen: string[], checked: boolean, opened: boolean,
 }
 
 export type CheckGroup = { title: string; ids: QuestionId[] };
-export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[][] {
+function triggers(draft: Draft, chosen: readonly string[]) {
   const active = new Set([...chosen, 'always']);
   const v = draft.values;
   const has = (...keys: string[]) => keys.some(key => active.has(key));
@@ -87,13 +87,43 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
   if (has('employmentExpenses', 'otherDues', 't5013Slips', 'extraPay') ||
       v['questions.employmentExpenses'] === 'true' || v['questions.otherLine10400Income'] === 'true')
     active.add('employeeGstRebate');
+  return active;
+}
+
+const triggered = (when: string, active: Set<string>) =>
+  when.split(' ').some(term => term.split('+').every(key => active.has(key)));
+
+// Use the same trigger rules for asking and invalidating. Run before and
+// after editing, so both disappearing and newly applicable checks reopen.
+export function resetChecks(draft: Draft, topic: string) {
+  const active = triggers(draft, [topic]);
+  const base = triggers(draft, []);
+  for (const group of routing) {
+    const minor = group.ids.includes('minorT5Dividends');
+    const applies = minor ? topic === 't5Slips' || topic === 'birthYear'
+      : topic === 'birthYear' ? group.when!.includes('cppElection')
+      : !triggered(group.when!,base) && triggered(group.when!,active);
+    if (!applies) continue;
+    for (const id of group.ids) {
+      const key = 'questions.' + id;
+      if (draft.values[key] !== undefined) {
+        delete draft.values[key];
+        delete draft.finished.scope;
+      }
+    }
+  }
+}
+
+export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[][] {
+  const active = triggers(draft,chosen);
+  const v = draft.values;
   const pages: CheckGroup[][] = [];
   for (const group of routing) {
     // A previous direct answer still belongs on the page, even if an edit
     // removed its trigger. A list confirmation can never replace it.
-    if (group.ids.includes('minorT5Dividends') && !has('minor')) continue;
+    if (group.ids.includes('minorT5Dividends') && !active.has('minor')) continue;
     if (!group.ids.some(id => v['questions.' + id] !== undefined) &&
-        !group.when!.split(' ').some(term => term.split('+').every(key => active.has(key)))) continue;
+        !triggered(group.when!,active)) continue;
     const entry = { title: group.title!, ids: group.ids as QuestionId[] };
     const last = pages.at(-1);
     if (last && last.flatMap(g => g.ids).length + entry.ids.length <= 3) last.push(entry);
