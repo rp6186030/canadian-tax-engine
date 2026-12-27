@@ -178,7 +178,7 @@ async function compareReturns() {
   }
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
-    const { input, expected, counts, variants, joint, expectedBenefits, rentalSaleCheck } = JSON.parse(line);
+    const { input, expected, counts, variants, joint, expectedBenefits, rentalSaleCheck, cppElectionOmitted } = JSON.parse(line);
     const hasBenefitRequest = input.benefits != null;
     const hasEarlierFeeComparison = Object.keys(variants).some(name => name.startsWith('earlier T4A:'));
     const jointShareComparison = 'joint investments as sole-owner shares';
@@ -191,6 +191,11 @@ async function compareReturns() {
     const onlyEngine = [];
     const onlyOracle = [];
     if (result.status === 'estimate' && expected !== null) {
+      if (cppElectionOmitted) {
+        for (const key of Object.keys(result.rows)) {
+          if (key.startsWith('S8|Part 2|')) differences.push([key, null, result.rows[key]]);
+        }
+      }
       const hasPart4 = Object.hasOwn(expected, 'S8|Part 4|14');
       const requiresCppRoute = (input.selfEmployment != null || input.farming != null) && hasPart4;
       const missingCppMonths = requiresCppRoute && !Object.hasOwn(expected, 'S8|Part 2|A');

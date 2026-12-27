@@ -1055,6 +1055,13 @@ test.each([
   }
 });
 
+test('a business keeps the election check even with explicit zero pensionable T4 earnings', () => {
+  const noCpp = { ...retiredOwner, t4Slips: [t4('3500.00', z, z, { box26: z })] };
+  expect(run(business('1.00'), noCpp)).toMatchObject({ status: 'invalid', problems: [{ field: 'cppElection' }] });
+  expect(run(business('1.00'), { ...noCpp, questions: { ...questions, cpt30ElectionOrRevocation: true } }))
+    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'CPT30_ELECTION' }] });
+});
+
 test('a T4 using the exemption still needs months, a T4 with no pay does not', () => {
   const self = business('2000.00');
   const pay = { t4Slips: [t4('3500.00', z)] };

@@ -184,6 +184,21 @@ test('receiving, every applicable printed row including a reduced line 33 and ow
   ]);
 });
 
+test('OAS boxes 22 and 23 stay with their owner on T1032 page 4', () => {
+  // Only the $400 withheld from the $4,000 pension can split. One quarter moves.
+  const oas = { birthYear: 1957, t4aOas: { box18: '8000.00', box20: null, box21: null, box22: '250.00', box23: '40.01' } };
+  const giving = estimate({ ...oas, t4aSlips: [pension('4000.00', { box022: '400.00' })], pensionSplit: give('1000.00') });
+  expect(['35', '36', '37', '39'].map(line => giving.amount(line, 'T1032'))).toEqual([40000, 10000, 69001, 59001]);
+  expect(giving.amount('43700')).toBe(59001);
+  const sources = [input('t4aOas.box22'), input('t4aOas.box23')];
+  expect(ledger(giving)).toContainEqual(money('37', own('transferring'), 69001,
+    'Sum of slips: $250.00 + $40.01 + $400.00', [...sources, input('t4aSlips[0].box022')]));
+  const receiving = estimate({ ...oas, pensionSplit: receive('1000.00', '100.00') });
+  expect(ledger(receiving)).toContainEqual(money('40', own('receiving'), 29001,
+    'Sum of slips: $250.00 + $40.01', sources));
+  expect(receiving.amount('43700')).toBe(39001);
+});
+
 test('full year, both roles without withholding boxes', () => {
   // 12 months uses line 17 directly. Neither filer paid tax at source.
   const entries = { t4aSlips: [pension('2500.00')] };

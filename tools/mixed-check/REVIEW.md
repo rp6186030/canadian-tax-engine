@@ -1,5 +1,45 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #281 Pension slip stops
+
+Round 43 checks candidate `1c0f28a9a54406448ddb4e8e0dcdac963ecafc5a`
+joined to main `3147686d`. The oracle uses the printed 2025 slips and
+forms and the CRA pages checked December 26, 2026. [#281 approved rules](https://github.com/rp6186030/canadian-tax-engine/issues/281#issuecomment-8108555128)
+
+- An OAS slip with $123.45 in box 23 and a blank box 22 gives a
+  $123.45 refund. With a $120.07 box 22, line 43700 is $243.52.
+  The prior recovery still goes to 23200 and supplements still go
+  to 14600. A separate higher-income example has $5,903.25 of current
+  OAS repayment. [CRA T4A(OAS) boxes 18–23](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-oas-statement-old-security.html) · [CRA line 43700](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-43700-total-income-tax-deducted.html)
+- In the split example, $1,800.03 on T1032 row 35 comes from the
+  eligible pension. The $250.00 OAS box 22 and $40.01 box 23 raise
+  row 37 to $2,090.04. The $3,000.00 split of $12,000.00 in eligible
+  pension income sends $450.01 to the other spouse. The giver retains
+  $1,640.03 on line 43700. The receiver's $290.01 of own withholding
+  increases to $740.02. [T1032 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf#page=4)
+- Two T4s with $9,000.00 and $4,000.00 of wages give the same zero CPP
+  amounts with or without an election when box 26 is explicitly zero
+  and there is no CPP, CPP2 or business. The omitted election leaves
+  Schedule 8 Part 2 blank. A blank box 26, a cent of CPP or CPP2, or a
+  business, farm or partnership requires the existing election details
+  in these employment cases. [Schedule 8 (25), Parts 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) · [CPT30 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/cpt30/cpt30-25e.pdf)
+- T4RSP and T4RIF boxes 35 and 37 do not enter the amount calculation.
+  The separately worked example reports $4,000.00 of RRSP withdrawals,
+  $1,250.00 of RRIF income and a $475.00 refund. Positive T4RIF box 22
+  unrelated to a death gives $500.00 on 13000 at age 64 and still stops
+  at ages 65 and 67 under the approved rule. [T4RSP (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rsp/t4rsp-fill-25e.pdf#page=2) · [T4RIF (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rif/t4rif-fill-25e.pdf#page=2) · [CRA line 11500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-11500-other-pensions-superannuation.html)
+
+Each seed used Node 26.10.0 and eight workers. Each checked 12,000
+random returns, 6,155 directed cases, 1,200 reconciled couples and
+642 hand-worked fixtures with 80,117 compared fixture values. There
+were zero amount, status, benefit, invariant or couple differences.
+All three type checks and 6,742 npm tests passed.
+
+| Seed | Seconds | Cases outside fixture comparison | Random OAS box 23 | Random CPP election omitted | Estimates with OAS box 23 and a pension split |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 777641 | 63.77 | 21,193 | 2,947 | 222 | 1,003 |
+| 777642 | 69.15 | 21,195 | 2,891 | 249 | 1,000 |
+
 ## December 26, 2026 · #278 Foreign pension tax
 
 Round 42 checks candidate `54e0588c8fa1652860ad97e930d20862a2ef5454`

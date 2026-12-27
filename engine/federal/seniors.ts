@@ -54,7 +54,9 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
     ? eiChart(input, rates, draft, before, adjusted, amounts) : null;
   if (!pension && !supplements && !ei) return null;
   // Explicit zeros still appear on the T1. They do not trigger the OAS worksheet.
-  const noOas = (!pension && !supplements) || (input.t4aOas && !Object.values(input.t4aOas).some(Boolean));
+  // Keep the existing box 22 check. Quebec withholding in box 23 affects only 43700.
+  const oas = input.t4aOas;
+  const noOas = (!pension && !supplements) || (oas && !oas.box18 && !oas.box20 && !oas.box21 && !oas.box22);
   if (noOas && !(eiRequired && amounts.sources.length)) {
     if (!ei) return payment(ZERO, 'No EI benefits, OAS pension or federal supplements, so zero',
       [{ input: 't4aOas' }, { input: 't4eSlips' }]);

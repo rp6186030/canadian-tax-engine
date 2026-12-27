@@ -5,7 +5,8 @@ import { reasonAt, type Section } from '../section';
 
 export const OTHER_AMOUNTS = [
   'Does any of this appear on your T4RSP? Answer yes if you are unsure.',
-  '- An amount in box 18, 20, 34, 35, 37 or 40.',
+  'Leave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.',
+  '- An amount in box 18, 20, 34 or 40.',
   '- An amount in brackets in box 28. Leave that amount out of the entry.',
   'Mark a spousal plan separately. Boxes 24 and 36 alone do not count here. Never enter a SIN or account number.',
 ].join('\n');
