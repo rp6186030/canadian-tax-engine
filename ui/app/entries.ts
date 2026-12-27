@@ -139,6 +139,18 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       if (draft.values[path] !== '') fail(path, 'BrightTax cannot estimate a T4 with an employment code in box 29.');
       continue;
     }
+    if (path.endsWith('.latest')) {
+      active.add(path);
+      if (draft.values[path] !== control.prompt) fail(path, 'Remove replaced slips, then confirm the list.');
+      continue;
+    }
+    if (path.startsWith('t3Slips.') && path.endsWith('.box16')) {
+      active.add(path);
+      const code = draft.values[path];
+      if (code === 'C') fail(path, 'Box 16 says this T3 is cancelled. Remove the slip before continuing.');
+      else if (!['', 'O', 'A'].includes(code ?? '?')) fail(path, 'Check the report code in box 16.');
+      continue;
+    }
     if (path.endsWith('.claim85')) {
       active.add(path);
       if (draft.values[path] !== 'false') fail(path, draft.values[path] === 'true'

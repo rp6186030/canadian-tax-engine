@@ -9,7 +9,7 @@ import { supported } from './forms';
 import { help } from './topic-help';
 import { categories, listSignature, residence, statement, titles } from './scope';
 import { askPremiums } from './labels';
-import { confirmation, exemptions, label, rrsp, signature, spec, type SlipId } from './slips';
+import { amended, latest, reportBox, confirmation, exemptions, label, rrsp, signature, spec, type SlipId } from './slips';
 import { boxLabel, yearPages } from './labels';
 import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
 
@@ -127,27 +127,54 @@ export function slips(s: Employee, id: SlipId) {
       const box = (key: string) => choices[key] || key === 'joint'
         ? question(prefix + key, label(id,key), value(key), choices[key])
         : field(prefix + key, label(id,key), value(key), key === 'box29' ? 'numeric' : fieldAt(prefix + key) === 'string' ? 'text' : 'decimal');
+      const reviewed = saved === signature(id);
+      const confirm = tick('slip-' + i, confirmation(id), reviewed);
+      const control = confirm.querySelector('input')!;
+      const hint = el('small', { id: 'open-' + i, role: 'status' });
+      control.setAttribute('aria-describedby',hint.id);
+      const remaining = new Set<string>();
+      function update() {
+        control.disabled = !!remaining.size;
+        hint.textContent = remaining.size ? 'Open ' + [...remaining].join(' and ') + ' before confirming this slip.' : '';
+      }
       function group(title: string, keys: string[]) {
-        const node = details(title, div('grid', ...keys.map(box)));
+        const numbers = keys.filter(k => k.startsWith('box')).map(k => k.slice(3));
+        const node = details(title + ' · ' + numbers.join(', '), div('grid', ...keys.map(box)));
+        node.className = 'boxes';
         node.open = keys.some(key => !!value(key));
+        if (!reviewed && !node.open) {
+          remaining.add(title);
+          node.classList.add('unread');
+          node.ontoggle = () => {
+            if (!node.open) return;
+            node.classList.remove('unread');
+            remaining.delete(title);
+            update();
+          };
+          update();
+        }
         return node;
       }
       const other = question(prefix + check, prompt, value(check));
       if (id === 't4eSlips') other.querySelector('details')!.open = true;
-      return el('section', {}, h2('Slip ' + (i + 1)),
-        (id === 't5Slips' || id === 't3Slips') && p(JOINT_ENTRY_HELP[id], 'notice'),
-        id === 't5Slips' && p('Joint interest in box 13 · ' + JOINT_INVESTMENT_QUESTION.split('\n- ')[1]),
-        div('grid', ...common.map(box)),
+      const report = reportBox(id);
+      const remove = btn('Remove slip ' + (i + 1), 'remove:' + i);
+      remove.hidden = s.slips[id].length === 1 && (!report || value(report) !== 'C');
+      return el('section', { id: 'row-' + i }, h2('Slip ' + (i + 1)),
+        (id === 't5Slips' || id === 't3Slips') && div('', box('joint'),
+          el('div', { id: prefix + 'share', hidden: value('joint') !== 'true' }, p(JOINT_ENTRY_HELP[id], 'notice'),
+            id === 't5Slips' && p('Joint interest in box 13 · ' + JOINT_INVESTMENT_QUESTION.split('\n- ')[1]))),
+        div('grid', ...common.filter(k => k !== 'joint').map(box)),
         id === 't4Slips' && el('fieldset', {}, el('legend', {}, boxLabel('box28')), ...exemptions.map((key, j) =>
           tick(prefix + key, ['CPP/QPP', 'EI', 'PPIP'][j]!, value(key) === 'true'))),
         group('More · boxes and codes', more),
         !!stops.length && group('Boxes BrightTax can’t use yet', stops),
         id === 't4Slips' && el('div', { id: prefix + 'medical', hidden: !value('box85') },
           question(prefix + 'claim85', askPremiums, value('claim85'))),
-        other, p('If a code has no matching box here, answer Yes. Leave out personal and account numbers.'),
-        div('notice', tick('slip-' + i, confirmation(id), saved === signature(id))),
-        s.slips[id].length > 1 && btn('Remove slip ' + (i + 1), 'remove:' + i));
-    }), btn('+ Add slip', 'add', 'outline'), el('div', { id: 'investment-checks' }, ...investments(s,id))];
+        other, div('notice', hint, confirm), remove);
+    }), btn('+ Add slip', 'add', 'outline'),
+    !!reportBox(id) && el('div', { id: 'amended', hidden: !amended(id,s.draft.values) },
+      tick(id + '.latest', latest(id), s.draft.values[id + '.latest'] === latest(id))), el('div', { id: 'investment-checks' }, ...investments(s,id))];
 }
 
 export function contributions(s: Employee) {
@@ -161,6 +188,13 @@ export function contributions(s: Employee) {
     el('div', { id: 'chosen-amount', hidden: s.deduction !== 'amount' }, entry('amountToDeduct'))];
 }
 
+function checkQuestion(s: Employee, id: keyof typeof QUESTIONS) {
+  const control = question('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]);
+  const info = control.querySelector('details');
+  if (info) info.replaceWith(...Array.from(info.querySelectorAll('p')));
+  return control;
+}
+
 export function last(s: Employee, part: number) {
   const pages = checks(s);
   return [counter('Last checks', part, pages.length),
@@ -170,7 +204,7 @@ export function last(s: Employee, part: number) {
         ...ids.flatMap(id => [
           id === 'foreignPropertyReporting' && p('For Form T1135, count the total cost at any one time, even for property you still own. Include foreign bank accounts and non-registered foreign shares held through a Canadian broker.'),
           id === 'cpt30ElectionOrRevocation' && p('Include an earlier election still in effect or a midyear stop or restart, even if box 28 is blank.'),
-          question('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]),
+          checkQuestion(s,id),
         ]),
         ids.length > 1 && btn('None of these apply to me', 'none:' + i, 'outline')))];
 }
@@ -197,7 +231,7 @@ export function reviewPage(s: Employee) {
                 row(['Saskatchewan all year', 'Outside Saskatchewan at the end of 2024', 'Status changed', 'Other dependant claims'][i]!, pretty(v[key])))] :
             step === 'rrsp' ? Object.entries(rrsp).map(([k,text]) => row(text,
               k === 'amountToDeduct' && s.deduction === 'maximum' ? 'Maximum' : pretty(v['rrsp.' + k]))) :
-            Object.entries(v).filter(([key,value]) => key.startsWith(step + '.') && value).map(([path,value]) => {
+            Object.entries(v).filter(([key,value]) => key.startsWith(step + '.') && !key.endsWith('.latest') && value).map(([path,value]) => {
               const [,index,key,sub] = path.split('.');
               const title = key === 'treatyExempt' ? 'Treaty exemption' : key === 'claim85' ? askPremiums : label(step as SlipId,key!);
               return row('Slip ' + (Number(index) + 1) + ' · ' + title + (sub ? ' · ' + sub : ''), pretty(value));

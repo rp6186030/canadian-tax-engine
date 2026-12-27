@@ -66,13 +66,22 @@ function controls(page, keyboard = false) {
     await page.type(option);
     assert.equal(await field(name).inputValue(), value);
   };
-  return { field, radio, go, next, type, fit, select, activate };
+  async function boxes(i) {
+    const groups = await page.locator('#row-' + i + ' > details.boxes > summary').all();
+    assert.ok(groups.length);
+    for (const group of groups) {
+      assert.match(await group.innerText(), /\d/);
+      if (!await group.evaluate(n => n.parentNode.open)) await activate(group);
+    }
+    await page.locator('[name="slip-' + i + '"]:enabled').waitFor();
+  }
+  return { field, radio, go, next, type, fit, select, activate, boxes };
 }
 
 async function run(file, width, stop = false) {
   const page = await open(width);
   const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only';
-  const { field, radio, go, next, type, fit, select, activate } = controls(page, keyboard);
+  const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, compare } = read(file);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
@@ -105,6 +114,7 @@ async function run(file, width, stop = false) {
         await type('t5Slips.0.box13', '10000.00');
         await radio('t5Slips.0.joint');
         await radio('t5Slips.0.hasOtherBoxesOrCodes');
+        await boxes(0);
         await activate(field('slip-0'));
         await go('add');
         await type('t5Slips.1.box13', '9999');
@@ -112,6 +122,7 @@ async function run(file, width, stop = false) {
         await type('t5Slips.2.box13', '456.78');
         await radio('t5Slips.2.joint', true);
         await radio('t5Slips.2.hasOtherBoxesOrCodes');
+        await boxes(2);
         await activate(field('slip-2'));
         await go('remove:1');
         await go('confirm-removal');
@@ -122,8 +133,7 @@ async function run(file, width, stop = false) {
         assert.equal(await field('t5Slips.2.box13').count(), 0);
         await go('remove:1');
         await go('confirm-removal');
-        const stops = page.locator('section > details:nth-of-type(2) > summary');
-        await activate(stops);
+        await boxes(0);
         await type('t5Slips.0.box17', '1');
         await activate(field('slip-0'));
         await next();
@@ -137,10 +147,8 @@ async function run(file, width, stop = false) {
         if (i) await go('add');
         const at = id + '.' + i + '.';
         if (id === 't5Slips' || id === 't3Slips') await radio(at + 'joint', slip.joint ?? (slip[id === 't3Slips' ? 'box18':'box23'] === '2'));
-        if (id !== 't4Slips') {
-          const groups = await page.locator('section > details:first-of-type > summary').all();
-          if (!await groups[i].evaluate(n => n.parentNode.open)) await activate(groups[i]);
-        }
+        await boxes(i);
+        if (id === 't4eSlips') assert.match(await page.locator('main').innerText(), /printed 0.00/);
         for (const [key, value] of Object.entries(slip)) {
           if (value == null || ['joint','treatyExempt'].includes(key)) continue;
           if (key === 'box28') {
@@ -229,6 +237,28 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
+    if (file === 'app-slips/03-t5-t3-only') {
+      await go('back');
+      await go('edit:t3Slips');
+      const names = ['t3Conditions-0','foreignIncomeConditions-0','foreignTaxConditions-0'];
+      const left = [];
+      for (const name of names) {
+        left.push(await field(name).evaluate(box => box.closest('label').innerText));
+        await activate(field(name));
+      }
+      await next();
+      assert.equal(await page.locator('.unticked').count(), names.length);
+      await go('focus:' + names[0]);
+      assert.equal(await page.locator(':focus').getAttribute('name'), names[0]);
+      await go('anyway');
+      await next();
+      const message = await page.locator('main').innerText();
+      assert.equal(message.split('Check the conditions in the foreign income questions').length,2);
+      assert.equal(await page.locator('output').count(),0);
+      for (const sentence of left) assert.ok(message.includes(sentence));
+      await go('edit:t3Slips:foreignTaxConditions-0');
+      assert.equal(await page.locator(':focus').getAttribute('name'), names[2]);
+    }
     if (!input.t4Slips?.length) return console.log(file, width, heading, outcome, shared, 'shared lines');
     await go('back');
     await go('edit:t4Slips');
@@ -246,6 +276,145 @@ async function run(file, width, stop = false) {
   } catch (error) {
     console.error(file, error, (await page.locator('main').innerText()).slice(-540));
     throw error;
+  } finally { await page.close(); }
+}
+
+async function slipReview() {
+  const page = await open(390);
+  const { field, select, radio, go, next, type, boxes, fit } = controls(page);
+  const slip = field('slip-0');
+  const list = async () => {
+    await page.locator('summary').click();
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await field('listReviewed').click();
+    await next();
+  };
+  try {
+    await go('start');
+    await select('province','Saskatchewan');
+    await type('birthYear','2008');
+    await select('birthMonth','12');
+    await radio('residentOfSaskatchewanAllYear',true);
+    await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
+    await select('maritalStatus','single');
+    for (const name of ['statusChangedIn2025','children','hasDependants']) await radio(name);
+    await next();
+    await field('year-t3Slips').click();
+    await next();
+    await next();
+    await list();
+    for (const [id,code] of [['t3Slips','box16'],['t5Slips','box21']]) {
+      if (id === 't5Slips') {
+        await page.locator('summary').click();
+        await page.locator('[name=listReviewed]:enabled').waitFor();
+        await field('topic-t5Slips').click();
+        await field('listReviewed').click();
+        await next();
+      }
+      const at = id + '.0.';
+      assert.ok(await slip.isDisabled());
+      assert.doesNotMatch(await page.locator('main').innerText(), /Joint T[35] \(box/);
+      await radio(at+'joint',true);
+      assert.match(await page.locator('main').innerText(), /Joint T[35] \(box/);
+      await radio(at+'joint');
+      assert.doesNotMatch(await page.locator('main').innerText(), /Joint T[35] \(box/);
+      await type(at+(id === 't5Slips' ? 'box13' : 'box26'),'30000');
+      await radio(at+'hasOtherBoxesOrCodes');
+      await page.locator('details.boxes summary').click();
+      assert.ok(await slip.isDisabled());
+      await boxes(0);
+      assert.match(await page.locator('main').innerText(),/O means original, A means amended, C means cancelled/);
+      await select(at+code,'O');
+      await slip.click();
+      await go('add');
+      assert.ok(await slip.isChecked());
+      await boxes(1);
+      await radio(id+'.1.joint');
+      await type(id+'.1.'+(id === 't5Slips' ? 'box13' : 'box26'),'28000');
+      await select(id+'.1.'+code,'A');
+      await radio(id+'.1.hasOtherBoxesOrCodes');
+      await field('slip-1').click();
+      await next();
+      const latest = field(id+'.latest');
+      assert.ok(await latest.getAttribute('aria-invalid'));
+      assert.equal(await page.locator('output').count(),0);
+      await latest.click();
+      await go('remove:0');
+      await go('confirm-removal');
+      assert.ok(await slip.isChecked());
+      assert.ok(!await latest.isChecked());
+      await latest.click();
+      await select(at+code,'C');
+      assert.ok(!await slip.isChecked());
+      await next();
+      assert.match(await page.locator('.error').innerText(), /cancelled/);
+      await go('remove:0');
+      await go('cancel-removal');
+      assert.equal(await field(at+code).inputValue(),'C');
+      await go('remove:0');
+      await go('confirm-removal');
+      assert.equal(await page.locator('h1').innerText(),'Your slips');
+      assert.ok(!await field('topic-'+id).isChecked());
+    }
+    await page.locator('summary').click();
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await field('topic-t5Slips').click();
+    await field('listReviewed').click();
+    await next();
+    await boxes(0);
+    await radio('t5Slips.0.joint');
+    await type('t5Slips.0.box13','16000');
+    await radio('t5Slips.0.hasOtherBoxesOrCodes');
+    await slip.click();
+    await page.locator('main[aria-busy=false]').waitFor();
+    await page.reload();
+    await go('start');
+    assert.ok(await slip.isChecked());
+    await next();
+    while (await page.locator('.scope-group').count()) {
+      assert.equal(await page.locator('.scope-group details').count(),0);
+      for (const group of await page.locator('.scope-group').all()) {
+        const single = await group.evaluate(n => !n.querySelector('button') && n.querySelector('input').name);
+        if (single) await radio(single);
+      }
+      for (const button of await page.locator('button[data-go^="none:"]').all()) await button.click();
+      await next();
+    }
+    await next();
+    assert.equal(await page.locator('h1').innerText(),'No refund or balance owing');
+    await go('back');
+    await go('edit:t5Slips');
+    await boxes(0);
+    await type('t5Slips.0.box14','5000');
+    await slip.click();
+    await next();
+    assert.match(await page.locator('main').innerText(),/Still to finish/);
+    await next();
+    const minor = 'questions.minorT5Dividends';
+    for (let step = 0; !await field(minor).count(); step++) {
+      assert.ok(step < 6 && await page.locator('.scope-group').count());
+      for (const group of await page.locator('.scope-group').all()) {
+        const single = await group.evaluate(n => !n.querySelector('button') && n.querySelector('input').name);
+        if (single) await radio(single);
+      }
+      for (const button of await page.locator('button[data-go^="none:"]').all()) await button.click();
+      await next();
+    }
+    assert.equal(await field(minor).count(),2);
+    assert.equal(await page.locator('[name="'+minor+'"]:checked').count(),0);
+    assert.equal(await page.locator('output').count(),0);
+    await fit();
+    while (await page.locator('.scope-group').count()) await page.goBack();
+    await go('edit:pick');
+    await field('suggest-t5Slips').click();
+    await go('confirm-removal');
+    await field('topic-t5Slips').click();
+    await field('listReviewed').click();
+    await next();
+    await go('edit:t5Slips');
+    assert.ok(!await slip.isChecked());
+    assert.equal(await field('t5Slips.0.box14').inputValue(),'5000');
+    console.log('Minor, ownership, closed groups, O/A/C, removal, reloading and reselection passed');
   } finally { await page.close(); }
 }
 
@@ -436,7 +605,7 @@ async function corrections() {
     await field('t4Slips.0.box14').fill('18000.00');
     for (const [box, amount] of Object.entries({ 16: '862.75', 18: '295.20', 22: '540.12', 24: '18000.00', 26: '18000.00' }))
       await type('t4Slips.0.box' + box, amount);
-    await page.locator('section details summary').click();
+    await controls(page).boxes(0);
     await type('t4Slips.0.box85', '1300');
     await field('slip-0').click();
     await invalid('t4Slips.0.claim85');
@@ -466,7 +635,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, ...cases.map(args => () => run(...args))];
+  const jobs = [device, corrections, slipReview, ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

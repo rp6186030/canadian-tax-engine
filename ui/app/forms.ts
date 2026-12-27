@@ -1,7 +1,7 @@
 import type { Control, Draft, Form } from './answers';
 import { fieldAt } from './fields';
 import { askPremiums } from './labels';
-import { fieldsFor, isSlip, rrsp, signature, spec, type SlipId } from './slips';
+import { amended, latest, fieldsFor, isSlip, rrsp, signature, spec, type SlipId } from './slips';
 
 export const keys = fieldsFor('t4Slips');
 export const slipSignature = signature('t4Slips');
@@ -18,6 +18,7 @@ export function slipControls(d: Draft, id: SlipId): Control[] {
     if (id === 't4Slips' && d.values[prefix + 'box85'] && !d.selected.includes('medicalExpenses'))
       result.push({ path: prefix + 'claim85', prompt: askPremiums });
   }
+  if (amended(id,d.values)) result.push({ path: id + '.latest', prompt: latest(id) });
   return result;
 }
 

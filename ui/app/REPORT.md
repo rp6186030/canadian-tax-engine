@@ -6,6 +6,32 @@ and RRSP contributions, including no slips. A topic without an entry page
 still blocks the estimate. Partner, dependant, medical, tuition, separate
 donations and benefit entry pages remain outside this batch.
 
+## Batch A review fixes · December 26, 2026
+
+- The same topic triggers now reopen affected Last checks when entries, counts
+  or selection change. Always-asked answers stay. A T5 or birth-year edit
+  clears the minor's answer. The calculation copy alone derives No for adults.
+- Each slip requires opening all its numbered groups. An edit clears that slip's
+  tick. Adding or removing a neighbour preserves it. Removing the topic clears
+  its ticks. A saved confirmation for the current form survives reopening.
+- T3 box 16 is checked only in the app. T5 box 21 reaches the engine. Both
+  explain O, A and C. A needs a fresh list confirmation after each change.
+  C stops until removal or correction. Removing the last cancelled slip
+  requires confirmation and returns to Your slips.
+- Last checks shows the full lists. Joint instructions follow Yes. The T4E
+  prompt distinguishes printed zero from an unhandled amount. A single list
+  supplies each set of stop boxes, and tests compare their labels with the
+  engine's reasons.
+- Continue pauses on unticked statements. Continuing anyway records No.
+  Identical reasons appear once with links to the unticked statements.
+  The Chrome tests exercise the two-slip replacement, the minor's edited T5,
+  the foreign income refusal and each change above at 390 or 1280 px.
+
+I checked [T4013, box 16](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html)
+and the saved [2025 T3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf)
+and [T4015 Rev. 25, box 21](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4015/t4015-25e.pdf)
+on December 26, 2026. The live T4015 page is for 2026, so I used the saved 2025 guide.
+
 ## App 3 batch A · December 26, 2026
 
 The form definitions live in [slips.ts](slips.ts) and [forms.ts](forms.ts).
@@ -19,7 +45,7 @@ available to restore. Review names the topics left out.
 | --- | --- |
 | T4 | [All reviewed codes](tests/t4-labels.test.ts), the three box 28 exemptions, the other-code question, the box 29 stop and the box 85 claim decision remain in place. |
 | T5 | Boxes 23, 13, 24–26 and 10–12 appear first. More has 14–16, 18, 21, 27 and 30. Boxes 17 and 19 stop for nonzero amounts. Boxes 22, 28 and 29 are private identifiers and never collected. |
-| T3 | Boxes 18, 21 with the foreign gain footnote, 26, 49–51, 23, 32 and 39 appear first. More has 25, 34 and 42. The separate group covers 22, 24, 30, 31, 33, 35, 37, 38, 40, 41, 43, 45–48, 55 and 57. The other-code question covers unusual instructions. No personal or account identifiers are collected. |
+| T3 | Boxes 16, 18, 21 with the foreign gain footnote, 26, 49–51, 23, 32 and 39 appear first. More has 25, 34 and 42. The separate group covers 22, 24, 30, 31, 33, 35, 37, 38, 40, 41, 43, 45–48, 55 and 57. The other-code question covers unusual instructions. No personal or account identifiers are collected. |
 | Investments | Both slips ask for joint ownership, source country for foreign amounts and any unentered boxes. The last investment page uses the parsed slips to ask for treaty status by row and any required T3, joint investment, foreign income and foreign tax statements. Joint T5 interest alone gets the engine’s share guidance. |
 | T4E | Boxes 7, 14, 15 and 22 appear first. More has 17, 20, 23, 33 and 37. The engine asks one question for boxes 18, 21, 24, 26, 27, 30, 36 or an unknown code. |
 | RRSP | Schedule 7 lines 1, 2, 3 and 11 need amounts. For line 18 choose the maximum or enter an amount, including zero. A negative limit needs manual review. |

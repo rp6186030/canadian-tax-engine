@@ -8,6 +8,7 @@ const executable = process.env.CHROME_PATH || (process.platform === 'darwin'
 const quote = JSON.stringify;
 export function launch(profile, url, errors) {
   const child = spawn(executable, ['--headless', '--no-first-run', '--disable-background-networking',
+    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
     '--disable-default-apps', '--disable-dev-shm-usage', '--remote-debugging-pipe', '--user-data-dir=' + profile],
     { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   const pending = new Map(), events = new EventEmitter();

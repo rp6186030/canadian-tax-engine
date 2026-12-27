@@ -2444,3 +2444,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Built one slip flow for T4, T5, T3 and T4E, plus RRSP contributions, live investment checks, a nil-return path and version 2 draft migration. Joined main at cc41e47f and the three hand-worked returns at 59507de7. Rebuilt ui/app/dist/BrightTax.html.
 - Tested: All three type checks and 6,629 tests passed, including 628 round trips and 12 comparisons of parsed inputs through production controls. Chrome matched 18 returns, stopped without an amount for Quebec employment and royalties, and checked middle removal, migration, reload and keyboard use. The local job took 17 seconds. All 43 isolated mistakes were caught in 38 seconds.
 - Left or unclear: Independent review remains. Other topics still block, including separate medical, donation, tuition, benefit and family entries. Chrome was checked at three widths. No separate screen reader audit.
+
+### 2026-12-26 18:19 CST - #264 App 3 batch A review fixes - Codex
+- Did: Reopened affected Last checks, required the numbered groups on each slip, added T3 and T5 report-code safeguards and showed joint help only after Yes. Added an unticked-statement warning, exact links and one copy of each reason.
+- Tested: The three type checks and 6,630 tests passed. The parallel build and Chrome run passed the hand-worked cases and the new 390 px review routes, including the minor, amendments, cancellation and a saved tick after reload.
+- Left or unclear: Independent recheck remains. The claims branch will take these changes too.

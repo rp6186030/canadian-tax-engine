@@ -13,6 +13,7 @@ test('all five raw shapes have reviewed fields, with only the documented compani
     const names = fieldsFor(id);
     const raw = Object.keys(fieldAt(id + '.0')!).flatMap(k => k === 'box28' ?
       ['box28.cppQpp','box28.ei','box28.ppip'] : [k]);
+    if (id === 't3Slips') raw.push('box16'); // Report code is reviewed in the app.
     if (id === 't3Slips' || id === 't5Slips') names.push('treatyExempt');
     expect(names.sort()).toEqual(raw.sort());
     for (const key of fieldsFor(id)) expect(label(id,key)).not.toMatch(/undefined/);
@@ -178,7 +179,9 @@ test('each stopping amount and flag keeps its own engine reason at the box', () 
       const s = typed('app-slips/01-mixed');
       const field = id + '.0.' + key;
       s.draft.values[field] = key === spec(id).check ? 'true' : '1';
-      expect(issues(s,id).some(p => p.field === field),field).toBe(true);
+      const issue = issues(s,id).find(p => p.field === field);
+      expect(issue,field).toBeDefined();
+      if (key !== spec(id).check) expect(issue!.message).toContain(spec(id).labels[key]!);
       expect(employeeResult(s)).toBeUndefined();
     }
   }

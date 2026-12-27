@@ -1,5 +1,5 @@
 .hero svg { width: 100%; }
-[role=status]:not(:empty) { position: fixed; bottom: 0; left: 0; padding: 6px 12px; width: auto; background: var(--mint); z-index: 1; pointer-events: none; }
+.wrap[role=status]:not(:empty) { position: fixed; bottom: 0; left: 0; padding: 6px 12px; width: auto; background: var(--mint); z-index: 1; pointer-events: none; }
 li::before { content: '•'; }
 #confirmHelp { margin-top: 12px; }
 #list h2 { font-size: 1.35em; }
@@ -11,6 +11,8 @@ li::before { content: '•'; }
 .total { display: block; overflow-wrap: anywhere; }
 [aria-invalid=true] { outline: 2px solid #a32419; }
 [role=alert] { color: #912318; }
+.unticked { color: #912318; display: block; }
+.check:has(.unticked) { flex-wrap: wrap; }
 [disabled] { opacity: .65; }
 .bottom, .row, .actions, .bar { flex-wrap: wrap; }
 .row > * { max-width: 100%; }
