@@ -999,6 +999,72 @@ test('OAS box 21 follows row 28, while pension boxes and EI precede the business
 });
 
 const disability = { birthYear: 1963, t4aP: { ...retirement, box14: null, box16: '1000.00' } };
+const fourExcluded = { ...disability, t4aP: { ...disability.t4aP, box21: 4 } };
+const disabilityYes = { ...questions, cppDisabilityPension: true };
+
+test('Schedule 8 p. 6 note 1, January to April excluded, only a business', () => {
+  // 54,000 × 8/12 = 36,000. Subtract table E of 2,333.33, then use 9.9% and 2%.
+  const self = business('54000.00');
+  const a = estimate(self, { ...fourExcluded, questions: disabilityYes });
+  expect(estimate(self, fourExcluded).result).toEqual(a.result);
+  expect(monthsOnA(a)).toEqual({ kind: 'count', count: 8 });
+  expect(['1','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17'].map(k => a.cpp(k, 'Part 4')))
+    .toEqual([3600000,3600000,3600000,4753333,0,3600000,233333,3366667,333300,67333,0,67333,400633,166650,67333,233983]);
+  expect(['42100','31000','22200'].map(k => a.amount(k))).toEqual([400633,166650,233983]);
+  expect(a.amount('58280', 'SK428')).toBe(166650);
+  for (const k of ['22215','30800','44800']) a.absent(k);
+  for (const detail of [disability, { ...disability, questions: disabilityYes }, { questions: disabilityYes }]) {
+    expect(run(self, detail)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CPP_QPP_DISABILITY' }] });
+  }
+  expect(run(self, { ...fourExcluded, questions: { ...disabilityYes, cppBenefits: true } }))
+    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'CPP_BENEFITS' }] });
+});
+
+test.each([
+  ['1300.00', 24883, 45434, 30717, 0],
+  ['1600.00', 54883, -14566, 8000, 7283],
+] as const)('Schedule 8 pp. 7–11, four excluded months with pay, business and %s deducted', (paid, excess, due, deduction, refund) => {
+  // T4: (20,000 − 2,333.33) × 4.95% and 1% = 874.50 and 176.67.
+  // Part 5: 12,000 × 8/12 = 8,000. CPP = 792 + 160 less twice the excess.
+  // Row 75 splits 248.83 or 476 at 83.1933% into 207.01 or 396 of base.
+  const detail = { ...fourExcluded, t4Slips: [t4('20000.00', paid)] };
+  const a = estimate(business('12000.00'), { ...detail, questions: disabilityYes });
+  expect(estimate(business('12000.00'), detail).result).toEqual(a.result);
+  expect(['1','24'].map(k => a.cpp(k, 'Part 3'))).toEqual([2000000,excess]);
+  expect(['1','30','42','43','44','47','48','49','70','88'].map(k => a.cpp(k)))
+    .toEqual([800000,800000,0,79200,16000,95200,2*excess,due,39600,deduction]);
+  expect(['30800','22215','31000','22200'].map(k => a.amount(k))).toEqual([87450,17667,39600,deduction]);
+  expect(a.amount('58240', 'SK428')).toBe(87450);
+  expect(a.amount('58280', 'SK428')).toBe(39600);
+  if (refund) {
+    expect([a.cpp('50'), a.amount('44800')]).toEqual([refund,refund]);
+    a.absent('42100');
+  } else {
+    expect(a.amount('42100')).toBe(due);
+    a.absent('44800');
+  }
+});
+
+test('all year excludes all net earnings and returns mixed income to Part 3a', () => {
+  const all = { ...disability, t4aP: { ...disability.t4aP, box21: 12 }, questions: disabilityYes };
+  const self = business('90000.00');
+  const alone = estimate(self, all);
+  expect(['1','14','15','17'].map(k => alone.cpp(k, 'Part 4'))).toEqual([0,0,0,0]);
+  const both = estimate(self, { ...all, t4Slips: [t4('75000.00', '4034.10', '148.00')] });
+  expect(['1','30','42'].map(k => both.cpp(k))).toEqual([0,0,0]);
+  expect(['30800','22215','44800'].map(k => both.amount(k))).toEqual([0,0,418210]);
+  for (const k of ['31000','22200','42100']) both.absent(k);
+});
+
+test('unknown months with zero T4 pensionable earnings allow only known business amounts', () => {
+  const detail = { ...disability, questions: disabilityYes, t4Slips: [t4('5000.00', z, z, { box26: z })] };
+  const a = estimate(business('3500.00'), detail);
+  expect(monthsOnA(a)).toBeUndefined();
+  expect([a.cpp('30'), a.cpp('42'), a.amount('30800'), a.amount('22215')]).toEqual([0,0,0,0]);
+  a.absent('44800');
+  expect(run(business('3600.00'), detail)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CPP_QPP_DISABILITY' }] });
+});
+
 const unknownWhy = 'CPP months are unknown and do not change the result. There is no T4 pay. '
   + 'Net self-employment income does not exceed the annual basic exemption of $3,500.00. '
   + 'Prorating both by the same months leaves no earnings subject to CPP.';
