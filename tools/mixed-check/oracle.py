@@ -1872,6 +1872,31 @@ def disability_supports(entry, earned, net_without_claim, out):
     return claim
 
 
+def assistance_payment_parts(data):
+    """Return each spouse's (retained, shared) cents from the dated payment records."""
+    entry = data["socialAssistance"]
+    own_boxes = [money(slip, "box11") for slip in data.get("t5007Slips") or () if money(slip, "box11") > 0]
+    own = entry["own"]
+    partner = entry["partner"]
+    return tuple(
+        (sum(total - money(item, "exempt", "together") for total, item in payments),
+         sum(money(item, "together") for _, item in payments))
+        for payments in (list(zip(own_boxes, own, strict=True)),
+                         [(money(item, "box11"), item) for item in partner])
+    )
+
+
+def assistance_assignment(parts, own_comparison, other_comparison):
+    """T5007 page 2. Keep each person's earlier amounts and split a tie by slip name."""
+    (own_retained, own_shared), (other_retained, other_shared) = parts
+    if own_comparison == other_comparison:
+        return own_retained + own_shared, other_retained + other_shared
+    together = own_shared + other_shared
+    if own_comparison > other_comparison:
+        return own_retained + together, other_retained
+    return own_retained, other_retained + together
+
+
 def fhsa_deduction(data, out):
     entry = data.get("fhsa")
     if not entry:
@@ -3481,7 +3506,7 @@ def partner_net_income(data, *, partner_transfers, infirm_adults):
                              ("partnerInvestments", "partner investments"),
                              ("partnerReceipts", "partner receipts"),
                              ("bankruptcy", "bankruptcy")):
-        if questions.get(question):
+        if questions.get(question) and (question != "partnerSocialAssistance" or data.get("socialAssistance") is None):
             raise Refusal(reason)
     if not partner_transfers and questions.get("partnerTransfers"):
         raise Refusal("partner transfers unavailable")
@@ -3893,7 +3918,8 @@ def earlier_t4a_fees(entry, slips, box, *, method, agri=False):
     return earlier
 
 
-def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
+def calculate(data, *, assistance_stage=None, new_work_expenses=None, rental_carrying=None,
+              couple_cwb=True, partner_transfers=True,
               children=True, child_care=True, family_cwb=True,
               business_vehicle=False, child_disability=False, other_dependants=True, adult_dependants=True,
               infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True, business_cca=True,
@@ -3948,7 +3974,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     # An amount-free T4E cannot supply chart row 0, benefits or withholding.
     t4e = [slip for slip in t4e if money(slip, "box14", "box15", "box17", "box20",
                                         "box22", "box23", "box33", "box37")]
-    if any(slip.get("box11NeedsReview") for slip in t5007):
+    assistance = data.get("socialAssistance")
+    if assistance is None and any(slip.get("box11NeedsReview") for slip in t5007):
         raise Refusal("T5007 reporting")
     if any(slip.get("hasOtherBoxes") for slip in t4a):
         raise Refusal("T4A stopping boxes")
@@ -3978,7 +4005,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     exempt = information.get(10105, 0)
     t1 = {10100: t4_pay + released + volunteer_pay - wage_loss_offset,
           11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"), 12500: boxes(t4a, "box131"),
-          14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
+          14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11") if assistance is None else 0,
           13000: boxes(t4a, "box042", "box130") + fund2,
           43700: boxes(t4, "box22") + boxes(t4e, "box22", "box23") + boxes(t4a, "box022") + boxes(t5013, "box168")}
     if printed_box(t5013, "box104", "box116"):
@@ -4163,7 +4190,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[34] = t1[15000] = t1[28] + t1[14700]
     cpp_retirement_start = (birth_year >= 1955 and (pensionable_pay or (cpp_business > 0 and birth_year <= 2007))
                             and pension_started)
-    if t1[15000] < 0:
+    if t1[15000] < 0 and assistance is None:
         # T1 total income and the Schedule 8 exemption can independently
         # stop the same return. Either check can run first.
         also = ("CPP retirement start",) if cpp_retirement_start else ()
@@ -4272,18 +4299,46 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                                                       rdsp_repaid=rdsp_repaid, oas_recovered=oas_recovered)
 
     disability = data.get("disabilitySupports")
+    disability_earned = pay + t1[13010] + positive(business)
+    if assistance is not None:
+        # Line 14500 guidance: rework net income before assistance, child
+        # care and social-benefit repayments. T929 row 5 follows the same
+        # exclusions for this comparison under the approved project reading.
+        comparison_base = t1[15000] - t1[23300]
+        comparison_claim = disability_supports(disability, disability_earned,
+                                               positive(comparison_base), Ledger())
+        own_comparison = positive(comparison_base - comparison_claim)
+        out.assistance_comparison = own_comparison
+        if assistance_stage == "comparison":
+            return out, None
+        parts = assistance_payment_parts(data)
+        other_comparison = money(assistance, "partnerComparison")
+        allocated, other_allocated = assistance_assignment(parts, own_comparison, other_comparison)
+        out.assistance_allocation = (allocated, other_allocated)
+        t1[14500] = allocated
+        for line in (14700, 15000, 34):
+            t1[line] += allocated
     net_before_disability = 0
     if (disability and disability["schoolWeeks"] and disability.get("meetsConditions")
             and money(disability, "paid") > money(disability, "reimbursed")):
         before = t1.copy()
         care_and_repayment(before, Ledger())
         net_before_disability = positive(before[23400] - before[23500])
-    t1[21500] = disability_supports(disability, pay + t1[13010] + positive(business), net_before_disability, out)
+    t1[21500] = disability_supports(disability, disability_earned, net_before_disability, out)
+    if assistance is not None and (disability or {}).get("schoolWeeks"):
+        ordinary_comparison = positive(comparison_base - t1[21500])
+        if assistance_assignment(parts, ordinary_comparison, other_comparison) != out.assistance_allocation:
+            out.assistance_student_stop = True
+            if assistance_stage is None:
+                raise Refusal("T5007 student supports")
     t1[23300] += t1[21500]
     care_and_repayment(t1, out)
     t1[42200] = t1[23500]
     signed_net = t1[23400] - t1[23500]
     t1[57] = t1[23600] = positive(signed_net)
+    if assistance_stage == "placed":
+        out.rows("T1", {line: t1[line] for line in (14500, 21400, 21500, 23400, 23500, 23600)})
+        return out, None
     t1[24400] = mission_deduction
     t1[24900] = listed_options + private_options + deferred_options
     t1[25000] = other_payments_deduction(t1, out, rdsp_repaid)

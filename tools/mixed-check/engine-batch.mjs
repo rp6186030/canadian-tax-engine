@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { isDeepStrictEqual } from 'node:util';
-import { calculateReturn } from '../../engine/return.ts';
+import { calculateReturn, previewSocialAssistance } from '../../engine/return.ts';
 import { parseRateFile } from '../../engine/rate-file.ts';
 import { NO_ENTRIES } from '../../engine/input/sections/index.ts';
 import { QUESTIONS } from '../../engine/input/scope.ts';
@@ -18,12 +18,16 @@ async function compareReturns() {
     box28: { cppQpp: false, ei: false, ppip: false },
   };
 
-  function run({ t4Slips = [], questions = {}, ...input }, keepTaxLines) {
-    const answer = calculateReturn({
+  function entries({ t4Slips = [], questions = {}, ...input }) {
+    return {
       ...NO_ENTRIES, taxYear: 2025, maritalStatus: 'single', hasDependants: false,
       residentOfSaskatchewanAllYear: true, questions: { ...defaultQuestions, ...questions },
       t4Slips: t4Slips.map(slip => ({ ...blankT4, ...slip })), ...input,
-    }, rates);
+    };
+  }
+
+  function run(input, keepTaxLines) {
+    const answer = calculateReturn(entries(input), rates);
     if (answer.status === 'estimate') {
       const rows = Object.create(null);
       const counts = new Set();
@@ -178,7 +182,8 @@ async function compareReturns() {
   }
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
-    const { input, expected, counts, variants, joint, expectedBenefits, rentalSaleCheck, cppMonthsOmitted } = JSON.parse(line);
+    const { input, expected, counts, variants, joint, expectedBenefits, rentalSaleCheck, cppMonthsOmitted,
+      checkAssistance } = JSON.parse(line);
     const hasBenefitRequest = input.benefits != null;
     const hasEarlierFeeComparison = Object.keys(variants).some(name => name.startsWith('earlier T4A:'));
     const jointShareComparison = 'joint investments as sole-owner shares';
@@ -335,9 +340,23 @@ async function compareReturns() {
       }
     }
     const jointRows = joint && result.status === 'estimate' ? result.rows : undefined;
+    let assistance;
+    if (checkAssistance) {
+      const { partnerComparison, ...comparisonEntry } = input.socialAssistance;
+      assistance = {
+        first: previewSocialAssistance(entries({ ...input, socialAssistance: comparisonEntry }), rates),
+        second: previewSocialAssistance(entries(input), rates),
+        lines: result.status === 'estimate' ? Object.fromEntries(
+          ['11600', '13500', '14500', '21000', '21400', '21500', '23500', '23600', '25000',
+            '30300', '167'].map(
+            row => [row, result.rows[`T1||${row}`] ?? 0],
+          ),
+        ) : undefined,
+      };
+    }
     process.stdout.write(`${JSON.stringify({
       status: result.status, reasons: result.reasons, shared, minimumTaxRows, differences, onlyEngine, onlyOracle, checks, zeroRows, jointRows,
-      benefitCheck,
+      benefitCheck, assistance,
       childDisabilityCareReminder: result.childDisabilityCareReminder ?? false,
       disabilityIncomeReminder: result.disabilityIncomeReminder ?? false,
       t3CostBaseReminder: result.t3CostBaseReminder ?? false,

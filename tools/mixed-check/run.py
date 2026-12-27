@@ -18,6 +18,7 @@ from time import monotonic
 sys.dont_write_bytecode = True
 
 from benefits import estimate_benefits
+from social_assistance import assistance_cases
 from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries, allocation_cases, benefit_boundaries,
                    business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
@@ -46,7 +47,8 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    t4_amount_boundaries, targeted_variants, variants, vehicle_cca_lease_boundaries,
                    t5013_boundaries, t5013_variants, t5013_worked_cases,
                    zero_capital_loss_variants)
-from oracle import (JOINT_SLIP_CODES, LIMITS, ROOT, T3_AMOUNTS, T5_AMOUNTS, Ledger, Refusal, boxes, calculate,
+from oracle import (JOINT_SLIP_CODES, LIMITS, ROOT, T3_AMOUNTS, T5_AMOUNTS, Ledger, Refusal, assistance_payment_parts,
+                    boxes, calculate,
                     check_fixtures, cpp_disability_period, dividend_box_error, farm_is_building, farm_linked_sales,
                     joint_investment_activity, joint_slip, money, partner_rdsp,
                     printed_minimum_tax, rental_groups, rental_ownership,
@@ -141,6 +143,7 @@ REFUSALS = {
     "T4E stopping boxes": {"T4E_STOPPING_BOXES"},
     "multiple T4Es at 30%": {"T4E_MULTIPLE_REPAYMENTS"},
     "T5007 reporting": {"T5007_BOX11_REVIEW"},
+    "T5007 student supports": {"T5007_STUDENT_SUPPORTS"},
     "T4A stopping boxes": {"T4A_OTHER_BOXES"},
     "T4RSP stopping boxes": {"T4RSP_OTHER_AMOUNTS"},
     "T4RSP conditions": {"T4RSP_CONDITIONS"},
@@ -1372,9 +1375,13 @@ def prepare(case, invariant_stride, **features):
                     (key[0] == "Schedule 3" and key[2] in {"17900", "17905", "17906"}) or
                     (key[0] == "T2091(IND)" and key[2] in {"1", "4", "5", "7", "20", "22", "9955", "9956"}))
     sale_check = (rental_sale_check(inputs) if not refusal and features.get("rental_depreciation", True) else None)
+    check_assistance = kind.startswith("assistance ")
+    if check_assistance:
+        metadata["assistance"] = facts[0]
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
                       "cppMonthsOmitted": not refusal and (ledger.cpp_election_omitted or ledger.cpp_disability_months_omitted),
-                      "joint": kind == "couple", "expectedBenefits": expected_benefits, "rentalSaleCheck": sale_check}
+                      "joint": kind == "couple", "expectedBenefits": expected_benefits, "rentalSaleCheck": sale_check,
+                      "checkAssistance": check_assistance}
 
 
 def build_batch_runner(directory, engine_node="node"):
@@ -1537,6 +1544,79 @@ def match_refusal(oracle, answer, alternatives=()):
             for reason in answer.get("reasons", ()) for expected in reasons
         )
     return False
+
+
+def reconcile_assistance(halves, coverage):
+    first, second = halves
+    facts = first[0]["assistance"], second[0]["assistance"]
+    people = first[0]["input"], second[0]["input"]
+    parts = assistance_payment_parts(people[0])
+    together = tuple(part[1] for part in parts)
+    differences = []
+
+    def reconcile(label, expected, actual):
+        if expected != actual:
+            differences.append((label, expected, actual))
+
+    for (case, answer), fact in zip(halves, facts, strict=True):
+        preview = answer["assistance"]
+        reconcile("preview comparison", fact["comparison"], preview["first"].get("comparison"))
+        if fact["student_stop"]:
+            reconcile("allocation preview stops for T929 row 5", ["T5007_STUDENT_SUPPORTS"],
+                      [reason.get("code") for reason in preview["second"].get("reasons", ())])
+            continue
+        amounts = preview["second"]
+        reconcile("allocation preview status", "allocation", amounts["status"])
+        reconcile("allocation preview own and partner line 14500", list(fact["allocation"]),
+                  [amounts.get("own14500"), amounts.get("partner14500")])
+        reconcile("allocation preview line 23600", fact["net"], amounts.get("own23600"))
+        if lines := preview.get("lines"):
+            reconcile("T1 14500", fact["allocation"][0], lines["14500"])
+            reconcile("T1 25000", fact["allocation"][0] + boxes(case["input"].get("t5007Slips", ()), "box10"),
+                      lines["25000"])
+            reconcile("T1 23600", fact["net"], lines["23600"])
+
+    previews = [answer["assistance"]["second"] for _, answer in halves]
+    total = sum(sum(part) for part in parts)
+    available = [preview for preview in previews if preview["status"] == "allocation"]
+    for preview in available:
+        reconcile("combined reportable payments counted once", total, preview["own14500"] + preview["partner14500"])
+    if len(available) == 2:
+        reconcile("one person's receipts equal the other's partner receipts",
+                  [previews[0]["own14500"], previews[0]["partner14500"]],
+                  [previews[1]["partner14500"], previews[1]["own14500"]])
+        if all(answer["assistance"].get("lines") for _, answer in halves):
+            tax_lines = [answer["assistance"]["lines"] for _, answer in halves]
+            reconcile("both filed lines 14500 count the payments once", total, sum(row["14500"] for row in tax_lines))
+            reconcile("split pension received equals the amount deducted",
+                      sum(row["21000"] for row in tax_lines), sum(row["11600"] for row in tax_lines))
+            coverage["two estimated returns"] += 1
+    coverage["households"] += 1
+    if not differences:
+        coverage["reconciled"] += 1
+    gap = facts[0]["comparison"] - facts[1]["comparison"]
+    if abs(gap) <= 1:
+        coverage[f"comparison difference {gap:+d} cent"] += 1
+    coverage["slips in both names"] += all(together)
+    coverage["slips in one name"] += not all(together)
+    coverage["with pre-marriage payments"] += any(part[0] for part in parts)
+    coverage["with exempt payments"] += any(money(entry, "exempt") for person in people
+                                            for entry in person["socialAssistance"]["own"])
+    coverage["T929 row 5 decides allocation"] += any(fact["student_stop"] for fact in facts)
+    coverage["T929 student control"] += (
+        any(person.get("disabilitySupports") for person in people) and not any(fact["student_stop"] for fact in facts))
+    for label, field in (("jobs", "t4Slips"), ("business", "selfEmployment"), ("child care", "childCare"),
+                         ("pension split", "pensionSplit"), ("support", "supportPayments")):
+        coverage[f"with {label}"] += any(person.get(field) for person in people)
+    for (case, answer), person in zip(halves, people, strict=True):
+        lines = answer["assistance"].get("lines") or {}
+        coverage["with business profit"] += lines.get("13500", 0) > 0
+        coverage["with business loss"] += lines.get("13500", 0) < 0
+        if lines.get("23500"):
+            coverage["with EI repayment" if person.get("t4eSlips") else "with OAS recovery"] += 1
+        if boxes(person.get("t4aSlips") or (), "box131") or person.get("rdspRepayment"):
+            coverage["with RDSP amount"] += 1
+    return differences
 
 
 def couple_differences(giver, receiver):
@@ -1950,12 +2030,13 @@ def couple_cases(args, features, split_rng):
 def compared_batches(workers, args, features, batch_runner):
     """Schedule independent case streams, then report them in their original order."""
     split_rng = Random(args.seed + 1)
-    sources = deque(((0, random_cases(args, features, split_rng)), (1, directed_cases(args))))
+    sources = deque(((0, random_cases(args, features, split_rng)), (1, directed_cases(args)),
+                     (3, assistance_cases(args.seed, args.assistance_couples, features))))
     pending = {}
     finished = set()
-    submitted = [0, 0, 0]
-    emitted = [0, 0, 0]
-    ready = [{}, {}, {}]
+    submitted = [0, 0, 0, 0]
+    emitted = [0, 0, 0, 0]
+    ready = [{}, {}, {}, {}]
     capacity = 2 * args.workers
 
     def submit_next():
@@ -2042,8 +2123,11 @@ def main():
     parser.add_argument("--rental-depreciation", action=argparse.BooleanOptionalAction, default=True,
                         help="include #169 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
+    parser.add_argument("--assistance-couples", type=int, default=480,
+                        help="number of random T5007 couples in addition to the five worked households")
     args = parser.parse_args()
-    if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
+    if (args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0
+            or args.couples < 0 or args.assistance_couples < 0):
         parser.error("Return and couple counts and invariant stride must be non-negative. Workers and batch size must be positive.")
     start = monotonic()
     node_version = subprocess.check_output([args.engine_node, "--version"], cwd=ROOT, text=True).strip()
@@ -2067,6 +2151,9 @@ def main():
     cpp_disability_rounding_stops = []
     pair_checks, pair_differences = Counter(), []
     previous_half = None
+    assistance_checks, assistance_differences = Counter(), []
+    assistance_probes, assistance_baselines = [], {}
+    previous_assistance = None
     compared = 0
     executor = ProcessPoolExecutor if args.worker_mode == "process" else ThreadPoolExecutor
     with TemporaryDirectory(prefix="brighttax-mixed-") as directory, executor(max_workers=args.workers) as workers:
@@ -2163,6 +2250,36 @@ def main():
                 if kind == "couple setup stop":
                     pair_checks["couples redrawn after an oracle stop"] += 1
                     pair_checks[f"setup stop: {case['refusal']}"] += 1
+                if kind == "assistance pair":
+                    side = case["assistance"]["side"]
+                    half = (case, answer)
+                    assistance_baselines[side] = answer["assistance"]
+                    if side == 0:
+                        previous_assistance = half
+                    else:
+                        if previous_assistance[0]["name"] != case["name"]:
+                            raise ValueError("T5007 household halves arrived out of order.")
+                        if differences := reconcile_assistance((previous_assistance, half), assistance_checks):
+                            assistance_differences.append({"household": case["name"], "differences": differences,
+                                "inputs": [previous_assistance[0]["input"], case["input"]]})
+                            print(f"T5007 household {case['name']}: {differences}", flush=True)
+                elif kind.startswith("assistance wrong "):
+                    baseline = assistance_baselines[case["assistance"]["side"]]
+                    observed = answer["assistance"]
+                    assistance_probes.append({
+                        "household": case["name"], "probe": kind, "input": case["input"],
+                        "status": answer["status"], "reasons": answer.get("reasons"),
+                        "correct": baseline, "submitted": observed,
+                    })
+                    assistance_checks[f"{kind}: {answer['status']}"] += 1
+                    if "lines" in baseline and "lines" in observed:
+                        for row in ("14500", "23600", "30300", "167"):
+                            if baseline["lines"][row] != observed["lines"][row]:
+                                assistance_checks[f"{kind}: different T1 {row}"] += 1
+                if kind.startswith("assistance ") and (mismatch or answer["differences"]):
+                    print(f"T5007 {case['name']} side {case['assistance']['side']}: "
+                          f"oracle stop {case['refusal']}, engine {answer['status']} {answer.get('reasons')}, "
+                          f"rows {answer['differences']}", flush=True)
                 if kind == "couple":
                     half = (case, answer.pop("jointRows", None))
                     if split_role == "transferring":
@@ -2303,6 +2420,7 @@ def main():
               "refusal_judgments": dict(refusal_judgments), "invariants": dict(checks),
               "blank_zero_cases": dict(zero_cases), "blank_zero_rows": dict(zero_rows),
               "couple_checks": dict(pair_checks), "couple_discrepancies": pair_differences,
+              "assistance_checks": dict(assistance_checks), "assistance_discrepancies": assistance_differences,
               "invariant_failures": dict(check_failures), "mismatched_rows": dict(mismatched_rows),
               "nonzero_engine_only": dict(engine_only), "nonzero_oracle_only": dict(oracle_only),
               "approved_cpp_disability_rounding_stops": cpp_disability_rounding_stops,
@@ -2310,8 +2428,9 @@ def main():
               "workers": args.workers, "elapsed_seconds": round(monotonic() - start, 2)}
     print(json.dumps(report, indent=2, sort_keys=True))
     if args.report:
-        args.report.write_text(json.dumps({**report, "discrepancies": discrepancy_cases}, indent=2) + "\n")
-    return bool(discrepancy_cases or pair_differences)
+        args.report.write_text(json.dumps({**report, "discrepancies": discrepancy_cases,
+                                          "assistance_probes": assistance_probes}, indent=2) + "\n")
+    return bool(discrepancy_cases or pair_differences or assistance_differences)
 
 
 if __name__ == "__main__":

@@ -52,8 +52,9 @@ return. `--engine-ref` defaults to `origin/main` and verifies that the checkout'
 engine and rates match that revision. The process exits with 0 when the checked
 amounts, types and statuses agree, 1 for a discrepancy and 2 if the hand-worked
 fixture check fails. The JSON report records coverage and includes the invented
-inputs for reproducing discrepancies. Use `--count 0 --couples 0` for the
-directed cases alone.
+inputs for reproducing discrepancies. Use `--count 0 --couples 0
+--assistance-couples 0` to skip the random streams. The hand-worked
+social assistance pairs still run.
 Use `--engine-node /path/to/node` to select another installed Node
 executable for the bundle and its batches. The report records the
 version. An engine ref, seed and worker count can be reused to compare
@@ -80,6 +81,34 @@ two transfer schedules independently calculate the partner's
 remaining federal and Saskatchewan amounts. The oracle uses the designated
 current-year tuition transfer as supplied. Total tuition used does not
 identify how much of it was from the current year.
+
+### T5007 social assistance
+
+Round 46 checks 480 random T5007 households and the five hand-worked
+households alongside the existing 1,200 paired pension elections. The
+random T5007 generator uses its own seed stream. It records each slip,
+exempt part and part paid while living together. It includes comparisons
+at equality and one cent to each side. One threshold check combines
+child care with an agreed pension split. The report records when EI,
+OAS, a business profit or loss, RDSP or support also affects a spouse's
+return. Use `--assistance-couples` to set the number of random
+households separately from the five fixture pairs.
+
+The oracle computes each comparison before placing the payments, omitting
+14500, 21400 and 23500. It then checks both public preview stages, the
+final line 23600 on both sides and the sum of the allocated 14500
+amounts. Exempt amounts are left out, earlier payments stay with the
+named recipient, and ties use the slip names for the shared amounts.
+The applicable deduction on 25000 is checked on each estimated return.
+The T929 comparison uses the project's reading of row 5. If using the
+ordinary deduction on the comparison would change the placement of a
+reportable payment, the relevant return must stop with
+`T5007_STUDENT_SUPPORTS`. [CRA line 14500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-145-social-assistance-payments.html) · [T5007 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5007/t5007-fill-25e.pdf#page=2) · [T1 (25), pages 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf#page=3) · [Form T929](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf)
+
+The JSON report records deliberate swaps of the partner's comparison and
+final income in `assistance_probes`, including the valid baseline,
+submitted inputs and observed changes. These are separate from the
+reconciliation of correctly supplied pairs.
 
 ### Pension splitting and two-return reconciliation
 
