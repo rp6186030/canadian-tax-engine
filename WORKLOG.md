@@ -2689,3 +2689,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the C2 fixes and the fields required in each route.
 - Tested: npm test, build, Chrome suite, seven RC210 cases and a claim round trip, receipt stop and recovery, support edit after reload, two projection tests.
 - Left or unclear: No C2 blockers at this commit. Review the pension join separately.
+
+### 2026-12-26 21:28 CST - #264 - Codex - hand-worked home savings returns
+- Did: Worked a first-time Saskatchewan buyer using FHSA and HBP withdrawals and claiming both home buyers’ amounts. Worked a second return with a full HBP repayment, a partial LLP repayment and ordinary first-60-days RRSP contributions. Committed the expectations at eff8a4eb before engine comparison.
+- Tested: Independently checked Schedules 15 and 7, the T1 and Saskatchewan amounts and both settlements using exact arithmetic. Both fixtures matched the first comparison. All 6,847 npm tests passed.
+- Left or unclear: The engine leaves Schedule 7 code 25900 for the filer. The settlements are a $4,080.74 refund and $341.56 owing. No expected amounts changed.
