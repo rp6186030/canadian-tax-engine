@@ -1,3 +1,5 @@
+import { isBusiness } from './business';
+import { businessPage } from './businessPages';
 import { salePage, updateSales } from './salePages';
 import { isSale, saleList } from './sales';
 import { foreignPage, updateForeign } from './foreignPage';
@@ -188,7 +190,7 @@ function draw(box = '') {
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
     const keepMoreOpen = page === 'tuition' && box.startsWith('tuition.') &&
       app.querySelector<HTMLDetailsElement>('.claim-more')?.open;
-    const body = isSale(page) ? salePage(s,page) : page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
+    const body = isBusiness(page) ? businessPage(s.draft,page) : isSale(page) ? salePage(s,page) : page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
       result: () => resultPage(result!, nameOf(s), s), next: nextSteps,
@@ -460,7 +462,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       current.after(...fields.slice(at+1));
       app.querySelectorAll('form details').forEach((node,i)=>{ if (open[i]) node.setAttribute('open',''); });
     }
-  } else if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
+  } else if (isBusiness(page) && input instanceof HTMLSelectElement || name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||
       name.startsWith('partnerTransfers.use.') || name === 'supportPayments.direction' ||
       ['childCare.hasOther','childCare.sameIncome','childCare.exceptions','questions.childCareStudy',

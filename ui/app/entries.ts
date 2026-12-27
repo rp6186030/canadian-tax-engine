@@ -1,3 +1,4 @@
+import { businessLocal, businessProblem, type BusinessStep } from './business';
 import { landQuestion, landStop, saleLocal, saleProblem, type SaleStep } from './sales';
 import { inlineTopic, careGroups, directions } from './working-family';
 import sk from '../../data/2025/saskatchewan.json';
@@ -91,7 +92,7 @@ export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseC
 type Current = ReturnType<typeof controls>;
 function signature(draft: Draft, page: Page, current: Current): string {
   // These follow-up pages can appear after the slip list was confirmed.
-  if (page === 'pick') return JSON.stringify(draft.selected.filter(id => id !== 'cppElection' && id !== 'scholarships'));
+  if (page === 'pick') return JSON.stringify(draft.selected.filter(id => id !== 'cppElection' && id !== 'scholarships' && id !== 'selfEmployment'));
   return JSON.stringify(current.filter(c => c.page === page)
     .map(c => [c.path, c.prompt, c.statements, c.group, c.nullable, c.whenOff, draft.parts[c.path], draft.counts[c.path],
       c.statements && subject(draft, c.path), c.path.endsWith('includesHome') && draft.values[c.path]]));
@@ -151,6 +152,12 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     }
     if (!form.length && path.startsWith('homeSales.') && path.endsWith('.type') && draft.values[path] &&
         !landQuestion(draft,path.slice(0,-4))) fail(path,landStop);
+    if (businessLocal(path)) {
+      active.add(path);
+      const problem=businessProblem(draft,path);
+      if (problem) fail(path,problem);
+      continue;
+    }
     if (saleLocal(path)) {
       active.add(path);
       const issue=saleProblem(draft,path);
@@ -368,7 +375,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 
 // Read one page while other pages may be incomplete. No calculation or
 // temporary scope answers are needed to find a mistake on a T4.
-export function checkSlips(draft: Draft, id: SlipId | PensionStep | SaleStep | Claim | 'rrsp' = 't4Slips'): Problem[] {
+export function checkSlips(draft: Draft, id: BusinessStep | SlipId | PensionStep | SaleStep | Claim | 'rrsp' = 't4Slips'): Problem[] {
   const { entries, problems } = collect(draft, []);
   const issues = problems.filter(p => (inlineTopic(p.field) === id || id === 'childCare' && p.field.endsWith('.careGroup') || p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();

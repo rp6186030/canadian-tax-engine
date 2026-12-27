@@ -1,3 +1,4 @@
+import { businessDraft, businessSteps, fees, isBusiness, mixedFees, needsBusiness, owner } from './business';
 import { isSale, saleSteps, trades, saleList, landStop, type SaleStep } from './sales';
 import { earlierAmounts, earlierCause, foreign, foreignTick } from './foreignPensions';
 import { isPensionRows, isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, exceptions, latestCopy, noWork, rolloverBoxes, singleCopy, paperReviewed, deathOwner, present, type PensionStep, type PensionList } from './pensions';
@@ -24,7 +25,7 @@ const {otherInterest,dividendsWithoutSlip,...laterClaims} = claims;
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
   t5Slips: 'T5 · Investment income', t3Slips: 'T3 · Trust income', ...savings, ...saleSteps, t4eSlips: 'T4E · Employment insurance', t5007Slips:'T5007 · Statement of Benefits',
-  ...pensionSteps, rrsp: 'RRSP contributions', ...laterClaims, scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
+  ...pensionSteps, ...businessSteps, rrsp: 'RRSP contributions', ...laterClaims, scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
 };
 export type Step = keyof typeof steps;
 // These pages need ordinary scope answers. The final comparison questions
@@ -33,7 +34,7 @@ export const afterChecks=(s:Employee)=>(['netCapitalLosses','childCare'] as cons
 export const hasComparisons=(s:Employee)=>checks(s).at(-1)?.some(group=>group.ids.some(id=>calculatedChecks.some(key=>id===key)));
 export const order = (s: Employee) => {
   const route = (Object.keys(steps) as Step[]).filter(step =>
-    step === 'cppElection' ? election(s.draft) : !supported(step) || s.chosen.includes(step) || (step === 'scholarships' && awards(s.draft)));
+    step==='selfEmployment' ? needsBusiness(s.draft) : step === 'cppElection' ? election(s.draft) : !supported(step) || s.chosen.includes(step) || (step === 'scholarships' && awards(s.draft)));
   for(const id of afterChecks(s)) {
     route.splice(route.indexOf(id),1);
     route.splice(route.indexOf('review'),0,id);
@@ -143,7 +144,7 @@ function readEmployee(raw:unknown):Employee|undefined {
   if (prior.version === 5 && validDraft(prior.draft) && Array.isArray(prior.chosen)) {
     // Previous releases let people mark unavailable topics without a form.
     const added = prior.chosen.filter(id=>supported(id) && !prior.draft.selected.some(key=>key===id));
-    if (added.length && added.every(id=>isSale(id) || isClaim(id) || isPension(id) || id==='t5007Slips') && readable({...prior,chosen:prior.chosen.filter(id=>!added.some(key=>key===id))})) {
+    if (added.length && added.every(id=>isBusiness(id) || isSale(id) || isClaim(id) || isPension(id) || id==='t5007Slips') && readable({...prior,chosen:prior.chosen.filter(id=>!added.some(key=>key===id))})) {
       const upgraded:Employee = {...prior,version:5,list:'',checked:'',place:'pick',part:0};
       upgraded.draft=structuredClone(prior.draft);
       for (const id of added) choose(upgraded,id,true);
@@ -193,7 +194,7 @@ function readEmployee(raw:unknown):Employee|undefined {
   return next;
 }
 
-const claimTicks = ['supportPayments.meetsConditions','childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb','benefits.ccb',
+const claimTicks = ['selfEmployment.meetsConditions','businessVehicle.meetsConditions','supportPayments.meetsConditions','childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb','benefits.ccb',
   'benefits.cgebPartner','partner.meetsConditions','eligibleDependantConditions'];
 const shared = ['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'];
 
@@ -345,7 +346,7 @@ export function withBlanks(s: Employee, values: Draft['values'] = { ...s.draft.v
   if (s.deduction === 'maximum') values['rrsp.amountToDeduct'] = '';
   const draft = { ...s.draft, values, counts: { ...s.draft.counts } };
   projectClaims(draft);
-  return pensionDraft(draft);
+  return pensionDraft(businessDraft(draft));
 }
 
 export function followUps(s: Employee, step: Step) {
@@ -397,6 +398,12 @@ export function issues(s: Employee, step: Step): Problem[] {
     if (!s.deduction) add('deduction', 'Choose the maximum or enter how much you want to deduct.');
     else if (s.deduction === 'amount' && !v['rrsp.amountToDeduct'])
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
+  } else if (isBusiness(step)) {
+    const d=withBlanks(s);
+    if (fees(d,'020').length && fees(d,'048').length) add(owner+'kind',mixedFees);
+    if (fees(d,'020').length && v[owner+'kind']!=='commission') add(owner+'kind','T4A box 020 needs commission income.');
+    if (fees(d,'048').length && v[owner+'kind']==='commission') add(owner+'kind','T4A box 048 needs business or professional income, or work done as a side activity of your farm.');
+    errors.push(...checkSlips(d,step));
   } else if (isSale(step)) {
     if (!s.draft.counts[saleList(step)]) add(saleList(step),'Enter at least one sale.');
     if (followUps(s,step).length && v.jointInvestmentConditions!=='true')
@@ -655,10 +662,7 @@ function pensionIssues(d: Draft, id: PensionStep): Problem[] {
       if (coupled(d) && v[at+'spousal'] === 'true' &&
           (id === 't4rspSlips' && present(v[at+'box22']) || id === 't4rifSlips' && present(v[at+'box24'])))
         add(at+'spousal','BrightTax cannot estimate this withdrawal from a spousal plan with a current spouse or common-law partner. Check Form T2205 if your current partner contributed to your plans in 2023, 2024 or 2025.');
-      if (id === 't4aSlips') {
-        if (present(v[at + 'box020'])) add(at + 'box020', 'T4A box 020 needs the commission income page. BrightTax cannot give an estimate with this amount yet.');
-        if (present(v[at + 'box048'])) add(at + 'box048', 'T4A box 048 needs the business or farming pages. BrightTax cannot give an estimate with this amount yet.');
-      }
+      if (id==='t4aSlips' && present(v[at+'box048']) && fees(d,'020').length) add(at+'box048',mixedFees);
       if (!paperReviewed(d,id,at)) add(at + 'reviewed','Check this slip and confirm you copied every entry.');
     }
     if (!isPensionList(id) && v[id + '.single'] !== singleCopy(id))

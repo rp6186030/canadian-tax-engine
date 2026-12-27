@@ -1,3 +1,4 @@
+import { needsBusiness } from './business';
 import { exceptions, present, rolloverBoxes } from './pensions';
 import { advancesOnly, inlineTopic } from './working-family';
 import { childChoice, coupled, claimant } from './family';
@@ -88,7 +89,8 @@ function triggers(draft: Draft, chosen: readonly string[]) {
   const has = (...keys: string[]) => keys.some(key => active.has(key));
   const marked = (...boxes: string[]) => Object.entries(v).some(([path, value]) =>
     path.startsWith('t4Slips.') && boxes.includes(path.split('.').pop()!) && value !== '');
-  if (hasWork(chosen)) active.add('work');
+  if (needsBusiness(draft)) active.add('selfEmployment');
+  if (hasWork(chosen) || needsBusiness(draft)) active.add('work');
   else active.delete('cppElection');
   if (has('t5Slips', 't3Slips', 't5013Slips', 'dividendsWithoutSlip', 'otherInterest',
     'foreignIncome', 'investmentExpenses', 'capitalGains', 'extraSavings')) active.add('investments');
@@ -135,6 +137,7 @@ function triggers(draft: Draft, chosen: readonly string[]) {
     if (Object.entries(v).some(([key, val]) =>
       key.endsWith('.box28.cppQpp') && val === 'true')) active.add('cppElection');
   }
+  if (active.has('selfEmployment')) active.add('cppElection');
   const birth = Number(v.birthYear);
   if (has('work') && ((birth >= turningSeventy && birth <= seniorBirthYear) || has('t4aP'))) active.add('cppElection');
   if (has('employmentExpenses', 'otherDues', 't5013Slips', 'extraPay') ||

@@ -160,7 +160,8 @@ export async function pensionReview(open,controls) {
     await select(at + 'box018Plan','yes');
     assert.ok(!await review.isChecked());
     await type(at + 'box048','0.01');
-    await refused(at + 'box048',/business or farming/);
+    await type(at + 'box020','0.01');
+    await refused(at + 'box048',/cannot combine commissions/);
     await fit();
     await go('add');
     assert.ok(!await latest.isChecked());
@@ -208,7 +209,7 @@ export async function pensionReview(open,controls) {
     await go('confirm-removal');
     assert.equal(await page.locator('h1').innerText(),'Your slips');
     assert.ok(!await field('topic-t4aSlips').isChecked());
-    console.log('Pension copy checks, amended, unsure, box 018, unsupported fees, reload and removal passed');
+    console.log('Pension copy checks, amended, unsure, box 018, mixed fees and commissions, reload and removal passed');
   } finally { await page.close(); }
 }
 

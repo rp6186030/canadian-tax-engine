@@ -84,13 +84,14 @@ function slip(d: Draft, id: Paper, at: string, index: number) {
   const control = check.querySelector('input')!;
   const hint = el('small', { id: at + 'hint', role: 'status' });
   control.setAttribute('aria-describedby', hint.id);
-  const moreGroup = details('More · boxes ' + numbers(more),
+  const moreGroup = details('More · boxes ' + numbers(id==='t4aSlips' ? {...business,...more} : more),
     id === 't4aP' && p('Copy the whole number from box 21 on your 2025 T4A(P), from 1 to 12. Leave an empty box 21 blank. It does not mean zero. If box 16 has an amount and box 21 is empty, check your slip or ask Service Canada for the count if BrightTax needs it. Do not guess from the date in box 13.'),
-    id === 't4aSlips' ? boxes({ ...more, box042:'RESP assistance', box105:'Scholarships and other awards',
+    id === 't4aSlips' ? boxes({ ...business, ...more, box042:'RESP assistance', box105:'Scholarships and other awards',
       box124:'Board and lodging', box130:'Apprenticeship grants' }) : boxes(more),
+    id === 't4aSlips' && p('Boxes 020 and 048 open the business page. Include the income once on line 8000.'),
     id === 't4aSlips' && details('Full names of the T4A codes', ...Object.entries(more).map(([key,text]) => p(key.slice(3) + ' · ' + text))));
-  const stopGroup = details(id === 't4aOas' ? 'Check for earlier years and missing amounts' : 'Boxes BrightTax can’t use yet · ' + (id === 't4aSlips' ? '020, 048 and other codes' : stops.match(/\b\d+\b(?: in brackets)?/g)!.join(', ')),
-    id === 't4rspSlips' || id === 't4rifSlips' ? details('What these boxes mean',p(stops)) : p(stops), id === 't4aSlips' && boxes(business),
+  const stopGroup = details(id === 't4aOas' ? 'Check for earlier years and missing amounts' : 'Boxes BrightTax can’t use yet · ' + (id === 't4aSlips' ? 'Other codes' : stops.match(/\b\d+\b(?: in brackets)?/g)!.join(', ')),
+    id === 't4rspSlips' || id === 't4rifSlips' ? details('What these boxes mean',p(stops)) : p(id==='t4aSlips' ? 'Check each code on page 2 of your slip against the question below.' : stops),
     id === 't4aSlips' && details('Look up other codes on the T4A', ...otherCodes.map(text => p(text))),
     id === 't4aP' && boxes(death));
   const groups = [moreGroup,stopGroup];

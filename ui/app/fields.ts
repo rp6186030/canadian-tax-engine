@@ -1,3 +1,4 @@
+import { businessLocal } from './business';
 import { saleLocal } from './sales';
 import { familyDecision } from './family';
 import { confirmations, decisions } from './claims';
@@ -481,7 +482,7 @@ export const fields: Group = {
 };
 
 export function fieldAt(path: string): Field | undefined {
-  if (saleLocal(path)) return 'string';
+  if (businessLocal(path) || saleLocal(path)) return 'string';
   if (/^(?:t4aOas|t4aP|t4(?:a|rif|rsp)Slips)\.(?:marked|latest|single|(?:\d+\.)?reviewed)$/.test(path) ||
       path === 'scholarships.program') return 'string';
   if (path === 'supportPayments.direction' || /^dependentChildren\.\d+\.careGroup$/.test(path)) return 'string';

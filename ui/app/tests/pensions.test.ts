@@ -247,8 +247,6 @@ test.each([
   ['pensions/02','t4aOas.box18','-0.01',/negative taxable/],
   ['pensions/02','t4aP.box18','1',/estate/],
   ['pensions/02','t4aSlips.0.hasOtherBoxes','true',/another amount/],
-  ['pensions/01','t4aSlips.0.box020','1',/commission/],
-  ['pensions/01','t4aSlips.0.box048','1',/business/],
   ['pensions/03','t4rifSlips.0.box22','0.01',/guide/],
   ['rrsp-income/01','t4rspSlips.0.hasOtherAmounts','true',/other boxes/],
   ['rrsp-income/01','t4rspSlips.0.meetsConditions','false',/withdrawal/],
@@ -258,6 +256,18 @@ test.each([
   const id = path.split('.')[0]!;
   if (!isPaper(id)) throw Error(id);
   expect(issues(s,id).find(p => p.field === path)?.message).toMatch(why);
+  expect(employeeResult(s)).toBeUndefined();
+});
+
+test.each(['020','048'])('T4A %s opens one business page and checks for both kinds of income',box=>{
+  const s=byName('pensions/01');
+  const at='t4aSlips.0.box';
+  s.draft.values[at+box]='1';
+  expect(order(s)).toContain('selfEmployment');
+  expect(checks(s).flat().flatMap(g=>g.ids)).toContain('selfEmployment');
+  expect(issues(s,'t4aSlips')).toEqual([]);
+  s.draft.values[at+(box==='020'?'048':'020')]='2';
+  expect(issues(s,'t4aSlips')[0]?.message).toContain('cannot combine commissions');
   expect(employeeResult(s)).toBeUndefined();
 });
 
