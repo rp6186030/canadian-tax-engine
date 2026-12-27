@@ -6,8 +6,8 @@ import { claims, claimFields, isClaim, projectClaims } from './claims';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { RESIDENCY_REASON } from '../../engine/input/scope';
-import { newDraft, validDraft, type Draft } from './answers';
-import { checkSlips, controls, unfinished } from './entries';
+import { subject, newDraft, validDraft, type Draft } from './answers';
+import { dollars, checkSlips, controls, unfinished } from './entries';
 import { supported } from './forms';
 import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
 export { slipSignature } from './forms';
@@ -147,21 +147,26 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', rem
   const nick = id === 'benefits' ? 'july' : 'child';
   const count = d.counts[list] ?? 0;
   if (remove === undefined && count >= 9999) return;
-  invalidateAnswers(s,list+'.count');
+  const previous = beforeEdit(s);
   if (remove !== undefined) {
     if (remove < 0 || remove >= count || count === 1 && id === 'dependentChildren') return;
-    for (let i = remove; i < count; i++) {
-      const at = list+'.'+i+'.';
-      const next = list+'.'+(i+1)+'.';
-      for (const key of Object.keys(d.values)) if (key.startsWith(at)) delete d.values[key];
-      for (const [key,value] of Object.entries(d.values))
-        if (key.startsWith(next)) d.values[at+key.slice(next.length)] = value;
-      d.displayNames[nick+i] = d.displayNames[nick+(i+1)] ?? '';
+    for (const record of [d.values,d.ticks,d.subjects]) {
+      const move: typeof record = {};
+      for (const key of Object.keys(record)) if (key.startsWith(list+'.')) {
+        const [index,box] = key.slice(list.length+1).split('.');
+        if (Number(index) < remove) continue;
+        if (Number(index) > remove) move[list+'.'+(Number(index)-1)+'.'+box] = record[key]!;
+        delete record[key];
+      }
+      Object.assign(record,move);
     }
+    for (let i=remove; i<count-1; i++) d.displayNames[nick+i] = d.displayNames[nick+(i+1)] ?? '';
+    for (const key of Object.keys(d.subjects)) if (key.startsWith(list+'.')) d.subjects[key] = subject(d,key);
     delete d.displayNames[nick+(count-1)];
-    if (count === 1) delete d.values['benefits.hasChildren'];
+    if (count === 1) invalidateAnswers(s,'benefits.hasChildren',true);
   }
   d.counts[list] = count + (remove === undefined ? 1 : -1);
+  invalidateAnswers(s,list+'.count',false,previous);
   delete d.finished[id];
 }
 
@@ -249,7 +254,7 @@ export function issues(s: Employee, step: Step): Problem[] {
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
   } else if (isClaim(step)) {
     if (step === 'partnerTransfers' && v['partnerTransfers.claim'] === 'true' && s.children === 'true' &&
-        v['dependentChildren.claimant'] === 'partner' && /^0+([.]00?)?$/.test(v['partnerTransfers.saskatchewan.dependentChildren'] ?? ''))
+        v['dependentChildren.claimant'] === 'partner' && dollars(v['partnerTransfers.saskatchewan.dependentChildren'] ?? '') === '0.00')
       add('partnerTransfers.saskatchewan.dependentChildren','You said your partner claims the children. Copy their full line 58210 or check Dependent children.');
     if (step === 'partner' && v['partner.caregiver'] === 'true' && v['partner.claimPartnerAmount'] !== 'true')
       add('partner.caregiver','Choose the partner amount too so Schedule 5 can work out the caregiver amount.');

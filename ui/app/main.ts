@@ -373,7 +373,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
     if (cleared.has(key)) input.checked = false;
   }
-  if ((page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear'))) {
+  if ((page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
     // Keep the live input so month and claim names can be typed with the keyboard.
     const current = input.closest('.field')!;
     const fields = claimPage(s,page);

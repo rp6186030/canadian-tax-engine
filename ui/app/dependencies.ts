@@ -13,11 +13,11 @@ import type { Employee } from './employee';
 // including its count and selection. # denotes the same row on both sides.
 const nothing: string[] = [];
 const eligibility = ['birthYear','birthMonth','maritalStatus','statusChangedIn2025','province',
-  'residentOfSaskatchewanAllYear','children','hasDependants','partner.nickname','benefits.selected','benefits.skip'];
+  'residentOfSaskatchewanAllYear','children','hasDependants','benefits.selected','benefits.skip'];
 const relationship = ['maritalStatus','statusChangedIn2025','partner.selected'];
 const july = [...eligibility,'benefits.hasChildren','benefits.stable'];
 const julyChild = [...july,'benefits.children.#.include','benefits.children.#.birthYear','benefits.children.#.birthMonth',
-  'benefits.children.#.sharedCustody','benefits.children.#.nickname','benefits.children.count'];
+  'benefits.children.#.sharedCustody','benefits.children.#.nickname'];
 const training = ['birthYear','province','residentOfSaskatchewanAllYear'];
 const income = ['t3Slips.*','t5Slips.*'];
 const foreign = ['t3Slips.selected','t5Slips.selected','t3Slips.count','t5Slips.count','t3Slips.*.box25','t3Slips.*.box34',
@@ -61,9 +61,9 @@ export const dependencies: Record<string, readonly string[]> = {
   'dependentChildren.#.disabilityClaim':['dependentChildren.selected'],
   'dependentChildren.claimant':[...relationship,'dependentChildren.selected','dependentChildren.count'],
   eligibleDependantConditions:[...relationship,'dependentChildren.*'],
-  'partnerTransfers.claim':[...relationship,'partnerTransfers.selected','dependentChildren.claimant'],
+  'partnerTransfers.claim':[...relationship,'partnerTransfers.selected','dependentChildren.claimant','dependentChildren.count','dependentChildren.selected'],
   'partnerTransfers.taxableIncome':nothing,
-  'partnerTransfers.confirm':[...relationship,'partnerTransfers.*','dependentChildren.*','partner.netIncome'],
+  'partnerTransfers.confirm':[...relationship,'partnerTransfers.*','dependentChildren.claimant','dependentChildren.selected','dependentChildren.count','partner.netIncome'],
   'benefits.ccb':july,'benefits.cgebPartner':[...july,'benefits.cgeb','partner.netIncome'],
   'benefits.partnerSplitIncome':[...july,'benefits.ccb','benefits.cgeb','partner.netIncome'],
   'benefits.children.#.nickname':nothing,'benefits.children.#.birthYear':nothing,'benefits.children.#.birthMonth':nothing,

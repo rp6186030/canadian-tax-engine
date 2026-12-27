@@ -87,7 +87,7 @@ export function subject(draft: Draft, path: string): string {
     draft.values.maritalStatus,draft.values['partner.netIncome'],draft.values['partner.caregiver']]);
   if (path === 'medicalExpenses.meetsConditions') return JSON.stringify([path, draft.values['medicalExpenses.expenses'], premiums(draft,true)]);
   if (path.startsWith('benefits.') && !path.includes('.children.'))
-    return JSON.stringify([path, draft.values.birthYear, draft.values.birthMonth, draft.values.maritalStatus, draft.displayNames.partner]);
+    return JSON.stringify([path, draft.values.birthYear, draft.values.birthMonth, draft.values.maritalStatus]);
   if (path === 'eligibleDependantConditions') {
     const claim = Object.keys(draft.values).find(k => /^dependentChildren\.\d+\.claim$/.test(k) &&
       draft.values[k] === 'eligibleDependant');
@@ -102,7 +102,7 @@ export function subject(draft: Draft, path: string): string {
   const row = path.match(/^(.*)\.(\d+)\.[^.]+$/);
   if (row) {
     const prefix = row[1] + '.' + row[2] + '.';
-    return JSON.stringify([path, draft.counts[row[1]!], draft.displayNames['july'+row[2]],draft.values[prefix+'sharedCustody'], ...['birthYear','birthMonth','yearAcquired','landSale'].map(k => draft.values[prefix + k])]);
+    return JSON.stringify([path, row[1] === 'benefits.children' ? null : draft.counts[row[1]!], draft.displayNames['july'+row[2]],draft.values[prefix+'sharedCustody'], ...['birthYear','birthMonth','yearAcquired','landSale'].map(k => draft.values[prefix + k])]);
   }
   return path;
 }
