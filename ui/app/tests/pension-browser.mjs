@@ -58,6 +58,11 @@ export async function enterPensions(page,input,{ field,radio,go,next,type,fit,se
       assert.ok(await page.locator(section + ' > .grid input').count() <= 4);
       for (const group of await page.locator(section + ' > details.boxes > summary').all()) await activate(group);
       await page.locator('[name="' + at + 'reviewed"]:enabled').waitFor();
+      if (id === 't4aP' && slip.box21 != null) {
+        assert.equal(await field(at + 'box21').getAttribute('inputmode'),'numeric');
+        assert.match(await page.locator('label[for="t4aP.box21"]').innerText(),/Number of months – disability/);
+        assert.equal(await field(at + 'box21').inputValue(),'');
+      }
       for (const [key,value] of Object.entries(slip))
         if (/^box\d+$/.test(key) && value != null) await type(at + key,value);
       if (slip.box018Plan) await select(at + 'box018Plan',slip.box018Plan);

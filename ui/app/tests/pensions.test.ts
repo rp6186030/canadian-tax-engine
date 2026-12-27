@@ -13,7 +13,7 @@ import { listSignature } from '../scope';
 import { isSlip, signature } from '../slips';
 import { files, fixture, reference } from './fixtures';
 
-const returns = files.filter(name => /^foreign-pension\/0[1246]|^foreign-pension-tax\/0([1234]|5b)|^(pensions|seniors)\/|^pension-stops\/0([124]|5-rrif-box-22-at-64)|^app-pensions\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(name));
+const returns = files.filter(name => /^foreign-pension\/0[1246]|^foreign-pension-tax\/0([1234]|5b)|^(pensions|seniors)\/|^pension-stops\/0([124]|5-rrif-box-22-at-64)|^app-pensions\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]|^cpp-disability-pay\/0[23]/.test(name));
 
 // Enter values through the actual page definitions. No fixture controls or prefilled Last checks.
 function typed(file: string) {
@@ -156,6 +156,32 @@ test('a blank election, missing award choice and a missing spousal answer cannot
 });
 
 const byName = (match: string) => typed(returns.find(f => f.startsWith(match))!);
+
+test('T4A(P) disability months accept a blank or the printed whole number and use the engine’s stops', () => {
+  const s = byName('cpp-disability-pay/03');
+  const v = s.draft.values, box = 't4aP.box21';
+  v['questions.cppDisabilityPension'] = 'true';
+  expect(employeeResult(s)?.status).toBe('estimate');
+  for (const bad of ['0','13','-1','1.5']) {
+    v[box] = bad;
+    expect(issues(s,'t4aP')[0]).toMatchObject({ field: box });
+    expect(employeeResult(s)).toBeUndefined();
+  }
+  v[box] = '';
+  const raw = toEntries(calculationDraft(s)!);
+  expect(raw.kind === 'ready' && raw.entries.t4aP).toMatchObject({ box21: null });
+  expect(employeeResult(s)).toMatchObject({status:'unsupported',reasons:[
+    { code:'CPP_QPP_DISABILITY', message:expect.stringContaining('Check box 21 of your T4A(P) slip') },
+  ]});
+  v['t4Slips.0.box26'] = '0.00';
+  expect(employeeResult(s)?.status).toBe('estimate');
+  v[box] = '1';
+  expect(employeeResult(s)?.status).toBe('estimate');
+  v['t4aP.box16'] = '';
+  expect(issues(s,'t4aP')).toContainEqual({
+    field:box,message:'Only enter disability months with a disability benefit in T4A(P) box 16.',
+  });
+});
 
 test('a previously blocked saved list gains empty slips and must be checked again', () => {
   const s = fresh();

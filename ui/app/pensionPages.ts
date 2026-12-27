@@ -7,7 +7,7 @@ import { QUESTIONS } from '../../engine/input/scope';
 import type { Draft } from './answers';
 import { btn, details, div, el, field, h1, h2, p, fullQuestion, months, row, tick } from './elements';
 import { awards, awardAmounts, boxNames, business, changeMonth, copied, death, deathOwner, election, exceptions, isPensionList, latestCopy,
-  marked, otherCodes, papers, paperSignature, pensionSteps, prefixes, program, rowPrompts, singleCopy, statuses, typeName, type Paper, type PensionStep } from './pensions';
+  marked, otherCodes, papers, paperReviewed, paperSignature, pensionSteps, prefixes, program, rowPrompts, singleCopy, statuses, typeName, type Paper, type PensionStep } from './pensions';
 
 function ask(d: Draft, path: string, label: string, choices?: string[]) {
   if (path.endsWith('.hasOtherBoxes')) {
@@ -77,13 +77,15 @@ function follow(d: Draft, id: Paper, at: string) {
 function slip(d: Draft, id: Paper, at: string, index: number) {
   const {common,more,stops,help} = papers[id];
   const boxes = (names: Record<string,string>) => div('grid', ...Object.entries(names).map(([key,text]) =>
-    field(at + key, 'Box ' + key.slice(3) + ' · ' + text, d.values[at + key])));
-  const reviewed = d.values[at + 'reviewed'] === paperSignature(id);
+    field(at + key, 'Box ' + key.slice(3) + ' · ' + text, d.values[at + key],
+      id === 't4aP' && key === 'box21' ? 'numeric' : 'decimal')));
+  const reviewed = paperReviewed(d,id,at);
   const check = tick(at + 'reviewed', copied, reviewed);
   const control = check.querySelector('input')!;
   const hint = el('small', { id: at + 'hint', role: 'status' });
   control.setAttribute('aria-describedby', hint.id);
   const moreGroup = details('More · boxes ' + numbers(more),
+    id === 't4aP' && p('Copy the whole number from box 21 on your 2025 T4A(P), from 1 to 12. Leave an empty box 21 blank. It does not mean zero. If box 16 has an amount and box 21 is empty, check your slip or ask Service Canada for the count if BrightTax needs it. Do not guess from the date in box 13.'),
     id === 't4aSlips' ? boxes({ ...more, box042:'RESP assistance', box105:'Scholarships and other awards',
       box124:'Board and lodging', box130:'Apprenticeship grants' }) : boxes(more),
     id === 't4aSlips' && details('Full names of the T4A codes', ...Object.entries(more).map(([key,text]) => p(key.slice(3) + ' · ' + text))));
@@ -114,7 +116,7 @@ export function pensionPage(d: Draft, id: CanadianStep) {
   if (id === 'scholarships') return [title, ...awardPage(d)];
   const v = d.values;
   return [title, p('Have your 2025 ' + typeName(id) + ' slip handy.', 'lead'),
-    p('Leave empty boxes blank. Enter a printed zero as 0.00.'),
+    p('Leave empty boxes blank. Enter a printed dollar zero as 0.00.'),
     ...prefixes(d,id).map((at,i) => slip(d,id,at,i)),
     isPensionList(id) && btn('+ Add slip','add','outline'),
     choice(d,id + '.marked',marked),

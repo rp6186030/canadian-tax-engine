@@ -1,5 +1,97 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #285 zero CPP with unknown disability months
+
+Round 45 checks engine `4e99c9c3e821da6c5d25799e7fdaafc5ddf7474b`.
+Schedule 8 Part 2(g) fixes the count at zero for a person who was 70
+or older all year. With neither wages nor pensionable pay, a business
+loss or a small enough profit gives zero CPP on Part 4 rows 10–14 at
+every count. CPP and CPP2 deducted from a zero-pay T4 still enter the
+overpayment calculation. The Part 2 note about prorating the basic
+exemption applies when CPP retirement benefits start during the
+year, including a conversion from CPP disability before December
+when turning 65. The directed checks cover this and the two reasons
+for stopping when both benefits appear. [2025 Schedule 8, pages 3 and 6–11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3)
+
+The approved exception records a known over-cautious engine stop
+for net self-employment earnings from $3,500.01 to $3,500.05 and no
+pensionable pay. For example, the $3,500.05 case with both CPP
+benefits, four excluded months and a deductions-only T4 comes to
+$0.00 on 42100 and $1.52 on 44800. Schedule 8 Part 4 gives zero CPP
+for every possible month count. Part 3 has zero pensionable earnings
+and treats the $1.23 CPP and $0.29 CPP2 as excess contributions. The
+oracle expects a $1.52 refund. The engine gives no estimate and
+reports `CPP_DISABILITY_RETIREMENT`. The same input with box 21 blank
+stops with `CPP_QPP_DISABILITY`. Both reasons are counted separately.
+A returned estimate is compared to the cent as usual.
+
+Each seed checked all 660 hand-worked fixtures (83,804 values),
+12,000 random returns and 1,200 reconciled couples. Both had zero
+unapproved amount, status, benefit, invariant or couple differences.
+
+| Seed | Seconds | Cases outside the fixture pass | Random CPP disability | Shared tax rows | Shared benefit rows | Approved blank-box stops | Approved stops with both benefits and box 21 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777661 | 42.79 | 21,472 | 1,110 | 6,279,869 | 389,456 | 12 | 2 |
+| 777662 | 41.37 | 21,471 | 1,114 | 6,265,502 | 384,221 | 12 | 2 |
+
+## December 26, 2026 · #285 CPP disability pension with work
+
+Round 44 checks candidate `e9a2d0100bbbc4c51b34dacf6cb65cdd84ee83d8`
+joined to main `2637f8d7acd30dcd4b092f7ef9db0da866493d50`. The oracle
+uses the printed 2025 Schedule 8 and the CRA's T4A(P) slip description,
+checked December 26, 2026. [#285 approved rules](https://github.com/rp6186030/canadian-tax-engine/issues/285#issuecomment-8110455368) · [Schedule 8 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf#page=3) · [CRA T4A(P) box 21](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html)
+
+- Part 2 uses 12 minus the excluded months and the table for B through E.
+  Parts 4 and 5 prorate net business earnings, including farm and
+  partnership income. Part 3 uses the earnings already on the T4. A
+  blank box 26 falls back to box 14. With all 12 months excluded, the
+  project uses the zero limits and all actual box 16 and 16A deductions
+  are excess on Part 3 line 29 and T1 line 44800. Directed checks also
+  cover age, conversion to a retirement pension, election and unknown
+  months.
+- The pension is on T1 line 11400 once, with box 16 shown separately on
+  11410. The directed cases check its use on T778, the net-income and
+  working-income distinction on Schedule 6 and the medical supplement,
+  the T929 earnings and school limits, and separate benefit calculations
+  using T1 line 23600. [2025 T778](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [2025 Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [T929](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t929.html) · [2025 Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- The coordinated exception keeps a conservative `CPP_QPP_DISABILITY`
+  stop visible when box 21 is blank, the filer has a disability
+  benefit and employment and business entries, profit exceeds $3,500.00,
+  and the independently rounded Schedule 8 T1 amounts are identical for
+  every month count. The cent sweep gives $3,500.01 through $3,500.05
+  for the two T4 profiles. At $3,500.06 a possible count gives
+  $0.01 of business CPP, so that stop is required. At and below
+  $3,500.00 both T4 profiles yield estimates without the count.
+- At $3,500.01 profit and a $5,000.05 pension, the first test profile
+  has a $17,000.00 T4 with a printed zero in box 26 and no CPP
+  withholding. The oracle gives $0.00 on 42100 and 44800 and a
+  $1,706.76 balance. The second has zero wages and $0.01 each withheld
+  for CPP and CPP2. The oracle gives $0.00 on 42100 and $0.02 on
+  44800 and refunds $0.02. The engine gives no amount in either
+  case with box 21 blank. The approved exception leaves the engine
+  unchanged and the reports keep each stop and the oracle amounts.
+
+Each seed checks 12,000 random returns, 6,611 directed and other
+non-couple cases, 1,200 reconciled couples, the setup stops for those
+couples and 655 hand-worked fixtures (83,015 fixture values). Both seeds
+recorded all 12 contributory-month counts from 0 to 11. Neither seed
+found an estimate where the blank disability month count could change
+the result. There were zero unapproved amount, status, benefit,
+invariant or couple differences. All three type checks and 6,854 npm
+tests passed. The two seeds used seven workers each on the shared
+machine. The Vite build lock required staggered starts.
+
+| Seed | Node | Seconds | Compared cases outside the fixture pass | Random CPP disability | Shared tax rows | Benefit rows | Approved rounding stops |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777651 | 26.10.0 | 176.82 | 21,354 | 1,064 | 6,365,030 | 410,106 | 10 |
+| 777652 | 22.22.2 | 224.84 | 21,357 | 1,000 | 6,344,362 | 406,077 | 10 |
+
+The 20 observations represent the same 10 directed returns in both
+seeds, one per cent from $3,500.01 to $3,500.05 in each T4 profile.
+Each engine stop is recorded separately in
+`approved_cpp_disability_rounding_stops` in the JSON report. It remains
+distinct from estimates and from unapproved status discrepancies.
+
 ## December 26, 2026 · #281 Pension slip stops
 
 Round 43 checks candidate `1c0f28a9a54406448ddb4e8e0dcdac963ecafc5a`
