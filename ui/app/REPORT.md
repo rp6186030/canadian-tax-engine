@@ -3,6 +3,34 @@
 Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
 The copy works offline. The partner’s figures come from their own return.
 
+## Family and pension pages together · December 26, 2026
+
+- In `dependencies.ts`, `employee.ts` and `main.ts`, save the original and
+  typed values on each keystroke. Settle on leaving, continuing or loading.
+  Keep evidence during an open edit. On a real change, recompute the
+  affected family figures and use `answerChanged` for both family and treaty
+  evidence. Keep child numbers even as rows move. Treat nicknames as labels.
+  `storage.ts` keeps a per-tab backup until the write finishes. A competing
+  tab’s newer save takes precedence.
+- In `entries.ts`, `elements.ts` and `fields.ts`, keep the foreign questions
+  with their pension, family comparisons with their claims, and both sets
+  of choices and month names. In `scope.ts`, `scope-dependencies.ts` and
+  `pages.ts`, keep family topics and calculated checks alongside the CPP,
+  survivor, RDSP and spousal-plan checks. Show couples the T1032 warning.
+  Selecting pension splitting stops the estimate. A pension credit
+  transfer is separate. See [the pension checklist](pension-review.md).
+- Keep both sets of browser and dependency tests, including the family
+  keyboard and child corrections, all pension routes and saved claims and
+  family copies from c20fd48b. Family 06 and 07 need C2.
+- Chrome entered the three retired couples using the visible controls.
+  The results were $7,083.57 owing, a $1,548.05 refund and $19,916.67 owing.
+  The handwritten returns checked 120, 147 and 114 displayed lines.
+  A separate call in Node checked all 138, 156 and 131 lines including
+  those omitted on paper. The third filer entered the British withholding
+  and confirmed exemption in the paying country. The page explained
+  the refund, skipped the credit amount, and showed the engine’s refund
+  reminder without a T2209 or T2036.
+
 ## App 3 batch C1 · December 26, 2026
 
 ### Child identity after a removal

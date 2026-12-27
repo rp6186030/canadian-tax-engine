@@ -1,4 +1,5 @@
 // Run after npm run app:build. Drive the installed Chrome through the visible controls.
+import { runnerImport } from 'vite';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -8,6 +9,8 @@ import { join } from 'node:path';
 import { enterPensions, reviewForeign, pensionReview, pensionCases, pensionTopics } from './pension-browser.mjs';
 import { launch } from './chrome.mjs';
 
+// Run the engine separately in Node to check even the rows omitted on paper.
+const { module: { directRows } } = await runnerImport('./ui/app/tests/direct-rows.ts',{configFile:false});
 const url = new URL('../dist/BrightTax.html', import.meta.url).href;
 const errors = [];
 const temporary = () => mkdtempSync(join(tmpdir(), 'brighttax-'));
@@ -521,6 +524,11 @@ async function run(file, width, stop = false, correction = '') {
     const expected = [...lines,...benefitLines].filter(l => !l.ratio).map(l => [l.form, l.part ?? '', l.line, String(l.amount ?? l.count)]);
     const keyed = rows => new Map(rows.map(([form, part, line, value]) => [JSON.stringify([form, part, line]), value]));
     const onPage = keyed(actual), onPaper = keyed(expected);
+    if (file.startsWith('app-pension-couples/')) assert.deepEqual(onPage,keyed(directRows(file)));
+    if (file.startsWith('app-pension-couples/03')) {
+      assert.match(await page.locator('main').innerText(),/Ask the foreign tax authority about any tax it should return/);
+      assert.ok(!actual.some(([form]) => form === 'T2209' || form === 'T2036'));
+    }
     assert.equal(onPage.size, actual.length);
     let shared = 0;
     for (const key of new Set([...onPage.keys(), ...onPaper.keys()])) {
