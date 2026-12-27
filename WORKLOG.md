@@ -2836,6 +2836,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added T4A(P) box 21 to the CPP slip card with the CRA label and instructions for an empty box. Passed the count through the existing engine reader and kept the prior slip confirmation for drafts from main. The copy check reopens on a month edit, income comparisons reopen when their figures change, and the split-income check follows the people and positive lines.
 - Tested: npm test passed all 6,984 tests, including direct comparisons for all five cpp-disability-pay returns. The app build and Chrome suite passed. Chrome matched 03 as written and all 184 rows for 01 without the separate disability amount. A draft made in 3f435709 resumed with the same $1,436.85 refund. Changing six months to twelve in a separate Chrome run reduced line 45200 from $13.07 to zero and reopened the split-income answer.
 - Left or unclear: The full browser route for 01 needs the D5 page for the person’s own disability amount. The business examples use test-only forms until the business pages ship. Engine, rates and hand-worked amounts are unchanged.
+
 ### 2026-12-26 22:10 CST - #264 - Codex gpt-6.3-astra high - builder
 - Did: Joined main 3f435709 into D1. Clarified the code 77 exclusion in the live question and topic list, directed foreign interest to its topic and preserved the exact earlier draft review. Only an earlier Yes about missing benefits reopens.
 - Tested: All 6,974 npm tests and app build passed. Chrome passed on rerun after a select failed in investment-expenses 03. Checked all four everyday returns including the $2,054.19 deduction and $593.90 refund, unreported repayment stop and a finished draft from main.
@@ -2860,3 +2861,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Checked the last change to batch D1 at 52220616: the reworded benefits question, the foreign interest line, the carry-over of drafts from 3f435709 and the join with main. Approved.
 - Tested: All 6,974 tests in two shards, type checks, app build and Chrome suite pass. Rates and existing returns are unchanged. The only engine change is the question's wording.
 - Left or unclear: The builder saw one Chrome select fail once and pass on the second run. It did not happen in my run.
+
+### 2026-12-26 22:25 CST - #285 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed the app diff from 3c77dca8 and checked the 2025 slip and Schedule 8.
+- Tested: All 6,984 npm tests, app build and Chrome suite passed. Checked slips, fixture stops, five mixes, six edit routes and actual main drafts.
+- Left or unclear: No merge blocker. Production business entry and the separate disability amount remain outside this batch.
