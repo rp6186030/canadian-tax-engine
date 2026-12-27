@@ -1,0 +1,21 @@
+import {engine,t4} from './new/load.mjs';const D='/private/tmp/claude-501/s289';const A=await engine(D+'/old'),B=await engine(D+'/new');
+const S=(p,a,o,x={})=>({type:'shares',proceeds:p,adjustedCostBase:a,outlaysAndExpenses:o,...x});const F={superficialLoss:'fullSelf',replacementConfirmed:true};
+const show=(n,c,e=B)=>{const r=e.run(c);console.log('\n#',n,'=>',r.status,JSON.stringify(r.reasons??r.problems??Object.fromEntries(r.result.lines.filter(l=>(l.ref.form==='Schedule 3'&&['13200','15300','15301','17400','19700','19900','1'].includes(l.ref.line))||(l.ref.form==='T1'&&['12700','15000','21700','25300','26000'].includes(l.ref.line))||l.ref.form==='T936').map(l=>[l.ref.form+' '+(l.ref.part??'')+' '+l.ref.line,l.value.amount]))).slice(0,900));return r};
+const g=(...d)=>({jointInvestmentConditions:true,capitalGains:{dispositions:d,meetsConditions:true}});
+show('selling costs only',g(S('100.00','100.00','1.00',F)));show('one cent',g(S('100.00','100.00','0.01',F)));show('zero result',g(S('100.00','100.00','0.00',F)));
+show('gain marked superficial',g(S('200.00','100.00','0.00',F)));show('gain marked partial',g(S('200.00','100.00','0.00',{superficialLoss:'partial'})));show('gain, none',g(S('200.00','100.00','0.00',{superficialLoss:'none'})));
+show('joint',g(S('50.00','100.00','1.00',{...F,joint:true})));show('joint unsure of shares',{...g(S('50.00','100.00','1.00',{...F,joint:true})),jointInvestmentConditions:false});
+show('null choice',g(S('50.00','100.00','1.00',{superficialLoss:null})));show('null confirm',g(S('50.00','100.00','1.00',{superficialLoss:'none',replacementConfirmed:null})));show('confirm false w/o choice',g(S('50.00','100.00','1.00',{replacementConfirmed:false})));
+show('zero sale meetsConditions false',{capitalGains:{dispositions:[S('0.00','0.00','0.00',{superficialLoss:'unsure'})],meetsConditions:false}});
+show('unsure and conditions false',{capitalGains:{dispositions:[S('1.00','2.00','0.00',{superficialLoss:'unsure'})],meetsConditions:false}});
+for(const k of ['t4psSlips'])for(const v of [null,{},'x',[null]])show(k+' '+JSON.stringify(v),{[k]:v});
+show('T4PS and questions off, blank',{t4psSlips:[{box34:'',hasOtherAmounts:false}]});
+const nl=(y,c,ok=true,x={})=>({t4psSlips:[{box34:'200.02',hasOtherAmounts:false}],netCapitalLosses:{available:'500.00',claimed:c,meetsConditions:true,convertedAbil:[{year:y,craConfirmed:ok}],...x}});
+for(const [y,c] of [[2003,'1.00'],[2004,'100.01'],[2014,'100.02'],[2014,'100.01'],[2015,'1.00'],[2015,'0.00'],[2004,'0.00']])show('abil '+y+' '+c,nl(y,c));
+show('abil older than person',{...nl(2004,'1.00'),birthYear:2006});show('abil meets false',nl(2010,'1.00',true,{meetsConditions:false}));show('empty list',nl(2010,'1.00',true,{convertedAbil:[]}));show('null list',nl(2010,'1.00',true,{convertedAbil:null}));
+show('near max',{t4psSlips:[{box34:'90071992547409.91',hasOtherAmounts:false}],t5Slips:[{box18:'0.01',hasOtherBoxesOrCodes:false}]});
+show('huge negative',{t4psSlips:[{box34:'-90071992547409.91',hasOtherAmounts:false}],t5013Conditions:true,t5013Slips:[{box002:'0',box151:'-0.01',hasOtherBoxesOrCodes:false}]});
+show('big offset',{t4psSlips:[{box34:'-90071992547409.91',hasOtherAmounts:false},{box34:'90071992547409.91',hasOtherAmounts:false}],...g(S('100.00','50.00','0.00'))});
+// Business investment loss with denied loss: chart A
+const bil={meetsConditions:true};
+await A.close();await B.close();
