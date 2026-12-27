@@ -1,3 +1,5 @@
+import saved from './drafts/3f435709-resume.json';
+import { FOREIGN_TAX_QUESTION } from '../../../engine/input/sections/foreignIncome';
 import { expect, test } from 'vitest';
 import { answerNone } from '../answers';
 import { beforeEdit, invalidateAnswers, settleEdit, typeValue } from '../dependencies';
@@ -212,4 +214,39 @@ test('a blank 12700 permits an explicit zero claim and No, never a blank amount'
   const result=employeeResult(s);
   expect(result?.status).toBe('estimate');
   if (result?.status==='estimate') expect(result.lines.some(l=>l.ref.line==='25300')).toBe(false);
+});
+
+test('a saved review from main stays complete only with the exact earlier topic list',()=>{
+  const next=migrate(structuredClone(saved))!;
+  expect(issues(next,'pick')).toEqual([]);
+  expect(employeeResult(next)?.status).toBe('estimate');
+  const changed=migrate({...structuredClone(saved),list:saved.list.replace('Joint investments','Changed')})!;
+  expect(issues(changed,'pick')[0]?.field).toBe('list');
+  expect(employeeResult(changed)).toBeUndefined();
+  for (const id of ['capitalGains','netCapitalLosses','homeSales'] as const) {
+    const prior=migrate({...structuredClone(saved),chosen:[id]})!;
+    expect(prior.place).toBe('pick');
+    expect(prior.list).toBe('');
+    expect(issues(prior,id).length).toBeGreaterThan(0);
+  }
+});
+
+test('a sale edit reopens only sale statements on investment and foreign pension pages',()=>{
+  const s=example(),d=s.draft,at=sale(s,0);
+  for (const id of ['t3Slips','t5Slips','foreignPensions','investmentExpenses']) choose(s,id,true);
+  const abroad=FOREIGN_TAX_QUESTION.split('\n- ').find(text=>text.includes('sell'))!;
+  const rows={'t3Conditions':['If you sold units','You did not sell anything'],
+    'foreignTaxConditions':[abroad],'foreignPensions.0.taxConditions':['If I sold property']};
+  for (const [path,points] of Object.entries(rows))
+    d.ticks[path]={unrelated:true,...Object.fromEntries(points.map(p=>[p,true]))};
+  d.values['investmentExpenses.meetsConditions']='true';
+  edit(s,at+'proceeds','1199.99');
+  for(const path of Object.keys(rows)) expect(d.ticks[path]).toEqual({unrelated:true});
+  expect(d.values['investmentExpenses.meetsConditions']).toBeUndefined();
+  for(const box of ['t3Slips.0.box21','t3Slips.0.box42','t5Slips.0.box18']) {
+    d.values['capitalGains.meetsConditions']='true';
+    edit(s,box,'12.34');
+    expect(d.values['capitalGains.meetsConditions']).toBeUndefined();
+    expect(d.values[at+'proceeds']).toBe('1199.99');
+  }
 });

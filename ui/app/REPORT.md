@@ -3,6 +3,54 @@
 Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
 The copy works offline. The partner’s figures come from their own return.
 
+## App 3 batch D2 · December 26, 2026
+
+- **Investment sales and exchanges**. Each numbered sale becomes one
+  `capitalGains.dispositions` entry. Shares and funds use 13199/13200,
+  bonds 15199/15300 and crypto 15200/15301. Record choice, T5008 codes
+  and matching checks stay in the app. Check boxes 10 and 11, currency,
+  trade details and adjusted cost. A total alone cannot identify losses.
+  Equal amounts prompt review and allow two separate sales. The engine
+  gets the person’s share once. T5 box 18 and T3 box 21 stay on 17400
+  and 17600. The shared ownership check follows the last investment page.
+- **Losses**. Ask whether any sale made a loss. Only Yes opens the two
+  events and exceptions from the live disposition question. A full,
+  partial or uncertain superficial loss stops the estimate. BrightTax
+  cannot average costs or identify the same trade across two records.
+- **Land**. Each personal or investment parcel uses its own `homeSales`
+  row and conditions. Investment land uses 13599/13800. Personal gains
+  use 15800. Keep homes and cottages for D13. Other limits include
+  T4PS gains, negative T5008 box 21, reserves, deferrals, general
+  capital gains deductions and business investment losses converted
+  to net capital losses. Leave T5013 to D17.
+- **Earlier losses**. After ordinary Last checks, a separate engine
+  calculation leaves out the proposed claim and later child care claim.
+  It exposes only T1 12700, distinguishing a blank line from a missing
+  result. The final calculation checks 25300 against the unused balance
+  and 12700. An explicit zero keeps the balance. The family comparisons
+  follow the claim.
+- **Review and edits**. Compared the existing topics with `capitalGains`,
+  `capitalGainsSplitIncome`, `capitalGainsDeduction` and
+  `lossesOfOtherYears`. Their reviewed text still applies. A settled
+  sale edit reopens the list, the affected duplicate confirmation and
+  applicable sale statements, including T3 box 42, foreign tax and
+  pension checks. T3 boxes 21 and 42, T5 box 18 and option benefits
+  can reopen sale conditions. Each parcel retains its own confirmation.
+  A claim or balance edit reopens the loss conditions. A gain change
+  keeps the claim for the engine to check again.
+- **Drafts**. Main 3f435709 already listed interest, dividends,
+  joint ownership, government payments, T5007 and instalments. Accept
+  that exact previous list only if none of those topics was selected.
+  Chrome rebuilt that version and continued a completed review to the
+  estimate. A changed list or newly supported selection needs review.
+- **Invented examples**. At 390 pixels, Chrome entered 30 sales,
+  edited sale 3, checked the other 29 and the separate pair 1 and 2,
+  and reloaded before checking $352.75 on line 12700. It also checked
+  both land categories, a home stop and a $100 claim against $195 of
+  taxable crypto gains. Independent examples follow at review.
+
+Checked December 26, 2026 against saved (25) [Schedule 3 pp. 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf), [T5008 pp. 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5008/t5008-fill-25e.pdf), [T4037 ch. 5 and Chart 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) and [T4091 boxes 10–21](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4091/t5008-guide-return-securities-transactions.html).
+
 ## App 3 batch D1 · December 26, 2026
 
 The five new pages use the engine for all tax calculations. See

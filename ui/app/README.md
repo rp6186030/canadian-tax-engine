@@ -77,6 +77,25 @@ later and leaves them out of the estimate.
 For RRSPs, enter your unused contributions, both periods and your deduction
 limit. Choose the maximum or type a specific amount, including zero.
 
+## Sales and losses
+
+Enter one sale or exchange at a time, whether you used a T5008, a broker’s
+statement or your own records. Use the trade details behind a summary.
+Check the adjusted cost against your records. Use only your share of the
+proceeds, cost and selling expenses, in Canadian dollars. Enter zero for
+no selling costs. Leave T3 box 21 and T5 box 18 on those slips.
+
+If two sales match, check that they really are separate. Review losses
+one by one even if you made money overall. BrightTax cannot handle a
+superficial loss, including a loss on just part of a sale.
+
+Use Vacant land sales for personal or investment land sold on its own.
+A home, cottage or land sold with a home still stops the estimate.
+
+For losses from earlier years, copy your unused net capital loss balance
+from the CRA. After the ordinary checks, choose how much to claim on line
+25300. You can enter `0.00` to save the balance for another year.
+
 ## One return at a time
 
 Answer **About you** for the person whose estimate you want. For a married

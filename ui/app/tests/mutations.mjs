@@ -115,7 +115,7 @@ const mistakes = [
   ['working-family', "if (coupled(d) && advancesOnly(d))", "if (false)"],
   ['working-family', "pair && advancesOnly(d) &&", "false &&"],
   ['working-family', "statements:[receipts,...parts", "statements:[...parts"],
-  ['employee', "todo.splice(index,0,...todo.splice(index+1,1))", "void 0"],
+  ['employee', "todo.push(...todo.splice(index,1))", "void 0"],
   ['working-family', "reader.problems.some(p=>p.field===path)", "false"],
   ['working-family', "direction !== 'both' && direction !== key", "direction !== key"],
   ['dependencies', "const careEarnings = ['t4aP.selected','t4aP.box16',", "const careEarnings = ['t4aP.selected',"],
@@ -133,6 +133,9 @@ const mistakes = [
   ['scope-dependencies', "'canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.advancedBasic'", "'canadaWorkersBenefit.advancedBasic'"],
   ['scope-dependencies', "'childCare.sameIncome','childCare.exceptions','childCare.otherPerson.*'", "'childCare.sameIncome','childCare.exceptions'"],
   ['scope', "partner+medicalExpenses partnerTransfers", "partner+medicalExpenses"],
+  ['sales', "answer!=='false'", "answer==='unsure'"],
+  ['employee', "return {gain:line?.kind==='money' ? line.amount : null}", "return {gain:null}"],
+  ['dependencies', "saleCheck ? /sold|sell/", "saleCheck ? /sold/"],
 ];
 
 const index = process.env.BRIGHTTAX_MISTAKE;
@@ -151,7 +154,7 @@ export default {
   // from each batch along with the focused regressions for each mistake.
   test: { isolate: false, maxWorkers: 1,
     testNamePattern: /^(?!.*(?:reaches identical parsed inputs|through the pension pages preserves))|app-(family|claims|slips|everyday)\/01-|app-family\/06-|child-care\/05-|partner-workers-benefit\/06-|support-payments\/06-/,
-    include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips,pensions,storage}.test.ts'], cache: false, fsModuleCache: false },
+    include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips,pensions,sales,storage}.test.ts'], cache: false, fsModuleCache: false },
 };
 
 async function run(i) {

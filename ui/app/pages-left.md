@@ -4,8 +4,6 @@ Remove a batch when it lands on main. Every topic without an entry page keeps it
 
 ## Already assigned
 
-- P1 (pension builder) — `t4aOas`, `t4aP`, `cppElection`, `t4rifSlips`, `pensionFromSpouseDeath`, `t4aSlips`, `scholarships`, `t4rspSlips`
-- P2 (pension builder) — `foreignPensions`
 - C3 (family builder) — `otherDependants`, `otherDependantsConditions`
 - Pension splitting (family builder) — `pensionSplit`
 
@@ -14,7 +12,7 @@ Remove a batch when it lands on main. Every topic without an entry page keeps it
 | Batch | Sections | Owner |
 | --- | --- | --- |
 | D1 | `t5007Slips`, `otherInterest`, `dividendsWithoutSlip`, `investmentExpenses`, `taxInstalments` | Pension builder |
-| D2 | `capitalGains`, `netCapitalLosses` | Pension builder |
+| D2 | `capitalGains` including T5008 trades, `homeSales` for vacant land, `netCapitalLosses` | Pension builder |
 | D5 | `disabilityAmount`, `disabilitySupports`, `rdspRepayment` | Family builder |
 | D7 | `selfEmployment` | Pension builder |
 | D8 | `rentalIncome` | Pension builder |
@@ -28,7 +26,7 @@ Remove a batch when it lands on main. Every topic without an entry page keeps it
 | D14 | `movingExpenses` | Unassigned |
 | D15 | `skHomeRenovation`, `homeAccessibility`, `skFertility`, `adoptions`, `multigenerationalRenovations` | Unassigned |
 | D16 | `northernResidents`, `volunteer`, `politicalContributions`, `educatorSupplies` | Unassigned |
-| D13 | `homeSales` | Unassigned |
+| D13 | `homeSales` for homes and cottages, including partner transfers | Unassigned |
 | D17 | `t5013Slips`, `t5013Conditions` | Unassigned |
 | D18 | `nonCapitalLosses`, `restrictedFarmLosses`, `minimumTaxCarryover`, `businessInvestmentLoss` | Unassigned |
 | D19 | `spousalPlan`, `deferredSecurityOptions`, `clergyResidence` | Unassigned |

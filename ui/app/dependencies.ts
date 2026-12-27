@@ -372,20 +372,15 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
           if (pairs.length && pairs.join()===matching({...d,values:before.values}).join() &&
               !pairs.some(pair=>pair.split(' and ').includes(String(Number(change.split('.')[2])+1)))) continue;
         }
-        if (before && sales.some(src=>matches(src,change)) &&
-            (path==='t3Conditions' || path==='foreignTaxConditions' || pattern==='foreignPensions.#.taxConditions')) {
-          const points=d.ticks[path];
-          for (const text of Object.keys(points ?? {})) if (/sold|sell/.test(text)) {
-            delete points![text];
-            delete d.finished[pageFor(path,d.selected) as Page];
-          }
-          continue;
-        }
-        if (before && expenses.includes(change) && (path === 't3Conditions' || path === 'foreignIncomeConditions')) {
+        const saleCheck=(path==='t3Conditions' || path==='foreignTaxConditions' || pattern==='foreignPensions.#.taxConditions') &&
+          sales.some(src=>matches(src,change));
+        const feeCheck=(path==='t3Conditions' || path==='foreignIncomeConditions') && expenses.includes(change);
+        if (before && (saleCheck || feeCheck)) {
           const positive = (values:Record<string,string>) => expenses.slice(1).some(box=>/[1-9]/.test(values[box] ?? ''));
-          if (!positive(before.values) && !positive(d.values)) continue;
+          if (feeCheck && !positive(before.values) && !positive(d.values)) continue;
           const points = d.ticks[path];
-          for (const text of Object.keys(points ?? {})) if (text.includes('not claiming') && text.includes('expense')) {
+          const affected = saleCheck ? /sold|sell/ : /not claiming.*expense/;
+          for (const text of Object.keys(points ?? {})) if (affected.test(text)) {
             delete points![text];
             delete d.finished[pageFor(path,d.selected) as Page];
           }

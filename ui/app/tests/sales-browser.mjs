@@ -80,6 +80,9 @@ export async function salesReview(open,controls) {
     await fit();
     await next();
     await last(page,next);
+    await page.reload();
+    await go('start');
+    await fit();
     await next();
     // 100 through 129 total 3,435. Trade 2 is 1 lower and trade 3 is 1.50 higher.
     // Schedule 3 row 4 deducts 30 × 91. Line 19900 halves 705.50.

@@ -18,7 +18,7 @@ import { supported } from './forms';
 import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
 export { slipSignature } from './forms';
 import { estimate } from './estimate';
-import { hasWork, calculatedChecks, lastChecks, listSignature, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
+import { hasWork, calculatedChecks, lastChecks, listSignature, unchangedList, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
 
 const {otherInterest,dividendsWithoutSlip,...laterClaims} = claims;
 export const steps = {
@@ -103,8 +103,11 @@ function readable(raw: unknown): raw is Employee {
 export function migrate(raw: unknown): Employee | undefined {
   if (!raw || typeof raw !== 'object') return;
   const legacy = raw as Employee;
-  if (!Array.isArray(legacy.slips) && legacy.slips && typeof legacy.slips === 'object' && !Object.hasOwn(legacy.slips,'t5007Slips'))
-    return migrate({ ...legacy, slips:{ ...legacy.slips, t5007Slips:[] } });
+  if (!Array.isArray(legacy.slips) && legacy.slips && typeof legacy.slips === 'object' && !Object.hasOwn(legacy.slips,'t5007Slips')) {
+    const next=migrate({ ...legacy, slips:{ ...legacy.slips, t5007Slips:[] } });
+    if (next && unchangedList(next.chosen,next.list)) next.list=listSignature(next.chosen);
+    return next;
+  }
   const s=readEmployee(raw);
   if (s && s.nextChild===undefined) {
     const keys=s.childKeys;

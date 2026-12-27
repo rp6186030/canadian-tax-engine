@@ -1282,7 +1282,7 @@ async function previousFamily(current='', hash=current ? 'c20fd48b0123655e55f5e5
       await select('birthMonth','6');
       await radio('residentOfSaskatchewanAllYear',true);
       await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
-      const solo=current==='claims'||current==='support';
+      const solo=current==='claims'||current==='support'||current==='resume';
       await select('maritalStatus',solo?'single':'married');
       await radio('statusChangedIn2025');
       await radio('children',!solo);
@@ -1297,7 +1297,14 @@ async function previousFamily(current='', hash=current ? 'c20fd48b0123655e55f5e5
         await page.locator('[name=listReviewed]:enabled').waitFor();
         await activate(field('listReviewed'));
         await next();
-        if (current==='support') {
+        if (current==='resume') {
+          for (let i=0;await page.locator('.scope-group').count();i++) {
+            assert.ok(i<20);
+            for(const no of await page.locator('.scope-group input[value=false]').all()) await no.click();
+            await next();
+          }
+          assert.ok(await page.locator('[data-go="edit:pick"]').count());
+        } else if (current==='support') {
           await select('supportPayments.direction','paid');
           await type('supportPayments.paid.total','427.12');
           await type('supportPayments.paid.childSupport','0.00');
@@ -1320,6 +1327,11 @@ async function previousFamily(current='', hash=current ? 'c20fd48b0123655e55f5e5
     await page.reload();
     await go('start');
     if (current) {
+      if (current==='resume') {
+        await next();
+        assert.ok(await page.locator('[data-line]').count(),(await page.locator('main').innerText()).slice(-300));
+        return console.log('Continued completed draft from',hash.slice(0,8),'without redoing answers');
+      }
       if (current==='support') {
         assert.equal(clean(await field('supportPayments.paid.total').inputValue()),'427.12');
         assert.equal(await field('supportPayments.direction').inputValue(),'paid');
@@ -1790,7 +1802,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [() => priorLossReview(open,controls), () => landReview(open,controls), () => salesReview(open,controls), () => previousFamily('support','2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => pensionReview(open,controls), device, corrections, slipReview, everydayReview, previousFamily, () => previousFamily('family'), () => previousFamily('claims'), () => previousFamily('','367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
+  const jobs = [() => previousFamily('resume','3f43570995493ba3f8b025bf961e83fd0c3e31a4'), () => priorLossReview(open,controls), () => landReview(open,controls), () => salesReview(open,controls), () => previousFamily('support','2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => pensionReview(open,controls), device, corrections, slipReview, everydayReview, previousFamily, () => previousFamily('family'), () => previousFamily('claims'), () => previousFamily('','367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

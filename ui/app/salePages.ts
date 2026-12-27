@@ -27,8 +27,7 @@ function checks(s:Employee) {
     el('div',{id:'loss-check',hidden:v['capitalGains.loss']!=='true'},
       h2('Check for a superficial loss'),
       p('A loss can be denied if you or someone connected to you bought back the investment and still held it. BrightTax cannot handle a superficial loss, even on part of a sale.'),
-      ...lossHelp.slice(1).flatMap(point=>point.split('\n').map(line=>p(line))),
-      p(lossHelp[0]!.slice(lossHelp[0]!.indexOf('. ')+2)),
+      ...lossHelp.flatMap(point=>point.split('\n').map(line=>p(line))),
       decision('capitalGains.superficial','Is any part of a loss superficial after checking the exceptions?',v['capitalGains.superficial'])),
     el('div',{id:'joint-sales'},...investments(s,'capitalGains')),
     h2('Check all your sales'),decision('capitalGains.meetsConditions',conditions,v['capitalGains.meetsConditions'])];
