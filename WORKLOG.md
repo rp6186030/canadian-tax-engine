@@ -2779,3 +2779,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Reviewed the pension and C2 join against both parents.
 - Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
 - Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
+
+### 2026-12-26 21:58 CST - #264 - Codex - app home costs returns
+- Did: Worked the senior accessibility and renovation claims and the income-limited moving claim from the 2025 forms. Committed the expected amounts at 8442d81c before the engine ran.
+- Tested: Both new fixtures matched on the first comparison. npm test passed 6,956 of 6,957 tests, with one existing family daycare UI test timing out at 5 seconds. That test passed by itself in a run lasting 1.29 seconds with a 15-second timeout.
+- Left or unclear: The SK(S12) address check and T1-M distance calculation are documented in the README and row working. No expected amounts changed.
