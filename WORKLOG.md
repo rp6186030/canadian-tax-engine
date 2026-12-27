@@ -2794,3 +2794,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined main 3f435709 into D1. Clarified the code 77 exclusion in the live question and topic list, directed foreign interest to its topic and preserved the exact earlier draft review. Only an earlier Yes about missing benefits reopens.
 - Tested: All 6,974 npm tests and app build passed. Chrome passed on rerun after a select failed in investment-expenses 03. Checked all four everyday returns including the $2,054.19 deduction and $593.90 refund, unreported repayment stop and a finished draft from main.
 - Left or unclear: Box 11 for payments received while living with a partner remains an engine limit. No tax math or expected returns changed.
+
+### 2026-12-26 22:20 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Built investment sales including T5008 records, vacant land and earlier net capital loss claims. Kept duplicate checks separate from ownership, stopped partial or uncertain superficial losses, and joined the reviewed D1 changes at 52220616.
+- Tested: All 6,985 npm tests passed on rerun after timeouts under load. App build and full Chrome suite passed. At 390 px automated entry took 10.67 seconds for 30 sales. Editing sale 3 preserved 29 others and the matching pair. Checked a resumed main review, both land categories, a home stop, a partial claim and an explicit zero. The three new mutations were caught.
+- Left or unclear: Independent sales returns follow in review. T4PS gains, negative T5008 proceeds, converted business investment losses and superficial losses remain outside the engine. Homes and T5013 await D13 and D17.

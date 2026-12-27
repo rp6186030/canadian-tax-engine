@@ -227,11 +227,11 @@ The generated file stays out of Git.
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The browser check rebuilds `3147686d` and `367e120f`, types a married
   draft in each and resumes it in this build. It also completes a review
-  in `3f435709` and resumes it without retyping answers. It also replays a draft from
+  in `3f435709` and resumes it without retyping answers. It replays a draft from
   `5921a97d` saved between removing and replacing a child. A shallow checkout uses the same
   saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 112 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks isolated mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic
