@@ -3,6 +3,62 @@
 Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
 The copy works offline. The partner’s figures come from their own return.
 
+## App 3 batch D1 · December 26, 2026
+
+The five new pages use the engine for all tax calculations. See
+[the remaining pages](pages-left.md) for later batches.
+
+- **T5007**. Enter boxes 10 and 11 once per copy. Box 13 is local.
+  Only O, A and a deliberate blank with review can proceed. Remove
+  cancelled and replaced copies. Confirm the list even for originals.
+  The box 11 check concerns the recipient and living arrangements when
+  the payment arrived. A partner can have a slip even if the filer has
+  none. BrightTax stops for assistance received while living together.
+  The engine does not choose who reports it by comparing net incomes.
+  Keep T4 code 77 separate and check benefits missing from either slip.
+- **Canadian income without slips**. Use actual dividends. Keep refund
+  interest separate from either owner’s investment share. The engine
+  gives guidance alone for joint interest and requests a shared answer
+  when needed on the last investment page. Each confirmed share follows
+  the sources, relationship and age group. A sole owner with no joint
+  answer keeps a completed T5 across a birthday correction.
+- **Expenses and instalments**. Show the live exclusions and group
+  examples by category. Changing a fee reopens the applicable foreign
+  expense statement while preserving the slip and unrelated statements.
+  T3 box 42 and the source amounts can affect a fee confirmation.
+  Instalments are independent. All required amounts need an entry,
+  including zero. Blank T5007 amounts stay blank.
+- **Picker review**. Compared `dividends`, `dividendType`,
+  `familyDividendTransfers` and `relatedBusinessDividends` with the
+  revised Canadian dividend topic. It still covers uncertainty, private
+  businesses, family funding and transfers through trusts and points
+  to Other investments for T4PS, foreign companies and capital gains
+  dividends. Compared `sharedDividends` with the remaining joint topic,
+  including unknown shares, trusts, estates and someone else’s property.
+  Compared `universalChildCareBenefit` and `benefitsOutsideSlips`
+  with Other government payments or repayments. Keep all RC62 cases
+  and payments or repayments missing from T4E and T5007. Recheck saved
+  topic lists against the new wording. An older selected topic needs
+  its entries and confirmations before an estimate.
+- **Chrome**. The four app-everyday returns gave a $593.90 refund,
+  zero, $3,627.83 owing and $700.30 owing. Compared 143, 103, 100 and
+  116 lines to the handwritten examples and all 150, 108, 106 and 133
+  displayed lines to separate calls in Node. Also checked a minor with
+  a dividend, changing ownership, cancelled and uncertain report codes,
+  duplicate review, assistance for another person, uncertain expenses,
+  zero claims and missing instalments.
+
+### CRA sources checked December 26, 2026
+
+The printed forms were [T5007, pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5007/t5007-fill-25e.pdf),
+[5000-D1, pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+and [5000-R, page 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf).
+[T4115, chapter 7](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4115/guide-t5007-return-benefits.html)
+gives the report codes. The blank choice is an app safeguard.
+See [line 12100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html) for small accounts,
+[line 22100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-22100-carrying-charges-interest-expenses.html) for excluded expenses and
+[line 47600](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-47600-tax-paid-instalments.html) for the instalment reminder.
+
 ## Family and pension pages together · December 26, 2026
 
 - In `dependencies.ts`, `employee.ts` and `main.ts`, save the original and

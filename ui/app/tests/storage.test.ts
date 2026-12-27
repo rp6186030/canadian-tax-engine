@@ -94,10 +94,10 @@ test('clearing twice defeats a stale tab backup and queued save across reloads, 
   expect(await second.save('another return')).toBe(true);
   expect(await second.clear()).toBe(true);
   expect([...disk.values]).toEqual([[storageKey+'.revision','1']]);
-  expect(open().load().status).toBe('empty');
-  expect(tab.values.size).toBe(0);
   queued.shift()!();
   expect(await save).toBe(false);
+  expect(tab.values.size).toBe(0);
+  expect(open().load().status).toBe('empty');
   const between=open();
   between.load();
   const later=between.save('63121.89');
@@ -108,4 +108,32 @@ test('clearing twice defeats a stale tab backup and queued save across reloads, 
   queued.shift()!();
   expect(await later).toBe(false);
   expect(open().load()).toEqual({status:'loaded',draft:'new return'});
+});
+
+test('a clear discards the pending copy even before a waiting save runs, but an ordinary conflict keeps it',async()=>{
+  const disk=memory(), tab=memory();
+  const queue:(()=>void)[]=[];
+  let resets=0;
+  const valid=(value:unknown):value is string=>typeof value==='string';
+  const a=localCopy(()=>disk,valid,(_,write)=>new Promise(resolve=>queue.push(()=>resolve(write()))),
+    undefined,()=>tab,()=>resets++);
+  const b=localCopy(()=>disk,valid);
+  a.load();
+  b.load();
+  const edit=a.save('63121.88');
+  expect(await b.save('second')).toBe(true);
+  a.checkClear();
+  expect(tab.values.size).toBe(1);
+  expect(resets).toBe(0);
+  expect(await b.clear()).toBe(true);
+  a.checkClear();
+  expect(tab.values.size).toBe(0);
+  expect(resets).toBe(1);
+  const fresh=a.save('new');
+  queue.shift()!();
+  expect(await edit).toBe(false);
+  expect(tab.values.size).toBe(1);
+  queue.shift()!();
+  expect(await fresh).toBe(true);
+  expect(disk.getItem(storageKey)).toBe('"new"');
 });

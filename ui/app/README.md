@@ -5,9 +5,9 @@
 3. Keep the file in the same folder and use the same browser profile to find saved answers.
 
 The file works offline for one person who lived in Saskatchewan all year and
-on December 31, 2024. You can enter T4, T5, T3, T4E, T4A, T4A(OAS), T4A(P), T4RIF and T4RSP slips, RRSP
-contributions, donations, medical expenses, tuition and student loan interest
-in any combination. You can include a partner and dependent children. If you have nothing to enter, confirm an
+on December 31, 2024. You can enter T4, T5, T3, T4E, T5007, T4A, T4A(OAS), T4A(P), T4RIF and T4RSP slips, RRSP
+contributions, donations, medical expenses, tuition, student loan interest,
+Canadian interest and dividends without slips, investment expenses and tax instalments. You can include a partner and dependent children. If you have nothing to enter, confirm an
 empty list and answer Last checks. BrightTax is not certified by the CRA and
 cannot file a return.
 
@@ -20,7 +20,7 @@ If box 85 has an amount, choose whether to claim premiums. For each Yes,
 enter the part you paid during your chosen 12 months and can claim. The app
 leaves this box empty until you type the amount.
 
-Check T5 box 21 or T3 box 16 for the report code. For an amendment (A),
+Check T5 box 21, T3 box 16 or T5007 box 13 for the report code. For an amendment (A),
 remove the copy it replaces. Remove any cancelled slip (C). Keep an original
 (O) only if it is still valid. For T4E, a printed zero in an amount box does
 not by itself stop the estimate.
@@ -50,6 +50,22 @@ own return. A transfer of unused age or pension credits goes on the partner
 transfer page. Select **Pension splitting** for a T1032 election. BrightTax
 cannot yet estimate that return or enter spousal plan amounts on T2205.
 See [the pension review](pension-review.md) for limits and exceptions.
+
+For a **T5007**, copy boxes 10 and 11. Check who received the payments and
+whether you lived with a partner at the time. Confirm an empty box 11
+even when the slip shows only workers’ compensation. BrightTax cannot
+assign social assistance between partners. Include benefits missing
+from your slips under **Other government payments or repayments**.
+
+For **interest without a slip**, check small accounts, including amounts
+under $50. Include only the interest part of a tax refund. Enter actual
+Canadian dividends without a slip by type. Enter 0.00 for a category
+with no amount. Keep income you entered on a slip out of those totals.
+For a joint investment, enter only your share. Keep refund interest separate.
+Open the relevant fee or loan details before claiming investment expenses.
+A Canadian expense can reopen a question about expenses for foreign income.
+For **tax instalments**, check your CRA account, reminder and payment records.
+Leave tax deducted on slips out of your instalment total.
 
 On a joint T5 or T3, enter only your share. Include the box 21 footnote on a
 T3. Check the investment statements after entering all slips. Changing an

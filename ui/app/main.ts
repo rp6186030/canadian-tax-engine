@@ -24,15 +24,14 @@ function browserLock() {
     if (!locks) return;
     // Drain pending edits under one lock, including any typed during the wait.
     const queue: Array<(held: boolean) => void> = [];
-    return (key: string, change: () => boolean) => new Promise<boolean>(resolve => {
+    const drain = (held: boolean) => queue.splice(0).forEach(run => run(held));
+    const request = (key: string, change: () => boolean) => new Promise<boolean>(resolve => {
       queue.push(held => {
         try { resolve(held && change()); } catch { resolve(false); }
       });
-      if (queue.length === 1) {
-        const drain = (held: boolean) => queue.splice(0).forEach(run => run(held));
-        locks.request(key, () => drain(true)).catch(() => drain(false));
-      }
+      if (queue.length === 1) locks.request(key, () => drain(true)).catch(() => drain(false));
     });
+    return Object.assign(request, { discard: () => drain(false) });
   } catch { /* Storage may be available even if Web Locks are blocked. */ }
 }
 const lock = browserLock();
@@ -43,7 +42,7 @@ const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
   const converted = migrate(raw);
   migrating = !!converted;
   return converted;
-}, () => window.sessionStorage);
+}, () => window.sessionStorage, resetReturn);
 const loaded = store.load();
 let s = loaded.status === 'loaded' ? loaded.draft : fresh();
 settleEdit(s);
@@ -83,6 +82,21 @@ window.addEventListener('beforeunload', e => {
     e.returnValue = true;
   }
 });
+function resetReturn() {
+  generation++;
+  lock?.discard();
+  migrating = incompatible = started = false;
+  s = fresh();
+  warning = limited;
+  result = undefined;
+  saving = true;
+  go('home');
+}
+window.addEventListener('storage',store.checkClear);
+window.addEventListener('pageshow',store.checkClear);
+window.addEventListener('focus',store.checkClear);
+document.addEventListener('visibilitychange',store.checkClear);
+
 async function save() {
   if (migrating) return;
   if (!started || !saving || incompatible) { status.textContent = warning; return; }
@@ -580,14 +594,7 @@ async function handle(action: string) {
         warning = 'This browser could not remove the saved copy. Your answers have not been cleared.';
         return draw();
       }
-      migrating = false;
-      s = fresh();
-      warning = limited;
-      result = undefined;
-      incompatible = started = false;
-      saving = true;
-      generation++;
-      return go('home');
+      return resetReturn();
     case 'print': {
       const full = byName('full')?.checked ?? false;
       document.body.classList.toggle('full', full);
