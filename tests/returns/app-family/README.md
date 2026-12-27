@@ -105,7 +105,7 @@ is below the current-year benefit. The first comparison caught a transcription o
 least of rows 7, 9 and 12 is $391.46, so row 16 was corrected from
 $391.56. Line 31200 and the settlement already used $391.46. [T778, pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6, pages 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf#page=2)
 
-**07.** The common-law relationship ended before 2025. The child lives
+**07.** The common-law relationship ended before 2025. Their five-year-old child lives
 with the filer full time and the filer receives support under a
 post-April 1997 agreement from the former partner. All child support
 due was paid. Line 12799 reports $10,625.15. Of that, $4,657.29 is
