@@ -508,7 +508,7 @@ test('every condition and the direction of both answers', () => {
     '- You left out any tax that was or can be refunded to you, and any tax above the limit in the tax treaty. For U.S. dividends, the limit is generally 15%. Nobody else received or can recover any of the tax you entered.',
     '- If any one investment was charged more than 15%, you entered it on its own line.',
     '- Each line has only taxed income or only untaxed income. Enter income that had no foreign tax, such as interest from a U.S. bank account, on its own line, even if it came from the same country as taxed income. If a T5 mixes them, enter it as two slips and enter its other boxes only once.',
-    '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax, including T3 box 34, is $200 or less.',
+    '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax, including T3 box 34, is $200 or less. Count tax from all slips and investments and the pension tax that counts for your Canadian credit.',
     '- Leave out gains reported in T3 footnotes for this point. You did not sell investments in a country that charged this tax, or a tax treaty exempts any gain on them there. The Canada–U.S. treaty generally does this for shares sold on a U.S. stock exchange. It does not cover U.S. real estate interests.',
   ].join('\n'));
   expect(TREATY_EXEMPT_QUESTION).toBe(
@@ -519,7 +519,7 @@ test('every condition and the direction of both answers', () => {
     'Foreign tax on other income, treaty exemptions outside the foreign pension entries, business credits, carryovers and tax deemed paid need a separate review.');
   expect(QUESTIONS.foreignIncomeTax.ask).toBe([
     'Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.',
-    '- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.',
+    '- You paid foreign tax on Canadian income or on anything other than the foreign pensions, interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.',
     '- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.',
     '- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.',
   ].join('\n'));
