@@ -204,3 +204,46 @@ test('safe-cent checks use only the payments assigned to each person', () => {
     ...details, own: [{ together: max }], partner: [], partnerComparison: '10000.01' } };
   expect(estimate(changes).amount('15000')).toBe(1000000);
 });
+
+test('Schedule 6 and the medical supplement use final family income and keep assistance out of work', () => {
+  // $30,000 tips plus both payments and $9,000 final partner net = $39,800.
+  // Schedule 6 pp. 3–4 subtracts $5,000 secondary work. $2,813 - 15% of ($34,800 - $30,639).
+  // D1 p. 9 takes 25% of ($4,000 - 3% of $30,800) less 5% of ($39,800 - $33,294).
+  const { result, amount } = estimate({
+    otherInterest: null, otherEmploymentIncome: { tips: '30000.00', occasionalEarnings: z, meetsConditions: true },
+    partner: { ...partner, netIncome: '9000.00' },
+    canadaWorkersBenefit: { claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true,
+      partner: { workingIncome: '5000.00', isEligibleSpouse: true, hasDisabilityTaxCredit: false, advancedBasic: z } },
+    medicalExpenses: { expenses: '4000.00', meetsConditions: true, wageLossPlanIncome: false, attendantOrFacilityCare: false },
+  });
+  expect(moneyAt(result, { form: 'Schedule 6', line: '5' })).toBe(3000000);
+  expect(moneyAt(result, { form: 'Schedule 6', line: '15' })).toBe(3480000);
+  expect(moneyAt(result, { form: '5000-D1', part: 'Line 45200 worksheet', line: '6' })).toBe(3980000);
+  expect(['23600','45200','45300'].map(amount)).toEqual([3080000,44370,218885]);
+});
+
+test('T1032 line 22 changes both comparisons before assignment', () => {
+  // $10,000 + $4,000 eligible pension - $2,000 elected. Receiver $11,000 + $2,000.
+  const giver = { birthYear: 1950, t4aSlips: [{ box016: '4000.00', hasOtherBoxes: false }],
+    pensionSplit: { role: 'transferring', splitAmount: '2000.00', monthsTogether: 12, meetsConditions: true },
+    socialAssistance: { ...details, partnerComparison: '13000.00' }, partner: { ...partner, netIncome: '13800.00' } };
+  const receiver = { birthYear: 1950, otherInterest: interest('11000.00'), t5007Slips: [slip('500.00')],
+    pensionSplit: { role: 'receiving', splitAmount: '2000.00', taxDeducted: z, pensionAmountFromSplit: '2000.00', meetsConditions: true },
+    socialAssistance: { ...details, own: [{ together: '500.00' }], partner: [payment('300.00')], partnerComparison: '12000.00' },
+    partner: { ...partner, netIncome: '12000.00' } };
+  expect(preview(giver)).toMatchObject({ comparison: 1200000, partner14500: 80000, own23600: 1200000 });
+  expect(preview(receiver)).toMatchObject({ comparison: 1300000, own14500: 80000, own23600: 1380000 });
+  expect(estimate(giver).amount('21000')).toBe(200000);
+  const { amount } = estimate(receiver);
+  expect(['11600','14500','23600','25000'].map(amount)).toEqual([200000,80000,1380000,80000]);
+});
+
+test('GIS stays with the recipient and the real D1 line 25000 threshold includes assigned payments', () => {
+  // $84,154 + $8,000 OAS + $500 GIS + $800 assistance = $93,454 (D1 p. 3 row 9).
+  const changes = { birthYear: 1950, otherInterest: interest('84154.00'),
+    t4aOas: { box18: '8000.00', box20: null, box21: '500.00', box22: null } };
+  const { amount, result } = estimate(changes);
+  expect(moneyAt(result, comparison('23600'))).toBe(9265400);
+  expect(['14500','14600','14700','25000'].map(amount)).toEqual([80000,50000,130000,130000]);
+  blocked({ ...changes, otherInterest: interest('84154.01') }, 'SUPPLEMENT_DEDUCTION');
+});
