@@ -2866,3 +2866,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Reviewed the app diff from 3c77dca8 and checked the 2025 slip and Schedule 8.
 - Tested: All 6,984 npm tests, app build and Chrome suite passed. Checked slips, fixture stops, five mixes, six edit routes and actual main drafts.
 - Left or unclear: No merge blocker. Production business entry and the separate disability amount remain outside this batch.
+
+### 2026-12-26 22:45 CST - #285 - Claude Opus 5.6 - reviewer
+- Did: Joined #285 and the box 21 entry with main 97d8d436 and checked the join.
+- Tested: All 7,005 tests, type checks, app build and Chrome suite pass. Random check with seed 777675: no different amounts. One return is refused by both sides for different reasons. It has a partnership profit of $3,500.01 and no pensionable pay, which is inside the approved five-cent exception.
+- Left or unclear: The random check does not yet count that exception when its own calculation also refuses the return. Round 46 should add this.
