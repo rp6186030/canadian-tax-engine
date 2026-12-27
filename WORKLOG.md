@@ -2634,3 +2634,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Verified the released-draft path at the merge candidate.
 - Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
 - Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
+
+### 2026-12-26 21:16 CST - #285 - Codex - hand-worked CPP disability returns
+- Did: Worked five Saskatchewan returns from 2025 Schedule 8 and the T1, including the previous app return with box 21, both CPP contributions withheld in error, the six-month CPP2 offset, and Parts 4 and 5 for business income. Schedule 8 page 5 row 29 and page 9 rows 48–50 give a refund only after the applicable offsets, so return 05 has $456.37 at line 42100.
+- Tested: Separate exact arithmetic verified 166 amounts and counts, all five settlements and the pending fixture structure. All 6,803 npm tests passed. The current suite skipped the new pending fixtures.
+- Left or unclear: Rename the five files from .json.pending to .json when box 21 support lands, then compare the listed working. The five paper settlements are a $1,705.81 refund and balances of $313.00, $343.93, $13,126.79 and $2,427.30.
