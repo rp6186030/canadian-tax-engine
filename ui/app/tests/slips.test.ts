@@ -9,7 +9,7 @@ import { test, expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { checkSlips, finish, toEntries } from '../entries';
-import { answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
+import { ownCare, answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
 import { invalidateAnswers, dependencies } from '../dependencies';
 import { fieldAt } from '../fields';
 import { listSignature, scopeValues } from '../scope';
@@ -1070,4 +1070,134 @@ test('upgrading after the eligible dependant was removed forgets both comparison
   expect(next.draft.values['questions.childAmountExceptions']).toBeUndefined();
   expect(next.draft.subjects['questions.childAmountExceptions']).toBeUndefined();
   expect(next.draft.values['dependentChildren.claimant']).toBe(claimant);
+});
+
+const childDtc='app-family/08-couple-child-disability';
+const parent='app-family/09-single-infirm-parent';
+const bothTransfers='app-family/10-child-and-adult-disability-transfers';
+const splitAnswer='questions.otherPersonSplitIncome';
+
+test('C3 pages cover every reader path and register each decision and confirmation',()=>{
+  const d=typed(bothTransfers).draft;
+  d.values['otherDependants.0.eligibleClaim']='true';
+  d.values['otherDependants.0.tuitionClaim']='true';
+  const fields=[...claimFields(d,'otherDependants'),...claimFields(d,'dependentChildren')];
+  const paths=fields.map(c=>c.path);
+  function cover(prefix:string) {
+    const kind=fieldAt(prefix);
+    if (typeof kind==='object' && kind) for (const key of Object.keys(kind)) cover(prefix+'.'+key);
+    else expect(paths,prefix).toContain(prefix);
+  }
+  cover('dependentChildren.0.disability');
+  cover('otherDependants.0');
+  expect(paths).toContain('otherDependantsConditions');
+  for (const path of paths) expect(dependencies[path.replace('.0.','.#.')],path).toBeDefined();
+});
+
+test('only people contributing a positive amount enter the T1206 comparison',()=>{
+  const s=typed(bothTransfers), d=s.draft;
+  const check=()=>comparisons(s)?.facts?.otherPersonSplitIncome.join(' | ');
+  expect(check()).toContain('Child 1 · 31800, 58480');
+  expect(check()).not.toContain('Dependant 1');
+  const change=(value:string)=>{
+    const path='otherDependants.0.care.transfer.taxableIncome';
+    d.values[path]=value;
+    invalidateAnswers(s,path);
+    for (const c of claimFields(d,'otherDependants')) for (const sentence of c.statements ?? []) tick(d,c.path,sentence,true);
+    for (const group of checks(s).flat()) for (const key of group.ids) d.values['questions.'+key] ??= 'false';
+    finish(withBlanks(s),'otherDependants');
+    return check();
+  };
+  expect(change('48000')).not.toContain('Dependant 1');
+  expect(d.values[splitAnswer]).toBe('false');
+  expect(change('0')).toContain('Dependant 1 · 31800, 58480');
+  expect(d.values[splitAnswer]).toBeUndefined();
+  expect(employeeResult(s)).toBeUndefined();
+  expect(comparisons(typed(parent))?.facts?.otherPersonSplitIncome.join()).toContain('Dependant 1 · 30450, 58200');
+  expect(comparisons(typed('infirm-adults/04-infirm-adult-child-disability'))?.facts?.otherPersonSplitIncome.join()).toContain('30425');
+});
+
+test('the child care deduction, disability transfer, supplement and split-income review follow the same edit',()=>{
+  const s=typed(childDtc), d=s.draft, v=d.values;
+  const checked='dependentChildren.0.careChecked';
+  const cost='dependentChildren.0.disability.transfer.careExpenses';
+  const again=(id:'childCare'|'medicalExpenses')=>{
+    for (const c of claimFields(d,id)) for (const sentence of c.statements ?? []) tick(d,c.path,sentence,true);
+    for (const group of checks(s).flat()) for (const key of group.ids)
+      if (key!=='otherPersonSplitIncome' && key!=='childAmountExceptions') v['questions.'+key] ??= 'false';
+    finish(withBlanks(s),id);
+  };
+  expect(ownCare(s)?.deduction).toBe('$11,000.00');
+  expect(v[checked]).toBe('true');
+  const change=(value:string)=>{
+    v['childCare.expenses']=value;
+    invalidateAnswers(s,'childCare.expenses');
+    for (const key of ['Study','Abroad','Disability','Overnight']) answerComparison(s,'questions.childCare'+key,'false') || (v['questions.childCare'+key]='false');
+    again('childCare');
+    return ownCare(s)?.deduction;
+  };
+  expect(change('12000')).toBe('$11,000.00');
+  expect(v[checked]).toBe('true');
+  expect(change('1500')).not.toBe('$11,000.00');
+  expect(v[checked]).toBeUndefined();
+  expect(v[cost]).toBe('11000.00');
+  expect(employeeResult(s)).toBeUndefined();
+  v[cost]='1500';
+  invalidateAnswers(s,cost);
+  answerComparison(s,checked,'true');
+  again('childCare');
+  expect(comparisons(s)?.facts?.otherPersonSplitIncome.join()).toContain('31800');
+  // Alter only the supplemental claim. No new tax totals are assumed.
+  const medical=(value:string)=>{
+    v['medicalExpenses.expenses']=value;
+    invalidateAnswers(s,'medicalExpenses.expenses');
+    v['medicalExpenses.forOthers']=v['medicalExpenses.attendantOrFacilityCare']='false';
+    again('medicalExpenses');
+    return comparisons(s)?.facts?.otherPersonSplitIncome.join();
+  };
+  answerComparison(s,splitAnswer,'false');
+  expect(medical('10000')).not.toContain('45200');
+  expect(v[checked]).toBe('true');
+  expect(v[splitAnswer]).toBe('false');
+});
+
+test('removing a middle dependant moves nested boxes and ticks, never recycling a saved number',()=>{
+  const s=typed('adult-dependants/04-two-provincial-choices'), d=s.draft;
+  const at='otherDependants.1.';
+  const saved=d.values[at+'care.netIncome'];
+  const proof=d.ticks[at+'care.meetsConditions'];
+  changeChild(s,'otherDependants',0);
+  expect(d.values['otherDependants.0.care.netIncome']).toBe(saved);
+  expect(d.ticks['otherDependants.0.care.meetsConditions']).toEqual(proof);
+  expect(s.otherKeys).toEqual([1]);
+  expect(migrate({...s,nextOther:1})).toBeUndefined();
+  changeChild(s,'otherDependants');
+  changeChild(s,'otherDependants');
+  d.values['otherDependants.2.care.transfer.taxableIncome']='100';
+  changeChild(s,'otherDependants',1);
+  expect(s.otherKeys).toEqual([1,3]);
+  expect(d.values[at+'care.transfer.taxableIncome']).toBe('100');
+  changeChild(s,'otherDependants',1);
+  changeChild(s,'otherDependants',0);
+  const loaded=migrate(structuredClone(s))!;
+  changeChild(loaded,'otherDependants');
+  expect(loaded.otherKeys).toEqual([4]);
+  expect(loaded.draft.values['otherDependants.0.care.netIncome']).toBeUndefined();
+});
+
+test('no claim is explicit, a missing worksheet row cannot become zero and only one eligible dependant is allowed',()=>{
+  const s=typed(bothTransfers), d=s.draft,v=d.values;
+  for (const path of ['otherDependants.0.medicalClaim','otherDependants.0.line109','otherDependants.0.care.transfer.line98',
+    'dependentChildren.0.disability.transfer.saskatchewanRow35','dependentChildren.0.transferClaim']) {
+    const value=v[path]!;
+    delete v[path];
+    expect(employeeResult(s),path).toBeUndefined();
+    v[path]=value;
+  }
+  v['otherDependants.0.eligibleClaim']='true';
+  expect(issues(s,'otherDependants')[0]?.message).toContain('only one');
+  const healthy=typed('infirm-adults/03-healthy-parent-age-70');
+  expect(healthy.draft.values['otherDependants.0.care.eligibleDependant.caregiver']).toBe('false');
+  expect(withBlanks(healthy).values['otherDependants.0.care.federalCaregiver']).toBe('false');
+  expect(employeeResult(healthy)?.status).toBe('estimate');
 });

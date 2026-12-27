@@ -553,6 +553,16 @@ async function run(file, width, stop = false, correction = '') {
           }
           await page.reload();
           await go('start');
+          if (correction==='replacement-upgrade') {
+            // Reconfirm the new topic wording and DTC question.
+            for (let n=0;!await field('listReviewed').count();n++) { assert.ok(n<6); await go('back'); }
+            await activate(page.locator('summary'));
+            await page.locator('[name=listReviewed]:enabled').waitFor();
+            await activate(field('listReviewed'));
+            await next();
+            await next();
+            await radio('dependentChildren.0.disabilityClaim');
+          }
           await go('add-child');
           await type('nickname.child1','Replacement');
           await type('dependentChildren.1.netIncome','1000');
@@ -1379,7 +1389,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
+  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('6bfe250aa3962136a497d4b2af89d325b58a6911'), () => previousFamily('367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));

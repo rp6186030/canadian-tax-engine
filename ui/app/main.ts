@@ -383,6 +383,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
+  if (page==='medicalExpenses') document.getElementById('other-medical')!.hidden=d.values['medicalExpenses.forOthers']!=='true';
   if (name === 'children' || name === 'maritalStatus') syncFamily(s);
   if (name === 'benefits.hasChildren' && value === 'true') startJulyList(d);
   for (const select of app.querySelectorAll('select')) if (cleared.has(select.name)) select.value='';
@@ -404,7 +405,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       app.querySelectorAll('form details').forEach((node,i)=>{ if (open[i]) node.setAttribute('open',''); });
     }
   } else if (name.startsWith('childCare.meetsConditions-') || (page==='otherDependants' || page==='dependentChildren') && input.type==='radio' ||
-      name==='medicalExpenses.forOthers' || name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
+      name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||
       name.startsWith('partnerTransfers.use.') || name === 'supportPayments.direction' ||
       ['childCare.hasOther','childCare.sameIncome','childCare.exceptions','questions.childCareStudy',

@@ -276,8 +276,9 @@ export function claimPage(s: Employee, id: Claim) {
         field(path,c.label!,v[path],'decimal'),details('What to include',p(c.prompt!))];
     }
     if (path.endsWith('.careChecked')) return [tick(path,c.prompt!,v[path]==='true')];
-    if (path==='medicalExpenses.forOthers') return [question(path,c.prompt!,v[path]),...(v[path]==='true' ?
-      [p('Enter those amounts once in Other dependants.'),...(!d.selected.includes('otherDependants') ? [btn('Add Other dependants','add-dependants')] : [])] : [])];
+    if (path==='medicalExpenses.forOthers') return [question(path,c.prompt!,v[path]),
+      el('div',{id:'other-medical',hidden:v[path]!=='true'},p('Enter those amounts once in Other dependants.'),
+        !d.selected.includes('otherDependants') && btn('Add Other dependants','add-dependants'))];
     if (c.option) return [tick(path,c.prompt!,v[path]==='true')];
     if (c.statements) return [statements(s,c)];
     if (path.endsWith('.confirm')) {
@@ -392,9 +393,9 @@ export function last(s: Employee, part: number) {
 function claimReview(s: Employee,c: ClaimField) {
   const d = s.draft;
   const v = d.values[c.path];
-  const match = /^(dependentChildren|benefits\.children)\.(\d+)\./.exec(c.path);
-  const nick = match && d.displayNames[(match[1] === 'dependentChildren' ? 'child' : 'july')+match[2]];
-  const prefix = match && !c.path.endsWith('.careGroup') ? 'Child '+(Number(match[2])+1)+(nick ? ' · '+nick : '')+' · ' : '';
+  const match = /^(dependentChildren|otherDependants|benefits\.children)\.(\d+)\./.exec(c.path);
+  const nick = match && match[1]!=='otherDependants' && d.displayNames[(match[1] === 'dependentChildren' ? 'child' : 'july')+match[2]];
+  const prefix = match && !c.path.endsWith('.careGroup') ? (match[1]==='otherDependants'?'Dependant ':'Child ')+(Number(match[2])+1)+(nick ? ' · '+nick : '')+' · ' : '';
   const title = prefix+(c.label ?? c.prompt!.split('\n')[0]!);
   const labels: Record<string,string> = c.labels ?? (c.path === claimant ? claimantOptions : match && c.path.endsWith('.claim') ? childClaims : {});
   const answer = v ?? (c.statements && d.ticks[c.path] &&
