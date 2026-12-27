@@ -2654,3 +2654,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added family returns 08 and 09 with the disability child-care limit, disability transfers, dependant medical expenses and the child disability benefit. The separate-home parent qualifies for 30450 and 58200. Committed the expected figures at b7b8c298 before using the engine.
 - Tested: Checked the deductions, credits, settlements and benefit payments independently with exact arithmetic. Both returns matched at the first engine comparison and no expected amount changed. An existing app test timed out under parallel load. The serial npm test passed all 6,772 tests.
 - Left or unclear: No return differences remain. The refunds are $5,825.02 and $3,501.73. Return 08 has $7,314.86 in combined annual CCB and CDB.
+
+### 2026-12-26 20:41 CST - #264 - Codex - hand-worked child and adult transfers
+- Did: Joined origin/main and worked family return 10 with separate federal and Saskatchewan disability worksheets for the child and adult. Committed the expected amounts at 1ef3fc51 before running the engine. The child transfers $16,052.00 federally and $27,972.00 in Saskatchewan. The adult transfers zero and gives a $4,358.42 medical claim on T1 line 33199.
+- Tested: A separate exact calculation checked both worksheets, payroll, medical and settlement. The first comparison found a missed federal top-up. Federal Worksheet page 7, line 34990 rows 5 and 7 are $530.36 and $18.30, so T1 34990, the resulting credit and tax subtotals and the refund were corrected. After the correction, all 6,810 npm tests passed.
+- Left or unclear: No differences remain. The corrected refund is $8,103.61.
