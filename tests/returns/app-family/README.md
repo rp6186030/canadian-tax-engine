@@ -1,8 +1,8 @@
 # App family returns for 2025
 
-All five returns use invented facts and full-year Saskatchewan residence.
-There is no child care, Canada workers benefit claim, support or disability
-claim. The households that request benefits are stable through June 2027.
+All seven returns use invented facts and full-year Saskatchewan residence.
+No filer claims a disability amount. The households that request benefits
+are stable through June 2027.
 
 | Return | 2025 tax settlement | Canada Child Benefit | Canada Groceries and Essentials Benefit |
 | --- | ---: | ---: | ---: |
@@ -11,6 +11,8 @@ claim. The households that request benefits are stable through June 2027.
 | [03 Separated, eligible dependant](03-separated-eligible-dependant.json) | $3,838.28 refund | $2,133.80 | $1,124.00 |
 | [04 Married, child amount transfer](04-married-child-amount-transfer.json) | $4,219.64 refund | $9,747.36 | $279.36 |
 | [05 Married, age and pension transfer](05-married-age-pension-transfer.json) | $1,491.60 refund | — | — |
+| [06 Married, daycare and advances](06-married-daycare-and-advances.json) | $3,610.87 refund | $13,654.39 | $1,254.56 |
+| [07 Separated, support and daycare](07-separated-support-daycare-and-cwb.json) | $5,627.70 refund | — | — |
 
 ## Tax workings
 
@@ -83,6 +85,44 @@ personal amount, they use $2,926.31 on row 12 and transfer
 $5,886.69 on row 13 to the younger spouse's SK428 line 58640.
 [Federal Worksheet, age and pension amounts](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf) · [Saskatchewan Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
 
+## Child care, support and the workers benefit
+
+**06.** The filer earns $23,869.56 and the spouse earns $27,860.04.
+Their net incomes for deciding who claims child care are $23,665.86
+and $27,616.44, respectively. T778 uses line 23600 before applying
+child care expenses or social benefits repayments. The lower-income
+parent claims both daycare receipts, $2,781.50, which are below the
+$13,000.00 age-based limit and $15,913.04 earned-income limit. Their
+line 23600 after child care is $20,884.36.
+
+Schedule 6 combines both wages and uses family net income of $48,500.80
+after child care. The $16,386.00 secondary-earner exemption leaves
+$32,114.80 on row 15. Applying the family reduction above $30,639.00
+to the $2,813.00 maximum gives $2,591.63 on line 45300. The same filer
+reports both RC210 box 10 amounts. Schedule 6 rows 44 and 45 add
+$442.63 and $291.36, and $733.99 carries to line 41500 because it
+is below the current-year benefit. The first comparison caught a transcription on T2204 row 16. The
+least of rows 7, 9 and 12 is $391.46, so row 16 was corrected from
+$391.56. Line 31200 and the settlement already used $391.46. [T778, pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6, pages 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf#page=2)
+
+**07.** The common-law relationship ended before 2025. Their five-year-old child lives
+with the filer full time and the filer receives support under a
+post-April 1997 agreement from the former partner. All child support
+due was paid. Line 12799 reports $10,625.15. Of that, $4,657.29 is
+taxable spousal support on line 12800 and $5,967.86 is non-taxable
+child support. The filer has no current spouse or common-law partner
+and does not pay child support. With zero income for the child, the
+eligible dependant claims are $16,129.00 federally and $19,491.00 in
+Saskatchewan.
+
+T778 uses wages of $32,405.88 for the earned-income limit. The
+$4,592.67 daycare claim is below the $8,000.00 age-based limit and
+the earned-income limit. Schedule 6 uses $32,405.88 of working
+income and $32,181.44 of net income after adding the taxable support
+and deducting child care and enhanced CPP. The eligible dependant
+makes the family limits apply, giving $2,581.63 on line 45300.
+There were no advances. [CRA support received](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/lines-12799-12800-support-payments-received.html) · [CRA eligible dependant](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-30400-amount-eligible-dependant.html) · [T778](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+
 ## Benefit timing and rounding
 
 **01.** At $60,000.00 adjusted family net income, the CRA's two-child
@@ -109,16 +149,24 @@ with $1,358.00 and the 5% reduction above $46,432.00 is $1,078.64,
 giving $279.36, or $69.84 a quarter. Both schedules run through
 the full benefit year.
 
+**06.** The two benefits use family net income of $48,500.80
+without the Schedule 6 exemption. One child is under six and the
+other is 6 to 17 throughout the period. The CCB is $13,654.39 for
+the year, with twelve payments of $1,137.86 after dropping fractional
+cents. The groceries benefit is $1,254.56 for the year, with four
+payments of $313.64. Neither payment schedule includes the RC210
+amounts.
+
 The ordinary groceries benefit dates are July 3 and October 5, 2026,
 and January 5 and April 5, 2027. The fixtures use the published CCB
 monthly dates. The percentages and monthly amounts follow the
 examples on the CRA pages. The annual CCB amount uses the unrounded
-monthly fractions. All three groceries benefit examples divide exactly to
+monthly fractions. All four groceries benefit examples divide exactly to
 cents and exceed the $50 quarterly threshold.
 [2025-base-year CCB amounts and birthdays](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) · [2026 CCB dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html) · [CRA guide RC4210](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/canada-groceries-essentials-benefit.html) · [Groceries benefit chart](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html) · [2026 groceries benefit dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/payment-dates.html) · [2027 CRA payment dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html)
 
 The saved 2025 editions were checked December 26, 2026. A separate
-integer-cent and exact-fraction pass verified all five settlements,
+integer-cent and exact-fraction pass verified all seven settlements,
 the transfers and the dated benefit amounts. Payroll inputs use
 52 weekly pays with CPP and EI deducted per pay. [2025 payroll formulas](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jan-120th-edition-effective-january-1-2025/t4127-jan-payroll-deductions-formulas-computer-programs.html) · [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) · [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
 
