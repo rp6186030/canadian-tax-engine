@@ -50,7 +50,7 @@ const QUESTION_IDS = Object.keys(QUESTIONS) as QuestionId[];
 
 const ROOT_KEYS = [
   'taxYear', 'birthYear', 'birthMonth', 'maritalStatus', 'hasDependants',
-  'residentOfSaskatchewanAllYear', ...SECTION_IDS, 'questions', 't4psSlips', 'negativeT5008',
+  'residentOfSaskatchewanAllYear', ...SECTION_IDS, 'questions', 't4psSlips',
 ];
 
 function readInput(reader: Reader, raw: unknown): TaxInput | undefined {

@@ -1,5 +1,6 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Income on T1 lines 10130 to 14700 (5000-R E (25) page 3), other than the T4 boxes in sections/t4.ts.
+import { T5008_LIMIT } from '../capital-slips';
 import { supportCutoffMonth } from '../sections/supportPayments';
 import type { Question } from '../reason';
 
@@ -286,7 +287,7 @@ export const INCOME_QUESTIONS = {
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit. Count this even for a sale you entered under farm land sales or farm depreciation.',
       '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from sales entered under rental sales, farm land sales or in the home and land section and items reported under farm depreciation or business equipment depreciation or business investment losses, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21, T5 box 18 and T5013 box 151 amounts are covered.',
     ].join('\n'),
-    message: 'BrightTax cannot calculate the Saskatchewan credit on Form T1237 or cover dispositions, gains or losses outside the supported Schedule 3 entries.',
+    message: 'BrightTax cannot calculate the Saskatchewan credit on Form T1237 or cover dispositions, gains or losses outside the supported Schedule 3 entries. Check your T5008 if you have one. ' + T5008_LIMIT,
   },
   capitalGainsSplitIncome: {
     code: 'CAPITAL_GAINS_SPLIT_INCOME', cra: 'Form T1206, pages 1, 2 and 6', lines: [],

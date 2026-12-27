@@ -43,7 +43,7 @@ export const SUPERFICIAL_LOSS_QUESTIONS = {
   meetsConditions: [
     ...commonConditions,
     '- You checked every loss for a superficial loss. You identified each fully denied loss separately and entered the original proceeds, adjusted cost base and selling expenses.',
-    '- Enter each sale once. Enter T3 box 21, T5 box 18, T5013 box 151, T4PS box 34 and a negative T5008 box 21 only on the slip.',
+    '- Enter each sale once. Enter T3 box 21, T5 box 18, T5013 box 151 and T4PS box 34 only on the slip.',
   ].join('\n'),
   superficialLoss: [
     'For this loss, did you or an affiliated person buy or have the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it?',

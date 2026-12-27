@@ -2819,3 +2819,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added full superficial loss denials and replacement cost guidance, T4PS box 34, a sole negative T5008 and CRA-confirmed 2004–2014 converted losses on 25300. Registered the new keys in ui/app/fields.ts. No app pages or existing expected answers changed.
 - Tested: All 6,970 npm tests, app build and Chrome passed. Input checks and returns matched 3f435709 byte for byte for 662 saved returns and 420 extra cases. The four additional saved returns on 97d8d436 matched that revision too.
 - Left or unclear: The CRA sources checked give no partial replacement formula. Partial or uncertain cases still stop. For a negative T5008, BrightTax counts all tax slips because the slip does not define other slips. Sales pages and updated scope wording, independent returns, review and the mixed check remain separate.
+
+### 2026-12-26 22:35 CST - #289 - Codex gpt-6.3-astra high - builder correction
+- Did: Merged main 97d8d436. Removed the T5008 exception and its $1 entry after checking T4091. A negative box 21 appears only for futures and options, which BrightTax does not cover. Added the reason to the refusal and guidance. Confirmed ordinary prior losses need no new answer.
+- Tested: All 6,991 npm tests, app build and Chrome passed. Compared with 97d8d436. All 666 saved returns were identical. Of 420 extra cases, only 18 capital gains refusals changed, only in wording.
+- Left or unclear: Editing the saved scope question broke resuming the earlier draft. Kept that question unchanged and put the new sentence in the stop and sales guidance. Review, hand returns and the mixed check remain separate.

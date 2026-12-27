@@ -38,26 +38,14 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   const names = [boxes.length && 'T5 box 18', partnerships.length && 'T5013 box 151', profitSharing.length && 'T4PS box 34']
     .filter(Boolean).join(' and ');
   boxes.push(...partnerships, ...profitSharing);
-  const negative = input.negativeT5008;
   const trusts = input.t3Slips.flatMap(({ box21 }, i) => box21 === null ? [] : [{ input: `t3Slips[${i}].box21`, amount: box21 }]);
   const reduction = businessInvestmentReduction(draft, input.businessInvestmentLoss);
   const equipment = equipmentSales(input);
   const rentals = rentalPrices(input.rentalIncome?.cca, files.federal);
-  if (!negative && !input.farmLandSales.length && !equipment.parts.length && !rentals.length && !input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
-  const field = input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : negative ? 'negativeT5008.box21' : trusts.length ? 't3Slips' : slipField;
+  if (!input.farmLandSales.length && !equipment.parts.length && !rentals.length && !input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
+  const field = input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : slipField;
   const sheet = worksheet(input.taxYear, 'Schedule 3', undefined, draft.lines);
   const totals = homeSaleRows(input.homeSales, files.federal, sheet, rentals, equipment, farmSales(input, draft.lines).properties);
-  if (negative) {
-    // T5008 (25), page 2 gives two independent amounts. No other share
-    // disposition can use these lines in the sole-slip case.
-    const reported = federalRates(files.federal, input.taxYear).amount('negativeT5008Proceeds');
-    const sources = [{ input: 'negativeT5008.box21' }, { input: 'negativeT5008.soleSlipConfirmed' },
-      { input: 'negativeT5008.capitalConditionsConfirmed' }];
-    sheet.money('13199', 'Total proceeds of disposition', reported.amount,
-      `The sole T5008 has a negative box 21. Enter ${show(reported.amount)} as instructed on the slip.`, [...sources, reported]);
-    totals.push(sheet.money('13200', 'Total gain or loss', negative.box21,
-      'Copy the negative amount from T5008 box 21 without adjusting it for line 13199 or box 20.', sources));
-  }
   for (const [type, proceedsLine, gainLine] of groups) {
     const sales = entries.flatMap((d, i) => {
       if (d.type !== type) return [];

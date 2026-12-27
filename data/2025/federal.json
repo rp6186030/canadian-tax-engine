@@ -2433,17 +2433,6 @@
         "dateChecked": "2026-12-24"
       }
     },
-    "negativeT5008Proceeds": {
-      "kind": "amount",
-      "description": "Proceeds entered on Schedule 3 line 13199 for a sole T5008 with negative box 21",
-      "amount": "1.00",
-      "source": {
-        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5008/t5008-fill-25e.pdf",
-        "form": "T5008 (25)",
-        "location": "Page 2, box 21",
-        "dateChecked": "2026-12-26"
-      }
-    },
     "abilTenYearRuleStart": {
       "kind": "date",
       "description": "First tax year-end under the ten-year non-capital carryforward for an allowable business investment loss",

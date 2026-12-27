@@ -1,4 +1,4 @@
-// Invented examples from T4037 ch. 5, Schedule 3 pp. 3–4, T4PS and T5008 p. 2,
+// Invented examples from T4037 ch. 5, Schedule 3 pp. 3–4, T4PS p. 2, T4091 box 21,
 // Folio S4-F8-C1 ¶1.5–1.9, T1 p. 5 and T691 pp. 2–3. Amounts below are cents.
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
@@ -9,7 +9,7 @@ import { CONVERTED_ABIL_QUESTIONS } from '../../engine/input/sections/netCapital
 import { SUPERFICIAL_LOSS_QUESTIONS } from '../../engine/input/sections/capitalGains';
 import { parseRateFile } from '../../engine/rate-file';
 import { expectMinimumTax } from './minimum-tax-assertions';
-import { blocked, estimate, input, invalid, one, prior, questions, rate, run, z } from './t5013-helpers';
+import { blocked, estimate, input, invalid, one, prior, questions, run, z } from './t5013-helpers';
 
 const s = 'Schedule 3';
 const detail = 'BrightTax superficial losses';
@@ -17,7 +17,6 @@ const loss = { type: 'shares', proceeds: '80.00', adjustedCostBase: '100.00', ou
 const full = { ...loss, superficialLoss: 'fullSelf', replacementConfirmed: true };
 const sales = (...dispositions: unknown[]) => ({ capitalGains: { dispositions, meetsConditions: true } });
 const ps = (box34: string) => ({ box34, hasOtherAmounts: false });
-const negative = { box21: '-31.01', soleSlipConfirmed: true, capitalConditionsConfirmed: true };
 const gain = { t4psSlips: [ps('200.02')] };
 const converted = (year: number, craConfirmed = true) => ({ year, craConfirmed });
 const claim = (...convertedAbil: unknown[]) => ({ available: '110.00', claimed: '90.00', meetsConditions: true, convertedAbil });
@@ -118,30 +117,23 @@ test('T4PS rejects other amounts, an unreviewed slip, a blank box or an unfamili
   invalid({ t4psSlips: new Array(1) }, 't4psSlips[0]');
 });
 
-test('T5008 page 2 prescribes two separate entries, no $1 adjustment to the actual loss', () => {
-  const a = estimate({ negativeT5008: negative });
-  const sources = ['box21', 'soleSlipConfirmed', 'capitalConditionsConfirmed'].map(k => input('negativeT5008.' + k));
-  a.check(s, undefined, '13199', 100, 'Total proceeds of disposition', 'The sole T5008 has a negative box 21. Enter $1.00 as instructed on the slip.',
-    ...sources, rate('negativeT5008Proceeds'));
-  a.check(s, undefined, '13200', -3101, 'Total gain or loss', 'Copy the negative amount from T5008 box 21 without adjusting it for line 13199 or box 20.', ...sources);
-  expect(a.amount('19700', s)).toBe(-3101);
-  expect(a.amount('19900', s)).toBe(-1551);
-  a.blank('12700');
-  expect(minimum(a)).toMatchObject({ 15: -3101, 21: 0, 22: 3101, 23: 0 });
+test('T4091 box 21 limits negative proceeds to futures and options', () => {
+  expect(CAPITAL_SCOPE_INSTRUCTIONS.capitalGains).toContain('A negative box 21 appears only for futures and options, which BrightTax does not cover.');
+  expect(run({ questions: { ...questions, capitalGains: true } })).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'CAPITAL_GAINS', field: 'questions.capitalGains',
+      message: expect.stringContaining('A negative box 21 appears only for futures and options, which BrightTax does not cover.') }],
+  });
+  invalid(sales({ ...loss, proceeds: '-0.01' }), 'capitalGains.dispositions[0].proceeds');
 });
 
-test('T5008 does not relax the ordinary sale reader or override evidence of a second slip', () => {
-  const t4 = { box10: 'SK', box14: '30.00', box16: null, box16A: null, box18: null, box20: null, box22: null,
-    box24: z, box26: z, box28: { cppQpp: false, ei: false, ppip: false }, box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false };
-  for (const other of [gain, sales(loss), { t4Slips: [t4] }, { t5Slips: [{ box18: z, hasOtherBoxesOrCodes: false }] }]) {
-    blocked({ ...other, negativeT5008: negative }, 'T5008_OTHER_SLIPS');
-  }
-  blocked({ negativeT5008: { ...negative, soleSlipConfirmed: false } }, 'T5008_OTHER_SLIPS');
-  blocked({ negativeT5008: { ...negative, capitalConditionsConfirmed: false } }, 'T5008_CAPITAL_CONDITIONS');
-  invalid({ negativeT5008: { ...negative, box21: z } }, 'negativeT5008.box21');
-  invalid({ negativeT5008: { ...negative, box20: z } }, 'negativeT5008.box20');
-  invalid({ negativeT5008: [negative, negative] }, 'negativeT5008');
-  invalid(sales({ ...loss, proceeds: '-0.01' }), 'capitalGains.dispositions[0].proceeds');
+test('ordinary prior-year losses need only the original three answers', () => {
+  // T1 12700 is 200.02 × 50%. The 90.00 claim is below both 100.01 and 110.00.
+  const a = estimate({ t5Slips: [{ box18: '200.02', hasOtherBoxesOrCodes: false }],
+    netCapitalLosses: { available: '110.00', claimed: '90.00', meetsConditions: true } });
+  a.check('T1', undefined, '25300', 9000, 'Net capital losses of other years',
+    'You chose $90.00. The limit is the lesser of your unused losses ($110.00) and line 12700 ($100.01).',
+    input('netCapitalLosses.claimed'), input('netCapitalLosses.available'), input('netCapitalLosses.meetsConditions'), prior('T1', '12700'));
+  expect(a.amount('26000')).toBe(1001);
 });
 
 test('2004 and 2014 conversions, oldest first, one combined balance and an optional partial claim', () => {
@@ -174,10 +166,9 @@ test('conversion and confirmation required only for a positive claim, still subj
 });
 
 test('scope exceptions apply only to checked entries on the new pages', () => {
-  expect(CAPITAL_SCOPE_INSTRUCTIONS.capitalGains).toContain('T4PS box 34 and a negative T5008 box 21 already entered separately');
+  expect(CAPITAL_SCOPE_INSTRUCTIONS.capitalGains).toContain('T4PS box 34 already entered separately');
   expect(CAPITAL_SCOPE_INSTRUCTIONS.otherInvestmentIncome).toContain('there is no other amount and box 40 is not Yes');
   expect(CAPITAL_SCOPE_INSTRUCTIONS.lossesOfOtherYears).toContain('the CRA confirmed as net capital losses and you entered on line 25300');
-  expect(CAPITAL_SLIP_QUESTIONS.soleSlipConfirmed).toContain('Count all tax slips, even those unrelated to this sale.');
   expect(CAPITAL_SLIP_QUESTIONS.hasOtherAmounts).toContain('Include box 38 even though it is already in box 34.');
   expect(CONVERTED_ABIL_QUESTIONS.meetsConditions).toContain('2004 through 2014');
   expect(CONVERTED_ABIL_QUESTIONS.craConfirmed).toContain('Check that you can deduct the same amount for minimum tax.');
@@ -188,7 +179,7 @@ test('unchanged answers to broad scope questions are never silently cleared', ()
     expect(run({ ...gain, netCapitalLosses: claim(converted(2014)), questions: { ...questions, [key]: true } }))
       .toMatchObject({ status: 'unsupported', reasons: [{ field: 'questions.' + key }] });
   }
-  expect(run({ t4psSlips: [], negativeT5008: null })).toEqual(run({}));
+  expect(run({ t4psSlips: [] })).toEqual(run({}));
 });
 
 test('safe totals and the T691 boundary after a denied loss', () => {

@@ -486,7 +486,6 @@ export const fields: Group = {
 
 const capitalSlips: Group = {
   t4psSlips: repeat({ box34: 'money', hasOtherAmounts: 'boolean' }),
-  negativeT5008: { box21: 'money', soleSlipConfirmed: 'boolean', capitalConditionsConfirmed: 'boolean' },
 };
 
 export function fieldAt(path: string): Field | undefined {
