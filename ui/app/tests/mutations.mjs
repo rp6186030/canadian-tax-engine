@@ -94,7 +94,11 @@ export default {
       return code.replace(before, () => after);
     },
   }],
-  test: { isolate: false, maxWorkers: 1, include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
+  // npm test compares all 45 production examples. Repeat one mixed return
+  // from each batch along with the focused regressions for each mistake.
+  test: { isolate: false, maxWorkers: 1,
+    testNamePattern: /^(?!.*reaches identical parsed inputs)|app-(family|claims|slips)\/01-/,
+    include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips}.test.ts'], cache: false, fsModuleCache: false },
 };
 
 async function run(i) {
