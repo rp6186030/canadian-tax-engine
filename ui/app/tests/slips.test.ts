@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { transferKinds, omittedTransfer } from '../family';
 import { locate, estimate } from '../estimate';
+import removed from './drafts/5921a97d-removed.json';
 import shipped from './drafts/98924dc8.json';
 import unreleased from './drafts/434fa642.json';
 import { claims, claimFields, claimSignature, isClaim } from '../claims';
@@ -987,4 +988,32 @@ test('child numbers survive removal, reload and an empty list without assigning 
   changeChild(s,'dependentChildren');
   expect(s.childKeys).toEqual([3]);
   expect(s.nextChild).toBe(4);
+});
+
+test('upgrading after the eligible dependant was removed forgets both comparisons before reusing a key',()=>{
+  const raw=structuredClone(removed);
+  const split='questions.otherPersonSplitIncome';
+  expect(validEmployee(raw)).toBe(false);
+  expect(raw.childKeys).toEqual([0]);
+  expect(raw.draft.values[split]).toBe('false');
+  expect(raw.draft.subjects[split]).toContain('[1]');
+  const s=migrate(raw)!;
+  expect(s.nextChild).toBe(1);
+  expect(s.checked).toBe('');
+  expect(s.draft.finished.scope).toBeUndefined();
+  for (const k of [split,'questions.childAmountExceptions']) {
+    expect(s.draft.values[k]).toBeUndefined();
+    expect(s.draft.subjects[k]).toBeUndefined();
+  }
+  expect(s.draft.values['dependentChildren.0.netIncome']).toBe(removed.draft.values['dependentChildren.0.netIncome']);
+  changeChild(s,'dependentChildren');
+  expect(s.childKeys).toEqual([0,1]);
+
+  const pair=typed('app-family/01-common-law-two-children');
+  const claimant=pair.draft.values['dependentChildren.claimant'];
+  delete pair.nextChild;
+  const next=migrate(pair)!;
+  expect(next.draft.values['questions.childAmountExceptions']).toBeUndefined();
+  expect(next.draft.subjects['questions.childAmountExceptions']).toBeUndefined();
+  expect(next.draft.values['dependentChildren.claimant']).toBe(claimant);
 });

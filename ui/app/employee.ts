@@ -46,7 +46,11 @@ export function fresh(): Employee {
     slips: { t4Slips: [], t5Slips: [], t3Slips: [], t4eSlips: [] },
     checked: '', place: 'about', part: 0 };
 }
+// The storage reader calls migrate only when this check fails.
 export function validEmployee(raw: unknown): raw is Employee {
+  return readable(raw) && raw.nextChild!==undefined;
+}
+function readable(raw: unknown): raw is Employee {
   if (!raw || typeof raw !== 'object') return false;
   const s = raw as Employee;
   if (s.version !== 5 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
@@ -86,7 +90,23 @@ export function validEmployee(raw: unknown): raw is Employee {
 
 // Keep the original bytes for the lock comparison. The first edit writes v5.
 export function migrate(raw: unknown): Employee | undefined {
-  if (validEmployee(raw)) return raw;
+  const s=readEmployee(raw);
+  if (s && s.nextChild===undefined) {
+    const keys=s.childKeys;
+    s.nextChild=keys?.length ? Math.max(...keys)+1 : s.draft.counts.dependentChildren ?? 0;
+    // A pre-counter build may have saved a comparison for a removed child
+    // whose number is about to be reused. Keep the rows and claimant.
+    const paths=calculatedChecks.map(id=>'questions.'+id);
+    if (keys || s.compared || paths.some(k=>k in s.draft.subjects || k in s.draft.values)) {
+      for (const path of paths) invalidateAnswers(s,path,true);
+      s.compared='';
+    }
+  }
+  return s;
+}
+
+function readEmployee(raw:unknown):Employee|undefined {
+  if (readable(raw)) return raw;
   if (!raw || typeof raw !== 'object') return;
   // The released v4 only wrote the four slips and RRSPs. An unreleased
   // claims file might include stale eligibility answers, even if deselected.
@@ -94,7 +114,7 @@ export function migrate(raw: unknown): Employee | undefined {
   if (prior.version === 5 && validDraft(prior.draft) && Array.isArray(prior.chosen)) {
     // Previous releases let people mark unavailable topics without a form.
     const added = prior.chosen.filter(id=>supported(id) && !prior.draft.selected.some(key=>key===id));
-    if (added.length && added.every(isClaim) && validEmployee({...prior,chosen:prior.chosen.filter(id=>!added.some(key=>key===id))})) {
+    if (added.length && added.every(isClaim) && readable({...prior,chosen:prior.chosen.filter(id=>!added.some(key=>key===id))})) {
       const upgraded:Employee = {...prior,version:5,list:'',checked:'',place:'pick',part:0};
       upgraded.draft.selected=prior.chosen.filter(supported);
       syncFamily(upgraded);
@@ -105,7 +125,7 @@ export function migrate(raw: unknown): Employee | undefined {
     const d = prior.draft;
     const shipped = (id:string) => isSlip(id) || id === 'rrsp';
     if (!validDraft(d) || !Array.isArray(prior.chosen) || prior.chosen.some(id=>typeof id !== 'string') ||
-        !validEmployee({...prior,version:5,chosen:prior.chosen.filter(id=>!isClaim(id))}) ||
+        !readable({...prior,version:5,chosen:prior.chosen.filter(id=>!isClaim(id))}) ||
         !d.selected.every(shipped) || isClaim(prior.place) ||
         !Object.keys(d.finished).every(page => shipped(page) || ['about','year','pick','scope'].includes(page)) ||
         !Object.keys(d.counts).every(isSlip) ||
@@ -116,7 +136,7 @@ export function migrate(raw: unknown): Employee | undefined {
     const next = { ...prior, version:5, draft:{...d,values:{...d.values},finished:{...d.finished},selected:prior.chosen.filter(supported)},
       list:'',checked:'',place:'pick' as const };
     resetLegacyChecks(next.draft);
-    if (validEmployee(next)) return next;
+    if (readable(next)) return next;
     return;
   }
   const old = raw as Omit<Employee, 'version'|'slips'|'deduction'> & { version: number; slips: string[] };
@@ -127,9 +147,9 @@ export function migrate(raw: unknown): Employee | undefined {
       Object.keys(old.draft.values).some(k => !about.includes(k) && !k.startsWith('questions.') && !k.startsWith('t4Slips.')) ||
       Object.hasOwn(old, 'deduction')) return;
   const next = { ...old, version: 5, slips: { ...fresh().slips, t4Slips: old.slips.map(() => '') }, deduction: '' };
-  if (!validEmployee({ ...next, chosen: old.chosen.filter(id => !supported(id) || id === 't4Slips') })) return;
+  if (!readable({ ...next, chosen: old.chosen.filter(id => !supported(id) || id === 't4Slips') })) return;
   next.draft.selected = old.chosen.filter(supported);
-  if (!validEmployee(next)) return;
+  if (!readable(next)) return;
   for (const id of next.draft.selected) if (isSlip(id) && !next.slips[id].length) resize(next, 1, id);
   resetLegacyChecks(next.draft);
   next.list = next.checked = '';

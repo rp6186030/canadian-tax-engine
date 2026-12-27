@@ -90,7 +90,7 @@ async function run(file, width, stop = false, correction = '') {
     assert.ok(boxes.length,path);
     for (const box of boxes) await activate(box);
   };
-  const replaceChild = correction==='replacement';
+  const replaceChild = correction.startsWith('replacement');
   const medical = correction.startsWith('medical');
   const reverse = correction.endsWith('reverse');
   if (replaceChild) {
@@ -492,6 +492,11 @@ async function run(file, width, stop = false, correction = '') {
           await go('remove-child:1');
           await go('confirm-removal');
           await page.locator('main[aria-busy=false]').waitFor();
+          if (correction==='replacement-upgrade') {
+            // Captured from 5921a97d at this point, after removing Child 2.
+            const old=readFileSync(new URL('./drafts/5921a97d-removed.json',import.meta.url),'utf8').trim();
+            await page.evaluate(raw=>localStorage.setItem('brighttax.app.2025.v1',raw),old);
+          }
           await page.reload();
           await go('start');
           await go('add-child');
@@ -1266,6 +1271,7 @@ try {
     ['partner-workers-benefit/06-both-rc210-advances',390],
     ['partner-workers-benefit/07-ineligible-student-spouse',768],
     ['app-family/03-separated-eligible-dependant',390,false,'replacement'],
+    ['app-family/03-separated-eligible-dependant',390,false,'replacement-upgrade'],
     ['app-family/01-common-law-two-children',390,false,'children'],
     ['app-family/01-common-law-two-children',768,false,'children-reverse'],
     ['partner/05-medical-supplement',390,false,'medical'],

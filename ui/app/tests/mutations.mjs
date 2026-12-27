@@ -93,6 +93,7 @@ const mistakes = [
   ['employee', 's.draft.subjects[path]!==evidence(s,id,facts[id])', 'false'],
   ['comparisons', "'30425','45200','32600'", "'30425','32600'"],
   ['comparisons', "formatDollars(parseDollars(partner))", "formatDollars(mine)"],
+  ['employee', "for (const path of paths) invalidateAnswers(s,path,true);", ""],
   ['employee', "keys.push(s.nextChild++)", "keys.push(Math.max(-1,...keys)+1)"],
   ['employee', "if (marked) {", "if (false) {"],
   ['employee', "s.draft.subjects[path]=evidence(s,id,facts[id])", "s.draft.subjects[path]=''"],
