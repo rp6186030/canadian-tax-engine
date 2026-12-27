@@ -361,6 +361,15 @@ describe('Schedule 8 p. 3(b), disability months in T4A(P) box 21', () => {
     expect(QUESTIONS.cppBenefits.ask).toContain('You received a payment for an earlier year.');
   });
 
+  test('overlapping pensions with a deduction but no pay leave Part 2 blank', () => {
+    const { result } = estimate({ birthYear: 1963,
+      t4aP: cpp({ box14: '1000.00', box16: '6000.00', box20: '7000.00', box21: 5 }),
+      t4Slips: [wages('0.00', { box16: '15.00' })] });
+    // Schedule 8 pp. 3–6. No earnings, so all of box 16 is an overpayment for any month count.
+    expect(result.lines.some(l => l.ref.form === 'S8' && l.ref.part === 'Part 2')).toBe(false);
+    expect(moneyAt(result, t1('44800'))).toBe(1500);
+  });
+
   test('blank months and zero pensionable earnings leave unknown limits blank', () => {
     for (const box16 of [null, '15.00']) {
       const zero = { ...job, t4Slips: [wages('5000.00', { box16, box26: '0.00' })], t4aP: pension };
