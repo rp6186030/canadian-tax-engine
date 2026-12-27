@@ -116,7 +116,7 @@ function calculate(draft: Draft, input: SupportedTaxInput, file: RateFile, credi
   const six = used ? copy(s, 6, 'Minimum tax carryover applied in 2025 from line 12 of Part 8', used) : null;
   minus(s, 7, 'Basic federal tax', before, six, false);
   if (used) return used;
-  const extra = additionalTax(draft, file, result, credits, input.t5013Slips.some(s => s.foreign.some(f => f.box171)));
+  const extra = additionalTax(draft, file, result, credits, input);
   part8(draft, input, before, minimum, credits, extra);
   return line(draft, 6, 14);
 }

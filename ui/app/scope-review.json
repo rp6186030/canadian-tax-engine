@@ -273,7 +273,7 @@
     "topic": "Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes."
   },
   "foreignIncomeTax": {
-    "ask": "Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.\n- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.\n- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.\n- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.",
+    "ask": "Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.\n- You paid foreign tax on Canadian income or on anything other than the foreign pensions, interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.\n- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.\n- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.",
     "id": "foreignIncome",
     "topic": "Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135."
   },

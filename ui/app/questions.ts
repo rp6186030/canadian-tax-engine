@@ -17,6 +17,7 @@ import { farmLandQuestions } from '../../engine/input/sections/farmLandQuestions
 import { checkFarmLand } from '../../engine/input/sections/farmLandSales';
 import { buildingPrompts, linkedLandConditions } from '../../engine/input/sections/farmBuildingQuestions';
 import { checkForeignIncome, FOREIGN_INCOME_QUESTION, FOREIGN_TAX_QUESTION, TREATY_EXEMPT_QUESTION } from '../../engine/input/sections/foreignIncome';
+import { pensionTaxPrompts } from '../../engine/input/sections/foreignPensionTax';
 import { FOREIGN_PENSION_QUESTIONS, pensionCreditCountries, usSocialSecurity } from '../../engine/input/sections/foreignPensions';
 import { designationConditions, homeTransferQuestions, saleConditions } from '../../engine/input/sections/homeSaleQuestions';
 import { JOINT_INVESTMENT_QUESTION, needsJointAnswer } from '../../engine/input/sections/jointInvestments';
@@ -136,9 +137,16 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
   if (needsT5013Answer(input)) ask('t5013Conditions', t5013ConditionsQuestion(s.t5013Slips));
   if (needsJointAnswer(input)) ask('jointInvestmentConditions', JOINT_INVESTMENT_QUESTION);
   s.foreignPensions.forEach((p, i) => {
-    if (!p.amount || !p.meetsConditions) return;
+    if (!p.amount) return;
+    const path = 'foreignPensions.' + i + '.';
+    ask(path + 'taxPaid', FOREIGN_PENSION_QUESTIONS.taxPaid);
+    ask(path + 'meetsConditions', FOREIGN_PENSION_QUESTIONS.meetsConditions);
+    if (!p.meetsConditions) return;
     const key = usSocialSecurity(p) ? 'longTerm' : 'exemptAmount';
-    ask('foreignPensions.' + i + '.' + key, FOREIGN_PENSION_QUESTIONS[key]);
+    ask(path + key, FOREIGN_PENSION_QUESTIONS[key]);
+    const tax = pensionTaxPrompts(p);
+    ask(path + 'eligibleTax', tax.eligibleTax);
+    ask(path + 'taxConditions', tax.taxConditions);
   });
   for (const p of pensionCreditCountries(input)) ask(p.path + '.sourceExempt', FOREIGN_PENSION_QUESTIONS.sourceExempt);
 

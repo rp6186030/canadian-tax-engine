@@ -1,8 +1,9 @@
 // CRA lines 11500, 25600 and 31400, T2209 note 2. See docs/foreign-pension-2025.md.
 import federal from '../../../data/2025/federal.json';
-import { ZERO, type Cents } from '../../money';
+import { ZERO } from '../../money';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
+import { pensionTaxQuestions, pensionTaxReason, readPensionTax, usSocialSecurity, type Pension } from './foreignPensionTax';
 import { taxedCountries } from './foreignIncome';
 
 const year = federal.values.usSocialSecurityContinuityDate.date.slice(0, 4);
@@ -16,10 +17,11 @@ export const FOREIGN_PENSION_QUESTIONS = {
     '- Leave out amounts an allied country paid for disability or death of a war veteran due to war service if that country does not tax them. You do not report them on your return. If unsure, check with the CRA.',
     '- If unsure, check your statement with the payer.',
   ].join('\n'),
+  ...pensionTaxQuestions,
   meetsConditions: [
     'Are all these statements true for this pension? Answer no if unsure.',
     '- These were regular pension payments to me. They were not a lump sum or a death benefit. A regular survivor pension counts.',
-    '- I paid no foreign tax on this pension and none was withheld. U.S. Medicare premiums do not count as tax.',
+    '- I included all foreign income tax paid or withheld on this pension. If I left the tax box blank or entered zero, there was none.',
     '- I did not transfer this pension to a registered plan or an annuity.',
     '- This was not a U.S. IRA, 401(k) or railroad retirement payment.',
   ].join('\n'),
@@ -38,21 +40,10 @@ export const FOREIGN_PENSION_QUESTIONS = {
     '- For a German social security pension, the CRA explains how to work out the amount. Use its instructions.',
     '- If you do not know, choose unsure and contact the CRA.',
   ].join('\n'),
-  sourceExempt: 'For the part taxable in Canada, does a treaty exempt it from tax in the country that paid the pension? Having no tax withheld does not settle this. Choose unsure if you cannot tell.',
+  sourceExempt: 'For the part taxable in Canada, does a treaty exempt it from tax in the country that paid the pension? Having no tax withheld does not settle this. Choose unsure if you cannot tell. If only part of that amount is exempt there, enter the parts separately. Ask the CRA if you cannot separate them.',
 };
 
-type Pension = {
-  readonly country: string;
-  readonly kind: 'socialSecurity' | 'other';
-  readonly amount: Cents;
-  readonly meetsConditions: boolean;
-  readonly longTerm: boolean | null;
-  readonly exemptAmount: Cents | null;
-  readonly sourceExempt: boolean | null | undefined;
-};
-
-export const usSocialSecurity = (entry: Pick<Pension, 'country' | 'kind'>) =>
-  entry.country === 'USA' && entry.kind === 'socialSecurity';
+export { usSocialSecurity };
 
 export const foreignPensions: Section<readonly Pension[]> = {
   none: [],
@@ -84,7 +75,7 @@ export const foreignPensions: Section<readonly Pension[]> = {
       if (exemptAmount && exemptAmount > amount) reader.fail(at + '.exemptAmount', 'The tax-free part cannot exceed the gross pension.');
       if (us && exemptAmount) reader.fail(at + '.exemptAmount', 'Leave this blank for U.S. Social Security. BrightTax calculates the deduction.');
       if (!us && longTerm) reader.fail(at + '.longTerm', 'The long-term rule applies only to U.S. Social Security.');
-      entries.push({ country, kind, amount, meetsConditions, longTerm, exemptAmount, sourceExempt });
+      entries.push(readPensionTax(reader, obj, at, { country, kind, amount, meetsConditions, longTerm, exemptAmount, sourceExempt }));
     }
     return entries;
   },
@@ -95,8 +86,11 @@ export const foreignPensions: Section<readonly Pension[]> = {
       const at = `${path}[${i}]`;
       if (!entry.meetsConditions) return [reasonAt(at + '.meetsConditions', {
         code: 'FOREIGN_PENSION_CONDITIONS', cra: 'T1 line 11500 and Form T2209',
-        message: 'BrightTax cannot calculate a foreign tax credit for pensions yet. If foreign tax was withheld or paid, check Form T2209. Lump sums, death benefits, transfers, U.S. IRAs, 401(k) plans and railroad payments need separate review.',
+        message: 'BrightTax covers regular foreign pensions, including regular survivor pensions. Lump sums, death benefits, transfers, U.S. IRAs, 401(k) plans and railroad payments need separate review.' +
+          (entry.taxPaid ? '\n' + FOREIGN_PENSION_QUESTIONS.meetsConditions : ''),
       })];
+      const reason = pensionTaxReason(entry, at);
+      if (reason) return [reason];
       if (!usSocialSecurity(entry)) return entry.exemptAmount !== null ? [] : [reasonAt(at + '.exemptAmount', {
         code: 'FOREIGN_PENSION_EXEMPTION', cra: 'T1 lines 11500 and 25600',
         message: 'Contact the CRA to check how much of this pension is tax-free in Canada under a treaty. Then enter that amount in Canadian dollars.',
@@ -116,26 +110,47 @@ export const foreignPensions: Section<readonly Pension[]> = {
         (p.kind === 'socialSecurity' ? 'social security pension.' : 'pension.') +
         (usSocialSecurity(p) ? ' Specify the U.S. Social Security deduction on line 25600.'
           : ' Check the treaty and CRA line 25600 for any tax-free part. Specify any deduction on line 25600.'),
-    }]);
+    }, ...pensionTaxNotes(p, `${path}[${i}]`)]);
   },
   feeds: () => [],
 };
+
+function pensionTaxNotes(p: Pension, at: string) {
+  if (!p.taxPaid) return [];
+  if (p.amount === p.exemptAmount || usSocialSecurity(p) || p.sourceExempt) return [{
+    field: at + '.taxPaid', code: 'FOREIGN_PENSION_TAX_EXEMPT',
+    message: p.amount === p.exemptAmount
+      ? 'This pension is tax-free in Canada under the treaty. You cannot claim a Canadian credit for tax paid on it.'
+      : 'The tax treaty leaves this income out of your Canadian foreign tax credit. Ask the foreign tax authority about any tax it should return.',
+  }];
+  return !p.eligibleTax ? [] : [{
+    field: at + '.eligibleTax', code: 'FOREIGN_PENSION_TAX_RECORDS',
+    message: 'Keep proof of your pension and the foreign tax paid. For a paper return, include Form T2209, your calculations, supporting documents and Form T2036 if applicable. Check page 2 of T2209 for U.S. records and translation rules. Tell the CRA if the tax changes.',
+  }];
+}
 
 // T2209 note 2. Article XVIII(5) exempts U.S. Social Security in the U.S.
 export function pensionCreditCountries(input: TaxInput) {
   const countries = taxedCountries(input);
   return input.foreignPensions.flatMap((p, i) =>
-    p.meetsConditions && p.exemptAmount !== null && !usSocialSecurity(p) && p.amount > p.exemptAmount && countries.has(p.country)
+    p.meetsConditions && p.exemptAmount !== null && !usSocialSecurity(p) && p.amount > p.exemptAmount && (p.taxPaid || countries.has(p.country))
       ? [{ ...p, exemptAmount: p.exemptAmount, path: `foreignPensions[${i}]` }] : []);
 }
 
 export function foreignPensionReasons(input: TaxInput) {
+  const transferring = input.pensionSplit?.role === 'transferring' && input.pensionSplit.splitAmount;
+  if (transferring && input.foreignPensions.some(p => p.taxPaid && p.amount !== p.exemptAmount)) {
+    return [reasonAt('pensionSplit.splitAmount', {
+      code: 'FOREIGN_PENSION_SPLIT', cra: 'Form T2209, page 1 and note 2',
+      message: 'BrightTax cannot split a pension with foreign tax paid or withheld. Check Forms T1032 and T2209 with the CRA.',
+    })];
+  }
   return pensionCreditCountries(input).flatMap(p => {
     if (p.sourceExempt === null) return [reasonAt(p.path + '.sourceExempt', {
       code: 'FOREIGN_PENSION_SOURCE', cra: 'Form T2209 note 2',
       message: 'Contact the CRA to check whether a treaty exempts this pension in the country that paid it. Then answer the treaty question.',
     })];
-    return !p.sourceExempt && input.pensionSplit?.role === 'transferring' && input.pensionSplit.splitAmount
+    return !p.sourceExempt && transferring
       ? [reasonAt('pensionSplit.splitAmount', {
         code: 'FOREIGN_PENSION_SPLIT', cra: 'Form T2209, page 1 and note 2',
         message: 'Splitting a pension that counts on line 43300 needs a separate foreign tax credit calculation. Check Form T2209 with the CRA.',
