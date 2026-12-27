@@ -1,6 +1,4 @@
-import { MARITAL_STATUSES } from '../../engine/input/types';
-import { BENEFIT_QUESTIONS, cgebConditions } from '../../engine/input/sections/benefit-questions';
-import { householdQuestions } from '../../engine/input/sections/benefits';
+import { benefitFields, childFields, partnerFields } from './family';
 import { DONATIONS_QUESTION, DONATION_RECIPIENTS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION,
   ECOLOGICAL_FEB_2014_TO_2015_QUESTION } from '../../engine/input/sections/donations';
 import { MEDICAL_CARE_QUESTION, MEDICAL_CONDITIONS_QUESTION, MEDICAL_EXPENSES_QUESTION,
@@ -10,8 +8,9 @@ import { TUITION_AMOUNT_QUESTIONS as fees, TUITION_ENROLMENT_QUESTIONS as study 
 import type { Control, Draft } from './answers';
 
 export const claims = {
+  partner: 'Your partner', dependentChildren: 'Dependent children',
   donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', tuition: 'Tuition and Canada training credit',
-  studentLoanInterest: 'Student loan interest', benefits: 'Canada Groceries and Essentials Benefit',
+  studentLoanInterest: 'Student loan interest', benefits: 'Child and groceries benefits',
 };
 export type Claim = keyof typeof claims;
 export const isClaim = (id: string): id is Claim => Object.hasOwn(claims, id);
@@ -75,28 +74,9 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
       { ...box('transferredOut', 'Federal amount signed over · back of T2202 Certificate 2 or equivalent', fees.transferredOut), derived: v['tuition.transfer'] !== 'true' },
       confirm,
     ];
-    case 'benefits': {
-      if (v['benefits.skip'] === 'true') return [{ path: 'benefits', group: 'blank', derived: true }];
-      const [heading, ...stable] = BENEFIT_QUESTIONS.stable;
-      const fields: ClaimField[] = [{ path: 'benefits.stable', prompt: heading, statements: stable }];
-      const agreed = (key: string, points: string[]) => !v[key] && points.every(text => d.ticks[key]?.[text]);
-      if (!agreed('benefits.stable', stable)) return fields;
-      fields.push(ask('hasChildren', 'Do any children live with you at the start of July 2026? Include shared custody.'),
-        { path: 'benefits.children', derived: true }, { path: 'benefits.ccb', derived: true });
-      if (v['benefits.hasChildren'] !== 'false') return [...fields, { path: 'benefits.cgeb', derived: true }];
-      const [title, filed, help, time, ...conditions] = cgebConditions(false, false);
-      const points = [filed!, ...conditions];
-      fields.push({ path: 'benefits.cgeb', prompt: [title, help, time].join('\n'), statements: points });
-      if (agreed('benefits.cgeb', points)) {
-        const maritalStatus = MARITAL_STATUSES.find(status => status === v.maritalStatus);
-        if (!maritalStatus) return fields;
-        const person = { birthYear: Number(v.birthYear), birthMonth: Number(v.birthMonth), maritalStatus, partner: null };
-        if (householdQuestions(person, { stable: true, ccb: 'skip', cgeb: 'yes' }).under19Exception)
-          fields.push({ ...ask('under19Exception', BENEFIT_QUESTIONS.under19Exception.join('\n')), choices: ['yes','no','unsure'] });
-        fields.push(ask('newcomerInfo', BENEFIT_QUESTIONS.newcomerInfo));
-      }
-      return fields;
-    }
+    case 'partner': return partnerFields(d);
+    case 'dependentChildren': return childFields(d);
+    case 'benefits': return benefitFields(d);
   }
 }
 
@@ -122,10 +102,7 @@ export function projectClaims(d: Draft) {
       for (const [key, action] of [['trainingCreditClaimed','claimTraining'], ['transferredOut','transfer']] as const)
         if (v['tuition.' + action] !== 'true') v['tuition.' + key] = '0';
     }
-    if (id === 'benefits' && v['benefits.skip'] !== 'true') {
-      d.counts['benefits.children'] = 0;
-      v['benefits.ccb'] = 'skip';
-      if (v['benefits.hasChildren'] !== 'false') v['benefits.cgeb'] = 'skip';
-    }
+    if (id === 'partner' && v['partner.claimPartnerAmount'] === 'false') v['partner.meetsConditions'] = 'false';
+    if (id === 'benefits' && v['benefits.hasChildren'] === 'false') v['benefits.ccb'] = 'skip';
   }
 }

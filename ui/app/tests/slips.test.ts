@@ -30,9 +30,9 @@ function typed(file: string) {
   const s = fresh();
   const d = s.draft;
   s.province = 'Saskatchewan';
-  s.children = 'false';
+  s.children = String(!!(input.dependentChildren as unknown[]).length);
   Object.assign(d.values, { birthYear: String(input.birthYear), birthMonth: String(input.birthMonth),
-    maritalStatus: 'single', residentOfSaskatchewanAllYear: 'true', statusChangedIn2025: 'false',
+    maritalStatus: String(input.maritalStatus), residentOfSaskatchewanAllYear: 'true', statusChangedIn2025: 'false',
     hasDependants: 'false', 'questions.livedOutsideSaskatchewanAtEndOf2024': 'false' });
   for (const id of Object.keys(slips)) if (isSlip(id)) {
     const rows = input[id] as Record<string, unknown>[];
@@ -54,18 +54,37 @@ function typed(file: string) {
     for (const [key,v] of Object.entries(input.rrsp)) if (v != null) d.values['rrsp.' + key] = String(v);
     s.deduction = Object.hasOwn(d.values,'rrsp.amountToDeduct') ? 'amount' : 'maximum';
   }
-  for (const id of Object.keys(claims)) if (isClaim(id) && input[id] != null) {
+  for (const id of Object.keys(claims)) if (isClaim(id) && input[id] != null && (id !== 'dependentChildren' || s.children === 'true')) {
     choose(s,id,true);
     const data = input[id] as Record<string,unknown>;
     if (id === 'studentLoanInterest') d.values[id] = String(input[id]);
-    else if (id === 'benefits') {
-      d.values['benefits.hasChildren'] = 'false';
-      for (const key of ['stable','cgeb']) {
-        const c = claimFields(d,id).find(c => c.path === 'benefits.' + key)!;
-        for (const text of c.statements!) tick(d,c.path,text,true);
+    else if (id === 'partner' || id === 'dependentChildren' || id === 'benefits') {
+      if (id === 'partner') {
+        d.values['partner.hasRdsp'] = String(!!data.rdspIncome || !!data.rdspRepayment);
+        d.values['partner.caregiver'] = String(!!data.caregiver);
       }
-      if (data.under19Exception) d.values['benefits.under19Exception'] = String(data.under19Exception);
-      d.values['benefits.newcomerInfo'] = String(!!data.newcomerInfo);
+      if (id === 'dependentChildren') d.counts.dependentChildren = Number(data.length);
+      if (id === 'benefits') {
+        d.counts['benefits.children'] = (data.children as unknown[]).length;
+        d.values['benefits.hasChildren'] = String(!!d.counts['benefits.children']);
+        d.values['benefits.newcomerInfo'] = String(!!data.newcomerInfo);
+      }
+      // Each pass exposes the next set of live questions.
+      for (let pass = 0; pass < 8; pass++) {
+        let changed = false;
+        for (const c of claimFields(d,id)) {
+          const key = c.path;
+          if (c.derived || d.values[key] !== undefined || d.ticks[key]) continue;
+          const val = key.endsWith('.include') ? true : key.endsWith('.disabilityClaim') ? false :
+            key.split('.').reduce<unknown>((o,k) => (o as Record<string,unknown>)?.[k],input);
+          if (val === undefined) continue;
+          if (c.statements && val !== 'skip' && val !== 'unsure')
+            for (const sentence of c.statements) tick(d,key,sentence,val === true || val === 'yes');
+          else d.values[key] = String(val);
+          changed = true;
+        }
+        if (!changed) break;
+      }
     } else {
       if (id === 'tuition') {
         d.values['tuition.claimTraining'] = String(data.trainingCreditClaimed !== '0.00');
@@ -94,7 +113,12 @@ function typed(file: string) {
   return s;
 }
 
-test.each(['app-claims/01-employee-claims','app-claims/02-t5-turning-nineteen','donations/01-all-entries-complete','donations/18-zero','no-t4/04-interest-donations',
+test.each(['partner/01-zero-partner-income','partner/02-cent-below-basic','partner/03-higher-income-no-claim',
+  'partner/05-medical-supplement','partner/07-married-in-2025','partner/08-widowed-before-2025',
+  'children/02-three-children','children/03-child-with-income','children/05-married-lower-income','children/07-widowed-reduced-basic',
+  'infirm-adults/02-zero-spouse-amount','benefits/02-single-parent-child-turns-six','benefits/03-couple-three-children',
+  'benefits/04-couple-child-disability-benefit','benefits/05-one-child-shared-custody','benefits/06-high-income-couple-zero',
+  'app-claims/01-employee-claims','app-claims/02-t5-turning-nineteen','donations/01-all-entries-complete','donations/18-zero','no-t4/04-interest-donations',
   'medical/05-supplement-at-max','medical/07-reduced-and-donations','students/01-complete',
   'students/09-transfer-at-cap','students/12-training-fees-limit','students/15-unused-first','no-t4/05-interest-tuition',
   'app-slips/01-mixed','app-slips/02-t4e-only','app-slips/03-t5-t3-only',
@@ -108,9 +132,14 @@ test.each(['app-claims/01-employee-claims','app-claims/02-t5-turning-nineteen','
   const parsed = toEntries(draft!);
   expect(parsed.kind).toBe('ready');
   if (parsed.kind !== 'ready') throw Error('Expected complete pages');
-  const direct = checkInput(reference(file));
+  const original = reference(file);
+  const direct = checkInput(original);
   expect(direct.status).toBe('supported');
-  expect(checkInput(parsed.entries)).toStrictEqual(direct);
+  // Some older examples ticked support even without a claim. The live
+  // question instructs No in that case. Compare all other inputs and outputs.
+  if (direct.status === 'supported' && direct.input.partner?.claimPartnerAmount === false && direct.input.partner.meetsConditions) {
+    expect(checkInput(parsed.entries)).toStrictEqual(checkInput({ ...original, partner: { ...(original.partner as object), meetsConditions:false }}));
+  } else expect(checkInput(parsed.entries)).toStrictEqual(direct);
   expect(employeeResult(s)?.status).toBe('estimate');
 });
 

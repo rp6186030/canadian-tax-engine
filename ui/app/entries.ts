@@ -1,3 +1,4 @@
+import { familyDecision } from './family';
 import { confirmations, decisions, isClaim, premiums, type Claim } from './claims';
 import type { Section } from '../../engine/input/section';
 import type { SlipId } from './slips';
@@ -11,16 +12,8 @@ import type { Problem } from '../../engine/input/types';
 import { baseControls, pages, subject, validDraft, type Page, type Draft, type Form, type Control } from './answers';
 import { fieldAt, personal, type Field } from './fields';
 
-// Strip only unambiguous Canadian grouping. Never convert a dollar amount to a float.
-export function dollars(text: string): string | undefined {
-  const match = /^(-?)(?: *\$)? *(\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)(?:\.(\d{1,2}))?$/
-    .exec(text.trim().replace(/[\u00a0\u202f]/g, ' '));
-  if (!match) return;
-  const whole = match[2]!.replace(/[ ,]/g, '').replace(/^0+(?=\d)/, '');
-  if (whole.length > 14) return;
-  const amount = match[1] + whole + '.' + (match[3] ?? '').padEnd(2, '0');
-  try { parseDollars(amount); return amount; } catch { return; }
-}
+import { dollars } from './dollars';
+export { dollars };
 
 type Node = { children: Map<string, Node>; control?: Omit<Control, 'page'> };
 const node = (): Node => ({ children: new Map() });
@@ -50,6 +43,7 @@ export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseC
       }
     }
   }
+  if (!form.length) return all;
   if (!all.some(c => dynamic(draft, c.path) || c.path.startsWith('benefits.children.'))) return all;
   const questions = forQuestions(draft, form);
   return all.filter(c => {
@@ -160,12 +154,14 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         : 'Choose whether to claim the premiums in box 85.');
       continue;
     }
-    if (decisions.includes(path) || confirmations.includes(path)) {
+    if (decisions.includes(path) || familyDecision(path) || confirmations.includes(path)) {
       active.add(path);
       const answer = draft.values[path];
       if (confirmations.includes(path)) {
         if (answer !== 'true') fail(path, 'Check this page and confirm which boxes do not apply.');
       } else if (answer !== 'true' && answer !== 'false') fail(path, 'Answer yes or no.');
+      else if (path.endsWith('.disabilityClaim') && answer === 'true')
+        fail(path, 'Child caregiver amounts and disability transfers are not in the app yet. BrightTax cannot estimate this claim.');
       else if (path === 'medicalExpenses.forOthers' && answer === 'true')
         fail(path, 'Medical expenses for another dependant go on line 33199. BrightTax cannot include them yet.');
       continue;
@@ -203,6 +199,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       if (control?.group && (!path.includes('.') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');
       if (control?.group === 'blank') return null;
       if ('repeat' in field) {
+        if (path === 'benefits.children' && !at.children.size && control) return [];
         const count = draft.counts[path];
         if (count === undefined || count !== at.children.size || (!count && !path.includes('.')))
           return fail(path, 'Check the number of entries in this list.');
@@ -210,6 +207,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         for (let i = 0; i < count; i++) {
           const row = at.children.get(String(i));
           if (!row) return fail(path, 'Finish every entry in this list.');
+          if (path === 'benefits.children' && draft.values[path + '.' + i + '.include'] === 'false') continue;
           list.push(read(path + '.' + i, row, field.repeat));
         }
         return list;
@@ -282,7 +280,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 // temporary scope answers are needed to find a mistake on a T4.
 export function checkSlips(draft: Draft, id: SlipId | 'rrsp' | Claim = 't4Slips'): Problem[] {
   const { entries, problems } = collect(draft, []);
-  const issues = problems.filter(p => (p.field === id || p.field.startsWith(id + '.')) && !p.field.endsWith('.treatyExempt'));
+  const issues = problems.filter(p => (p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();
   const section = SECTIONS[id] as Section<unknown>;
   const parsed = section.read(reader, entries[id], id, false);

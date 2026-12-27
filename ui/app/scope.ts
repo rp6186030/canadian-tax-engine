@@ -42,6 +42,9 @@ const also: Record<string, string> = {
   minimumTaxExceptions: 'payrollGift', medicalExpensesForOthers: 'medicalExpenses',
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
   sharedDividends: 't3Slips t5Slips',
+  partnerSocialAssistance: 'partner', partnerInvestments: 'partner', partnerReceipts: 'partner',
+  partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+medicalExpenses',
+  childAmountExceptions: 'dependentChildren',
 };
 const routing = [...sections.flatMap(group => {
   const ids = group.ids.filter(id => id !== foreign);
@@ -67,6 +70,15 @@ function triggers(draft: Draft, chosen: readonly string[]) {
   if (has('t5Slips', 't3Slips', 't5013Slips', 'dividendsWithoutSlip', 'otherInterest',
     'foreignIncome', 'investmentExpenses', 'capitalGains', 'extraSavings')) active.add('investments');
   if (v.maritalStatus === 'commonLaw' || v.maritalStatus === 'married') active.add('partner');
+  if (has('partner')) {
+    if (v['partner.caregiver'] === 'true') active.add('partnerCare');
+    if (v['partner.claimPartnerAmount'] === 'true') active.add('partnerClaim');
+  }
+  if (has('dependentChildren')) for (const [key, choice] of Object.entries(v)) {
+    if (!/^dependentChildren\.\d+\.claim$/.test(key)) continue;
+    if (choice === 'eligibleDependant') active.add('eligibleChild');
+    if (choice === 'childAmount') active.add('childAmount');
+  }
   if (Number(v.birthYear) > 2025 - ADULT_AGE) {
     active.add('minor');
     active.add('t5Dividends'); // Ask the minor directly, even if no T5 was chosen.
@@ -106,11 +118,17 @@ const triggered = (when: string, active: Set<string>) =>
 export function resetChecks(draft: Draft, topic: string) {
   const active = triggers(draft, [topic]);
   const base = triggers(draft, []);
+  if (topic === 'partner') {
+    for (const key of ['partner','partnerClaim','partnerCare']) base.delete(key);
+  }
   for (const group of routing) {
     const minor = group.ids.includes('minorT5Dividends');
     const applies = minor ? topic === 't5Slips' || topic === 'birthYear'
       : topic === 'birthYear' ? group.when!.includes('cppElection')
-      : !triggered(group.when!,base) && triggered(group.when!,active);
+      : topic === 'partner' && group.when!.includes('partner')
+      || !triggered(group.when!,base) && triggered(group.when!,active)
+      || active.has('partner') && group.when!.split(' ').some(term =>
+        term.includes('+') && term.split('+').some(key => active.has(key) && !base.has(key)) && triggered(term,active));
     if (!applies) continue;
     for (const id of group.ids) {
       const key = 'questions.' + id;
@@ -150,6 +168,17 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
     if (id === 'minorT5Dividends' && chosen.includes('t5Slips')) {
       const year = Number(values.birthYear);
       if (!Number.isInteger(year) || year < 1000 || year > 2025 - ADULT_AGE) return;
+    } else if (id === 'partnerInfirmity' && chosen.includes('partner')) {
+      if (values['partner.caregiver'] !== 'false') return;
+    } else if (['childInfirmity','childSupportPayable','sharedCustodyDisagreement'].includes(id) &&
+        chosen.includes('dependentChildren')) {
+      // These questions explicitly exclude people making no such claim.
+      if (!draft.counts.dependentChildren) return;
+      for (let i = 0; i < draft.counts.dependentChildren; i++) {
+        const path = 'dependentChildren.' + i;
+        if (values[path + '.disabilityClaim'] !== 'false' || !['childAmount','none'].includes(values[path + '.claim'] ?? '') ||
+            id === 'sharedCustodyDisagreement' && values[path + '.claim'] !== 'none') return;
+      }
     } else if (!('id' in row) || chosen.includes(row.id)) return;
     values['questions.' + id] = 'false';
   }

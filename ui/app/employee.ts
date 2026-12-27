@@ -1,3 +1,6 @@
+import { coupled } from './family';
+import { statusChangedIn2025 } from '../../engine/input/sections/partner';
+import { DEPENDANTS_REASON } from '../../engine/input/scope';
 import { claims, claimFields, isClaim, projectClaims } from './claims';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
@@ -21,7 +24,6 @@ export const reviewSteps = (s: Employee) => order(s).filter(k => k !== 'review' 
 export const provinces = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador',
   'Northwest Territories', 'Nova Scotia', 'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'];
 const other = 'hasOtherBoxesOrCodes';
-const childBenefit = 'The Canada Child Benefit is separate from the refund and is not available in this app yet.';
 export const hasPremiums = (s: Employee) => s.chosen.includes('t4Slips') && s.slips.t4Slips.some((_, i) => !!s.draft.values['t4Slips.' + i + '.box85']);
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
@@ -49,11 +51,15 @@ export function validEmployee(raw: unknown): raw is Employee {
       const rows = s.slips[id as SlipId];
       return Array.isArray(rows) && rows.every(v => typeof v === 'string') && rows.length === (d.counts[id] ?? 0);
     }) && d.selected.join() === s.chosen.filter(supported).join() &&
-    Object.keys(d.counts).every(isSlip) && !Object.keys(d.parts).length &&
-    [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k) || claimTicks.includes(k)) &&
+    Object.keys(d.counts).every(key => isSlip(key) || key === 'dependentChildren' || key === 'benefits.children') && !Object.keys(d.parts).length &&
+    [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k) || claimTicks.includes(k) || /^benefits\.children\.\d+\.(ccb|cgeb)$/.test(k)) &&
     Object.keys(d.values).every(k => {
-      if (k === 'benefits.stable' || k === 'benefits.cgeb') return d.values[k] === 'unsure' || k === 'benefits.cgeb' && d.values[k] === 'skip';
-      if (k.startsWith('benefits.')) return ['benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
+      if (['benefits.stable','benefits.cgeb','benefits.ccb','benefits.cgebPartner'].includes(k))
+        return d.values[k] === 'unsure' || ['benefits.ccb','benefits.cgeb'].includes(k) && d.values[k] === 'skip';
+      if (k.startsWith('benefits.children.')) return /^benefits\.children\.\d+\.(include|birthYear|birthMonth|sharedCustody|disabilityTaxCredit|birthdayOnFirst)$/.test(k);
+      if (k.startsWith('dependentChildren.')) return /^dependentChildren\.\d+\.(netIncome|claim|disabilityClaim)$/.test(k);
+      if (k === 'partner.meetsConditions') return false;
+      if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
       if (['medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
       return about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!);
     });
@@ -91,7 +97,8 @@ export function migrate(raw: unknown): Employee | undefined {
   return next;
 }
 
-const claimTicks = ['medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb'];
+const claimTicks = ['medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb','benefits.ccb',
+  'benefits.cgebPartner','partner.meetsConditions','eligibleDependantConditions'];
 const shared = ['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'];
 export function resetInvestments(s: Employee) {
   for (const path of shared) {
@@ -118,10 +125,56 @@ export function choose(s: Employee, id: string, yes: boolean) {
   delete s.draft.finished[id];
   if (isClaim(id)) delete s.draft.values[id + '.confirm'];
   if (id === 'benefits') delete s.draft.values['benefits.skip'];
+  if (yes && id === 'dependentChildren') s.draft.counts.dependentChildren ??= 1;
   if (id === 't4Slips' || isClaim(id)) resetClaim(s,id === 't4Slips' ? 'medicalExpenses' : id);
   if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
   if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);
 }
+export function syncFamily(s: Employee) {
+  for (const [id,required] of [['partner',coupled(s.draft)],['dependentChildren',s.children === 'true']] as const)
+    if (s.chosen.includes(id) !== required) choose(s,id,required);
+}
+
+export function startJulyList(d: Draft) {
+  if (d.counts['benefits.children']) return;
+  const count = d.selected.includes('dependentChildren') ? d.counts.dependentChildren ?? 0 : 0;
+  d.counts['benefits.children'] = count || 1;
+  for (let i = 0; i < count; i++) d.displayNames['july'+i] = d.displayNames['child'+i] ?? '';
+}
+
+// Each list has its own rows. Removing one keeps the other list intact.
+export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', remove?: number) {
+  const d = s.draft;
+  const list = id === 'benefits' ? 'benefits.children' : id;
+  const nick = id === 'benefits' ? 'july' : 'child';
+  const count = d.counts[list] ?? 0;
+  if (remove === undefined && count >= 9999) return;
+  resetChecks(d,id);
+  if (remove !== undefined) {
+    if (remove < 0 || remove >= count || count === 1 && id === 'dependentChildren') return;
+    for (let i = remove; i < count; i++) {
+      const at = list+'.'+i+'.';
+      const next = list+'.'+(i+1)+'.';
+      for (const key of Object.keys(d.values)) if (key.startsWith(at)) delete d.values[key];
+      for (const [key,value] of Object.entries(d.values))
+        if (key.startsWith(next)) d.values[at+key.slice(next.length)] = value;
+      d.displayNames[nick+i] = d.displayNames[nick+(i+1)] ?? '';
+    }
+    delete d.displayNames[nick+(count-1)];
+    if (count === 1) delete d.values['benefits.hasChildren'];
+  }
+  d.counts[list] = count + (remove === undefined ? 1 : -1);
+  if (id === 'dependentChildren') resetClaim(s,id);
+  else {
+    delete d.finished.benefits;
+    for (const key of Object.keys(d.ticks)) if (key.startsWith(list+'.')) {
+      delete d.ticks[key];
+      delete d.subjects[key];
+    }
+  }
+  resetChecks(d,id);
+}
+
 export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remove = count) {
   if (count < 1 || count > 9999) return;
   const rows = s.slips[id];
@@ -148,7 +201,8 @@ export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remov
 export function resetClaim(s: Employee, id: string) {
   if (!isClaim(id)) return;
   delete s.draft.finished[id];
-  for (const path of claimTicks) if (path.startsWith(id + '.')) {
+  for (const path of Object.keys(s.draft.ticks)) if (path.startsWith(id + '.') ||
+      id === 'dependentChildren' && path === 'eligibleDependantConditions') {
     delete s.draft.ticks[path];
     delete s.draft.subjects[path];
   }
@@ -190,17 +244,20 @@ export function issues(s: Employee, step: Step): Problem[] {
           if (!/^(?:[1-9]|1[012])$/.test(value ?? '')) add(key, 'Choose your birth month.');
         } else if (key === 'maritalStatus') {
           if (!MARITAL_STATUSES.some(status => status === value)) add(key, 'Choose your marital status.');
-          else if (value === 'married' || value === 'commonLaw') add(key, 'Partner entries are not in the app yet. BrightTax cannot give you an estimate.');
         } else if (value !== 'true' && value !== 'false') add(key, 'Answer yes or no.');
-        else if (['children', 'hasDependants'].includes(key) && value === 'true')
-          add(key, 'Dependant entries are not in the app yet. BrightTax cannot give you an estimate. ' + childBenefit);
+        else if (key === 'hasDependants' && value === 'true') add(key, DEPENDANTS_REASON.message);
+        else if (key === 'statusChangedIn2025' && value === 'true')
+          add(key,statusChangedIn2025.reasons(true,key,{taxYear:2025,birthYear:Number(v.birthYear),birthMonth:Number(v.birthMonth)})[0]!.message);
         else if (key === 'residentOfSaskatchewanAllYear' && value === 'false') add(key, RESIDENCY_REASON.message);
       }
     }
   } else if (step === 'pick') {
     for (const id of s.chosen) if (!supported(id))
-      add('topic-' + id, titles[id] + ' is not in the app yet. BrightTax cannot estimate a return that includes it.' +
-        (id === 'benefits' || id === 'dependentChildren' ? ' ' + childBenefit : ''));
+      add('topic-' + id, titles[id] + ' is not in the app yet. BrightTax cannot estimate a return that includes it.');
+    if (coupled(s.draft) !== s.chosen.includes('partner'))
+      add('topic-partner','Check your marital status in About you. Married and common-law partners need a partner page.');
+    if ((s.children === 'true') !== s.chosen.includes('dependentChildren'))
+      add('topic-dependentChildren','Check your answer about dependent children in About you.');
     if (!reviewed()) add('list', 'The questions have changed. This version cannot give an estimate.');
     else if (s.list !== listSignature(s.chosen)) add('list', 'Open the whole list and confirm it before continuing.');
   } else if (step === 'rrsp') {
@@ -209,6 +266,14 @@ export function issues(s: Employee, step: Step): Problem[] {
     else if (s.deduction === 'amount' && !v['rrsp.amountToDeduct'])
       add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
   } else if (isClaim(step)) {
+    if (step === 'partner' && v['partner.caregiver'] === 'true' && v['partner.claimPartnerAmount'] !== 'true')
+      add('partner.caregiver','Choose the partner amount too so Schedule 5 can work out the caregiver amount.');
+    if (step === 'benefits' && v['benefits.skip'] !== 'true' && v['benefits.hasChildren'] === 'true' &&
+        claimFields(s.draft,step).some(c => c.path === 'benefits.hasChildren') &&
+        !Array.from({length:s.draft.counts['benefits.children'] ?? 0},(_,i) => v['benefits.children.'+i+'.include']).some(value => value !== 'false'))
+      add('benefits.hasChildren','Include a child in the July list or change the answer about children.');
+    if (step === 'dependentChildren' && !s.draft.counts.dependentChildren)
+      add('children','List each dependent child or correct About you.');
     const problems = checkSlips(withBlanks(s), step);
     for (const c of claimFields(s.draft, step)) {
       if (c.derived) continue;
@@ -219,7 +284,8 @@ export function issues(s: Employee, step: Step): Problem[] {
         continue;
       }
       const issue = problems.find(p => p.field === c.path);
-      if (issue) errors.push(issue);
+      if (c.path === 'partner.netIncome' && !v[c.path]) add(c.path,'Check your partner’s line 23600 before continuing. Enter 0.00 only if the amount was zero.');
+      else if (issue) errors.push(issue);
       else if (c.label && !c.optional && !v[c.path]) add(c.path, 'Enter the amount, including 0.00 if none.');
       else if (c.choices && !c.choices.includes(v[c.path] ?? '')) add(c.path, 'Choose one of these answers.');
       else if (c.path === 'medicalExpenses.wageLossPlanIncome' && v[c.path] === 'true')
