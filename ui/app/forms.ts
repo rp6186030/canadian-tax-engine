@@ -1,3 +1,5 @@
+import { foreign, foreignControls } from './foreignPensions';
+import { isPension, pensionControls, type PensionStep } from './pensions';
 import { claimFields, isClaim, type Claim } from './claims';
 import type { Control, Draft, Form } from './answers';
 import { fieldAt } from './fields';
@@ -6,7 +8,7 @@ import { amended, latest, fieldsFor, isSlip, rrsp, signature, spec, type SlipId 
 
 export const keys = fieldsFor('t4Slips');
 export const slipSignature = signature('t4Slips');
-export const supported = (key: string): key is SlipId | 'rrsp' | Claim => isSlip(key) || key === 'rrsp' || isClaim(key);
+export const supported = (key: string): key is SlipId | PensionStep | Claim | 'rrsp' => isClaim(key) || isSlip(key) || isPension(key) || key === 'rrsp';
 export function slipControls(d: Draft, id: SlipId): Control[] {
   const result: Control[] = [{ path: id }];
   for (let i = 0; i < (d.counts[id] ?? 0); i++) {
@@ -26,7 +28,7 @@ export function slipControls(d: Draft, id: SlipId): Control[] {
 }
 
 const companions: Record<string, string[]> = {
-  jointInvestmentConditions: ['jointInvestmentConditions','t3Slips','t5Slips','t5013Slips','foreignIncome','capitalGains','dividendsWithoutSlip'],
+  jointInvestmentConditions: ['jointInvestmentConditions','t3Slips','t5Slips','t5013Slips','foreignIncome','capitalGains','dividendsWithoutSlip','otherInterest'],
   t3Conditions: ['t3Slips'], t5013Conditions: ['t5013Slips'],
   foreignIncomeConditions: ['foreignIncome', 't5Slips'], foreignTaxConditions: ['foreignIncome', 't5Slips', 't3Slips'],
   eligibleDependantConditions: ['dependentChildren'], otherDependantsConditions: ['otherDependants'],
@@ -51,9 +53,12 @@ export function formFor(draft: Draft, additional: Form = []): Control[] {
     // The test-only forms also exercise partner and child claims.
     if (isClaim(id) && additional.some(c => c.path.split('.')[0] === id)) continue;
     const defined: Control[] = isClaim(id) ? claimFields(draft, id) : isSlip(id) ? slipControls(draft, id)
+      : id === foreign ? (additional.length ? additional.filter(c => c.path.split('.')[0] === id) : foreignControls(draft))
+      : isPension(id) ? pensionControls(draft,id,additional.length > 0)
       : Object.keys(rrsp).map(key => ({ path: 'rrsp.' + key }));
     const supplied = new Map(additional.filter(c => c.path.split('.')[0] === id).map(c => [c.path, c]));
     for (const control of defined) {
+      if (supplied.size && id === 't5007Slips' && (control.path.endsWith('.box13') || control.path.endsWith('.latest'))) continue;
       if (supplied.size && !supplied.has(control.path)) result.push({ ...control, missing: true });
       else if (supplied.get(control.path)?.omitBlank) result.push({ ...control, omitBlank: true });
       else result.push(control);

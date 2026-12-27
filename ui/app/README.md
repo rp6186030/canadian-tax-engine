@@ -5,10 +5,9 @@
 3. Keep the file in the same folder and use the same browser profile to find saved answers.
 
 The file works offline for one person who lived in Saskatchewan all year and
-on December 31, 2024. You can enter T4, T5, T3 and T4E slips, RRSP
-contributions, donations, medical expenses, tuition and student loan interest
-in any combination. You can include a partner, dependent children, support
-payments, child care and the Canada workers benefit. If you have nothing to enter, confirm an
+on December 31, 2024. You can enter T4, T5, T3, T4E, T5007, T4A, T4A(OAS), T4A(P), T4RIF and T4RSP slips, RRSP
+contributions, donations, medical expenses, tuition, student loan interest,
+Canadian interest and dividends without slips, investment expenses and tax instalments. You can include a partner, dependent children, support payments, child care and the Canada workers benefit. If you have nothing to enter, confirm an
 empty list and answer Last checks. BrightTax is not certified by the CRA and
 cannot file a return.
 
@@ -21,15 +20,63 @@ If box 85 has an amount, choose whether to claim premiums. For each Yes,
 enter the part you paid during your chosen 12 months and can claim. The app
 leaves this box empty until you type the amount.
 
-Check T5 box 21 or T3 box 16 for the report code. For an amendment (A),
+Check T5 box 21, T3 box 16 or T5007 box 13 for the report code. For an amendment (A),
 remove the copy it replaces. Remove any cancelled slip (C). Keep an original
 (O) only if it is still valid. For T4E, a printed zero in an amount box does
 not by itself stop the estimate.
 
+For a foreign pension or U.S. Social Security, enter one pension at a time.
+Use Canadian dollars. Enter foreign tax before refunds first. The page
+asks separately how much counts for the credit when it applies. If you
+cannot tell, choose **Unsure**. An amount that stops applying stays on
+screen until you clear it or change the answer that hid it. Check any
+same-country investment questions on the pension page.
+
+For Canadian pensions, keep one current copy of each slip. Check for an
+amendment or cancellation once per slip type. Confirm you counted each
+slip once, even if you got it on paper and online. Do not combine government
+slips. Copy OAS box 18 and CPP box 20 as printed. Enter OAS boxes 22 and
+23 separately. Leave out direct transfers in box 35 and annuity purchases
+in box 37 of a T4RIF or T4RSP. A RRIF box 16 already
+includes box 24. Enter only the numbers requested. If you worked, keep any
+CPT30 handy. For T4A box 105, have your award and enrolment records ready.
+A No on the program question means using only the basic exemption.
+Leave T4A box 135 off the slip. A claim needs Medical expenses.
+Answer the OAS and CPP checks on those slips. For income in T4RSP box 28
+or T4RIF box 22, Last checks asks about transfers to an RDSP. BrightTax
+cannot estimate a return with that rollover.
+For CPP disability benefits, copy the number in T4A(P) box 21 if shown.
+Enter a whole number from 1 to 12. If box 16 has an amount and box 21 is
+empty, leave box 21 blank. Check the slip or ask Service Canada if BrightTax
+needs the count to calculate your CPP contributions. See the
+[CRA’s T4A(P) box guide](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html)
+(checked December 26, 2026).
+If you are married or common-law, use your partner’s figures from their
+own return. A transfer of unused age or pension credits goes on the partner
+transfer page. Select **Pension splitting** for a T1032 election. BrightTax
+cannot yet estimate that return or enter spousal plan amounts on T2205.
+See [the pension review](pension-review.md) for limits and exceptions.
+
+For a **T5007**, copy boxes 10 and 11. Check who received the payments and
+whether you lived with a partner at the time. Confirm an empty box 11
+even when the slip shows only workers’ compensation. BrightTax cannot
+assign social assistance between partners. Include benefits missing
+from your slips under **Other government payments or repayments**.
+
+For **interest without a slip**, check small accounts, including amounts
+under $50. Include only the interest part of a tax refund. Enter actual
+Canadian dividends without a slip by type. Enter 0.00 for a category
+with no amount. Keep income you entered on a slip out of those totals.
+For a joint investment, enter only your share. Keep refund interest separate.
+Open the relevant fee or loan details before claiming investment expenses.
+A Canadian expense can reopen a question about expenses for foreign income.
+For **tax instalments**, check your CRA account, reminder and payment records.
+Leave tax deducted on slips out of your instalment total.
+
 On a joint T5 or T3, enter only your share. Include the box 21 footnote on a
 T3. Check the investment statements after entering all slips. Changing an
 investment reopens the checks it affects. Unticked statements are listed
-before you continue and again on the result page. Use Add slip for each extra copy and
+before you continue and again on the result page. Use Add slip for each additional slip you need to report and
 Remove slip to delete just that row. Unticking a topic keeps the entries for
 later and leaves them out of the estimate.
 
@@ -135,12 +182,17 @@ broker. Your total appears only after Review. An edit clears it.
 
 The app saves version 5 drafts and can read shipped versions 2 and 4. It keeps the original copy until your
 first edit. Your names, T4 amounts, topic choices and answers to questions
-asked of everyone stay. Check the list, confirm each slip and review Last checks
-again. It leaves version 3 and unreleased version 4 claim drafts untouched.
+asked of everyone stay. Older versions may need the topic list, slip
+confirmations and Last checks reviewed again. A draft from the pension
+release keeps a matching list and its answers. Check an earlier Yes about
+unreported benefits again, leaving out repayments already entered under
+T4 code 77. It leaves version 3 and unreleased version 4 claim drafts untouched.
 
 Your browser can keep names and answers on this device. On a shared computer,
 untick **Save my answers on this device**. **Clear my answers** asks before it
-removes the copy. Wait for **Saving…** to disappear before reloading or closing.
+removes the copy. While saving is on, this tab keeps a temporary recovery
+copy until the write finishes. Reloading can recover an open edit only if
+the saved copy still matches the one you edited. Wait for **Saving…** to disappear before reloading or closing.
 If saving fails, keep the page open and check the other tab for changes. If this
 browser cannot lock the draft, use only one tab. Unreadable copies are left alone.
 
@@ -161,7 +213,8 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The browser check rebuilds `3147686d` and `367e120f`, types a married
-  draft in each and resumes it in this build. It also replays a draft from
+  draft in each and resumes it in this build. It also completes a review
+  in `3f435709` and resumes it without retyping answers. It also replays a draft from
   `5921a97d` saved between removing and replacing a child. A shallow checkout uses the same
   saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
