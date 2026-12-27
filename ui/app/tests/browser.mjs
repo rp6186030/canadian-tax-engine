@@ -260,6 +260,7 @@ async function run(file, width, stop = false) {
         await radio('benefits.newcomerInfo',!!data.newcomerInfo);
         for (const [i,child] of data.children.entries()) {
           const at = 'benefits.children.'+i+'.';
+          if (!await field(at+'include').count()) await go('add-child');
           if (input.dependentChildren?.[i]) assert.equal(await field('nickname.july'+i).inputValue(),'Child '+(i+1));
           await radio(at+'include',true);
           assert.equal(await field(at+'birthYear').inputValue(),'');
@@ -868,6 +869,13 @@ try {
     ['app-family/01-common-law-two-children',390],['app-family/02-married-partner-amount',768],
     ['app-family/03-separated-eligible-dependant',390],['app-family/04-married-child-amount-transfer',1280],
     ['app-family/05-married-age-pension-transfer',390],
+    ['partner/01-zero-partner-income',390],['partner/02-cent-below-basic',768],['partner/03-higher-income-no-claim',1280],
+    ['partner/05-medical-supplement',390],['partner/07-married-in-2025',768],['partner/08-widowed-before-2025',390],
+    ['children/02-three-children',390],['children/03-child-with-income',768],['children/05-married-lower-income',1280],
+    ['children/07-widowed-reduced-basic',390],['infirm-adults/02-zero-spouse-amount',390],
+    ['benefits/02-single-parent-child-turns-six',768],['benefits/03-couple-three-children',1280],
+    ['benefits/04-couple-child-disability-benefit',390],['benefits/05-one-child-shared-custody',390],
+    ['benefits/06-high-income-couple-zero',768],['partner-transfers/01-age-and-pension',390],['partner-transfers/03-current-tuition-limit',768],
     ['app-claims/01-employee-claims',390], ['app-claims/02-t5-turning-nineteen',768],
     ['donations/01-all-entries-complete',390], ['no-t4/04-interest-donations',768],
     ['medical/05-supplement-at-max',1280], ['medical/07-reduced-and-donations',390],

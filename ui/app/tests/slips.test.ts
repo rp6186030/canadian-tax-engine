@@ -167,9 +167,11 @@ test.each(['app-family/01-common-law-two-children','app-family/02-married-partne
     expect(checkInput(parsed.entries)).toStrictEqual(checkInput({ ...original, partner: { ...(original.partner as object), meetsConditions:false }}));
   } else expect(checkInput(parsed.entries)).toStrictEqual(direct);
   const originalFile = fixture(file);
-  const {leftOut: _leftOut, ...expected} = estimate(originalFile.draft,originalFile.form);
-  expect(expected.status).toBe('estimate');
-  const {leftOut: _excluded,...actual} = employeeResult(s)!;
+  const directScreen = estimate(originalFile.draft,originalFile.form);
+  const live = employeeResult(s);
+  if (directScreen.status !== 'estimate' || live?.status !== 'estimate') throw Error('Missing estimate');
+  const {leftOut: _leftOut, ...expected} = directScreen;
+  const {leftOut: _excluded,...actual} = live;
   expect(actual).toEqual(expected);
 });
 
