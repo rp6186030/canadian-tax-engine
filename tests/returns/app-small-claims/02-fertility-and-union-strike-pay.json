@@ -697,6 +697,96 @@
       "working": "Income tax withheld after any adjustment required by T1032."
     },
     {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "51505.34",
+      "working": "Line 23600 for the single claimant.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "51505.34",
+      "working": "Row 1 with no UCCB or RDSP repayment.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "51505.34",
+      "working": "Row 3 with no UCCB or RDSP income.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "6",
+      "amount": "51505.34",
+      "working": "Adjusted family net income is the filer's amount.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "amount": "33294.00",
+      "working": "Printed income threshold.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "8",
+      "amount": "18211.34",
+      "working": "Row 6 less row 7.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "10",
+      "amount": "6096.21",
+      "working": "Line 33200, allowable medical expenses.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "11",
+      "amount": "6096.21",
+      "working": "Row 10 with zero disability supports deduction.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "13",
+      "amount": "1524.05",
+      "working": "Row 11 times 25%.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "14",
+      "amount": "1504.00",
+      "working": "Lesser of row 13 and $1,504.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "15",
+      "amount": "910.57",
+      "working": "Row 8 times 5%.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "16",
+      "amount": "593.43",
+      "working": "Row 14 less row 15, to T1 line 45200.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "45200",
+      "amount": "593.43",
+      "working": "Federal Worksheet line 45200 row 16."
+    },
+    {
       "form": "T1",
       "line": "47900",
       "amount": "3820.69",
@@ -705,19 +795,19 @@
     {
       "form": "T1",
       "line": "48200",
-      "amount": "11960.11",
-      "working": "Total withholding and refundable credits."
+      "amount": "12553.54",
+      "working": "Add income tax withheld, the refundable medical expense supplement and the Saskatchewan fertility credit."
     },
     {
       "form": "T1",
       "line": "167",
-      "amount": "-6031.01",
+      "amount": "-6624.44",
       "working": "Total payable less total credits."
     },
     {
       "form": "T1",
       "line": "48400",
-      "amount": "6031.01",
+      "amount": "6624.44",
       "working": "Positive magnitude of row 167."
     },
     {
