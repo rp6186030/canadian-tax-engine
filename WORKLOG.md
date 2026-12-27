@@ -2880,3 +2880,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined #285 and the box 21 entry with main 97d8d436 and checked the join.
 - Tested: All 7,005 tests, type checks, app build and Chrome suite pass. Random check with seed 777675: no different amounts. One return is refused by both sides for different reasons. It has a partnership profit of $3,500.01 and no pensionable pay, which is inside the approved five-cent exception.
 - Left or unclear: The random check does not yet count that exception when its own calculation also refuses the return. Round 46 should add this.
+
+### 2026-12-26 22:53 CST - #264 and #285 - Codex - disability fixture update
+- Did: Joined origin/main, reworked app-disability 02 as an estimate from Schedule 8 and Schedule 6, and added a separate pensionable-pay return with T4A(P) box 21 blank.
+- Tested: Committed both expectations at 36ed1839 before the focused engine run. All five app-disability engine fixtures passed. The $1,705.81 refund and the CPP_QPP_DISABILITY stop both matched.
+- Left or unclear: The earlier paper working assumed a CPP month count. The estimated return leaves Schedule 8 Part 2 blank because all possible counts give zero CPP. No engine numbers or expected amounts changed after comparison.
