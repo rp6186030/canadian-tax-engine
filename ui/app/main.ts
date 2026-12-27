@@ -40,7 +40,7 @@ const reviewNotice = 'Your entries are here. Review Last checks again before get
 let migrating = false;
 const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
   const converted = migrate(raw);
-  migrating = !!converted;
+  migrating = !!converted && converted.list!==listSignature(converted.chosen);
   return converted;
 }, () => window.sessionStorage, removedElsewhere);
 const loaded = store.load();

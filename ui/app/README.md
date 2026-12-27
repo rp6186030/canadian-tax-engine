@@ -176,8 +176,11 @@ broker. Your total appears only after Review. An edit clears it.
 
 The app saves version 5 drafts and can read shipped versions 2 and 4. It keeps the original copy until your
 first edit. Your names, T4 amounts, topic choices and answers to questions
-asked of everyone stay. Check the list, confirm each slip and review Last checks
-again. It leaves version 3 and unreleased version 4 claim drafts untouched.
+asked of everyone stay. Older versions may need the topic list, slip
+confirmations and Last checks reviewed again. A draft from the pension
+release keeps a matching list and its answers. Check an earlier Yes about
+unreported benefits again, leaving out repayments already entered under
+T4 code 77. It leaves version 3 and unreleased version 4 claim drafts untouched.
 
 Your browser can keep names and answers on this device. On a shared computer,
 untick **Save my answers on this device**. **Clear my answers** asks before it
@@ -204,7 +207,8 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The browser check rebuilds `3147686d` and `367e120f`, types a married
-  draft in each and resumes it in this build. It also replays a draft from
+  draft in each and resumes it in this build. It also completes a review
+  in `3f435709` and resumes it without retyping answers. It also replays a draft from
   `5921a97d` saved between removing and replacing a child. A shallow checkout uses the same
   saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.

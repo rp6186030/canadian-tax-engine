@@ -263,7 +263,7 @@ export function claimPage(s: Employee, id: Claim) {
   const nick = (key:string,label:string) => field('nickname.'+key,label+' nickname (optional)',d.displayNames[key],'text');
   const intro = {
     otherInterest:[p('Have your statements and notices of assessment or reassessment handy.'),
-      p('Leave out registered plans, foreign income and anything already on a slip. Count each amount once. Enter 0.00 in a box if none.'),
+      p('Leave out registered plans, foreign income and anything already on a slip. Choose Foreign income and tax for foreign interest. Count each amount once. Enter 0.00 in a box if none.'),
       p('For a tax refund, enter just the interest. Leave that interest and reinvested interest out of the last box.')],
     dividendsWithoutSlip:[p('Have your dividend statements handy. Enter 0.00 for a type you did not receive.'),
       p(DIVIDENDS_WITHOUT_SLIP_QUESTION), p('If you do not know the type, check with the payer. BrightTax cannot estimate uncertain dividends.')],
