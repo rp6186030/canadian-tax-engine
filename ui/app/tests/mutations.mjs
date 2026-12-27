@@ -34,6 +34,8 @@ const mistakes = [
   ['forms', "require('pensionFromSpouseDeath')", 'void 0'],
   ['entries', "(!count && !path.includes('.'))", 'false'],
   ['entries', '...Object.keys(draft.ticks)', ''],
+  ['storage', 'savedRevision === revision && ', ''],
+  ['storage', 'queuedRevision !== current || ', ''],
   ['storage', '!valid(draft) || previous === undefined', 'previous === undefined'],
   ['answers', 'if (validDraft(value)) return value;', 'return value;'],
   ['estimate', "field.replace(/\\[(\\d+)\\]/g, '.$1')", 'field'],
@@ -71,7 +73,7 @@ const mistakes = [
   ['entries', "const stops = id !== 't4Slips' &&", 'const stops = false &&'],
   ['questions', 't5013ConditionsQuestion(s.t5013Slips)', 't5013ConditionsQuestion([])'],
   ['scope', 'if (!keep.has(id)) delete draft.values', 'if (false) delete draft.values'],
-  ['entries', "if (code === 'C')", "if (false)"],
+  ['entries', "if (code === 'C') fail(path, 'Box 16", "if (false) fail(path, 'Box 16"],
   ['claims', 'if (v[key] === claimSignature(d,id))', 'if (true)'],
   ['claims', 'c.optional && !v[c.path]', '!v[c.path]'],
   ['claims', "String(outside === 'false')", "String(outside === 'true')"],
@@ -125,7 +127,7 @@ export default {
   // from each batch along with the focused regressions for each mistake.
   test: { isolate: false, maxWorkers: 1,
     testNamePattern: /^(?!.*(?:reaches identical parsed inputs|through the pension pages preserves))|app-(family|claims|slips|everyday)\/01-/,
-    include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips,pensions}.test.ts'], cache: false, fsModuleCache: false },
+    include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,dependencies,edge,questions,review,scope,slips,pensions,storage}.test.ts'], cache: false, fsModuleCache: false },
 };
 
 async function run(i) {

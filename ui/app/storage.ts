@@ -18,12 +18,17 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
   // While another tab holds the Web Lock, keep the newest edit in this
   // tab only. Replay it solely against the exact copy that it edited.
   const pending = storageKey + '.pending';
+  // An empty store before the first save is different from one emptied
+  // by Clear everything. A draft from before revisions has revision zero.
+  const revisionKey = storageKey + '.revision';
+  const readRevision = (store:Store) => store.getItem(revisionKey) ?? '0';
+  let revision = '0';
   let latest: string | null = null;
   let protectedWrite = true;
   function backup(base: string | null) {
     try {
       if (latest === null) tab?.().removeItem(pending);
-      else tab?.().setItem(pending, JSON.stringify([base,latest]));
+      else tab?.().setItem(pending, JSON.stringify([base,latest,revision]));
       protectedWrite = true;
     } catch { protectedWrite = false; }
   }
@@ -32,13 +37,15 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
   function load() {
     previous = undefined;
     try {
-      const raw = getStore().getItem(storageKey);
+      const store = getStore();
+      revision = readRevision(store);
+      const raw = store.getItem(storageKey);
       let current = raw;
       try {
         const copy = tab?.().getItem(pending);
         if (copy) {
-          const [base,edit] = JSON.parse(copy);
-          if (base === raw && typeof edit === 'string') current = edit;
+          const [base,edit,savedRevision = '0'] = JSON.parse(copy);
+          if (savedRevision === revision && base === raw && typeof edit === 'string') current = edit;
           else tab?.().removeItem(pending);
         }
       } catch { /* Ordinary storage can work without tab storage. */ }
@@ -57,14 +64,21 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
   // A Web Lock serializes writers across tabs. Without one, a read after
   // writing can detect a conflict, but cannot make localStorage atomic.
   async function replace(next: string | null, explicit = false) {
+    const queuedRevision = revision;
     function change() {
       const store = getStore();
-      if (!explicit && (previous === undefined || store.getItem(storageKey) !== previous)) {
+      const current = readRevision(store);
+      if (!explicit && (queuedRevision !== current || previous === undefined || store.getItem(storageKey) !== previous)) {
         previous = undefined;
         return false;
       }
-      if (next === null) store.removeItem(storageKey);
-      else store.setItem(storageKey, next);
+      if (next === null) {
+        const advanced = String(BigInt(current) + 1n);
+        store.setItem(revisionKey,advanced);
+        if (readRevision(store) !== advanced) return false;
+        revision = advanced;
+        store.removeItem(storageKey);
+      } else store.setItem(storageKey, next);
       if (store.getItem(storageKey) !== next) {
         previous = undefined;
         return false;

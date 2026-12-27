@@ -1,16 +1,17 @@
 import { expect, test } from 'vitest';
 import { estimate, session } from '../estimate';
-import { newDraft, pages, tick } from '../answers';
+import { newDraft, pages, storageKey, tick } from '../answers';
 import { controls, finish, forQuestions, toEntries, unfinished } from '../entries';
 import { localDraft } from '../storage';
 import { fixture } from './fixtures';
 
 test('6. failed reads, invalid saves and concurrent tabs preserve the last stored bytes', async () => {
   let raw: string | null = null;
+  let revision: string | null = null;
   let throws = false;
   const tab = () => localDraft(() => ({
-    getItem() { if (throws) throw Error(); return raw; },
-    setItem(_, value) { raw = value; },
+    getItem(key) { if (throws) throw Error(); return key===storageKey ? raw : revision; },
+    setItem(key, value) { if (key===storageKey) raw = value; else revision = value; },
     removeItem() { raw = null; },
   }));
   const a = tab(), b = tab();

@@ -176,7 +176,7 @@ test('a device copy restores only the draft and keeps names out of engine entrie
   expect(local.load().status).toBe('incompatible');
   expect(map.get(storageKey)).toBe('not JSON');
   expect(await local.clear()).toBe(true);
-  expect([...map]).toEqual([['brighttax.2025.draft', 'preview']]);
+  expect([...map]).toEqual([['brighttax.2025.draft', 'preview'],[storageKey+'.revision','1']]);
   const denied = localDraft(() => { throw Error('disabled'); });
   expect(denied.load().status).toBe('unavailable');
   expect(await denied.save(draft)).toBe(false);

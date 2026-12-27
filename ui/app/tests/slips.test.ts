@@ -859,7 +859,6 @@ test('T5007 report code stays local and uncertain copies, recipients and empty e
 
 test('T5007 changes follow the copy and the payment, even after removing the middle slip', () => {
   const s=typed(compensation), v=s.draft.values, id='t5007Slips';
-  v['questions.partnerSocialAssistance']='false';
   typeValue(s,id+'.0.box10','2054.20');
   settleEdit(s);
   expect(v[id+'.0.box11NeedsReview']).toBe('false');
@@ -946,10 +945,46 @@ test('Instalments need an explicit amount. A prior blocked topic never counts as
   const old=fresh();
   old.chosen.push('t5007Slips','otherInterest');
   old.list='previous list';
-  const {t5007Slips,...slips}=old.slips;
+  const {t5007Slips: _unused,...slips}=old.slips;
   const upgraded=migrate({...old,slips});
   expect(upgraded?.slips.t5007Slips).toEqual(['']);
   expect(upgraded?.list).toBe('');
   expect(upgraded?.draft.values['otherInterest.joint']).toBeUndefined();
   expect(upgraded?.place).toBe('pick');
+});
+
+test('T5007 checks cover a partner without a slip and keep compensation separate from assistance',()=>{
+  const s=typed('partner/01-zero-partner-income'), v=s.draft.values;
+  const ids=()=>checks(s).flat().flatMap(group=>group.ids);
+  const partner='questions.partnerSocialAssistance';
+  expect(ids()).toContain('partnerSocialAssistance');
+  choose(s,'t5007Slips',true);
+  expect(ids()).toContain('benefitsOutsideSlips');
+  v[partner]='false';
+  v['questions.benefitsOutsideSlips']='false';
+  typeValue(s,'t5007Slips.0.box10','600');
+  settleEdit(s);
+  expect(v[partner]).toBe('false');
+  expect(v['questions.benefitsOutsideSlips']).toBeUndefined();
+  typeValue(s,'t5007Slips.0.box11','0.01');
+  settleEdit(s);
+  expect(v[partner]).toBeUndefined();
+  v['t5007Slips.0.box11NeedsReview']='true';
+  expect(issues(s,'t5007Slips').some(p=>p.message.includes('who should report'))).toBe(true);
+  expect(employeeResult(s)).toBeUndefined();
+});
+
+test('Savings without slips ask the applicable checks even before someone enters a positive dividend',()=>{
+  const s=fresh();
+  const ids=()=>checks(s).flat().flatMap(group=>group.ids);
+  const baseline=ids();
+  choose(s,'taxInstalments',true);
+  expect(ids()).toEqual(baseline);
+  choose(s,'otherInterest',true);
+  expect(ids()).toEqual(expect.arrayContaining(['otherInvestmentIncome','interestFromPrivateDebtor','familyTransferInterest','sharedDividends']));
+  expect(ids()).not.toContain('dividendType');
+  choose(s,'dividendsWithoutSlip',true);
+  expect(ids()).toEqual(expect.arrayContaining(['dividends','dividendType','familyDividendTransfers','relatedBusinessDividends','splitIncome','splitIncomeReserve']));
+  expect(ids().filter(id=>id==='sharedDividends')).toHaveLength(1);
+  expect(issues(s,'dividendsWithoutSlip').map(p=>p.field)).toEqual(['dividendsWithoutSlip.joint','dividendsWithoutSlip.eligible','dividendsWithoutSlip.other']);
 });

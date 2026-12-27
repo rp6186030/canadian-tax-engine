@@ -367,8 +367,9 @@ export function issues(s: Employee, step: Step): Problem[] {
       else if (step === 'investmentExpenses' && c.path.endsWith('.meetsConditions') && v[c.path] && v[c.path] !== 'true')
         add(c.path,INVESTMENT_EXPENSES_REASON.message);
       else if (c.path === 'partner.netIncome' && !v[c.path]) add(c.path,'Check your partner’s line 23600 before continuing. Enter 0.00 only if the amount was zero.');
+      else if (c.label && !c.optional && !v[c.path] && (!issue || ['taxInstalments','investmentExpenses','otherInterest','dividendsWithoutSlip'].includes(step)))
+        add(c.path, 'Enter the amount, including 0.00 if none.');
       else if (issue) errors.push(issue);
-      else if (c.label && !c.optional && !v[c.path]) add(c.path, 'Enter the amount, including 0.00 if none.');
       else if (c.choices && !c.choices.includes(v[c.path] ?? '')) add(c.path, 'Choose one of these answers.');
       else if (c.path === 'medicalExpenses.wageLossPlanIncome' && v[c.path] === 'true')
         add(c.path, 'Wage-loss plan entries are not in the app yet. BrightTax cannot separate these payments from your T4 pay.');
@@ -386,12 +387,8 @@ export function issues(s: Employee, step: Step): Problem[] {
           add(prefix+'box13','This T5007 is cancelled. Remove it and use only valid slips.');
           continue;
         }
-        if (!code) add(prefix+'box13','Choose an answer before continuing.');
-        else if (code === 'Other or unsure') add(prefix+'box13','Check the report code in box 13 with the payer. BrightTax cannot tell which copy is valid.');
         if (!v[prefix+'box10'] && !v[prefix+'box11'])
           add(prefix+'box10','Check boxes 10 and 11. If neither has an amount, remove this copy or check with the payer.');
-        if (v[prefix+'box11NeedsReview'] && v[prefix+'box11NeedsReview'] !== 'false')
-          add(prefix+'box11NeedsReview','BrightTax cannot determine who should report these payments. Check box 11 with the CRA.');
       }
       if (report && v[prefix + report] === 'C') {
         add(prefix + report, 'This slip is cancelled. Remove it before continuing.');
@@ -401,8 +398,10 @@ export function issues(s: Employee, step: Step): Problem[] {
       if (v[prefix + 'box29'] && code) { errors.push(code); continue; }
       for (const key of [...fieldsFor(step), 'claim85','portion85']) {
         const path = prefix + key;
-        if (step === 't5007Slips' && errors.some(p=>p.field===path)) continue;
-        if (step === 't4Slips' && key === other && v[path] === 'true') add(path, OTHER_BOX_REASON.message + ' BrightTax cannot give an estimate.');
+        if (step === 't5007Slips' && key === 'box13' && !v[path]) add(path,'Choose an answer before continuing.');
+        else if (step === 't5007Slips' && key === 'box11NeedsReview' && v[path] && v[path] !== 'false')
+          add(path,'BrightTax cannot determine who should report these payments. Check box 11 with the CRA.');
+        else if (step === 't4Slips' && key === other && v[path] === 'true') add(path, OTHER_BOX_REASON.message + ' BrightTax cannot give an estimate.');
         else if (step === 't4Slips' && key === 'box14' && !v[path]) add(path, 'Enter employment income from box 14. If it shows zero, enter 0.00.');
         else if (step === 't4Slips' && key === 'box10' && !v[path]) add(path, 'Choose the province of employment from box 10.');
         else if ((key === spec(step).check || key === 'joint') && !['true','false'].includes(v[path] ?? '')) add(path, 'Answer yes or no.');
@@ -538,7 +537,7 @@ function pensionIssues(d: Draft, id: PensionStep): Problem[] {
     for (const at of prefixes(d,id)) {
       if (coupled(d) && v[at+'spousal'] === 'true' &&
           (id === 't4rspSlips' && present(v[at+'box22']) || id === 't4rifSlips' && present(v[at+'box24'])))
-        add(at+'spousal','This spousal withdrawal needs your current partner’s contributions on Form T2205, even if all three years were zero. BrightTax cannot enter those contributions yet.');
+        add(at+'spousal','BrightTax cannot estimate this withdrawal from a spousal plan with a current spouse or common-law partner. Check Form T2205 if your current partner contributed to your plans in 2023, 2024 or 2025.');
       if (id === 't4aSlips') {
         if (present(v[at + 'box020'])) add(at + 'box020', 'T4A box 020 needs the commission income page. BrightTax cannot give an estimate with this amount yet.');
         if (present(v[at + 'box048'])) add(at + 'box048', 'T4A box 048 needs the business or farming pages. BrightTax cannot give an estimate with this amount yet.');

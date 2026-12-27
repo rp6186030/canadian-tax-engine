@@ -882,11 +882,17 @@ async function everydayReview() {
     await fit();
     await next();
     assert.match(await page.locator('main').innerText(),/Do not include tax deducted on your slips/);
-    await blocked(/Enter the amount|required|Enter a dollar/);
+    await blocked(/Enter the amount, including 0.00 if none/);
     await type('taxInstalments','9.99');
     await field('taxInstalments').fill('0.00');
     await next();
     assert.ok(await page.locator('.scope-group').count());
+    for (let i=0; await page.locator('.scope-group').count(); i++) {
+      assert.ok(i<24);
+      for (const no of await page.locator('.scope-group input[value=false]').all()) await no.click();
+      await next();
+    }
+    await blocked(/Dividends for someone under 18/);
     console.log('Everyday ownership, T5007 copies and recipients, fees and instalments passed');
   } finally { await page.close(); }
 }
@@ -1143,12 +1149,13 @@ async function device() {
     // Hold the same Web Lock in a second tab. No keystroke can be saved
     // until it is released, then all the waiting edits must be written.
     const initial = await saved(page);
-    await other.evaluate(() => new Promise((ready, reject) => {
+    const hold = tab => tab.evaluate(() => new Promise((ready, reject) => {
       navigator.locks.request('brighttax.app.2025.v1', () => new Promise(release => {
         window.releaseTestLock = release;
         ready(true);
       })).catch(reject);
     }));
+    await hold(other);
     await type('last', 'Two');
     assert.equal(await saved(page), initial);
     assert.equal(await page.locator('main').getAttribute('aria-busy'), 'true');
@@ -1169,6 +1176,26 @@ async function device() {
     await page.goBack();
     assert.equal(await saved(page), null);
     assert.match(await page.locator('main').innerText(), /Get started/);
+    // Start on empty storage. A blocked writer leaves a tab backup
+    // across reload. Clearing a second return must defeat that backup.
+    const waiting = await context.newPage();
+    await hold(page);
+    await controls(waiting).go('start');
+    await controls(waiting).type('first','Example');
+    await waiting.reload();
+    assert.match(await waiting.locator('main').innerText(), /Resume my answers/);
+    await page.evaluate(() => window.releaseTestLock());
+    await go('start');
+    await type('first','Second');
+    await settled(page);
+    await go('clear');
+    await go('erase');
+    await page.locator('[data-go=start]').waitFor();
+    await waiting.reload();
+    assert.match(await waiting.locator('main').innerText(), /Get started/);
+    assert.equal(await saved(waiting),null);
+    assert.equal(await waiting.evaluate(()=>sessionStorage.getItem('brighttax.app.2025.v1.pending')),null);
+    await waiting.close();
     for (const hash of ['434fa642','98924dc8']) {
       const old = readFileSync(new URL('./drafts/'+hash+'.json',import.meta.url),'utf8').trim();
       await page.evaluate(raw => localStorage.setItem('brighttax.app.2025.v1',raw),old);
