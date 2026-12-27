@@ -2659,6 +2659,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined P1 e35f9648. Kept treaty answers through temporary confirmation gaps, narrowed ownership and country edits, retired refunded checks and moved the example and assessment into disclosures with UK and US guidance.
 - Tested: 6,848 npm tests passed. Built the app and passed Chrome after keeping the treaty controls in place on blur. The mutation script caught 71 of 71 changes. Tested German T3 and T5, US, UK, source changes and a refund.
 - Left or unclear: Ready for combined review. No engine or fixture changes.
+
 ### 2026-12-26 20:18 CST - #264 - Codex - C1 replacement child
 - Saved a next-child number, validated it above all current keys and kept older drafts readable. Checked July children, slips, donations, child care, RC210 and support entries. See ui/app/REPORT.md.
 - Chrome removed the eligible dependant, reloaded, added a replacement and verified that the previous No was gone and Yes stopped the estimate. The build matched byte for byte. Chrome also matched the 52 original estimates. Four tests timed out under concurrent load, then npm test passed all 6,800 on its own. Restoring the old numbering failed the new test at the replacement key.
@@ -2768,3 +2769,13 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined main 2637f8d7 into the pension pages. Kept the T778 comparison before the final family checks, tracked pension and award changes, combined older draft upgrades and added a revision check 100 ms after saving and on the next edit. Updated the list of remaining pages and owners.
 - Tested: All 6,953 npm tests passed on a separate rerun after one parallel timeout. App build, Chrome and 123 of 123 mutations passed. Checked family 06 and 07, pensions, the three retired couples, CPP disability with care or the workers benefit, OAS and CPP with support, the 2637f8d7 draft, a replacement child after an upgrade and a stale storage read.
 - Left or unclear: Schedule 8 still stops CPP disability with pay. The delayed check is a safeguard for a missed event, not an atomic cross-tab guarantee. No engine or expected amounts changed. Independent review pending.
+
+### 2026-12-26 21:20 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked both removal actions at fdd75510.
+- Tested: npm test, app build, Chrome suite and independent queued-write, background and missed-event checks.
+- Left or unclear: A queued Chrome writer can read stale storage after either removal and proceed as though it saved.
+
+### 2026-12-26 21:39 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed the pension and C2 join against both parents.
+- Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
+- Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
