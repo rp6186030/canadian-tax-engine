@@ -1,3 +1,4 @@
+import { inlineTopic } from './working-family';
 import { premiums } from './claims';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { SECTION_IDS, type SectionId } from '../../engine/input/sections';
@@ -52,6 +53,9 @@ const attached: Partial<Record<SectionId, Page>> = {
 
 export function pageFor(path: string, selected: readonly SectionId[]): Page | 'review' {
   const key = path.split('.')[0]!;
+  const topic = inlineTopic(path);
+  if (topic && selected.includes(topic)) return topic;
+  if (path.endsWith('.careGroup')) return 'childCare';
   if (key === 'questions') return path === 'questions.livedOutsideSaskatchewanAtEndOf2024' ? 'about' : 'scope';
   if (key === 'taxYear' || Object.hasOwn(personal, key)) return 'about';
   if (key === 'pensionFromSpouseDeath')
@@ -67,7 +71,7 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
 
 export function baseControls(draft: Draft, form: Form = []) {
   const active = new Set<string>(pages(draft));
-  return [...core, ...formFor(draft, form)].map(control => ({
+  return [...core, ...formFor(draft, form).filter(c=>!inlineTopic(c.path))].map(control => ({
     ...control, page: control.page ?? pageFor(control.path, draft.selected),
   })).filter(c => active.has(c.page));
 }

@@ -1,3 +1,4 @@
+import { inlineTopic, careGroups, directions } from './working-family';
 import { claimant, claimantOptions, familyBox, familyDecision } from './family';
 import { confirmations, decisions, isClaim, premiums, type Claim } from './claims';
 import type { Section } from '../../engine/input/section';
@@ -162,6 +163,13 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         : 'Choose whether to claim the premiums in box 85.');
       continue;
     }
+    if (path === 'supportPayments.direction' || path.endsWith('.careGroup')) {
+      active.add(path);
+      const answer = draft.values[path] ?? '';
+      if (!Object.hasOwn(path.endsWith('.careGroup') ? careGroups : directions,answer)) fail(path);
+      if (answer === 'adult') fail(path, 'BrightTax cannot check the eligibility of a child aged 18 or older on Form T778.');
+      continue;
+    }
     if (path === claimant) {
       active.add(path);
       if (!Object.hasOwn(claimantOptions,draft.values[path] ?? '')) fail(path);
@@ -295,7 +303,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 // temporary scope answers are needed to find a mistake on a T4.
 export function checkSlips(draft: Draft, id: SlipId | 'rrsp' | Claim = 't4Slips'): Problem[] {
   const { entries, problems } = collect(draft, []);
-  const issues = problems.filter(p => (p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
+  const issues = problems.filter(p => (inlineTopic(p.field) === id || id === 'childCare' && p.field.endsWith('.careGroup') || p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();
   const section = SECTIONS[id] as Section<unknown>;
   const parsed = section.read(reader, entries[id], id, false);

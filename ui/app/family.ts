@@ -25,6 +25,10 @@ export const omittedTransfer = (d: Draft) => d.selected.includes('partnerTransfe
 // The engine sees only included July rows and a claim per child.
 export function familyBox(path: string,d: Draft,code?: string) {
   const v = d.values;
+  if (path === 'childCare.otherPerson.situation') return 'childCare.otherPerson.situation.weeks';
+  if (path === 'childCare.study') return 'childCare.study.fullTimeWeeks';
+  if (path === 'childCare') return 'dependentChildren.0.careGroup';
+  if (path === 'canadaWorkersBenefit') return code === 'CWB_UNDER_19' ? 'canadaWorkersBenefit.claimBasic' : 'canadaWorkersBenefit.advancedBasic';
   if (/^dependentChildren\.\d+\.claim$/.test(path) && coupled(d) && v[claimant]) return claimant;
   if (!path.startsWith('benefits.children') || !d.counts['benefits.children']) return path;
   const rows = Array.from({length:d.counts['benefits.children']},(_,i)=>'benefits.children.'+i)

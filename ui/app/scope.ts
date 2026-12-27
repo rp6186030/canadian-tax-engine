@@ -1,3 +1,4 @@
+import { inlineTopic } from './working-family';
 import { childChoice, coupled, claimant } from './family';
 import { seniorBirthYear, turningSeventy } from '../../engine/input/sections/seniors';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
@@ -44,7 +45,7 @@ const also: Record<string, string> = {
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
   sharedDividends: 't3Slips t5Slips',
   partnerSocialAssistance: 'partner', partnerInvestments: 'partner', partnerReceipts: 'partner',
-  partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+medicalExpenses partnerTransfers',
+  partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+medicalExpenses partnerTransfers partner+canadaWorkersBenefit',
   childAmountExceptions: 'dependentChildren', partnerTransferChildren:'partnerTransfers',
 };
 const routing = [...sections.flatMap(group => {
@@ -75,6 +76,7 @@ function triggers(draft: Draft, chosen: readonly string[]) {
     if (v['partner.caregiver'] === 'true') active.add('partnerCare');
     if (v['partner.claimPartnerAmount'] === 'true') active.add('partnerClaim');
   }
+  if (has('dependentChildren') && has('canadaWorkersBenefit')) active.add('workersChild');
   if (has('dependentChildren')) for (let i=0; i<(draft.counts.dependentChildren ?? 0); i++) {
     const choice = childChoice(draft,i);
     if (coupled(draft) && v[claimant] === 'partner') active.add('childAmount');
@@ -132,6 +134,7 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
     if (group.ids.includes('minorT5Dividends') && !active.has('minor')) continue;
     if (!group.ids.some(id => v['questions.' + id] !== undefined) &&
         !triggered(group.when!,active)) continue;
+    if (group.ids.every(id=>chosen.includes(inlineTopic('questions.'+id) ?? ''))) continue;
     const entry = { title: group.title!, ids: group.ids as QuestionId[] };
     const last = pages.at(-1);
     if (last && last.flatMap(g => g.ids).length + entry.ids.length <= 3) last.push(entry);
@@ -145,9 +148,11 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
   const visible = new Set(lastChecks(draft, chosen).flat(2).flatMap(group => group.ids).concat(residence));
   const values = { ...draft.values };
   for (const id of ids) {
-    if (visible.has(id)) continue;
+    if (visible.has(id) || chosen.includes(inlineTopic('questions.'+id) ?? '')) continue;
     const row = review[id];
-    if (id === 'minorT5Dividends' && chosen.includes('t5Slips')) {
+    if (id.startsWith('cwb') && chosen.includes('canadaWorkersBenefit') && !chosen.includes('partner')) {
+      if (!['single','separated','divorced','widowed'].includes(values.maritalStatus ?? '') || values.statusChangedIn2025 !== 'false') return;
+    } else if (id === 'minorT5Dividends' && chosen.includes('t5Slips')) {
       const year = Number(values.birthYear);
       if (!Number.isInteger(year) || year < 1000 || year > 2025 - ADULT_AGE) return;
     } else if (id === 'partnerInfirmity' && chosen.includes('partner')) {

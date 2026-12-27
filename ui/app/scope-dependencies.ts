@@ -39,10 +39,12 @@ const cwb = ['canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabi
   'canadaWorkersBenefit.selected','canadaWorkersBenefit.partner.isEligibleSpouse',...relationship];
 const options = [...t4('38','39','41','86','90','91','92'),'deferredSecurityOptions.*'];
 const transfer = [...relationship,'partnerTransfers.selected','partnerTransfers.claim'];
-const care = ['childCare.selected','childCare.expenses'];
+const care = ['childCare.selected','childCare.expenses','childCare.hasOther','dependentChildren.selected',
+  'dependentChildren.count','dependentChildren.*.careGroup'];
 // Recheck income comparisons on the inputs that can change the two
 // returns. A tax-withheld box or report code never changes that comparison.
-const incomes = ['partner.netIncome', ...work,...interest,...dividends,...gains,
+export const incomes = ['partner.netIncome','supportPayments.selected','supportPayments.direction',
+  'supportPayments.received.total','supportPayments.received.childSupport','supportPayments.paid.total','supportPayments.paid.childSupport', ...work,...interest,...dividends,...gains,
   ...t4('16','16A','20','26','28.cppQpp','44','66','67','77','87'),
   ...boxes('t4eSlips','7','14','15','17','20','33','37'),...plans,
   'rrsp.deductionLimit','rrsp.amountToDeduct','deduction'];
@@ -74,7 +76,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   rentalExceptions:['rentalIncome.*','t5013Slips.*',...relationship], // Rentals, ownership and partnership reporting
   capitalGains:[...gains,'homeSales.*','rentalIncome.*','farmLandSales.*','farmCca.*','businessCca.*','netCapitalLosses.*','nonCapitalLosses.*'], // Gains and exceptions to separate reporting
   capitalGainsSplitIncome:['birthYear',...gains], // Age at 18 changes private gain test
-  supportReceived:['supportPayments.received.*','supportPayments.selected'], // Taxability of received support
+  supportReceived:['supportPayments.direction','supportPayments.received.*','supportPayments.selected'], // Taxability of received support
   rrspWithdrawals:[...boxes('t4rspSlips','22','24','26','28'),'rrspRepayments.*'], // Missing withdrawals or repayment shortfalls
   scholarships:[...boxes('t4aSlips','105'),'scholarships.*','tuition.disabilityOrImpairment','tuition.monthsPartTime'], // Awards and student status
   otherIncome:[...t4('66','67'),...t3('26'),...boxes('t4aSlips','028','040'),'supportPayments.received.*','agriInvest.*'], // Other income excludes amounts already entered
@@ -89,8 +91,8 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   childCareOvernight:care, // Boarding and overnight care expenses
   childCareDisability:[...care,'childCare.childrenWithDisability'], // Age and disability group on T778
   childCareAbroad:[...care,'residentOfSaskatchewanAllYear','province'], // Residence during the care year
-  childCareStudy:[...care,...incomes,'childCare.study.*','childCare.otherPerson.*','tuition.monthsFullTime','tuition.monthsPartTime'], // Study and other supporting person
-  supportPaid:['supportPayments.selected','supportPayments.paid.*'], // Nature of deductible support
+  childCareStudy:[...care,...incomes,...relationship,'childCare.sameIncome','childCare.exceptions','childCare.otherPerson.*','tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'], // Study and other supporting person
+  supportPaid:['supportPayments.direction','supportPayments.selected','supportPayments.paid.*'], // Nature of deductible support
   explorationExpenses:nothing, // Separate exploration expense claim
   employmentExpenses:[...t4('42','77'),'employmentExpenses.*'], // Expenses and allowances
   securityOptions:options, // Option benefits, deductions and dispositions
@@ -98,8 +100,8 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   capitalGainsDeduction:[...gains,'farmLandSales.*','capitalGainsDeduction.*'], // Gain type and deduction sought
   otherDeductions:['rdspRepayment.*','t4aOas.box20','foreignPensions.*'], // Exceptions on lines 23200 and 25600
   cwbPartnerDied:cwb, // Schedule 6 and partner status
-  cwbPartnerExemptIncome:[...cwb,'canadaWorkersBenefit.includeExemptIncome'], // Exempt pay for an eligible partner
-  cwbBox10Choice:[...cwb,'canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.advancedBasic'], // Basic claimant and both RC210 slips
+  cwbPartnerExemptIncome:[...cwb,'canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.includeExemptIncome'], // Exempt pay for an eligible partner
+  cwbBox10Choice:[...cwb,'canadaWorkersBenefit.partner.workingIncome','canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.partner.advancedBasic'], // Basic claimant and both RC210 slips
   disabilityAmount:[...children,'otherDependants.*','hasDependants'], // Disability transfer and selected dependants
   tuitionTransferredToYou:['otherDependants.*','hasDependants'], // Signed designation from a dependant
   medicalExpensesForOthers:['medicalExpenses.selected','medicalExpenses.expenses','medicalExpenses.forOthers','otherDependants.*'], // Which expenses belong on line 33199
@@ -142,7 +144,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   partnerInvestments:[...relationship,...investments,'partner.claimPartnerAmount'], // Ownership and attribution between partners
   partnerReceipts:[...relationship,...receipts,'politicalContributions.*'], // Gifts and receipts on both returns
   childInfirmity:children, // Child aged 18 and claims chosen
-  childSupportPayable:[...children,'supportPayments.paid.childSupport'], // Support for the chosen eligible dependant
+  childSupportPayable:[...children,'supportPayments.direction','supportPayments.selected','supportPayments.paid.total','supportPayments.paid.childSupport'], // Support for the chosen eligible dependant
   sharedCustodyDisagreement:[...children,...cwb,'canadaWorkersBenefit.hasEligibleDependant'], // Dispute over tax or workers benefit claimant
-  childAmountExceptions:[...children,...transfer,...incomes,'partnerTransfers.taxableIncome','partnerTransfers.saskatchewan.dependentChildren'], // Which children and who claims first
+  childAmountExceptions:[...children,...transfer,...incomes,'childCare.*','partnerTransfers.taxableIncome','partnerTransfers.saskatchewan.dependentChildren'], // Which children and who claims first
 };

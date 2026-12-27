@@ -59,8 +59,9 @@ export function validEmployee(raw: unknown): raw is Employee {
         return d.values[k] === 'unsure' || ['benefits.ccb','benefits.cgeb'].includes(k) && d.values[k] === 'skip';
       if (k.startsWith('benefits.children.')) return /^benefits\.children\.\d+\.(include|birthYear|birthMonth|sharedCustody|disabilityTaxCredit|birthdayOnFirst)$/.test(k);
       if (k === 'dependentChildren.claimant') return ['','me','partner','neither'].includes(d.values[k]!);
+      if (k.endsWith('.careGroup')) return /^dependentChildren\.\d+\.careGroup$/.test(k);
       if (k.startsWith('dependentChildren.')) return /^dependentChildren\.\d+\.(netIncome|claim|disabilityClaim)$/.test(k);
-      if (k === 'partner.meetsConditions') return false;
+      if (['childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','supportPayments.meetsConditions','partner.meetsConditions'].includes(k)) return false;
       if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.skippedQuestion','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
       if (['medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
       return about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!);
@@ -111,7 +112,7 @@ export function migrate(raw: unknown): Employee | undefined {
   return next;
 }
 
-const claimTicks = ['medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb','benefits.ccb',
+const claimTicks = ['supportPayments.meetsConditions','childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb','benefits.ccb',
   'benefits.cgebPartner','partner.meetsConditions','eligibleDependantConditions'];
 const shared = ['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'];
 
@@ -237,6 +238,8 @@ export function issues(s: Employee, step: Step): Problem[] {
   } else if (step === 'pick') {
     for (const id of s.chosen) if (!supported(id))
       add('topic-' + id, titles[id] + ' is not in the app yet. BrightTax cannot estimate a return that includes it.');
+    if (s.chosen.includes('childCare') && s.children !== 'true')
+      add('topic-childCare','For child care, first list the children in About you.');
     if (coupled(s.draft) !== s.chosen.includes('partner'))
       add('topic-partner','Check your marital status in About you. Married and common-law partners need a partner page.');
     if ((s.children === 'true') !== s.chosen.includes('dependentChildren'))
@@ -274,7 +277,8 @@ export function issues(s: Employee, step: Step): Problem[] {
         continue;
       }
       const issue = problems.find(p => p.field === c.path);
-      if (c.path === 'partner.netIncome' && !v[c.path]) add(c.path,'Check your partner’s line 23600 before continuing. Enter 0.00 only if the amount was zero.');
+      if (c.path === 'childCare.otherPerson.netIncome' && !v[c.path]) add(c.path,'Check both incomes before continuing. Do not guess.');
+      else if (c.path === 'partner.netIncome' && !v[c.path]) add(c.path,'Check your partner’s line 23600 before continuing. Enter 0.00 only if the amount was zero.');
       else if (issue) errors.push(issue);
       else if (c.label && !c.optional && !v[c.path]) add(c.path, 'Enter the amount, including 0.00 if none.');
       else if (c.choices && !c.choices.includes(v[c.path] ?? '')) add(c.path, 'Choose one of these answers.');

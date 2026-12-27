@@ -1,6 +1,6 @@
 import { PARTNER_TRANSFER_QUESTIONS as transfers } from '../../engine/input/sections/partnerTransfers';
 import { transferKinds } from './family';
-import { occupationalYear, scopeSources } from './scope-dependencies';
+import { incomes, occupationalYear, scopeSources } from './scope-dependencies';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
 import { turningSeventyOne } from '../../engine/input/sections/seniors';
 import { ids, pageFor, type Page } from './answers';
@@ -23,6 +23,12 @@ const income = ['t3Slips.*','t5Slips.*'];
 const foreign = ['t3Slips.selected','t5Slips.selected','t3Slips.count','t5Slips.count','t3Slips.*.box25','t3Slips.*.box34',
   't3Slips.*.foreignCapitalGains','t3Slips.*.foreignCountry','t5Slips.*.box15','t5Slips.*.box16','t5Slips.*.foreignCountry'];
 const payroll = ['t4Slips.selected','t4Slips.count'];
+const kids = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.*.netIncome'];
+const care = [...relationship,'childCare.selected','childCare.hasOther','childCare.sameIncome','childCare.otherPerson.netIncome',
+  ...incomes,'tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'];
+const workers = [...relationship,'canadaWorkersBenefit.selected'];
+const workerClaim = [...workers,'canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement'];
+const work = [...payroll,'t4Slips.*.box14','t4Slips.*.box87'];
 export const dependencies: Record<string, readonly string[]> = {
   first:nothing, last:nothing, province:nothing, birthMonth:nothing, birthYear:nothing,
   maritalStatus:nothing, statusChangedIn2025:nothing, children:nothing,
@@ -51,6 +57,35 @@ export const dependencies: Record<string, readonly string[]> = {
   'tuition.disabilityOrImpairment':nothing, 'tuition.transfer':['maritalStatus'],
   'tuition.claimTraining':training, 'tuition.confirm':['tuition.*',...training,'questions.'+residence,'maritalStatus'],
   studentLoanInterest:nothing,
+  'supportPayments.direction':nothing,
+  'supportPayments.paid.total':nothing, 'supportPayments.paid.childSupport':nothing,
+  'supportPayments.received.total':nothing, 'supportPayments.received.childSupport':nothing,
+  'supportPayments.received.ownSupportDue':['supportPayments.selected','supportPayments.direction','supportPayments.received.total','supportPayments.received.childSupport'],
+  'supportPayments.meetsConditions':['supportPayments.*',...relationship,'partner.claimPartnerAmount'],
+  'childCare.hasOther':[...relationship,'childCare.selected','dependentChildren.count','dependentChildren.selected'],
+  'childCare.sameIncome':[...relationship,'childCare.selected','childCare.hasOther','partner.netIncome','dependentChildren.count','dependentChildren.selected'],
+  'dependentChildren.#.careGroup':['childCare.selected','dependentChildren.selected','dependentChildren.#.netIncome','dependentChildren.#.disabilityClaim'],
+  'childCare.expenses':nothing, 'childCare.otherPerson.netIncome':nothing,
+  'childCare.exceptions':[...care,'dependentChildren.count','dependentChildren.selected'],
+  'childCare.otherPerson.claimed':nothing,'childCare.otherPerson.situation.weeks':nothing,'childCare.otherPerson.situation.partTimeMonths':nothing,
+  'childCare.study.fullTimeWeeks':nothing,'childCare.study.months':nothing,
+  'childCare.meetsConditions':[...care,...kids,'dependentChildren.*.careGroup','dependentChildren.*.claim','dependentChildren.claimant',
+    'dependentChildren.*.disabilityClaim','childCare.*','questions.childCareStudy','questions.childCareAbroad',
+    'questions.childCareDisability','questions.childCareOvernight','residentOfSaskatchewanAllYear','province'],
+  'canadaWorkersBenefit.claimBasic':workers,
+  'canadaWorkersBenefit.claimDisabilitySupplement':['canadaWorkersBenefit.selected','tuition.disabilityOrImpairment','tuition.selected'],
+  'canadaWorkersBenefit.partner.isEligibleSpouse':[...workers,...kids],
+  'canadaWorkersBenefit.partner.workingIncome':nothing,
+  'canadaWorkersBenefit.partner.hasDisabilityTaxCredit':[...workers,'canadaWorkersBenefit.partner.isEligibleSpouse',...kids],
+  'canadaWorkersBenefit.hasEligibleDependant':[...workerClaim,...kids,'dependentChildren.*.claim','dependentChildren.claimant'],
+  'canadaWorkersBenefit.includeExemptIncome':[...workerClaim,...payroll,'t4Slips.*.box87'],
+  'canadaWorkersBenefit.meetsConditions':[...workerClaim,...work,...kids,'birthYear','province','residentOfSaskatchewanAllYear',
+    'canadaWorkersBenefit.hasEligibleDependant','canadaWorkersBenefit.includeExemptIncome','canadaWorkersBenefit.partner.isEligibleSpouse',
+    'tuition.selected','tuition.monthsFullTime','tuition.disabilityOrImpairment','childCare.study.fullTimeWeeks','childCare.selected',
+    'dependentChildren.*.claim','dependentChildren.claimant'],
+  'canadaWorkersBenefit.advancedBasic':nothing,'canadaWorkersBenefit.advancedDisability':nothing,
+  'canadaWorkersBenefit.partner.advancedBasic':nothing,
+  'canadaWorkersBenefit.confirm':[...workers,'canadaWorkersBenefit.advancedBasic','canadaWorkersBenefit.advancedDisability','canadaWorkersBenefit.partner.advancedBasic'],
   'partner.nickname':nothing,'partner.netIncome':nothing,'partner.rdspIncome':nothing,'partner.rdspRepayment':nothing,
   'partner.confirm':[...relationship,'partner.rdspIncome','partner.rdspRepayment','partner.hasRdsp','partner.nickname'],
   'partner.hasRdsp':relationship, 'partner.claimPartnerAmount':[...relationship,'partner.netIncome'],
@@ -60,7 +95,8 @@ export const dependencies: Record<string, readonly string[]> = {
   'dependentChildren.#.claim':[...relationship,'dependentChildren.selected','dependentChildren.#.netIncome'],
   'dependentChildren.#.disabilityClaim':['dependentChildren.selected'],
   'dependentChildren.claimant':[...relationship,'dependentChildren.selected','dependentChildren.count'],
-  eligibleDependantConditions:[...relationship,'dependentChildren.*'],
+  eligibleDependantConditions:[...relationship,'dependentChildren.selected','dependentChildren.count','dependentChildren.*.claim',
+    'dependentChildren.*.netIncome','dependentChildren.*.nickname','dependentChildren.*.disabilityClaim'],
   'partnerTransfers.claim':[...relationship,'partnerTransfers.selected','dependentChildren.claimant','dependentChildren.count','dependentChildren.selected'],
   'partnerTransfers.taxableIncome':nothing,
   'partnerTransfers.confirm':[...relationship,'partnerTransfers.*','dependentChildren.claimant','dependentChildren.selected','dependentChildren.count','partner.netIncome'],

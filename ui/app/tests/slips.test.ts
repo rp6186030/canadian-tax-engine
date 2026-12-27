@@ -64,7 +64,20 @@ function typed(file: string) {
     choose(s,id,true);
     const data = input[id] as Record<string,unknown>;
     if (id === 'studentLoanInterest') d.values[id] = String(input[id]);
-    else if (id === 'partnerTransfers' || id === 'partner' || id === 'dependentChildren' || id === 'benefits') {
+    else if (id === 'childCare' || id === 'supportPayments' || id === 'canadaWorkersBenefit' || id === 'partnerTransfers' || id === 'partner' || id === 'dependentChildren' || id === 'benefits') {
+      if (id === 'childCare') {
+        const other = data.otherPerson as {netIncome:string;claimed:string;situation:{weeks:number;partTimeMonths:number}}|null;
+        d.values['childCare.hasOther']=String(!!other);
+        if (other) {
+          if (input.partner) d.values['childCare.sameIncome']=String(other.netIncome===d.values['partner.netIncome']);
+          d.values['childCare.exceptions']=String(!!(Number(other.claimed) || other.situation.weeks || other.situation.partTimeMonths));
+        }
+        let i=0;
+        for (const key of ['childrenWithDisability','childrenBorn2019OrLater','childrenBorn2009To2018'])
+          for (let n=0;n<Number(data[key] ?? 0);n++) d.values['dependentChildren.'+(i++)+'.careGroup']=key;
+        while (i<d.counts.dependentChildren!) d.values['dependentChildren.'+(i++)+'.careGroup']='outside';
+      }
+      if (id === 'supportPayments') d.values['supportPayments.direction']=data.paid ? data.received?'both':'paid':'received';
       if (id === 'partner') {
         d.values['partner.hasRdsp'] = String(!!data.rdspIncome || !!data.rdspRepayment);
         d.values['partner.caregiver'] = String(!!data.caregiver);
@@ -96,11 +109,11 @@ function typed(file: string) {
         let changed = false;
         for (const c of claimFields(d,id)) {
           const key = c.path;
-          if (c.option || key === 'partnerTransfers.confirm') continue;
+          if (c.option || key.endsWith('.confirm')) continue;
           if (c.derived || d.values[key] !== undefined || d.ticks[key]) continue;
           const val = key.endsWith('.include') ? true : key.endsWith('.disabilityClaim') ? false :
             key.split('.').reduce<unknown>((o,k) => (o as Record<string,unknown>)?.[k],input);
-          if (val === undefined) continue;
+          if (val == null || c.optional && val === '0.00') continue;
           if (c.statements && val !== 'skip' && val !== 'unsure')
             for (const sentence of c.statements) tick(d,key,sentence,val === true || val === 'yes');
           else d.values[key] = String(val);
@@ -109,6 +122,7 @@ function typed(file: string) {
         if (!changed) break;
       }
       if (id === 'partner' && d.values['partner.hasRdsp'] === 'true') d.values['partner.confirm'] = claimSignature(d,id);
+      if (id === 'canadaWorkersBenefit') d.values[id+'.confirm']=claimSignature(d,id);
       if (id === 'partnerTransfers') d.values['partnerTransfers.confirm'] = claimSignature(d,id);
     } else {
       if (id === 'tuition') {
@@ -140,7 +154,33 @@ function typed(file: string) {
   return s;
 }
 
-test.each(['app-family/01-common-law-two-children','app-family/02-married-partner-amount',
+test.each([
+  'child-care/01-single-expenses-limit',
+  'child-care/02-single-two-child-limit',
+  'child-care/03-single-earned-income-limit',
+  'child-care/04-married-lower-income',
+  'child-care/05-married-higher-income-studies',
+  'child-care/06-married-lower-income-row-eight',
+  'child-care-study/01-single-full-time',
+  'child-care-study/02-single-part-time',
+  'child-care-study/03-couple-shared-full-time',
+  'child-care-study/04-couple-mixed-study',
+  'child-care-study/06-single-part-b-and-benefits',
+  'support-payments/01-worker-pays-in-full',
+  'support-payments/02-worker-pays-in-part',
+  'support-payments/03-parent-receives-support-and-cwb',
+  'support-payments/05-spousal-support-and-interest',
+  'support-payments/06-pays-one-partner-and-receives-from-another',
+  'workers-benefit/01-phase-in',
+  'workers-benefit/06-above-limit-no-claim-advance',
+  'workers-benefit/14-rrsp-reduces-net',
+  'family-workers-benefit/03-full-time-student',
+  'family-workers-benefit/05-couple-with-child',
+  'family-workers-benefit/06-rc210-advances',
+  'partner-workers-benefit/02-filer-lower-earner',
+  'partner-workers-benefit/06-both-rc210-advances',
+  'partner-workers-benefit/07-ineligible-student-spouse',
+  'app-family/01-common-law-two-children','app-family/02-married-partner-amount',
   'app-family/03-separated-eligible-dependant','app-family/04-married-child-amount-transfer','app-family/05-married-age-pension-transfer',
   'partner/01-zero-partner-income','partner/02-cent-below-basic','partner/03-higher-income-no-claim',
   'partner/05-medical-supplement','partner/07-married-in-2025','partner/08-widowed-before-2025',
@@ -168,6 +208,11 @@ test.each(['app-family/01-common-law-two-children','app-family/02-married-partne
   // question instructs No in that case. Compare all other inputs and outputs.
   if (direct.status === 'supported' && direct.input.partner?.claimPartnerAmount === false && direct.input.partner.meetsConditions) {
     expect(checkInput(parsed.entries)).toStrictEqual(checkInput({ ...original, partner: { ...(original.partner as object), meetsConditions:false }}));
+  } else if (file === 'workers-benefit/06-above-limit-no-claim-advance') {
+    expect(checkInput(parsed.entries)).toStrictEqual(checkInput({...original,canadaWorkersBenefit:{...(original.canadaWorkersBenefit as object),meetsConditions:false}}));
+  } else if (file === 'partner-workers-benefit/07-ineligible-student-spouse') {
+    const cwb = original.canadaWorkersBenefit as {partner:object};
+    expect(checkInput(parsed.entries)).toStrictEqual(checkInput({...original,canadaWorkersBenefit:{...cwb,partner:{...cwb.partner,workingIncome:'0.00'}}}));
   } else expect(checkInput(parsed.entries)).toStrictEqual(direct);
   const originalFile = fixture(file);
   const directScreen = estimate(originalFile.draft,originalFile.form);

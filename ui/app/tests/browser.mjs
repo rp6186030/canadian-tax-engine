@@ -84,7 +84,7 @@ async function run(file, width, stop = false) {
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
   const { input, lines, benefitLines = [], compare } = read(file);
   const family = !!input.partner && !!input.dependentChildren?.length;
-  const claims = ['partner','dependentChildren','partnerTransfers','donations','medicalExpenses','tuition','studentLoanInterest','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
+  const claims = ['partner','dependentChildren','partnerTransfers','supportPayments','childCare','donations','medicalExpenses','tuition','studentLoanInterest','canadaWorkersBenefit','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
     k === 'dependentChildren' && input[k]?.length || k === 'partnerTransfers' && family);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
@@ -248,6 +248,66 @@ async function run(file, width, stop = false) {
           }
           await activate(field('partnerTransfers.confirm'));
         }
+      } else if (id === 'supportPayments') {
+        await select('supportPayments.direction',data.paid ? data.received?'both':'paid':'received');
+        for (const key of ['paid','received']) if (data[key]) {
+          const at = id+'.'+key+'.';
+          await type(at+'total',data[key].total);
+          await type(at+'childSupport',data[key].childSupport);
+          if (data[key].ownSupportDue != null) await radio(at+'ownSupportDue',data[key].ownSupportDue);
+        }
+        if (data.meetsConditions) await agree(id+'.meetsConditions');
+        await radio('questions.supportPaid');
+        await radio('questions.supportReceived');
+      } else if (id === 'childCare') {
+        const other = data.otherPerson;
+        await radio('childCare.hasOther',!!other);
+        if (other) {
+          const same = other.netIncome === input.partner?.netIncome;
+          if (input.partner) {
+            assert.ok((await page.locator('main').innerText()).includes(input.partner.netIncome));
+            await radio('childCare.sameIncome',same);
+          }
+          if (!same) await type('childCare.otherPerson.netIncome',other.netIncome);
+          else assert.equal(await field('childCare.otherPerson.netIncome').count(),0);
+        }
+        let i=0;
+        for (const key of ['childrenWithDisability','childrenBorn2019OrLater','childrenBorn2009To2018'])
+          for (let n=0;n<(data[key] ?? 0);n++) await select('dependentChildren.'+(i++)+'.careGroup',key);
+        while (i<input.dependentChildren.length) await select('dependentChildren.'+(i++)+'.careGroup','outside');
+        await type('childCare.expenses',data.expenses);
+        if (other) {
+          const exceptions=!!(Number(other.claimed) || other.situation.weeks || other.situation.partTimeMonths);
+          await radio('childCare.exceptions',exceptions);
+          if (exceptions) {
+            // T778 Part B before line 8. The higher earner skips lines 8 and 9.
+            await type('childCare.otherPerson.claimed',file.startsWith('child-care/05-')?'0.00':other.claimed);
+            for (const key of ['weeks','partTimeMonths']) await type('childCare.otherPerson.situation.'+key,other.situation[key]);
+          }
+        }
+        for (const key of ['Overnight','Disability','Abroad','Study']) await radio('questions.childCare'+key,!!input.questions?.['childCare'+key]);
+        if (data.study) for (const key of ['fullTimeWeeks','months']) await type('childCare.study.'+key,data.study[key]);
+        await agree('childCare.meetsConditions');
+      } else if (id === 'canadaWorkersBenefit') {
+        const at = id+'.';
+        await radio(at+'claimBasic',data.claimBasic);
+        await radio(at+'claimDisabilitySupplement',data.claimDisabilitySupplement);
+        if (input.partner) {
+          const partner = data.partner;
+          await radio(at+'partner.isEligibleSpouse',partner.isEligibleSpouse);
+          if (partner.isEligibleSpouse) {
+            await type(at+'partner.workingIncome',partner.workingIncome);
+            await radio(at+'partner.hasDisabilityTaxCredit',partner.hasDisabilityTaxCredit);
+          } else assert.equal(await field(at+'partner.workingIncome').count(),0);
+        }
+        if (data.claimBasic || data.claimDisabilitySupplement) {
+          if (input.dependentChildren?.length) await radio(at+'hasEligibleDependant',data.hasEligibleDependant);
+          if (data.includeExemptIncome != null) await radio(at+'includeExemptIncome',data.includeExemptIncome);
+          await agree(at+'meetsConditions');
+        } else assert.equal(await field(at+'meetsConditions-0').count(),0);
+        for (const key of ['advancedBasic','advancedDisability']) if (Number(data[key])) await type(at+key,data[key]);
+        if (Number(data.partner?.advancedBasic)) await type(at+'partner.advancedBasic',data.partner.advancedBasic);
+        await activate(field(at+'confirm'));
       } else if (id === 'studentLoanInterest') await type(id,data);
       else if (id === 'benefits') {
         await agree('benefits.stable');
@@ -964,6 +1024,26 @@ async function corrections() {
 
 try {
   const cases = [
+    ['child-care/01-single-expenses-limit',390],
+    ['child-care/04-married-lower-income',768],
+    ['child-care/05-married-higher-income-studies',1280],
+    ['child-care/06-married-lower-income-row-eight',390],
+    ['child-care-study/01-single-full-time',768],
+    ['child-care-study/03-couple-shared-full-time',1280],
+    ['child-care-study/04-couple-mixed-study',390],
+    ['child-care-study/06-single-part-b-and-benefits',768],
+    ['support-payments/01-worker-pays-in-full',1280],
+    ['support-payments/02-worker-pays-in-part',390],
+    ['support-payments/03-parent-receives-support-and-cwb',768],
+    ['support-payments/06-pays-one-partner-and-receives-from-another',1280],
+    ['workers-benefit/01-phase-in',390],
+    ['workers-benefit/06-above-limit-no-claim-advance',768],
+    ['family-workers-benefit/03-full-time-student',1280],
+    ['family-workers-benefit/05-couple-with-child',390],
+    ['family-workers-benefit/06-rc210-advances',768],
+    ['partner-workers-benefit/02-filer-lower-earner',1280],
+    ['partner-workers-benefit/06-both-rc210-advances',390],
+    ['partner-workers-benefit/07-ineligible-student-spouse',768],
     ['app-family/01-common-law-two-children',390],['app-family/02-married-partner-amount',768],
     ['app-family/03-separated-eligible-dependant',390],['app-family/04-married-child-amount-transfer',1280],
     ['app-family/05-married-age-pension-transfer',390],

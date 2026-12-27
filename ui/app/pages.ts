@@ -1,3 +1,4 @@
+import { CHILD_CARE_QUESTIONS } from '../../engine/input/sections/childCare';
 import { childClaims, claimant, claimantOptions, coupled, omittedTransfer } from './family';
 import { CHILD_QUESTIONS } from '../../engine/input/sections/dependentChildren';
 import { MEDICAL_ELIGIBLE_EXPENSES_URL } from '../../engine/input/sections/medicalExpenses';
@@ -227,6 +228,13 @@ export function claimPage(s: Employee, id: Claim) {
     partnerTransfers:[p('Schedule 2 and Schedule SK(S2) · Check your partner’s return for unused age, pension, disability, caregiver, tuition and Saskatchewan child amounts.'),
       ...(v[claimant] === 'partner' ? [p('Your partner claims line 58210. If you choose No, this estimate leaves out the unused amount.', 'notice')] : []),
       ...(v['partnerTransfers.claim'] === 'true' ? [p('Copy the amounts before any transfer. Tick the types that apply. Enter 0.00 for a blank line.')] : [])],
+    supportPayments:[p('Use the court order or written agreement and your records. Work out each person’s shortfall separately before adding amounts.'),
+      p('Check “What to include” before entering child support. The rule depends on when the order or agreement was made and whether any support was overdue.')],
+    childCare:[p('The person with lower net income normally claims, even if their income is zero. If equal, agree who claims. If an exception applies, the higher earner works out their claim first.'),
+      p('Compare both full-year incomes before lines 21400 and 23500. BrightTax works out yours.'),
+      p('Count only payments for eligible care given in 2025. Keep the receipts. BrightTax does not keep them.')],
+    canadaWorkersBenefit:[p('Schedule 6 is part of your tax return. Complete it even if you only have RC210 advances.'),
+      ...(coupled(d) ? [p('Only one partner can claim the basic benefit. That person reports both RC210 box 10 totals. If neither claims it, agree who reports both. Each person reports their own box 11.')] : [])],
     donations: [p('Enter only the eligible amounts you choose to claim this year. Your T4 box 46 gifts are already included.'),
       ...payrollGifts(d).flatMap((amount,i) => amount ? [p('T4 slip '+(i+1)+' · box 46 · '+amount+' · already included','notice')] : []),
       p(DONATIONS_CARRYFORWARD_WARNING)],
@@ -264,7 +272,9 @@ export function claimPage(s: Employee, id: Claim) {
     }
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
       c.prompt && c.prompt !== c.label && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
-    return [question(path,c.prompt!,v[path],c.choices,path === claimant ? claimantOptions : path.endsWith('.claim') ? childClaims : undefined)];
+    if (!c.choices && ['childCare','supportPayments','canadaWorkersBenefit'].includes(id) && path!=='childCare.exceptions')
+      return [fullQuestion(path,c.prompt!,v[path])];
+    return [question(path,c.prompt!,v[path],c.choices,c.labels ?? (path === claimant ? claimantOptions : path.endsWith('.claim') ? childClaims : undefined))];
   }
   const more = fields.filter(c => c.more);
   const group = details('More · other amounts', ...more.flatMap(render));
@@ -273,8 +283,15 @@ export function claimPage(s: Employee, id: Claim) {
   const notice = fields.filter(c => ['tuition.unusedFederal','tuition.unusedSaskatchewan','tuition.trainingCreditLimit'].includes(c.path));
   const july = id === 'benefits';
   const list = july ? 'benefits.children' : 'dependentChildren';
-  const rows = fields.some(c => c.path.startsWith(list+'.0.'));
+  const rows = id !== 'childCare' && fields.some(c => c.path.startsWith(list+'.0.'));
   return [h1(steps[id]), ...intro[id], ...fields.flatMap(c => {
+    if (c.path.endsWith('.careGroup')) {
+      const index = Number(c.path.split('.')[1]);
+      const name = d.displayNames['child'+index];
+      return [...(index===0 ? [h2('Children on Form T778'),
+        ...CHILD_CARE_QUESTIONS.children.split('\n').slice(1,-1).map(line=>p(line))] : []),
+        ...(name ? [p('Child '+(index+1)+' · '+name)] : []), ...render(c)];
+    }
     const match = /^(dependentChildren|benefits\.children)\.(\d+)\.(netIncome|include)$/.exec(c.path);
     if (match) {
       const index = Number(match[2]);
@@ -328,7 +345,7 @@ function claimReview(s: Employee,c: ClaimField) {
   const nick = match && d.displayNames[(match[1] === 'dependentChildren' ? 'child' : 'july')+match[2]];
   const prefix = match ? 'Child '+(Number(match[2])+1)+(nick ? ' · '+nick : '')+' · ' : '';
   const title = prefix+(c.label ?? c.prompt!.split('\n')[0]!);
-  const labels: Record<string,string> = c.path === claimant ? claimantOptions : match && c.path.endsWith('.claim') ? childClaims : {};
+  const labels: Record<string,string> = c.labels ?? (c.path === claimant ? claimantOptions : match && c.path.endsWith('.claim') ? childClaims : {});
   const answer = v ?? (c.statements && d.ticks[c.path] &&
     c.statements.every(text => Object.hasOwn(d.ticks[c.path]!,text)) ?
     String(c.statements.every(text => d.ticks[c.path]?.[text])) : undefined);

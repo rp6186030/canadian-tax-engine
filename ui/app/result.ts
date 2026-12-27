@@ -10,6 +10,7 @@ import { btn, div, el, h1, h2, p, row, tick } from './elements';
 const forms: Record<string, string> = {
   'Schedule 5':'Schedule 5 · Partner and dependant claims', 'Schedule 2':'Schedule 2 · Transfers from your partner',
   'Schedule SK(S2)':'Schedule SK(S2) · Saskatchewan transfers from your partner',
+  T778:'T778 · Child care expenses', 'Schedule 6':'Schedule 6 · Canada workers benefit',
   S7: 'Schedule 7 · RRSP contributions', 'Schedule 3': 'Schedule 3 · Capital gains', T4E: 'T4E · EI repayment',
   T2209: 'T2209 · Federal foreign tax credits', T2036: 'T2036 · Provincial foreign tax credit',
   T1: 'T1 · Personal tax return', SK428: 'SK428 · Saskatchewan tax',
@@ -54,7 +55,8 @@ export function resultPage(result: ScreenResult, person: string, s: Employee) {
     stable:'whether your household will stay the same', hasChildren:'children living with you in July 2026',
     cgeb:'groceries benefit conditions', under19Exception:'the exception for someone under 19', newcomerInfo:'newcomer information',
   };
-  const breakdown = new Map([['42000','Federal tax'],['42100','CPP contributions'],['42800','Saskatchewan tax'],
+  const breakdown = new Map([['12800','Taxable support received'],['21400','Child care deduction'],['22000','Deductible support paid'],
+    ['41500','Advanced Canada workers benefit'],['45300','Canada workers benefit'],['42000','Federal tax'],['42100','CPP contributions'],['42800','Saskatchewan tax'],
     ['43500','Total payable'],['43700','Income tax deducted'],['44800','CPP overpayment'],
     ['45000','EI overpayment'],['45200','Refundable medical expense supplement'],['45350','Canada training credit'],['48200','Total credits']]);
   const separate: HTMLElement[] = benefits || skipBenefits ? [h2('Separate benefit estimate'),
@@ -83,6 +85,10 @@ export function resultPage(result: ScreenResult, person: string, s: Employee) {
     h1(outcome.kind === 'zero' ? 'No refund or balance owing' : outcome.kind === 'refund' ? 'Estimated refund' : 'Estimated balance owing'),
     ...(outcome.kind === 'zero' ? [] : [el('output', { class: 'total' }, formatDollars(outcome.amount))]),
     ...(empty && outcome.kind === 'zero' ? [p('BrightTax found no tax, refund or balance from what you entered.')] : []),
+    ...(lines.some(l=>l.ref.form==='T778' && l.ref.line==='10') &&
+      lines.some(l=>l.ref.form==='T778' && l.ref.line==='67980' && l.value.kind==='money' && l.value.amount===0)
+      ? [p('Your net income was higher and no exception applied. You have no child care deduction. The other person normally claims it on their own return.','notice'),
+        btn('Check child care','edit:childCare:childCare.exceptions')] : []),
     ...(omittedTransfer(d) ? [p('Your partner claimed line 58210. You chose not to transfer unused amounts, so this estimate leaves out any unused Saskatchewan child amount.', 'notice'),
       btn('Check the transfer','edit:partnerTransfers:partnerTransfers.claim')] : []),
     ...(omittedPremiums ? [p('You left out some or all T4 box 85 premiums. They are excluded from the refundable medical expense supplement on line 45200.', 'notice')] : []),
