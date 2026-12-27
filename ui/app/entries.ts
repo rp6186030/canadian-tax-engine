@@ -1,3 +1,4 @@
+import { saleLocal, saleProblem, type SaleStep } from './sales';
 import { inlineTopic, careGroups, directions } from './working-family';
 import sk from '../../data/2025/saskatchewan.json';
 import { earlierClaim, earlierClaimLimit, included, claimant, claimantOptions, familyBox, familyDecision } from './family';
@@ -33,7 +34,7 @@ function dynamic(draft: Draft, path: string) {
 
 export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseControls> {
   const all = baseControls(draft, form);
-  const savings = draft.selected.filter(id => id === 'otherInterest' || id === 'dividendsWithoutSlip');
+  const savings = draft.selected.filter(id => id === 'otherInterest' || id === 'dividendsWithoutSlip' || id === 'capitalGains');
   const investments = draft.selected.filter(id => id === 't3Slips' || id === 't5Slips');
   // The last investment page owns the checks that depend on both slip types.
   // Read only those slips here. A later, incomplete RRSP or T4E cannot hide a question.
@@ -51,10 +52,10 @@ export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseC
     }
   }
   if (!form.length && savings.length) {
-    const {prompts} = forQuestions({...draft,selected:[...investments,...savings]});
+    const {prompts} = forQuestions({...draft,selected:[...investments,...savings]},[],['capitalGains.meetsConditions']);
     const path = 'jointInvestmentConditions';
     const prompt = prompts[path];
-    if (prompt) all.push({path, page:savings.includes('dividendsWithoutSlip') ? 'dividendsWithoutSlip' : 'otherInterest',prompt});
+    if (prompt) all.push({path, page:savings.includes('capitalGains') ? 'capitalGains' : savings.includes('dividendsWithoutSlip') ? 'dividendsWithoutSlip' : 'otherInterest',prompt});
   }
   if (!form.length && draft.selected.includes(foreign)) {
     const selected = draft.selected.filter(id => id === 't3Slips' || id === 't5Slips');
@@ -147,6 +148,12 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     if (control.whenOff) {
       if (draft.parts[path] === undefined) { fail(path); continue; }
       if (!draft.parts[path] && control.whenOff === 'omit') continue;
+    }
+    if (saleLocal(path)) {
+      active.add(path);
+      const issue=saleProblem(draft,path);
+      if (issue) fail(path,issue);
+      continue;
     }
     // App-only controls. These are never fields on an engine T4.
     if (path.endsWith('.box29') && path.startsWith('t4Slips.')) {
@@ -359,7 +366,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 
 // Read one page while other pages may be incomplete. No calculation or
 // temporary scope answers are needed to find a mistake on a T4.
-export function checkSlips(draft: Draft, id: SlipId | PensionStep | Claim | 'rrsp' = 't4Slips'): Problem[] {
+export function checkSlips(draft: Draft, id: SlipId | PensionStep | SaleStep | Claim | 'rrsp' = 't4Slips'): Problem[] {
   const { entries, problems } = collect(draft, []);
   const issues = problems.filter(p => (inlineTopic(p.field) === id || id === 'childCare' && p.field.endsWith('.careGroup') || p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();

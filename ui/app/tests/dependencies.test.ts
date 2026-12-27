@@ -29,7 +29,7 @@ test('changing each source clears its answer and reopens its page without deleti
       s.draft.counts[id] = 1;
     }
     const d = s.draft;
-    if (pattern.includes('#')) d.counts[pattern.split('.')[0]!] = 1;
+    if (pattern.includes('#')) d.counts[pattern.split('.#')[0]!] = 1;
     d.counts['benefits.children'] = d.counts.dependentChildren = 1;
     const target = pattern.replace('#','0');
     const change = source.replace('#','0').replace('*.selected','t4Slips.selected')
@@ -56,7 +56,8 @@ test('changing each source clears its answer and reopens its page without deleti
     expect(d.subjects[target],message).toBeUndefined();
     expect(d.finished[page],message).toBeUndefined();
     expect(d.values['medicalExpenses.expenses']).toBe('1800');
-    expect(d.values['questions.foreignPropertyReporting']).toBe('false');
+    const holdings=/^capitalGains\.(selected|dispositions\.(count|0\.(type|joint|adjustedCostBase)))$/.test(change);
+    expect(d.values['questions.foreignPropertyReporting'],message).toBe(holdings ? undefined : 'false');
   }
 });
 
@@ -135,7 +136,7 @@ const expected: Record<string,string[]> = {
   saskatchewanCredits:['children','dependentChildren.selected','dependentChildren.count'],
   livedOutsideSaskatchewanAtEndOf2024:[],
   tuitionEligibilityUncertain:['birthYear','tuition.foreignFees','tuition.canadianFees'],
-  foreignPropertyReporting:[],
+  foreignPropertyReporting:['capitalGains.dispositions.0.adjustedCostBase'],
   cppPensionStarted:['t4Slips.0.box14','t4aP.box14'],
   cppDisabilityPension:['t4Slips.1.box14','t4aP.box16'],
   cpt30ElectionOrRevocation:['t4aP.box16','t4Slips.0.box16A','birthMonth','t4Slips.0.box28.cppQpp'],

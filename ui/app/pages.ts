@@ -1,3 +1,5 @@
+import { isSale } from './sales';
+import { saleReview } from './salePages';
 import { DIVIDENDS_WITHOUT_SLIP_QUESTION } from '../../engine/input/sections/dividends';
 import { INSTALMENTS_QUESTION } from '../../engine/input/sections/taxInstalments';
 import { INVESTMENT_EXPENSES_QUESTION } from '../../engine/input/sections/investmentExpenses';
@@ -108,6 +110,7 @@ export function picker(s: Employee, opened: boolean) {
     !supported(id) && el('small', { role: 'alert' }, 'Not in the app yet. BrightTax cannot give an estimate with this topic.')));
   const topic = (id: string) => {
     const label = topicChoice(s,'topic',id,titles[id]!);
+    if (id==='capitalGains') label.querySelector('span')!.append(el('small',{class:'topic-help'},'Include T5008 trades, fund sales, bonds, shares and crypto exchanges outside registered accounts. Use this topic for other sales, T4PS gains, reserves and exemptions too.'));
     if (help[id]) label.querySelector('span')!.append(el('small', { class: 'topic-help' }, help[id]!));
     return label;
   };
@@ -132,7 +135,7 @@ export function picker(s: Employee, opened: boolean) {
       'Check this only after reading every topic.' : 'Open More and read the whole list first.'))];
 }
 
-function decision(path:string, prompt:string, value?:string) {
+export function decision(path:string, prompt:string, value?:string) {
   const control = fullQuestion(path,prompt,value);
   control.append(el('label',{class:'choice'},el('input',{name:path,type:'radio',value:'unsure',checked:value==='unsure'}),'Unsure'));
   return control;
@@ -142,7 +145,7 @@ export function check11(s: Employee, prefix: string) {
   return /[1-9]/.test(v[prefix+'box11'] ?? '') ? decision(path,spec('t5007Slips').prompt,v[path])
     : tick(path,'I checked box 11. There were no payments in that box.',v[path]==='false');
 }
-export function investments(s: Employee, id: SlipId | 'otherInterest' | 'dividendsWithoutSlip') {
+export function investments(s: Employee, id: SlipId | 'capitalGains' | 'otherInterest' | 'dividendsWithoutSlip') {
   const checks = followUps(s, id);
   if (!checks.length) return [];
   return [h2('Check your investments'), ...checks.map(c => {
@@ -465,6 +468,7 @@ export function reviewPage(s: Employee) {
               row('Marital status', v.maritalStatus === 'commonLaw' ? 'Common-law' : pretty(v.maritalStatus)), row('Dependent children', pretty(s.children)),
               ...['residentOfSaskatchewanAllYear', 'questions.' + residence, 'statusChangedIn2025', 'hasDependants'].map((key,i) =>
                 row(['Saskatchewan all year', 'Outside Saskatchewan at the end of 2024', 'Status changed', 'Other dependant claims'][i]!, pretty(v[key])))] :
+            isSale(step) ? saleReview(s,step) :
             step === 'foreignPensions' ? foreignReview(withBlanks(s)) :
             isPension(step) ? pensionReview(s.draft,step) :
             isClaim(step) ? claimFields(s.draft,step).filter(c => !c.derived && !c.path.endsWith('.confirm')).map(c=>claimReview(s,c)) :

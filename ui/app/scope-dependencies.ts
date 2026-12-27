@@ -34,7 +34,7 @@ const t5Dividends = t5(...DIVIDEND_BOXES);
 const dividends = [...t5Dividends,...t3('23','32','39','49','50','51'),'dividendsWithoutSlip.*'];
 const interest = [...t5(...INTEREST_BOXES),...t3('25','26'),'otherInterest.*'];
 const joint = [...t3('18','joint'),...t5('23','joint'),'jointInvestmentConditions','otherInterest.joint','dividendsWithoutSlip.joint'];
-const gains = [...t3('21','foreignCapitalGains'),...t5('18'),...partnership('151'),'capitalGains.*'];
+const gains = [...t3('21','foreignCapitalGains'),...t5('18'),...partnership('151'),'capitalGains.selected','capitalGains.dispositions.*'];
 const investments = [...interest,...dividends,...joint,...gains,'t5013Slips.*'];
 const foreignPayments = boxes('foreignPensions','country','kind','amount','taxPaid','meetsConditions');
 const treaty = [...foreignPayments,...boxes('foreignPensions','exemptAmount','longTerm','sourceExempt','eligibleTax','taxConditions')];
@@ -108,7 +108,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   supportPaid:['supportPayments.direction','supportPayments.selected','supportPayments.paid.*'], // Nature of deductible support
   explorationExpenses:nothing, // Separate exploration expense claim
   employmentExpenses:[...t4('42','77'),'employmentExpenses.*'], // Expenses and allowances
-  securityOptions:options, // Option benefits, deductions and dispositions
+  securityOptions:[...options,'capitalGains.dispositions.*'], // Option benefits, deductions and dispositions
   lossesOfOtherYears:['nonCapitalLosses.*','netCapitalLosses.*','businessInvestmentLoss.*'], // Earlier losses claimed
   capitalGainsDeduction:[...gains,'farmLandSales.*','capitalGainsDeduction.*'], // Gain type and deduction sought
   otherDeductions:['rdspRepayment.*','t4aOas.box20','t4aOas.selected',...rsp('22','28'),...rif('22'),...boxes('foreignPensions','country','amount','kind','exemptAmount','longTerm')], // Exceptions on lines 23200 and 25600
@@ -121,8 +121,8 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   donations:receipts, // Gifts including T4 box 46
   splitIncome:[...investments,'birthYear'], // Investment sources subject to T1206
   splitIncomeReserve:nothing, // Prior-year reserve is fixed
-  minimumTaxExceptions:[...receipts,'minimumTaxCarryover.*','selfEmployment.*','farming.*','rentalIncome.*','capitalGains.*','foreignIncome.*'], // T691 exceptions including gifts and property
-  foreignIncomeTax:foreign, // Foreign source, tax paid and treaty treatment
+  minimumTaxExceptions:[...receipts,'minimumTaxCarryover.*','selfEmployment.*','farming.*','rentalIncome.*','capitalGains.selected','capitalGains.dispositions.*','foreignIncome.*'], // T691 exceptions including gifts and property
+  foreignIncomeTax:[...foreign,'capitalGains.dispositions.*'], // Foreign source, tax paid and treaty treatment
   investmentTaxCredit:[...t3('40','41','43'),'investmentTaxCredit.*'], // Credits claimed or repaid
   labourSponsoredFunds:nothing, // Separate venture capital decision
   excessRrspContributions:[...plans,'rrsp.deductionLimit',...relationship], // Contributions against limit for either partner
@@ -137,7 +137,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   saskatchewanCredits:['children','dependentChildren.selected','dependentChildren.count'], // SK479 exception when children are listed
   livedOutsideSaskatchewanAtEndOf2024:nothing, // Historical residence supplied directly
   tuitionEligibilityUncertain:['birthYear',...fees], // Occupational course eligibility changes at 16
-  foreignPropertyReporting:nothing, // Total cost of specified property independent of income
+  foreignPropertyReporting:['capitalGains.selected','capitalGains.dispositions.count','capitalGains.dispositions.*.type','capitalGains.dispositions.*.joint','capitalGains.dispositions.*.adjustedCostBase'], // Includes property sold during the year
   cppPensionStarted:[...work,'t4aP.selected','t4aP.box14','t4aP.box20'], // Work plus retirement pension start
   cppDisabilityPension:[...work,'t4aP.selected','t4aP.box16','t4aP.box20'], // Work plus disability pension
   cpt30ElectionOrRevocation:[...work,...cppWork,'cppElection.*','birthYear','birthMonth'], // CPP election months and work

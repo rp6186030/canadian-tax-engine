@@ -1,3 +1,4 @@
+import { matching } from './sales';
 import federal from '../../data/2025/federal.json';
 import { usSocialSecurity } from '../../engine/input/sections/foreignPensionTax';
 import { incomes, boxes, cppWork, pensions, occupationalYear, scopeSources } from './scope-dependencies';
@@ -28,7 +29,8 @@ const julyChild = [...july,'benefits.children.#.include','benefits.children.#.bi
 const training = ['birthYear','province','residentOfSaskatchewanAllYear'];
 const investmentAmounts = ['t3Slips.*','t5Slips.*','otherInterest.selected','otherInterest.joint','otherInterest.creditedNotReceived',
   'otherInterest.noSlip','dividendsWithoutSlip.*'];
-const income = [...investmentAmounts,'maritalStatus','statusChangedIn2025','birthYear'];
+const sales = ['capitalGains.selected','capitalGains.dispositions.*'];
+const income = [...sales,...investmentAmounts,'maritalStatus','statusChangedIn2025','birthYear'];
 const expenses = ['investmentExpenses.selected','investmentExpenses.carryingCharges','investmentExpenses.interestExpenses','investmentExpenses.otherExpenses'];
 const foreign = ['t3Slips.selected','t5Slips.selected','t3Slips.count','t5Slips.count','t3Slips.*.box25','t3Slips.*.box34',
   't3Slips.*.foreignCapitalGains','t3Slips.*.foreignCountry','t5Slips.*.box15','t5Slips.*.box16','t5Slips.*.foreignCountry'];
@@ -55,8 +57,16 @@ export const dependencies: Record<string, readonly string[]> = {
   'otherInterest.joint':nothing,'otherInterest.noSlip':nothing,'otherInterest.onTaxRefund':nothing,'otherInterest.creditedNotReceived':nothing,
   'dividendsWithoutSlip.joint':nothing,'dividendsWithoutSlip.eligible':nothing,'dividendsWithoutSlip.other':nothing,
   'investmentExpenses.carryingCharges':nothing,'investmentExpenses.interestExpenses':nothing,'investmentExpenses.otherExpenses':nothing,
-  'investmentExpenses.meetsConditions':[...expenses,...investmentAmounts,'otherInterest.onTaxRefund','studentLoanInterest','studentLoanInterest.selected','foreignIncome.*','t5013Slips.*'],
+  'investmentExpenses.meetsConditions':[...expenses,...sales,...investmentAmounts,'otherInterest.onTaxRefund','studentLoanInterest','studentLoanInterest.selected','foreignIncome.*','t5013Slips.*'],
   taxInstalments:nothing,
+  'capitalGains.dispositions.#.record':nothing,'capitalGains.dispositions.#.type':nothing,
+  'capitalGains.dispositions.#.report':['capitalGains.dispositions.#.record'],
+  'capitalGains.dispositions.#.owner':['capitalGains.dispositions.#.record'],
+  'capitalGains.dispositions.#.joint':['capitalGains.dispositions.#.owner'],
+  'capitalGains.checked':sales, 'capitalGains.separate':sales, 'capitalGains.loss':sales,
+  'capitalGains.superficial':[...sales,'capitalGains.loss',...relationship],
+  'capitalGains.meetsConditions':[...sales,'capitalGains.loss','capitalGains.superficial',...relationship,
+    ...boxes('t3Slips','21','42'),...boxes('t5Slips','18'),...boxes('t4Slips','38','39','41','86','90','91','92')],
   't3Slips.#.joint':nothing, 't5Slips.#.joint':nothing,
   listReviewed:['*.selected'], checked:['scope.changed'],
   't4Slips.#.claim85':['t4Slips.#.box85'], 't4Slips.#.portion85':nothing,
@@ -70,8 +80,8 @@ export const dependencies: Record<string, readonly string[]> = {
     'foreignPensions.count','residentOfSaskatchewanAllYear','maritalStatus','statusChangedIn2025'],
   'foreignPensions.#.sourceExempt':exemption,
   'foreignPensions.#.taxConditions':[...exemption,'foreignPensions.#.sourceExempt','foreignPensions.#.eligibleTax',
-    'foreignPensions.#.longTerm','capitalGains.selected','investmentExpenses.selected'],
-  t3Conditions:['t3Slips.*',...expenses], foreignIncomeConditions:[...foreign,...expenses], foreignTaxConditions:foreign, jointInvestmentConditions:income,
+    'foreignPensions.#.longTerm',...sales,'investmentExpenses.selected'],
+  t3Conditions:['t3Slips.*',...expenses,...sales], foreignIncomeConditions:[...foreign,...expenses], foreignTaxConditions:[...foreign,...sales], jointInvestmentConditions:income,
   't4aSlips.#.box018Plan':['t4aSlips.selected','t4aSlips.#.box018','birthYear'],
   't4aSlips.#.hasOtherBoxes':['t4aSlips.selected','t4aSlips.#.box016','t4aSlips.#.box018','t4aSlips.#.box024'],
   't4rspSlips.#.hasOtherAmounts':['t4rspSlips.selected','t4rspSlips.#.box28'],
@@ -352,6 +362,20 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         // when there was no joint answer to reconsider.
         if (path === 'jointInvestmentConditions' && d.values[path] === undefined && !d.ticks[path]) continue;
         if (before && path === 'investmentExpenses.meetsConditions' && /\.(latest|treatyExempt|hasOtherBoxesOrCodes)$/.test(change)) continue;
+        if (path==='capitalGains.separate' && before && change.startsWith('capitalGains.dispositions.') && !change.endsWith('.count')) {
+          const pairs=matching(d);
+          if (pairs.length && pairs.join()===matching({...d,values:before.values}).join() &&
+              !pairs.some(pair=>pair.split(' and ').includes(String(Number(change.split('.')[2])+1)))) continue;
+        }
+        if (before && sales.some(src=>matches(src,change)) &&
+            (path==='t3Conditions' || path==='foreignTaxConditions' || pattern==='foreignPensions.#.taxConditions')) {
+          const points=d.ticks[path];
+          for (const text of Object.keys(points ?? {})) if (/sold|sell/.test(text)) {
+            delete points![text];
+            delete d.finished[pageFor(path,d.selected) as Page];
+          }
+          continue;
+        }
         if (before && expenses.includes(change) && (path === 't3Conditions' || path === 'foreignIncomeConditions')) {
           const positive = (values:Record<string,string>) => expenses.slice(1).some(box=>/[1-9]/.test(values[box] ?? ''));
           if (!positive(before.values) && !positive(d.values)) continue;

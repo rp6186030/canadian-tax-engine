@@ -1,3 +1,5 @@
+import { salePage, updateSales } from './salePages';
+import { isSale, trades } from './sales';
 import { foreignPage, updateForeign } from './foreignPage';
 import { conditionalMoney, foreign } from './foreignPensions';
 import { isPaper, isPension, isPensionRows, papers, prefixes } from './pensions';
@@ -6,7 +8,7 @@ import { beforeEdit, invalidateAnswers, typeValue, settleEdit } from './dependen
 import { claimSignature, confirmations, isClaim } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
-import { answerComparison, checks, choose, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
+import { answerComparison, checks, choose, changeSale, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
 import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
@@ -186,7 +188,7 @@ function draw(box = '') {
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
     const keepMoreOpen = page === 'tuition' && box.startsWith('tuition.') &&
       app.querySelector<HTMLDetailsElement>('.claim-more')?.open;
-    const body = page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
+    const body = isSale(page) ? salePage(s,page) : page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
       result: () => resultPage(result!, nameOf(s), s), next: nextSteps,
@@ -427,6 +429,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     }
   }
   const cleared = typing ? new Set<string>() : invalidateAnswers(s,path,false,previous);
+  if (isSale(page) && !typing) updateSales(s,name);
   if (page === foreign) updateForeign(withBlanks(s));
   else if (isPension(page)) updatePensionPage(d,page,input);
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
@@ -478,7 +481,9 @@ function reflect(cleared: Set<string>) {
 
 function settle() {
   if (!s.edit) return;
+  const path=s.edit.path;
   reflect(settleEdit(s));
+  if (isSale(page)) updateSales(s,path);
   if (page === foreign) updateForeign(withBlanks(s));
   save();
 }
@@ -487,6 +492,20 @@ async function handle(action: string) {
   settle();
   const [op, arg = '', box = ''] = action.split(':');
   switch (op) {
+    case 'add-sale':
+    case 'remove-sale': {
+      if (!isSale(page)) return;
+      const update=()=>{
+        changeSale(s,op==='add-sale'?undefined:Number(arg));
+        result=undefined;
+        const count=s.draft.counts[trades]!;
+        if (!count) return go('pick');
+        save();
+        draw(trades+'.'+(count-1)+'.type');
+      };
+      if (op==='add-sale') return update();
+      return confirmRemoval(app.querySelector('[data-go="'+action+'"]')!,'Remove sale '+(Number(arg)+1)+'?',update);
+    }
     case 'add-child':
     case 'remove-child': {
       if (page !== 'dependentChildren' && page !== 'benefits') return;

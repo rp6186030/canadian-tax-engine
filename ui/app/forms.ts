@@ -1,3 +1,4 @@
+import { isSale, saleControls, type SaleStep } from './sales';
 import { foreign, foreignControls } from './foreignPensions';
 import { isPension, pensionControls, type PensionStep } from './pensions';
 import { claimFields, isClaim, type Claim } from './claims';
@@ -8,7 +9,7 @@ import { amended, latest, fieldsFor, isSlip, rrsp, signature, spec, type SlipId 
 
 export const keys = fieldsFor('t4Slips');
 export const slipSignature = signature('t4Slips');
-export const supported = (key: string): key is SlipId | PensionStep | Claim | 'rrsp' => isClaim(key) || isSlip(key) || isPension(key) || key === 'rrsp';
+export const supported = (key: string): key is SlipId | PensionStep | SaleStep | Claim | 'rrsp' => isSale(key) || isClaim(key) || isSlip(key) || isPension(key) || key === 'rrsp';
 export function slipControls(d: Draft, id: SlipId): Control[] {
   const result: Control[] = [{ path: id }];
   for (let i = 0; i < (d.counts[id] ?? 0); i++) {
@@ -53,6 +54,7 @@ export function formFor(draft: Draft, additional: Form = []): Control[] {
     // The test-only forms also exercise partner and child claims.
     if (isClaim(id) && additional.some(c => c.path.split('.')[0] === id)) continue;
     const defined: Control[] = isClaim(id) ? claimFields(draft, id) : isSlip(id) ? slipControls(draft, id)
+      : isSale(id) ? (additional.length ? additional.filter(c=>c.path.split('.')[0]===id) : saleControls(draft,id))
       : id === foreign ? (additional.length ? additional.filter(c => c.path.split('.')[0] === id) : foreignControls(draft))
       : isPension(id) ? pensionControls(draft,id,additional.length > 0)
       : Object.keys(rrsp).map(key => ({ path: 'rrsp.' + key }));

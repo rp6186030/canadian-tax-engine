@@ -44,7 +44,7 @@ export function resetLegacyChecks(draft: Draft) {
 const also: Record<string, string> = {
   minimumTaxExceptions: 'payrollGift', medicalExpensesForOthers: 'medicalExpenses',
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
-  sharedDividends: 't3Slips t5Slips otherInterest', spousalPlanIncome: 'markedPlan',
+  sharedDividends: 't3Slips t5Slips otherInterest capitalGains', foreignIncomeTax:'capitalGains', spousalPlanIncome: 'markedPlan',
   partnerSocialAssistance: 'partner', partnerInvestments: 'partner', partnerReceipts: 'partner',
   partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+medicalExpenses partnerTransfers partner+canadaWorkersBenefit',
   childAmountExceptions: 'dependentChildren', partnerTransferChildren:'partnerTransfers',
