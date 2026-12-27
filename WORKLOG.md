@@ -2554,3 +2554,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the batch B fixes and reviewed the changed dependencies against the live questions.
 - Tested: Both independent Chrome routes, age edits by keyboard, 16 focused dependency probes, npm test (6,730 passing), app build and the browser suite.
 - Left or unclear: No batch B blocker. Family, pension and later topics were outside this review.
+
+### 2026-12-26 19:29 CST - #281 - Codex gpt-6.3-astra high - builder
+- Did: Updated the T4RSP and T4RIF questions to leave out boxes 35 and 37. Added optional T4A(OAS) box 23 to tax deducted on line 43700. Exported needsCppElection and let eligible CPP retirees skip election details when every T4 shows zero pensionable earnings, no CPP or CPP2 was deducted and there is no business. Schedule 8 omits the unknown months and limits.
+- Tested: All three type checks and 6,690 tests passed, along with the app build and browser checks. All 640 complete return results matched main at 98924dc8 byte for byte. Compared all 95 scope questions, their Yes outcomes and the T4RSP other amounts question. Only the three reviewed prompts and the OAS and RRIF stop messages changed. Of 2,160 additional CPP cases, only the 16 qualifying omissions changed.
+- Left or unclear: Positive T4RIF box 22 at 65 or older still stops because the CRA instructions disagree. The pension screens, independent returns, mixed check and review are separate work.
