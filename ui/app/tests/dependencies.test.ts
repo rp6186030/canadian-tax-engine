@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
 import { ids, pageFor, type Page } from '../answers';
 import { confirmations, decisions } from '../claims';
-import { invalidateAnswers, dependencies, beforeEdit } from '../dependencies';
-import { about, fresh } from '../employee';
+import { fields, type Field } from '../fields';
+import { invalidateAnswers, dependencies, beforeEdit, settleEdit, typeValue } from '../dependencies';
+import { about, fresh, validEmployee, calculationDraft } from '../employee';
 import { rrsp, slips, spec, isSlip } from '../slips';
 
 test('each saved control outside the printed boxes has an explicit rule, even when independent', () => {
@@ -357,4 +358,46 @@ test('an investment treaty answer on the pension page leaves the original slip r
     expect(s.slips[id][0]).toBe('confirmed');
     expect(d.values[id+'.latest']).toBe('checked');
   }
+});
+
+test('backspace and restore on every money, date and count path preserves the whole draft', () => {
+  const visit = (path:string, field:Field) => {
+    if (typeof field !== 'string') {
+      if ('repeat' in field) visit(path+'.0',field.repeat);
+      else for (const [key,value] of Object.entries(field)) visit(path+'.'+key,value);
+    } else if (field === 'money' || field === 'number' || field === 'percent') {
+      const s = fresh();
+      const value = field === 'money' ? '514.20' : path.endsWith('Year') ? '1959' : '12';
+      s.draft.values[path] = value;
+      s.draft.values.pensionFromSpouseDeath = 'false';
+      s.draft.ticks.jointInvestmentConditions = {share:true};
+      s.draft.finished[pageFor(path,[]) as Page] = 'done';
+      const before = structuredClone(s);
+      typeValue(s,path,value.slice(0,-1));
+      expect(calculationDraft(s)).toBeUndefined();
+      typeValue(s,path,value);
+      expect(settleEdit(s).size,path).toBe(0);
+      expect(s,path).toStrictEqual(before);
+    }
+  };
+  for (const [key,value] of Object.entries(fields)) visit(key,value);
+  visit('t4Slips.0.portion85','money');
+});
+
+test('a saved edit is compared with its initial amount before the next estimate', () => {
+  const s = fresh(), key = 't4aSlips.0.box018', plan = key+'Plan';
+  s.draft.counts.t4aSlips = 1;
+  s.chosen = s.draft.selected = ['t4aSlips'];
+  Object.assign(s.draft.values,{[key]:'1514.20',[plan]:'yes',pensionFromSpouseDeath:'false'});
+  typeValue(s,key,'1,514.2');
+  expect(settleEdit(s).size).toBe(0);
+  typeValue(s,key,'1514.21');
+  const resumed = JSON.parse(JSON.stringify(s));
+  expect(validEmployee(resumed)).toBe(true);
+  expect(resumed.draft.values[plan]).toBe('yes');
+  expect(calculationDraft(resumed)).toBeUndefined();
+  settleEdit(resumed);
+  expect(resumed.draft.values[key]).toBe('1514.21');
+  expect(resumed.draft.values[plan]).toBeUndefined();
+  expect(resumed.draft.values.pensionFromSpouseDeath).toBeUndefined();
 });

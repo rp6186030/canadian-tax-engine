@@ -156,7 +156,21 @@ export async function pensionReview(open,controls) {
     await fit();
     await go('add');
     assert.ok(!await latest.isChecked());
-    await type('t4aSlips.1.box016','8000');
+    const second = 't4aSlips.1.';
+    await type(second+'box016','8000');
+    await type(second+'box018','514.20');
+    await select(second+'box018Plan','yes');
+    await radio('pensionFromSpouseDeath');
+    await field(second+'box018').evaluate(n=>{ n.focus(); n.setSelectionRange(n.value.length,n.value.length); });
+    await page.key('Backspace');
+    await page.type('0');
+    await page.key('Tab');
+    assert.equal(await field(second+'box018Plan').inputValue(),'yes');
+    assert.ok(await page.locator('[name="pensionFromSpouseDeath"][value="false"]').isChecked());
+    await field(second+'box018').fill('514.21');
+    await page.key('Tab');
+    assert.equal(await field(second+'box018Plan').inputValue(),'');
+    assert.equal(await page.locator('[name="pensionFromSpouseDeath"]:checked').count(),0);
     await go('remove:0');
     await go('confirm-removal');
     assert.equal(await field(at + 'box016').inputValue(),'8000');
@@ -185,7 +199,14 @@ export async function reviewForeign(page,input,{field,radio,type,next,go,fit}) {
     assert.match(await page.locator('.error').innerText(),message);
     assert.equal(await page.locator('output,[data-line]').count(),0);
   };
+  const text = await page.locator('main').innerText();
+  assert.match(text,/Use GBR for the United Kingdom/);
+  assert.match(text,/Choose Social security for U.S. Social Security. Choose Other pension for all other pensions, including the UK State Pension./);
+  assert.doesNotMatch(text,/foreign tax assessment|\$10,000 pension/);
+  for (const summary of await page.locator('main summary').all())
+    if (/Which tax records to use|Treaty limit example/.test(await summary.innerText())) await summary.click();
   assert.match(await page.locator('main').innerText(),/foreign tax assessment/);
+  assert.match(await page.locator('main').innerText(),/\$10,000 pension/);
   await radio(source,true);
   assert.equal(await field(key).count(),0);
   assert.ok((await page.locator('main').innerText()).includes(amount));

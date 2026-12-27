@@ -1,6 +1,6 @@
 import type { Control, Draft } from './answers';
 import { controls } from './entries';
-import { btn, div, el, field, fullQuestion, h1, h2, p, row, tick } from './elements';
+import { btn, details, div, el, field, fullQuestion, h1, h2, p, row, tick } from './elements';
 import { conditionalMoney, earlierAmounts, earlierCause, foreign, foreignKeys, pensionPoints } from './foreignPensions';
 import { pensionSteps, prefixes } from './pensions';
 
@@ -26,7 +26,9 @@ function render(d: Draft, c: Control) {
     p('Tick every statement you can confirm. When you continue, an unticked statement means No.'),
     ...pensionPoints(prompt).flatMap(({text,note},i) => [
       tick(path + '-' + i,text,!!d.ticks[path]?.[text]), note && p(note)]));
-  if (key === 'kind') return el('fieldset', {},el('legend',{},prompt), ...Object.entries(kinds).map(([k,text]) =>
+  if (key === 'kind') return el('fieldset', {},el('legend',{},prompt),
+    p('Choose Social security for U.S. Social Security. Choose Other pension for all other pensions, including the UK State Pension.'),
+    ...Object.entries(kinds).map(([k,text]) =>
     el('label',{class:'choice'},el('input',{type:'radio',name:path,value:k,checked:value === k}),text)));
   if (key === 'treatyExempt') return fullQuestion(path,slipName(path) + ' · ' + prompt,value);
   if (key === 'longTerm' || key === 'sourceExempt') {
@@ -40,7 +42,15 @@ function render(d: Draft, c: Control) {
   if (rest) help.unshift(rest);
   const box = field(path,label!,value === 'unsure' ? '' : value,key === 'country' ? 'text' : 'decimal');
   const input = box.querySelector('input')!;
-  box.querySelector('.input')!.before(...help.map(line => p(line)));
+  if (key === 'country') help.push('Use GBR for the United Kingdom.');
+  const records = (line: string) => /^(Start with your foreign tax assessment|If your assessment|If that country's tax year)/.test(line);
+  const example = (line: string) => line.startsWith('For example,');
+  const notes = key !== 'eligibleTax' ? help.map(line => p(line)) : [
+    ...help.filter(line => !records(line) && !example(line)).map(line => p(line)),
+    details('Which tax records to use', ...help.filter(records).map(line => p(line))),
+    details('Treaty limit example', ...help.filter(example).map(line => p(line))),
+  ];
+  box.querySelector('.input')!.before(...notes);
   if (conditionalMoney(path)) {
     const unsure = value === 'unsure';
     if (unsure) { input.readOnly = true; input.placeholder = 'Unsure'; }
@@ -74,8 +84,12 @@ function update(d: Draft, root: ParentNode, current: Control[]) {
   }
   const investments = root.querySelector('#pension-investments')!;
   const treaty = current.filter(c => c.path.endsWith('.treatyExempt'));
-  if (!investments.contains(document.activeElement))
+  // Keep a pending click on the same question when focus leaves a money field.
+  const key = JSON.stringify(treaty.map(c => [c.path,c.prompt]));
+  if (key !== investments.dataset.key) {
+    investments.dataset.key = key;
     investments.replaceChildren(...treaty.length ? [h2('Investments from the same country'),...treaty.map(c => render(d,c))] : []);
+  }
 }
 
 export function foreignPage(d: Draft) {

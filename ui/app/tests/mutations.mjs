@@ -8,6 +8,7 @@ import { join } from 'node:path';
 
 const mistakes = [
   ['engine/input/sections/t4', 'const SLIP_KEYS = [', "const SLIP_KEYS = ['box99',"],
+  ['dependencies', "if (parsed(original ?? '') === parsed(text))", "if (false)"],
   ['entries', 'if (value === undefined) return fail(path);', 'if (value === undefined) return false;'],
   ['entries', "field === 'money' || control?.nullable)) return null", "field === 'money' || control?.nullable)) return '0.00'"],
   ['entries', "return dollars(value) ??", "return (value === '0.00' ? null : dollars(value)) ??"],

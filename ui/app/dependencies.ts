@@ -6,8 +6,9 @@ import { applicableChecks, lastChecks, residence } from './scope';
 import { isSlip, slips } from './slips';
 import { FOREIGN_PENSION_QUESTIONS } from '../../engine/input/sections/foreignPensions';
 import { pensionPoints } from './foreignPensions';
-import { controls } from './entries';
-import { withBlanks, type Employee } from './employee';
+import { dollars } from './entries';
+import { fieldAt } from './fields';
+import type { Employee } from './employee';
 
 // One entry per stored answer outside the printed slip boxes. [] means
 // nothing else supplies this answer. A trailing .* covers a whole topic,
@@ -23,7 +24,7 @@ const award = [...boxes('t4aSlips','105'),'tuition.selected','tuition.monthsFull
 const election = [...cppWork,'birthYear','birthMonth','cppElection.receivedRetirementPensionAllYear'];
 const payment = ['foreignPensions.selected','foreignPensions.#.country','foreignPensions.#.kind',
   'foreignPensions.#.amount','foreignPensions.#.taxPaid'];
-const exemption = [...payment,'foreignPensions.#.meetsConditions','foreignPensions.#.exemptAmount'];
+const exemption = [...payment,'foreignPensions.#.exemptAmount'];
 const treaty = [...foreign,...boxes('t3Slips','18','joint'),...boxes('t5Slips','23','joint')];
 const payroll = ['t4Slips.selected','t4Slips.count'];
 export const dependencies: Record<string, readonly string[]> = {
@@ -110,6 +111,40 @@ export function beforeEdit(s:Employee) {
 const editingYear = new WeakMap<Employee, ReturnType<typeof beforeEdit>>();
 const validYear = (year?: string) => /^[1-9]\d{3}$/.test(year ?? '') && Number(year) <= 2025;
 
+// Keep the starting value with the draft so a reload can settle the same
+// edit. The live value can still reveal a follow-up while the person types.
+export type Edit = { path: string; original: string | null };
+export function validEdit(edit: Edit, d: Employee['draft']) {
+  return !!edit && typeof edit.path === 'string' && Object.hasOwn(d.values, edit.path) &&
+    (edit.original === null || typeof edit.original === 'string') &&
+    ['money','number','string','percent'].includes(String(fieldAt(edit.path)));
+}
+
+export function typeValue(s: Employee, path: string, text: string) {
+  if (s.edit && s.edit.path !== path) settleEdit(s);
+  s.edit ??= { path, original: s.draft.values[path] ?? null };
+  s.draft.values[path] = text;
+}
+
+export function settleEdit(s: Employee) {
+  const cleared = new Set<string>();
+  if (!s.edit) return cleared;
+  const {path,original} = s.edit;
+  delete s.edit;
+  const d = s.draft, text = d.values[path]!;
+  if (original === null) delete d.values[path];
+  else d.values[path] = original;
+  const kind = fieldAt(path);
+  const parsed = (v: string) => kind === 'money' ? dollars(v) ?? v :
+    kind === 'number' && path !== 'birthYear' && /^\d+$/.test(v) && Number.isSafeInteger(Number(v)) ? String(Number(v)) : v;
+  // Retain the original spelling too. It can be part of a signed review.
+  if (parsed(original ?? '') === parsed(text)) return cleared;
+  const before = beforeEdit(s);
+  d.values[path] = text;
+  delete d.finished[pageFor(path,d.selected) as Page];
+  return invalidateAnswers(s,path,false,before);
+}
+
 const matches = (pattern: string, value: string) => {
   if (pattern === value) return true;
   if (!pattern.includes('*')) return false;
@@ -119,6 +154,25 @@ const matches = (pattern: string, value: string) => {
   return rule.every((part,i) => part === '**' || part === '*' && parts[i] !== undefined || part === parts[i]) &&
     (parts.length === rule.length || pattern.endsWith('.*') || pattern.endsWith('.**'));
 };
+// A hidden question need not be obsolete. Snapshot only the sources that
+// can keep a country's checks alive. Pending ticks cannot make a source
+// disappear. The engine alone decides when a question is actually asked.
+function creditSources(s: Employee) {
+  const {values:v,selected} = s.draft;
+  const result = new Set<string>();
+  for (const [key,country] of Object.entries(v)) {
+    const [id,index,field] = key.split('.');
+    if (field !== 'country' && field !== 'foreignCountry' || !selected.some(k => k === id)) continue;
+    const at = id + '.' + index + '.';
+    const paid = (box:string) => /[1-9]/.test(v[at+box] ?? '');
+    if (id === 't5Slips' && paid('box16') || id === 't3Slips' && paid('box34') ||
+        id === 'foreignPensions' && paid('taxPaid') && v[at+'sourceExempt'] !== 'true' &&
+        (paid('eligibleTax') || !v[at+'eligibleTax'] || v[at+'eligibleTax'] === 'unsure'))
+      result.add(country);
+  }
+  return result;
+}
+
 export function invalidateAnswers(s: Employee, change: string, replace = false, before?: ReturnType<typeof beforeEdit>) {
   const d = s.draft;
   const cleared = new Set<string>();
@@ -153,6 +207,14 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       if (!visibilityChanged) {
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;
         if (!sources.some(src => matches(src.includes('#') ? src.replace('#',String(i)) : src,change))) continue;
+        if (before && path.endsWith('.treatyExempt')) {
+          const [slip,row,key] = change.split('.');
+          const at = slip + '.' + row + '.';
+          // Adding a blank copy cannot affect another slip. On removal
+          // surviving answers follow their slip. Check lost countries below.
+          if (!key || !path.startsWith(at) && (key !== 'foreignCountry' ||
+              ![before.values[change],d.values[change]].includes(d.values[path.replace(/treatyExempt$/,'foreignCountry')]))) continue;
+        }
         // Tax paid is a separate statement. A withholding correction
         // alone does not change the kind of payment or its destination.
         if (pattern === 'foreignPensions.#.meetsConditions' && change.endsWith('.taxPaid') && before) {
@@ -225,19 +287,15 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       }
     }
   }
-  // Only the engine knows which other pensions and untaxed slips now
-  // share a credit country. Discard an answer if that question went away.
-  // The original investment checks remain on their own pages.
-  if (change.startsWith('foreignPensions.') || d.selected.includes('foreignPensions') && /^(t3Slips|t5Slips)\./.test(change)) {
-    const conditional = Object.keys(d.values).filter(k => k.endsWith('.sourceExempt') || k.endsWith('.treatyExempt'));
-    if (conditional.length) {
-      const shown = new Set(controls(withBlanks(s)).map(c=>c.path));
-      for (const key of conditional) {
-        // A pension with its own withholding asks independently. An
-        // incomplete edit on another slip cannot change that answer.
-        if (key.endsWith('.sourceExempt') && /[1-9]/.test(d.values[key.replace(/sourceExempt$/,'taxPaid')] ?? '')) continue;
-        if (!shown.has(key)) clear(key,'foreignPensions');
-      }
+  if (/^(foreignPensions|t3Slips|t5Slips)\./.test(change)) {
+    const countries = creditSources(s);
+    for (const key of Object.keys(d.values)) {
+      const pension = key.endsWith('.sourceExempt');
+      if (!pension && !key.endsWith('.treatyExempt')) continue;
+      const at = key.slice(0,key.lastIndexOf('.')+1);
+      if (pension && /[1-9]/.test(d.values[at+'taxPaid'] ?? '')) continue;
+      const country = d.values[at + (pension ? 'country' : 'foreignCountry')];
+      if (country && !countries.has(country)) clear(key,'foreignPensions');
     }
   }
   if (s.checked && s.checked !== JSON.stringify(lastChecks(d,s.chosen))) {

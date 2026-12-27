@@ -5,7 +5,7 @@ import { calculationDraft, checks, choose, employeeResult, followUps, fresh, iss
 import { FOREIGN_PENSION_QUESTIONS } from '../../../engine/input/sections/foreignPensions';
 import { earlierAmounts, foreign, foreignRow, pensionPoints } from '../foreignPensions';
 import { controls, finish, toEntries } from '../entries';
-import { beforeEdit, invalidateAnswers } from '../dependencies';
+import { beforeEdit, invalidateAnswers, typeValue, settleEdit } from '../dependencies';
 import { estimate } from '../estimate';
 import { fieldAt } from '../fields';
 import { isPaper, isPensionList, latestCopy, paperSignature, pensionControls, pensionSteps, prefixes, rolloverBoxes, singleCopy } from '../pensions';
@@ -478,7 +478,7 @@ test('OAS 23 is separate from 22 and the two direct transfers have no input', ()
   }
 });
 
-test('the US credit can disappear without erasing a different pension, investment checks or typed tax', () => {
+test('the US credit can await confirmation without erasing a different pension, investment checks or typed tax', () => {
   const s = byName('app-pensions/04'), d = s.draft;
   const at = foreignRow(0), other = foreignRow(1);
   const treaty = 't5Slips.0.treatyExempt';
@@ -493,7 +493,7 @@ test('the US credit can disappear without erasing a different pension, investmen
   expect(d.ticks[at+'taxConditions']).toBeUndefined();
   expect(d.values[at+'sourceExempt']).toBeUndefined();
   expect(d.values[at+'eligibleTax']).toBe('2790.27');
-  expect(d.values[treaty]).toBeUndefined();
+  expect(d.values[treaty]).toBe('true');
   expect(d.ticks[other+'taxConditions']).toEqual(original);
   expect(d.ticks.foreignIncomeConditions).toEqual(investment);
   expect(employeeResult(s)).toBeUndefined();
@@ -501,7 +501,7 @@ test('the US credit can disappear without erasing a different pension, investmen
   d.values[at+'sourceExempt'] = 'false';
   confirm(s,at+'taxConditions');
   expect(has(s,treaty)).toBe(true);
-  expect(issues(s,foreign).map(p=>p.field)).toContain(treaty);
+  expect(issues(s,foreign).map(p=>p.field)).not.toContain(treaty);
 });
 
 test('an untaxed pension loses its treaty answer only when its country loses the confirmed credit', () => {
@@ -537,4 +537,65 @@ test('US history follows the set of Social Security pensions and stays during un
   expect(d.values[history]).toBe(answer);
   edit('country','USA');
   expect(d.values[history]).toBeUndefined();
+});
+
+test('German pension edits keep each untaxed slip through confirmation and retire it on refund', () => {
+  const s = byName('foreign-pension-tax/01'), d = s.draft, v = d.values;
+  const at = foreignRow(0), tax = at+'taxPaid';
+  Object.assign(v,{[at+'country']:'DEU',[tax]:'1800.00',[at+'eligibleTax']:'1000.00',[at+'sourceExempt']:'false'});
+  confirm(s,at+'meetsConditions');
+  confirm(s,at+'taxConditions');
+  const treaty = ['t3Slips.0.treatyExempt','t5Slips.0.treatyExempt'];
+  for (const [id,key] of [['t3Slips','box25'],['t5Slips','box15']] as const) {
+    choose(s,id,true);
+    const row = id+'.0.';
+    Object.assign(v,{[row+key]:'350.00',[row+'foreignCountry']:'DEU',[row+'hasOtherBoxesOrCodes']:'false',[row+'joint']:'false'});
+    s.slips[id][0] = signature(id);
+  }
+  for (const path of treaty) {
+    expect(has(s,path)).toBe(true);
+    v[path] = 'false';
+  }
+  const answers = () => treaty.map(k=>v[k]);
+  typeValue(s,tax,'1800.0');
+  typeValue(s,tax,'1800.00');
+  expect(settleEdit(s).size).toBe(0);
+  expect(answers()).toEqual(['false','false']);
+  typeValue(s,tax,'1800.01');
+  settleEdit(s);
+  expect(employeeResult(s)).toBeUndefined();
+  expect(treaty.some(k=>has(s,k))).toBe(false);
+  expect(answers()).toEqual(['false','false']);
+  confirm(s,at+'meetsConditions');
+  v[at+'sourceExempt'] = 'false';
+  confirm(s,at+'taxConditions');
+  expect(treaty.every(k=>has(s,k))).toBe(true);
+  expect(answers()).toEqual(['false','false']);
+  typeValue(s,at+'eligibleTax','0.00');
+  settleEdit(s);
+  confirm(s,at+'taxConditions');
+  expect(treaty.some(k=>has(s,k))).toBe(false);
+  expect(answers()).toEqual([undefined,undefined]);
+});
+
+for (const id of ['t3Slips','t5Slips'] as const) test(id+' treaty review follows its owner and the old and new countries', () => {
+  const s = byName('foreign-pension-tax/01'), d = s.draft, v = d.values;
+  choose(s,id,true);
+  resize(s,3,id);
+  resize(s,3,foreign);
+  const countries = ['DEU','USA','GBR'];
+  countries.forEach((country,i) => {
+    const at = foreignRow(i), row = id+'.'+i+'.';
+    Object.assign(v,{[at+'country']:country,[at+'taxPaid']:'1800.00',[at+'eligibleTax']:'1000.00',
+      [at+'sourceExempt']:'false',[row+'foreignCountry']:country,[row+'treatyExempt']:'false',[row+'joint']:'false'});
+  });
+  const edit = (key:string,text:string) => {
+    const before = beforeEdit(s);
+    v[id+'.0.'+key] = text;
+    invalidateAnswers(s,id+'.0.'+key,false,before);
+    return countries.map((_,i)=>v[id+'.'+i+'.treatyExempt']);
+  };
+  expect(edit('joint','true')).toEqual([undefined,'false','false']);
+  v[id+'.0.treatyExempt'] = 'false';
+  expect(edit('foreignCountry','USA')).toEqual([undefined,undefined,'false']);
 });

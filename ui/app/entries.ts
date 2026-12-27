@@ -96,6 +96,7 @@ export function invalidate(draft: Draft, form: Form = []) {
   const current = controls(draft, form);
   for (const [path, points] of Object.entries(draft.ticks)) {
     const group = current.find(c => c.path === path);
+    if (!group && path.startsWith('foreignPensions.')) continue; // A confirmation can temporarily hide another one.
     const same = draft.subjects[path] === subject(draft, path);
     for (const sentence of Object.keys(points))
       if (!same || !group?.statements?.includes(sentence)) delete points[sentence];

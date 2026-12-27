@@ -50,7 +50,7 @@ See [the pension review](pension-review.md) for limits and exceptions.
 On a joint T5 or T3, enter only your share. Include the box 21 footnote on a
 T3. Check the investment statements after entering all slips. Changing an
 investment reopens the checks it affects. Unticked statements are listed
-before you continue and again on the result page. Use Add slip for each extra copy and
+before you continue and again on the result page. Use Add slip for each additional slip you need to report and
 Remove slip to delete just that row. Unticking a topic keeps the entries for
 later and leaves them out of the estimate.
 

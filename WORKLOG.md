@@ -2624,3 +2624,13 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined P1 at 32d66dda into P2. Moved foreign pension, tax, history and treaty checks to the shared answer tables. Kept earlier typed money visible and stopped a treaty answer on the pension page from reopening a completed T3 or T5 page. Recorded the checks in ui/app/REPORT.md.
 - Tested: npm test passed 6,843 tests, the app built and Chrome matched all 61 P1 estimates and 1,033 shared lines on ten additional returns, including 115 lines on app-pensions 04. Both expected stops held. All 70 mutations were caught. The engine and expected returns are unchanged from P1.
 - Left or unclear: The partner and pension splitting pages are still outside this batch. P1 and P2 await a combined review.
+
+### 2026-12-26 20:16 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Settled typed entries in the shared answer table on blur, Continue or reload. Preserved confirmations for equal parsed values, blocked estimates during edits and clarified CPP and additional slip instructions.
+- Tested: 6,824 npm tests passed. The app built, the Chrome runs passed including the second T4A at $514.20 and the mutation script caught 70 of 70 changes. A field walk restored every money, year, month and count entry.
+- Left or unclear: P2 still needs the country-specific treaty checks and help disclosures.
+
+### 2026-12-26 20:19 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined P1 e35f9648. Kept treaty answers through temporary confirmation gaps, narrowed ownership and country edits, retired refunded checks and moved the example and assessment into disclosures with UK and US guidance.
+- Tested: 6,848 npm tests passed. Built the app and passed Chrome after keeping the treaty controls in place on blur. The mutation script caught 71 of 71 changes. Tested German T3 and T5, US, UK, source changes and a refund.
+- Left or unclear: Ready for combined review. No engine or fixture changes.

@@ -168,7 +168,7 @@ country and U.S. history checks below. The shared answer table covers these rows
 | Paying-country exemption | Payer, kind, gross and Canadian exemption, treaty and tax paid. Also review changes to the set of taxed sources for this country. |
 | Tax that counts | Same pension and taxable part, gross, tax paid, source exemption, final assessment, refund or refundable tax and treaty ceiling. A typed amount can never substitute for the tax confirmation. |
 | Tax statements | Payer, kind, gross, tax paid, U.S. history or Canadian exemption, source exemption and eligible tax. Recheck government level, treaty limits, payment groups, deductions and sales in the country as the live statements require. |
-| T3 or T5 treaty answer | Slip owner, source country, income and tax (T3 25, foreign gains and 34, T5 15 and 16), and the set of confirmed eligible taxes for that country. A refunded pension with no eligible tax cannot bring in a new country. |
+| T3 or T5 treaty answer | Slip owner, source country, income and tax (T3 25, foreign gains and 34, T5 15 and 16), and the old and new country when a source moves. Ownership changes reopen only that slip. Pending confirmations hide questions without erasing answers. Retire them when the country loses its last eligible tax. A refunded pension with no eligible tax cannot bring in a new country. |
 | Investment confirmations | Keep them on the investment page. Recheck affected country, ownership, income, gains, tax, deductions and exemption facts. Do not clear an unrelated pension because a T5 changed. |
 | pensionIncome and foreignIncomeTax | The full set of foreign payments, including missed payments, transfers, U.S. plans, other income, foreign tax, treaty amounts and deductions. Also recheck the domestic pension facts above. |
 | foreignPropertyReporting | Ownership and cost of specified property, including a foreign account. Receiving a pension by itself does not determine that answer. Ask it directly. |
@@ -178,3 +178,8 @@ foreign assessment and proof of payment. If withholding was final, use the
 pension slip.” The history question could open with “Did you or your late
 partner meet either rule below?” Keep the complete rules and example below
 each. The app displays the full live wording.
+
+Compare the parsed entry on leaving the field or continuing. Restoring the
+same value preserves every answer, tick and completed page. While typing,
+the estimate is unavailable. A saved draft retains both the initial entry
+and the edit so that reopening it performs the same comparison.
