@@ -8,7 +8,8 @@ The file works offline for one person who lived in Saskatchewan all year and
 on December 31, 2024. You can enter T4, T5, T3 and T4E slips, RRSP
 contributions, donations, medical expenses, tuition and student loan interest
 in any combination. You can include a partner, dependent children, support
-payments, child care and the Canada workers benefit. If you have nothing to enter, confirm an
+payments, child care, other dependants and the Canada workers benefit.
+If you have nothing to enter, confirm an
 empty list and answer Last checks. BrightTax is not certified by the CRA and
 cannot file a return.
 
@@ -63,8 +64,26 @@ If you had no partner for part of the year or lived apart without supporting
 each other, check Schedule 5. BrightTax cannot include an eligible-dependant
 claim for that period if you had a partner on December 31.
 
-Child caregiver and disability tax claims, medical expenses on line 33199
-and other dependants still need a later version.
+On **Dependent children**, answer separately for each child. You can
+claim the caregiver amount without disability tax credit approval. The
+CRA decides eligibility for the disability tax credit using Form T2201.
+To transfer an unused disability amount, copy the child's federal row 98,
+SK428 row 35 and taxable income on line 26000. Give the care claimed
+for this child on all returns after limits. If you enter child care too,
+the app shows your own line 21400 first. Check the child's share and
+include claims for the same child by anyone else.
+
+Choose **Other dependants** for a parent, grandparent, adult child, brother
+or sister who depended on you, or a student transferring tuition. Add each
+person once. Choose which amounts you are claiming for them. For net income,
+use line 23600 of their 2025 return or what it would show if they filed.
+If you cannot confirm a figure, save and come back. For tuition, check
+the signed certificate and the student's Schedule 11, line 32700.
+Only one person across both lists can be your eligible dependant.
+
+When you open an earlier draft, check the revised topic list and each
+child's disability question again. Existing amounts stay in the draft.
+
 A separation, divorce or death that needs a review of dates and income
 also stops the estimate. Check the details on **About you**.
 
@@ -110,8 +129,11 @@ the donations and tuition pages before confirming which boxes do not apply.
 **Medical expenses** — Check the CRA list linked on the page. Pick 12 months
 in a row ending in 2025 and enter one eligible total. Include any T4 box 85
 portions you chose to claim once. The app checks that the total covers them
-and uses the engine’s refundable supplement on line 45200. Claims for other
-dependants need a later version.
+and uses the engine’s refundable supplement on line 45200. For line 33199,
+use **Other dependants**. Give each person's expenses for the same 12 months,
+before subtracting their threshold, and row 2 of their 33199 worksheet.
+If you have a T4 and only a line 33199 claim, also answer the wage-loss
+question on **Medical expenses** and enter 0.00 for line 33099.
 
 **Tuition** — Check T2202 boxes 24, 25 and 26, any other certificates and exam
 receipts. Copy the federal and Saskatchewan unused amounts separately from
@@ -160,12 +182,12 @@ The generated file stays out of Git.
 - `npm run app:build && node ui/app/tests/browser.mjs` uses Chrome with temporary
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
-  The browser check rebuilds `3147686d` and `367e120f`, types a married
+  The browser check rebuilds `3147686d`, `367e120f`, `6bfe250a` and `2637f8d7`, types a married
   draft in each and resumes it in this build. It also replays a draft from
   `5921a97d` saved between removing and replacing a child. A shallow checkout uses the same
   saved bytes from `tests/drafts`. Keep this check when adding new topics.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 112 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 128 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

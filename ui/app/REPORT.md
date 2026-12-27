@@ -3,6 +3,140 @@
 Double-click **ui/app/dist/BrightTax.html**. Enter one Saskatchewan return at a time.
 The copy works offline. The partner’s figures come from their own return.
 
+## App 3 batch C3 · December 26, 2026
+
+This branch includes main through 2637f8d7, the C2 review fixes at 9b07bc20
+and the hand-worked
+family returns at bd298ad2. No engine, rate or expected number changed.
+Pension splitting (T1032) is a separate batch.
+
+### What appears on each page
+
+**About you** keeps the engine's question about claims outside these
+pages. A person without dependants can pass it with No. **Your slips**
+names a parent, grandparent, adult child, brother, sister and a student
+transferring tuition. The four reviewed questions covered by that topic
+are unchanged. The examples now name possible relatives and still mention
+all four types of claim, T1206 and line 23200. A prior list confirmation
+must be renewed. Opening a draft from C2 also reopens the child disability
+question because the new wording asks about credit eligibility as well
+as making a claim. The person's entries stay on the device.
+
+**Dependent children** keeps the 2025 child list. Each
+`dependentChildren[i].disability` is absent from the claim when the
+answer is No. Yes asks about `caregiverAmount` for line 30500 separately
+from a `transfer` for lines 31800 and 58480. The CRA decides disability
+tax credit eligibility through T2201. Caregiver claims do not require
+that approval. The transfer uses the child's federal T1 row 98
+(`line98`), SK428 row 35 (`saskatchewanRow35`) and T1 line 26000
+(`taxableIncome`). Only the chosen groups appear in `meetsConditions`.
+Approval alone can mean no caregiver claim and no transfer.
+
+**Child care** asks for the transfer's `careExpenses` after T778 when
+both apply. Without T778 it stays on the child page. This amount includes
+everyone's claims for that child after limits. The page shows only the
+filer's own line 21400 for all children. The person must identify the
+child's share, include amounts from other returns and check attendant care
+on line 21500. BrightTax does not split a total across children. The
+engine first compares incomes without T778 and the pending transfers.
+It then computes the deduction with those transfers set aside. A change
+to 21400 reopens the confirmation and keeps the entered care cost.
+An edit leaving the deduction unchanged keeps the confirmation.
+
+**Other dependants** asks about adult care, tuition and medical claims
+separately on each `otherDependants[i]` row. There are no names or
+identifiers to copy. The [form definition](dependants.ts) uses the live
+prompts, keeping alternatives together in the statement they qualify.
+
+- For `care`, use `netIncome` from T1 line 23600 or the amount that
+  would appear if the person filed. For other figures use the worksheet
+  instructions, including the live no-taxable-income direction. Leave an
+  unknown figure unfinished. A healthy parent may qualify. The
+  `eligibleDependant` part asks about `caregiver` and `meetsConditions`
+  for lines 30400, 51100, 30425 and 58160. Only one eligible dependant is
+  allowed across both lists. The page identifies whether this choice or
+  `federalCaregiver` on line 30450 excludes the other for that person.
+- Choose `saskatchewanAmount` for line 58200, 58400 or neither.
+  An adult `transfer` uses the same three return rows as a child.
+  Only the active groups appear in `care.meetsConditions`.
+- Copy `tuitionTransferred` from the signed T2202 or equivalent and
+  Schedule 11 line 32700. Enter `medicalExpenses` before the threshold
+  and `line109` from row 2 of the line 33199 worksheet, normally T1
+  row 109 (Quebec row 113). The period is the same 12 months ending in
+  2025 as line 33099. The student's transfer and the medical claims
+  share `otherDependantsConditions`. A No closes that part only.
+- With T4 pay and line 33199, complete **Medical expenses** for the wage-loss
+  check on line 45200. An explicit zero is required when there is no 33099
+  amount. A conflicting answer about 33199 blocks the estimate.
+
+### What must be reviewed again
+
+The [shared table](dependencies.ts) records each choice, line, statement
+group and confirmation. The [scope rows](scope-dependencies.ts) distinguish
+a tuition correction from a medical or transfer change. Last checks
+still asks about age 18, child support, disputed claims, partner transfers,
+adult and child disability, tuition transfers and expenses outside the
+covered conditions where applicable.
+
+For `otherPersonSplitIncome`, [comparisons.ts](comparisons.ts) identifies
+positive claims by person. It reads the individual Schedule 5 line 30450
+row 3, SK428 worksheet 58200 and 58400 row 5, and the transfer worksheets
+5000-D1 row 13 and 5008-D row 12. The eligible dependant and partner
+checks retain their own line lists. Stable numbers identify both children
+and other dependants through removals and reloads. Neither a new row
+nor a new person taking over a claim inherits a deleted person's answer.
+The comparison test changes the deduction, rechecks the care cost for
+the transfer, then moves 45200 above zero and back with synthetic income
+and expense changes. A change that leaves the same claims above zero
+retains the split-income answer.
+
+### Verification and sources
+
+| Hand-worked family return | Width | Refund | Shared lines |
+| --- | ---: | ---: | ---: |
+| 08 · Child disability and daycare | 390 | $5,825.02 | 450 |
+| 09 · Infirm parent | 768 | $3,501.73 | 174 |
+| 10 · Child and adult transfers | 1280 | $8,103.61 | 198 |
+
+Chrome typed all three and 19 more cases through the pages. It checked
+the $11,000.00 deduction in 08 and confirmed that only the child in 10
+had a positive transfer. The healthy parent case is infirm-adults/03.
+Chrome resumed the draft from 6bfe250a and the released C2 file at
+2637f8d7. Both produced identical saved answers. Shallow checkouts
+replay those same captured drafts. All 6,878 tests, the offline build
+and 96 Chrome settlements passed together in 62 seconds. Each test has
+20 seconds to finish because full comparisons sometimes exceeded five
+seconds while Chrome ran. No test was removed or shortened.
+
+The raw adapter check covered all 658 returns. The 94 production input
+comparisons include these C3 differences. Each check compares all outputs
+with the unchanged fixture route.
+
+- app-family/08, child-disability/03, 05 and 06 and other-dependants/02
+  carry a Yes for partner conditions without a claim. The live prompt
+  calls for No.
+- adult-dependants/02, 03 and 04 and infirm-adults/03 and 04 carry a Yes
+  for tuition and medical conditions without either claim. The live
+  prompt calls for No.
+- app-family/09 and 10 omit line 33099. The pages require an explicit
+  zero, both medical questions and the receipt conditions to review
+  the supplement. The result including line 45200 is identical.
+
+Checked December 26, 2026 against the 2025 CRA forms and the engine's
+linked working notes. [Schedule 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf)
+covers the caregiver and eligible dependant questions, including net income
+when no return was filed. [Federal worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+pages 6 and 7 cover lines 31800 and 33199.
+[Schedule 11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf)
+page 2 gives the transfer on line 32700. I checked the saved 2025
+[SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+page 2 and [SK428 worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+pages 1 and 2 visually, including the link from row 35 to worksheet
+58480 row 8. See [child disability](../../docs/child-disability-2025.md),
+[adult dependants](../../docs/adult-dependants-2025.md) and
+[other dependants](../../docs/other-dependants-2025.md) for the sources
+behind the live conditions.
+
 ## App 3 batch C2 · December 26, 2026
 
 This build includes main through c20fd48b and the two new
@@ -835,9 +969,9 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `cwbPartnerDied` | Did your spouse or common-law partner die in 2025? Answer no if you had no partner in 2025 or are not completing Schedule 6. Answer yes if you are unsure. | Canada workers benefit · Schedule 6 and RC210 — Check advances for either person in RC210 boxes 10 and 11, even without a slip or planned claim. Include a disability supplement alone or a partner who died in 2025. | Schedule 6 and partner status |
 | `cwbPartnerExemptIncome` | Did your spouse or common-law partner have either of these amounts in 2025? Answer no if you have no partner or are not claiming the Canada workers benefit. Answer yes if you are unsure.<br>- Tax-exempt income earned on a reserve on Form T90, line 10000 or 10026.<br>- The tax-exempt part of an emergency volunteer allowance on line 10105. | Canada workers benefit and exempt pay — Check either partner’s exempt reserve income on Form T90 and emergency volunteer pay on line 10105. | Exempt pay for an eligible partner |
 | `cwbBox10Choice` | Do all these statements apply? Answer no if you have no partner, no claim or no box 10 amounts between you. Answer yes if you are unsure.<br>- You are claiming only the Canada workers benefit disability supplement.<br>- Neither you nor your spouse or common-law partner is claiming the basic benefit.<br>- At least one of you received a 2025 RC210 slip with an amount in box 10. | Canada workers benefit · Schedule 6 and RC210 — Check advances for either person in RC210 boxes 10 and 11, even without a slip or planned claim. Include a disability supplement alone or a partner who died in 2025. | Basic claimant and both RC210 slips |
-| `disabilityAmount` | Do you want to claim a disability transfer on line 31800 or 58480 from a dependant outside the child disability and adult care sections? Leave out your spouse or common-law partner. Use child disability for a listed child who was under 18 at year-end or died in 2025 before turning 18. Answer no if none. Answer yes if unsure. | Other dependants — Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | Disability transfer and selected dependants |
-| `tuitionTransferredToYou` | Are you claiming a tuition transfer on line 32400 without a signed designation or outside the tuition transfer conditions? Answer no if you have no such claim or all your transfers meet the conditions. Answer yes if unsure. | Other dependants — Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | Signed designation from a dependant |
-| `medicalExpensesForOthers` | Are you claiming medical expenses for another dependant outside the line 33199 conditions, including attendant or facility care or a special 24-month period after a death? Answer no for expenses covered by line 33099 or the line 33199 questions, or if you have no claim. Answer yes if unsure. | Other dependants — Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | Which expenses belong on line 33199 |
+| `disabilityAmount` | Do you want to claim a disability transfer on line 31800 or 58480 from a dependant outside the child disability and adult care sections? Leave out your spouse or common-law partner. Use child disability for a listed child who was under 18 at year-end or died in 2025 before turning 18. Answer no if none. Answer yes if unsure. | Other dependants — Include care, disability, medical or tuition claims for someone such as a parent, grandparent, adult child, brother or sister who depended on you, or a student transferring tuition. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | Disability transfer and selected dependants |
+| `tuitionTransferredToYou` | Are you claiming a tuition transfer on line 32400 without a signed designation or outside the tuition transfer conditions? Answer no if you have no such claim or all your transfers meet the conditions. Answer yes if unsure. | Other dependants — Include care, disability, medical or tuition claims for someone such as a parent, grandparent, adult child, brother or sister who depended on you, or a student transferring tuition. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | Signed designation from a dependant |
+| `medicalExpensesForOthers` | Are you claiming medical expenses for another dependant outside the line 33199 conditions, including attendant or facility care or a special 24-month period after a death? Answer no for expenses covered by line 33099 or the line 33199 questions, or if you have no claim. Answer yes if unsure. | Other dependants — Include care, disability, medical or tuition claims for someone such as a parent, grandparent, adult child, brother or sister who depended on you, or a student transferring tuition. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | Which expenses belong on line 33199 |
 | `donations` | Before answering, check who received your gifts:<br>Charities: registered charities, registered Canadian amateur athletic associations, registered journalism organizations, and registered housing corporations resident in Canada set up only to provide low-cost housing for older people.<br>Governments: Canada, a province or territory; registered Canadian municipalities; and registered municipal or public bodies performing government functions in Canada.<br>Foreign universities: the university must be registered with the CRA and ordinarily have students from Canada. An overseas university receipt alone is not enough.<br>United Nations and foreign charities: the United Nations and its agencies, or a registered foreign charity that has received a gift from the Government of Canada.<br>Check registration and whether the organization could issue a receipt for your gift on the CRA lists: https://www.canada.ca/en/revenue-agency/services/charities-giving/list-charities/list-charities-other-qualified-donees.html . Canada, provinces, territories, and the United Nations and its agencies qualify without appearing on those lists.<br><br>Ecological and cultural carryforwards:<br>Enter only unused eligible ecological or cultural gifts from earlier years that you choose to claim now. Cultural gifts can be carried forward for five years and ecological gifts for ten years.<br>Cultural gifts must be certified by the Canadian Cultural Property Export Review Board and given to a Canadian institution or public authority designated by the Minister of Canadian Heritage at the time of the gift.<br>For ecological gifts, the Minister of Environment and Climate Change Canada or their designated person must certify that the land is ecologically sensitive and important to preserving Canada's environmental heritage. The Minister must determine its value. Keep the certificates and use the certified eligible amount.<br>The ecological recipient must be Canada, a province or territory; a Canadian municipality or municipal or public body performing government functions in Canada; or an eligible registered charity. For a charity, protecting Canada's environmental heritage must be one of its main purposes in the Minister's opinion. The Minister or their designated person must have approved that charity for the gift.<br>For gifts made on or before March 21, 2017, including gifts made in 2015, a municipality or municipal or public body does not need the later gift-specific approval. A private foundation may qualify if it meets the registered-charity conditions above.<br>For gifts made on or after March 22, 2017, the Minister or their designated person must also have approved the gift to a municipality or municipal or public body. A private foundation cannot qualify for these gifts.<br>A gift of capital property in 2025, including ecological land or cultural property, is not covered yet because its disposition may affect other tax calculations. If you cannot confirm the rules for the year of your gift, answer yes to the stop question below.<br><br>Entry instructions:<br>Enter the eligible amounts you choose to claim for 2025 from official receipts, slips or certificates, after any benefit received in return. Include gifts you or your spouse or common-law partner made to the eligible recipients described above. Claim each amount only once across both returns. Include unused gifts from the previous five years, or ten years for ecological gifts, only while they are still eligible. Use older gifts before current gifts. Do not include anything already claimed, including January or February 2025 gifts claimed on your 2024 return. Do not enter your own T4 box 46 again. It is added automatically.<br><br>Stop question: Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Are you claiming such a 2025 gift from your partner? Do you want to claim gifts to charities in the United States, claim any amount already claimed by someone else, or claim gifts that do not meet the conditions above? Answer yes if any condition is not met or you are unsure. Otherwise, answer no. | Donations and gifts — Include payroll gifts, unused gifts and gifts of property or securities by either partner. | Gifts including T4 box 46 |
 | `splitIncome` | Must you pay tax on split income (Form T1206)? | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. | Investments including box 30 for T1206 |
 | `splitIncomeReserve` | Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025. | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. | Prior-year reserve is fixed |
@@ -868,7 +1002,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `partnerNonResident` | Was your spouse or common-law partner a non-resident of Canada for tax purposes at any time in 2025? Answer yes if you are unsure. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Which partner lived abroad |
 | `partnerInfirmity` | Are you trying to split a caregiver claim for your partner or claim it while someone else claims them on line 30400, 30425 or 30450? Answer no if you have no caregiver claim or neither applies. Answer yes if unsure. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Competing partner caregiver claims |
 | `partnerTransferProvince` | For this transfer, was your partner a tax resident outside Saskatchewan on December 31, 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim. | Transfers from your partner — Include any transfer involving a partner, even if you both claim the same child. | Partner residence for the transfer |
-| `otherPersonSplitIncome` | Is either statement below true for a claim you are making for 2025? Answer no if neither applies or you have none of these claims.<br>- For each person, skip claims that are zero using the income you entered. Answer yes if unsure about any remaining claim.<br>- Form T1206 covers tax on split income. Examples include taxable dividends or shareholder benefits on unlisted shares of a private company. Certain interest, taxable capital gains or profits can also count.<br>- Income from a partnership or trust can count if it comes from a related business or certain rentals. Leave out rent from property the person owns directly, interest on bank or credit union deposits and pension splitting.<br>1. The person deducted split income from Form T1206 on line 23200 of their return.<br>  - For the partner amount (30300 or 58120), check your partner.<br>  - For an eligible dependant (30400 or 58160), check that child or adult.<br>  - For a caregiver or infirm dependant amount (30425, 30450, 58200 or 58400), check the person you claim it for.<br>  - For the refundable medical expense supplement (45200), check only your partner. For the Canada workers benefit (45300), check only your eligible spouse or common-law partner on Schedule 6.<br>2. The person transferring an amount to you completed or needed to complete Form T1206.<br>  - For a disability transfer (31800 or 58480), check the child or adult transferring it. For a partner transfer (32600 or 58640), check your partner. | Other dependants — Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | People and positive claims from the calculation |
+| `otherPersonSplitIncome` | Is either statement below true for a claim you are making for 2025? Answer no if neither applies or you have none of these claims.<br>- For each person, skip claims that are zero using the income you entered. Answer yes if unsure about any remaining claim.<br>- Form T1206 covers tax on split income. Examples include taxable dividends or shareholder benefits on unlisted shares of a private company. Certain interest, taxable capital gains or profits can also count.<br>- Income from a partnership or trust can count if it comes from a related business or certain rentals. Leave out rent from property the person owns directly, interest on bank or credit union deposits and pension splitting.<br>1. The person deducted split income from Form T1206 on line 23200 of their return.<br>  - For the partner amount (30300 or 58120), check your partner.<br>  - For an eligible dependant (30400 or 58160), check that child or adult.<br>  - For a caregiver or infirm dependant amount (30425, 30450, 58200 or 58400), check the person you claim it for.<br>  - For the refundable medical expense supplement (45200), check only your partner. For the Canada workers benefit (45300), check only your eligible spouse or common-law partner on Schedule 6.<br>2. The person transferring an amount to you completed or needed to complete Form T1206.<br>  - For a disability transfer (31800 or 58480), check the child or adult transferring it. For a partner transfer (32600 or 58640), check your partner. | Other dependants — Include care, disability, medical or tuition claims for someone such as a parent, grandparent, adult child, brother or sister who depended on you, or a student transferring tuition. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement. | People and positive claims from the calculation |
 | `partnerTransferChildren` | For this transfer, are you and your partner both claiming the same child on line 30500, or is it undecided who will claim that line? Answer no if neither applies or you are making no transfer claim. Answer yes if unsure. | Transfers from your partner — Include any transfer involving a partner, even if you both claim the same child. | Same children on both caregiver claims |
 | `partnerMedicalAdjustments` | Does either statement apply to your partner for 2025? Answer yes if you are unsure. Answer no if neither applies or you had no partner.<br>- They had universal child care benefit income or repayments on line 11700 or 21300.<br>- You could not enter all their registered disability savings plan income from line 12500 or repayments from line 23200. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Missing partner UCCB or RDSP amounts |
 | `partnerSocialAssistance` | Did either of you receive social assistance or provincial or territorial supplements while living together as spouses or common-law partners in 2025? Answer yes if you are unsure.<br>- Include payments on your partner’s T5007 even if you received no slip.<br>- Leave out workers’ compensation in box 10. | Spouse or common-law partner — Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement. | Couple and social assistance |
