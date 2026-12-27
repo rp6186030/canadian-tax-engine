@@ -2881,3 +2881,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Added the checklist reminder for both partner figures on every shared payment comparison. It explains what each figure includes and why the figures may differ. Checked the 2025 guide link and added all seven requested edge checks.
 - Tested: All 6,899 npm tests, app build and Chrome passed. Covered equal and mismatched entries, a student with a higher final figure, zero floors, exempt care, a blank box 11 and transfer checks in the preview.
 - Left or unclear: A reminder cannot prove that either entry is correct. No tax amounts or refusals changed. Independent returns, app pages, mixed check and re-review remain separate.
+
+### 2026-12-26 22:42 CST - #287 - Codex gpt-6.3-astra high - integration after PR 291
+- Did: Merged origin/main a59fdd8f after the CPP disability work landed. Kept both branches’ work logs. Rechecked the two couples in the review with both the original and corrected entries. All four estimates showed the partner figures.
+- Tested: All 7,035 npm tests, app build and Chrome passed through the shared queue. Input checks and returns for all 671 saved returns and 348 extra cases without the new entries matched a59fdd8f byte for byte.
+- Left or unclear: Independent review, hand returns, mixed check and the app page remain separate.
