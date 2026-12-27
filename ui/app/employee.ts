@@ -1,4 +1,4 @@
-import { invalidateAnswers } from './dependencies';
+import { beforeEdit, invalidateAnswers } from './dependencies';
 import { claims, claimFields, isClaim, projectClaims } from './claims';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
@@ -27,18 +27,18 @@ export const hasPremiums = (s: Employee) => s.chosen.includes('t4Slips') && s.sl
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
-  version: 4; draft: Draft; province: string; children: string; chosen: string[]; list: string;
+  version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
   slips: Record<SlipId, string[]>; deduction: string; checked: string; place: Step; part: number;
 };
 export function fresh(): Employee {
-  return { version: 4, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
+  return { version: 5, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
     slips: { t4Slips: [], t5Slips: [], t3Slips: [], t4eSlips: [] },
     checked: '', place: 'about', part: 0 };
 }
 export function validEmployee(raw: unknown): raw is Employee {
   if (!raw || typeof raw !== 'object') return false;
   const s = raw as Employee;
-  if (s.version !== 4 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
+  if (s.version !== 5 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
   const d = s.draft;
   return ['', ...provinces].includes(s.province) && ['', 'true', 'false'].includes(s.children) &&
     Array.isArray(s.chosen) && s.chosen.every(id => typeof id === 'string' && Object.hasOwn(titles, id)) &&
@@ -60,18 +60,30 @@ export function validEmployee(raw: unknown): raw is Employee {
     });
 }
 
-// Keep the original bytes for the lock comparison. The first edit writes v4.
+// Keep the original bytes for the lock comparison. The first edit writes v5.
 export function migrate(raw: unknown): Employee | undefined {
   if (validEmployee(raw)) return raw;
   if (!raw || typeof raw !== 'object') return;
-  // A v4 list could already contain a then-unsupported topic. Preserve
-  // its entries but require a fresh confirmation of the expanded route.
-  const prior = raw as Employee;
-  if (prior.version === 4 && Array.isArray(prior.chosen) && prior.chosen.some(isClaim) &&
-      validEmployee({ ...prior, chosen: prior.chosen.filter(id => !isClaim(id)) })) {
-    const next = { ...prior, draft: { ...prior.draft, selected: prior.chosen.filter(supported) },
-      list: '', checked: '', place: 'pick' as const };
+  // The released v4 only wrote the four slips and RRSPs. An unreleased
+  // claims file might include stale eligibility answers, even if deselected.
+  const prior = raw as Omit<Employee,'version'> & { version:number };
+  if (prior.version === 4) {
+    const d = prior.draft;
+    const shipped = (id:string) => isSlip(id) || id === 'rrsp';
+    if (!validDraft(d) || !Array.isArray(prior.chosen) || prior.chosen.some(id=>typeof id !== 'string') ||
+        !validEmployee({...prior,version:5,chosen:prior.chosen.filter(id=>!isClaim(id))}) ||
+        !d.selected.every(shipped) || isClaim(prior.place) ||
+        !Object.keys(d.finished).every(page => shipped(page) || ['about','year','pick','scope'].includes(page)) ||
+        !Object.keys(d.counts).every(isSlip) ||
+        !Object.keys(d.displayNames).every(k=>k==='first'||k==='last') ||
+        ![...Object.keys(d.ticks),...Object.keys(d.subjects)].every(k=>shared.includes(k)) ||
+        Object.keys(d.values).some(k=>!about.includes(k) && !k.startsWith('questions.') &&
+          (!shipped(k.split('.')[0]!) || k.endsWith('.portion85')))) return;
+    const next = { ...prior, version:5, draft:{...d,values:{...d.values},finished:{...d.finished},selected:prior.chosen.filter(supported)},
+      list:'',checked:'',place:'pick' as const };
+    resetLegacyChecks(next.draft);
     if (validEmployee(next)) return next;
+    return;
   }
   const old = raw as Omit<Employee, 'version'|'slips'|'deduction'> & { version: number; slips: string[] };
   if (old.version !== 2 || !validDraft(old.draft) || !Array.isArray(old.slips) ||
@@ -80,7 +92,7 @@ export function migrate(raw: unknown): Employee | undefined {
       Object.keys(old.draft.counts).some(id => id !== 't4Slips') || Object.keys(old.draft.ticks).length ||
       Object.keys(old.draft.values).some(k => !about.includes(k) && !k.startsWith('questions.') && !k.startsWith('t4Slips.')) ||
       Object.hasOwn(old, 'deduction')) return;
-  const next = { ...old, version: 4, slips: { ...fresh().slips, t4Slips: old.slips.map(() => '') }, deduction: '' };
+  const next = { ...old, version: 5, slips: { ...fresh().slips, t4Slips: old.slips.map(() => '') }, deduction: '' };
   if (!validEmployee({ ...next, chosen: old.chosen.filter(id => !supported(id) || id === 't4Slips') })) return;
   next.draft.selected = old.chosen.filter(supported);
   if (!validEmployee(next)) return;
@@ -97,8 +109,9 @@ const shared = ['t3Conditions','foreignIncomeConditions','foreignTaxConditions',
 
 export const checks = (s: Employee) => lastChecks(s.draft, s.chosen);
 export function choose(s: Employee, id: string, yes: boolean) {
-  invalidateAnswers(s,id+'.selected');
+  const previous = beforeEdit(s);
   s.chosen = yes ? [...new Set([...s.chosen, id])] : s.chosen.filter(k => k !== id);
+  invalidateAnswers(s,id+'.selected',false,previous);
   if (!supported(id)) return;
   s.draft.selected = s.chosen.filter(supported);
   delete s.draft.finished[id];
@@ -107,7 +120,7 @@ export function choose(s: Employee, id: string, yes: boolean) {
 export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remove = count) {
   if (count < 1 || count > 9999) return;
   const rows = s.slips[id];
-  invalidateAnswers(s,id+'.count');
+  const previous = beforeEdit(s);
   if (count < rows.length) {
     const values = s.draft.values;
     const moved: typeof values = {};
@@ -121,6 +134,7 @@ export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remov
     rows.splice(remove, 1);
   } else while (rows.length < count) rows.push('');
   s.draft.counts[id] = count;
+  invalidateAnswers(s,id+'.count',false,previous);
   delete s.draft.finished[id];
 }
 

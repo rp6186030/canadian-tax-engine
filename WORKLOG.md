@@ -2524,3 +2524,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Joined 98924dc8. Centralized answer dependencies, reopened the affected pages and added per-slip eligible premiums. Revised Medical, Donations, Tuition and benefit skip reasons.
 - Tested npm test (6,705), the offline build and Chrome (29 settlements and one stop), including the five review regressions, plus 59 of 59 isolated mistakes. The built file matches a fresh build.
 - Left for C1 are partner, children, partner transfers and family benefits.
+
+### 2026-12-26 19:10 CST - #264 - Codex - batch B second review
+- Separated the 95 scope answers from their display triggers. Added the reason for each row to REPORT.md and independent expected edits, including age changes, combined topics and unrelated withholding. Version 5 accepts shipped version 4 drafts and refuses claim drafts from the unreleased build.
+- Tested two real Chrome drafts from 98924dc8 and 434fa642 using invented entries, npm test (6,707), build and Chrome (29 settlements and one stop), and caught 63 of 63 isolated mistakes.
+- Family entries will use the same rules in C1.

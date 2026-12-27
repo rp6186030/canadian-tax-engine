@@ -1,4 +1,4 @@
-import { invalidateAnswers } from './dependencies';
+import { beforeEdit, invalidateAnswers } from './dependencies';
 import { claimSignature, confirmations, isClaim, premiums } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
@@ -300,7 +300,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   result = undefined;
   const d = s.draft;
   const path = name.replace(/-\d+$/,'');
-  const cleared = invalidateAnswers(s,path);
+  const previous = beforeEdit(s);
   delete d.finished[page as Page];
   if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
@@ -356,13 +356,13 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
         document.getElementById(prefix + 'medical')!.hidden = !value;
       }
       if (name.endsWith('.box85') || name.endsWith('.claim85'))
-        document.getElementById('t4Slips.' + index + '.portion')!.hidden = d.values['t4Slips.' + index + '.claim85'] !== 'true';
+        document.getElementById('t4Slips.' + index + '.portion')!.hidden = name.endsWith('.box85') || value !== 'true';
     }
   }
+  const cleared = invalidateAnswers(s,path,false,previous);
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
-  for (const key of invalidateAnswers(s,path)) cleared.add(key);
   for (const input of app.querySelectorAll<HTMLInputElement>('input:checked')) {
     const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
     if (cleared.has(key)) input.checked = false;
