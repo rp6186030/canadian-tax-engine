@@ -155,8 +155,7 @@ export function slips(s: Employee, id: SlipId) {
         }
         return node;
       }
-      const other = question(prefix + check, prompt, value(check));
-      if (id === 't4eSlips') other.querySelector('details')!.open = true;
+      const other = fullQuestion(prefix + check, prompt, value(check));
       const report = reportBox(id);
       const remove = btn('Remove slip ' + (i + 1), 'remove:' + i);
       remove.hidden = s.slips[id].length === 1 && (!report || value(report) !== 'C');
@@ -188,8 +187,8 @@ export function contributions(s: Employee) {
     el('div', { id: 'chosen-amount', hidden: s.deduction !== 'amount' }, entry('amountToDeduct'))];
 }
 
-function checkQuestion(s: Employee, id: keyof typeof QUESTIONS) {
-  const control = question('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]);
+function fullQuestion(path: string, prompt: string, answer?: string) {
+  const control = question(path, prompt, answer);
   const info = control.querySelector('details');
   if (info) info.replaceWith(...Array.from(info.querySelectorAll('p')));
   return control;
@@ -204,7 +203,7 @@ export function last(s: Employee, part: number) {
         ...ids.flatMap(id => [
           id === 'foreignPropertyReporting' && p('For Form T1135, count the total cost at any one time, even for property you still own. Include foreign bank accounts and non-registered foreign shares held through a Canadian broker.'),
           id === 'cpt30ElectionOrRevocation' && p('Include an earlier election still in effect or a midyear stop or restart, even if box 28 is blank.'),
-          checkQuestion(s,id),
+          fullQuestion('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]),
         ]),
         ids.length > 1 && btn('None of these apply to me', 'none:' + i, 'outline')))];
 }

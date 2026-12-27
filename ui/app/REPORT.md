@@ -55,8 +55,18 @@ with every raw key for these topics and compare complete parsed inputs on
 12 returns using the production definitions. The browser also removes the
 middle of three T5s, verifies both remaining rows, exercises the royalty
 stop, and loads a version 2 draft with two T4s. Migration leaves the stored
-bytes unchanged until an edit and asks for fresh confirmations. The version 3
-copy retains both amounts across reload.
+bytes unchanged until an edit and asks for fresh confirmations. The version 4
+copy retains both amounts across reload. Chrome also checks that an unreleased
+version 3 copy stays unreadable and unchanged.
+
+I built main at `cc41e47f` separately and typed the middle-income example
+in Chrome at 390 px. I added $5 in box 44, answered Last checks and edited
+box 44 to $15. The old file kept the GST/HST rebate answer with the slip
+tick empty. Opening those exact saved bytes in the new file kept the name,
+T4 amounts, topic selection and always-asked answers. It removed every
+conditional answer, reopened Last checks and displayed the review message.
+The slip pages show each live other-box question including its exceptions
+before Yes and No. Chrome checks the exceptions on all four slip types.
 
 The T5 help now points people to the slip for joint income, dividends,
 foreign amounts and gains. For `minorT5Dividends`, the exact engine question

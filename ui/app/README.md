@@ -38,7 +38,9 @@ Answer the foreign property question even if you only invest through a Canadian
 broker. Your total appears only after Review. An edit clears it.
 
 The app can read your earlier T4 draft. It keeps the original copy until your
-first edit. Check the list and confirm each slip again before getting an estimate.
+first edit. Your names, T4 amounts, topic choices and answers to questions
+asked of everyone stay. Check the list, confirm each slip and review Last checks
+again. The app leaves drafts from the unreleased version 3 untouched.
 
 Your browser can keep names and answers on this device. On a shared computer,
 untick **Save my answers on this device**. **Clear my answers** asks before it

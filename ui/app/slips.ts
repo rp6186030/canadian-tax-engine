@@ -54,7 +54,7 @@ export const slips = {
       box14: 'Other income from Canadian sources', box15: 'Foreign income', box16: 'Foreign tax paid',
       ...t5Stops, box18: 'Capital gains dividends',
       box21: report, box27: 'Foreign currency', box30: 'Equity linked notes interest' },
-    choices: { box23: RECIPIENT_TYPES, box21: codes }, check: flag, prompt: T5_OTHER_BOX_QUESTION,
+    choices: { box23: RECIPIENT_TYPES, box21: codes }, check: flag, prompt: T5_OTHER_BOX_QUESTION.replace('the transit', 'transit').replace('your account', 'account').replace('Also ignore', 'Ignore'),
   },
   t3Slips: {
     common: ['box16','box18','joint','box21','foreignCapitalGains','box26', ...numbers('49 50 51 23 32 39')],
