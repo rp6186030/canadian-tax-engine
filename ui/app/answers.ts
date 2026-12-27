@@ -90,6 +90,7 @@ export function answerNone(draft: Draft, shown: readonly QuestionId[]) {
 
 // A shared confirmation belongs to the claimant or row selected at review time.
 export function subject(draft: Draft, path: string): string {
+  if (path === 'rdspRepayment.meetsConditions') return JSON.stringify([path,draft.values['rdspRepayment.amount']]);
   if (path === 'disabilityAmount.meetsConditions') return DISABILITY_CONDITIONS_QUESTION;
   if (path === 'disabilitySupports.meetsConditions') return JSON.stringify([DISABILITY_SUPPORTS_HELP,
     draft.values['disabilitySupports.paid'], draft.values['disabilitySupports.reimbursed'], draft.values['disabilitySupports.schoolWeeks']]);

@@ -47,6 +47,10 @@ export const dependencies: Record<string, readonly string[]> = {
   'donations.unitedNationsAndForeignCharities':nothing, 'donations.ecologicalAndCultural':nothing,
   'donations.ecologicalFeb2014To2015':nothing,
   'donations.confirm':['donations.*',...payroll,'t4Slips.*.box46'],
+  'rdspRepayment.hasIncome':['rdspRepayment.selected'],
+  'rdspRepayment.repaid':['rdspRepayment.selected','rdspRepayment.hasIncome'],
+  'rdspRepayment.amount':nothing,
+  'rdspRepayment.meetsConditions':['rdspRepayment.selected','rdspRepayment.hasIncome','rdspRepayment.repaid','rdspRepayment.amount'],
   'disabilityAmount.meetsConditions':['disabilityAmount.selected','birthYear','medicalExpenses.selected',
     'medicalExpenses.attendantOrFacilityCare','medicalExpenses.expenses','otherDependants.selected','otherDependants.count','otherDependants.*.medicalClaim','otherDependants.*.medicalExpenses'],
   'disabilitySupports.paid':nothing,'disabilitySupports.reimbursed':nothing,'disabilitySupports.schoolWeeks':nothing,
@@ -221,7 +225,12 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         // Schedule 6's study limit does not apply with an eligible dependant.
         if (path==='canadaWorkersBenefit.meetsConditions' && change==='childCare.study.fullTimeWeeks' &&
             d.values['canadaWorkersBenefit.hasEligibleDependant']==='true') continue;
-        if (d.values['childCare.hasOther']==='true' && (d.subjects['questions.childCareStudy'] || d.subjects['childCare.exceptions']) && change!=='partner.netIncome' &&
+        // Without another supporting person there is no income comparison.
+        // School attendance is still relevant in its own right.
+        if (d.values['childCare.hasOther']==='false' && ['questions.childCareStudy','childCare.meetsConditions'].includes(path) &&
+            (change.startsWith('rdspRepayment.') || ['disabilitySupports.paid','disabilitySupports.reimbursed'].includes(change))) continue;
+        if (change!=='disabilitySupports.schoolWeeks' && change!=='disabilitySupports.selected' &&
+            d.values['childCare.hasOther']==='true' && (d.subjects['questions.childCareStudy'] || d.subjects['childCare.exceptions']) && change!=='partner.netIncome' &&
             ['questions.childCareStudy','childCare.exceptions','childCare.meetsConditions'].includes(path) &&
             incomes.some(src=>matches(src,change))) continue;
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;

@@ -1,4 +1,4 @@
-import { amountFields, supportCosts } from './disability';
+import { amountFields, repaymentFields, supportCosts } from './disability';
 import { dependantFields, projectDependants } from './dependants';
 import { supportFields, careFields, workerFields, projectWorkers, projectCare } from './working-family';
 import { benefitFields, childFields, childChoice, coupled, partnerFields, transferFields } from './family';
@@ -12,7 +12,7 @@ import { occupationalYear } from './scope-dependencies';
 import type { Control, Draft } from './answers';
 
 export const claims = {
-  partner: 'Your partner', dependentChildren: 'Dependent children', partnerTransfers: 'Transfers from your partner',
+  rdspRepayment:'RDSP income and repayments', partner: 'Your partner', dependentChildren: 'Dependent children', partnerTransfers: 'Transfers from your partner',
   supportPayments:'Support payments', childCare:'Child care · Form T778',
   donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', otherDependants:'Other dependants',
   disabilityAmount:'Disability amount for yourself',
@@ -26,7 +26,7 @@ export type ClaimField = Control & {
   warning?: string;
   option?: boolean; label?: string; more?: boolean; optional?: boolean; derived?: boolean; choices?: string[];
 };
-export const decisions = ['canadaWorkersBenefit.reportsBoth','childCare.hasOther','childCare.sameIncome','childCare.exceptions','medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren', 'benefits.skip'];
+export const decisions = ['rdspRepayment.hasIncome','rdspRepayment.repaid','canadaWorkersBenefit.reportsBoth','childCare.hasOther','childCare.sameIncome','childCare.exceptions','medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren', 'benefits.skip'];
 export const confirmations = ['canadaWorkersBenefit.confirm','donations.confirm', 'tuition.confirm', 'partner.confirm', 'partnerTransfers.confirm'];
 const statement = 'I checked all the boxes on this page, including More. The boxes I left blank do not apply to me.';
 const gifts = DONATION_RECIPIENTS_QUESTION.split('\n');
@@ -61,6 +61,7 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
       box('ecologicalFeb2014To2015', '2015 ecological gifts already in that total', ECOLOGICAL_FEB_2014_TO_2015_QUESTION, true, true),
       confirm,
     ];
+    case 'rdspRepayment': return repaymentFields(d);
     case 'disabilityAmount': return amountFields();
     case 'disabilitySupports': return supportCosts();
     case 'medicalExpenses': {

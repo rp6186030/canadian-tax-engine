@@ -165,6 +165,10 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
       if (id === 'canadaWorkersBenefit') d.values[id+'.confirm']=claimSignature(d,id);
       if (id === 'partnerTransfers') d.values['partnerTransfers.confirm'] = claimSignature(d,id);
     } else {
+      if (id === 'rdspRepayment') {
+        d.values['rdspRepayment.hasIncome']='false';
+        d.values['rdspRepayment.repaid']='true';
+      }
       if (id === 'tuition') {
         d.values['tuition.claimTraining'] = String(data.trainingCreditClaimed !== '0.00');
         d.values['tuition.transfer'] = String(data.transferredOut !== '0.00');
@@ -213,6 +217,7 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
 }
 
 test.each([
+  'app-disability/03-single-parent-daycare-supports-medical-and-rdsp',
   'app-disability/01-work-supports-disability-and-medical',
   'app-disability/02-supported-wages-disability-and-rc210',
   'disability/01-complete-adult',
@@ -1426,6 +1431,12 @@ test('D5 medical overlap, omitted zero, payer edits, removed rows and special in
     expect(d.ticks[own]).toBeDefined();
     expect(d.ticks[costs]).toBeDefined();
   }
+  for (const change of ['disabilitySupports.schoolWeeks','disabilitySupports.reimbursed','t4Slips.0.box14']) {
+    const copy=structuredClone(s);
+    invalidateAnswers(copy,change);
+    expect(copy.draft.ticks[costs]).toBeUndefined();
+    expect(copy.draft.ticks[own]).toBeDefined();
+  }
   for (const change of ['medicalExpenses.expenses','otherDependants.1.medicalExpenses','otherDependants.count']) {
     const copy=structuredClone(s);
     invalidateAnswers(copy,change);
@@ -1461,13 +1472,15 @@ test('D5 T929 changes reopen T778 only on changed income and T1206 only on chang
   const first=comparisons(s,true)?.incomes;
   expect(first,JSON.stringify(comparisons(s,true))).toBeDefined();
   expect(comparisons(s)?.facts?.otherPersonSplitIncome.join()).toContain('45200');
-  d.values['disabilitySupports.schoolWeeks']='2';
-  invalidateAnswers(s,'disabilitySupports.schoolWeeks');
+  d.values['disabilitySupports.paid']='8001.00';
+  d.values['disabilitySupports.reimbursed']='1.00';
+  invalidateAnswers(s,'disabilitySupports.paid');
+  invalidateAnswers(s,'disabilitySupports.reimbursed');
   confirm();
   expect(comparisons(s,true)?.incomes).toEqual(first);
   expect(d.values['childCare.exceptions']).toBe('false');
   expect(d.values[splitAnswer]).toBe('false');
-  d.values['disabilitySupports.paid']='0.00';
+  d.values['disabilitySupports.paid']='1.00';
   invalidateAnswers(s,'disabilitySupports.paid');
   confirm();
   expect(comparisons(s,true)?.incomes).not.toEqual(first);
@@ -1479,4 +1492,61 @@ test('D5 T929 changes reopen T778 only on changed income and T1206 only on chang
   expect(d.values[splitAnswer]).toBeUndefined();
   expect(d.values['questions.childAmountExceptions']).toBeUndefined();
   expect(d.values['childCare.expenses']).toBe('2781.50');
+});
+
+const priorRDSP='app-disability/03-single-parent-daycare-supports-medical-and-rdsp';
+const repayment='rdspRepayment.meetsConditions';
+test('D5 repayment is separate from taxable RDSP income, disappears on No and never borrows old evidence',()=>{
+  const s=typed(priorRDSP), d=s.draft, v=d.values;
+  expect(validEmployee(JSON.parse(JSON.stringify(s)))).toBe(true);
+  expect(Object.keys(d.ticks[repayment]!)).toHaveLength(2);
+  expect(checks(s).flat().flatMap(g=>g.ids)).toContain('rdspIncome');
+  expect(d.values['rdspRepayment.hasIncome']).toBe('false');
+  const copy=structuredClone(s);
+  copy.draft.values['rdspRepayment.hasIncome']='true';
+  invalidateAnswers(copy,'rdspRepayment.hasIncome');
+  expect(issues(copy,'rdspRepayment')[0]?.message).toContain('T4A box 131');
+  expect(employeeResult(copy)).toBeUndefined();
+  v['rdspRepayment.repaid']='false';
+  invalidateAnswers(s,'rdspRepayment.repaid');
+  expect(v['rdspRepayment.amount']).toBe('1884.62');
+  expect(d.ticks[repayment]).toBeUndefined();
+  expect(v['questions.rdspIncome']).toBeUndefined();
+  expect(v['questions.otherDeductions']).toBeUndefined();
+  expect(issues(s,'rdspRepayment')).toEqual([]);
+  for (const group of checks(s).flat()) answerNone(d,group.ids);
+  finish(withBlanks(s),'rdspRepayment');
+  for (const group of checks(s).flat()) for (const id of group.ids) answerComparison(s,'questions.'+id,'false');
+  s.checked=JSON.stringify(checks(s));
+  finish(withBlanks(s),'scope');
+  expect(pending(s)).toEqual([]);
+  const parsed=toEntries(calculationDraft(s)!);
+  expect(parsed).toMatchObject({kind:'ready',entries:{rdspRepayment:null}});
+  expect(parsed.leftOut).toContain('rdspRepayment.amount');
+  v['rdspRepayment.repaid']='true';
+  invalidateAnswers(s,'rdspRepayment.repaid');
+  expect(issues(s,'rdspRepayment')[0]?.field).toBe(repayment+'-0');
+});
+
+test('D5 repayment edits revisit the partner split-income check when line 45200 starts or stops',()=>{
+  const s=typed('partner/05-medical-supplement',input=>{
+    input.rdspRepayment={amount:'40000.00',meetsConditions:true};
+    (input.medicalExpenses as {expenses:string}).expenses='5000.00';
+  });
+  const d=s.draft;
+  expect(comparisons(s)?.facts?.otherPersonSplitIncome.join()).toContain('45200');
+  const change=(amount:string)=>{
+    d.values['rdspRepayment.amount']=amount;
+    invalidateAnswers(s,'rdspRepayment.amount');
+    expect(d.ticks[repayment]).toBeUndefined();
+    expect(d.ticks['medicalExpenses.meetsConditions']).toBeDefined();
+    for (const text of claimFields(d,'rdspRepayment').find(c=>c.statements)!.statements!) tick(d,repayment,text,true);
+    finish(withBlanks(s),'rdspRepayment');
+    d.values['questions.rdspIncome']=d.values['questions.otherDeductions']='false';
+    return comparisons(s)?.facts?.otherPersonSplitIncome.join();
+  };
+  expect(change('39999.00')).toContain('45200');
+  expect(d.values[splitAnswer]).toBe('false');
+  expect(change('100.00')).not.toContain('45200');
+  expect(d.values[splitAnswer]).toBeUndefined();
 });

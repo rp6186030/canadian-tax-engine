@@ -407,6 +407,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       app.querySelectorAll('form details').forEach((node,i)=>{ if (open[i]) node.setAttribute('open',''); });
     }
   } else if (name.startsWith('childCare.meetsConditions-') || (page==='otherDependants' || page==='dependentChildren') && input.type==='radio' ||
+      name==='rdspRepayment.hasIncome' || name==='rdspRepayment.repaid' ||
       name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||
       name.startsWith('partnerTransfers.use.') || name === 'supportPayments.direction' ||

@@ -210,6 +210,8 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         if (answer !== 'true') fail(path, 'Check this page and confirm which boxes do not apply.');
       } else if (path.startsWith('partnerTransfers.use.') && answer === undefined) continue;
       else if (answer !== 'true' && answer !== 'false') fail(path, 'Answer yes or no.');
+      else if (path==='rdspRepayment.hasIncome' && answer==='true')
+        fail(path,'Taxable RDSP income needs T4A box 131. BrightTax cannot give an estimate until the T4A page is available.');
       else if (path === 'medicalExpenses.forOthers' && answer==='true' && !draft.selected.includes('otherDependants'))
         fail(path, 'Check Other dependants. List each person with medical expenses on line 33199 and enter those expenses only there.');
       else if (path.endsWith('.careChecked') && answer!=='true') fail(path,'Check the total claimed for this child by everyone.');
@@ -244,6 +246,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   function read(path: string, at: Node, field: Field): unknown {
     const control = at.control;
     if (typeof field !== 'string') {
+      if (path==='rdspRepayment' && control?.group==='blank' && draft.values['rdspRepayment.repaid']==='false') return null;
       if (path === 'partnerTransfers' && control?.group === 'blank' && draft.values['partnerTransfers.claim'] === 'false') return null;
       if (path === 'benefits' && draft.values['benefits.skip'] === 'true' && control?.group === 'blank') return null;
       if (control?.group && (!path.includes('.') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');

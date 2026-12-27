@@ -8,6 +8,16 @@ import { join } from 'node:path';
 
 const mistakes = [
   ['engine/input/sections/t4', 'const SLIP_KEYS = [', "const SLIP_KEYS = ['box99',"],
+  ['disability', "condition+'.'", "condition"],
+  ['disability', "supports.meetsConditions.split('\\n- ')", "supports.meetsConditions.split('\\n- ').slice(0,-1)"],
+  ['disability', "pay && pay!=='0.00'", "false"],
+  ['employee', "v['tuition.disabilityOrImpairment']==='false'", "false"],
+  ['entries', "path==='rdspRepayment.hasIncome' && answer==='true'", "false"],
+  ['dependencies', "'rdspRepayment.repaid','rdspRepayment.amount']", "'rdspRepayment.repaid']"],
+  ['dependencies', "'disabilitySupports.schoolWeeks',...work", "...work"],
+  ['dependencies', "'medicalExpenses.selected','medicalExpenses.expenses','medicalExpenses.attendantOrFacilityCare',", "'medicalExpenses.selected','medicalExpenses.attendantOrFacilityCare',"],
+  ['scope-dependencies', "'rdspRepayment.selected','rdspRepayment.hasIncome','rdspRepayment.repaid','rdspRepayment.amount',", "'rdspRepayment.selected',"],
+
   ['entries', 'if (value === undefined) return fail(path);', 'if (value === undefined) return false;'],
   ['entries', "field === 'money' || control?.nullable)) return null", "field === 'money' || control?.nullable)) return '0.00'"],
   ['entries', "return dollars(value) ??", "return (value === '0.00' ? null : dollars(value)) ??"],

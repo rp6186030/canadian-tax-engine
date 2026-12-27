@@ -94,7 +94,7 @@ function readable(raw: unknown): raw is Employee {
       if (k.startsWith('otherDependants.')) return !k.endsWith('.meetsConditions');
       if (['childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','supportPayments.meetsConditions','partner.meetsConditions'].includes(k)) return false;
       if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.skippedQuestion','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
-      if (['disabilityAmount.meetsConditions','disabilitySupports.meetsConditions','medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
+      if (['rdspRepayment.meetsConditions','disabilityAmount.meetsConditions','disabilitySupports.meetsConditions','medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
       return about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!);
     });
 }
@@ -177,7 +177,7 @@ function readEmployee(raw:unknown):Employee|undefined {
   return next;
 }
 
-const claimTicks = ['disabilityAmount.meetsConditions','disabilitySupports.meetsConditions','otherDependantsConditions','supportPayments.meetsConditions','childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb','benefits.ccb',
+const claimTicks = ['rdspRepayment.meetsConditions','disabilityAmount.meetsConditions','disabilitySupports.meetsConditions','otherDependantsConditions','supportPayments.meetsConditions','childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','medicalExpenses.meetsConditions','benefits.stable','benefits.cgeb','benefits.ccb',
   'benefits.cgebPartner','partner.meetsConditions','eligibleDependantConditions'];
 const shared = ['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'];
 
@@ -326,7 +326,7 @@ export function issues(s: Employee, step: Step): Problem[] {
     }
   } else if (step === 'pick') {
     for (const id of s.chosen) if (!supported(id))
-      add('topic-' + id, id==='rdspRepayment' ? 'RDSP payments and repayments need the T4A page. BrightTax cannot estimate them in this version.' : titles[id] + ' is not in the app yet. BrightTax cannot estimate a return that includes it.');
+      add('topic-' + id, titles[id] + ' is not in the app yet. BrightTax cannot estimate a return that includes it.');
     if (s.chosen.includes('childCare') && s.children !== 'true')
       add('topic-childCare','For child care, first list the children in About you.');
     if (coupled(s.draft) !== s.chosen.includes('partner'))

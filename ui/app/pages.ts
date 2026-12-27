@@ -253,6 +253,7 @@ export function claimPage(s: Employee, id: Claim) {
     donations: [p('Enter only the eligible amounts you choose to claim this year. Your T4 box 46 gifts are already included.'),
       ...payrollGifts(d).flatMap((amount,i) => amount ? [p('T4 slip '+(i+1)+' · box 46 · '+amount+' · already included','notice')] : []),
       p(DONATIONS_CARRYFORWARD_WARNING)],
+    rdspRepayment:[p('Use your own repayment record. A payment from a plan belongs on the beneficiary’s return. Check the special situations in Last checks even if there was no slip.')],
     disabilityAmount: [
       p('A CPP disability pension, workers’ compensation or a doctor’s note does not count as CRA approval of Form T2201.'),
       p('Still waiting for a decision? Leave this claim out for now. You can add it later if the CRA approves it for 2025.'),

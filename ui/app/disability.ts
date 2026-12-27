@@ -1,3 +1,4 @@
+import { RDSP_REPAYMENT } from '../../engine/input/sections/rdspRepayment';
 import { DISABILITY_CONDITIONS_QUESTION } from '../../engine/input/sections/disabilityAmount';
 import { DISABILITY_SUPPORTS_QUESTIONS as supports } from '../../engine/input/sections/disabilitySupports';
 import type { Draft } from './answers';
@@ -33,4 +34,20 @@ export function supportCosts(): ClaimField[] {
     {path:'disabilitySupports.otherEarnedIncome',prompt:supports.otherEarnedIncome},
     {path:'disabilitySupports.meetsConditions',prompt:prompt!,statements},
   ];
+}
+
+// A prior year's income may be repaid even without a 2025 slip.
+export function repaymentFields(d: Draft): ClaimField[] {
+  const income='rdspRepayment.hasIncome', repaid='rdspRepayment.repaid';
+  const fields:ClaimField[]=[{path:income,prompt:'Did you have taxable registered disability savings plan (RDSP) income for 2025, including any T4A box 131?'}];
+  if (d.values[income]==='false') {
+    fields.push({path:repaid,prompt:'Did you pay back RDSP income in 2025 that you reported on your return for an earlier year?'});
+    if (d.values[repaid]==='true') {
+      const [label,prompt,...statements]=RDSP_REPAYMENT.split(/\n-? ?/);
+      fields.push({path:'rdspRepayment.amount',label:'RDSP income you paid back · line 23200',prompt:label!},
+        {path:'rdspRepayment.meetsConditions',prompt:prompt!,statements});
+      return fields;
+    }
+  }
+  return [...fields,{path:'rdspRepayment',group:'blank',derived:true}];
 }

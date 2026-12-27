@@ -53,6 +53,7 @@ export const yearPages: [string, Record<string,string>, string[]][] = [
       disabilityAmount: 'Claim the disability tax credit for yourself?',
       disabilitySupports: 'Pay for disability supports for work, school or research · T929?',
       medicalExpenses: 'Pay for medical care?',
+      rdspRepayment: 'Receive, transfer or pay back RDSP income?',
       supportPayments: 'Pay or receive support?',
       donations: 'Give to charity?',
       movingExpenses: 'Move for work?',

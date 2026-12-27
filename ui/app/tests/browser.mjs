@@ -121,7 +121,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
   const family = !!input.partner && !!input.dependentChildren?.length;
   if (/^(app-family\/(09|10)|disability-supports\/(01|05))-/.test(file))
     input.medicalExpenses={expenses:'0.00',attendantOrFacilityCare:false,wageLossPlanIncome:false,meetsConditions:true};
-  const claims = ['partner','dependentChildren','partnerTransfers','supportPayments','childCare','donations','medicalExpenses','otherDependants','disabilityAmount','tuition','disabilitySupports','studentLoanInterest','canadaWorkersBenefit','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
+  const claims = ['rdspRepayment','partner','dependentChildren','partnerTransfers','supportPayments','childCare','donations','medicalExpenses','otherDependants','disabilityAmount','tuition','disabilitySupports','studentLoanInterest','canadaWorkersBenefit','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
     k === 'dependentChildren' && input[k]?.length || k === 'partnerTransfers' && family);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
@@ -239,7 +239,16 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     for (const id of claims) {
       if (id==='childCare') continue;
       const data = input[id];
-      if (id === 'partner') {
+      if (id==='rdspRepayment') {
+        await radio('rdspRepayment.hasIncome',true);
+        await next();
+        assert.match(await page.locator('main').innerText(),/Taxable RDSP income needs T4A box 131/);
+        assert.equal(await page.locator('output,[data-line]').count(),0);
+        await radio('rdspRepayment.hasIncome');
+        await radio('rdspRepayment.repaid',true);
+        await type('rdspRepayment.amount',data.amount);
+        await agree('rdspRepayment.meetsConditions');
+      } else if (id === 'partner') {
         await type('nickname.partner','Partner A');
         await next();
         assert.equal(await page.locator(':focus').getAttribute('name'),'partner.netIncome');
@@ -1388,6 +1397,7 @@ async function corrections() {
 
 try {
   const cases = [
+    ['app-disability/03-single-parent-daycare-supports-medical-and-rdsp',390],
     ['app-disability/01-work-supports-disability-and-medical',390],
     ['app-disability/02-supported-wages-disability-and-rc210',768],
     ['disability/01-complete-adult',1280],
