@@ -38,11 +38,11 @@ export const hasPremiums = (s: Employee) => s.chosen.includes('t4Slips') && s.sl
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
-  childKeys?: number[]; compared?: string; version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
+  childKeys?: number[]; nextChild?: number; compared?: string; version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
   slips: Record<SlipId, string[]>; deduction: string; checked: string; place: Step; part: number;
 };
 export function fresh(): Employee {
-  return { childKeys:[], compared:'', version: 5, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
+  return { childKeys:[], nextChild:0, compared:'', version: 5, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
     slips: { t4Slips: [], t5Slips: [], t3Slips: [], t4eSlips: [] },
     checked: '', place: 'about', part: 0 };
 }
@@ -53,6 +53,8 @@ export function validEmployee(raw: unknown): raw is Employee {
   const d = s.draft;
   return (s.childKeys===undefined || Array.isArray(s.childKeys) && (!s.childKeys.length || s.childKeys.length===d.counts.dependentChildren) &&
     new Set(s.childKeys).size===s.childKeys.length && s.childKeys.every(k=>Number.isSafeInteger(k) && k>=0)) &&
+    (s.nextChild===undefined || Number.isSafeInteger(s.nextChild) && s.nextChild>=0 && s.nextChild<Number.MAX_SAFE_INTEGER &&
+      (s.childKeys?.length ? s.childKeys.every(k=>k<s.nextChild!) : s.nextChild>=(d.counts.dependentChildren ?? 0))) &&
     (s.compared===undefined || typeof s.compared==='string' && /^\d{0,16}$/.test(s.compared)) &&
     ['', ...provinces].includes(s.province) && ['', 'true', 'false'].includes(s.children) &&
     Array.isArray(s.chosen) && s.chosen.every(id => typeof id === 'string' && Object.hasOwn(titles, id)) &&
@@ -148,13 +150,13 @@ export function choose(s: Employee, id: string, yes: boolean) {
   if (!supported(id)) return;
   s.draft.selected = s.chosen.filter(supported);
   delete s.draft.finished[id];
-  if (yes && id === 'dependentChildren') s.draft.counts.dependentChildren ??= 1;
+  if (yes && id === 'dependentChildren' && !s.draft.counts.dependentChildren) changeChild(s,'dependentChildren');
   if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);
 }
 export function syncFamily(s: Employee) {
   for (const [id,required] of [['partner',coupled(s.draft)],['dependentChildren',s.children === 'true']] as const)
     if (s.chosen.includes(id) !== required) choose(s,id,required);
-  if (s.children==='true') s.draft.counts.dependentChildren ??= 1;
+  if (s.children==='true' && !s.draft.counts.dependentChildren) changeChild(s,'dependentChildren');
   if (coupled(s.draft) && s.children === 'true' && !s.chosen.includes('partnerTransfers')) choose(s,'partnerTransfers',true);
   if (!coupled(s.draft) && s.chosen.includes('partnerTransfers')) choose(s,'partnerTransfers',false);
 }
@@ -177,7 +179,7 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', rem
   const marked = remove!==undefined && id==='dependentChildren' &&
     (d.values[list+'.'+remove+'.included']==='true' || d.values[list+'.'+remove+'.claim']==='childAmount');
   if (remove !== undefined) {
-    if (remove < 0 || remove >= count || count === 1 && id === 'dependentChildren') return;
+    if (remove < 0 || remove >= count) return;
     for (const record of [d.values,d.ticks,d.subjects]) {
       const move: typeof record = {};
       for (const key of Object.keys(record)) if (key.startsWith(list+'.')) {
@@ -191,13 +193,16 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', rem
     for (let i=remove; i<count-1; i++) d.displayNames[nick+i] = d.displayNames[nick+(i+1)] ?? '';
     for (const key of Object.keys(d.subjects)) if (key.startsWith(list+'.')) d.subjects[key] = subject(d,key);
     delete d.displayNames[nick+(count-1)];
-    if (count === 1) invalidateAnswers(s,'benefits.hasChildren',true);
+    if (count === 1 && id==='benefits') invalidateAnswers(s,'benefits.hasChildren',true);
   }
   // Keep a local row identity when indices move. No name becomes part of
   // the comparison and removing an unmarked sibling changes no claimant.
   if (id==='dependentChildren') {
     const keys=s.childKeys?.length ? s.childKeys : Array.from({length:count},(_,i)=>i);
-    if (remove===undefined) keys.push(Math.max(-1,...keys)+1);
+    // Upgrade an older draft before removing anything. A deleted child
+    // can still be the person named in a saved split-income check.
+    s.nextChild ??= Math.max(-1,...keys)+1;
+    if (remove===undefined) keys.push(s.nextChild++);
     else keys.splice(remove,1);
     s.childKeys=keys;
   }

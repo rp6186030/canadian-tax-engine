@@ -83,7 +83,7 @@ function typed(file: string) {
         d.values['partner.caregiver'] = String(!!data.caregiver);
       }
       if (id === 'dependentChildren') {
-        d.counts.dependentChildren = Number(data.length);
+        while ((d.counts.dependentChildren ?? 0)<Number(data.length)) changeChild(s,'dependentChildren');
         if (input.partner) {
           const amount = (input.partnerTransfers as {saskatchewan:{dependentChildren:string}}|null)?.saskatchewan.dependentChildren;
           const children = input.dependentChildren as {claim:string}[];
@@ -966,4 +966,23 @@ test('the T778 study entry leaves Schedule 6 eligibility intact only with an eli
   d.values['canadaWorkersBenefit.hasEligibleDependant']='false';
   invalidateAnswers(s,'childCare.study.fullTimeWeeks');
   expect(d.ticks[at]).toBeUndefined();
+});
+test('child numbers survive removal, reload and an empty list without assigning any number twice',()=>{
+  let s=typed('app-family/03-separated-eligible-dependant');
+  delete s.nextChild;
+  const reload=()=>migrate(JSON.parse(JSON.stringify(s)))!;
+  s=reload();
+  changeChild(s,'dependentChildren');
+  expect(s.childKeys).toEqual([0,1]);
+  for (const invalid of [1,0,-1,2.5,NaN,'2',null]) expect(validEmployee({...s,nextChild:invalid})).toBe(false);
+  changeChild(s,'dependentChildren',1);
+  s=reload();
+  changeChild(s,'dependentChildren');
+  expect(s.childKeys).toEqual([0,2]);
+  changeChild(s,'dependentChildren',0);
+  changeChild(s,'dependentChildren',0);
+  s=reload();
+  changeChild(s,'dependentChildren');
+  expect(s.childKeys).toEqual([3]);
+  expect(s.nextChild).toBe(4);
 });

@@ -2598,3 +2598,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Second look at 207df849. The RRSP and RRIF questions now leave out slips showing only box 35 or 37, as asked. The engine differs from 1c0f28a9 only in those two questions. Approved.
 - Tested: npm test (6,754), the app build and browser checks pass. All 95 REPORT.md question rows match the reviewed text. The oracle agrees with all 648 hand-worked returns and still notices a missing, unexpected or wrong box 22 stop.
 - Left or unclear: Did not rerun the random part of mixed check round 43. Only the CRA can settle T4RIF box 22 at 65 or older. The pension pages in #264 still need the box 35, 37 and OAS box 23 changes.
+
+### 2026-12-26 20:18 CST - #264 - Codex - C1 replacement child
+- Saved a next-child number, validated it above all current keys and kept older drafts readable. Checked July children, slips, donations, child care, RC210 and support entries. See ui/app/REPORT.md.
+- Chrome removed the eligible dependant, reloaded, added a replacement and verified that the previous No was gone and Yes stopped the estimate. The build matched byte for byte. Chrome also matched the 52 original estimates. Four tests timed out under concurrent load, then npm test passed all 6,800 on its own. Restoring the old numbering failed the new test at the replacement key.
+- The full mutation suite will run on C2. Independent recheck remains.
