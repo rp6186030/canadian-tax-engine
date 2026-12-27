@@ -18,7 +18,7 @@ import { checkPartnerTransfers } from './sections/partnerTransfers';
 import { checkBenefitAnswers } from './sections/benefits';
 import { checkSpousalPlan } from './sections/spousalPlan';
 import { checkPartner } from './sections/partner';
-import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
+import { checkPensions, pensionReasons, hasPay, exemptionMatters, omittedEmploymentElection } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
 import { checkFarmCca } from './sections/farmCca';
 import { farmEntry, farmOmissions } from './sections/farming';
@@ -163,6 +163,7 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
     if (id === 'otherPersonSplitIncome') continue; // Only positive claims count. Check after Step 6.
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 and separately for benefits.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
+    if (id === 'cpt30ElectionOrRevocation' && omittedEmploymentElection(input)) continue;
     // Schedule 8 can settle a business with zero CPP for every possible month count.
     if (id === 'cpt30ElectionOrRevocation' && (input.selfEmployment || input.farming || hasPartnershipBusiness(input)) && !hasPay(input)) continue;
     if (id === 'cppDisabilityPension' && !hasPay(input)) continue;

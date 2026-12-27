@@ -5,7 +5,8 @@ import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
-import { CPP_ELECTION_QUESTION } from '../../engine/input/sections/seniors';
+import { checkInput } from '../../engine/input/check-input';
+import { CPP_ELECTION_QUESTION, needsCppElection } from '../../engine/input/sections/seniors';
 import { parseDollars as dollars } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
 import { getLine, moneyAt, type Basis, type LineRef, type Result } from '../../engine/result';
@@ -14,10 +15,11 @@ import { calculateReturn } from '../../engine/return';
 type Fields = Record<string, unknown>;
 const files = { federal: parseRateFile(federal), saskatchewan: parseRateFile(sk) };
 const questions = Object.fromEntries(Object.keys(QUESTIONS).map(key => [key, false]));
-const run = (changes: Fields = {}) => calculateReturn({
+const entries = (changes: Fields = {}) => ({
   ...NO_ENTRIES, taxYear: 2025, birthYear: 1958, birthMonth: 6, maritalStatus: 'single',
   hasDependants: false, residentOfSaskatchewanAllYear: true, questions, ...changes,
-}, files);
+});
+const run = (changes: Fields = {}) => calculateReturn(entries(changes), files);
 function estimate(changes: Fields = {}) {
   const answer = run(changes);
   if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
@@ -130,6 +132,39 @@ const w = chart('23500');
 const row = (n: string) => from(w(n));
 
 describe('5000-R pp. 3–5, 7–8 and 5000-D1 pp. 2–3', () => {
+  test('T4A(OAS) box 23 alone is tax deducted outside Quebec, including a printed zero', () => {
+    const slip = (box23: unknown) => ({ t4aOas: oas({ box23 }) });
+    expect(estimate(slip(null))).toEqual(estimate({ t4aOas: oas() }));
+    for (const amount of ['0.00', '123.45']) {
+      const { result } = estimate(slip(amount));
+      check(result, t1('43700'), amount, 'Total income tax deducted (amounts from all Canadian slips)',
+        'Sum of slips: $' + amount, input('t4aOas.box23'));
+    }
+    expect(estimate(slip('123.45')).outcome).toEqual({ kind: 'refund', amount: 12345 });
+    blocked({ ...slip('123.45'), residentOfSaskatchewanAllYear: false }, 'NOT_SASKATCHEWAN_ALL_YEAR');
+    for (const bad of ['-0.01', '0.001', 1, '90071992547409.92']) invalid(slip(bad), 't4aOas.box23');
+    invalid({ t4aOas: oas({ box22: '90071992547409.91', box23: '0.01' }) }, 't4aOas.box23');
+  });
+
+  test('box 23 never changes OAS recovery, supplements or the repayment worksheet', () => {
+    for (const [box18, box20, box21, box22, noSlip] of [
+      ['9000.00', '800.00', '6000.00', '200.00', '0.00'],
+      ['9800.00', '800.00', null, '200.00', '92000.00'],
+      ['0.00', null, '0.00', null, '100000.00'],
+    ] as const) {
+      const sample = (box23: string | null) => estimate({
+        t4aOas: oas({ box18, box20, box21, box22, box23 }), otherInterest: interest(noSlip),
+      });
+      const before = sample(null);
+      const after = sample('40.01');
+      const unaffected = ({ result }: typeof before) => result.lines.filter(({ ref }) =>
+        ref.form !== 'T1' || !['43700', '48200', '167', '48400', '48500'].includes(ref.line));
+      expect(unaffected(after)).toEqual(unaffected(before));
+      if (box22) check(after.result, t1('43700'), '240.01', 'Total income tax deducted (amounts from all Canadian slips)',
+        'Sum of slips: $200.00 + $40.01', input('t4aOas.box22'), input('t4aOas.box23'));
+    }
+  });
+
   // 9,000 OAS + 5,000 CPP (4,800 retirement + 200 post-retirement) + 6,000 supplements
   // + 100 social assistance = 20,100. 25000 removes 6,100. Both taxes zero, refund both boxes 22.
   test('low-income supplements, tax withheld and CPP detail counted once', () => {
@@ -259,6 +294,94 @@ const retired = { t4Slips: [wages()], t4aP: cpp({ box14: '1000.00', box20: '1000
 const election = (status = 'none', month: number | null = null, receivedRetirementPensionAllYear = true) =>
   ({ status, month, receivedRetirementPensionAllYear });
 const part2 = (line: string): LineRef => ({ form: 'S8', part: 'Part 2', line });
+
+describe('CPT30 page 2 and Schedule 8 pages 3–6, employment with no pensionable earnings', () => {
+  const exempt = (changes: Fields = {}) => wages('9000.00', { box16: null, box26: '0.00', ...changes });
+  const two = { ...retired, t4Slips: [exempt(), exempt({ box14: '4000.00', box16: '0.00', box16A: '0.00' })] };
+  const missing = { ...questions, cpt30ElectionOrRevocation: true };
+  const p3 = (line: string): LineRef => ({ form: 'S8', part: 'Part 3', line });
+  const visible = (changes: Fields) => {
+    const checked = checkInput(entries(changes));
+    if (checked.status === 'invalid') throw new Error(JSON.stringify(checked.problems));
+    return needsCppElection(checked.status === 'supported' ? checked.input : checked.unsupportedInput);
+  };
+
+  test.each([1955, 1958, 1960])('born in %i, unknown months and exemption, known zeros', birthYear => {
+    const sample = { ...two, birthYear };
+    expect(visible(sample)).toBe(false);
+    const answer = estimate(sample);
+    expect(estimate({ ...sample, questions: missing })).toEqual(answer);
+    expect(estimate({ ...sample, questions: { ...missing, cppPensionStarted: true } })).toEqual(answer);
+    const { result } = answer;
+    const rows = result.lines.filter(r => r.ref.form === 'S8');
+    expect(rows.map(r => r.ref)).toEqual([
+      ...'1 2 4 5 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24'.split(' ').map(p3),
+      ...'30 36 37 43 44 47 48'.split(' ').map(line => ({ form: 'S8', part: 'Part 3b', line })),
+    ]);
+    for (const r of rows) expect(r.value).toEqual({ kind: 'money', amount: 0 });
+    check(result, p3('2'), '0.00', 'Lesser of Part 2 line D and line 1',
+      'Every T4 shows zero pensionable earnings in box 26 and no CPP or CPP2 deductions. The election month and basic exemption cannot change your CPP.',
+      from(p3('1')), input('t4Slips[0].box16'), input('t4Slips[0].box16A'), input('t4Slips[1].box16'), input('t4Slips[1].box16A'));
+    check(result, p3('4'), '0.00', 'Earnings subject to second additional contributions',
+      'Line 2 is zero for every month count', from(p3('2')));
+    check(result, p3('7'), '0.00', 'Earnings subject to base and first additional contributions',
+      'Line 5 is zero before subtracting any basic exemption', from(p3('5')));
+    expect(moneyAt(result, t1('10100'))).toBe(1300000);
+    for (const ref of [t1('30800'), t1('22215'), sk428('58240')]) expect(moneyAt(result, ref)).toBe(0);
+    expect(result.lines.map(r => r.ref)).not.toContainEqual(t1('44800'));
+  });
+
+  test('a supplied election still determines Part 2 and must be valid', () => {
+    const noSchedule = (a: ReturnType<typeof estimate>) => a.result.lines.filter(r => r.ref.form !== 'S8');
+    const omitted = estimate(two);
+    for (const [status, month, count] of [
+      ['none', null, 12], ['electedBefore2025', null, 0], ['electedIn2025', 5, 5], ['revokedIn2025', 5, 7],
+    ] as const) {
+      const answer = estimate({ ...two, cppElection: election(status, month) });
+      expect(getLine(answer.result, part2('A')).value).toEqual({ kind: 'count', count });
+      expect(noSchedule(answer)).toEqual(noSchedule(omitted));
+    }
+    invalid({ ...two, cppElection: election('electedIn2025', 13) }, 'cppElection.month');
+    blocked({ ...two, cppElection: election(), questions: missing }, 'CPT30_ELECTION');
+  });
+
+  test('one blank or positive 26, or a cent deducted on either slip, restores the election', () => {
+    for (const detail of [{ box26: null }, { box26: '0.01' }, { box16: '0.01' }, { box16A: '0.01' },
+      { box26: null, box14: '0.00', box28: { cppQpp: true, ei: true, ppip: false } }]) {
+      for (const t4Slips of [[exempt(detail), exempt()], [exempt(), exempt(detail)]]) {
+        const sample = { ...retired, t4Slips };
+        invalid(sample, 'cppElection');
+        blocked({ ...sample, questions: missing }, 'CPT30_ELECTION');
+        expect(visible({ ...sample, cppElection: election() })).toBe(true);
+      }
+    }
+  });
+
+  test('the exception does not apply to a farm or either partnership business box', () => {
+    const farm = { agriPrograms: false, method: 'cash', income: { 9371: '1.00' },
+      expenses: {}, inventory: null, homeOffice: null, meetsConditions: true };
+    const partnership = (key: 'box104' | 'box116') => ({ t5013Conditions: true,
+      t5013Slips: [{ box002: key === 'box104' ? '0' : '1', hasOtherBoxesOrCodes: false, [key]: '1.00' }] });
+    for (const detail of [{ farming: farm }, partnership('box104'), partnership('box116')]) {
+      invalid({ ...two, ...detail }, 'cppElection');
+      blocked({ ...two, ...detail, questions: missing }, 'CPT30_ELECTION');
+      expect(visible({ ...two, ...detail, cppElection: election() })).toBe(true);
+    }
+  });
+
+  test('other CPP stops, work and age checks still apply', () => {
+    blocked({ ...two, questions: { ...missing, cpt20Election: true } }, 'CPT20_ELECTION');
+    blocked({ ...two, questions: { ...questions, cppDisabilityPension: true } }, 'CPP_QPP_DISABILITY');
+    blocked({ ...two, questions: { ...questions, cppBenefits: true } }, 'CPP_BENEFITS');
+    const disability = { ...retired, t4aP: cpp({ box14: '1000.00', box16: '1.00', box20: '1001.00' }) };
+    expect(visible(disability)).toBe(false);
+    blocked({ ...disability, t4Slips: two.t4Slips }, 'CPP_QPP_DISABILITY');
+    for (const detail of [{ birthYear: 1954 }, { birthYear: 1961 }, { t4aP: null }, { t4Slips: [] }]) {
+      expect(visible({ ...retired, ...detail })).toBe(false);
+      blocked({ ...two, ...detail, questions: missing }, 'CPT30_ELECTION');
+    }
+  });
+});
 
 describe('Schedule 8 pp. 2–3, employment only', () => {
   // c includes the election month, d gives 0, e excludes the revocation month.
@@ -425,8 +548,8 @@ describe('slip validation and scope', () => {
   });
   test('complete slip and deduction questions, with an explicit answer when uncertain', () => {
     expect(QUESTIONS.oldAgeSecurity.ask).toBe(`Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.
+Enter Quebec income tax deducted in T4A(OAS) box 23 separately from box 22. Both count on line 43700.
 - You have an OAS benefit, supplement, repayment or tax deduction you could not enter, including a missing slip.
-- Your T4A(OAS) shows Quebec income tax in box 23.
 - You received a payment for an earlier year.`);
     expect(QUESTIONS.cppBenefits.ask).toBe(`Does any of this apply to your Canada Pension Plan (CPP) or Quebec Pension Plan (QPP) benefits? Answer yes if you are unsure.
 - You received QPP benefits.

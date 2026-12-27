@@ -88,6 +88,10 @@ rounds the withholding allocation once per slip on row 35 and applies the
 election ratio on row 36. For a recipient, it uses the entered rows 22,
 33 and 36. Both roles feed the ordinary T1 income lines, pension credits,
 benefit repayment and minimum-tax calculation.
+T4A(OAS) box 23 adds to the Saskatchewan filer's total income tax
+deducted on T1 43700 or T1032 row 37 or 40. The pension split excludes
+both OAS withholding boxes from T1032 row 35. Round 43 samples box 23
+in random returns and linked elections. [2025 T1032, Step 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf#page=4)
 
 The default also works both returns of 1,200 separate couples from the same
 election. It reconciles 21000 with 11600, T1032 row 36 on both returns, and
@@ -855,6 +859,12 @@ $3,500.00 through $3,501.00 with a full or partial year, or with a missing
 election, a separate business election month or a disability pension.
 An employer election month without pay leaves the month-dependent rows
 blank when the business has a loss or breaks even and the CPP is certain.
+Round 43 checks that a transferor or other working CPP pensioner can
+leave the employment election blank when every T4 shows zero in box 26,
+CPP and CPP2 deducted are zero, and there are no business sources. Those
+cases leave Schedule 8 Part 2 blank. Directed controls keep the existing
+requirements at a blank box 26, a one-cent contribution, or an active
+sole business, farm or partnership. [2025 Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
 
 ## Workplace allocation and slip checks
 

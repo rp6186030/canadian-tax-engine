@@ -179,7 +179,8 @@ test.each(['rrspTransfer', 'pensionIncome', 'rrspWithdrawals', 'selfEmployment',
 
 test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C and E', () => {
   expect(OTHER_AMOUNTS).toBe(`Does any of this appear on your T4RSP? Answer yes if you are unsure.
-- An amount in box 18, 20, 34, 35, 37 or 40.
+Leave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.
+- An amount in box 18, 20, 34 or 40.
 - An amount in brackets in box 28. Leave that amount out of the entry.
 Mark a spousal plan separately. Boxes 24 and 36 alone do not count here. Never enter a SIN or account number.`);
   expect(WITHDRAWAL_CONDITIONS).toBe(`Answer yes if all the statements for boxes with amounts apply to you. Answer no if you are unsure.

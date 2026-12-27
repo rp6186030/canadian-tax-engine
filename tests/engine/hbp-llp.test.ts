@@ -285,7 +285,7 @@ test('scope questions give the complete conditions and a clear answer when unsur
     '- Any designated contribution fails a condition in the repayment instructions, or exceeds the plan’s remaining balance.',
     'Answer no if you have no required or designated repayment.',
   ].join('\n'));
-  expect(QUESTIONS.rrspWithdrawals.ask).toBe('Did you have any RRSP income or T4RSP slip you have not entered here? Leave out HBP and LLP repayment shortfalls entered separately. Answer yes if you are unsure.');
+  expect(QUESTIONS.rrspWithdrawals.ask).toBe('Did you have any RRSP income or T4RSP slip you have not entered here? Leave out a T4RSP with amounts only in box 35 or 37. Leave out HBP and LLP repayment shortfalls entered separately. Answer yes if you are unsure.');
 });
 
 describe('contributions before a withdrawal across year-end', () => {
