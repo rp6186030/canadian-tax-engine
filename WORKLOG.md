@@ -2434,3 +2434,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the shared purchase wording, app scope review and join at a10f8dbe. Approved.
 - Tested: Three text variants, four purchase confirmation paths, 895 response comparisons, 6,600 tests, the app build and Chrome browser suite.
 - Left or unclear: No open findings in the recheck.
+
+### 2026-12-26 18:00 CST - #278 - Codex - hand-worked returns
+- Did: Worked all eight examples and the four requested variants from the 2025 CRA forms. T2209 notes 1 to 4 are checked for all twelve. Recorded the printed and online row references for 40500, the T691 Part 4 row 2 wording difference and the optional omission of T2036 when the federal credit uses all foreign tax.
+- Tested: Validated 1,216 fixture rows for structure and checked credit limits, settlements and applicable minimum-tax carryover with a second exact calculation. Verified that test discovery selects none of the twelve pending files. All 6,600 npm tests passed.
+- Left or unclear: After the build joins, remove the .pending suffix and compare the twelve returns with the engine. The printed T691 and folio descriptions could diverge if a taxed country also has untaxed income and the special credit income limit affects minimum tax.
