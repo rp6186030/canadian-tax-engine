@@ -1,7 +1,7 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Situations that change the return as a whole.
 import type { Question } from '../reason';
-import { SELF_CPP_MONTH_HELP, STARTED_PENSION } from '../sections/seniors';
+import { MISSING_DISABILITY_SLIP, SELF_CPP_MONTH_HELP, STARTED_PENSION } from '../sections/seniors';
 import { TUITION_PREVIOUS_PROVINCE_REASON } from '../sections/tuition';
 
 export const SITUATION_QUESTIONS = {
@@ -31,10 +31,9 @@ export const SITUATION_QUESTIONS = {
     ask: 'Did you have employment or self-employment income in 2025 and start a CPP or QPP retirement pension in 2025? Include a January start. Answer yes if you had either kind of income and are unsure when the pension started.',
   },
   cppDisabilityPension: {
-    code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
+    ...MISSING_DISABILITY_SLIP,
     lines: [],
     ask: 'Did you have employment or self-employment income in 2025 and receive a CPP or QPP disability pension in any month of 2025? Answer yes if you had either kind of income and are unsure.',
-    message: 'A CPP or QPP disability pension changes your CPP months, which is not covered yet.',
   },
   cpt30ElectionOrRevocation: {
     code: 'CPT30_ELECTION', cra: 'Schedule 8 Part 1, lines 50372 and 50374, and Part 2 conditions (c) to (e); Form CPT30',

@@ -1,7 +1,7 @@
 import { formatDollars } from '../../engine/money';
 import { checkThreshold, checkCareTotals, forAnyone, transferAt } from './dependants';
 import { earlierAmounts, earlierCause, foreign, foreignTick } from './foreignPensions';
-import { isPensionRows, isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, exceptions, latestCopy, noWork, rolloverBoxes, singleCopy, paperSignature, deathOwner, present, type PensionStep, type PensionList } from './pensions';
+import { isPensionRows, isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, exceptions, latestCopy, noWork, rolloverBoxes, singleCopy, paperReviewed, deathOwner, present, type PensionStep, type PensionList } from './pensions';
 import { careChecks } from './working-family';
 import { careIncomes, comparisonFacts } from './comparisons';
 import { coupled, included, claimant } from './family';
@@ -714,7 +714,7 @@ function pensionIssues(d: Draft, id: PensionStep): Problem[] {
         if (present(v[at + 'box020'])) add(at + 'box020', 'T4A box 020 needs the commission income page. BrightTax cannot give an estimate with this amount yet.');
         if (present(v[at + 'box048'])) add(at + 'box048', 'T4A box 048 needs the business or farming pages. BrightTax cannot give an estimate with this amount yet.');
       }
-      if (v[at + 'reviewed'] !== paperSignature(id)) add(at + 'reviewed','Check this slip and confirm you copied every entry.');
+      if (!paperReviewed(d,id,at)) add(at + 'reviewed','Check this slip and confirm you copied every entry.');
     }
     if (!isPensionList(id) && v[id + '.single'] !== singleCopy(id))
       add(id + '.single', 'BrightTax can use only one ' + pensionSteps[id].split(' ')[0] + ' slip. Do not add slips together.');
