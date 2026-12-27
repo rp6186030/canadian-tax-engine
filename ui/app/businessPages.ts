@@ -1,11 +1,17 @@
 import { commissionMethodQuestion } from '../../engine/input/sections/selfEmployment';
-import { costs, notClaimed, businessParts, businessSteps, inactiveBusiness, stock, earlier, fees, gst, kind, method, mixedFees, owner, type BusinessStep } from './business';
+import { workspace, costs, notClaimed, businessParts, businessSteps, inactiveBusiness, stock, earlier, fees, gst, kind, method, mixedFees, owner, type BusinessStep } from './business';
 import type { Draft } from './answers';
 import { btn, details, tick, field, h1, p, question, row } from './elements';
 
 export function businessPage(d:Draft,id:BusinessStep,index:number) {
   const part=businessParts(d,id)[index];
   const v=d.values, commissions=fees(d,'020'), services=fees(d,'048');
+  if (part==='homeOffice') return [
+    h1('Your workspace at home'),p('Enter full home costs before taking out personal use. Enter 0.00 for none.'),
+    p('For the personal part, use a reasonable split such as floor area. For a shared room, allow only the hours you worked there. Adjust for partial weeks and years.'),
+    p('BrightTax limits your claim to your profit and shows what you can carry forward.'),
+    ...Object.entries(workspace).map(([key,label])=>field(owner+'homeOffice.'+key,label,v[owner+'homeOffice.'+key])),
+  ];
   if (part==='expenses') {
     const amounts=Object.entries(costs).map(([k,label])=>field(owner+'expenses.'+k,label,v[owner+'expenses.'+k]));
     const more=details('More costs · advertising, insurance, wages, fees, rent, travel and other costs',...amounts.slice(3));
@@ -42,8 +48,10 @@ export function businessPage(d:Draft,id:BusinessStep,index:number) {
     field(owner+'otherIncome','8230 · Other business income, such as bad debts recovered',v[owner+'otherIncome']),
     p('Enter 0.00 for none. Keep equipment sales out of these amounts.'),
     ...(v[owner+'kind']==='business' ? [question(owner+'stock','Did you buy goods to resell or make goods for sale?',v[owner+'stock'])] : []),
+    question(owner+'home','Do you want to claim costs for working at home, including any unused costs from 2024?',v[owner+'home']),
+    p('Your workspace must be your main place of business, or used only to earn business income and to meet customers, clients or patients regularly.'),
     ...(inactiveBusiness(d).length ? [p('These amounts no longer apply. Change your answers or clear them before continuing.','notice'),
-      ...inactiveBusiness(d).map(k=>row(stock[k.split('.')[2] as keyof typeof stock] ?? 'Reported earlier',v[k]!)),
+      ...inactiveBusiness(d).map(k=>row(({...stock,...workspace})[k.split('.')[2] as keyof typeof stock] ?? 'Reported earlier',v[k]!)),
       btn('Clear these earlier amounts','clear-business','outline')] : []),
   ];
 }
@@ -51,6 +59,7 @@ export function businessReview(d:Draft) {
   const v=d.values;
   return [row('Type',kind[v[owner+'kind'] as keyof typeof kind] ?? 'Check'),
     row('8000 · Sales',v[owner+'sales'] || 'Blank'),row('8230 · Other income',v[owner+'otherIncome'] || 'Blank'),
+    ...v[owner+'home']==='true' ? Object.entries(workspace).map(([k,label])=>row(label,v[owner+'homeOffice.'+k] || 'Blank')) : [],
     ...Object.entries(costs).flatMap(([k,label])=>v[owner+'expenses.'+k]?[row(label,v[owner+'expenses.'+k]!)]:[]),
     ...businessParts(d,'selfEmployment').includes('goodsSold') ? Object.entries(stock).map(([k,label])=>row(label,v[owner+'goodsSold.'+k] || 'Blank')) : []];
 }

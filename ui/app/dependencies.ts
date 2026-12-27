@@ -50,7 +50,7 @@ const care = [...relationship,'childCare.selected','childCare.hasOther','childCa
 const workers = [...relationship,'canadaWorkersBenefit.selected'];
 const workerClaim = [...workers,'canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement'];
 export const dependencies: Record<string, readonly string[]> = {
-  'selfEmployment.one':nothing,'selfEmployment.kind':nothing,'selfEmployment.gst':nothing,
+  'selfEmployment.home':nothing,'selfEmployment.one':nothing,'selfEmployment.kind':nothing,'selfEmployment.gst':nothing,
   'selfEmployment.sales':nothing,'selfEmployment.otherIncome':nothing,'selfEmployment.t4aReportedEarlier':nothing,
   'selfEmployment.commissionMethod':['selfEmployment.kind'],'selfEmployment.stock':['selfEmployment.kind'],
   'selfEmployment.confirm':['selfEmployment.expenses.*','selfEmployment.selected'],

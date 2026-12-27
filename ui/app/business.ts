@@ -1,4 +1,4 @@
-import { commissionMethodQuestion, costKeys, goodsKeys, t4aReportedEarlierQuestion } from '../../engine/input/sections/selfEmployment';
+import { commissionMethodQuestion, costKeys, goodsKeys, homeKeys, t4aReportedEarlierQuestion } from '../../engine/input/sections/selfEmployment';
 import type { Control, Draft } from './answers';
 
 export const businessSteps = {selfEmployment:'Working for yourself · T2125'};
@@ -30,13 +30,18 @@ export const costs:Record<typeof costKeys[number],string>={
   propertyTaxes:'9180 · Property taxes outside your home',travel:'9200 · Travel without meals',
   fuel:'9224 · Fuel other than vehicle fuel',delivery:'9275 · Delivery and freight',other:'9270 · Other eligible costs with no separate line',
 };
+export const workspace:Record<typeof homeKeys[number],string>={
+  heat:'7A · Heat',electricity:'7B · Electricity',insurance:'7C · Insurance',maintenance:'7D · Maintenance',
+  mortgageInterest:'7E · Mortgage interest without principal',propertyTaxes:'7F · Property taxes',other:'7G · Other costs, including rent',
+  personalPart:'7I · Personal share of these costs in dollars',carriedForward:'7L · Unused home costs from this business for 2024',
+};
 export const stock:Record<typeof goodsKeys[number],string>={
   openingInventory:'8300 · Opening inventory', purchases:'8320 · Purchases after returns, discounts and personal use',
   directWages:'8340 · Direct wages',subcontracts:'8360 · Subcontracts',otherCosts:'8450 · Other direct costs',
   closingInventory:'8500 · Closing inventory',
 };
 export function businessParts(d:Draft,id:BusinessStep) {
-  return ['income',...(d.values[owner+'kind']==='business' && d.values[owner+'stock']==='true'?['goodsSold']:[]),'expenses','checks'];
+  return ['income',...(d.values[owner+'kind']==='business' && d.values[owner+'stock']==='true'?['goodsSold']:[]),'expenses',...(d.values[owner+'home']==='true'?['homeOffice']:[]),'checks'];
 }
 export function businessPart(d:Draft,id:BusinessStep,path:string) {
   const parts=businessParts(d,id);
@@ -48,14 +53,16 @@ export function inactiveBusiness(d:Draft) {
   const hidden:string[]=[];
   if (!earlier(d)) hidden.push(owner+'t4aReportedEarlier');
   if (!businessParts(d,'selfEmployment').includes('goodsSold')) hidden.push(...goodsKeys.map(key=>owner+'goodsSold.'+key));
+  if (v[owner+'home']!=='true') hidden.push(...homeKeys.map(key=>owner+'homeOffice.'+key));
   return hidden.filter(k=>v[k] && /[1-9]/.test(v[k]!));
 }
 export const notClaimed='I am not claiming any costs I left blank on this page.';
-export const businessLocal=(path:string)=>/^selfEmployment\.(one|gst|stock|confirm)$/.test(path);
+export const businessLocal=(path:string)=>/^selfEmployment\.(one|gst|stock|home|confirm)$/.test(path);
 export function businessProblem(d:Draft,path:string) {
   const value=d.values[path];
   if (!value) return 'Check this answer before continuing.';
   if (path===owner+'one' && value!=='true') return separate;
+  if (path===owner+'home' && !['true','false'].includes(value)) return 'Choose whether you are claiming home workspace costs.';
   if (path===owner+'stock' && !['true','false'].includes(value)) return 'Check whether you bought or made goods for sale.';
   if (path===owner+'gst' && value!=='none' && value!=='regular')
     return 'BrightTax cannot use the GST/HST quick method. Check which method you used before continuing.';
@@ -71,7 +78,9 @@ export function businessControls(d:Draft,id:BusinessStep):Control[] {
   if (v[owner+'kind']==='business') result.push({path:owner+'stock'});
   if (businessParts(d,id).includes('goodsSold')) for(const key of goodsKeys) result.push({path:owner+'goodsSold.'+key});
   else result.push({path:owner+'goodsSold',group:'blank'});
-  result.push({path:owner+'homeOffice',group:'blank'});
+  result.push({path:owner+'home'});
+  if (v[owner+'home']==='true') for (const key of homeKeys) result.push({path:owner+'homeOffice.'+key});
+  else result.push({path:owner+'homeOffice',group:'blank'});
   for(const key of costKeys) result.push({path:owner+'expenses.'+key});
   result.push({path:owner+'confirm',prompt:notClaimed},{path:id+'.meetsConditions'});
   return result;
