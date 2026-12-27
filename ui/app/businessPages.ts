@@ -1,11 +1,19 @@
+import { followUps, type Employee } from './employee';
+import { statements } from './pages';
 import { commissionMethodQuestion } from '../../engine/input/sections/selfEmployment';
 import { workspace, costs, notClaimed, businessParts, businessSteps, inactiveBusiness, stock, earlier, fees, gst, kind, method, mixedFees, owner, type BusinessStep } from './business';
 import type { Draft } from './answers';
 import { btn, details, tick, field, h1, p, question, row } from './elements';
 
-export function businessPage(d:Draft,id:BusinessStep,index:number) {
+export function businessPage(s:Employee,id:BusinessStep,index:number) {
+  const d=s.draft;
   const part=businessParts(d,id)[index];
   const v=d.values, commissions=fees(d,'020'), services=fees(d,'048');
+  if (part==='checks') {
+    const group=followUps(s,id).find(c=>c.path===id+'.meetsConditions');
+    return [h1('Check your business entries'),group?.statements ? statements(s,{...group,prompt:group.prompt!.split('\n')[0]!})
+      : p('Complete the earlier entries first. Continue to return to the missing entry.','notice')];
+  }
   if (part==='homeOffice') return [
     h1('Your workspace at home'),p('Enter full home costs before taking out personal use. Enter 0.00 for none.'),
     p('For the personal part, use a reasonable split such as floor area. For a shared room, allow only the hours you worked there. Adjust for partial weeks and years.'),

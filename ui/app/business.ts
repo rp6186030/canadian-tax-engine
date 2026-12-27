@@ -4,6 +4,7 @@ import type { Control, Draft } from './answers';
 export const businessSteps = {selfEmployment:'Working for yourself · T2125'};
 export type BusinessStep = keyof typeof businessSteps;
 export const isBusiness = (step:string):step is BusinessStep => Object.hasOwn(businessSteps,step);
+export const businessTick=(path:string)=>path==='selfEmployment.meetsConditions' || path==='businessVehicle.meetsConditions';
 export const owner = 'selfEmployment.';
 export const kind = {business:'Business',professional:'Professional fees',commission:'Commissions'};
 export const method = {cash:'When received',accrual:'When earned'};
@@ -41,12 +42,13 @@ export const stock:Record<typeof goodsKeys[number],string>={
   closingInventory:'8500 · Closing inventory',
 };
 export function businessParts(d:Draft,id:BusinessStep) {
+  if (id!=='selfEmployment') return ['vehicle','checks'];
   return ['income',...(d.values[owner+'kind']==='business' && d.values[owner+'stock']==='true'?['goodsSold']:[]),'expenses',...(d.values[owner+'home']==='true'?['homeOffice']:[]),'checks'];
 }
 export function businessPart(d:Draft,id:BusinessStep,path:string) {
   const parts=businessParts(d,id);
   const key=path.split('.')[1];
-  return Math.max(0,parts.indexOf(key==='meetsConditions'?'checks':key==='confirm'?'expenses':key ?? 'income'));
+  return Math.max(0,parts.indexOf(key?.startsWith('meetsConditions')?'checks':key==='confirm'?'expenses':key ?? 'income'));
 }
 export function inactiveBusiness(d:Draft) {
   const v=d.values;

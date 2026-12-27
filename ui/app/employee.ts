@@ -35,6 +35,10 @@ export const hasComparisons=(s:Employee)=>checks(s).at(-1)?.some(group=>group.id
 export const order = (s: Employee) => {
   const route = (Object.keys(steps) as Step[]).filter(step =>
     step==='selfEmployment' ? needsBusiness(s.draft) : step === 'cppElection' ? election(s.draft) : !supported(step) || s.chosen.includes(step) || (step === 'scholarships' && awards(s.draft)));
+  if (needsBusiness(s.draft) && route.includes('cppElection')) {
+    route.splice(route.indexOf('cppElection'),1);
+    route.splice(route.indexOf('selfEmployment')+1,0,'cppElection');
+  }
   for(const id of afterChecks(s)) {
     route.splice(route.indexOf(id),1);
     route.splice(route.indexOf('review'),0,id);
@@ -93,7 +97,7 @@ function readable(raw: unknown): raw is Employee {
       if (k === 'dependentChildren.claimant') return ['','me','partner','neither'].includes(d.values[k]!);
       if (k.endsWith('.careGroup')) return /^dependentChildren\.\d+\.careGroup$/.test(k);
       if (k.startsWith('dependentChildren.')) return /^dependentChildren\.\d+\.(netIncome|claim|included|disabilityClaim)$/.test(k);
-      if (['childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','supportPayments.meetsConditions','partner.meetsConditions'].includes(k)) return false;
+      if (['selfEmployment.meetsConditions','businessVehicle.meetsConditions','childCare.meetsConditions','canadaWorkersBenefit.meetsConditions','supportPayments.meetsConditions','partner.meetsConditions'].includes(k)) return false;
       if (k.startsWith('benefits.')) return ['benefits.partnerSplitIncome','benefits.skippedQuestion','benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
       if (['medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
       return about.includes(k) || k === 'jointInvestmentConditions' || k === 'pensionFromSpouseDeath' || k.startsWith('questions.') || supported(k.split('.')[0]!);
@@ -404,7 +408,12 @@ export function issues(s: Employee, step: Step): Problem[] {
     if (fees(d,'020').length && fees(d,'048').length) add(owner+'kind',mixedFees);
     if (fees(d,'020').length && v[owner+'kind']!=='commission') add(owner+'kind','T4A box 020 needs commission income.');
     if (fees(d,'048').length && v[owner+'kind']==='commission') add(owner+'kind','T4A box 048 needs business or professional income, or work done as a side activity of your farm.');
-    errors.push(...checkSlips(d,step));
+    const path=step+'.meetsConditions';
+    const group=followUps(s,step).find(c=>c.path===path);
+    const unseen=group?.statements?.findIndex(text=>!Object.hasOwn(d.ticks[path] ?? {},text));
+    if (unseen!==undefined && unseen>=0) add(path+'-'+unseen,'Review these statements before continuing.');
+    errors.push(...checkSlips(d,step).filter(p=>p.field!==path || !group?.statements));
+    if (!group?.statements && !errors.length) add(path,'Complete the entries before reviewing these statements.');
   } else if (isSale(step)) {
     if (!s.draft.counts[saleList(step)]) add(saleList(step),'Enter at least one sale.');
     if (followUps(s,step).length && v.jointInvestmentConditions!=='true')

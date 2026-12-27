@@ -1,4 +1,5 @@
-import { businessLocal, businessProblem, type BusinessStep } from './business';
+import { businessEntry } from '../../engine/input/sections/selfEmployment';
+import { businessDraft, businessTick, businessLocal, businessProblem, type BusinessStep } from './business';
 import { landQuestion, landStop, saleLocal, saleProblem, type SaleStep } from './sales';
 import { inlineTopic, careGroups, directions } from './working-family';
 import sk from '../../data/2025/saskatchewan.json';
@@ -35,6 +36,22 @@ function dynamic(draft: Draft, path: string) {
 
 export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseControls> {
   const all = baseControls(draft, form);
+  if (!form.length && draft.selected.includes('selfEmployment')) {
+    // Ask from the completed records only. A later RRSP or incomplete
+    // claim must not hide the business statements.
+    for (const c of all) if (businessTick(c.path)) {
+      const selected=draft.selected.filter(id=>id==='selfEmployment' || id==='t4aSlips' || id==='businessVehicle');
+      const path=c.path;
+      const pending=['selfEmployment.meetsConditions','businessVehicle.meetsConditions'];
+      const {prompts}=forQuestions({...draft,selected},[],pending);
+      const prompt=prompts[path] ?? (path==='selfEmployment.meetsConditions' && selected.includes('businessVehicle')
+        ? forQuestions({...draft,selected:selected.filter(id=>id!=='businessVehicle')},[],pending).prompts[path] : undefined);
+      if (prompt) {
+        c.prompt=prompt;
+        c.statements=prompt.split('\n- ').slice(1);
+      }
+    }
+  }
   const savings = draft.selected.filter(id => id === 'otherInterest' || id === 'dividendsWithoutSlip' || id === 'capitalGains');
   const investments = draft.selected.filter(id => id === 't3Slips' || id === 't5Slips');
   // The last investment page owns the checks that depend on both slip types.
@@ -103,6 +120,7 @@ export function invalidate(draft: Draft, form: Form = []) {
   const current = controls(draft, form);
   for (const [path, points] of Object.entries(draft.ticks)) {
     const group = current.find(c => c.path === path);
+    if (businessTick(path) && !group?.statements) continue;
     if (!group && path.startsWith('foreignPensions.')) continue; // A confirmation can temporarily hide another one.
     const same = draft.subjects[path] === subject(draft, path);
     for (const sentence of Object.keys(points))
@@ -371,6 +389,19 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   const leftOut = [...new Set([...Object.keys(draft.values), ...Object.keys(draft.ticks)])]
     .filter(path => !active.has(path));
   return { entries, problems, leftOut, acquisition, includesHome };
+}
+
+// Keep the retirement election on the same side of a late T4A or
+// zero-income business as the return reader, even before confirmation.
+export function activity(d:Draft) {
+  const draft=businessDraft({...d,values:{...d.values}});
+  const selected=draft.selected.filter(id=>id==='selfEmployment' || id==='businessVehicle');
+  const {entries}=collect({...draft,selected},[],new Set(['selfEmployment.meetsConditions','businessVehicle.meetsConditions']));
+  const reader=new Reader();
+  const selfEmployment=SECTIONS.selfEmployment.read(reader,entries.selfEmployment,'selfEmployment',false);
+  const businessVehicle=SECTIONS.businessVehicle.read(reader,entries.businessVehicle,'businessVehicle',false);
+  if (!selfEmployment) return null;
+  return businessEntry(reader,{selfEmployment,businessVehicle:businessVehicle ?? null,businessCca:null,farming:null});
 }
 
 // Read one page while other pages may be incomplete. No calculation or

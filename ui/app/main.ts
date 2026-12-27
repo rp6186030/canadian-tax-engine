@@ -190,7 +190,7 @@ function draw(box = '') {
           s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
     const keepMoreOpen = page === 'tuition' && box.startsWith('tuition.') &&
       app.querySelector<HTMLDetailsElement>('.claim-more')?.open;
-    const body = isBusiness(page) ? businessPage(s.draft,page,part) : isSale(page) ? salePage(s,page) : page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
+    const body = isBusiness(page) ? businessPage(s,page,part) : isSale(page) ? salePage(s,page) : page === foreign ? foreignPage(withBlanks(s)) : isSlip(page) ? slips(s, page) : isClaim(page) ? claimPage(s,page) : isPension(page) ? pensionPage(s.draft,page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
       rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
       result: () => resultPage(result!, nameOf(s), s), next: nextSteps,

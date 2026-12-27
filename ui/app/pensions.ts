@@ -1,6 +1,6 @@
 // 2025 Canadian pension slips. The printed labels and exceptions are indexed in REPORT.md.
 import { parseDollars, ZERO } from '../../engine/money';
-import { dollars } from './entries';
+import { activity, dollars } from './entries';
 import { needsCppElection, CPP_ELECTION_QUESTION } from '../../engine/input/sections/seniors';
 import { SPOUSAL_PLAN_QUESTIONS } from '../../engine/input/sections/spousalPlan';
 import { AWARD_CONDITIONS, BOX018_QUESTION, OTHER_BOXES } from '../../engine/input/sections/t4a';
@@ -123,7 +123,7 @@ export function awards(d: Draft) {
   return d.selected.includes('t4aSlips') && prefixes(d,'t4aSlips').some(at => present(d.values[at + 'box105']));
 }
 export function election(d: Draft) {
-  if (!d.selected.includes('t4aP') || !d.selected.includes('t4Slips')) return false;
+  if (!d.selected.includes('t4aP')) return false;
   const v = d.values;
   // As in the T4 reader, blank CPP deductions count as zero. A blank
   // pensionable earnings box stays distinct from a printed zero.
@@ -136,8 +136,8 @@ export function election(d: Draft) {
     t4Slips: readonly Pick<TaxInput['t4Slips'][number],'box14'|'box16'|'box16A'|'box26'>[];
   } = {
     birthYear: Number(v.birthYear), t4aP: { box14: money('t4aP.box14'), box16: money('t4aP.box16') },
-    t5013Slips: [], selfEmployment: null, farming: null,
-    t4Slips: Array.from({ length: d.counts.t4Slips ?? 0 }, (_, i) => {
+    t5013Slips: [], selfEmployment: activity(d), farming: null,
+    t4Slips: Array.from({ length: d.selected.includes('t4Slips') ? d.counts.t4Slips ?? 0 : 0 }, (_, i) => {
       const at = 't4Slips.' + i + '.';
       return { box14: money(at + 'box14') ?? ZERO, box26: money(at + 'box26'),
         box16: money(at + 'box16') ?? ZERO, box16A: money(at + 'box16A') ?? ZERO };

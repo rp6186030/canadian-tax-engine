@@ -230,7 +230,7 @@ export function slips(s: Employee, id: SlipId) {
       tick(id + '.latest', latest(id), s.draft.values[id + '.latest'] === latest(id))), el('div', { id: 'investment-checks' }, ...investments(s,id))];
 }
 
-function statements(s: Employee, c: Omit<ClaimField,'page'>) {
+export function statements(s: Employee, c: Omit<ClaimField,'page'>) {
   const [heading, ...notes] = c.prompt!.split('\n');
   const answer = s.draft.values[c.path];
   const benefit = /^benefits\.(ccb|cgeb|stable|cgebPartner)$/.test(c.path);
