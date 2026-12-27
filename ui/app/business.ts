@@ -21,18 +21,27 @@ export function earlier(d:Draft) {
 }
 export const mixedFees='BrightTax cannot combine commissions in T4A box 020 with fees in box 048, even for one business. Include both when you prepare your return.';
 export const separate='BrightTax can estimate only one business. If you ran two different businesses, report each separately.';
+export const costs:Record<typeof costKeys[number],string>={
+  supplies:'8811 · Stationery and supplies',meals:'8523 · Meals and entertainment',utilities:'9220 · Utilities and business phone',
+  advertising:'8521 · Advertising',badDebts:'8590 · Bad debts',insurance:'8690 · Insurance',
+  interestAndBankCharges:'8710 · Interest and bank charges',taxesLicencesMemberships:'8760 · Business taxes, licences and memberships',
+  office:'8810 · Office expenses',professionalFees:'8860 · Professional fees',management:'8871 · Management and administration',
+  rent:'8910 · Rent outside your home',repairs:'8960 · Repairs and maintenance',salaries:'9060 · Staff wages and benefits',
+  propertyTaxes:'9180 · Property taxes outside your home',travel:'9200 · Travel without meals',
+  fuel:'9224 · Fuel other than vehicle fuel',delivery:'9275 · Delivery and freight',other:'9270 · Other eligible costs with no separate line',
+};
 export const stock:Record<typeof goodsKeys[number],string>={
   openingInventory:'8300 · Opening inventory', purchases:'8320 · Purchases after returns, discounts and personal use',
   directWages:'8340 · Direct wages',subcontracts:'8360 · Subcontracts',otherCosts:'8450 · Other direct costs',
   closingInventory:'8500 · Closing inventory',
 };
 export function businessParts(d:Draft,id:BusinessStep) {
-  return ['income',...(d.values[owner+'kind']==='business' && d.values[owner+'stock']==='true'?['goodsSold']:[]),'checks'];
+  return ['income',...(d.values[owner+'kind']==='business' && d.values[owner+'stock']==='true'?['goodsSold']:[]),'expenses','checks'];
 }
 export function businessPart(d:Draft,id:BusinessStep,path:string) {
   const parts=businessParts(d,id);
   const key=path.split('.')[1];
-  return Math.max(0,parts.indexOf(key==='meetsConditions'?'checks':key ?? 'income'));
+  return Math.max(0,parts.indexOf(key==='meetsConditions'?'checks':key==='confirm'?'expenses':key ?? 'income'));
 }
 export function inactiveBusiness(d:Draft) {
   const v=d.values;

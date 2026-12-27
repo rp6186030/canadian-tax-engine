@@ -1,11 +1,22 @@
 import { commissionMethodQuestion } from '../../engine/input/sections/selfEmployment';
-import { businessParts, businessSteps, inactiveBusiness, stock, earlier, fees, gst, kind, method, mixedFees, owner, type BusinessStep } from './business';
+import { costs, notClaimed, businessParts, businessSteps, inactiveBusiness, stock, earlier, fees, gst, kind, method, mixedFees, owner, type BusinessStep } from './business';
 import type { Draft } from './answers';
-import { btn, field, h1, p, question, row } from './elements';
+import { btn, details, tick, field, h1, p, question, row } from './elements';
 
 export function businessPage(d:Draft,id:BusinessStep,index:number) {
   const part=businessParts(d,id)[index];
   const v=d.values, commissions=fees(d,'020'), services=fees(d,'048');
+  if (part==='expenses') {
+    const amounts=Object.entries(costs).map(([k,label])=>field(owner+'expenses.'+k,label,v[owner+'expenses.'+k]));
+    const more=details('More costs · advertising, insurance, wages, fees, rent, travel and other costs',...amounts.slice(3));
+    more.open=!!more.querySelector('input:not([value=""])');
+    return [h1('Business costs'),p('Enter only the business share. Leave out personal spending, your own pay, equipment purchases and any costs already counted with stock.'),
+      p('Enter the full reasonable cost of ordinary business meals, including travel meals. BrightTax applies the ordinary limit. Special courier food claims need a separate calculation.'),
+      p('Keep home workspace and vehicle costs on their own pages. If an app kept a fee, include the eligible fee only once.'),
+      ...amounts.slice(0,3),more,
+      p('A cost you leave out will not be claimed. Check More costs before continuing.'),
+      tick(owner+'confirm',notClaimed,v[owner+'confirm']==='true')];
+  }
   if (part==='goodsSold') return [
     h1('Cost of goods sold'),p('Use your inventory records. Include raw materials, unfinished goods and finished goods.'),
     p('Opening stock is last year’s closing stock or zero in your first year. Enter 0.00 for none. Keep these costs off the next page.'),
@@ -40,5 +51,6 @@ export function businessReview(d:Draft) {
   const v=d.values;
   return [row('Type',kind[v[owner+'kind'] as keyof typeof kind] ?? 'Check'),
     row('8000 · Sales',v[owner+'sales'] || 'Blank'),row('8230 · Other income',v[owner+'otherIncome'] || 'Blank'),
+    ...Object.entries(costs).flatMap(([k,label])=>v[owner+'expenses.'+k]?[row(label,v[owner+'expenses.'+k]!)]:[]),
     ...businessParts(d,'selfEmployment').includes('goodsSold') ? Object.entries(stock).map(([k,label])=>row(label,v[owner+'goodsSold.'+k] || 'Blank')) : []];
 }
