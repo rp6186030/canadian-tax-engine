@@ -567,6 +567,27 @@ def cpp_election(status="none", month=None, all_year=True):
     return {"receivedRetirementPensionAllYear": all_year, "status": status, "month": month}
 
 
+def sample_pension_stops(rng, inputs, parts, index):
+    if (pension := inputs.get("t4aOas")) and index % 4 != 2:
+        pension.update(amounts(box23=rng.randrange(1, 150001)))
+        if index % 4 == 0:
+            pension["box22"] = None
+        parts.append("OAS Quebec withholding")
+
+    slips = inputs.get("t4Slips") or ()
+    has_business = (inputs.get("selfEmployment") is not None or inputs.get("farming") is not None
+                    or any(slip.get(box) is not None for slip in inputs.get("t5013Slips") or ()
+                           for box in ("box104", "box116")))
+    if (index % 3 and not has_business and inputs.get("cppElection") and boxes(slips, "box14")
+            and not money(inputs.get("t4aP"), "box16")):
+        for slip in slips:
+            slip.update(amounts(box26=0, box16=0, box16A=0))
+        inputs.pop("cppElection")
+        if index % 3 == 1:
+            inputs.setdefault("questions", {})["cppPensionStarted"] = True
+        parts.append("CPP election omitted on zero pensionable earnings")
+
+
 def t4rsp(meets_conditions=True, **values):
     return {**dict.fromkeys(RRSP_BOXES, "0.00"), **amounts(**values),
             "hasOtherAmounts": False, "meetsConditions": meets_conditions}
@@ -3727,6 +3748,56 @@ def cpp_routing_boundaries():
         **profiles["disability pension"], "selfEmployment": business(350005)}, parts
 
 
+def pension_stop_boundaries():
+    senior = {"birthYear": 1959, "birthMonth": 6}
+    for label, gross, recovery, supplement, withheld in (
+        ("with box 23 alone", 800000, 0, 0, None),
+        ("with prior recovery and supplements", 800000, 19101, 150003, 12007),
+        ("with current OAS repayment", 800000, 19101, 0, 12007),
+    ):
+        for provincial_tax in (None, 0, 1, 12345):
+            pension = oas(gross, recovery, supplement) | {"box22": None if withheld is None else dollars(withheld)}
+            if provincial_tax is not None:
+                pension.update(amounts(box23=provincial_tax))
+            inputs = senior | {"t4aOas": pension}
+            if label == "with current OAS repayment":
+                inputs["t4aSlips"] = [t4a(**amounts(box016=12500001))]
+            yield f"OAS {label}, box 23 {provincial_tax}", inputs, ["OAS"]
+
+    coupled = senior | {"maritalStatus": "married", "partner": partner(800000, claim=False)}
+    pension = oas(800000, recovered=991, supplement=22507, withheld=25000) | amounts(box23=4001)
+    yield "T1032 giver includes OAS box 23 only in total tax", coupled | {
+        "t4aOas": pension, "t4aSlips": [t4a(withholding=180003, **amounts(box016=1200000))],
+        "pensionSplit": split_transferring(300000)}, ["OAS", "partner", "pension split transferring"]
+    yield "T1032 receiver includes OAS box 23 before receiving split tax", coupled | {
+        "t4aOas": pension, "pensionSplit": split_receiving(300000, 45001)}, ["OAS", "partner", "pension split receiving"]
+
+    slips = [t4(900000, taxable_cpp=False), t4(400000, taxable_cpp=False)]
+    employed = senior | {"t4aP": cpp(retirement=500000), "t4Slips": slips}
+    yield "Two explicit zero pensionable slips, new CPP pension, no election", employed | {
+        "questions": {"cppPensionStarted": True}}, ["employment", "CPP election omitted on zero pensionable earnings"]
+    yield "Two explicit zero pensionable slips and a supplied CPT30 election", employed | {
+        "cppElection": cpp_election("electedIn2025", 6)}, ["employment"]
+    for box, amount in (("box26", None), ("box16", "0.01"), ("box16A", "0.01")):
+        inputs = employed | {"t4Slips": [slips[0], slips[1] | {box: amount}]}
+        yield f"CPP still needs election, {box} is {amount}", inputs, ["employment"]
+        yield f"CPP answered election, {box} is {amount}", inputs | {"cppElection": cpp_election()}, ["employment"]
+    for label, business_entry in (
+        ("sole business", {"selfEmployment": business(500000)}),
+        ("farm", {"farming": farm({"9371": 500000})}),
+        ("limited-partnership business", {"t5013Slips": [t5013_slip(**amounts(box104=500000))], "t5013Conditions": True}),
+        ("general-partnership business", {"t5013Slips": [t5013_slip("1", **amounts(box116=500000))], "t5013Conditions": True}),
+    ):
+        yield f"CPP still needs election with zero pensionable employment and {label}", (
+            employed | business_entry), ["employment", label]
+        yield f"CPP answered election with zero pensionable employment and {label}", (
+            employed | business_entry | {"cppElection": cpp_election()}), ["employment", label]
+
+    for age in (64, 65, 67):
+        yield f"Positive T4RIF box 22 without a death, age {age}", {
+            "birthYear": 2025 - age, "birthMonth": 6, "t4rifSlips": [rif(other=50000)]}, ["private pensions"]
+
+
 def couple_boundaries(*, couple_cwb=True, partner_transfers=True, infirm_adults=True):
     for pay, base in ((2500000, 1612900), (21000000, None), (28500000, 1453800)):
         for threshold in (194900, 2144000, base):
@@ -6613,6 +6684,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["t4Slips"] = [t4(pay, withholding=times(pay, 12), cpp_month_count=cpp_months(year, 6, {}))]
         if year <= 1960 and index % 4 == i:
             data["t4aOas"] = oas(730000, withheld=37300)
+            if index % 3 != 2:
+                data["t4aOas"].update(amounts(box23=4901 + index % 112004))
         data.update(maritalStatus=status, partner=partner(0, claim=False), t5Slips=[
             dividends(random.randrange(80001), random.randrange(97001),
                       random.randrange(200001 if index % 4 < 2 else 5200001))])
