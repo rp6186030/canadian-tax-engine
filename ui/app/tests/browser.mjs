@@ -100,8 +100,9 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
   const { input, lines, benefitLines = [], compare, expect } = read(file);
   const editCPP=scenario==='survivor';
   const cppCare=scenario==='cppCare';
-  const cppWorker=scenario==='cppWorker' || file.startsWith('app-disability/02-cpp-');
+  const cppWorker=scenario==='cppWorker';
   const cppAward=scenario==='cppAward';
+  const cppDisability = file.startsWith('cpp-disability-pay/') || file.startsWith('app-disability/02-cpp-');
   if (scenario==='cppSupport') input.t4aP={box14:'15000.00',box15:null,box16:null,box18:null,box19:null,box20:'15000.00',box22:null};
   if (editCPP) input.t4aP={box15:'1000.00',box20:'1000.00'};
   if (cppCare) input.t4Slips=[];
@@ -786,7 +787,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
       if (file.startsWith('app-everyday/01') && await field('questions.benefitsOutsideSlips').count())
         assert.match(await page.locator('main').innerText(),/already entered under T4 code 77.*Still enter the full workers’ compensation amount from T5007 box 10\./s);
-      if (cppWorker && await field('questions.cppDisabilityPension').count())
+      if ((cppWorker || cppDisability) && await field('questions.cppDisabilityPension').count())
         await radio('questions.cppDisabilityPension',true);
       if (file.startsWith('rrsp-income/03') && await field('questions.rdspIncome').count()) {
         assert.match(await page.locator('main').innerText(), /T4RSP box 28 on slip 1/);
@@ -897,9 +898,9 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       return console.log('Both claims declined, both RC210 box 10s reported without partner eligibility or income');
     }
     if (cppWorker) {
-      assert.match(await page.locator('main').innerText(),/disability pension changes your CPP months/);
+      assert.match(await page.locator('main').innerText(),/Check box 21 of your T4A\(P\) slip/);
       assert.equal(await page.locator('output,[data-line]').count(),0);
-      return console.log('CPP disability with T4 pay and a CWB supplement stops at the Schedule 8 question');
+      return console.log(file,'CPP disability with T4 pay stops for missing T4A(P) box 21');
     }
     if (cppCare || cppAward) {
       const amount = (form,line) => page.locator('[data-form="'+form+'"][data-line="'+line+'"] strong').evaluate(n=>n.textContent.replace(/[$,]/g,''));
@@ -943,7 +944,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     if (input.t4Slips?.length && lines.some(l => l.form === 'S8')) assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
     const expected = [...lines,...benefitLines].filter(l => !l.ratio).map(l => [l.form, l.part ?? '', l.line, String(l.amount ?? l.count)]);
     const onPaper = keyed(expected);
-    if (file.startsWith('app-pension-couples/') || file.startsWith('app-everyday/')) assert.deepEqual(onPage,keyed(directRows(file)));
+    if (cppDisability || file.startsWith('app-pension-couples/') || file.startsWith('app-everyday/')) assert.deepEqual(onPage,keyed(directRows(file)));
     if (file.startsWith('app-pension-couples/03')) {
       assert.match(await page.locator('main').innerText(),/Ask the foreign tax authority about any tax it should return/);
       assert.ok(!actual.some(([form]) => form === 'T2209' || form === 'T2036'));
@@ -1608,10 +1609,33 @@ async function device() {
     await settled(page);
     const before = await saved(page);
     assert.equal(JSON.parse(before).draft.displayNames.last, 'Two');
+    // The first tab's busy flag says nothing about storage delivery to
+    // another renderer. Wait for the actual copy in the second tab.
+    await other.evaluate(expected => new Promise((resolve,reject)=>{
+      const key='brighttax.app.2025.v1';
+      const timer=setTimeout(()=>reject(Error('Other tab never saw the saved edit')),10000);
+      const seen=()=>{
+        if (localStorage.getItem(key)!==expected) return;
+        clearTimeout(timer);
+        removeEventListener('storage',seen);
+        resolve(true);
+      };
+      addEventListener('storage',seen);
+      seen();
+    }),before);
+    // Hold the conflicting write pending. The alert exists but has no
+    // text until this tab has actually checked its revision under lock.
+    await hold(page);
     await controls(other).type('last', 'Three');
+    assert.equal(await other.locator('main').getAttribute('aria-busy'),'true');
+    assert.equal(await other.locator('[role=alert]').textContent(),'');
+    await page.evaluate(()=>window.releaseTestLock());
+    await other.locator('[role=alert]:not(:empty)').waitFor();
     await settled(other);
     assert.match(await other.locator('[role=alert]').innerText(), /another tab/);
+    assert.equal(await controls(other).field('save').isChecked(),false);
     assert.equal(await saved(other), before);
+    assert.equal(await saved(page), before);
     await go('clear');
     await go('keep');
     assert.equal(await saved(page), before);
@@ -1976,6 +2000,8 @@ try {
     ['other-dependants/06-tuition-medical-and-donations',390],
 
 
+    ['cpp-disability-pay/01-all-year-disability-workers-benefit',390],
+    ['cpp-disability-pay/03-disability-starts-in-july',390],
     ...['app-everyday/0','ei-social-benefits/06','interest/02','dividends/01','dividends/03','dividends/06',
       'dividends/07','dividends/08','dividends/09','dividends/21','investment-expenses/01','investment-expenses/02',
       'investment-expenses/03','investment-expenses/04','investment-expenses/06','volunteer-educator-instalments/09',

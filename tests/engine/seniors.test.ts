@@ -295,6 +295,109 @@ const election = (status = 'none', month: number | null = null, receivedRetireme
   ({ status, month, receivedRetirementPensionAllYear });
 const part2 = (line: string): LineRef => ({ form: 'S8', part: 'Part 2', line });
 
+describe('Schedule 8 p. 3(b), disability months in T4A(P) box 21', () => {
+  const pension = cpp({ box16: '6000.00', box15: '1500.00', box20: '7500.00' });
+  const job = { birthYear: 1980, t4Slips: [wages('40600.00', { box16: '2400.00' })] };
+  const yes = { ...questions, cppDisabilityPension: true };
+  const p3 = (line: string): LineRef => ({ form: 'S8', part: 'Part 3', line });
+
+  test('the slip controls for yes and no, including the prorated CPP2 band', () => {
+    const sample = { ...job, t4aP: { ...pension, box21: 6 } };
+    const answer = estimate({ ...sample, questions: yes });
+    expect(estimate(sample)).toEqual(answer);
+    const { result } = answer;
+    expect(getLine(result, part2('A'))).toEqual({
+      ref: part2('A'), label: 'Number of months that CPP applied in 2025', value: { kind: 'count', count: 6 },
+      working: 'Condition b): 12 months minus the 6 excluded for disability in T4A(P) box 21',
+      basis: [input('birthYear'), input('birthMonth'), input('t4aP.box16'), input('t4aP.box21')],
+    });
+    // Table row 6. Full T4 pay (26 blank), base on 35,650 − 1,750 and CPP2 on 4,950.
+    expect(['B','C','D','E'].map(k => moneyAt(result, part2(k)))).toEqual([3565000,495000,4060000,175000]);
+    expect(['1','4','7','11','12','22','24'].map(k => moneyAt(result, p3(k))))
+      .toEqual([4060000,495000,3390000,167805,33900,19800,18495]);
+    expect(['11400','11410','15000','30800','22215','44800'].map(k => moneyAt(result, t1(k))))
+      .toEqual([750000,600000,4810000,167805,53700,18495]);
+    expect(moneyAt(result, sk428('58240'))).toBe(167805);
+  });
+
+  test('all 12 possible disability counts select the printed limits or the project zero row', () => {
+    const exemption = [0,29167,58333,87500,116667,145833,175000,204167,233333,262500,291667,320833];
+    for (const [count, amount] of exemption.entries()) {
+      const { result } = estimate({ ...job, t4aP: { ...pension, box21: 12 - count } });
+      expect(getLine(result, part2('A'))?.value).toEqual({ kind: 'count', count });
+      expect(moneyAt(result, part2('E'))).toBe(amount);
+      expect(moneyAt(result, part2('C'))).toBe(count * 82500);
+    }
+  });
+
+  test('full year through a December 65th birthday refunds every T4 deduction exactly once', () => {
+    const { result } = estimate({ birthYear: 1960, birthMonth: 12, t4aP: { ...pension, box21: 12 }, questions: yes,
+      t4Slips: [wages('81200.00', { box16: '4034.10', box16A: '396.00' }), wages()] });
+    for (const line of ['B','C','D','E']) {
+      expect(getLine(result, part2(line))).toMatchObject({
+        value: { kind: 'money', amount: 0 },
+        working: 'Zero months. The CRA prints no row for zero months; the disability pension covered all 12 months, so BrightTax uses $0.00 for each limit',
+        basis: [from(part2('A')), rate('cppMonthlyProrationTable')],
+      });
+    }
+    expect(['30800','22215','44800'].map(k => moneyAt(result, t1(k)))).toEqual([0,0,493585]);
+    expect(moneyAt(result, p3('24'))).toBe(493585);
+  });
+
+  test('yes without a slip, uncertainty, earlier years and out-of-scope CPP details stop', () => {
+    blocked({ ...job, questions: yes }, 'CPP_QPP_DISABILITY');
+    blocked({ ...job, questions: yes, t4aP: cpp({ box20: '500.00' }) }, 'CPP_QPP_DISABILITY');
+    for (const answers of [questions, yes]) {
+      expect(run({ ...job, questions: answers, t4aP: { ...pension, box21: null } })).toEqual({
+        status: 'unsupported', reasons: [{ code: 'CPP_QPP_DISABILITY', field: 't4aP.box16',
+          cra: 'Schedule 8 Part 2, condition (b)',
+          message: 'Check box 21 of your T4A(P) slip. BrightTax needs the number of months excluded because of disability to calculate your CPP contributions.' }],
+      });
+      const filled = { ...job, t4aP: { ...pension, box21: 12 } };
+      blocked({ ...filled, questions: { ...answers, cppBenefits: true } }, 'CPP_BENEFITS');
+      blocked({ ...filled, questions: { ...answers, cpt20Election: true } }, 'CPT20_ELECTION');
+      blocked({ ...filled, questions: { ...answers, cpt30ElectionOrRevocation: true } }, 'CPT30_ELECTION');
+    }
+    expect(QUESTIONS.cppBenefits.ask).toContain('You received a payment for an earlier year.');
+  });
+
+  test('blank months and zero pensionable earnings leave unknown limits blank', () => {
+    for (const box16 of [null, '15.00']) {
+      const zero = { ...job, t4Slips: [wages('5000.00', { box16, box26: '0.00' })], t4aP: pension };
+      const answer = estimate({ ...zero, questions: yes });
+      expect(estimate(zero)).toEqual(answer);
+      const { result } = answer;
+      expect(result.lines.some(l => l.ref.part === 'Part 2' && l.ref.form === 'S8')).toBe(false);
+      expect(['2','4','7'].map(k => moneyAt(result, p3(k)))).toEqual([0,0,0]);
+      expect(['30800','22215'].map(k => moneyAt(result, t1(k)))).toEqual([0,0]);
+      if (box16) expect(moneyAt(result, t1('44800'))).toBe(1500);
+      else expect(result.lines.some(l => l.ref.line === '44800')).toBe(false);
+      blocked({ ...zero, t4Slips: [...zero.t4Slips, wages()] }, 'CPP_QPP_DISABILITY');
+    }
+  });
+
+  test('use a whole count with a positive benefit and refuse overlapping age or pension conditions', () => {
+    for (const box21 of [0,-1,13,1.5,NaN,Infinity,'12',true,{},[],undefined]) {
+      invalid({ ...job, t4aP: { ...pension, box21 } }, 't4aP.box21');
+    }
+    for (const box16 of [null, '0.00']) invalid({ ...job, t4aP: { ...pension, box16, box21: 1 } }, 't4aP.box21');
+    const work = { ...job, t4aP: { ...pension, box21: 6 } };
+    blocked({ ...work, birthYear: 2007 }, 'CPP_QPP_DISABILITY');
+    for (const birthYear of [1954,1955,1959,1960]) blocked({ ...work, birthYear, birthMonth: 5 }, 'CPP_DISABILITY_AGE');
+    blocked({ ...work, birthYear: 1960, birthMonth: 6 }, 'CPP_PENSION_STARTED');
+    const conversion = { ...work, birthYear: 1960, birthMonth: 6, t4aP: { ...work.t4aP, box14: '400.00' } };
+    blocked(conversion, 'CPP_DISABILITY_RETIREMENT');
+    for (const box21 of [null, 6]) {
+      expect(run({ ...conversion, t4aP: { ...conversion.t4aP, box21 } })).toMatchObject({
+        status: 'unsupported', reasons: [{ message: 'BrightTax cannot tell which months to use when your T4A(P) shows both retirement and disability benefits. Check Schedule 8 and your Service Canada records.' }],
+      });
+    }
+    blocked({ ...conversion, questions: { ...yes, cppPensionStarted: true } }, 'CPP_PENSION_STARTED');
+    blocked({ ...conversion, cppElection: election('electedIn2025', 9, false) }, 'CPP_PENSION_STARTED');
+    blocked({ ...conversion, birthYear: 1962 }, 'CPP_DISABILITY_RETIREMENT');
+  });
+});
+
 describe('CPT30 page 2 and Schedule 8 pages 3–6, employment with no pensionable earnings', () => {
   const exempt = (changes: Fields = {}) => wages('9000.00', { box16: null, box26: '0.00', ...changes });
   const two = { ...retired, t4Slips: [exempt(), exempt({ box14: '4000.00', box16: '0.00', box16A: '0.00' })] };

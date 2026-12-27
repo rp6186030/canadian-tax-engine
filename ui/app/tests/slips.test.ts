@@ -67,6 +67,8 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
         if (key === 'box28' || v == null || key === 'joint') continue;
         d.values[at + key] = String(v);
       }
+      if (id==='t4Slips' && entry.box28) for (const [key,value] of Object.entries(entry.box28))
+        d.values[at+'box28.'+key]=String(value);
       if (id === 't5Slips' || id === 't3Slips') d.values[at + 'joint'] = String(entry.joint ?? false);
       if (id === 't5007Slips') {
         d.values[at+'box13'] = 'O';
@@ -74,6 +76,14 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
       }
       s.slips[id][i] = signature(id);
     }
+  }
+  if (input.t4aP) {
+    choose(s,'t4aP',true);
+    for (const [key,value] of Object.entries(input.t4aP)) if (value!=null) d.values['t4aP.'+key]=String(value);
+    d.values['t4aP.latest']=latestCopy;
+    d.values['t4aP.single']=singleCopy('t4aP');
+    d.values['t4aP.reviewed']=paperSignature('t4aP');
+    d.values['t4aP.marked']=d.values['questions.cppBenefits']='false';
   }
   if (input.t4aOas) {
     choose(s,'t4aOas',true);
@@ -248,6 +258,7 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
 }
 
 test.each([
+  'cpp-disability-pay/01-all-year-disability-workers-benefit',
   'app-disability/03-single-parent-daycare-supports-medical-and-rdsp',
   'app-disability/01-work-supports-disability-and-medical',
   'app-disability/02-supported-wages-disability-and-rc210',
@@ -902,8 +913,8 @@ test('T778 rechecks the comparison on a changed income, not withholding, labels 
   expect(employeeResult(s)?.status).toBe('estimate');
   expect(d.subjects['questions.childCareStudy']).toContain('74,000.00');
   const edit=(path:string,text:string)=>{
-    v[path]=text;
-    invalidateAnswers(s,path);
+    typeValue(s,path,text);
+    settleEdit(s);
     s.slips.t4Slips[0]=signature('t4Slips');
     for (const group of checks(s).flat()) answerNone(d,group.ids);
     s.checked=JSON.stringify(checks(s));
@@ -1074,6 +1085,62 @@ test('T778 checks CPP disability separately from the total CPP pension and Sched
     expect(!!d.ticks[cwb]).toBe(key!=='t4aSlips.0.box105');
   }
 });
+
+test('settling CPP disability months reopens only comparisons whose engine evidence changes', () => {
+  const s = typed('app-family/06-married-daycare-and-advances'), d = s.draft, v = d.values;
+  choose(s,'t4aP',true);
+  Object.assign(v,{'t4aP.box16':'1000','t4aP.box20':'1000','t4aP.box21':'6',
+    't4aP.marked':'false','t4aP.single':singleCopy('t4aP'),'t4aP.latest':latestCopy,
+    'questions.cppBenefits':'false'});
+  s.list = listSignature(s.chosen);
+  finish(withBlanks(s),'pick');
+  const copy = () => {
+    v['t4aP.reviewed'] = paperSignature('t4aP');
+    finish(withBlanks(s),'t4aP');
+  };
+  const care = 'childCare.meetsConditions', worker = 'canadaWorkersBenefit.meetsConditions';
+  const order = 'questions.childAmountExceptions', split = 'questions.otherPersonSplitIncome';
+  const careAnswers = ['childCare.exceptions','questions.childCareStudy'];
+  copy();
+  for (const group of checks(s).flat()) answerNone(d,group.ids.filter(id =>
+    ![...careAnswers,order,split].includes('questions.'+id)));
+  const confirmCare = () => {
+    for (const key of careAnswers) answerComparison(s,key,'false');
+    const statements = claimFields(d,'childCare').find(c=>c.path===care)!.statements!;
+    for (const sentence of statements) tick(d,care,sentence,true);
+    finish(withBlanks(s),'childCare');
+  };
+  confirmCare();
+  for (const key of [order,split]) answerComparison(s,key,'false');
+  const oldIncome = comparisons(s,true)?.incomes;
+  expect(oldIncome).toHaveLength(2);
+  const oldSplit = d.subjects[split];
+  expect(oldSplit).toContain('45300');
+  expect(v[order]).toBe('false');
+  expect(d.ticks[worker]).toBeDefined();
+
+  // The cap still covers all wages at seven months, with the same deduction.
+  typeValue(s,'t4aP.box21','5');
+  settleEdit(s);
+  copy();
+  expect(comparisons(s,true)?.incomes).toEqual(oldIncome);
+  expect(v[careAnswers[0]!]).toBe('false');
+  expect(comparisons(s)?.facts).toBeDefined();
+  expect(v[order]).toBe('false');
+
+  typeValue(s,'t4aP.box21','12');
+  expect(comparisons(s)).toBeUndefined();
+  settleEdit(s);
+  copy();
+  expect(comparisons(s,true)?.incomes?.[0]).not.toBe(oldIncome?.[0]);
+  for (const key of careAnswers) expect(v[key],key).toBeUndefined();
+  expect(d.ticks[worker]).toBeDefined();
+  confirmCare();
+  expect(comparisons(s)?.facts).toBeDefined();
+  expect(v[order]).toBeUndefined();
+  expect(v[split]).toBe('false');
+  expect(d.subjects[split]).toBe(oldSplit);
+}, 20_000);
 
 test('a pre-Review T778 answer belongs to the two incomes on screen, including after a reload',()=>{
   for (const file of [careFile,'child-care-study/03-couple-shared-full-time']) {
@@ -2096,4 +2163,73 @@ test('hiding an earlier claim by changing its opening choice also reopens the de
   invalidateAnswers(s,'supportPayments.direction',false,stop);
   expect(d.values['questions.otherIncome']).toBeUndefined();
   expect(d.values['supportPayments.received.total']).toBe('500');
+});
+
+test('zero pensionable pay can leave box 21 empty while positive pay requires the count',()=>{
+  const s=typed('app-disability/02-cpp-disability-with-work-expected-stop');
+  expect(s.draft.values['t4aP.box21']).toBeUndefined();
+  expect(employeeResult(s)?.status).toBe('estimate');
+  const worker=typed('cpp-disability-pay/01-all-year-disability-workers-benefit',input=>{
+    delete (input.t4aP as {box21?:number}).box21;
+    const slip=(input.t4Slips as {box26:string,box28?:object}[])[0]!;
+    slip.box26='9062.56';
+    delete slip.box28;
+  });
+  expect(employeeResult(worker)).toMatchObject({status:'unsupported',reasons:expect.arrayContaining([
+    expect.objectContaining({code:'CPP_QPP_DISABILITY',message:expect.stringContaining('Check box 21')})
+  ])});
+});
+
+test.each(['0.00','1.00','unconfirmed'])('removed T778 uses the confirmed share for the transferred child (%s)',share=>{
+  const s=typed('child-disability/02-care-reduces-supplements');
+  const d=s.draft,at='dependentChildren.0.',path=at+'disability.meetsConditions';
+  const ticks=structuredClone(d.ticks[path]);
+  expect(Object.keys(ticks!).length).toBeGreaterThan(0);
+  typeValue(s,at+'careShare',share==='unconfirmed'?'0.00':share);
+  settleEdit(s);
+  if (share!=='unconfirmed') {
+    answerComparison(s,at+'careChecked','true');
+    expect(d.values[at+'careChecked']).toBe('true');
+  }
+  choose(s,'childCare',false);
+  expect(d.ticks[path]).toEqual(share==='0.00'?ticks:undefined);
+  expect(d.subjects[at+'careChecked']).toBe(share==='0.00'?undefined:'removed');
+});
+
+test('removals keep original answers before reconfirmation when the old source was inactive',()=>{
+  const support=typed('support-payments/06-pays-one-partner-and-receives-from-another');
+  const v=support.draft.values;
+  expect(v['supportPayments.received.total']).toBeTruthy();
+  const before=beforeEdit(support);
+  v['supportPayments.direction']='paid';
+  invalidateAnswers(support,'supportPayments.direction',false,before);
+  v['questions.otherIncome']='false';
+  choose(support,'supportPayments',false);
+  expect(v['questions.otherIncome']).toBe('false');
+
+  for (const joint of [false,true]) {
+    const s=typed(shares,input=>{(input.otherInterest as {joint:boolean}).joint=joint;});
+    const v=s.draft.values;
+    v['questions.familyDividendTransfers']='false';
+    expect(v.jointInvestmentConditions).toBe('true');
+    choose(s,'otherInterest',false);
+    expect(v['questions.familyDividendTransfers']).toBe(joint?undefined:'false');
+    expect(v.jointInvestmentConditions).toBe(joint?undefined:'true');
+  }
+
+  const family=typed(childDtc),d=family.draft,claim='dependentChildren.0.disability.meetsConditions';
+  expect(d.values['medicalExpenses.attendantOrFacilityCare']).toBe('false');
+  const statements=structuredClone(d.ticks[claim]);
+  expect(statements).toBeDefined();
+  choose(family,'medicalExpenses',false);
+  expect(d.ticks[claim]).toEqual(statements);
+
+  const adult=typed('infirm-adults/03-healthy-parent-age-70');
+  choose(adult,'dependentChildren',true);
+  const check='otherDependants.0.care.eligibleDependant.meetsConditions';
+  adult.draft.values['dependentChildren.0.claim']='none';
+  const saved=structuredClone(adult.draft.ticks[check]);
+  expect(saved).toBeDefined();
+  changeChild(adult,'dependentChildren',0);
+  expect(adult.draft.ticks[check]).toEqual(saved);
 });

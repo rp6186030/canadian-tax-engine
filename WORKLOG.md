@@ -2705,6 +2705,12 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
 - Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
 
+### 2026-12-26 21:16 CST - #285 - Codex gpt-6.3-astra high - builder
+- Did: Used T4A(P) box 21 for Schedule 8 with pay, business income or both. Documented the CRA rules, the approved zero-month row and stops. Registered the number field in the app.
+- Changed one expected result with coordinator approval. The T929 case with $100 pay, zero in box 26 and no CPP or CPP2 now gives an estimate because missing months cannot affect contributions. Row 4 is $10,100 including tips. Kept the stop test with pensionable pay and deductions.
+- Tested: npm test passed all 6,811 tests and type checks. The app build and Chrome suite passed. Against main 2637f8d7, all 654 returns without a positive box 16 and 288 extra cases matched byte for byte, including input checks, election visibility and complete results. All 95 scope questions matched.
+- Left or unclear: Independent returns, review, mixed checks and the app screen are separate work. Payments for earlier years and disability with retirement remain outside this calculation.
+
 ### 2026-12-26 20:30 CST - #264 - Codex gpt-6.2-sol high - reviewer
 - Did: Rechecked the P1 and P2 fixes at ab68774c and verified the final annotation-only change.
 - Tested: npm test, build, repository Chrome check, the original three routes and independent Chrome edit, reload, refund and country changes.
@@ -2765,6 +2771,32 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: npm test, build, Chrome suite, seven RC210 cases and a claim round trip, receipt stop and recovery, support edit after reload, two projection tests.
 - Left or unclear: No C2 blockers at this commit. Review the pension join separately.
 
+### 2026-12-26 21:16 CST - #285 - Codex - hand-worked CPP disability returns
+- Did: Worked five Saskatchewan returns from 2025 Schedule 8 and the T1, including the previous app return with box 21, both CPP contributions withheld in error, the six-month CPP2 offset, and Parts 4 and 5 for business income. Schedule 8 page 5 row 29 and page 9 rows 48–50 give a refund only after the applicable offsets, so return 05 has $456.37 at line 42100.
+- Tested: Separate exact arithmetic verified 166 amounts and counts, all five settlements and the pending fixture structure. All 6,800 npm tests passed. The current suite skipped the new pending fixtures.
+- Left or unclear: Rename the five files from .json.pending to .json when box 21 support lands, then compare the listed working. The five paper settlements are a $1,705.81 refund and balances of $313.00, $343.93, $13,126.79 and $2,427.30.
+
+### 2026-12-26 21:16 CST - #285 - Codex gpt-6.3-astra high - builder
+- Did: Used T4A(P) box 21 for Schedule 8 with pay, business income or both. Documented the CRA rules, the approved zero-month row and stops. Registered the number field in the app.
+- Changed one expected result with coordinator approval. The T929 case with $100 pay, zero in box 26 and no CPP or CPP2 now gives an estimate because missing months cannot affect contributions. Row 4 is $10,100 including tips. Kept the stop test with pensionable pay and deductions.
+- Tested: npm test passed all 6,811 tests and type checks. The app build and Chrome suite passed. Against main 2637f8d7, all 654 returns without a positive box 16 and 288 extra cases matched byte for byte, including input checks, election visibility and complete results. All 95 scope questions matched.
+- Left or unclear: Independent returns, review, mixed checks and the app screen are separate work. Payments for earlier years and disability with retirement remain outside this calculation.
+
+### 2026-12-26 21:28 CST - #285 - Codex gpt-6.2-sol high - mixed check
+- Did: Joined e9a2d010 to main 2637f8d7 and kept both worklogs. Extended the independent Python oracle from the printed 2025 Schedule 8 and the CRA T4A(P) instructions. Added a separate random stream and directed cases across all disability month counts, employment, business, farming, partnership, stops and related credits and benefits.
+- Tested: Seeds 777651 and 777652 checked 42,711 base cases, including 24,000 random returns, 2,064 random disability cases and 2,400 reconciled couples. Each seed checked 655 fixtures and 83,015 fixture values. All 6,854 npm tests and three type checks passed. No unapproved amount, status, benefit, invariant or couple differences.
+- Left or unclear: Each seed records the same ten approved CPP_QPP_DISABILITY stops with blank box 21 and rounding-only profits of $3,500.01 to $3,500.05 across two T4 profiles. Both profiles estimate at or below $3,500.00 and the oracle can distinguish possible amounts at $3,500.06. The engine was left unchanged. See tools/mixed-check/REVIEW.md.
+
+### 2026-12-26 21:39 CST - #285 - Codex gpt-6.3-astra high - builder review fixes
+- Did: Restored estimates when Schedule 8 gives zero CPP without T4 pay. Kept the retirement-start check for positive profit and made condition (g) override box 21 in the calculation and explanation. Shared the missing-slip message, explained overlapping pensions immediately and documented the project reading of box 21.
+- Tested: All 6,869 tests and type checks passed, followed by the app build and Chrome suite. A separate 972-case no-pay comparison with main 2637f8d7 found 702 prior estimates. All 690 retained estimates matched on T1 amounts and outcomes. The 12 stops in this sample were all approved possible conversions before December at 65 with positive profit and both benefits.
+- Left or unclear: Optional 1 still stops for pensionable pay with no CPP withheld and unknown months. Supporting it calls for a separate path for unknown Part 3 and mixed earnings. Independent recheck and mixed-check updates remain with the coordinator.
+
+### 2026-12-26 21:52 CST - #285 - Codex - mixed check round 45
+- Did: Used the printed Schedule 8 to check zero CPP with no pay, the age-70 and age-65 routes, and separate disability stops for a blank or filled box 21. The narrow rounding exception records an over-cautious engine stop, rather than a CRA rule.
+- Tested: Seeds 777661 and 777662 against 4e99c9c3 in 42.79 and 41.37 seconds. Each covered 660 hand-worked fixtures and found zero unapproved differences. Each recorded 12 approved blank-box stops and two approved stops with both benefits and box 21. npm test passed all 6,869 tests.
+- Left or unclear: At $3,500.05 with both benefits and a deductions-only T4, the form gives a $1.52 refund and the engine can stop. The approved exception preserves both results.
+
 ### 2026-12-26 21:12 CST - #264 - Codex gpt-6.3-astra high - builder
 - Did: Separated the two ways to remove a saved return. Turning saving off cancels pending writes, keeps both tabs open with their answers and warns the other tab. Only Clear everything resets every tab, even when a tab missed both actions.
 - Tested: npm test (6,909), app build and Chrome browser check passed, including a background tab and a queued edit. A mutation treating both actions as a clear failed six tests.
@@ -2789,6 +2821,21 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Reviewed the pension and C2 join against both parents.
 - Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
 - Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
+
+### 2026-12-26 21:34 CST - #285 - Claude Opus 5.6 - reviewer
+- Did: Reviewed e9a2d010 against Schedule 8 pages 3 to 11, the T4A(P) page, T929 and lines 11400, 22215, 30800, 31000 and 44800. Requested changes: people with a loss or small profit and no T4 pay are refused where main gives an estimate, two messages do not lead to box 21, and the docs state our box 21 reading as the CRA's rule.
+- Tested: Own Schedule 8 calculator on 1,113 estimates with no differences. 1,552 returns without box 16 identical to main. 12 deliberate breaks, 11 noticed. All 6,811 tests, type checks, app build and Chrome suite pass. A trial patch for the refusals and messages also passes all tests.
+- Left or unclear: The three must-fixes. No CRA page read links box 21 to line A or explains the count after a late approval. The CPP Act could not be opened.
+
+### 2026-12-26 21:45 CST - #285 - Claude Opus 5.6 - reviewer
+- Did: Rechecked the three review fixes at 4e99c9c3 and approved them. Corrected two faults in my own test scripts and the figures in my first review.
+- Tested: Own Schedule 8 calculator on 1,182 distinct returns with no differences. 7,788 returns without pensionable pay and 2,016 with it, with no estimate that should have stopped. New stops against main are only the approved ones in the year of turning 65. 14 deliberate breaks, 11 noticed and 3 with no effect on amounts. All 6,869 tests, engine types, app build and Chrome suite pass.
+- Left or unclear: Two optional items, a test for blank Part 2 rows and one docs sentence. The CPP Act and the box 21 count after a late approval remain unchecked.
+
+### 2026-12-26 22:17 CST - #285 - Codex gpt-6.2-sol high - builder
+- Did: Added T4A(P) box 21 to the CPP slip card with the CRA label and instructions for an empty box. Passed the count through the existing engine reader and kept the prior slip confirmation for drafts from main. The copy check reopens on a month edit, income comparisons reopen when their figures change, and the split-income check follows the people and positive lines.
+- Tested: npm test passed all 6,984 tests, including direct comparisons for all five cpp-disability-pay returns. The app build and Chrome suite passed. Chrome matched 03 as written and all 184 rows for 01 without the separate disability amount. A draft made in 3f435709 resumed with the same $1,436.85 refund. Changing six months to twelve in a separate Chrome run reduced line 45200 from $13.07 to zero and reopened the split-income answer.
+- Left or unclear: The full browser route for 01 needs the D5 page for the person’s own disability amount. The business examples use test-only forms until the business pages ship. Engine, rates and hand-worked amounts are unchanged.
 
 ### 2026-12-26 22:10 CST - #264 - Codex gpt-6.3-astra high - builder
 - Did: Joined main 3f435709 into D1. Clarified the code 77 exclusion in the live question and topic list, directed foreign interest to its topic and preserved the exact earlier draft review. Only an earlier Yes about missing benefits reopens.
@@ -2840,6 +2887,31 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Ran npm test alone (7,018), then the build and Chrome from file. Family 08 matched the reviewer's $5,039.70 after removing care and entering zero. Checked a remaining claim on another return, saved drafts, rows, claim switches and the parsed entries and full estimate after removing each supported topic.
 - Left: Independent recheck. The other affected answers, including cases on main, are listed in ui/app/REPORT.md. No change to engine, rates or expected numbers beyond the main join.
 
+### 2026-12-26 22:25 CST - #285 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed the app diff from 3c77dca8 and checked the 2025 slip and Schedule 8.
+- Tested: All 6,984 npm tests, app build and Chrome suite passed. Checked slips, fixture stops, five mixes, six edit routes and actual main drafts.
+- Left or unclear: No merge blocker. Production business entry and the separate disability amount remain outside this batch.
+
+### 2026-12-26 22:45 CST - #285 - Claude Opus 5.6 - reviewer
+- Did: Joined #285 and the box 21 entry with main 97d8d436 and checked the join.
+- Tested: All 7,005 tests, type checks, app build and Chrome suite pass. Random check with seed 777675: no different amounts. One return is refused by both sides for different reasons. It has a partnership profit of $3,500.01 and no pensionable pay, which is inside the approved five-cent exception.
+- Left or unclear: The random check does not yet count that exception when its own calculation also refuses the return. Round 46 should add this.
+
+### 2026-12-26 22:32 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed D2 against main 97d8d436 and the 2025 CRA forms. Checked reconciliation, adjusted cost, the loss gates, both land categories, line 25300, dependency updates, and both released draft builds.
+- Tested: All 6,993 tests passed when npm test ran alone after concurrent timeouts. Build and repository Chrome suite passed. Typed all four app-sales fixtures and eleven additional mixes. Compared 2,720 tax and benefit rows on the supported routes and saw the expected partial superficial-loss stop. Verified a one-cent excess claim, zero with No, sale editing and removal after reload, deselection, 30 sales at 390 px and 200% text, both released drafts, the offline policy and unchanged engine, rates and existing return fixtures.
+- Left or unclear: Fix the loss trigger and the scope of the earlier-loss confirmation. The amount hints above would make the entry page easier to use.
+
+### 2026-12-26 22:47:15 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked Family 08, removed entries, the wage-loss stop and the D1 join.
+- Tested: npm test (7,018 passed), app build, full Chrome suite, independent removal and reload routes, D1 mixed return, both saved versions and two deliberate test failures.
+- Left or unclear: Keep confirmations for unchanged facts, including a documented zero share of child care.
+
+### 2026-12-26 22:55 CST - #264 - Claude Opus 5.6 - reviewer
+- Did: Joined batch C3 at 0afc6f9c with main a59fdd8f. The last review finds no wrong amount. It asks for fewer repeated confirmations after removing an entry. I judged that not to block the merge, because the batch also fixes stale answers that main has today. The repeats are fixed in the next batch.
+- Tested: All tests, type checks, app build and the Chrome suite on the joined commit.
+- Left or unclear: Some answers are asked again although nothing about them changed.
+
 ### 2026-12-26 20:59 CST - #264 - Codex - hand-worked disability returns
 - Did: Added a worker with an approved disability amount, T929 job coaching, separate medical expenses and the medical supplement. Added a full CPP-disability-and-work stop, with paper workings, and a companion that tests the workers benefit and RC210. Committed the form-derived figures at 9e48a466 before comparison.
 - Tested: Independently verified T929, medical, Schedule 6, CPP and each settlement with exact arithmetic. The first comparison matched the amounts and the stop. The companion listed two unused medical totals as zero, so T1 33200 (page 6, row 112) and SK428 58769 (page 2, row 50) were left blank. All 6,806 npm tests passed on rerun.
@@ -2859,3 +2931,10 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined C3 and D1 at 0afc6f9c with D5. Active T4A box 131 entries supply line 12500. The RDSP page shows those amounts and asks separately about repayments for line 23200, including earlier income. Missing slips and special situations still stop. The CPP disability case uses the real T4A(P) page and keeps the engine stop pending #285.
 - Tested: npm test alone (7,055), app build, then Chrome from file with a temporary profile. Chrome compared 192 settlements. Three focused mutations in the removal checks failed as intended. All six RDSP returns passed the parsed input comparison and the browser check, including the repayment above current income. Checked settled and half-typed edits, reload, removal, withholding changes, prior drafts and the disability returns. No engine, rate or expected number changes.
 - Left: Independent review. T4A(P) box 21 is with the #285 builder. T1032 is proposed separately. No manual screen reader audit.
+
+### 2026-12-26 22:54 CST - #264 - Codex - Unfinished D5 checkpoint at shutdown
+- Done: Joined the coordinator’s C3 branch at a0e820ba with main a59fdd8f (#285). Chrome types the whole CPP disability 01 claim. The two-tab check waits for storage delivery and verifies the alert before and after releasing the Web Lock. Rechecked the removal rules for confirmed zero care shares, paid-only support, sole interest, ordinary medical expenses and children with no claim.
+- Not done: D5 is not ready for review. The previous 02 fixture still expects a stop despite zero pensionable earnings. The README and report still need updating. C4 has not started.
+- Stopped at ui/app/dependencies.ts, invalidateAnswers, and ui/app/tests/browser.mjs, run and device.
+- Tested: Focused Chrome passed CPP disability 01 and 03, missing box 21 with pensionable pay and the device checks. Both CPP unit cases passed. Six focused removal tests passed, and the seventh passed on rerun after excluding the inactive support direction. The full npm test, full browser suite, final build and mutations were not run on this checkpoint. The intermittent empty alert was reproduced while waiting on the lock, but the old run did not record enough to prove that was its cause.
+- Next: Join rp6186030/codex-264-disability-returns at 5f0e35d1bdcc22b080f07cf905bf4a4e6faae7a6. Replace the old expected-stop file references in slips.test.ts and browser.mjs with the renamed estimate and separate stop. Check the documentation and run npm test, build and Chrome through the shared queue before D5 review. C4 follows.

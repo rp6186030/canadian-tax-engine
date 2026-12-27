@@ -29,7 +29,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
          "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP",
          "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension", "farm land sale", "T5013",
-         "farm building sale", "farm structure sale")
+         "farm building sale", "farm structure sale", "CPP disability")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -561,6 +561,145 @@ def cpp(retirement=0, survivor=0, disability=0, post_retirement=0, withheld=0):
     total = retirement + survivor + disability + post_retirement
     return amounts(box14=retirement, box15=survivor, box16=disability, box18=0,
                    box19=post_retirement, box20=total, box22=withheld)
+
+
+def cpp_disability(excluded, amount):
+    entry = cpp(disability=amount)
+    if excluded is not None:
+        entry["box21"] = excluded
+    return entry
+
+
+def sample_cpp_disability(rng, inputs, parts, index):
+    if rng.randrange(4) or inputs.get("t4aP") or inputs.get("cppElection"):
+        return
+    year = inputs["birthYear"]
+    slips = inputs.get("t4Slips") or ()
+    pay = boxes(slips, "box14", "box26")
+    business_entries = (inputs.get("selfEmployment") or inputs.get("farming")
+                        or any(money(slip, "box104", "box116") for slip in inputs.get("t5013Slips") or ()))
+    if not pay and not business_entries and index % 8 == 0 and 1955 <= year <= 2006:
+        profit = rng.choice((-169967, 0, 219789, 350000, 350005, 350006, 758711))
+        inputs["selfEmployment"] = business(900000, supplies=900000 - profit)
+        business_entries = True
+        parts.append("self-employment")
+        if index % 16 == 0 and not slips:
+            inputs["t4Slips"] = [t4(0) | amounts(box16=121, box16A=27)]
+
+    working = pay or business_entries or boxes(slips, "box16", "box16A")
+    if not working:
+        return
+    if not (1960 <= year <= 2006 or not pay and year < 1955):
+        return
+    excluded = rng.randrange(1, 13)
+    disability = excluded * rng.randrange(45001, 135001)
+    retirement = rng.randrange(120001, 750001) if year == 1960 or year <= 1965 and index % 7 == 0 else 0
+    inputs["t4aP"] = cpp(retirement=retirement, disability=disability)
+    if index % 5:
+        inputs["t4aP"]["box21"] = excluded
+    inputs.setdefault("questions", {})["cppDisabilityPension"] = index % 3 != 0
+    parts.append("CPP disability")
+
+
+def cpp_disability_boundaries():
+    base = {"birthYear": 1982, "birthMonth": 6}
+    pay = [t4(4060007) | amounts(box16=240002, box16A=13601)]
+    enterprise = business(5400007, supplies=128003)
+    agricultural = farm({"9370": 4200005}, {"9764": 140003})
+    partnership = [t5013_slip("0", **amounts(box104=1712345))]
+    parts = ["CPP disability"]
+    earnings = (
+        ("pay", {"t4Slips": pay}, []),
+        ("business only", {"selfEmployment": enterprise}, ["self-employment"]),
+        ("pay and business", {"t4Slips": pay, "selfEmployment": enterprise}, ["self-employment"]),
+        ("farm only", {"farming": agricultural}, ["farming"]),
+        ("partnership only", {"t5013Slips": partnership, "t5013Conditions": True}, ["T5013"]),
+        ("pay, farm and partnership", {"t4Slips": pay, "farming": agricultural,
+                                       "t5013Slips": partnership, "t5013Conditions": True}, ["farming", "T5013"]),
+    )
+    for excluded in range(1, 13):
+        for label, work, other_parts in earnings:
+            data = base | work | {"t4aP": cpp_disability(excluded, excluded * 97921),
+                                  "questions": {"cppDisabilityPension": excluded % 2 == 0}}
+            yield f"CPP disability: {excluded} excluded months, {label}", data, parts + other_parts
+
+    for months in (None, 4, 12):
+        for label, slip in (("blank box 26", pay[0] | {"box26": None}),
+                            ("zero box 26, actual CPP and CPP2", pay[0] | amounts(box26=0)),
+                            ("zero box 26, no deductions", t4(4060007, taxable_cpp=False))):
+            yield f"CPP disability: {months} excluded months, {label}", base | {
+                "t4aP": cpp_disability(months, 400001), "t4Slips": [slip]}, parts
+    for profit in (0, *range(349999, 350009), 350099, 350100, 880000):
+        for slips in ([], [t4(1700000, taxable_cpp=False)], [t4(0) | amounts(box16=1, box16A=1)]):
+            profile = "no T4" if not slips else "zero pensionable wages" if money(slips[0], "box14") else "CPP only"
+            yield f"CPP disability without box 21: business {dollars(profit)}, {profile}", base | {
+                "t4aP": cpp_disability(None, 500005), "selfEmployment": business(profit),
+                "t4Slips": slips}, parts + ["self-employment"]
+    for excluded in (None, 1, 6, 12):
+        for profit in (0, -550001, 350000, 350001):
+            claim = base | {"t4aP": cpp_disability(excluded, 880000),
+                            "selfEmployment": business(1000000, supplies=1000000 - profit)}
+            yield f"CPP disability: {excluded} excluded, business net {dollars(profit)}", claim, parts + ["self-employment"]
+    for year, month in ((1953, 6), (1960, 6), (1960, 12), (1963, 6)):
+        for excluded in (None, 4):
+            pension = cpp(retirement=170023, disability=480019)
+            if excluded is not None:
+                pension["box21"] = excluded
+            for profit in (-146731, 0, 349999, 350000, 350005, 350006, 743729):
+                for profile, slips in (("no T4", []), ("deductions only", [t4(0) | amounts(box16=123, box16A=29)])):
+                    yield f"CPP both benefits: born {year}-{month:02}, box 21 {excluded}, {profile}, net {dollars(profit)}", {
+                        "birthYear": year, "birthMonth": month, "t4aP": pension, "t4Slips": slips,
+                        "selfEmployment": business(1100000, supplies=1100000 - profit),
+                    }, parts + ["self-employment"]
+    for excluded in (None, 4):
+        pension = cpp(retirement=170023, disability=480019)
+        if excluded is not None:
+            pension["box21"] = excluded
+        yield f"CPP both benefits with pay, box 21 {excluded}", base | {
+            "birthYear": 1963, "t4aP": pension, "t4Slips": pay,
+        }, parts
+    yield "CPP disability with no work and no box 21", base | {"t4aP": cpp(disability=200000)}, parts
+    job = base | {"t4Slips": pay, "t4aP": cpp_disability(6, 620007)}
+    for label, changes in (
+        ("turned 18", {"birthYear": 2007}),
+        ("under 18", {"birthYear": 2008}),
+        ("turned 65, count ends in birthday month", {"birthYear": 1960}),
+        ("turned 65, disability ended earlier", {"birthYear": 1960, "t4aP": cpp_disability(4, 420003)}),
+        ("turned 65, no count", {"birthYear": 1960, "t4aP": cpp_disability(None, 420003)}),
+        ("turned 65, count exceeds age", {"birthYear": 1960, "birthMonth": 5}),
+        ("turned 65 in December", {"birthYear": 1960, "birthMonth": 12, "t4aP": cpp_disability(12, 1220007)}),
+        ("turned 70", {"birthYear": 1955}),
+        ("retirement conversion", {"birthYear": 1960, "t4aP": cpp(retirement=150000, disability=400000) | {"box21": 4}}),
+        ("retirement with election", {"birthYear": 1960, "t4aP": cpp(retirement=150000, disability=400000) | {"box21": 4},
+                                      "cppElection": cpp_election("electedIn2025", 9, False)}),
+        ("QPP", {"questions": {"cppBenefits": True}}),
+        ("prior years", {"questions": {"cppBenefits": True}}),
+        ("missing slip", {"t4aP": None, "questions": {"cppDisabilityPension": True}}),
+        ("zero disability benefit", {"t4aP": cpp() | {"box21": 6}}),
+        ("zero excluded months", {"t4aP": cpp_disability(0, 400000)}),
+        ("thirteen excluded months", {"t4aP": cpp_disability(13, 400000)}),
+        ("fractional excluded months", {"t4aP": cpp_disability(2.5, 400000)}),
+    ):
+        yield f"CPP disability stop and age controls: {label}", job | changes, parts
+
+    for excluded in (1, 6, 12):
+        # Test the benefit as income once, with work and study expenses and
+        # the same earnings that flow to Schedule 6 and the medical worksheet.
+        data = base | {"t4Slips": [t4(1450000)], "t4aP": cpp_disability(excluded, 430007),
+                       "dependentChildren": [dependent_child(claim="childAmount")],
+                       "childCare": care_claim(630000), "medicalExpenses": medical_claim(340001),
+                       "disabilitySupports": disability_support_claim(180000, weeks=12),
+                       "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True}}
+        data["benefits"] = benefit_request(data, [benefit_child(2021, 6)])
+        yield f"CPP disability with T778, T929, 45200, Schedule 6 and July benefits: {excluded} months", data, (
+            parts + ["children", "child care", "disability supports", "family CWB", "benefits"])
+        # CPP disability is T778 earned income but not working income for
+        # Schedule 6 or earnings for the medical supplement and T929 line 4.
+        study = deepcopy(data)
+        study["t4Slips"] = [t4(300005)]
+        study["canadaWorkersBenefit"] = worker() | {"hasEligibleDependant": True}
+        yield f"CPP disability and low earnings: {excluded} months", study, (
+            parts + ["children", "child care", "disability supports", "family CWB", "benefits"])
 
 
 def cpp_election(status="none", month=None, all_year=True):
