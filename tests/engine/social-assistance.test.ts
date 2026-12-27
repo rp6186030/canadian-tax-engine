@@ -247,3 +247,74 @@ test('GIS stays with the recipient and the real D1 line 25000 threshold includes
   expect(['14500','14600','14700','25000'].map(amount)).toEqual([80000,50000,130000,130000]);
   blocked({ ...changes, otherInterest: interest('84154.01') }, 'SUPPLEMENT_DEDUCTION');
 });
+
+test('a note always shows both partner figures and what each must hold', () => {
+  // $20,000 here is higher, so the partner reports nothing and their slip has $500.
+  const note = (comparisonIncome: string, netIncome: string) => estimate({ otherInterest: interest('20000.00'),
+    partner: { ...partner, netIncome }, socialAssistance: { ...details, partnerComparison: comparisonIncome } })
+    .checklist.find(item => item.code === 'T5007_PARTNER_FIGURES')?.message;
+  // Their ordinary line 23600 with the slip still in it, in both boxes. The amounts agree, so only the words can help.
+  expect(note('10500.00', '10500.00')).toContain('must leave out all social assistance, including the $500.00 in box 11');
+  expect(note('10500.00', '10500.00')).toContain('must not include any social assistance');
+  expect(note('10000.00', '10000.00')).not.toContain('We expected');
+  expect(note('10000.00', '9999.99')).toContain('We expected $10,000.00. The final figure can be lower');
+  expect(note('10000.00', '10000.01')).toContain('We expected $10,000.00. The final figure can only be higher');
+  // $80,000 tips + $10,000 EI. T929 rows 10–12 for 40 weeks: comparison $90,000 - $90,000 = 0.
+  // Real row 5 is $90,000 - 30% of ($90,000 - $82,125) = $87,637.50, so 23600 is $2,362.50. This is a correct return.
+  expect(preview({ otherInterest: null, t5007Slips: [], socialAssistance: { ...details, own: [] },
+    otherEmploymentIncome: { tips: '80000.00', occasionalEarnings: z, meetsConditions: true },
+    t4eSlips: [{ box14: '10000.00', box15: '10000.00', box7: '30%', hasStoppingBoxes: false }],
+    disabilitySupports: { paid: '95000.00', reimbursed: z, schoolWeeks: 40, meetsConditions: true, otherEarnedIncome: false },
+  })).toMatchObject({ comparison: 0, own14500: 0, own23600: 236250 });
+});
+
+const none = Object.fromEntries(['advertising', 'meals', 'badDebts', 'insurance', 'interestAndBankCharges', 'taxesLicencesMemberships', 'office', 'supplies', 'professionalFees', 'management', 'rent', 'repairs', 'salaries', 'propertyTaxes', 'travel', 'utilities', 'fuel', 'delivery', 'other'].map(key => [key, z]));
+test('supports above net income and a loss before assistance both compare at zero', () => {
+  // $1,000 tips - $600 support = $400. T929 row 12 is $1,000. The comparison is zero, a tie with zero.
+  const zero = { ...details, partnerComparison: z };
+  expect(preview({ otherInterest: null, otherEmploymentIncome: { tips: '1000.00', occasionalEarnings: z, meetsConditions: true },
+    supportPayments: { paid: { total: '600.00', childSupport: z }, received: null, meetsConditions: true },
+    disabilitySupports: { paid: '1000.00', reimbursed: z, schoolWeeks: 0, meetsConditions: true, otherEarnedIncome: false },
+    socialAssistance: zero })).toMatchObject({ comparison: 0, own14500: 30000 });
+  // A $200 business loss before $300 of assistance.
+  expect(preview({ otherInterest: null, selfEmployment: { kind: 'business', sales: z, otherIncome: z,
+    expenses: { ...none, supplies: '200.00' }, goodsSold: null, homeOffice: null, meetsConditions: true },
+    socialAssistance: zero })).toMatchObject({ comparison: 0, own14500: 30000, own23600: 10000 });
+});
+
+test('the preview ignores partner entries it does not need', () => {
+  expect(preview({ partner: { claimPartnerAmount: true, meetsConditions: false } })).toMatchObject({ status: 'allocation' });
+});
+
+test('exempt care needs the slip answer and can be the only payment while together', () => {
+  const all = { ...details, own: [{ together: z, exempt: '300.00' }], partner: [], partnerComparison: null };
+  invalid({ t5007Slips: [{ box11: '300.00', box11NeedsReview: false }], socialAssistance: all }, 't5007Slips[0].box11NeedsReview');
+  expect(estimate({ socialAssistance: all }).result.lines.some(row => row.ref.form === 'T1' && !row.ref.part && row.ref.line === '14500')).toBe(false);
+});
+
+test('yes on a slip with no box 11 still needs review even if another slip has details', () => {
+  const blank = { box10: '50.00', box11NeedsReview: true };
+  blocked({ t5007Slips: [blank, slip('300.00')] }, 'T5007_BOX11_REVIEW');
+});
+
+test('only the completed return compares transfer entries with final partner net income', () => {
+  const common = { ageAmount: z, pensionIncomeAmount: z, disabilityAmount: z, basicPersonalAmount: z, tuitionUsed: z };
+  const partnerTransfers = { taxableIncome: '200.00',
+    federal: { ...common, tuitionTransferred: z, line96: z },
+    saskatchewan: { ...common, dependentChildren: z, seniorSupplementary: z, line31: z } };
+  expect(preview({ partnerTransfers })).toMatchObject({ status: 'allocation', own14500: 30000 });
+  invalid({ partnerTransfers, partner: { ...partner, netIncome: '199.99' } }, 'partnerTransfers.taxableIncome');
+});
+
+test('the note shows both entries and the assigned payment even when the figures reconcile', () => {
+  const a = estimate({});
+  expect(a.checklist).toContainEqual({
+    code: 'T5007_PARTNER_FIGURES', field: 'socialAssistance.partnerComparison', cra: null,
+    message: 'You entered $10,000.00 as your partner’s income for the comparison and $10,500.00 as their final line 23600. '
+      + 'The comparison income must leave out all social assistance, including the $500.00 in box 11 of their own T5007 slips. '
+      + 'The final line 23600 must include only the $500.00 of social assistance they report. '
+      + 'A wrong figure can change who reports the payments and the credits on this return.',
+  });
+  const exempt = { ...details, own: [{ together: z, exempt: '300.00' }], partner: [], partnerComparison: null };
+  expect(estimate({ socialAssistance: exempt }).checklist.map(item => item.code)).not.toContain('T5007_PARTNER_FIGURES');
+});

@@ -15,7 +15,7 @@ import { medicalSupplementReasons } from './federal/medical';
 import { calculateEi, type EiResult } from './federal/ei';
 import { employmentTotal, hasBusinessNet, hasEmployment, hasEmploymentCpp, type PensionableNet } from './federal/employment';
 import { foreignTotals } from './federal/foreign-income';
-import { allocateAssistance, assistanceLine, checkStudentAllocation } from './federal/social-assistance';
+import { allocateAssistance, assistanceLine, assistanceWarnings, checkStudentAllocation } from './federal/social-assistance';
 export { previewSocialAssistance } from './federal/social-assistance';
 import { calculateIncome } from './federal/income';
 import { minimumTaxNotes } from './federal/minimum-tax-return';
@@ -206,7 +206,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
       hasEquipmentRecapture: !!(input.farmCca || input.businessCca) && draft.lines.some(({ ref, value }) =>
         (ref.form === 'T2125' || ref.form === 'T2042' || ref.form === 'T1175') && ref.part?.startsWith('Area A, Class ')
         && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
-      warnings: [...check.warnings, ...farmLandNotes(input, draft, rateFiles), ...minimumTaxNotes(draft, rateFiles.federal, input), ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines, input.rentalIncome?.cca)],
+      warnings: [...check.warnings, ...assistanceWarnings(input, allocation), ...farmLandNotes(input, draft, rateFiles), ...minimumTaxNotes(draft, rateFiles.federal, input), ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines, input.rentalIncome?.cca)],
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add((draft.lines.some(l => l.ref.form === 'T691' && l.ref.part === 'Part 4')
         ? draft.get('T691', '11', 'Part 4') : draft.find('T1', '40500'))?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.

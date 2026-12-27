@@ -81,6 +81,27 @@ export function allocateAssistance(input: SupportedTaxInput, files: RateFiles) {
 
 type Allocation = NonNullable<ReturnType<typeof allocateAssistance>>;
 
+// No test of the two figures can prove a mix-up. A student's T929 deduction or benefit
+// repayments can move the final figure either way, so always show what each one must hold.
+export function assistanceWarnings(input: SupportedTaxInput, allocation: Allocation | undefined) {
+  const other = allocation?.net ? allocation.details.partnerComparison : null;
+  if (!allocation || other === null || !input.partner) return [];
+  const slips = allocation.details.partner.reduce((sum, row) => sum + BigInt(row.box11), 0n);
+  const expected = BigInt(other) + BigInt(allocation.partner14500);
+  const final = BigInt(input.partner.netIncome);
+  const safe = (amount: bigint) => amount <= BigInt(Number.MAX_SAFE_INTEGER) ? show(cents(Number(amount))) : 'a larger amount';
+  const parts = [
+    `You entered ${show(other)} as your partner’s income for the comparison and ${show(input.partner.netIncome)} as their final line 23600.`,
+    `The comparison income must leave out all social assistance${slips ? `, including the ${safe(slips)} in box 11 of their own T5007 slips` : ''}.`,
+    allocation.partner14500 ? `The final line 23600 must include only the ${show(allocation.partner14500)} of social assistance they report.`
+      : 'The final line 23600 must not include any social assistance.',
+    ...final < expected ? [`We expected ${safe(expected)}. The final figure can be lower because of child care expenses (21400), social benefits repayment (23500), a student’s disability supports deduction (21500), or deductions and losses above their income. If none of these apply, one figure is wrong.`] : [],
+    ...final > expected ? [`We expected ${safe(expected)}. The final figure can only be higher if they claim a student’s disability supports deduction (21500). Otherwise one figure is wrong.`] : [],
+    'A wrong figure can change who reports the payments and the credits on this return.',
+  ];
+  return [{ code: 'T5007_PARTNER_FIGURES', field: 'socialAssistance.partnerComparison', message: parts.join(' ') }];
+}
+
 // Compare with holding the ordinary student deduction fixed. Stop only if a
 // payment would actually change hands, including a tie on a one-slip return.
 export function checkStudentAllocation(input: SupportedTaxInput, allocation: Allocation, draft: Draft) {
