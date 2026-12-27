@@ -1,0 +1,22 @@
+{
+  "description": "Same 2025 Saskatchewan return as age 64 except for the birth year. At age 65 the CRA directions conflict for positive non-death T4RIF box 22.",
+  "input": {
+    "maritalStatus": "single",
+    "statusChangedIn2025": false,
+    "t4Slips": [],
+    "rrsp": null,
+    "birthYear": 1960,
+    "birthMonth": 8,
+    "pensionFromSpouseDeath": false,
+    "t4rifSlips": [
+      {
+        "box16": null,
+        "box22": "523.42",
+        "box28": null,
+        "spousal": false
+      }
+    ]
+  },
+  "expect": "T4RIF_BOX22_CONFLICT",
+  "lines": []
+}

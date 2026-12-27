@@ -83,7 +83,7 @@ async function run(file, width, stop = false) {
   const page = await open(width);
   const keyboard = file === 'pensions/02-employer-pension-oas-cpp-at-70' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
-  const { input, lines, benefitLines = [], compare } = read(file);
+  const { input, lines, benefitLines = [], compare, expect } = read(file);
   const claims = ['donations','medicalExpenses','tuition','studentLoanInterest','benefits'].filter(k => input[k] != null);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
@@ -98,6 +98,13 @@ async function run(file, width, stop = false) {
     for (const key of ['statusChangedIn2025', 'children', 'hasDependants']) await radio(key);
     await fit();
     await next();
+    if (file.startsWith('pension-stops/03')) {
+      assert.equal(input.pensionSplit.role,'transferring');
+      assert.equal(await page.locator(':focus').getAttribute('name'),'maritalStatus');
+      assert.match(await page.locator('.error').innerText(),/Partner entries.*family pages/);
+      assert.equal(await page.locator('output,[data-line]').count(),0);
+      return console.log(file,'stopped at the partner question before splitting');
+    }
     for (const id of [...topics,...pensionTopics(input)]) await activate(field('year-' + id));
     await fit();
     await next();
@@ -105,6 +112,8 @@ async function run(file, width, stop = false) {
     if (input.rrsp) await activate(field('year-rrsp'));
     await fit();
     await next();
+    if (file.startsWith('pension-stops/01'))
+      assert.match(await page.locator('main').innerText(),/Leave out a T4RSP or T4RIF with amounts only in box 35 or 37/);
     assert.ok(await field('listReviewed').isDisabled());
     await activate(page.locator('summary'));
     await page.locator('[name=listReviewed]:enabled').waitFor();
@@ -191,6 +200,11 @@ async function run(file, width, stop = false) {
       await next();
     }
     await enterPensions(page,input,controls(page,keyboard));
+    if (expect === 'T4RIF_BOX22_CONFLICT') {
+      assert.match(await page.locator('.error').innerText(),/65 or older with T4RIF box 22.*11500.*13000/);
+      assert.equal(await page.locator('output,[data-line]').count(),0);
+      return console.log(file,'stopped at the conflicting T4RIF box 22 instructions');
+    }
     if (input.rrsp) {
       const chosen = input.rrsp.amountToDeduct != null;
       await activate(page.locator('[name=deduction][value=' + (chosen ? 'amount':'maximum') + ']'));

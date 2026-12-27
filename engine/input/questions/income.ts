@@ -110,7 +110,7 @@ export const INCOME_QUESTIONS = {
       '- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).',
       '- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.',
       '- You want to deduct past-service pension contributions on your 2025 return.',
-      '- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.',
+      '- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37.',
     ].join('\n'),
     message: 'U.S. IRAs and 401(k) plans, retirement compensation arrangements, transfers, death payments, past-service contributions and other unentered pension details need a separate review.',
   },
@@ -317,7 +317,7 @@ export const INCOME_QUESTIONS = {
   rrspWithdrawals: {
     code: 'RRSP_INCOME', cra: 'T1 line 12900',
     lines: [],
-    ask: 'Did you have any RRSP income or T4RSP slip you have not entered here? Leave out HBP and LLP repayment shortfalls entered separately. Answer yes if you are unsure.',
+    ask: 'Did you have any RRSP income or T4RSP slip you have not entered here? Leave out a T4RSP with amounts only in box 35 or 37. Leave out HBP and LLP repayment shortfalls entered separately. Answer yes if you are unsure.',
     message: 'BrightTax cannot include RRSP income or slips missing from your entries.',
   },
   scholarships: {

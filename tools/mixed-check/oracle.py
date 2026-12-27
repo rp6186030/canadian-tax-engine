@@ -64,6 +64,7 @@ class Ledger(dict):
         self.step4_payments_excess = False
         self.amt_visible = False
         self.other_capital_dispositions = False
+        self.cpp_election_omitted = False
 
     def rows(self, form, entries, part=""):
         self.update(((form, part, str(row)), value) for row, value in entries.items())
@@ -102,7 +103,7 @@ def payroll(t4, months, out, business=0):
     cpp_form = "S8"
     maximum, second, exemption, base_rate, first_rate, second_rate, split = LIMITS["cpp"]
     # The twelve nearest-cent fractions reproduce Schedule 8's printed table.
-    limit, band, cap, exempt = cpp_limits(months, out)
+    limit, band, cap, exempt = cpp_limits(months, out) if months is not None else (0, 0, 0, 0)
     earnings = sum(min(maximum + second, cents(slip.get("box26") if slip.get("box26") is not None
                                                else slip["box14"])) for slip in t4)
     capped = min(earnings, cap)
@@ -2513,7 +2514,8 @@ def public_pension_lines(data, t1):
         14600: positive(money(oas, "box21")),
         23200: money(oas, "box20"),
     })
-    t1[43700] += money(oas, "box22") + money(cpp, "box22")
+    # Quebec withholding belongs in the total for a Saskatchewan resident.
+    t1[43700] += money(oas, "box22", "box23") + money(cpp, "box22")
 
 
 def social_benefits_repayment(t1, t4e, out, *, rdsp_repaid, oas_recovered):
@@ -3932,6 +3934,18 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                        or election.get("receivedRetirementPensionAllYear") is False
                        or questions.get("cppPensionStarted"))
     employment_pension_start = birth_year >= 1955 and pensionable_pay and pension_started
+    if not election and (t4_pay or pensionable_pay) and 1955 <= birth_year <= 1960 and money(data.get("t4aP"), "box14"):
+        has_business_entries = (data.get("selfEmployment") is not None or data.get("farming") is not None
+                                or printed_box(t5013, "box104", "box116"))
+        if not has_business_entries and all(slip.get("box26") is not None
+                and not money(slip, "box26", "box16", "box16A") for slip in t4):
+            # Schedule 8 amounts are zero for every possible election month.
+            out.cpp_election_omitted = True
+            months = None
+        elif not (questions.get("cppPensionStarted") and (pensionable_pay or has_business_entries)
+                  or any(questions.get(key) for key in ("cppBenefits", "cpt30ElectionOrRevocation", "cppDisabilityPension"))
+                  or money(data.get("t4aP"), "box16")):
+            raise Refusal("missing employment CPP election")
     try:
         (moved_rrsp, moved_rrif), (copied_rrsp, copied_rrif) = t2205(data, out)
     except Refusal as rrif_error:
@@ -4613,12 +4627,14 @@ def check_fixtures(fixture_root=None, **features):
     for path in fixture_paths:
         fixture = json.loads(path.read_text())
         label = str(path.relative_to(fixture_root))
+        expected_refusal = {"MINIMUM_TAX_NEGATIVE_BASIC": "minimum tax negative basic",
+                            "T4RIF_BOX22_CONFLICT": "RRIF box 22 at 65"}.get(fixture.get("expect"))
         try:
             rows, refusal = calculate(fixture["input"], **features)
         except Refusal as error:
-            differences.append((label, "refusal", fixture.get("expect"), str(error)))
+            if str(error) != expected_refusal:
+                differences.append((label, "refusal", fixture.get("expect"), str(error)))
             continue
-        expected_refusal = {"MINIMUM_TAX_NEGATIVE_BASIC": "minimum tax negative basic"}.get(fixture.get("expect"))
         if refusal != expected_refusal:
             differences.append((label, "refusal", expected_refusal, refusal))
         for line in fixture["lines"]:
