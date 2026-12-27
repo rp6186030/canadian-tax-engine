@@ -8,7 +8,7 @@ import { test, expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { checkSlips, finish, toEntries } from '../entries';
-import { changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
+import { answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
 import { invalidateAnswers, dependencies } from '../dependencies';
 import { fieldAt } from '../fields';
 import { listSignature, scopeValues } from '../scope';
@@ -95,6 +95,7 @@ function typed(file: string) {
           if (!input.partnerTransfers) {
             choose(s,'partnerTransfers',true);
             d.values['partnerTransfers.claim'] = 'false';
+            if (who!=='neither') d.values['partnerTransfers.taxableIncome']=d.values['partner.netIncome']!;
           }
         }
       }
@@ -157,6 +158,10 @@ function typed(file: string) {
   for (const group of checks(s).flat()) answerNone(d,group.ids);
   s.checked = JSON.stringify(checks(s));
   for (const page of pages(d)) finish(withBlanks(s),page);
+  for (const id of checks(s).flat().flatMap(g=>g.ids))
+    answerComparison(s,'questions.'+id,'false');
+  s.checked=JSON.stringify(checks(s));
+  finish(withBlanks(s),'scope');
   return s;
 }
 
@@ -649,6 +654,9 @@ test('only marked children qualify for the sole claimant and must match both par
   expect(issues(s,'partnerTransfers')).toEqual([]);
   const me=typed('app-family/01-common-law-two-children');
   me.draft.values['dependentChildren.1.included']='false';
+  answerComparison(me,'questions.childAmountExceptions','false');
+  finish(withBlanks(me),'scope');
+  me.checked=JSON.stringify(checks(me));
   const result=employeeResult(me);
   if (result?.status!=='estimate') throw Error('Expected a one-child SK428 amount');
   expect(result.lines.find(l=>l.ref.line==='58209')?.value).toMatchObject({count:1});
@@ -672,13 +680,17 @@ test('CPP changes the order of taxable incomes only when the engine changes line
   for (const id of ['benefits','medicalExpenses']) choose(s,id,false);
   const d=s.draft, v=d.values;
   Object.assign(v,{birthYear:'1955',birthMonth:'11','t4Slips.0.box14':'60000','t4Slips.0.box16':'3361.75',
-    't4Slips.0.box24':'60000','t4Slips.0.box26':'60000','partner.netIncome':'59500'});
+    't4Slips.0.box24':'60000','t4Slips.0.box26':'60000','partner.netIncome':'59500','partnerTransfers.taxableIncome':'59500'});
   for (const group of checks(s).flat()) answerNone(d,group.ids);
   s.checked=JSON.stringify(checks(s));
   s.list=listSignature(s.chosen);
   for (const page of pages(d)) finish(withBlanks(s),page);
+  answerComparison(s,'questions.childAmountExceptions','false');
+  answerComparison(s,'questions.otherPersonSplitIncome','false');
+  s.checked=JSON.stringify(checks(s));
+  finish(withBlanks(s),'scope');
   expect(employeeResult(s)?.status).toBe('estimate');
-  expect(s.compared).toBe('5905204');
+  expect(d.subjects['questions.childAmountExceptions']).toContain('59,052.04');
   const edit=(path:string,value:string)=>{
     v[path]=value;
     invalidateAnswers(s,path);
@@ -694,8 +706,9 @@ test('CPP changes the order of taxable incomes only when the engine changes line
   expect(d.finished.scope).toBeUndefined();
   expect(v['questions.childAmountExceptions']).toBeUndefined();
   expect(v['dependentChildren.claimant']).toBe('me');
+  answerComparison(s,'questions.childAmountExceptions','false');
   expect(edit('questions.childAmountExceptions','false')?.status).toBe('estimate');
-  expect(s.compared).toBe('5952754');
+  expect(d.subjects['questions.childAmountExceptions']).toContain('59,527.54');
 });
 
 test('spelling changes do not reopen family answers, including RDSP and July statements',()=>{
@@ -814,4 +827,101 @@ test('only a received shortfall asks about personal support and a conflict leads
   expect(v['questions.supportPaid']).toBe('false');
   v['supportPayments.direction']='paid';
   expect(claimFields(d,'supportPayments').some(c=>c.path.startsWith('supportPayments.received.'))).toBe(false);
+});
+
+test('one check follows taxable incomes, the other follows non-zero claims, even before Review',()=>{
+  const order='questions.childAmountExceptions', split='questions.otherPersonSplitIncome';
+  for (const answer of ['true','false']) {
+    const s=typed('app-family/01-common-law-two-children'), d=s.draft, v=d.values;
+    const change=(path:string,value:string)=>{
+      v[path]=value;
+      invalidateAnswers(s,path);
+      finish(withBlanks(s),'partnerTransfers');
+      comparisons(s);
+    };
+    answerComparison(s,order,answer);
+    answerComparison(s,split,answer);
+    const saved=migrate(JSON.parse(JSON.stringify(s)))!;
+    expect(comparisons(saved)?.facts?.otherPersonSplitIncome.join()).toContain('45200');
+    expect(saved.draft.values[order]).toBe(answer);
+    expect(saved.draft.values[split]).toBe(answer);
+    change('partnerTransfers.taxableIncome','38,762.17');
+    expect(v[order]).toBe(answer);
+    change('partnerTransfers.taxableIncome','25000');
+    expect(v[order]).toBeUndefined();
+    expect(v[split]).toBe(answer);
+    answerComparison(s,order,answer);
+    const confirmMedical=(total:string)=>{
+      v['medicalExpenses.expenses']=total;
+      invalidateAnswers(s,'medicalExpenses.expenses');
+      v['medicalExpenses.forOthers']=v['medicalExpenses.attendantOrFacilityCare']='false';
+      for (const group of claimFields(d,'medicalExpenses')) for (const sentence of group.statements ?? [])
+        tick(d,group.path,sentence,true);
+      v['questions.medicalExpensesForOthers']='false';
+      finish(withBlanks(s),'medicalExpenses');
+      comparisons(s);
+    };
+    confirmMedical('7500');
+    expect(v[split]).toBe(answer);
+    confirmMedical('10');
+    expect(v[split]).toBeUndefined();
+    expect(v[order]).toBe(answer);
+    expect(employeeResult(s)).toBeUndefined();
+  }
+});
+
+test('missing partner taxable income or another unfinished check cannot supply a comparison answer',()=>{
+  const s=typed('app-family/01-common-law-two-children'), d=s.draft;
+  const key='questions.childAmountExceptions';
+  delete d.values[key];
+  delete d.values['partnerTransfers.taxableIncome'];
+  expect(issues(s,'partnerTransfers')[0]?.field).toBe('partnerTransfers.taxableIncome');
+  answerComparison(s,key,'true');
+  expect(d.values[key]).toBeUndefined();
+  d.values['partnerTransfers.taxableIncome']='30000';
+  delete d.values['questions.foreignPropertyReporting'];
+  answerComparison(s,key,'false');
+  expect(d.values[key]).toBeUndefined();
+  expect(employeeResult(s)).toBeUndefined();
+});
+
+test('removing a child keeps surviving marks, replacing the last claimant and switching partners reset the choice',()=>{
+  const s=typed(familyFile), d=s.draft, v=d.values;
+  const who='dependentChildren.claimant', check='questions.childAmountExceptions';
+  changeChild(s,'dependentChildren');
+  expect(v[who]).toBe('partner');
+  expect(v['dependentChildren.2.included']).toBeUndefined();
+  v['dependentChildren.1.included']='false';
+  v['dependentChildren.2.included']='true';
+  d.displayNames.child2='Third';
+  changeChild(s,'dependentChildren',1);
+  expect(v[who]).toBe('partner');
+  expect(v['dependentChildren.0.included']).toBe('true');
+  expect(v['dependentChildren.1.included']).toBe('true');
+  expect(d.displayNames.child1).toBe('Third');
+  expect(v[check]).toBe('false');
+  expect(v['partnerTransfers.confirm']).toBeTruthy();
+  changeChild(s,'dependentChildren',0);
+  expect(v[check]).toBeUndefined();
+  expect(v['partnerTransfers.confirm']).toBeUndefined();
+  expect(v[who]).toBe('partner');
+  changeChild(s,'dependentChildren');
+  v['dependentChildren.1.included']='false';
+  changeChild(s,'dependentChildren',0);
+  expect(v[who]).toBeUndefined();
+  v[who]='me';
+  invalidateAnswers(s,who);
+  expect(v['dependentChildren.0.included']).toBeUndefined();
+});
+
+test('declining a transfer keeps the ordering answer, reopening only a changed T1206 claim',()=>{
+  const s=typed(familyFile), d=s.draft, v=d.values;
+  v['partnerTransfers.claim']='false';
+  invalidateAnswers(s,'partnerTransfers.claim');
+  finish(withBlanks(s),'partnerTransfers');
+  for (const group of checks(s).flat()) for (const id of group.ids)
+    if (!['childAmountExceptions','otherPersonSplitIncome'].includes(id)) v['questions.'+id]='false';
+  expect(comparisons(s)?.facts?.childAmountExceptions).toHaveLength(3);
+  expect(v['questions.childAmountExceptions']).toBe('false');
+  expect(v['questions.otherPersonSplitIncome']).toBeUndefined();
 });

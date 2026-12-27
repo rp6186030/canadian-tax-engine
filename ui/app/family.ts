@@ -76,7 +76,7 @@ export function partnerFields(d: Draft): ClaimField[] {
 
 export function childFields(d: Draft): ClaimField[] {
   const fields: ClaimField[] = [];
-  if (coupled(d)) fields.push({path:claimant,prompt:'Who is claiming the Saskatchewan child amount on line 58210 for all these children?',choices:Object.keys(claimantOptions)});
+  if (coupled(d)) fields.push({path:claimant,prompt:'Who is claiming the Saskatchewan child amount on line 58210 for the children who qualify?',choices:Object.keys(claimantOptions)});
   if (coupled(d)) fields.push({path:earlierClaim,choices:['yes','no','unsure'],
     prompt:'Do you want to claim an eligible dependant on line 30400 or 58160 based on a time in 2025 when you had no partner, or were living apart and neither supported the other?'});
   let eligible = false;
@@ -103,8 +103,12 @@ export const transferKinds = {
 export function transferFields(d: Draft): ClaimField[] {
   const v = d.values;
   const fields: ClaimField[] = [{path:'partnerTransfers.claim',prompt:transfer.claim}];
-  if (v['partnerTransfers.claim'] !== 'true')
+  if (v['partnerTransfers.claim'] !== 'true') {
+    if (d.selected.includes('dependentChildren') && included(d))
+      fields.push({path:'partnerTransfers.taxableIncome', label:transfer.taxableIncome,
+        prompt:'Copy line 26000 even without a transfer. You need it to check who claims the Saskatchewan child amount first.'});
     return [...fields,{path:'partnerTransfers',derived:true,group:'blank'}];
+  }
   for (const [key,prompt] of Object.entries(transferKinds))
     fields.push({path:'partnerTransfers.use.'+key, prompt, option:true});
   fields.push({path:'partnerTransfers.taxableIncome',label:transfer.taxableIncome});

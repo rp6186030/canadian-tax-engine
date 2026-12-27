@@ -124,10 +124,12 @@ export function applicableChecks(d:Draft,chosen:readonly string[]) {
   return new Set(routing.filter(group=>triggered(group.when!,active)).flatMap(group=>group.ids));
 }
 
+export const calculatedChecks = ['childAmountExceptions','otherPersonSplitIncome'] as const;
 export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[][] {
   const active = triggers(draft,chosen);
   const v = draft.values;
   const pages: CheckGroup[][] = [];
+  const comparisons: CheckGroup[] = [];
   for (const group of routing) {
     // A previous direct answer still belongs on the page, even if an edit
     // removed its trigger. A list confirmation can never replace it.
@@ -135,11 +137,16 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
     if (!group.ids.some(id => v['questions.' + id] !== undefined) &&
         !triggered(group.when!,active)) continue;
     if (group.ids.every(id=>chosen.includes(inlineTopic('questions.'+id) ?? ''))) continue;
-    const entry = { title: group.title!, ids: group.ids as QuestionId[] };
+    const ids = group.ids.filter(id=>!calculatedChecks.some(key=>id===key));
+    for (const key of calculatedChecks) if (group.ids.includes(key))
+      comparisons.push({title:group.title!,ids:[key]});
+    if (!ids.length) continue;
+    const entry = { title: group.title!, ids: ids as QuestionId[] };
     const last = pages.at(-1);
     if (last && last.flatMap(g => g.ids).length + entry.ids.length <= 3) last.push(entry);
     else pages.push([entry]);
   }
+  if (comparisons.length) pages.push(comparisons);
   return pages;
 }
 

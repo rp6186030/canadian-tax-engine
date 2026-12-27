@@ -12,11 +12,11 @@ import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
 import { T4_AMOUNTS_HELP, T4_OPTIONS_HELP } from '../../engine/input/sections/t4';
 import { JOINT_ENTRY_HELP, JOINT_INVESTMENT_QUESTION } from '../../engine/input/sections/jointInvestments';
-import { checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
+import { comparisons, checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
 import { fieldAt } from './fields';
 import { supported } from './forms';
 import { help } from './topic-help';
-import { categories, listSignature, residence, statement, titles } from './scope';
+import { calculatedChecks, categories, listSignature, residence, statement, titles } from './scope';
 import { askPremiums, portionPrompt } from './labels';
 import { amended, latest, reportBox, confirmation, exemptions, label, rrsp, signature, spec, type SlipId } from './slips';
 import { boxLabel, yearPages } from './labels';
@@ -335,11 +335,19 @@ function fullQuestion(path: string, prompt: string, answer?: string) {
 
 export function last(s: Employee, part: number) {
   const pages = checks(s);
+  const compare=pages[part]!.some(group=>group.ids.some(id=>calculatedChecks.some(key=>key===id)));
+  const current=compare ? comparisons(s) : undefined;
+  if (compare && !current?.facts) {
+    const issue=current?.issue;
+    return [h1('Finish the earlier entries first'),p('BrightTax needs the figures from your return before you can answer these checks.'),
+      issue && p(issue.message), issue && btn('Check my entry','edit:'+issue.page+':'+issue.box),btn('Review my answers','review')];
+  }
   return [counter('Last checks', part, pages.length),
     ...pages[part]!.map(({ title, ids }, i) =>
       el('section', { class: 'scope-group' }, i ? h2(title) : h1(title),
-        !i && p('Answer each question or choose “None of these apply to me” for a whole group.', 'lead'),
+        !i && !compare && p('Answer each question or choose “None of these apply to me” for a whole group.', 'lead'),
         ...ids.flatMap(id => [
+          ...calculatedChecks.filter(key=>key===id).flatMap(key=>current?.facts?.[key].map(text=>p(text,'notice')) ?? []),
           id === 'foreignPropertyReporting' && p('For Form T1135, count the total cost at any one time, even for property you still own. Include foreign bank accounts and non-registered foreign shares held through a Canadian broker.'),
           id === 'cpt30ElectionOrRevocation' && p('Include an earlier election still in effect or a midyear stop or restart, even if box 28 is blank.'),
           fullQuestion('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]),

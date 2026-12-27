@@ -80,7 +80,7 @@ function controls(page, keyboard = false) {
   return { field, radio, go, next, type, fit, select, activate, boxes };
 }
 
-async function run(file, width, stop = false) {
+async function run(file, width, stop = false, correction = '') {
   const page = await open(width);
   const keyboard = file === 'app-family/02-married-partner-amount' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
@@ -90,6 +90,22 @@ async function run(file, width, stop = false) {
     assert.ok(boxes.length,path);
     for (const box of boxes) await activate(box);
   };
+  const medical = correction.startsWith('medical');
+  const reverse = correction.endsWith('reverse');
+  if (correction) {
+    if (medical) {
+      input.partner.claimPartnerAmount=false;
+      input.t4Slips[0].box14=reverse?'45000':'80000';
+    } else {
+      delete input.medicalExpenses;
+      delete input.benefits;
+      input.birthYear=1955;
+      input.birthMonth=11;
+      input.partner={netIncome:reverse?'58000':'59500',claimPartnerAmount:false};
+      Object.assign(input.t4Slips[0],{box14:'60000',box16:'3361.75',box24:'60000',box26:'60000'});
+      input.dependentChildren.splice(1,0,{netIncome:'0.00',claim:'none'});
+    }
+  }
   const family = !!input.partner && !!input.dependentChildren?.length;
   const claims = ['partner','dependentChildren','partnerTransfers','supportPayments','childCare','donations','medicalExpenses','tuition','studentLoanInterest','canadaWorkersBenefit','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
     k === 'dependentChildren' && input[k]?.length || k === 'partnerTransfers' && family);
@@ -248,9 +264,20 @@ async function run(file, width, stop = false) {
           if (who!=='neither') for (const [i,child] of data.entries())
             await radio('dependentChildren.'+i+'.included',who==='partner' || child.claim==='childAmount');
         }
+        if (correction && !medical) {
+          assert.match(await page.locator('main').innerText(),/line 58210 for the children who qualify/);
+          await go('remove-child:1');
+          await go('confirm-removal');
+          assert.equal(await field('dependentChildren.claimant').inputValue(),'me');
+          assert.equal(await field('nickname.child1').inputValue(),'Child 3');
+          for (const i of [0,1]) assert.ok(await page.locator('[name="dependentChildren.'+i+'.included"][value=true]').isChecked());
+          await select('dependentChildren.earlierClaim','no');
+        }
         if (input.eligibleDependantConditions) await agree('eligibleDependantConditions');
       } else if (id === 'partnerTransfers') {
         await radio('partnerTransfers.claim',!!data);
+        if (!data && await field('partnerTransfers.taxableIncome').count())
+          await type('partnerTransfers.taxableIncome',input.partner.netIncome); // Invented partner with no deductions after 23600.
         if (data) {
           if (await field('partnerTransfers.childCount').count()) await type('partnerTransfers.childCount',input.dependentChildren.length);
           await type('partnerTransfers.taxableIncome',data.taxableIncome);
@@ -415,8 +442,53 @@ async function run(file, width, stop = false) {
       await next();
     }
     await radio('questions.employmentIncomeNotOnT4');
+    let edited=false;
     for (let step = 0; await page.locator('.scope-group').count(); step++) {
-      assert.ok(step < 32, 'Last checks did not advance');
+      assert.ok(step < (correction ? 72 : 32), 'Last checks did not advance');
+      const path=medical?'questions.otherPersonSplitIncome':'questions.childAmountExceptions';
+      if (correction && await field(path).count()) {
+        const text=await page.locator('main').innerText();
+        if (medical) assert.equal(text.includes('Your partner · 45200'),edited!==reverse,text.slice(0,220));
+        else {
+          assert.ok(text.includes('Your line 26000 · $'+(!edited?'59,052.04':reverse?'54,052.04':'61,052.04')),text.slice(0,250));
+          assert.ok(text.includes('Your partner’s line 26000 · $'+(reverse?'58,000.00':'59,500.00')));
+        }
+        assert.equal(await page.locator('[name="'+path+'"]:checked').count(),0);
+        assert.equal(await page.locator('output,[data-line]').count(),0);
+        if (edited) {
+          await radio(path,!reverse);
+          for (const no of await page.locator('.scope-group input[value=false]').all())
+            if (await no.getAttribute('name')!==path && !await no.isChecked()) await activate(no);
+          await next();
+          assert.match(await page.locator('h1').innerText(),/Review/);
+          await next();
+          assert.equal(await page.locator('output').count(),reverse?1:0);
+          return console.log('Before first Review, corrected',correction);
+        }
+        await radio(path,reverse);
+        await page.locator('main[aria-busy=false]').waitFor();
+        await page.reload();
+        await go('start');
+        assert.ok(await page.locator('[name="'+path+'"][value='+JSON.stringify(String(reverse))+']').isChecked());
+        for (let n=0;!await field('t4Slips.0.box14').count();n++) {
+          assert.ok(n<40);
+          await go('back');
+        }
+        await boxes(0);
+        await field('t4Slips.0.box14').fill(medical?(reverse?'80000':'45000'):(reverse?'55000':'62000'));
+        await activate(field('slip-0'));
+        for (let n=0;!await page.locator('.scope-group').count();n++) {
+          assert.ok(n<8,(await page.locator('main').innerText()).slice(-520));
+          if (await field('medicalExpenses.expenses').count()) {
+            await radio('medicalExpenses.wageLossPlanIncome');
+            for (const box of await page.locator('fieldset input[type=checkbox]').all())
+              if (!await box.isChecked()) await activate(box);
+          }
+          await next();
+        }
+        edited=true;
+        continue;
+      }
       await fit();
       if (await field('questions.foreignPropertyReporting').count()) {
         assert.match(await page.locator('main').innerText(), /foreign bank accounts.*non-registered foreign shares.*Canadian broker/);
@@ -1154,6 +1226,10 @@ try {
     ['partner-workers-benefit/02-filer-lower-earner',1280],
     ['partner-workers-benefit/06-both-rc210-advances',390],
     ['partner-workers-benefit/07-ineligible-student-spouse',768],
+    ['app-family/01-common-law-two-children',390,false,'children'],
+    ['app-family/01-common-law-two-children',768,false,'children-reverse'],
+    ['partner/05-medical-supplement',390,false,'medical'],
+    ['partner/05-medical-supplement',1280,false,'medical-reverse'],
     ['app-family/01-common-law-two-children',390],['app-family/02-married-partner-amount',768],
     ['app-family/03-separated-eligible-dependant',390],['app-family/04-married-child-amount-transfer',1280],
     ['app-family/05-married-age-pension-transfer',390],

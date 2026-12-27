@@ -1,3 +1,4 @@
+import { comparisonFacts } from './comparisons';
 import { coupled, included, claimant } from './family';
 import { statusChangedIn2025 } from '../../engine/input/sections/partner';
 import { DEPENDANTS_REASON } from '../../engine/input/scope';
@@ -7,12 +8,12 @@ import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { RESIDENCY_REASON } from '../../engine/input/scope';
 import { subject, newDraft, validDraft, type Draft } from './answers';
-import { dollars, checkSlips, controls, unfinished } from './entries';
+import { finish, dollars, checkSlips, controls, unfinished } from './entries';
 import { supported } from './forms';
 import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
 export { slipSignature } from './forms';
 import { estimate } from './estimate';
-import { lastChecks, listSignature, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
+import { calculatedChecks, lastChecks, listSignature, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
 
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
@@ -29,11 +30,11 @@ export const hasPremiums = (s: Employee) => s.chosen.includes('t4Slips') && s.sl
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
-  careCompared?: string; compared?: string; version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
+  childKeys?: number[]; compared?: string; version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
   slips: Record<SlipId, string[]>; deduction: string; checked: string; place: Step; part: number;
 };
 export function fresh(): Employee {
-  return { careCompared:'', compared:'', version: 5, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
+  return { childKeys:[], compared:'', version: 5, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
     slips: { t4Slips: [], t5Slips: [], t3Slips: [], t4eSlips: [] },
     checked: '', place: 'about', part: 0 };
 }
@@ -42,7 +43,8 @@ export function validEmployee(raw: unknown): raw is Employee {
   const s = raw as Employee;
   if (s.version !== 5 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
   const d = s.draft;
-  return (s.careCompared===undefined || typeof s.careCompared==='string' && s.careCompared.length<1000) &&
+  return (s.childKeys===undefined || Array.isArray(s.childKeys) && (!s.childKeys.length || s.childKeys.length===d.counts.dependentChildren) &&
+    new Set(s.childKeys).size===s.childKeys.length && s.childKeys.every(k=>Number.isSafeInteger(k) && k>=0)) &&
     (s.compared===undefined || typeof s.compared==='string' && /^\d{0,16}$/.test(s.compared)) &&
     ['', ...provinces].includes(s.province) && ['', 'true', 'false'].includes(s.children) &&
     Array.isArray(s.chosen) && s.chosen.every(id => typeof id === 'string' && Object.hasOwn(titles, id)) &&
@@ -55,7 +57,8 @@ export function validEmployee(raw: unknown): raw is Employee {
       return Array.isArray(rows) && rows.every(v => typeof v === 'string') && rows.length === (d.counts[id] ?? 0);
     }) && d.selected.join() === s.chosen.filter(supported).join() &&
     Object.keys(d.counts).every(key => isSlip(key) || key === 'dependentChildren' || key === 'benefits.children') && !Object.keys(d.parts).length &&
-    [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k) || claimTicks.includes(k) || /^benefits\.children\.\d+\.(ccb|cgeb)$/.test(k)) &&
+    [d.ticks,d.subjects].every(record=>Object.keys(record).every(k => shared.includes(k) || claimTicks.includes(k) ||
+      /^benefits\.children\.\d+\.(ccb|cgeb)$/.test(k) || record===d.subjects && calculatedChecks.some(id=>k==='questions.'+id))) &&
     Object.keys(d.values).every(k => {
       if (['benefits.stable','benefits.cgeb','benefits.ccb','benefits.cgebPartner'].includes(k))
         return d.values[k] === 'unsure' || ['benefits.ccb','benefits.cgeb'].includes(k) && d.values[k] === 'skip';
@@ -163,6 +166,8 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', rem
   const count = d.counts[list] ?? 0;
   if (remove === undefined && count >= 9999) return;
   const previous = beforeEdit(s);
+  const marked = remove!==undefined && id==='dependentChildren' &&
+    (d.values[list+'.'+remove+'.included']==='true' || d.values[list+'.'+remove+'.claim']==='childAmount');
   if (remove !== undefined) {
     if (remove < 0 || remove >= count || count === 1 && id === 'dependentChildren') return;
     for (const record of [d.values,d.ticks,d.subjects]) {
@@ -180,8 +185,20 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'benefits', rem
     delete d.displayNames[nick+(count-1)];
     if (count === 1) invalidateAnswers(s,'benefits.hasChildren',true);
   }
+  // Keep a local row identity when indices move. No name becomes part of
+  // the comparison and removing an unmarked sibling changes no claimant.
+  if (id==='dependentChildren') {
+    const keys=s.childKeys?.length ? s.childKeys : Array.from({length:count},(_,i)=>i);
+    if (remove===undefined) keys.push(Math.max(-1,...keys)+1);
+    else keys.splice(remove,1);
+    s.childKeys=keys;
+  }
   d.counts[list] = count + (remove === undefined ? 1 : -1);
   invalidateAnswers(s,list+'.count',false,previous);
+  if (marked) {
+    invalidateAnswers(s,'dependentChildren.markedRemoved');
+    if (coupled(d) && !included(d)) invalidateAnswers(s,'dependentChildren.lastMarkedRemoved');
+  }
   delete d.finished[id];
 }
 
@@ -344,7 +361,63 @@ export function issues(s: Employee, step: Step): Problem[] {
   return errors;
 }
 
+function evidence(s:Employee,id:string,facts:string[]) {
+  const d=s.draft;
+  const rows=Array.from({length:d.selected.includes('dependentChildren') ? d.counts.dependentChildren ?? 0 : 0},(_,i)=>i)
+    .filter(i=>id==='childAmountExceptions' ? (coupled(d) ? d.values['dependentChildren.'+i+'.included']==='true' :
+      d.values['dependentChildren.'+i+'.claim']==='childAmount') :
+      !coupled(d) && d.values['dependentChildren.'+i+'.claim']==='eligibleDependant' && facts.some(t=>t.startsWith('Child ')))
+    .map(i=>s.childKeys?.[i] ?? i);
+  return JSON.stringify([facts.map(t=>t.replace(/^Child \d+ · /,'Child · ')),rows]);
+}
+
+// Put aside only the final comparison group. All other checks, including
+// unsupported answers and unfinished topics, still go through the engine.
+export function comparisons(s:Employee) {
+  const active = checks(s).flat().flatMap(g=>g.ids);
+  const ids = calculatedChecks.filter(id=>active.includes(id));
+  if (!ids.length) return;
+  for (const step of reviewSteps(s)) if (step!=='scope') {
+    const problem=issues(s,step)[0];
+    if (problem) return {issue:{page:step,box:problem.field,message:problem.message}};
+  }
+  const values=scopeValues(s.draft,s.chosen,s.list);
+  if (!values || active.some(id=>!ids.some(k=>k===id) && values['questions.'+id]===undefined)) return;
+  for (const id of ids) values['questions.'+id]='false';
+  values.pickedAll='true';
+  const draft=withBlanks(s,values);
+  draft.finished={...draft.finished};
+  draft.ticks=structuredClone(draft.ticks);
+  finish(draft,'scope');
+  const result=estimate(draft);
+  if (result.status!=='estimate') {
+    const issue=result.status==='invalid' ? result.problems[0] : result.status==='unsupported' ? result.reasons[0] : undefined;
+    return {issue};
+  }
+  const facts=comparisonFacts(draft,result.lines);
+  if (!facts) return;
+  for (const id of ids) {
+    const path='questions.'+id;
+    if (s.draft.values[path]!==undefined && s.draft.subjects[path]!==evidence(s,id,facts[id]))
+      invalidateAnswers(s,id==='childAmountExceptions'?'comparison.26000':'comparison.claims');
+  }
+  return {facts};
+}
+
+export function answerComparison(s:Employee,path:string,answer:string) {
+  const id=calculatedChecks.find(id=>path==='questions.'+id);
+  if (!id) return false;
+  const facts=comparisons(s)?.facts;
+  if (facts && ['true','false'].includes(answer)) {
+    s.draft.subjects[path]=evidence(s,id,facts[id]);
+    s.draft.values[path]=answer;
+    delete s.draft.finished.scope;
+  }
+  return true;
+}
+
 export function pending(s: Employee) {
+  if (calculatedChecks.some(id=>s.draft.values['questions.'+id]!==undefined)) comparisons(s);
   const open = unfinished(withBlanks(s));
   return reviewSteps(s).flatMap(step => {
     const problem = issues(s, step)[0];
@@ -364,29 +437,5 @@ export function calculationDraft(s: Employee) {
 export function employeeResult(s: Employee) {
   const draft = calculationDraft(s);
   if (!draft) return;
-  const result = estimate(draft);
-  // Compare actual engine output, including CPP and all deductions. Use
-  // complete entries only. No estimate is exposed until Review is accepted.
-  if (result.status!=='estimate') return result;
-  let changed = false;
-  if (draft.selected.includes('childCare') && draft.values['childCare.hasOther']==='true') {
-    // The engine prints both pre-deduction incomes on the applicable
-    // T778 row. Keep its comparison intact. Never parse it as an amount.
-    const comparison = result.lines.find(l=>l.ref.form==='T778' && (l.ref.line==='8' || l.ref.line==='10'))?.working;
-    if (comparison && s.careCompared && s.careCompared!==comparison) {
-      invalidateAnswers(s,'comparison.T778');
-      changed = true;
-    } else s.careCompared=comparison ?? '';
-  }
-  if (coupled(draft) && draft.selected.includes('dependentChildren') &&
-      ['me','partner'].includes(draft.values[claimant] ?? '')) {
-    const taxable = result.lines.find(line=>line.ref.form==='T1' && line.ref.line==='26000')?.value;
-    if (taxable?.kind!=='money') return;
-    const now = String(taxable.amount);
-    if (s.compared && s.compared!==now) {
-      invalidateAnswers(s,'comparison.26000');
-      changed=true;
-    } else s.compared = now;
-  }
-  return changed ? undefined : result;
+  return estimate(draft);
 }
