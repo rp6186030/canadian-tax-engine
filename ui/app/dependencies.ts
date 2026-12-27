@@ -93,6 +93,31 @@ export const dependencies: Record<string, readonly string[]> = {
   'partner.hasRdsp':relationship, 'partner.claimPartnerAmount':[...relationship,'partner.netIncome'],
   'partner.caregiver':[...relationship,'partner.netIncome','partner.claimPartnerAmount'],
   'partner.meetsConditions':[...relationship,'partner.claimPartnerAmount','partner.caregiver','partner.netIncome'],
+  'dependentChildren.#.disability.caregiverAmount':['dependentChildren.selected','dependentChildren.#.disabilityClaim'],
+  'dependentChildren.#.transferClaim':['dependentChildren.selected','dependentChildren.#.disabilityClaim'],
+  'dependentChildren.#.disability.transfer.line98':nothing,'dependentChildren.#.disability.transfer.saskatchewanRow35':nothing,
+  'dependentChildren.#.disability.transfer.taxableIncome':nothing,'dependentChildren.#.disability.transfer.careExpenses':nothing,
+  'dependentChildren.#.careChecked':['dependentChildren.selected','childCare.selected','dependentChildren.#.transferClaim','dependentChildren.#.disabilityClaim',
+    'dependentChildren.#.disability.transfer.careExpenses','dependentChildren.#.careGroup','comparison.21400'],
+  'dependentChildren.#.disability.meetsConditions':['dependentChildren.selected','dependentChildren.#.disabilityClaim','dependentChildren.#.transferClaim','dependentChildren.#.disability.caregiverAmount',
+    'dependentChildren.#.disability.transfer.line98','dependentChildren.#.disability.transfer.saskatchewanRow35','dependentChildren.#.disability.transfer.taxableIncome',
+    'dependentChildren.#.claim','dependentChildren.#.netIncome',...relationship,
+    'partnerTransfers.use.childCaregiver','partnerTransfers.federal.childCaregiver','supportPayments.*','medicalExpenses.attendantOrFacilityCare'],
+  'otherDependants.#.adultClaim':nothing,'otherDependants.#.tuitionClaim':nothing,'otherDependants.#.medicalClaim':nothing,
+  'otherDependants.#.eligibleClaim':['otherDependants.#.adultClaim',...relationship,'otherDependants.#.care.netIncome'],
+  'otherDependants.#.transferClaim':['otherDependants.#.adultClaim'],
+  'otherDependants.#.care.netIncome':nothing,'otherDependants.#.care.transfer.line98':nothing,
+  'otherDependants.#.care.transfer.taxableIncome':nothing,'otherDependants.#.care.transfer.saskatchewanRow35':nothing,
+  'otherDependants.#.medicalExpenses':nothing,'otherDependants.#.line109':nothing,'otherDependants.#.tuitionTransferred':nothing,
+  'otherDependants.#.care.eligibleDependant.caregiver':['otherDependants.#.adultClaim','otherDependants.#.eligibleClaim','otherDependants.#.care.netIncome',...relationship],
+  'otherDependants.#.care.federalCaregiver':['otherDependants.#.adultClaim','otherDependants.#.eligibleClaim','otherDependants.#.care.netIncome',...relationship],
+  'otherDependants.#.care.saskatchewanAmount':['otherDependants.#.adultClaim','otherDependants.#.eligibleClaim','otherDependants.#.care.netIncome',...relationship],
+  'otherDependants.#.care.eligibleDependant.meetsConditions':['otherDependants.selected','otherDependants.#.adultClaim','otherDependants.#.eligibleClaim',
+    'otherDependants.#.care.eligibleDependant.caregiver','otherDependants.#.care.netIncome','otherDependants.#.care.saskatchewanAmount',...relationship,'supportPayments.*','dependentChildren.*.claim'],
+  'otherDependants.#.care.meetsConditions':['otherDependants.selected','otherDependants.#.care.*','otherDependants.#.transferClaim','otherDependants.#.adultClaim',
+    'otherDependants.#.eligibleClaim','otherDependants.#.medicalClaim','otherDependants.#.medicalExpenses',...relationship,'supportPayments.*'],
+  otherDependantsConditions:['otherDependants.selected','otherDependants.count','otherDependants.*.medicalClaim','otherDependants.*.medicalExpenses',
+    'otherDependants.*.line109','otherDependants.*.tuitionClaim','otherDependants.*.tuitionTransferred',...relationship,'medicalExpenses.expenses','medicalExpenses.selected'],
   'dependentChildren.#.nickname':nothing,'dependentChildren.#.netIncome':nothing,
   'dependentChildren.#.claim':[...relationship,'dependentChildren.selected','dependentChildren.#.netIncome'],
   'dependentChildren.#.disabilityClaim':['dependentChildren.selected'],
@@ -127,7 +152,7 @@ for (const id of Object.keys(slips)) if (isSlip(id)) {
 
 for (const id of ids) dependencies['questions.'+id] = scopeSources[id];
 export function beforeEdit(s:Employee) {
-  return {year:s.draft.values.birthYear, active:applicableChecks(s.draft,s.chosen)};
+  return {year:s.draft.values.birthYear, facility:s.draft.values['medicalExpenses.attendantOrFacilityCare'], active:applicableChecks(s.draft,s.chosen)};
 }
 
 // An incomplete year cannot reach Review. Compare the next complete edit
@@ -178,6 +203,10 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
       const id = path.slice('questions.'.length);
       const visibilityChanged = path.startsWith('questions.') && before && before.active.has(id) !== after!.has(id);
       if (!visibilityChanged) {
+        // The first explicit exclusion confirms the same condition
+        // already reviewed for this child's disability transfer.
+        if (path.endsWith('.disability.meetsConditions') && change==='medicalExpenses.attendantOrFacilityCare' &&
+            before && before.facility===undefined && d.values[change]==='false') continue;
         // Schedule 6's study limit does not apply with an eligible dependant.
         if (path==='canadaWorkersBenefit.meetsConditions' && change==='childCare.study.fullTimeWeeks' &&
             d.values['canadaWorkersBenefit.hasEligibleDependant']==='true') continue;
@@ -212,7 +241,7 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         clear(path,owner);
       } else {
         if (change.endsWith('.treatyExempt') && (sources === income || path === 't3Conditions')) continue;
-        clear(path,pageFor(path,d.selected) as Page);
+        if (path in d.values || path in d.ticks || path in d.subjects) clear(path,pageFor(path,d.selected) as Page);
       }
     }
   }

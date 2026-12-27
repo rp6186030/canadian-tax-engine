@@ -34,6 +34,8 @@ test('all five raw shapes have reviewed fields, with only the documented compani
 // answers reach the production controls. Each slip has to be confirmed.
 function typed(file: string) {
   const input = reference(file) as Record<string, unknown>;
+  if (/^app-family\/(09|10)-/.test(file))
+    input.medicalExpenses={expenses:'0.00',attendantOrFacilityCare:false,wageLossPlanIncome:false,meetsConditions:true};
   const s = fresh();
   const d = s.draft;
   s.province = 'Saskatchewan';
@@ -61,11 +63,25 @@ function typed(file: string) {
     for (const [key,v] of Object.entries(input.rrsp)) if (v != null) d.values['rrsp.' + key] = String(v);
     s.deduction = Object.hasOwn(d.values,'rrsp.amountToDeduct') ? 'amount' : 'maximum';
   }
-  for (const id of Object.keys(claims)) if (isClaim(id) && input[id] != null && (id !== 'dependentChildren' || s.children === 'true')) {
+  for (const id of Object.keys(claims)) if (isClaim(id) && input[id] != null && (id!=='otherDependants' || (input[id] as unknown[]).length) && (id !== 'dependentChildren' || s.children === 'true')) {
     choose(s,id,true);
     const data = input[id] as Record<string,unknown>;
     if (id === 'studentLoanInterest') d.values[id] = String(input[id]);
-    else if (id === 'childCare' || id === 'supportPayments' || id === 'canadaWorkersBenefit' || id === 'partnerTransfers' || id === 'partner' || id === 'dependentChildren' || id === 'benefits') {
+    else if (id==='otherDependants' || id === 'childCare' || id === 'supportPayments' || id === 'canadaWorkersBenefit' || id === 'partnerTransfers' || id === 'partner' || id === 'dependentChildren' || id === 'benefits') {
+      if (id==='otherDependants') {
+        const people=input.otherDependants as {care?:{transfer?:object;eligibleDependant?:object};medicalExpenses:string;tuitionTransferred:string}[];
+        while ((d.counts.otherDependants ?? 0)<people.length) changeChild(s,id);
+        for (const [i,p] of people.entries()) {
+          const at=id+'.'+i+'.';
+          d.values[at+'adultClaim']=String(!!p.care);
+          if (p.care) {
+            d.values[at+'eligibleClaim']=String(!!p.care.eligibleDependant);
+            d.values[at+'transferClaim']=String(!!p.care.transfer);
+          }
+          d.values[at+'medicalClaim']=String(!!Number(p.medicalExpenses));
+          d.values[at+'tuitionClaim']=String(!!Number(p.tuitionTransferred));
+        }
+      }
       if (id === 'childCare') {
         const other = data.otherPerson as {netIncome:string;claimed:string;situation:{weeks:number;partTimeMonths:number}}|null;
         d.values['childCare.hasOther']=String(!!other);
@@ -84,6 +100,10 @@ function typed(file: string) {
         d.values['partner.caregiver'] = String(!!data.caregiver);
       }
       if (id === 'dependentChildren') {
+        for (const [i,c] of (input.dependentChildren as {disability?:{transfer?:object}}[]).entries()) {
+          d.values[id+'.'+i+'.disabilityClaim']=String(!!c.disability);
+          if (c.disability) d.values[id+'.'+i+'.transferClaim']=String(!!c.disability.transfer);
+        }
         while ((d.counts.dependentChildren ?? 0)<Number(data.length)) changeChild(s,'dependentChildren');
         if (input.partner) {
           const amount = (input.partnerTransfers as {saskatchewan:{dependentChildren:string}}|null)?.saskatchewan.dependentChildren;
@@ -138,7 +158,7 @@ function typed(file: string) {
         d.values['tuition.transfer'] = String(data.transferredOut !== '0.00');
       }
       if (id === 'medicalExpenses') {
-        d.values['medicalExpenses.forOthers'] = 'false';
+        d.values['medicalExpenses.forOthers'] = String((input.otherDependants as {medicalExpenses:string}[]).some(p=>Number(p.medicalExpenses)));
         for (const [i, slip] of (input.t4Slips as Record<string,string>[]).entries()) if (slip.box85) {
           d.values['t4Slips.' + i + '.claim85'] = 'true';
           d.values['t4Slips.' + i + '.portion85'] = slip.box85;
@@ -153,6 +173,11 @@ function typed(file: string) {
       if (id !== 'medicalExpenses') d.values[id + '.confirm'] = claimSignature(d,id);
     }
   }
+  for (const id of ['dependentChildren','otherDependants'] as const) if (d.selected.includes(id))
+    for (const c of claimFields(d,id)) if (c.statements) {
+      const yes=c.path.split('.').reduce<unknown>((o,k)=>(o as Record<string,unknown>)?.[k],input);
+      for (const text of c.statements) tick(d,c.path,text,yes===true);
+    }
   for (const id of ['t5Slips','t3Slips'] as const) for (const c of followUps(s,id))
     for (const text of c.statements ?? []) tick(d,c.path,text,true);
   s.list = listSignature(s.chosen);
@@ -166,6 +191,8 @@ function typed(file: string) {
       tick(d,'childCare.meetsConditions',sentence,true);
     finish(withBlanks(s),'childCare');
   }
+  if (d.selected.includes('childCare')) for (const c of claimFields(d,'childCare')) if (c.path.endsWith('.careChecked')) answerComparison(s,c.path,'true');
+  if (d.selected.includes('childCare')) finish(withBlanks(s),'childCare');
   for (const id of checks(s).flat().flatMap(g=>g.ids))
     answerComparison(s,'questions.'+id,'false');
   s.checked=JSON.stringify(checks(s));
@@ -174,6 +201,28 @@ function typed(file: string) {
 }
 
 test.each([
+  'app-family/08-couple-child-disability',
+  'app-family/09-single-infirm-parent',
+  'app-family/10-child-and-adult-disability-transfers',
+  'child-disability/02-care-reduces-supplements',
+  'child-disability/03-couple-two-transfers',
+  'child-disability/04-child-uses-disability-amount',
+  'child-disability/05-child-care-part-c',
+  'child-disability/06-partner-caregiver-transfer',
+  'adult-dependants/02-infirm-brother',
+  'adult-dependants/03-adult-child-disability-transfers',
+  'adult-dependants/04-two-provincial-choices',
+  'adult-dependants/05-student-tuition-medical-and-care',
+  'infirm-adults/03-healthy-parent-age-70',
+  'infirm-adults/04-infirm-adult-child-disability',
+  'infirm-adults/05-infirm-brother-medical',
+  'infirm-adults/06-high-income-infirm-partner',
+  'other-dependants/01-parent-tuition-at-cap',
+  'other-dependants/02-couple-two-tuition-transfers',
+  'other-dependants/03-parent-age-80',
+  'other-dependants/04-two-relatives-and-own-expenses',
+  'other-dependants/05-adult-child-refundable-supplement',
+  'other-dependants/06-tuition-medical-and-donations',
   'app-family/06-married-daycare-and-advances','app-family/07-separated-support-daycare-and-cwb',
   'child-care/01-single-expenses-limit',
   'child-care/02-single-two-child-limit',
@@ -228,6 +277,11 @@ test.each([
   // question instructs No in that case. Compare all other inputs and outputs.
   if (direct.status === 'supported' && direct.input.partner?.claimPartnerAmount === false && direct.input.partner.meetsConditions) {
     expect(checkInput(parsed.entries)).toStrictEqual(checkInput({ ...original, partner: { ...(original.partner as object), meetsConditions:false }}));
+  } else if (/^app-family\/(09|10)-/.test(file)) {
+    expect(checkInput(parsed.entries)).toStrictEqual(checkInput({...original,medicalExpenses:{
+      expenses:'0.00',attendantOrFacilityCare:false,wageLossPlanIncome:false,meetsConditions:true}}));
+  } else if (['adult-dependants/02','adult-dependants/03','adult-dependants/04','infirm-adults/03','infirm-adults/04'].some(k=>file.startsWith(k))) {
+    expect(checkInput(parsed.entries)).toStrictEqual(checkInput({...original,otherDependantsConditions:false}));
   } else if (file === 'workers-benefit/06-above-limit-no-claim-advance') {
     expect(checkInput(parsed.entries)).toStrictEqual(checkInput({...original,canadaWorkersBenefit:{...(original.canadaWorkersBenefit as object),meetsConditions:false}}));
   } else if (file === 'partner-workers-benefit/07-ineligible-student-spouse') {
@@ -582,7 +636,7 @@ test('unknown line 23600, a missing child amount and a child disability claim st
   v['partnerTransfers.saskatchewan.dependentChildren'] = '0';
   expect(issues(s,'partnerTransfers')[0]?.message).toContain('58210');
   v['dependentChildren.1.disabilityClaim'] = 'true';
-  expect(issues(s,'dependentChildren')).toContainEqual(expect.objectContaining({field:'dependentChildren.1.disabilityClaim',message:expect.stringContaining('not in the app yet')}));
+  expect(issues(s,'dependentChildren')).toContainEqual(expect.objectContaining({field:'dependentChildren.1.transferClaim'}));
 });
 
 test('hidden age amounts stay in the draft only, with a fresh review of the remaining transfer', () => {

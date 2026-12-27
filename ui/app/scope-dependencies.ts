@@ -34,7 +34,7 @@ const investments = [...interest,...dividends,...joint,...gains,'t5013Slips.*'];
 const foreign = [...t3('25','34','foreignCapitalGains','foreignCountry','treatyExempt'),
   ...t5('15','16','foreignCountry','treatyExempt'),'foreignIncome.*','foreignPensions.*',...partnership('foreign.*')];
 const children = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.claimant',
-  'dependentChildren.*.claim','dependentChildren.*.included','dependentChildren.*.disabilityClaim','dependentChildren.*.disability.*'];
+  'dependentChildren.*.claim','dependentChildren.*.included','dependentChildren.*.disabilityClaim','dependentChildren.*.transferClaim','dependentChildren.*.disability.caregiverAmount'];
 const cwb = ['canadaWorkersBenefit.claimBasic','canadaWorkersBenefit.claimDisabilitySupplement',
   'canadaWorkersBenefit.selected','canadaWorkersBenefit.partner.isEligibleSpouse',...relationship];
 const options = [...t4('38','39','41','86','90','91','92'),'deferredSecurityOptions.*'];

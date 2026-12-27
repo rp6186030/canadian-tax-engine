@@ -20,8 +20,8 @@ export function careIncomes(d:Draft,lines:readonly ResultLine[]) {
 // The last page of checks depends on the return. Only the facts on that
 // page can leave this read. Never expose the provisional settlement.
 export function comparisonFacts(d:Draft, lines:readonly ResultLine[]) {
-  const amount = (form:string,line:string) => {
-    const value = lines.find(l=>l.ref.form===form && l.ref.line===line)?.value;
+  const amount = (form:string,line:string,part?:string) => {
+    const value = lines.find(l=>l.ref.form===form && l.ref.line===line && l.ref.part===part)?.value;
     return value?.kind==='money' ? value.amount : undefined;
   };
   const v=d.values;
@@ -48,8 +48,24 @@ export function comparisonFacts(d:Draft, lines:readonly ResultLine[]) {
   }
   if (d.selected.includes('dependentChildren')) for (let i=0;i<(d.counts.dependentChildren ?? 0);i++)
     if (v['dependentChildren.'+i+'.claim']==='eligibleDependant') check('Child '+(i+1),'30400','58160');
-  // C3 must identify each person before enabling adult or disability transfers.
-  check('Other dependant','30450','58200','58400','31800','58480');
+  // Look at each worksheet. A positive combined credit does not tell
+  // us which person had an unused amount to transfer.
+  for (const list of ['dependentChildren','otherDependants'] as const) if (d.selected.includes(list)) {
+    for (let i=0;i<(d.counts[list] ?? 0);i++) {
+      const person=(list==='dependentChildren'?'Child ':'Dependant ')+(i+1);
+      const positive:string[]=[];
+      if (list==='otherDependants') {
+        const at=list+'.'+i+'.';
+        if (v[at+'adultClaim']==='true' && v[at+'eligibleClaim']==='true') check(person,'30400','58160','30425');
+        if ((amount('Schedule 5','3','Line 30450, '+person) ?? 0)>0) positive.push('30450');
+        for (const line of ['58200','58400'])
+          if ((amount('5008-D','5','Line '+line+' worksheet, '+person) ?? 0)>0) positive.push(line);
+      }
+      if ((amount('5000-D1','13',person) ?? 0)>0) positive.push('31800');
+      if ((amount('5008-D','12',person) ?? 0)>0) positive.push('58480');
+      if (positive.length) claims.push(person+' · '+positive.join(', '));
+    }
+  }
   return {childAmountExceptions:order, otherPersonSplitIncome:claims.length ?
     ['Check these claims above zero.',...claims] : ['None of these claims is above zero.']};
 }

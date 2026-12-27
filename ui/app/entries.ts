@@ -210,10 +210,9 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         if (answer !== 'true') fail(path, 'Check this page and confirm which boxes do not apply.');
       } else if (path.startsWith('partnerTransfers.use.') && answer === undefined) continue;
       else if (answer !== 'true' && answer !== 'false') fail(path, 'Answer yes or no.');
-      else if (path.endsWith('.disabilityClaim') && answer === 'true')
-        fail(path, 'Child caregiver amounts and disability transfers are not in the app yet. BrightTax cannot estimate this claim.');
-      else if (path === 'medicalExpenses.forOthers' && answer === 'true')
-        fail(path, 'Medical expenses for another dependant go on line 33199. BrightTax cannot include them yet.');
+      else if (path === 'medicalExpenses.forOthers' && answer==='true' && !draft.selected.includes('otherDependants'))
+        fail(path, 'Check Other dependants. List each person with medical expenses on line 33199 and enter those expenses only there.');
+      else if (path.endsWith('.careChecked') && answer!=='true') fail(path,'Check the total claimed for this child by everyone.');
       continue;
     }
     if (path === 'rentalIncome.cca.includesHome') {
@@ -331,7 +330,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
 // temporary scope answers are needed to find a mistake on a T4.
 export function checkSlips(draft: Draft, id: SlipId | 'rrsp' | Claim = 't4Slips'): Problem[] {
   const { entries, problems } = collect(draft, []);
-  const issues = problems.filter(p => (inlineTopic(p.field) === id || id === 'childCare' && p.field.endsWith('.careGroup') || p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
+  const issues = problems.filter(p => (inlineTopic(p.field) === id || id==='otherDependants' && p.field==='otherDependantsConditions' || id === 'childCare' && (p.field.endsWith('.careGroup') || p.field.endsWith('.transfer.careExpenses') || p.field.endsWith('.careChecked')) || p.field === id || p.field.startsWith(id + '.') || id === 'dependentChildren' && p.field === 'eligibleDependantConditions') && !p.field.endsWith('.treatyExempt'));
   const reader = new Reader();
   const section = SECTIONS[id] as Section<unknown>;
   const parsed = section.read(reader, entries[id], id, false);

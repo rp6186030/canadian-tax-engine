@@ -48,6 +48,7 @@ export const yearPages: [string, Record<string,string>, string[]][] = [
       farmCca: 'Sell farm machinery, or sell a building or fence with farm land?',
       tuition: 'Go to college or university?',
       studentLoanInterest: 'Pay interest on a student loan?',
+      otherDependants: 'Claim care, disability, medical expenses or tuition for another dependant?',
       childCare: 'Pay for child care?',
       medicalExpenses: 'Pay for medical care?',
       disabilityAmount: 'Claim the disability tax credit for yourself?',

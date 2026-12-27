@@ -1,3 +1,5 @@
+import { careTransfers, ownCare } from './employee';
+import { approval, noReturn, otherHelp } from './dependants';
 import { CHILD_CARE_QUESTIONS } from '../../engine/input/sections/childCare';
 import { childClaims, claimant, claimantOptions, coupled, omittedTransfer } from './family';
 import { BENEFIT_QUESTIONS } from '../../engine/input/sections/benefit-questions';
@@ -32,7 +34,7 @@ export function welcome(saved: boolean, incompatible: boolean) {
         btn(saved ? 'Resume my answers →' : 'Get started →', 'start', 'primary'))), desk),
     div('intro', el('section', {}, h2('What works today?'),
       p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3 and T4E slips, RRSP contributions, donations, medical expenses, tuition and student loan interest. Include a partner, dependent children, child care, support payments and the Canada workers benefit. Check child and groceries benefits separately.'),
-      details('What’s outside this estimate?', p('Child disability claims, other dependant claims and some slips are not in the app yet. BrightTax will stop if you need one.'))),
+      details('What’s outside this estimate?', p('Shared claims, some slips and some special care arrangements are outside this estimate. BrightTax will stop if you need one.'))),
     el('section', {}, h2('What to have ready'), el('ul', {}, el('li', {}, 'Your 2025 slips, receipts, tuition certificates and latest notice of assessment'),
       el('li', {}, 'Your birth month and year'), el('li', {}, 'No SIN or account numbers needed')))),
     p('This is an estimate. BrightTax is not certified by the CRA and cannot file a return.', 'notice'),
@@ -61,7 +63,7 @@ export function aboutYou(s: Employee, save: boolean) {
     el('small', {}, 'We show one person’s estimate at a time. For a partner, have their return and Saskatchewan form SK428 ready.'),
     fullQuestion('statusChangedIn2025', PARTNER_QUESTIONS.statusChangedIn2025, v.statusChangedIn2025),
     question('children', 'Did you have dependent children in 2025?\n'+CHILD_QUESTIONS.dependentChildren, s.children),
-    p('Choose child care, the Canada workers benefit or support payments in Your year. Child caregiver and disability claims and other dependants’ medical expenses (33199) are not available here.'),
+    p('Choose child care, the Canada workers benefit or support payments in Your year. Enter a child’s caregiver or disability claims on Dependent children. Choose Other dependants for adult care, tuition transfers to you or medical expenses on line 33199.'),
     fullQuestion('hasDependants', PARTNER_QUESTIONS.hasDependants, v.hasDependants)];
 }
 
@@ -218,6 +220,7 @@ export function claimPage(s: Employee, id: Claim) {
   const d = s.draft;
   const v = d.values;
   const care=id==='childCare' && v['childCare.hasOther']==='true' ? comparisons(s,true) : undefined;
+  const deduction=id==='childCare' && careTransfers(s) ? ownCare(s) : undefined;
   const fields = claimFields(d,id);
   if (id === 'benefits' && v['benefits.skip'] === 'true') return [h1(steps[id]), p('You skipped this estimate.'),
     btn('Review benefit questions','resume-benefits','outline')];
@@ -225,7 +228,10 @@ export function claimPage(s: Employee, id: Claim) {
   const intro = {
     partner:[p('Copy line 23600 from your partner’s 2025 return, even if you claim nothing for them. If you don’t know it, leave this page unfinished until you can check.'),
       nick('partner','Partner'),p('Only one of you can claim the partner amount. Check both returns before choosing.')],
-    dependentChildren:[details('Who qualifies for SK428 line 58210?',...QUESTIONS.childAmountExceptions.ask.split('\n').map(text=>p(text))),...CHILD_QUESTIONS.dependentChildren.split('\n').slice(1).map(line=>p(line)),
+    otherDependants:[p('List each person once. Include a parent or grandparent who lived with you even if healthy when checking eligibility.'),
+      details('Who can I claim for?',...otherHelp.split('\n').map(line=>p(line))),p(noReturn),
+      p('Use the same 12 months ending in 2025 for everyone. Medical expenses for your or your partner’s children under 18 at year-end belong on line 33099.')],
+    dependentChildren:[p(noReturn),details('Who qualifies for SK428 line 58210?',...QUESTIONS.childAmountExceptions.ask.split('\n').map(text=>p(text))),...CHILD_QUESTIONS.dependentChildren.split('\n').slice(1).map(line=>p(line)),
       p(coupled(d) ? 'Only one of you can claim line 58210. If you both qualify, the partner with lower taxable income (line 26000) claims first. The other can use the unused amount on Schedule SK(S2).' :
         'Only one person can claim an eligible dependant. Check the conditions for each child and choose at most one eligible dependant.')],
     partnerTransfers:[p('Schedule 2 and Schedule SK(S2) · Check your partner’s return for unused age, pension, disability, caregiver, tuition and Saskatchewan child amounts.'),
@@ -256,6 +262,22 @@ export function claimPage(s: Employee, id: Claim) {
   function render(c: ClaimField): HTMLElement[] {
     const path = c.path;
     if (c.derived) return [];
+    if (path.endsWith('.disabilityClaim') || path.startsWith('otherDependants.') && path.endsWith('.transferClaim'))
+      return [p(approval),question(path,c.prompt!,v[path])];
+    if (path.endsWith('.eligibleClaim')) return [question(path,c.prompt!,v[path]),...(v[path]==='true' ?
+      [p('You chose the eligible dependant claim. Line 30450 is unavailable for the same person. Check the Saskatchewan choices separately.','notice')] : [])];
+    if (path.endsWith('.care.federalCaregiver') && v[path]==='true')
+      return [question(path,c.prompt!,v[path]),p('You chose line 30450. You cannot also claim this person as an eligible dependant.','notice')];
+    if (path.endsWith('.transfer.careExpenses') && id==='childCare') {
+      const amount=deduction?.deduction;
+      return [h2('Child '+(Number(path.split('.')[1])+1)+' · disability transfer'),
+        p(amount===undefined ? 'Finish the child care entries and statements to see your own deduction.' :
+          'Your own T1 line 21400 for all children · '+amount+'. Include only this child’s share. What did everyone else claim for this child? Include those amounts too.','notice'),
+        field(path,c.label!,v[path],'decimal'),details('What to include',p(c.prompt!))];
+    }
+    if (path.endsWith('.careChecked')) return [tick(path,c.prompt!,v[path]==='true')];
+    if (path==='medicalExpenses.forOthers') return [question(path,c.prompt!,v[path]),...(v[path]==='true' ?
+      [p('Enter those amounts once in Other dependants.'),...(!d.selected.includes('otherDependants') ? [btn('Add Other dependants','add-dependants')] : [])] : [])];
     if (c.option) return [tick(path,c.prompt!,v[path]==='true')];
     if (c.statements) return [statements(s,c)];
     if (path.endsWith('.confirm')) {
@@ -309,6 +331,10 @@ export function claimPage(s: Employee, id: Claim) {
         ...CHILD_CARE_QUESTIONS.children.split('\n').slice(1,-1).map(line=>p(line))] : []),
         ...(name ? [p('Child '+(index+1)+' · '+name)] : []), ...render(c)];
     }
+    if (c.path.endsWith('.adultClaim')) {
+      const i=Number(c.path.split('.')[1]);
+      return [h2('Dependant '+(i+1)),btn('Remove this person','remove-child:'+i),...render(c)];
+    }
     const match = /^(dependentChildren|benefits\.children)\.(\d+)\.(netIncome|include)$/.exec(c.path);
     if (match) {
       const index = Number(match[2]);
@@ -320,7 +346,7 @@ export function claimPage(s: Employee, id: Claim) {
     if (c.more) return c === more[0] ? [group] : [];
     if (notice.includes(c)) return c === notice[0] ? [el('fieldset', {},el('legend',{},'Your 2024 notice of assessment'),...notice.flatMap(render))] : [];
     return render(c);
-  }),...(rows ? [btn('Add another child','add-child','outline')] : [])];
+  }),...(id==='otherDependants' ? [btn('Add another person','add-child','outline'),...(!d.selected.includes('medicalExpenses') && d.selected.includes('t4Slips') ? [btn('Add Medical expenses','add-medical','outline')] : [])] : []),...(rows ? [btn('Add another child','add-child','outline')] : [])];
 }
 
 export function contributions(s: Employee) {

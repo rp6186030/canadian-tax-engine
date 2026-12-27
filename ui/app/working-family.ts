@@ -1,3 +1,4 @@
+import { careCost, transferAt } from './dependants';
 import { Reader } from '../../engine/input/reader';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { CHILD_CARE_QUESTIONS as care } from '../../engine/input/sections/childCare';
@@ -93,6 +94,10 @@ export function careFields(d:Draft) {
   const notes = parts.filter(line=>!line.startsWith('- ') || line.startsWith('- Check for'));
   fields.push({path:'childCare.meetsConditions',prompt:[heading,...notes].join('\n'),
     statements:parts.filter(line=>!notes.includes(line)).map(line=>line.slice(2))});
+  for (let i=0;i<(d.counts.dependentChildren ?? 0);i++) if (transferAt(d,i)) {
+    const at='dependentChildren.'+i+'.';
+    fields.push(careCost(at),{path:at+'careChecked',prompt:'I checked the care claimed for this child by everyone, including any care claimed on another return.'});
+  }
   return fields;
 }
 

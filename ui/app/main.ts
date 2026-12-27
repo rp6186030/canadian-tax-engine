@@ -361,7 +361,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     const sentence = followUps(s,page).find(c => c.path === path)?.statements?.[Number(index)];
     if (sentence) tick(d,path!,sentence,checked);
   } else {
-    if (!answerComparison(s,name,value)) d.values[name] = input.type === 'checkbox' ? String(checked) : value;
+    if (!answerComparison(s,name,input.type==='checkbox' ? String(checked) : value)) d.values[name] = input.type === 'checkbox' ? String(checked) : value;
     if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
       const index = Number(name.split('.')[1]);
       const report = reportBox(page);
@@ -392,7 +392,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   }
   if (page === 'supportPayments' && input.type === 'text' ||
       page === 'childCare' && (input.type==='text' || input instanceof HTMLSelectElement) ||
-      (page === 'dependentChildren' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
+      (page === 'dependentChildren' || page === 'otherDependants' || page === 'benefits') && (input instanceof HTMLSelectElement || name.endsWith('.birthYear') || name.endsWith('.netIncome'))) {
     // Keep the live input so month and claim names can be typed with the keyboard.
     const current = input.closest('form > *')!;
     const open = [...app.querySelectorAll('form details')].map(node=>node.hasAttribute('open'));
@@ -403,7 +403,8 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       current.after(...fields.slice(at+1));
       app.querySelectorAll('form details').forEach((node,i)=>{ if (open[i]) node.setAttribute('open',''); });
     }
-  } else if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
+  } else if (name.startsWith('childCare.meetsConditions-') || (page==='otherDependants' || page==='dependentChildren') && input.type==='radio' ||
+      name==='medicalExpenses.forOthers' || name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'partner.hasRdsp' || name === 'partner.claimPartnerAmount' || name === 'partnerTransfers.claim' ||
       name.startsWith('partnerTransfers.use.') || name === 'supportPayments.direction' ||
       ['childCare.hasOther','childCare.sameIncome','childCare.exceptions','questions.childCareStudy',
@@ -417,7 +418,7 @@ async function handle(action: string) {
   switch (op) {
     case 'add-child':
     case 'remove-child': {
-      if (page !== 'dependentChildren' && page !== 'benefits') return;
+      if (page !== 'dependentChildren' && page !== 'otherDependants' && page !== 'benefits') return;
       const id = page;
       const list = page === 'benefits' ? 'benefits.children' : page;
       const update = () => {
@@ -425,10 +426,14 @@ async function handle(action: string) {
         changeChild(s,id,op === 'remove-child' ? Number(arg) : undefined);
         save();
         const count = s.draft.counts[list]!;
+        if (id==='otherDependants') {
+          if (!count) { choose(s,id,false); return go('pick'); }
+          return draw('otherDependants.'+(count-1)+'.adultClaim');
+        }
         draw(count ? 'nickname.'+(id === 'benefits' ? 'july' : 'child')+(count-1) : 'benefits.hasChildren');
       };
       if (op === 'add-child') update();
-      else confirmRemoval(app.querySelector('[data-go="remove-child:'+arg+'"]')!, 'Remove this child from this list only?',update);
+      else confirmRemoval(app.querySelector('[data-go="remove-child:'+arg+'"]')!, id==='otherDependants' ? 'Remove this person and their claims?' : 'Remove this child from this list only?',update);
       return;
     }
     case 'resume-benefits':
@@ -451,6 +456,10 @@ async function handle(action: string) {
       s.draft.values[arg] = box;
       save();
       return draw(arg);
+    case 'add-dependants':
+      choose(s,'otherDependants',true);
+      result=undefined;
+      return go('pick');
     case 'add-medical':
       choose(s,'medicalExpenses',true);
       result = undefined;

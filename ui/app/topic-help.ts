@@ -47,7 +47,7 @@ export const help: Record<string, string> = {
   "employmentExpenses": "Include any employment claim or wage, disability or compensation repayment, missing box 77, deferred pay or employee profit sharing.",
   "deferredSecurityOptions": "Include security option benefits, deductions, donations and elections, even outside your T4. Check Form T1212 and your 2024 notice of assessment.",
   "canadaWorkersBenefit": "Check advances for either person in RC210 boxes 10 and 11, even without a slip or planned claim. Include a disability supplement alone or a partner who died in 2025.",
-  "otherDependants": "Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement.",
+  "otherDependants": "Include care, disability, medical or tuition claims for someone such as a parent, grandparent, adult child, brother or sister who depended on you, or a student transferring tuition. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement.",
   "donations": "Include unused gifts, gifts of property or securities, and any gifts you are unsure about. T4 box 46 is included automatically.",
   "medicalExpenses": "Include eligible T4 box 85 premiums you want to claim. For another dependant on line 33199 choose Other dependants.",
   "benefits": "Optional payments for July 2026 to June 2027, separate from your refund. Include children in shared custody.",

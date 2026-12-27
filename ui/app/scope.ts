@@ -79,6 +79,7 @@ function triggers(draft: Draft, chosen: readonly string[]) {
   if (has('dependentChildren') && has('canadaWorkersBenefit')) active.add('workersChild');
   if (has('dependentChildren')) for (let i=0; i<(draft.counts.dependentChildren ?? 0); i++) {
     const choice = childChoice(draft,i);
+    if (v['dependentChildren.'+i+'.disabilityClaim']==='true') { active.add('childDisability'); active.add('childAmount'); }
     if (coupled(draft) && v[claimant] === 'partner') active.add('childAmount');
     if (choice === 'eligibleDependant') active.add('eligibleChild');
     if (choice === 'childAmount') active.add('childAmount');
@@ -170,7 +171,7 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
       if (!draft.counts.dependentChildren) return;
       for (let i = 0; i < draft.counts.dependentChildren; i++) {
         const path = 'dependentChildren.' + i;
-        if (values[path + '.disabilityClaim'] !== 'false' || !['childAmount','none'].includes(childChoice(draft,i) ?? '') ||
+        if (id!=='childSupportPayable' && values[path + '.disabilityClaim'] !== 'false' || !['childAmount','none'].includes(childChoice(draft,i) ?? '') ||
             id === 'sharedCustodyDisagreement' && childChoice(draft,i) !== 'none') return;
       }
     } else if (!('id' in row) || chosen.includes(row.id)) return;
