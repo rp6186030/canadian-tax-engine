@@ -87,7 +87,8 @@ export const foreignPensions: Section<readonly Pension[]> = {
       if (!entry.meetsConditions) return [reasonAt(at + '.meetsConditions', {
         code: 'FOREIGN_PENSION_CONDITIONS', cra: 'T1 line 11500 and Form T2209',
         message: 'BrightTax covers regular foreign pensions, including regular survivor pensions. Lump sums, death benefits, transfers, U.S. IRAs, 401(k) plans and railroad payments need separate review.' +
-          (entry.taxPaid ? '\n' + FOREIGN_PENSION_QUESTIONS.meetsConditions : ''),
+          (entry.taxPaid ? '\n' + FOREIGN_PENSION_QUESTIONS.meetsConditions
+            : ' If you answered no only because foreign tax was taken off, enter that tax and answer again.'),
       })];
       const reason = pensionTaxReason(entry, at);
       if (reason) return [reason];
@@ -130,8 +131,7 @@ function pensionTaxNotes(p: Pension, at: string) {
 }
 
 // T2209 note 2. Article XVIII(5) exempts U.S. Social Security in the U.S.
-export function pensionCreditCountries(input: TaxInput) {
-  const countries = taxedCountries(input);
+export function pensionCreditCountries(input: TaxInput, countries = taxedCountries(input)) {
   return input.foreignPensions.flatMap((p, i) =>
     p.meetsConditions && p.exemptAmount !== null && !usSocialSecurity(p) && p.amount > p.exemptAmount && (p.taxPaid || countries.has(p.country))
       ? [{ ...p, exemptAmount: p.exemptAmount, path: `foreignPensions[${i}]` }] : []);
@@ -139,21 +139,16 @@ export function pensionCreditCountries(input: TaxInput) {
 
 export function foreignPensionReasons(input: TaxInput) {
   const transferring = input.pensionSplit?.role === 'transferring' && input.pensionSplit.splitAmount;
-  if (transferring && input.foreignPensions.some(p => p.taxPaid && p.amount !== p.exemptAmount)) {
-    return [reasonAt('pensionSplit.splitAmount', {
-      code: 'FOREIGN_PENSION_SPLIT', cra: 'Form T2209, page 1 and note 2',
-      message: 'BrightTax cannot split a pension with foreign tax paid or withheld. Check Forms T1032 and T2209 with the CRA.',
-    })];
-  }
-  return pensionCreditCountries(input).flatMap(p => {
+  const countries = taxedCountries(input);
+  return pensionCreditCountries(input, countries).flatMap(p => {
     if (p.sourceExempt === null) return [reasonAt(p.path + '.sourceExempt', {
       code: 'FOREIGN_PENSION_SOURCE', cra: 'Form T2209 note 2',
       message: 'Contact the CRA to check whether a treaty exempts this pension in the country that paid it. Then answer the treaty question.',
     })];
-    return !p.sourceExempt && transferring
+    return !p.sourceExempt && transferring && countries.has(p.country)
       ? [reasonAt('pensionSplit.splitAmount', {
         code: 'FOREIGN_PENSION_SPLIT', cra: 'Form T2209, page 1 and note 2',
-        message: 'Splitting a pension that counts on line 43300 needs a separate foreign tax credit calculation. Check Form T2209 with the CRA.',
+        message: 'BrightTax cannot split your pension because foreign tax on a foreign pension or other income from the same country counts for your Canadian credit. The split may change that credit. Check Forms T1032 and T2209 with the CRA.',
       })] : [];
   });
 }
