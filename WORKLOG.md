@@ -2634,3 +2634,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Verified the released-draft path at the merge candidate.
 - Tested: Fresh builds of main and the candidate, two real Chrome drafts and child replacement after reload.
 - Left or unclear: C2 will clear comparison state on upgrade from undistributed family builds.
+
+### 2026-12-26 20:59 CST - #264 - Codex - hand-worked disability returns
+- Did: Added a worker with an approved disability amount, T929 job coaching, separate medical expenses and the medical supplement. Added a full CPP-disability-and-work stop, with paper workings, and a companion that tests the workers benefit and RC210. Committed the form-derived figures at 9e48a466 before comparison.
+- Tested: Independently verified T929, medical, Schedule 6, CPP and each settlement with exact arithmetic. The first comparison matched the amounts and the stop. The companion listed two unused medical totals as zero, so T1 33200 (page 6, row 112) and SK428 58769 (page 2, row 50) were left blank. All 6,806 npm tests passed on rerun.
+- Left or unclear: The worker gets a $3,818.99 refund and the supported companion gets $1,403.16. The current engine stops the CPP disability pension with a job. Its paper refund is $1,705.81.
