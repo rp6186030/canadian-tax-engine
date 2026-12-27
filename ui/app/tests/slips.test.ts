@@ -1,6 +1,7 @@
 import { DISABILITY_CONDITIONS_QUESTION } from '../../../engine/input/sections/disabilityAmount';
 import { DISABILITY_SUPPORTS_QUESTIONS } from '../../../engine/input/sections/disabilitySupports';
-import { approvalHelp, careOptions } from '../disability';
+import { latestCopy, paperSignature, singleCopy } from '../pensions';
+import { rdspSlips, approvalHelp, careOptions } from '../disability';
 import { beforeEdit } from '../dependencies';
 import federal from '../../../data/2025/federal.json';
 import saskatchewan from '../../../data/2025/saskatchewan.json';
@@ -19,7 +20,7 @@ import { checkInput } from '../../../engine/input/check-input';
 import { answerNone, pages, tick } from '../answers';
 import { checkSlips, finish, toEntries } from '../entries';
 import { ownCare, pending, answerComparison, comparisons, changeChild, startJulyList, validEmployee, calculationDraft, checks, choose, employeeResult, followUps, fresh, issues, migrate, resize, withBlanks } from '../employee';
-import { invalidateAnswers, dependencies } from '../dependencies';
+import { typeValue, settleEdit, invalidateAnswers, dependencies } from '../dependencies';
 import { fieldAt } from '../fields';
 import { listSignature, scopeValues } from '../scope';
 import { confirmation, fieldsFor, isSlip, label, rrsp, signature, slips, spec } from '../slips';
@@ -68,6 +69,26 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
       s.slips[id][i] = signature(id);
     }
   }
+  if (input.t4aOas) {
+    choose(s,'t4aOas',true);
+    for (const [key,value] of Object.entries(input.t4aOas)) if (value!=null) d.values['t4aOas.'+key]=String(value);
+    d.values['t4aOas.latest']=latestCopy;
+    d.values['t4aOas.single']=singleCopy('t4aOas');
+    d.values['t4aOas.reviewed']=paperSignature('t4aOas');
+    d.values['t4aOas.marked']=d.values['questions.oldAgeSecurity']='false';
+  }
+  const papers=input.t4aSlips as object[];
+  if (papers.length) {
+    choose(s,'t4aSlips',true);
+    resize(s,papers.length,'t4aSlips');
+    papers.forEach((slip,i)=>{
+      const at='t4aSlips.'+i+'.';
+      for (const [key,value] of Object.entries(slip)) if (value!=null) d.values[at+key]=String(value);
+      d.values[at+'reviewed']=paperSignature('t4aSlips');
+    });
+    d.values['t4aSlips.latest']=latestCopy;
+    d.values['t4aSlips.marked']=d.values.pensionFromSpouseDeath='false';
+  }
   if (input.rrsp) {
     choose(s,'rrsp',true);
     for (const [key,v] of Object.entries(input.rrsp)) if (v != null) d.values['rrsp.' + key] = String(v);
@@ -95,6 +116,8 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
         }
       }
       if (id === 'childCare') {
+        // tests/returns/child-disability/README.md, return 02.
+        if (file.startsWith('child-disability/02-')) d.values['dependentChildren.0.careShare']='5000.25';
         const other = data.otherPerson as {netIncome:string;claimed:string;situation:{weeks:number;partTimeMonths:number}}|null;
         d.values['childCare.hasOther']=String(!!other);
         if (other) {
@@ -166,7 +189,7 @@ function typed(file: string, variant?: (input:Record<string,unknown>)=>void) {
       if (id === 'partnerTransfers') d.values['partnerTransfers.confirm'] = claimSignature(d,id);
     } else {
       if (id === 'rdspRepayment') {
-        d.values['rdspRepayment.hasIncome']='false';
+        if (!rdspSlips(d).length) d.values['rdspRepayment.hasIncome']='false';
         d.values['rdspRepayment.repaid']='true';
       }
       if (id === 'tuition') {
@@ -231,6 +254,11 @@ test.each([
   'disability-supports/04-medical-and-workers-benefit',
   'disability-supports/05-student-ei-repayment',
   'disability-supports/06-attendant-care-and-disability-amount',
+  'rdsp-income/01-single-disability-groceries',
+  'rdsp-income/02-senior-no-oas-repayment',
+  'rdsp-income/03-worker-disability-supplement',
+  'rdsp-income/04-parent-child-benefits',
+  'rdsp-income/06-ei-and-rdsp-repayment',
   'rdsp-income/05-partner-amount-and-benefits',
   'app-family/08-couple-child-disability',
   'app-family/09-single-infirm-parent',
@@ -1021,6 +1049,22 @@ test('declining a transfer keeps the ordering answer, reopening only a changed T
   expect(v['questions.otherPersonSplitIncome']).toBeUndefined();
 });
 
+test('T778 checks CPP disability separately from the total CPP pension and Schedule 6',()=>{
+  const s=typed('app-family/06-married-daycare-and-advances'), d=s.draft;
+  const study='questions.childCareStudy', care='childCare.meetsConditions', cwb='canadaWorkersBenefit.meetsConditions';
+  for (const key of ['t4aP.box22','t4aOas.box23','t4aSlips.0.box022','t4rifSlips.0.box28','t4rspSlips.0.box30'])
+    invalidateAnswers(s,key);
+  expect(d.ticks[care]).toBeDefined();
+  expect(d.ticks[cwb]).toBeDefined();
+  for (const key of ['t4aP.box16','t4aSlips.0.box105','t4aSlips.0.box130']) {
+    d.ticks[care]=d.ticks[cwb]={seen:true};
+    invalidateAnswers(s,key);
+    expect(d.ticks[care]).toBeUndefined();
+    expect(d.values[study]).toBe('false');
+    expect(!!d.ticks[cwb]).toBe(key!=='t4aSlips.0.box105');
+  }
+});
+
 test('a pre-Review T778 answer belongs to the two incomes on screen, including after a reload',()=>{
   for (const file of [careFile,'child-care-study/03-couple-shared-full-time']) {
     const s=typed(file), d=s.draft, v=d.values;
@@ -1073,6 +1117,29 @@ test('child numbers survive removal, reload and an empty list without assigning 
   changeChild(s,'dependentChildren');
   expect(s.childKeys).toEqual([3]);
   expect(s.nextChild).toBe(4);
+});
+
+test('compare family figures only after the edit settles and is complete', () => {
+  const s=typed('app-family/01-common-law-two-children');
+  const path='partnerTransfers.taxableIncome', order='questions.childAmountExceptions', split='questions.otherPersonSplitIncome';
+  const current=s.draft.values[path]!;
+  const saved=structuredClone(s.draft.subjects);
+  typeValue(s,path,current.slice(0,-1));
+  expect(comparisons(s)).toBeUndefined();
+  expect(employeeResult(s)).toBeUndefined();
+  expect(s.draft.subjects).toEqual(saved);
+  typeValue(s,path,current);
+  settleEdit(s);
+  expect(employeeResult(s)?.status).toBe('estimate');
+  expect(s.draft.subjects).toEqual(saved);
+  typeValue(s,path,'25000');
+  settleEdit(s);
+  expect(comparisons(s)?.facts).toBeUndefined();
+  expect(s.draft.values[order]).toBe('false');
+  finish(withBlanks(s),'partnerTransfers');
+  expect(comparisons(s)?.facts).toBeDefined();
+  expect(s.draft.values[order]).toBeUndefined();
+  expect(s.draft.values[split]).toBe('false');
 });
 
 test('upgrading after the eligible dependant was removed forgets both comparisons before reusing a key',()=>{
@@ -1549,4 +1616,128 @@ test('D5 repayment edits revisit the partner split-income check when line 45200 
   expect(d.values[splitAnswer]).toBe('false');
   expect(change('100.00')).not.toContain('45200');
   expect(d.values[splitAnswer]).toBeUndefined();
+});
+
+test('33199 checks the same person’s 23600 when supplied and still asks for row 2 otherwise',()=>{
+  const s=typed(parent),v=s.draft.values;
+  const at='otherDependants.0.';
+  const error=()=>issues(s,'otherDependants').find(p=>p.field===at+'line109');
+  v[at+'line109']='0';
+  expect(error()?.message).toContain('$621.41');
+  v[at+'care.netIncome']='0';
+  expect(error()).toBeUndefined();
+  v[at+'care.netIncome']='200000';
+  expect(error()?.message).toContain('$2,834.00');
+  v[at+'adultClaim']='false';
+  expect(error()).toBeUndefined();
+  delete v[at+'line109'];
+  expect(error()).toBeDefined();
+});
+
+test('transfer totals count only T778 children and ask for the split on a partial transfer',()=>{
+  const s=typed(childDtc,input=>{
+    (input.dependentChildren as object[]).push({claim:'none',netIncome:'0.00'});
+  });
+  const d=s.draft, v=d.values, at='dependentChildren.0.', cost=at+'disability.transfer.careExpenses';
+  expect(ownCare(s)?.deduction).toBe('$11,000.00');
+  v[cost]='0';
+  expect(issues(s,'childCare').find(p=>p.field===cost)?.message).toContain('$11,000.00');
+  expect(employeeResult(s)).toBeUndefined();
+  const share=at+'careShare';
+  const shareField=()=>claimFields(d,'childCare').some(c=>c.path===share);
+  expect(shareField()).toBe(false);
+  v['dependentChildren.1.careGroup']='childrenBorn2019OrLater';
+  expect(shareField()).toBe(true);
+  expect(issues(s,'childCare').some(p=>p.field===share)).toBe(true);
+  v[share]='500';
+  expect(issues(s,'childCare').some(p=>p.field===cost)).toBe(true);
+  v[cost]='500';
+  expect(issues(s,'childCare').some(p=>p.field===cost)).toBe(false);
+  invalidateAnswers(s,share);
+  expect(v[at+'careChecked']).toBeUndefined();
+});
+
+test('the engine decides whether wage-loss pay can affect 45200, with and without dependants',()=>{
+  for (const file of [parent,'medical/05-supplement-at-max']) {
+    const s=typed(file,input=>{(input.t4Slips as {box14:string}[])[0]!.box14='100000.00';});
+    s.draft.values['medicalExpenses.wageLossPlanIncome']='true';
+    expect(issues(s,'medicalExpenses')).toEqual([]);
+    const result=employeeResult(s);
+    expect(result?.status).toBe('estimate');
+    if (file===parent && result?.status==='estimate') {
+      expect(result.lines.find(l=>l.ref.form==='T1' && l.ref.line==='33199')?.value).toMatchObject({amount:360427});
+      expect(result.lines.find(l=>l.ref.form==='T1' && l.ref.line==='45200')?.value).toMatchObject({amount:0});
+    }
+  }
+  const s=typed('medical/05-supplement-at-max');
+  s.draft.values['medicalExpenses.wageLossPlanIncome']='true';
+  expect(employeeResult(s)).toMatchObject({status:'unsupported',reasons:expect.arrayContaining([expect.objectContaining({box:'medicalExpenses.wageLossPlanIncome'})])});
+});
+
+test('main T1206 evidence survives only for the same person and positive lines, Yes or No',()=>{
+  for (const answer of ['true','false']) {
+    const s=typed('app-family/02-married-partner-amount');
+    delete s.otherKeys;
+    delete s.nextOther;
+    s.draft.values[splitAnswer]=answer;
+    s.draft.subjects[splitAnswer]=JSON.stringify([['Check these claims above zero.','Your partner · 30300, 58120'],[]]);
+    const loaded=migrate(structuredClone(s))!;
+    expect(comparisons(loaded)?.facts).toBeDefined();
+    expect(loaded.draft.values[splitAnswer]).toBe(answer);
+    const changed=typed('app-family/02-married-partner-amount',input=>{
+      input.partner={netIncome:'50000.00',claimPartnerAmount:false,meetsConditions:false};
+    });
+    delete changed.otherKeys;
+    delete changed.nextOther;
+    changed.draft.values[splitAnswer]=answer;
+    changed.draft.subjects[splitAnswer]=s.draft.subjects[splitAnswer]!;
+    const reopened=migrate(changed)!;
+    expect(comparisons(reopened)?.facts).toBeDefined();
+    expect(reopened.draft.values[splitAnswer]).toBeUndefined();
+  }
+});
+test('opening a previously unavailable other dependants topic creates its first row once',()=>{
+  const old=fresh();
+  delete old.otherKeys;
+  delete old.nextOther;
+  old.chosen.push('otherDependants');
+  const loaded=migrate(old)!;
+  expect(loaded.draft.counts.otherDependants).toBe(1);
+  expect(loaded.otherKeys).toEqual([0]);
+});
+
+test('only selected T4A box 131 entries supply RDSP income and renew the repayment review on a settled change',()=>{
+  const s=typed('rdsp-income/03-worker-disability-supplement');
+  const d=s.draft, v=d.values, box='t4aSlips.0.box131';
+  expect(rdspSlips(d)).toEqual(['T4A 1 · box 131 · $8000.00']);
+  expect(claimFields(d,'rdspRepayment').some(c=>c.path.endsWith('hasIncome'))).toBe(false);
+  expect(v['rdspRepayment.repaid']).toBe('true');
+  typeValue(s,box,'8');
+  const copy=JSON.parse(JSON.stringify(s));
+  expect(validEmployee(copy)).toBe(true);
+  expect(employeeResult(copy)).toBeUndefined();
+  typeValue(copy,box,'8,000');
+  settleEdit(copy);
+  expect(copy.draft.ticks[repayment]).toEqual(d.ticks[repayment]);
+  typeValue(copy,'t4aSlips.0.box022','12');
+  settleEdit(copy);
+  expect(copy.draft.values['rdspRepayment.repaid']).toBe('true');
+  for (const change of ['edit','remove','deselect']) {
+    const saved=structuredClone(copy);
+    if (change==='edit') {
+      typeValue(saved,box,'0.00');
+      settleEdit(saved);
+    } else if (change==='remove') {
+      resize(saved,2,'t4aSlips');
+      saved.draft.values['t4aSlips.1.box016']='12';
+      saved.draft.values['rdspRepayment.repaid']='true';
+      saved.draft.ticks[repayment]=d.ticks[repayment]!;
+      resize(saved,1,'t4aSlips',0);
+    } else choose(saved,'t4aSlips',false);
+    expect(rdspSlips(saved.draft),change).toEqual([]);
+    expect(saved.draft.values['rdspRepayment.repaid'],change).toBeUndefined();
+    expect(saved.draft.ticks[repayment],change).toBeUndefined();
+    expect(saved.draft.values['rdspRepayment.amount']).toBe('500.00');
+    expect(issues(saved,'rdspRepayment')[0]?.field).toBe('rdspRepayment.hasIncome');
+  }
 });

@@ -2,8 +2,10 @@ import { DISABILITY_CONDITIONS_QUESTION } from '../../engine/input/sections/disa
 import { DISABILITY_SUPPORTS_HELP } from '../../engine/input/sections/disabilitySupports';
 import { inlineTopic } from './working-family';
 import { premiums } from './claims';
+import { SPOUSE_DEATH_QUESTION } from '../../engine/input/sections/pensions';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { SECTION_IDS, type SectionId } from '../../engine/input/sections';
+import { deathOwner, exceptions } from './pensions';
 import { formFor, supported } from './forms';
 import { fieldAt, personal } from './fields';
 
@@ -55,14 +57,16 @@ const attached: Partial<Record<SectionId, Page>> = {
 
 export function pageFor(path: string, selected: readonly SectionId[]): Page | 'review' {
   const key = path.split('.')[0]!;
+  if (key === 'questions') for (const id of selected)
+    if ((id === 't4aOas' || id === 't4aP') && path === 'questions.' + exceptions[id]) return id;
   const topic = inlineTopic(path);
   if (topic && selected.includes(topic)) return topic;
-  if (selected.includes('childCare') && (path.endsWith('.careChecked') || path.endsWith('.transfer.careExpenses'))) return 'childCare';
+  if (selected.includes('childCare') && (path.endsWith('.careChecked') || path.endsWith('.careShare') || path.endsWith('.transfer.careExpenses'))) return 'childCare';
   if (path.endsWith('.careGroup')) return 'childCare';
   if (key === 'questions') return path === 'questions.livedOutsideSaskatchewanAtEndOf2024' ? 'about' : 'scope';
   if (key === 'taxYear' || Object.hasOwn(personal, key)) return 'about';
   if (key === 'pensionFromSpouseDeath')
-    return selected.find(id => ['t4aSlips', 't4rifSlips', 't4rspSlips', 'pensionSplit'].includes(id)) ?? 't4aSlips';
+    return deathOwner({selected}) ?? (selected.includes('pensionSplit') ? 'pensionSplit' : 't4aSlips');
   if ((key === 'jointInvestmentConditions' || key === 'foreignIncomeConditions' || key === 'foreignTaxConditions' ||
       path.endsWith('.treatyExempt')) && selected.every(supported))
     return selected.includes('t3Slips') ? 't3Slips' : 't5Slips';
@@ -75,7 +79,7 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
 export function baseControls(draft: Draft, form: Form = []) {
   const active = new Set<string>(pages(draft));
   return [...core, ...formFor(draft, form).filter(c=>!inlineTopic(c.path))].map(control => ({
-    ...control, page: control.page ?? pageFor(control.path, draft.selected),
+    ...control, ...(control.path === 'pensionFromSpouseDeath' && { prompt: SPOUSE_DEATH_QUESTION }), page: control.page ?? pageFor(control.path, draft.selected),
   })).filter(c => active.has(c.page));
 }
 
@@ -110,6 +114,7 @@ export function subject(draft: Draft, path: string): string {
       /^farmCca\.classes\.\d+\.(class|dispositions\.\d+\.(structure|landSale|yearAcquired))$/.test(key));
     return JSON.stringify(items);
   }
+  if (path.startsWith('foreignPensions.')) return path;
   const row = path.match(/^(.*)\.(\d+)\.[^.]+$/);
   if (row) {
     const prefix = row[1] + '.' + row[2] + '.';

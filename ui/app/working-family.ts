@@ -1,4 +1,4 @@
-import { careCost, transferAt } from './dependants';
+import { careCost, transferAt, careRows } from './dependants';
 import { Reader } from '../../engine/input/reader';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { CHILD_CARE_QUESTIONS as care } from '../../engine/input/sections/childCare';
@@ -98,6 +98,10 @@ export function careFields(d:Draft) {
     statements:[receipts,...parts.filter(line=>!notes.includes(line)).map(line=>line.slice(2))]});
   for (let i=0;i<(d.counts.dependentChildren ?? 0);i++) if (transferAt(d,i)) {
     const at='dependentChildren.'+i+'.';
+    const rows=careRows(d);
+    if (rows.includes(i) && rows.some(j=>!transferAt(d,j)))
+      fields.push({path:at+'careShare',label:'Child '+(i+1)+' · How much of your own line 21400 is for this child?',
+        prompt:'Some children on T778 have no transfer here. Check the split before you continue. Enter zero if none of your claim was for this child.'});
     fields.push(careCost(at),{path:at+'careChecked',prompt:'I checked the care claimed for this child by everyone, including any care claimed on another return.'});
   }
   return fields;

@@ -36,12 +36,23 @@ export function supportCosts(): ClaimField[] {
   ];
 }
 
+// Only selected, surviving T4As supply line 12500. Do not ask for
+// another income amount on the repayment page.
+export function rdspSlips(d:Draft) {
+  if (!d.selected.includes('t4aSlips')) return [];
+  return Array.from({length:d.counts.t4aSlips ?? 0},(_,i)=>i).flatMap(i=>{
+    const amount=dollars(d.values['t4aSlips.'+i+'.box131'] ?? '');
+    return amount && !amount.startsWith('-') && amount!=='0.00' ? ['T4A '+(i+1)+' · box 131 · $'+amount] : [];
+  });
+}
+
 // A prior year's income may be repaid even without a 2025 slip.
 export function repaymentFields(d: Draft): ClaimField[] {
   const income='rdspRepayment.hasIncome', repaid='rdspRepayment.repaid';
-  const fields:ClaimField[]=[{path:income,prompt:'Did you have taxable registered disability savings plan (RDSP) income for 2025, including any T4A box 131?'}];
-  if (d.values[income]==='false') {
-    fields.push({path:repaid,prompt:'Did you pay back RDSP income in 2025 that you reported on your return for an earlier year?'});
+  const hasSlip=rdspSlips(d).length>0;
+  const fields:ClaimField[]=hasSlip ? [] : [{path:income,prompt:'Did you have taxable registered disability savings plan (RDSP) income for 2025, including any T4A box 131?'}];
+  if (hasSlip || d.values[income]==='false') {
+    fields.push({path:repaid,prompt:'Did you pay back RDSP income in 2025 that you reported for 2025 or an earlier year?'});
     if (d.values[repaid]==='true') {
       const [label,prompt,...statements]=RDSP_REPAYMENT.split(/\n-? ?/);
       fields.push({path:'rdspRepayment.amount',label:'RDSP income you paid back · line 23200',prompt:label!},

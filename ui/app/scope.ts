@@ -1,3 +1,4 @@
+import { exceptions, present, rolloverBoxes } from './pensions';
 import { advancesOnly, inlineTopic } from './working-family';
 import { childChoice, coupled, claimant } from './family';
 import { seniorBirthYear, turningSeventy } from '../../engine/input/sections/seniors';
@@ -44,7 +45,7 @@ export function resetLegacyChecks(draft: Draft) {
 const also: Record<string, string> = {
   minimumTaxExceptions: 'payrollGift', medicalExpensesForOthers: 'medicalExpenses',
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
-  sharedDividends: 't3Slips t5Slips',
+  sharedDividends: 't3Slips t5Slips', spousalPlanIncome: 'markedPlan',
   partnerSocialAssistance: 'partner', partnerInvestments: 'partner', partnerReceipts: 'partner',
   partnerMedicalAdjustments: 'partner', otherPersonSplitIncome: 'partner+disabilitySupports partner+medicalExpenses partnerTransfers partner+canadaWorkersBenefit',
   childAmountExceptions: 'dependentChildren', partnerTransferChildren:'partnerTransfers',
@@ -63,13 +64,15 @@ export function confirmList(chosen: string[], checked: boolean, opened: boolean,
 }
 
 export type CheckGroup = { title: string; ids: QuestionId[] };
+export const hasWork = (chosen: readonly string[]) => ['t4Slips','selfEmployment','farming','otherEmploymentIncome'].some(id => chosen.includes(id));
 function triggers(draft: Draft, chosen: readonly string[]) {
   const active = new Set([...chosen, 'always']);
   const v = draft.values;
   const has = (...keys: string[]) => keys.some(key => active.has(key));
   const marked = (...boxes: string[]) => Object.entries(v).some(([path, value]) =>
     path.startsWith('t4Slips.') && boxes.includes(path.split('.').pop()!) && value !== '');
-  if (has('t4Slips', 'selfEmployment', 'farming', 'otherEmploymentIncome')) active.add('work');
+  if (hasWork(chosen)) active.add('work');
+  else active.delete('cppElection');
   if (has('t5Slips', 't3Slips', 't5013Slips', 'dividendsWithoutSlip', 'otherInterest',
     'foreignIncome', 'investmentExpenses', 'capitalGains', 'extraSavings')) active.add('investments');
   if (v.maritalStatus === 'commonLaw' || v.maritalStatus === 'married') active.add('partner');
@@ -91,6 +94,14 @@ function triggers(draft: Draft, chosen: readonly string[]) {
   }
   const slip = (id: string, ...boxes: string[]) => has(id) && Object.entries(v).some(([path, value]) =>
     path.startsWith(id + '.') && boxes.includes(path.split('.')[2]!) && value !== '');
+  const pensionBox = (id: string, key: string) => has(id) && Object.entries(v).some(([path,value]) =>
+    path.startsWith(id + '.') && path.endsWith('.' + key) && present(value));
+  if (pensionBox('t4aSlips','box105')) active.add('awardBox');
+  if (pensionBox('t4aSlips','box131') || rolloverBoxes(draft,chosen).length) active.add('rdspBox');
+  if (pensionBox('t4aSlips','box028')) active.add('selfEmployment');
+  if (pensionBox('t4rspSlips','box16')) active.add('t4aSlips');
+  if (['t4rifSlips','t4rspSlips'].some(id => has(id) && Object.entries(v).some(([path,value]) =>
+    path.startsWith(id + '.') && path.endsWith('.spousal') && value === 'true'))) active.add('markedPlan');
   if (slip('t5Slips', 'box18')) active.add('t5Gain');
   if (slip('t3Slips', 'box21', 'foreignCapitalGains')) active.add('t3Gain');
   if (slip('t5Slips', 'box15', 'box16') || slip('t3Slips', 'box25', 'box34', 'foreignCapitalGains'))
@@ -133,6 +144,9 @@ export function applicableChecks(d:Draft,chosen:readonly string[]) {
   return new Set(routing.filter(group=>triggered(group.when!,active)).flatMap(group=>group.ids).filter(id=>!noClaimCheck(d,chosen,id)));
 }
 
+const onPaper = (id: string, chosen: readonly string[]) =>
+  Object.entries(exceptions).some(([paper,question]) => id === question && chosen.includes(paper));
+
 export const calculatedChecks = ['childAmountExceptions','otherPersonSplitIncome'] as const;
 export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[][] {
   const active = triggers(draft,chosen);
@@ -140,6 +154,7 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
   const pages: CheckGroup[][] = [];
   const comparisons: CheckGroup[] = [];
   for (const group of routing) {
+    if (group.ids.every(id => onPaper(id,chosen))) continue;
     // A previous direct answer still belongs on the page, even if an edit
     // removed its trigger. A list confirmation can never replace it.
     if (group.ids.includes('minorT5Dividends') && !active.has('minor')) continue;
@@ -164,7 +179,7 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
   const visible = new Set(lastChecks(draft, chosen).flat(2).flatMap(group => group.ids).concat(residence));
   const values = { ...draft.values };
   for (const id of ids) {
-    if (visible.has(id) || chosen.includes(inlineTopic('questions.'+id) ?? '')) continue;
+    if (visible.has(id) || onPaper(id,chosen) || chosen.includes(inlineTopic('questions.'+id) ?? '')) continue;
     if (noClaimCheck(draft,chosen,id)) {
       values['questions.'+id]='false';
       continue;
@@ -175,6 +190,9 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
     } else if (id === 'minorT5Dividends' && chosen.includes('t5Slips')) {
       const year = Number(values.birthYear);
       if (!Number.isInteger(year) || year < 1000 || year > 2025 - ADULT_AGE) return;
+    } else if ((id === 'cppPensionStarted' || id === 'cppDisabilityPension') && !triggers(draft,chosen).has('work')) {
+      // Both live questions explicitly require employment or self-employment income.
+      // The complete reviewed list excludes both, even with a T4A(P).
     } else if (id === 'partnerInfirmity' && chosen.includes('partner')) {
       if (values['partner.caregiver'] !== 'false') return;
     } else if (['childInfirmity','childSupportPayable','sharedCustodyDisagreement'].includes(id) &&

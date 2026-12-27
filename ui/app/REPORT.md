@@ -5,7 +5,7 @@ The copy works offline. The partner’s figures come from their own return.
 
 ## App 3 batch D5 · December 26, 2026
 
-This build starts from C3 at 91303e48. It includes the hand-worked
+This build joins the pension pages and the C3 recheck at cfc18393. It includes the hand-worked
 [disability cases](../../tests/returns/app-disability/README.md) through
 aa6aa423. No engine, tax data or expected amount changed.
 
@@ -14,7 +14,7 @@ aa6aa423. No engine, tax data or expected amount changed.
 | Disability amount for yourself | The two statements behind `disabilityAmount.meetsConditions` cover the severe, prolonged impairment, CRA approval for 2025 and the medical exception. The approval period and all care options come from the same engine question. The stored evidence includes its full wording. An under-18 claim stops at the first statement. Continue without this claim removes the topic and returns to Your slips. |
 | Disability supports | `disabilitySupports.paid` and `.reimbursed` use T929 columns 2 and 3. `.schoolWeeks` counts actual attendance, independent of T778 and T2202. `.otherEarnedIncome` shows the full program list. `.meetsConditions` keeps the four alternative purposes in a single statement. The engine distinguishes a warning from a stop when the income limit matters. |
 | Medical expenses | With T4 pay, a T929 claim needs a line 33099 entry and the wage-loss question because 21500 enters the refundable supplement. An explicit zero and the medical confirmations are required even for a person with no medical claim. For disability-supports/01 and 05 these additional answers follow the live help. The tests compare the parsed entries with this explicit medical section and compare the entire output to the unchanged original. |
-| RDSP income and repayments | The app asks `rdspRepayment.hasIncome` and, without current income, `.repaid`. A repayment uses `.amount` and both live statements behind `.meetsConditions`. Only the latter two reach the engine. No repayment sends null. An earlier year's repayment needs no current slip. Current taxable income stops at the first question pending the T4A page. Partner amounts stay on Your partner. |
+| RDSP income and repayments | The engine gets each selected T4A box 131 once for line 12500. With no positive slip, `rdspRepayment.hasIncome` catches a missing T4A. Otherwise the page shows the slip amounts. An explicit `.repaid` opens `.amount` and the two live statements behind `.meetsConditions` for line 23200. Only the latter two enter the repayment section. No repayment sends null. The previous year's repayment needs no current slip. Partner amounts stay on Your partner. |
 | Last checks | `rdspIncome` covers missing and wrong-year slips, payments after death, deregistration and rollovers. `otherDeductions` still checks the exceptions on line 23200. `disabilityAmount` here is a transfer from someone outside the two dependant lists. It never answers the self claim. No scope question was removed or reworded. |
 
 **Interactions.** Each dollar can appear only once across T929, 33099 and
@@ -28,8 +28,12 @@ return nor their claim to an unused credit is entered on this return.
 
 **Edits.** The evidence for the self claim reopens at age 18 and on
 medical edits. T929 conditions follow the actual costs, help, work, study
-and medical entries. Its program question follows T4E boxes 17 and 33.
-The repayment amount and both decisions control the two repayment ticks.
+and medical entries. Its program question follows T4E boxes 17 and 33
+and the T4A question about unlisted boxes. The T4A list, box 131,
+repayment amount and decisions control the two repayment ticks.
+A reload during typing retains the original comparison. Changing only
+the formatting or tax withheld keeps the answers. Removing the slip
+or deselecting T4A reopens the question and retains the repayment amount.
 Changing the amount reopens the relevant Last checks. The engine supplies
 the T778 comparison before lines 21400 and 23500 and the final line 26000.
 A person with no other supporting person has no income comparison.
@@ -43,9 +47,21 @@ $3,818.99 and $1,403.16. Case 03 combines T778, T929, medical expenses
 and an earlier RDSP repayment. It shows $32,600.31 on 23600, $1,350.70
 on 45200 and a $6,231.56 refund. Chrome compares listed lines as well
 as the settlement. It also covers disability/01–06, disability-supports/01,
-02 and 04–06, and rdsp-income/05. Self-employment remains outside the
-app. The separate CPP disability and job case stops at T4A(P) until the
-pension pages arrive. The engine case retains its original expected stop.
+02 and 04–06, and all six [RDSP returns](../../tests/returns/rdsp-income/README.md).
+Cases 02, 03 and 06 cover both lines 12500 and 23200. Case 06 has a
+repayment larger than current income. The app never caps it at box 131.
+Self-employment remains outside the app. The CPP disability and job
+case now enters the actual T4A(P) and stops at the Schedule 8 question.
+The box 21 change belongs to #285 on another branch.
+
+**Browser reruns.** Under high load, a previous-file test missed the
+province during Chrome's type-ahead search. It now presses S and checks
+the complete selection. A separate run saw an empty two-tab conflict
+warning once. Four consecutive diagnostic runs preserved the original
+saved copy in both tabs, showed the warning and switched off saving
+in the conflicting tab. The full rerun also passed the two-tab check.
+I could not reproduce the empty warning or tell from that earlier run
+whether the copy changed. No storage code changed in this join.
 
 **CRA sources checked December 26, 2026.** The
 [disability guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4064/disability-related-information.html)
@@ -61,10 +77,44 @@ covers repayment of previously reported income.
 
 ## App 3 batch C3 · December 26, 2026
 
-This branch includes main through 2637f8d7, the C2 review fixes at 9b07bc20
+This branch includes the pension pages on main through 3f435709, the C2 review fixes at 9b07bc20
 and the hand-worked
 family returns at bd298ad2. No engine, rate or expected number changed.
 Pension splitting (T1032) is a separate batch.
+
+### C3 recheck and pension pages
+
+- The [T1, page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+  can have a blank row 109. The [Federal Worksheet, page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+  still needs row 2. Where this person's line 23600 is available, the adapter
+  checks the entered row against the engine's federal rates, applyRate and
+  minCents for rows 108–109. Otherwise the entry is still required.
+- For transfers the check covers just the children on T778. If some have
+  no worksheet, enter this filer's share for each child with a worksheet.
+  The shares cannot exceed line 21400 or each child's total from all
+  returns. If every T778 child has a transfer, the totals must cover 21400.
+  The child-disability/02 split comes from its hand-worked README.
+- Main had the same unconditional wage-loss stop. The answer now reaches
+  the engine with or without 33199. It still stops when details could
+  change 45200. The separate Last checks question about wage-loss plans
+  remains in force.
+- Main stored T1206 lines alongside the eligible child's key. On upgrade
+  we attach that key to the line list, then check it against the current
+  people and positive lines. A different claim requires another answer.
+  New wording still requires confirmation on Your slips.
+- Checked the other possible blank rows. On a transfer, federal row 98 and
+  SK428 row 35 can be zero when the person has no taxable income. With
+  taxable income copy what the rows would show, even without a filed return.
+  Line 26000 and net income are explicit entries. Zero on 33099 can coexist
+  with a claim on 33199. A second person's care claims might refer to
+  children outside this list, so their total cannot be assigned to a child
+  automatically. No other total on these pages shows that child’s share.
+- The pension and family pages share the same Last checks list and edit
+  handling. Pension and OAS entries affect comparisons via the calculated
+  lines. T1206 uses the engine's positive claims, including 30300, 30425,
+  58120 and eligible transfers. Line 31260 itself is outside that test.
+  A dependant's RRSP, RRIF and pension amounts belong on their own return.
+  Copy their resulting lines onto their worksheet here.
 
 ### What appears on each page
 
@@ -196,6 +246,61 @@ pages 1 and 2 visually, including the link from row 35 to worksheet
 [adult dependants](../../docs/adult-dependants-2025.md) and
 [other dependants](../../docs/other-dependants-2025.md) for the sources
 behind the live conditions.
+
+## C2 with pensions · December 26, 2026
+
+- Income and support come before Form T778. Its two figures can show
+  while entering care expenses. An open edit cannot replace an answer or
+  produce an estimate. A settled change to the two figures reopens the
+  comparison before checking line 58210 and the claims affected by split
+  income. Changing CPP survivor income on family 06 exercises that order.
+- T4A(P) box 20 supplies total CPP. Box 16 is already included. Check
+  it separately for T778 line 6, alongside T4A box 130 and taxable
+  awards. Schedule 6 uses taxable awards. Neither CPP disability nor
+  survivor benefits count as working income there. The disability
+  supplement has its own explicit choice and eligibility statements.
+  With T4 pay and CPP disability, the Schedule 8 question stops the
+  estimate. See [child care](../../docs/child-care-2025.md) and
+  [seniors](../../docs/seniors-2025.md).
+- Chrome includes family 06 and 07, support-payments 04, rrsp-income
+  06, t4a-students 06, the pension cases and all three retired couples.
+  A separate run adds CPP to support-payments 04 and compares all lines
+  with a direct call. Two examples put CPP disability beside survivor
+  benefits, one with child care and one with a taxable award and the
+  workers benefit supplement. A draft made in 2637f8d7 resumes with
+  its support answers. The older family and claims drafts still resume.
+- The two removal actions keep their own meaning. Recheck the revision
+  before the next edit and 100 ms after a completed save, outside the
+  write lock. Chrome simulates the first verification read seeing the
+  old copy and no storage event. The follow-up check clears the tab.
+
+## Family and pension pages together · December 26, 2026
+
+- In `dependencies.ts`, `employee.ts` and `main.ts`, save the original and
+  typed values on each keystroke. Settle on leaving, continuing or loading.
+  Keep evidence during an open edit. On a real change, recompute the
+  affected family figures and use `answerChanged` for both family and treaty
+  evidence. Keep child numbers even as rows move. Treat nicknames as labels.
+  `storage.ts` keeps a per-tab backup until the write finishes. A competing
+  tab’s newer save takes precedence.
+- In `entries.ts`, `elements.ts` and `fields.ts`, keep the foreign questions
+  with their pension, family comparisons with their claims, and both sets
+  of choices and month names. In `scope.ts`, `scope-dependencies.ts` and
+  `pages.ts`, keep family topics and calculated checks alongside the CPP,
+  survivor, RDSP and spousal-plan checks. Show couples the T1032 warning.
+  Selecting pension splitting stops the estimate. A pension credit
+  transfer is separate. See [the pension checklist](pension-review.md).
+- Keep both sets of browser and dependency tests, including the family
+  keyboard and child corrections, all pension routes and saved claims and
+  family copies from c20fd48b. Family 06 and 07 need C2.
+- Chrome entered the three retired couples using the visible controls.
+  The results were $7,083.57 owing, a $1,548.05 refund and $19,916.67 owing.
+  The handwritten returns checked 120, 147 and 114 displayed lines.
+  A separate call in Node checked all 138, 156 and 131 lines including
+  those omitted on paper. The third filer entered the British withholding
+  and confirmed exemption in the paying country. The page explained
+  the refund, skipped the credit amount, and showed the engine’s refund
+  reminder without a T2209 or T2036.
 
 ## App 3 batch C2 · December 26, 2026
 
@@ -721,6 +826,109 @@ on December 26, 2026. The existing source notes cover
 [box 85](../../docs/t4-box85-2025.md), [tuition](../../docs/tuition-2025-build.md)
 and [benefits](../../docs/benefits-2025.md).
 
+## Foreign pensions · P2 checkpoint · December 26, 2026
+
+I compared the live `pensionIncome` and `foreignIncomeTax` questions with
+the two topics that previously included all foreign plans and tax.
+The first question still covers IRAs, 401(k)s, other death payments,
+transfers, past service and missed amounts. The second allows tax paid on
+foreign pensions entered here and the treaty deduction worked out here.
+Both questions appear directly with a foreign pension. The topics now
+send just the regular pension and its tax and treaty amounts to the
+pension page. Other plans, property, income, credits and exemptions
+stay in the wider topics. Both reviewed rows below and in
+`scope-review.json` reflect that distinction. The changed list needs a
+fresh confirmation. T1135 is still a separate question.
+
+The [pension review](pension-review.md) records the prompts and facts
+that can change each answer. The browser checked foreign-pension 01,
+02, 04 and 06 and foreign-pension-tax 01–04 and 05b. A second pass on 01
+changed a treaty answer, reloaded with a hidden amount, restored it,
+cleared it, tried Unsure and added and removed a second pension. The
+other examples combine these pensions with medical expenses, splitting,
+direct investments or gains.
+
+I checked the country, kind, gross payment and tax paid against the
+regular payment and withholding statements. A withholding correction
+reopens just the tax statement in the first group. I also checked the
+U.S. history, Canadian exemption, source exemption, eligible tax and tax
+statements. A change of country can affect other pensions, T3 box 25,
+foreign gains and box 34, or T5 boxes 15 and 16. The table checks ownership
+as well. The engine decides whether the treaty question still applies.
+Answering it here leaves the completed investment page intact. A hidden
+typed amount still needs a decision. None of these checks clears it.
+
+For Last checks I traced `pensionIncome`, `foreignIncomeTax`,
+`otherInvestmentIncome`, `otherDeductions` and `rrspTransfer`.
+The T1135 answer remains independent. Chrome entered app-pensions 04
+and matched 115 shared lines and $5,512.89 owing. The T5 treaty answer
+was required. The U.K. source exemption and investment tax confirmation
+in the paper example were not asked because neither had a tax trigger.
+The comparison used the original expected amounts.
+
+After joining P1 at `32d66dda`, I compared the updated `pensionIncome`
+exception for slips showing only box 35 or 37 with the foreign plan
+topic. That exception also appears on Your slips. Regular foreign
+pensions still have their own page. The 95 reviewed question texts
+match main at `b355d926`. All 61 estimates from the P1 browser run
+had the same balances and shared line counts on P2. The ten additional
+estimates matched 1,033 hand-worked lines.
+
+## Canadian slips · P1 checkpoint · December 26, 2026
+
+[Paper review and answer dependencies](pension-review.md) covers the five
+2025 slips, work and CPP, and T4A awards. I compared the OAS, CPP, private pension, RRIF, RRSP,
+spousal, RDSP and scholarship topics with their live questions. Their
+text still covers missing amounts and exceptions. The picker now explains
+when an amount already belongs to a slip. No reviewed question changed.
+The shared answer table now covers all Canadian pension answers. I checked
+the copy, spousal, death, plan, withdrawal, CPP, award and exception rows
+against [the full checklist](pension-review.md). This includes both sides
+of work and CPP, the age 65 and 70 boundaries, T4A 018 at 65, all three T4A
+award and enrolment inputs, both rollover boxes, T4RSP 16 for annuities,
+26 for spousal plans and T4RIF 16 for spousal plans. I also checked the
+RRSP, HBP, LLP, other income, exempt income, deductions, contributions,
+transfers and special tax questions. The death check follows the last
+relevant slip so a later slip cannot undo an answer just given. A change
+to an LLP withdrawal reopens other LLP statements but leaves HBP-only
+slips alone. Correcting positive tax withheld reopens the slip review
+without changing the copy count or the reason for payment.
+
+For #281 I compared the live OAS and RRIF questions with the reviewed
+topics. Both topics still cover omitted amounts. OAS 23 is a separate
+entry, and 35 and 37 on T4RSP and T4RIF are guidance only. The exported
+engine predicate controls the CPP election step. Chrome typed app-pensions
+01–03 and checked 107, 102 and 159 shared lines respectively.
+
+On joining main at `b355d926` I compared the new `pensionIncome` and
+`rrspWithdrawals` text with the RRIF, RRSP and other pension topics.
+The topics still cover all unentered income and transfers. Your slips
+now states the exception for a slip with amounts only in boxes 35 or 37
+before the person confirms the list. Chrome entered pension-stops 01, 02,
+04 and the age 64 return and checked 88, 82, 105 and 77 shared lines.
+The age 65 case stops on the RRIF page. Return 03 stops on the first
+page at Married because it needs a current partner and a T1032 split.
+Neither shows a result.
+
+The P1 review moved the full oldAgeSecurity and cppBenefits questions to
+the OAS and CPP slips. Each still requires its own answer. I compared
+rdspIncome with T4RSP box 28 and T4RIF box 22 on page 2 of both slips.
+For positive income, Last checks names each box and slip, then asks the
+live RDSP question once. Yes and Unsure stop. The test for rrsp-income 03
+tries both, then checks that No keeps the hand-worked result. Every type
+requires confirmation that each valid slip was entered once, including
+when none was amended. The test with two separate $42,500.30 pensions
+accepts both after confirmation. The CPP election topic alone cannot open
+the election page. The picker explains missing work. The work test uses the engine predicate from #281.
+
+Chrome typed pensions 01–07, seniors 01–08, rrsp-income 01, 03, 04, 05,
+07, spousal-plan 06 and t4a-students 02–05 and 07. It checked the estimate
+and the hand-worked lines. The OAS, CPP and employer pension route also
+ran by keyboard at double text size. At 390 pixels the correction case
+checked both group gates, the latest copy, Unsure, box 018, fees,
+removal and reload. The production form tests compared the complete
+parsed entries and engine ledgers with the originals. No expected return changed.
+
 ## Batch A review fixes · December 26, 2026
 
 - The same topic triggers now reopen affected Last checks when entries, counts
@@ -985,7 +1193,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `otherLine10400Income` | Did you receive any of these in 2025? Answer yes if any apply or you are unsure.<br>- Did you receive a research grant to report after eligible expenses?<br>- Did you receive a clergy housing allowance or an amount for eligible utilities that is not on a T4 you entered?<br>- Did you receive foreign employment income?<br>- Did you receive a GST/HST or QST rebate for previously deducted employment expenses or dues? Include rebates for professional dues and capital cost allowance.<br>- Did you receive royalties for a work or an invention?<br>- Did you receive payments from a supplementary unemployment benefit plan?<br>- Did you receive taxable group term life insurance, medical premium benefits or other taxable premiums to report separately from T4 pay?<br>- Did you receive Wage Earner Protection Program payments?<br>- Did you receive a bankruptcy settlement, taxable veterans’ benefits or employee profit-sharing plan income to report on line 10400? | Other work payments, wage replacement or special deductions — Include grants, royalties, clergy housing, foreign work, rebates received for employment expenses or dues, unemployment top-ups, taxable benefits, premiums, wage protection, settlements, veterans’ payments and profit sharing. | Separately reported employment amounts |
 | `oldAgeSecurity` | Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.<br>Enter Quebec income tax deducted in T4A(OAS) box 23 separately from box 22. Both count on line 43700.<br>- You have an OAS benefit, supplement, repayment or tax deduction you could not enter, including a missing slip.<br>- You received a payment for an earlier year. | T4A(OAS) · Old age security — Include supplements, Allowance, repayments and earlier payments, even without a slip. | Missing pension or supplement entries |
 | `cppBenefits` | Does any of this apply to your Canada Pension Plan (CPP) or Quebec Pension Plan (QPP) benefits? Answer yes if you are unsure.<br>- You received QPP benefits.<br>- You received a child benefit in T4A(P) box 17 or a death benefit in box 18.<br>- You received a payment for an earlier year.<br>- You have a CPP benefit, repayment or tax deduction you could not enter, including a missing slip. | T4A(P) · CPP benefits — Include QPP, retirement, disability, child and death benefits, repayments and late or missing slips. | Missing CPP amounts and exceptional benefits |
-| `pensionIncome` | Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.<br>Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.<br>- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).<br>- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).<br>- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.<br>- You want to deduct past-service pension contributions on your 2025 return.<br>- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37. | Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts. | Pension sources and transfers |
+| `pensionIncome` | Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.<br>Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.<br>- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).<br>- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).<br>- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.<br>- You want to deduct past-service pension contributions on your 2025 return.<br>- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37. | Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts. Leave out regular foreign pensions already covered under Foreign pensions and U.S. Social Security. | Pension sources and transfers |
 | `rrifExceptions` | Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.<br>Leave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.<br>- There is an amount in box 18, 20 or 36, or a date in box 30.<br>Mark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.<br>- Box 22 shows a deduction in brackets. | T4RIF · Retirement income — Include spousal RRIFs, dates, deductions and exceptions. | RRIF exception boxes and adjustment |
 | `universalChildCareBenefit` | Did you receive or repay the universal child care benefit (an RC62 slip)? | Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips. | Receipt or repayment of RC62 is independent |
 | `benefitsOutsideSlips` | Did you receive or repay any of these benefits in 2025 that are missing from the T4E and T5007 slips you entered? Answer yes if you are unsure.<br>- Employment insurance or other T4E benefits, including maternity and parental benefits.<br>- Provincial parental insurance benefits.<br>- Workers' compensation benefits.<br>- Social assistance payments or provincial or territorial supplements. | Other government payments or repayments — Include EI, parental insurance, workers’ compensation, social assistance, supplements and the universal child care benefit (RC62), even without slips. | Benefits missing from entered slips |
@@ -1036,7 +1244,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `splitIncome` | Must you pay tax on split income (Form T1206)? | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. | Investments including box 30 for T1206 |
 | `splitIncomeReserve` | Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025. | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. | Prior-year reserve is fixed |
 | `minimumTaxExceptions` | Do any of these apply to you for 2025? Answer yes if unsure.<br>- You paid alternative minimum tax for any year from 2018 to 2024 and cannot confirm how much is still unused or how much is from 2018.<br>- You need the section 119 credit for a former resident of Canada.<br>- You have resource property or flow-through shares to report in Part 9 of Form T691.<br>- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business, or you have to pay income tax to more than one province or territory. Customers or online sales elsewhere do not count by themselves.<br>- You need the federal surtax on income earned outside Canada or the federal logging tax credit.<br>- You have a certified film property or tax shelter adjustment on Form T691. | Special taxes, prior minimum tax or split income — Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes. | T691 exceptions including gifts and property |
-| `foreignIncomeTax` | Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.<br>- You paid foreign tax on Canadian income or on anything other than the foreign pensions, interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.<br>- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.<br>- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay. | Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135. | Foreign source, tax paid and treaty treatment |
+| `foreignIncomeTax` | Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.<br>- You paid foreign tax on Canadian income or on anything other than the foreign pensions, interest, dividends and T3 foreign amounts entered here. Count T5013 box 135 as foreign interest and dividends.<br>- A treaty exempted any of your foreign income from Canadian tax. Leave out the foreign pension treaty deduction calculated here.<br>- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay. | Foreign income and tax — Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135. Enter tax and treaty exemptions on a foreign pension with that pension only. | Foreign source, tax paid and treaty treatment |
 | `investmentTaxCredit` | Do you have an investment tax credit to claim or pay back (Form T2038(IND))? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. | Credits claimed or repaid |
 | `labourSponsoredFunds` | Do you want to claim a labour-sponsored fund or venture capital credit, federal or Saskatchewan? | Other deductions, losses or credits, including Saskatchewan credits — Include exploration and development costs, investment credits claimed or repaid, venture capital and labour-sponsored funds. Check Saskatchewan mineral exploration, graduate retention and farmer fuel charge credits. | Separate venture capital decision |
 | `excessRrspContributions` | Did you contribute more than allowed to your RRSP, PRPP or SPP or to your partner’s RRSP or SPP, so that you may need Form T1-OVP? Answer yes if you are unsure. | RRSP contributions — Include PRPP and SPP, transfers, excess, unused or refunded amounts and payments after the year the plan owner turned 71. Check both partners’ contributions to either plan, including HBP or LLP repayments. | Contributions against limit for either partner |

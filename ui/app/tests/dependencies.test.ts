@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
 import { ids, pageFor, type Page } from '../answers';
 import { confirmations, decisions } from '../claims';
-import { invalidateAnswers, dependencies, beforeEdit } from '../dependencies';
-import { about, fresh } from '../employee';
+import { fields, type Field } from '../fields';
+import { invalidateAnswers, dependencies, beforeEdit, settleEdit, typeValue } from '../dependencies';
+import { about, fresh, validEmployee, calculationDraft } from '../employee';
 import { rrsp, slips, spec, isSlip } from '../slips';
 
 test('each saved control outside the printed boxes has an explicit rule, even when independent', () => {
@@ -26,6 +27,7 @@ test('changing each source clears its answer and reopens its page without deleti
       s.draft.counts[id] = 1;
     }
     const d = s.draft;
+    if (pattern.includes('#')) d.counts[pattern.split('.')[0]!] = 1;
     d.counts.otherDependants = d.counts['benefits.children'] = d.counts.dependentChildren = 1;
     const target = pattern.replace('#','0');
     const change = source.replace('#','0').replace('*.selected','t4Slips.selected')
@@ -63,9 +65,9 @@ const expected: Record<string,string[]> = {
   employmentIncomeNotOnT4:['t4Slips.0.box14','t4Slips.0.box87'],
   wageLossReplacement:['t4Slips.1.box14'],
   otherLine10400Income:['t4Slips.0.box30'],
-  oldAgeSecurity:['t4aOas.box18'],
+  oldAgeSecurity:['t4aOas.box18','t4aOas.box23'],
   cppBenefits:['t4aP.box16'],
-  pensionIncome:['t4rifSlips.0.box16'],
+  pensionIncome:['foreignPensions.0.amount','t4rifSlips.0.box16','t4rspSlips.0.box16','t4aSlips.1.box018'],
   rrifExceptions:['t4rifSlips.0.box22'],
   universalChildCareBenefit:[],
   benefitsOutsideSlips:['t4eSlips.0.box14','t5007Slips.0.box11'],
@@ -79,13 +81,13 @@ const expected: Record<string,string[]> = {
   interestFromPrivateDebtor:['t5Slips.1.box30','birthYear','t5Slips.0.box13','t5Slips.1.box14'],
   familyTransferInterest:['t5Slips.1.box30','birthYear','t5Slips.0.box13','t5Slips.1.joint'],
   limitedPartnership:['t5013Slips.count'],
-  rdspIncome:['t4aSlips.0.box131','rdspRepayment.amount','rdspRepayment.hasIncome'],
+  rdspIncome:['rdspRepayment.amount','rdspRepayment.hasIncome','t4aSlips.0.box131','t4rspSlips.1.box28','t4rifSlips.0.box22'],
   rentalExceptions:['rentalIncome.grossRents'],
   capitalGains:['t3Slips.0.box21','t5Slips.0.box18'],
   capitalGainsSplitIncome:['birthYear','t3Slips.0.foreignCapitalGains','t5Slips.0.box18'],
   supportReceived:['supportPayments.received.total','supportPayments.direction'],
-  rrspWithdrawals:['t4rspSlips.0.box22'],
-  scholarships:['tuition.disabilityOrImpairment','t4aSlips.0.box105'],
+  rrspWithdrawals:['t4rspSlips.0.box22','t4rspSlips.0.box16'],
+  scholarships:['tuition.monthsFullTime','tuition.disabilityOrImpairment','t4aSlips.0.box105'],
   otherIncome:['t4Slips.0.box66','t3Slips.0.box26'],
   indianActExemptIncome:['t4Slips.0.box69','t4Slips.0.box71','t4Slips.1.box88'],
   rrspContributionsBeforeWithdrawal:['rrsp.contributionsJan1ToMar2of2026'],
@@ -98,7 +100,7 @@ const expected: Record<string,string[]> = {
   childCareOvernight:['childCare.expenses'],
   childCareDisability:['childCare.childrenWithDisability','dependentChildren.1.careGroup'],
   childCareAbroad:['residentOfSaskatchewanAllYear'],
-  childCareStudy:['disabilitySupports.schoolWeeks','rdspRepayment.amount','comparison.T778','partner.netIncome','t4Slips.1.box14','t5Slips.1.box30','childCare.otherPerson.netIncome','childCare.sameIncome','childCare.otherPerson.situation.weeks','supportPayments.received.total','supportPayments.paid.childSupport'],
+  childCareStudy:['disabilitySupports.schoolWeeks','rdspRepayment.amount','comparison.T778','t4aP.box20','t4aOas.box21','t4aSlips.0.box016','t4rifSlips.1.box16','t4rspSlips.0.box28','foreignPensions.0.amount','partner.netIncome','t4Slips.1.box14','t5Slips.1.box30','childCare.otherPerson.netIncome','childCare.sameIncome','childCare.otherPerson.situation.weeks','supportPayments.received.total','supportPayments.paid.childSupport'],
   supportPaid:['supportPayments.paid.total','supportPayments.direction'],
   explorationExpenses:[],
   employmentExpenses:['t4Slips.0.box77'],
@@ -116,7 +118,7 @@ const expected: Record<string,string[]> = {
   splitIncome:['t5Slips.1.box30','t5Slips.0.box24'],
   splitIncomeReserve:[],
   minimumTaxExceptions:['t4Slips.0.box46','t4Slips.count','donations.ecologicalAndCultural'],
-  foreignIncomeTax:['t3Slips.0.box25','t5Slips.1.foreignCountry'],
+  foreignIncomeTax:['foreignPensions.0.eligibleTax','foreignPensions.1.sourceExempt','t3Slips.0.box25','t5Slips.1.foreignCountry'],
   investmentTaxCredit:['t3Slips.1.box43'],
   labourSponsoredFunds:[],
   excessRrspContributions:['rrsp.deductionLimit','rrsp.unusedContributions'],
@@ -134,7 +136,7 @@ const expected: Record<string,string[]> = {
   foreignPropertyReporting:[],
   cppPensionStarted:['t4Slips.0.box14','t4aP.box14'],
   cppDisabilityPension:['t4Slips.1.box14','t4aP.box16'],
-  cpt30ElectionOrRevocation:['birthMonth','t4Slips.0.box28.cppQpp'],
+  cpt30ElectionOrRevocation:['t4aP.box16','t4Slips.0.box16A','birthMonth','t4Slips.0.box28.cppQpp'],
   cpt20Election:['t4Slips.0.box14'],
   diedIn2025:[],
   bankruptcy:[],
@@ -147,7 +149,7 @@ const expected: Record<string,string[]> = {
   partnerMedicalAdjustments:['partner.hasRdsp','partner.netIncome','partner.rdspIncome','partner.rdspRepayment'],
   partnerSocialAssistance:['t5007Slips.0.box11'],
   partnerPlanContributions:['birthYear','rrsp.contributionsMar4ToDec31of2025','maritalStatus'],
-  spousalPlanIncome:['t4rspSlips.0.box24'],
+  spousalPlanIncome:['t4rspSlips.0.box24','t4rspSlips.0.box26','t4rifSlips.1.box16'],
   partnerInvestments:['t5Slips.1.box30','t5Slips.0.box13'],
   partnerReceipts:['t4Slips.0.box46','donations.charities'],
   childInfirmity:['dependentChildren.0.claim','dependentChildren.0.disabilityClaim'],
@@ -276,6 +278,129 @@ test('linked-note interest revisits a minor’s answers while report code and wi
   for (const k of affected) expect(v['questions.'+k]).toBeUndefined();
   expect(v['questions.minorT5Dividends']).toBe('false');
   expect(v['questions.foreignPropertyReporting']).toBe('false');
+});
+
+test('CPP and the T4A plan question compare complete years on both sides of the age limits', () => {
+  const s = fresh(), v = s.draft.values;
+  s.chosen = ['t4Slips','t4aP','t4aSlips'];
+  s.draft.counts.t4aSlips = 1;
+  const status = 'cppElection.status', month = 'cppElection.month', plan = 't4aSlips.0.box018Plan';
+  const edit = (year:string) => {
+    const before = beforeEdit(s);
+    v.birthYear = year;
+    invalidateAnswers(s,'birthYear',false,before);
+  };
+  Object.assign(v,{birthYear:'1959',[status]:'electedIn2025',[month]:'6',[plan]:'yes'});
+  for (const year of ['195','','1','19','195','1956']) {
+    edit(year);
+    expect([v[status],v[month],v[plan]]).toEqual(['electedIn2025','6','yes']);
+  }
+  for (const year of ['1955','1954','1960','1961']) {
+    v[status] = 'electedIn2025';
+    v[month] = '6';
+    edit(year);
+    expect([v[status],v[month]]).toEqual([undefined,undefined]);
+    expect(v[plan]).toBe(year === '1961' ? undefined : 'yes');
+  }
+});
+
+test('a positive withholding correction reopens the copied boxes only', () => {
+  const s = fresh(), v = s.draft.values;
+  s.chosen = ['t4aSlips','t4aOas','t4aP'];
+  s.draft.counts.t4aSlips = 1;
+  for (const [at,box,ask] of [['t4aSlips.0.','box022','pensionIncome'],['t4aOas.','box23','oldAgeSecurity'],['t4aP.','box22','cppBenefits']] as const) {
+    const owner = at.split('.')[0]!;
+    const keep = [owner+'.marked',owner+'.latest','pensionFromSpouseDeath','questions.'+ask];
+    for (const key of keep) v[key] = 'saved';
+    v[at+box] = '15';
+    v[at+'reviewed'] = 'saved';
+    const before = beforeEdit(s);
+    v[at+box] = '157';
+    invalidateAnswers(s,at+box,false,before);
+    expect(v[at+'reviewed']).toBeUndefined();
+    for (const key of keep) expect(v[key],key).toBe('saved');
+    const removed = beforeEdit(s);
+    v[at+box] = '';
+    invalidateAnswers(s,at+box,false,removed);
+    expect(v['questions.'+ask]).toBeUndefined();
+  }
+});
+
+test('LLP statements span only slips with LLP withdrawals, including a removed copy', () => {
+  const s = fresh(), d = s.draft, v = d.values;
+  s.chosen = ['t4rspSlips'];
+  d.counts.t4rspSlips = 3;
+  const key = (i:number) => 't4rspSlips.'+i+'.meetsConditions';
+  for (let i=0;i<3;i++) v[key(i)] = 'true';
+  v['t4rspSlips.0.box27'] = '15000';
+  v['t4rspSlips.1.box25'] = '6000';
+  const before = beforeEdit(s);
+  v['t4rspSlips.2.box25'] = '20';
+  invalidateAnswers(s,'t4rspSlips.2.box25',false,before);
+  expect([v[key(0)],v[key(1)],v[key(2)]]).toEqual(['true',undefined,undefined]);
+  v[key(1)] = 'true';
+  const removed = beforeEdit(s);
+  delete v['t4rspSlips.2.box25'];
+  d.counts.t4rspSlips = 2;
+  invalidateAnswers(s,'t4rspSlips.count',false,removed);
+  expect([v[key(0)],v[key(1)]]).toEqual(['true',undefined]);
+});
+
+test('an investment treaty answer on the pension page leaves the original slip reviewed', () => {
+  for (const id of ['t3Slips','t5Slips'] as const) {
+    const s = fresh(), d = s.draft;
+    s.chosen = d.selected = [id,'foreignPensions'];
+    d.counts[id] = 1;
+    s.slips[id] = ['confirmed'];
+    d.finished[id] = 'done';
+    d.values[id+'.latest'] = 'checked';
+    invalidateAnswers(s,id+'.0.treatyExempt');
+    expect(d.finished[id]).toBe('done');
+    expect(s.slips[id][0]).toBe('confirmed');
+    expect(d.values[id+'.latest']).toBe('checked');
+  }
+});
+
+test('backspace and restore on every money, date and count path preserves the whole draft', () => {
+  const visit = (path:string, field:Field) => {
+    if (typeof field !== 'string') {
+      if ('repeat' in field) visit(path+'.0',field.repeat);
+      else for (const [key,value] of Object.entries(field)) visit(path+'.'+key,value);
+    } else if (field === 'money' || field === 'number' || field === 'percent') {
+      const s = fresh();
+      const value = field === 'money' ? '514.20' : path.endsWith('Year') ? '1959' : '12';
+      s.draft.values[path] = value;
+      s.draft.values.pensionFromSpouseDeath = 'false';
+      s.draft.ticks.jointInvestmentConditions = {share:true};
+      s.draft.finished[pageFor(path,[]) as Page] = 'done';
+      const before = structuredClone(s);
+      typeValue(s,path,value.slice(0,-1));
+      expect(calculationDraft(s)).toBeUndefined();
+      typeValue(s,path,value);
+      expect(settleEdit(s).size,path).toBe(0);
+      expect(s,path).toStrictEqual(before);
+    }
+  };
+  for (const [key,value] of Object.entries(fields)) visit(key,value);
+  visit('t4Slips.0.portion85','money');
+});
+
+test('a saved edit is compared with its initial amount before the next estimate', () => {
+  const s = fresh(), key = 't4aSlips.0.box018', plan = key+'Plan';
+  s.draft.counts.t4aSlips = 1;
+  s.chosen = s.draft.selected = ['t4aSlips'];
+  Object.assign(s.draft.values,{[key]:'1514.20',[plan]:'yes',pensionFromSpouseDeath:'false'});
+  typeValue(s,key,'1,514.2');
+  expect(settleEdit(s).size).toBe(0);
+  typeValue(s,key,'1514.21');
+  const resumed = JSON.parse(JSON.stringify(s));
+  expect(validEmployee(resumed)).toBe(true);
+  expect(resumed.draft.values[plan]).toBe('yes');
+  expect(calculationDraft(resumed)).toBeUndefined();
+  settleEdit(resumed);
+  expect(resumed.draft.values[key]).toBe('1514.21');
+  expect(resumed.draft.values[plan]).toBeUndefined();
+  expect(resumed.draft.values.pensionFromSpouseDeath).toBeUndefined();
 });
 
 test('Schedule 6 reopens for a completed change across age 19, not partial years or an RC210 correction',()=>{

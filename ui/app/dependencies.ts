@@ -1,12 +1,17 @@
 import federal from '../../data/2025/federal.json';
+import { usSocialSecurity } from '../../engine/input/sections/foreignPensionTax';
+import { incomes, boxes, cppWork, pensions, occupationalYear, scopeSources } from './scope-dependencies';
 import { PARTNER_TRANSFER_QUESTIONS as transfers } from '../../engine/input/sections/partnerTransfers';
 import { transferKinds } from './family';
-import { incomes, occupationalYear, scopeSources } from './scope-dependencies';
 import { ADULT_AGE } from '../../engine/input/sections/t4';
-import { turningSeventyOne } from '../../engine/input/sections/seniors';
+import { seniorBirthYear, turningSeventy, turningSeventyOne } from '../../engine/input/sections/seniors';
 import { ids, pageFor, type Page } from './answers';
 import { applicableChecks, lastChecks, residence } from './scope';
 import { isSlip, slips } from './slips';
+import { FOREIGN_PENSION_QUESTIONS } from '../../engine/input/sections/foreignPensions';
+import { pensionPoints } from './foreignPensions';
+import { dollars } from './entries';
+import { fieldAt } from './fields';
 import type { Employee } from './employee';
 
 // One entry per stored answer outside the printed slip boxes. [] means
@@ -24,8 +29,16 @@ const training = ['birthYear','province','residentOfSaskatchewanAllYear'];
 const income = ['t3Slips.*','t5Slips.*'];
 const foreign = ['t3Slips.selected','t5Slips.selected','t3Slips.count','t5Slips.count','t3Slips.*.box25','t3Slips.*.box34',
   't3Slips.*.foreignCapitalGains','t3Slips.*.foreignCountry','t5Slips.*.box15','t5Slips.*.box16','t5Slips.*.foreignCountry'];
+const award = [...boxes('t4aSlips','105'),'tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime','tuition.disabilityOrImpairment'];
+const election = [...cppWork,'birthYear','birthMonth','cppElection.receivedRetirementPensionAllYear'];
+const payment = ['foreignPensions.selected','foreignPensions.#.country','foreignPensions.#.kind',
+  'foreignPensions.#.amount','foreignPensions.#.taxPaid'];
+const exemption = [...payment,'foreignPensions.#.exemptAmount'];
+const treaty = [...foreign,...boxes('t3Slips','18','joint'),...boxes('t5Slips','23','joint')];
 const payroll = ['t4Slips.selected','t4Slips.count'];
 const kids = ['children','dependentChildren.selected','dependentChildren.count','dependentChildren.*.netIncome'];
+const taxableAwards = [...boxes('t4aSlips','105'),'scholarships.*'];
+const careEarnings = ['t4aP.selected','t4aP.box16','t4aSlips.*.box130',...taxableAwards];
 const care = [...relationship,'childCare.selected','childCare.hasOther','childCare.sameIncome','childCare.otherPerson.netIncome',
   ...incomes,'comparison.T778','tuition.selected','tuition.monthsFullTime','tuition.monthsPartTime'];
 const workers = [...relationship,'canadaWorkersBenefit.selected'];
@@ -39,22 +52,43 @@ export const dependencies: Record<string, readonly string[]> = {
   listReviewed:['*.selected'], checked:['scope.changed'],
   't4Slips.#.claim85':['t4Slips.#.box85'], 't4Slips.#.portion85':nothing,
   't5Slips.latest':['t5Slips.*'], 't3Slips.latest':['t3Slips.*'],
-  't3Slips.#.treatyExempt':foreign, 't5Slips.#.treatyExempt':foreign,
+  't3Slips.#.treatyExempt':treaty, 't5Slips.#.treatyExempt':treaty,
+  'foreignPensions.#.country':nothing, 'foreignPensions.#.kind':nothing,
+  'foreignPensions.#.amount':nothing, 'foreignPensions.#.taxPaid':nothing,
+  'foreignPensions.#.exemptAmount':nothing, 'foreignPensions.#.eligibleTax':nothing,
+  'foreignPensions.#.meetsConditions':payment,
+  'foreignPensions.#.longTerm':['foreignPensions.selected','foreignPensions.*.country','foreignPensions.*.kind',
+    'foreignPensions.count','residentOfSaskatchewanAllYear','maritalStatus','statusChangedIn2025'],
+  'foreignPensions.#.sourceExempt':exemption,
+  'foreignPensions.#.taxConditions':[...exemption,'foreignPensions.#.sourceExempt','foreignPensions.#.eligibleTax',
+    'foreignPensions.#.longTerm','capitalGains.selected','investmentExpenses.selected'],
   t3Conditions:['t3Slips.*'], foreignIncomeConditions:foreign, foreignTaxConditions:foreign, jointInvestmentConditions:income,
+  't4aSlips.#.box018Plan':['t4aSlips.selected','t4aSlips.#.box018','birthYear'],
+  't4aSlips.#.hasOtherBoxes':['t4aSlips.selected','t4aSlips.#.box016','t4aSlips.#.box018','t4aSlips.#.box024'],
+  't4rspSlips.#.hasOtherAmounts':['t4rspSlips.selected','t4rspSlips.#.box28'],
+  't4rspSlips.#.meetsConditions':['t4rspSlips.selected','t4rspSlips.#.box16','t4rspSlips.#.box22',
+    't4rspSlips.*.box25','t4rspSlips.#.box27','t4rspSlips.count'],
+  pensionFromSpouseDeath:[...pensions,...boxes('t4rspSlips','18','34','40','hasOtherAmounts'),
+    ...boxes('t4rifSlips','18','30','36'),'maritalStatus','statusChangedIn2025'],
+  'cppElection.receivedRetirementPensionAllYear':['t4aP.selected','t4aP.box14','t4aP.box23'],
+  'cppElection.status':election, 'cppElection.month':[...election,'cppElection.status'],
+  'scholarships.program':award, 'scholarships.fullTimeExempt':nothing,
+  'scholarships.partTimeAwards':nothing, 'scholarships.partTimeCosts':nothing,
+  'scholarships.meetsConditions':[...award,'scholarships.*','tuition.canadianFees','tuition.foreignFees'],
   deduction:nothing, 'rrsp.unusedContributions':nothing, 'rrsp.contributionsMar4ToDec31of2025':nothing,
   'rrsp.contributionsJan1ToMar2of2026':nothing, 'rrsp.deductionLimit':nothing, 'rrsp.amountToDeduct':nothing,
   'donations.charities':nothing, 'donations.governments':nothing, 'donations.foreignUniversities':nothing,
   'donations.unitedNationsAndForeignCharities':nothing, 'donations.ecologicalAndCultural':nothing,
   'donations.ecologicalFeb2014To2015':nothing,
   'donations.confirm':['donations.*',...payroll,'t4Slips.*.box46'],
-  'rdspRepayment.hasIncome':['rdspRepayment.selected'],
-  'rdspRepayment.repaid':['rdspRepayment.selected','rdspRepayment.hasIncome'],
+  'rdspRepayment.hasIncome':[...boxes('t4aSlips','131'),'rdspRepayment.selected'],
+  'rdspRepayment.repaid':[...boxes('t4aSlips','131'),'rdspRepayment.selected','rdspRepayment.hasIncome'],
   'rdspRepayment.amount':nothing,
-  'rdspRepayment.meetsConditions':['rdspRepayment.selected','rdspRepayment.hasIncome','rdspRepayment.repaid','rdspRepayment.amount'],
+  'rdspRepayment.meetsConditions':[...boxes('t4aSlips','131'),'rdspRepayment.selected','rdspRepayment.hasIncome','rdspRepayment.repaid','rdspRepayment.amount'],
   'disabilityAmount.meetsConditions':['disabilityAmount.selected','birthYear','medicalExpenses.selected',
     'medicalExpenses.attendantOrFacilityCare','medicalExpenses.expenses','otherDependants.selected','otherDependants.count','otherDependants.*.medicalClaim','otherDependants.*.medicalExpenses'],
   'disabilitySupports.paid':nothing,'disabilitySupports.reimbursed':nothing,'disabilitySupports.schoolWeeks':nothing,
-  'disabilitySupports.otherEarnedIncome':['disabilitySupports.selected','t4eSlips.selected','t4eSlips.count','t4eSlips.*.box17','t4eSlips.*.box33'],
+  'disabilitySupports.otherEarnedIncome':['disabilitySupports.selected',...boxes('t4aSlips','hasOtherBoxes'),'t4eSlips.selected','t4eSlips.count','t4eSlips.*.box17','t4eSlips.*.box33'],
   'disabilitySupports.meetsConditions':['disabilitySupports.selected','disabilitySupports.paid','disabilitySupports.reimbursed',
     'disabilitySupports.schoolWeeks',...work,'tuition.selected','tuition.monthsPartTime','tuition.monthsFullTime',
     'medicalExpenses.selected','medicalExpenses.expenses','medicalExpenses.attendantOrFacilityCare',
@@ -83,7 +117,9 @@ export const dependencies: Record<string, readonly string[]> = {
   'childCare.exceptions':[...care,'dependentChildren.count','dependentChildren.selected'],
   'childCare.otherPerson.claimed':nothing,'childCare.otherPerson.situation.weeks':nothing,'childCare.otherPerson.situation.partTimeMonths':nothing,
   'childCare.study.fullTimeWeeks':nothing,'childCare.study.months':nothing,
-  'childCare.meetsConditions':[...care,...kids,'dependentChildren.*.careGroup','dependentChildren.*.claim','dependentChildren.claimant',
+  // T778 line 6 also uses CPP disability, taxable awards and apprenticeship
+  // grants. A change to these can matter even if both net incomes stay put.
+  'childCare.meetsConditions':[...careEarnings,...care,...kids,'dependentChildren.*.careGroup','dependentChildren.*.claim','dependentChildren.claimant',
     'dependentChildren.*.disabilityClaim','childCare.*','questions.childCareStudy','questions.childCareAbroad',
     'questions.childCareDisability','questions.childCareOvernight','residentOfSaskatchewanAllYear','province'],
   'canadaWorkersBenefit.claimBasic':workers,
@@ -93,7 +129,7 @@ export const dependencies: Record<string, readonly string[]> = {
   'canadaWorkersBenefit.partner.hasDisabilityTaxCredit':[...workers,'canadaWorkersBenefit.partner.isEligibleSpouse',...kids],
   'canadaWorkersBenefit.hasEligibleDependant':[...workerClaim,...kids,'dependentChildren.*.claim','dependentChildren.claimant'],
   'canadaWorkersBenefit.includeExemptIncome':[...workerClaim,...payroll,'t4Slips.*.box87'],
-  'canadaWorkersBenefit.meetsConditions':[...workerClaim,...work,...kids,'birthYear','province','residentOfSaskatchewanAllYear',
+  'canadaWorkersBenefit.meetsConditions':[...workerClaim,...work,...taxableAwards,...kids,'birthYear','province','residentOfSaskatchewanAllYear',
     'canadaWorkersBenefit.hasEligibleDependant','canadaWorkersBenefit.includeExemptIncome','canadaWorkersBenefit.partner.isEligibleSpouse',
     'tuition.selected','tuition.monthsFullTime','tuition.disabilityOrImpairment','childCare.study.fullTimeWeeks','childCare.selected',
     'dependentChildren.*.claim','dependentChildren.claimant'],
@@ -110,7 +146,8 @@ export const dependencies: Record<string, readonly string[]> = {
   'dependentChildren.#.transferClaim':['dependentChildren.selected','dependentChildren.#.disabilityClaim'],
   'dependentChildren.#.disability.transfer.line98':nothing,'dependentChildren.#.disability.transfer.saskatchewanRow35':nothing,
   'dependentChildren.#.disability.transfer.taxableIncome':nothing,'dependentChildren.#.disability.transfer.careExpenses':nothing,
-  'dependentChildren.#.careChecked':['dependentChildren.selected','childCare.selected','dependentChildren.#.transferClaim','dependentChildren.#.disabilityClaim',
+  'dependentChildren.#.careShare':nothing,
+  'dependentChildren.#.careChecked':['dependentChildren.#.careShare','dependentChildren.selected','childCare.selected','dependentChildren.#.transferClaim','dependentChildren.#.disabilityClaim',
     'dependentChildren.#.disability.transfer.careExpenses','dependentChildren.#.careGroup','comparison.21400'],
   'dependentChildren.#.disability.meetsConditions':['dependentChildren.selected','dependentChildren.#.disabilityClaim','dependentChildren.#.transferClaim','dependentChildren.#.disability.caregiverAmount',
     'dependentChildren.#.disability.transfer.careExpenses','dependentChildren.#.disability.transfer.line98','dependentChildren.#.disability.transfer.saskatchewanRow35','dependentChildren.#.disability.transfer.taxableIncome',
@@ -163,9 +200,22 @@ for (const id of Object.keys(slips)) if (isSlip(id)) {
   dependencies[id+'.#.'+slips[id].check] = nothing;
 }
 
+for (const id of ['t4aOas','t4aP','t4aSlips','t4rifSlips','t4rspSlips']) {
+  const list = [id+'.selected',id+'.count'];
+  dependencies[id+'.marked'] = list;
+  dependencies[id+'.latest'] = [...list,id+'.marked'];
+  if (id === 't4aOas' || id === 't4aP') {
+    dependencies[id+'.single'] = [...list,id+'.marked'];
+    dependencies[id+'.reviewed'] = id === 't4aOas' ? scopeSources.oldAgeSecurity : scopeSources.cppBenefits;
+  } else {
+    dependencies[id+'.#.reviewed'] = [id+'.selected',id+'.#.**'];
+    if (id !== 't4aSlips') dependencies[id+'.#.spousal'] = [id+'.selected','maritalStatus','statusChangedIn2025'];
+  }
+}
+
 for (const id of ids) dependencies['questions.'+id] = scopeSources[id];
 export function beforeEdit(s:Employee) {
-  return {year:s.draft.values.birthYear, facility:s.draft.values['medicalExpenses.attendantOrFacilityCare'], active:applicableChecks(s.draft,s.chosen)};
+  return {countries: creditSources(s),year:s.draft.values.birthYear, values:{...s.draft.values}, active:applicableChecks(s.draft,s.chosen)};
 }
 
 // An incomplete year cannot reach Review. Compare the next complete edit
@@ -174,6 +224,40 @@ export function beforeEdit(s:Employee) {
 // completed correction reopens all year-dependent answers.
 const editingYear = new WeakMap<Employee, ReturnType<typeof beforeEdit>>();
 const validYear = (year?: string) => /^[1-9]\d{3}$/.test(year ?? '') && Number(year) <= 2025;
+
+// Keep the starting value with the draft so a reload can settle the same
+// edit. The live value can still reveal a follow-up while the person types.
+export type Edit = { path: string; original: string | null };
+export function validEdit(edit: Edit, d: Employee['draft']) {
+  return !!edit && typeof edit.path === 'string' && Object.hasOwn(d.values, edit.path) &&
+    (edit.original === null || typeof edit.original === 'string') &&
+    ['money','number','string','percent'].includes(String(fieldAt(edit.path)));
+}
+
+export function typeValue(s: Employee, path: string, text: string) {
+  if (s.edit && s.edit.path !== path) settleEdit(s);
+  s.edit ??= { path, original: s.draft.values[path] ?? null };
+  s.draft.values[path] = text;
+}
+
+export function settleEdit(s: Employee) {
+  const cleared = new Set<string>();
+  if (!s.edit) return cleared;
+  const {path,original} = s.edit;
+  delete s.edit;
+  const d = s.draft, text = d.values[path]!;
+  if (original === null) delete d.values[path];
+  else d.values[path] = original;
+  const kind = fieldAt(path);
+  const parsed = (v: string) => kind === 'money' ? dollars(v) ?? v :
+    kind === 'number' && path !== 'birthYear' && /^\d+$/.test(v) && Number.isSafeInteger(Number(v)) ? String(Number(v)) : v;
+  // Retain the original spelling too. It can be part of a signed review.
+  if (parsed(original ?? '') === parsed(text)) return cleared;
+  const before = beforeEdit(s);
+  d.values[path] = text;
+  delete d.finished[pageFor(path,d.selected) as Page];
+  return invalidateAnswers(s,path,false,before);
+}
 
 const matches = (pattern: string, value: string) => {
   if (pattern === value) return true;
@@ -184,6 +268,46 @@ const matches = (pattern: string, value: string) => {
   return rule.every((part,i) => part === '**' || part === '*' && parts[i] !== undefined || part === parts[i]) &&
     (parts.length === rule.length || pattern.endsWith('.*') || pattern.endsWith('.**'));
 };
+// Both family and treaty checks keep their evidence independently of
+// visibility. A pending confirmation is not itself a change to the facts.
+export function answerChanged(d: Employee['draft'], key:string, facts:string, previous?:string) {
+  return d.values[key] !== undefined && (d.subjects[key] ?? previous) !== facts;
+}
+
+// A country can have several credit sources. A move changes both lists
+// even when both countries still have eligible tax. Withholding alone
+// never counts. The engine decides whether to show the actual question.
+function creditSources(s: Employee) {
+  const {values:v,selected} = s.draft;
+  const result = new Map<string,number>();
+  for (const [key,country] of Object.entries(v)) {
+    const [id,index,field] = key.split('.');
+    if (field !== 'country' && field !== 'foreignCountry' || !selected.some(k => k === id)) continue;
+    const at = id + '.' + index + '.';
+    const paid = (box:string) => /[1-9]/.test(dollars(v[at+box] ?? '') ?? '');
+    if (id === 'foreignPensions') {
+      const kind = v[at+'kind'];
+      if (kind === 'socialSecurity' && usSocialSecurity({country,kind}) ||
+          !paid('taxPaid') || !paid('eligibleTax') || v[at+'sourceExempt'] === 'true' ||
+          (paid('amount') && dollars(v[at+'amount']!) === dollars(v[at+'exemptAmount'] ?? ''))) continue;
+    } else if (id === 't3Slips' ? !paid('box34') : !paid('box16')) continue;
+    result.set(country,(result.get(country) ?? 0)+1);
+  }
+  return result;
+}
+
+const treatyBoxes = {
+  t3Slips:['foreignCountry','joint','box18','box25','box34','foreignCapitalGains'],
+  t5Slips:['foreignCountry','joint','box23','box15','box16'],
+  foreignPensions:['country','kind','amount','exemptAmount','taxPaid'],
+};
+function treatyFacts(values:Record<string,string>, key:string, countries:ReturnType<typeof creditSources>) {
+  const [id,index] = key.split('.');
+  const at = id + '.' + index + '.';
+  const facts = treatyBoxes[id as keyof typeof treatyBoxes].map(box=>values[at+box]);
+  return JSON.stringify([id,facts,countries.has(facts[0] ?? '')]);
+}
+
 export function invalidateAnswers(s: Employee, change: string, replace = false, before?: ReturnType<typeof beforeEdit>) {
   const d = s.draft;
   const cleared = new Set<string>();
@@ -221,7 +345,7 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         // With T778, the later care page reviews this figure separately.
         if (path.endsWith('.disability.meetsConditions') && change.endsWith('.transfer.careExpenses') && d.selected.includes('childCare')) continue;
         if (path.endsWith('.disability.meetsConditions') && change==='medicalExpenses.attendantOrFacilityCare' &&
-            before && before.facility===undefined && d.values[change]==='false') continue;
+            before && before.values['medicalExpenses.attendantOrFacilityCare']===undefined && d.values[change]==='false') continue;
         // Schedule 6's study limit does not apply with an eligible dependant.
         if (path==='canadaWorkersBenefit.meetsConditions' && change==='childCare.study.fullTimeWeeks' &&
             d.values['canadaWorkersBenefit.hasEligibleDependant']==='true') continue;
@@ -232,10 +356,60 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         if (change!=='disabilitySupports.schoolWeeks' && change!=='disabilitySupports.selected' &&
             d.values['childCare.hasOther']==='true' && (d.subjects['questions.childCareStudy'] || d.subjects['childCare.exceptions']) && change!=='partner.netIncome' &&
             ['questions.childCareStudy','childCare.exceptions','childCare.meetsConditions'].includes(path) &&
-            incomes.some(src=>matches(src,change))) continue;
+            incomes.some(src=>matches(src,change)) && !(path==='childCare.meetsConditions' &&
+              careEarnings.some(src=>matches(src,change)))) continue;
         if (path.startsWith('questions.') && change.endsWith('.confirm')) continue;
         if (!sources.some(src => matches(src.includes('#') ? src.replace('#',String(i)) : src,change))) continue;
+        if (before && path.endsWith('.treatyExempt')) {
+          const [slip,row,key] = change.split('.');
+          const at = slip + '.' + row + '.';
+          // Adding a blank copy cannot affect another slip. On removal
+          // surviving answers follow their slip. Check lost countries below.
+          if (!key || !path.startsWith(at) && (key !== 'foreignCountry' ||
+              ![before.values[change],d.values[change]].includes(d.values[path.replace(/treatyExempt$/,'foreignCountry')]))) continue;
+        }
+        // Tax paid is a separate statement. A withholding correction
+        // alone does not change the kind of payment or its destination.
+        if (pattern === 'foreignPensions.#.meetsConditions' && change.endsWith('.taxPaid') && before) {
+          const points = pensionPoints(FOREIGN_PENSION_QUESTIONS.meetsConditions);
+          const tax = points.findIndex(p=>p.text.startsWith('I included all foreign income tax'));
+          if (tax !== -1 && d.ticks[path]) {
+            delete d.ticks[path][points[tax]!.text];
+            cleared.add(path+'-'+tax);
+            delete d.finished.foreignPensions;
+            continue;
+          }
+        }
+        // U.S. Social Security history covers every such pension, but
+        // adding a different pension does not change that history.
+        if (before && path.endsWith('.longTerm') && change.startsWith('foreignPensions.') && !change.endsWith('.selected')) {
+          const history = (v:Record<string,string>) => Object.keys(v).filter(key => /^foreignPensions\.\d+\.kind$/.test(key) &&
+            v[key] === 'socialSecurity' && v[key.replace(/kind$/,'country')] === 'USA').length;
+          if (!change.startsWith(owner+'.'+i+'.') && history(before.values) === history(d.values)) continue;
+        }
+        // The LLP total spans all slips with box 25. A slip with HBP
+        // alone has no statement about the LLP total.
+        if (before && pattern === 't4rspSlips.#.meetsConditions' &&
+            (change === 't4rspSlips.count' || change.endsWith('.box25'))) {
+          const own = 't4rspSlips.'+i+'.box25';
+          if (own !== change && !/[1-9]/.test(d.values[own] ?? '')) continue;
+          if (change === 't4rspSlips.count') {
+            const llp = (v:Record<string,string>) => Object.keys(v).filter(k=>k.startsWith('t4rspSlips.') &&
+              k.endsWith('.box25') && /[1-9]/.test(v[k] ?? '')).length;
+            if (llp(before.values) === llp(d.values)) continue;
+          }
+        }
+        // A correction to a positive withholding does not change whether
+        // tax was entered. The slip copy itself must still be reviewed.
+        if (before && path.startsWith('questions.') && /^(t4aOas\.box2[23]|t4aP\.box22|t4aSlips\.\d+\.box022|t4rifSlips\.\d+\.box28|t4rspSlips\.\d+\.box30)$/.test(change)
+            && /[1-9]/.test(before.values[change] ?? '') && /[1-9]/.test(d.values[change] ?? '')) continue;
         if (change === 'birthYear' && before && validYear(before.year)) {
+          if (path.endsWith('.box018Plan') && (Number(before.year) <= seniorBirthYear) === (Number(d.values.birthYear) <= seniorBirthYear)) continue;
+          if (path.startsWith('cppElection.') || id === 'cpt30ElectionOrRevocation') {
+            const band = (year:number) => year < turningSeventy ? -1 : year === turningSeventy ? 0 :
+              year < seniorBirthYear ? 1 : year === seniorBirthYear ? 2 : 3;
+            if (band(Number(before.year)) === band(Number(d.values.birthYear))) continue;
+          }
           const boundary = path === 'disabilityAmount.meetsConditions' ? 2025-ADULT_AGE :
             path === 'canadaWorkersBenefit.meetsConditions' ? workersYear :
             id === 'tuitionEligibilityUncertain' ? occupationalYear : id === 'partnerPlanContributions' ? turningSeventyOne :
@@ -261,9 +435,37 @@ export function invalidateAnswers(s: Employee, change: string, replace = false, 
         s.slips[owner][i] = '';
         clear(path,owner);
       } else {
-        if (change.endsWith('.treatyExempt') && (sources === income || path === 't3Conditions')) continue;
+        // A treaty answer on the pension page is not an amendment to
+        // the investment slip. Keep that earlier page complete.
+        if (change.endsWith('.treatyExempt') && (sources === income || path === 't3Conditions' || path.endsWith('.latest'))) continue;
         if (path in d.values || path in d.ticks || path in d.subjects) clear(path,pageFor(path,d.selected) as Page);
       }
+    }
+  }
+  if (/^(foreignPensions|t3Slips|t5Slips)\./.test(change)) {
+    const countries = creditSources(s);
+    for (const key of Object.keys(d.values)) {
+      const pension = key.endsWith('.sourceExempt');
+      if (!pension && !key.endsWith('.treatyExempt')) continue;
+      const at = key.slice(0,key.lastIndexOf('.')+1);
+      if (pension && /[1-9]/.test(d.values[at+'taxPaid'] ?? '')) continue;
+      const country = d.values[at + (pension ? 'country' : 'foreignCountry')];
+      const facts = treatyFacts(d.values,key,countries);
+      // Keep the last complete evidence across a required blank. A
+      // confirmed zero is decisive even beside Social Security withholding.
+      if (change.endsWith('.eligibleTax') && !replace && !dollars(d.values[change] ?? '')) {
+        if (before) d.subjects[key] ??= treatyFacts(before.values,key,before.countries);
+        continue;
+      }
+      const moved = change.endsWith('.count');
+      const prior = before && treatyFacts(moved ? d.values : before.values,key,before.countries);
+      // A new withholding on the same return leaves an existing treaty
+      // answer intact. Moving a taxed source changes both country groups.
+      const movedSource = before && country && /\.(country|foreignCountry)$/.test(change) &&
+        before.countries.get(country) !== countries.get(country);
+      if (key !== change && (movedSource || country && !countries.has(country) || before && answerChanged(d,key,facts,prior)))
+        clear(key,'foreignPensions');
+      else if (country) d.subjects[key] = facts;
     }
   }
   if (s.checked && s.checked !== JSON.stringify(lastChecks(d,s.chosen))) {

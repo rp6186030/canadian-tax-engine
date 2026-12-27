@@ -1,12 +1,16 @@
 // Run after npm run app:build. Drive the installed Chrome through the visible controls.
+import { runnerImport } from 'vite';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { readFileSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { enterPensions, reviewForeign, pensionReview, pensionCases, pensionTopics } from './pension-browser.mjs';
 import { launch } from './chrome.mjs';
 
+// Run the engine separately in Node to check even the rows omitted on paper.
+const { module: { directRows, reference } } = await runnerImport('./ui/app/tests/direct-rows.ts',{configFile:false});
 const url = new URL('../dist/BrightTax.html', import.meta.url).href;
 const errors = [];
 const temporary = () => mkdtempSync(join(tmpdir(), 'brighttax-'));
@@ -62,6 +66,15 @@ function controls(page, keyboard = false) {
     if (keyboard) await page.evaluate(() => document.querySelectorAll('[style]').forEach(n => n.style.removeProperty('font-size')));
   };
   const select = async (name, value) => {
+    // Saskatchewan is the only province beginning with S. A pause
+    // during the longer spelling can restart Chrome's type-ahead.
+    if (name==='province' && value==='Saskatchewan') {
+      if (keyboard) await tabTo(field(name));
+      else await field(name).evaluate(n=>n.focus());
+      await page.key('S');
+      assert.equal(await field(name).inputValue(),value);
+      return;
+    }
     if (!keyboard) return field(name).selectOption(value);
     const option = await page.locator('[name="' + name + '"] option[value="' + value + '"]').textContent();
     await tabTo(field(name));
@@ -82,9 +95,18 @@ function controls(page, keyboard = false) {
 
 async function run(file, width, stop = false, correction = '', scenario = '') {
   const page = await open(width);
-  const keyboard = file === 'app-family/02-married-partner-amount' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
+  const keyboard = file === 'pensions/02-employer-pension-oas-cpp-at-70' || file === 'app-family/02-married-partner-amount' || file === '01-no-tax' || file === 'app-slips/02-t4e-only' || file === 'no-t4/04-interest-donations';
   const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
-  const { input, lines, benefitLines = [], compare } = read(file);
+  const { input, lines, benefitLines = [], compare, expect } = read(file);
+  const editCPP=scenario==='survivor';
+  const cppCare=scenario==='cppCare';
+  const cppWorker=scenario==='cppWorker' || file.startsWith('app-disability/02-cpp-');
+  const cppAward=scenario==='cppAward';
+  if (scenario==='cppSupport') input.t4aP={box14:'15000.00',box15:null,box16:null,box18:null,box19:null,box20:'15000.00',box22:null};
+  if (editCPP) input.t4aP={box15:'1000.00',box20:'1000.00'};
+  if (cppCare) input.t4Slips=[];
+  if (cppCare || cppAward || scenario==='cppWorker') input.t4aP={box16:'6000.00',box20:'8500.00',box15:'2500.00'};
+  if (scenario==='cppWorker' || cppAward) input.canadaWorkersBenefit.claimDisabilitySupplement=true;
   const advances=scenario==='advances';
   const editSupport=scenario==='support';
   if (editSupport) input.supportPayments={paid:null,received:{total:'1000',childSupport:'0'},meetsConditions:true};
@@ -121,6 +143,15 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
   const family = !!input.partner && !!input.dependentChildren?.length;
   if (/^(app-family\/(09|10)|disability-supports\/(01|05))-/.test(file))
     input.medicalExpenses={expenses:'0.00',attendantOrFacilityCare:false,wageLossPlanIncome:false,meetsConditions:true};
+  if (scenario==='parentPay') {
+    input.t4Slips[0].box14='100000.00';
+    input.medicalExpenses.wageLossPlanIncome=true;
+  }
+  if (scenario==='parentPension') {
+    const pension=read('app-pension-couples/01-both-72-age-and-pension-transfer').input;
+    for (const key of ['t4Slips','t4aOas','t4aSlips','t4rifSlips','birthMonth','birthYear','pensionFromSpouseDeath']) input[key]=pension[key];
+    delete input.medicalExpenses;
+  }
   const claims = ['rdspRepayment','partner','dependentChildren','partnerTransfers','supportPayments','childCare','donations','medicalExpenses','otherDependants','disabilityAmount','tuition','disabilitySupports','studentLoanInterest','canadaWorkersBenefit','benefits'].filter(k => (input[k] != null && k !== 'dependentChildren') ||
     k === 'dependentChildren' && input[k]?.length || k === 'partnerTransfers' && family);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
@@ -136,8 +167,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     for (const key of ['statusChangedIn2025', 'children', 'hasDependants']) await radio(key,key==='children' && !!input.dependentChildren?.length);
     await fit();
     await next();
-    for (const id of topics) await activate(field('year-' + id));
-    if (input.t4aP) await activate(field('year-t4aP'));
+    for (const id of [...topics,...pensionTopics(input)]) await activate(field('year-' + id));
     await fit();
     await next();
     for (const id of claims) if (!['partner','dependentChildren'].includes(id) && !(id === 'partnerTransfers' && family))
@@ -146,17 +176,24 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     if (file==='disability/02-no-claim') await activate(field('year-disabilityAmount'));
     await fit();
     await next();
+    if (file.startsWith('pension-stops/01'))
+      assert.match(await page.locator('main').innerText(),/Leave out a T4RSP or T4RIF with amounts only in box 35 or 37/);
     assert.ok(await field('listReviewed').isDisabled());
     await activate(page.locator('summary'));
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await fit();
+    if (input.partner) assert.match(await page.locator('main').innerText(),/leaves out pension splitting/);
+    if (input.pensionSplit || input.spousalPlan) {
+      const topic = input.pensionSplit ? 'pensionSplit' : 'spousalPlan';
+      await activate(field('topic-'+topic));
+      await activate(field('listReviewed'));
+      await next();
+      assert.match(await page.locator('.error').innerText(), /Pension splitting|Spousal RRSP/);
+      assert.equal(await page.locator('output,[data-line]').count(),0);
+      return console.log(file,'named stop before an estimate',topic);
+    }
     await activate(field('listReviewed'));
     await next();
-    if (input.t4aP) {
-      assert.match(await page.locator('main').innerText(),/T4A\(P\).*not in the app yet/i);
-      assert.equal(await page.locator('output,[data-line]').count(),0);
-      return console.log(file,'CPP disability slip stopped before entry');
-    }
     for (const id of topics) {
       if (id === 't5Slips' && file === 'no-t4/02-interest-under-basic') {
         // Remove the middle row and check the final T5 with and without a royalty.
@@ -236,6 +273,13 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       await fit();
       await next();
     }
+    await enterPensions(page,input,controls(page,keyboard));
+    if (file.startsWith('foreign-pension-tax/01-')) await reviewForeign(page,input,controls(page));
+    if (expect === 'T4RIF_BOX22_CONFLICT') {
+      assert.match(await page.locator('.error').innerText(),/65 or older with T4RIF box 22.*11500.*13000/);
+      assert.equal(await page.locator('output,[data-line]').count(),0);
+      return console.log(file,'stopped at the conflicting T4RIF box 22 instructions');
+    }
     if (input.rrsp) {
       const chosen = input.rrsp.amountToDeduct != null;
       await activate(page.locator('[name=deduction][value=' + (chosen ? 'amount':'maximum') + ']'));
@@ -259,11 +303,16 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       if (id==='childCare') continue;
       const data = input[id];
       if (id==='rdspRepayment') {
-        await radio('rdspRepayment.hasIncome',true);
-        await next();
-        assert.match(await page.locator('main').innerText(),/Taxable RDSP income needs T4A box 131/);
-        assert.equal(await page.locator('output,[data-line]').count(),0);
-        await radio('rdspRepayment.hasIncome');
+        if (input.t4aSlips?.some(slip=>Number(slip.box131))) {
+          assert.equal(await field('rdspRepayment.hasIncome').count(),0);
+          assert.match(await page.locator('main').innerText(),/box 131 .*already included on line 12500/);
+        } else {
+          await radio('rdspRepayment.hasIncome',true);
+          await next();
+          assert.match(await page.locator('main').innerText(),/Taxable RDSP income needs T4A box 131/);
+          assert.equal(await page.locator('output,[data-line]').count(),0);
+          await radio('rdspRepayment.hasIncome');
+        }
         await radio('rdspRepayment.repaid',true);
         await type('rdspRepayment.amount',data.amount);
         await agree('rdspRepayment.meetsConditions');
@@ -348,9 +397,18 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
           await radio(at+'tuitionClaim',!!Number(p.tuitionTransferred));
           if (Number(p.tuitionTransferred)) await type(at+'tuitionTransferred',p.tuitionTransferred);
           await radio(at+'medicalClaim',!!Number(p.medicalExpenses));
-          if (Number(p.medicalExpenses)) for (const key of ['medicalExpenses','line109']) await type(at+key,p[key]);
+          if (Number(p.medicalExpenses)) for (const key of ['medicalExpenses','line109']) await type(at+key,key==='line109' && file.startsWith('app-family/09') ? '0' : p[key]);
           if (care?.eligibleDependant) await agree(at+'care.eligibleDependant.meetsConditions');
           if (care?.meetsConditions) await agree(at+'care.meetsConditions');
+        }
+        if (file.startsWith('app-family/09')) {
+          const path='otherDependants.0.line109';
+          await agree('otherDependantsConditions');
+          await next();
+          assert.equal(await page.locator(':focus').getAttribute('name'),path);
+          assert.match(await page.locator('main').innerText(),/blank row 109 does not mean zero/);
+          await field(path).fill(data[0].line109);
+          await page.key('Tab');
         }
         if (data.some(p=>Number(p.medicalExpenses) || Number(p.tuitionTransferred))) await agree('otherDependantsConditions');
       } else if (id === 'partnerTransfers') {
@@ -470,6 +528,8 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
           await go('start');
           assert.ok(await field(id+'.meetsConditions-4').isChecked());
           await field(id+'.paid').fill('');
+          assert.ok(await field(id+'.meetsConditions-4').isChecked());
+          await page.key('Tab');
           assert.ok(!await field(id+'.meetsConditions-4').isChecked());
           await type(id+'.paid',data.paid);
           await agree(id+'.meetsConditions');
@@ -549,7 +609,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
         await type('childCare.expenses',data.expenses);
         if (other) {
           const exceptions=!!(Number(other.claimed) || other.situation.weeks || other.situation.partTimeMonths);
-          if (!editSupport && file.startsWith('app-family/06-')) {
+          if (!editSupport && !editCPP && file.startsWith('app-family/06-')) {
             const text=await page.locator('main').innerText();
             assert.ok(text.includes('Your net income before lines 21400 and 23500 · $23,665.86'));
             assert.ok(text.includes('Other person’s net income before those lines · $27,616.44'));
@@ -566,8 +626,16 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
         await agree('childCare.meetsConditions');
         for (const [i,c] of input.dependentChildren.entries()) if (c.disability?.transfer) {
           const at='dependentChildren.'+i+'.';
+          if (file.startsWith('child-disability/02-')) await type(at+'careShare','5000.25');
           assert.match(await page.locator('main').innerText(),/Your own T1 line 21400/);
           if (file.startsWith('app-family/08')) assert.ok((await page.locator('main').innerText()).includes('$11,000.00'));
+          if (file.startsWith('app-family/08')) {
+            await type(at+'disability.transfer.careExpenses','0');
+            await activate(field(at+'careChecked'));
+            await next();
+            assert.equal(await page.locator(':focus').getAttribute('name'),at+'disability.transfer.careExpenses');
+          }
+          if (file.startsWith('app-family/08')) await field(at+'disability.transfer.careExpenses').fill('');
           await type(at+'disability.transfer.careExpenses',c.disability.transfer.careExpenses);
           await activate(field(at+'careChecked'));
         }
@@ -631,6 +699,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
           if (correction==='replacement-upgrade') {
             // Reconfirm the new topic wording and DTC question.
             for (let n=0;!await field('listReviewed').count();n++) { assert.ok(n<6); await go('back'); }
+            assert.equal(await field('listReviewed').isChecked(),false);
             await activate(page.locator('summary'));
             await page.locator('[name=listReviewed]:enabled').waitFor();
             await activate(field('listReviewed'));
@@ -681,15 +750,39 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
         if (single && !await page.locator('[name="' + single + '"]:checked').count()) await radio(single);
       }
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
+      if (cppWorker && await field('questions.cppDisabilityPension').count())
+        await radio('questions.cppDisabilityPension',true);
+      if (file.startsWith('rrsp-income/03') && await field('questions.rdspIncome').count()) {
+        assert.match(await page.locator('main').innerText(), /T4RSP box 28 on slip 1/);
+        for (const value of [true,'unsure']) {
+          await radio('questions.rdspIncome',value);
+          await next();
+          assert.match(await page.locator('.error').innerText(),/RDSP rollover/);
+          assert.equal(await page.locator('output,[data-line]').count(),0);
+        }
+        await radio('questions.rdspIncome');
+      }
       await next();
     }
     assert.match(await page.locator('h1').innerText(), /Review/);
     await fit();
-    if (editSupport) {
-      await go('edit:supportPayments');
-      await field('supportPayments.received.total').fill('33000');
-      await radio('questions.supportReceived');
-      await agree('supportPayments.meetsConditions');
+    if (editSupport || editCPP) {
+      if (editCPP) {
+        await go('edit:t4aP');
+        await field('t4aP.box20').fill('33000');
+        await page.key('Tab');
+        for (const name of ['reviewed','single','latest']) {
+          const box=field('t4aP.'+name);
+          if (!await box.isChecked()) await activate(box);
+        }
+        await radio('t4aP.marked');
+        await radio('questions.cppBenefits');
+      } else {
+        await go('edit:supportPayments');
+        await field('supportPayments.received.total').fill('33000');
+        await radio('questions.supportReceived');
+        await agree('supportPayments.meetsConditions');
+      }
       await next();
       await next();
       for (let n=0;!await field('childCare.exceptions').count();n++) {
@@ -707,7 +800,12 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       if (await page.locator('h1').innerText()==='Review') await next();
       assert.ok(await field('questions.childAmountExceptions').count());
       assert.ok(await field('questions.otherPersonSplitIncome').count());
-      return console.log('Changing support reopens T778 before line 58210 and split income');
+      if (editCPP) {
+        assert.equal(await page.locator('[name="questions.childAmountExceptions"]:checked').count(),0);
+        assert.equal(await page.locator('[name="questions.otherPersonSplitIncome"]:checked').count(),0);
+        assert.doesNotMatch(await page.locator('main').innerText(),/Your partner on Schedule 6 · 45300/);
+      }
+      return console.log('Changing',scenario,'reopens T778 before line 58210 and split income');
     }
     await next();
     await fit();
@@ -726,6 +824,42 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       assert.equal(clean(await page.locator('[data-form="T1"][data-line="41500"] strong').evaluate(n=>n.textContent)),'0.00');
       return console.log('Both claims declined, both RC210 box 10s reported without partner eligibility or income');
     }
+    if (cppWorker) {
+      assert.match(await page.locator('main').innerText(),/disability pension changes your CPP months/);
+      assert.equal(await page.locator('output,[data-line]').count(),0);
+      return console.log('CPP disability with T4 pay and a CWB supplement stops at the Schedule 8 question');
+    }
+    if (cppCare || cppAward) {
+      const amount = (form,line) => page.locator('[data-form="'+form+'"][data-line="'+line+'"] strong').evaluate(n=>n.textContent.replace(/[$,]/g,''));
+      assert.equal(await amount('T1','11400'),'8500.00');
+      assert.equal(await amount('T1','11410'),'6000.00');
+      // T778 line 6 uses two thirds of box 16 alone. Schedule 6 line 5
+      // uses only the $6,000.50 taxable award from t4a-students 06.
+      if (cppCare) {
+        assert.equal(await amount('T778','6'),'4000.00');
+        assert.equal(await amount('T1','21400'),'4000.00');
+      } else {
+        assert.equal(await amount('Schedule 6','5'),'6000.50');
+        assert.ok(Number(await amount('T1','45300'))>0);
+      }
+      return console.log('CPP disability and survivor benefits with',scenario,'passed');
+    }
+    const actual = await page.locator('.workings [data-line]').evaluateAll(rows => rows.map(row =>
+      [row.dataset.form, row.dataset.part, row.dataset.line, row.querySelector('strong').textContent.replace(/[$,]/g, '')]));
+    // Same convention as tests/returns/engine.test.ts. The handwritten
+    // worksheets omit unused zeros, and ratio rows are not money or counts.
+    const keyed = rows => new Map(rows.map(([form, part, line, value]) => [JSON.stringify([form, part, line]), value]));
+    const onPage = keyed(actual);
+    assert.equal(onPage.size, actual.length);
+    if (scenario==='parentPay' || scenario==='parentPension') {
+      if (scenario==='parentPay') input.t4Slips=[{...reference(file).t4Slips[0],...input.t4Slips[0]}];
+      assert.deepEqual(onPage,keyed(directRows(file,input)));
+      return console.log(scenario,'with 33199 and a dependant transfer matched all',onPage.size,'lines');
+    }
+    if (scenario==='cppSupport') {
+      assert.deepEqual(onPage,keyed(directRows(file,{t4aP:input.t4aP})));
+      return console.log('CPP, OAS and paid support matched all',onPage.size,'lines');
+    }
     const outcome = lines.find(l => l.form === 'T1' && l.line === '167').amount;
     const heading = outcome === '0.00' ? 'No refund or balance owing' : outcome.startsWith('-') ? 'Estimated refund' : 'Estimated balance owing';
     assert.equal(await page.locator('h1').innerText(), heading);
@@ -735,14 +869,13 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     const summaries = await page.locator('.workings .form > summary').evaluateAll(nodes => nodes.map(n => n.textContent));
     assert.ok(summaries.every(text => text.includes(' · ')), summaries.join(', '));
     if (input.t4Slips?.length && lines.some(l => l.form === 'S8')) assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
-    const actual = await page.locator('.workings [data-line]').evaluateAll(rows => rows.map(row =>
-      [row.dataset.form, row.dataset.part, row.dataset.line, row.querySelector('strong').textContent.replace(/[$,]/g, '')]));
-    // Same convention as tests/returns/engine.test.ts. The handwritten
-    // worksheets omit unused zeros, and ratio rows are not money or counts.
     const expected = [...lines,...benefitLines].filter(l => !l.ratio).map(l => [l.form, l.part ?? '', l.line, String(l.amount ?? l.count)]);
-    const keyed = rows => new Map(rows.map(([form, part, line, value]) => [JSON.stringify([form, part, line]), value]));
-    const onPage = keyed(actual), onPaper = keyed(expected);
-    assert.equal(onPage.size, actual.length);
+    const onPaper = keyed(expected);
+    if (file.startsWith('app-pension-couples/')) assert.deepEqual(onPage,keyed(directRows(file)));
+    if (file.startsWith('app-pension-couples/03')) {
+      assert.match(await page.locator('main').innerText(),/Ask the foreign tax authority about any tax it should return/);
+      assert.ok(!actual.some(([form]) => form === 'T2209' || form === 'T2036'));
+    }
     let shared = 0;
     for (const key of new Set([...onPage.keys(), ...onPaper.keys()])) {
       if (compare === 'listed' && !key.includes('CGEB') && !onPaper.has(key)) continue;
@@ -875,6 +1008,7 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
       await go('back');
       await go('edit:about');
       await field('birthYear').fill('2008');
+      await page.key('Tab');
       // The T5 has dividends. Return to adult age for the tax estimate.
       await field('birthYear').fill('2007');
       await select('birthMonth','10');
@@ -939,7 +1073,9 @@ async function run(file, width, stop = false, correction = '', scenario = '') {
     await go('back');
     await go('edit:t4Slips');
     if (keyboard) await page.key('End');
-    await type('t4Slips.0.box14', '0');
+    await field('t4Slips.0.box14').fill('54321.98');
+    assert.equal(await field('slip-0').isChecked(), true);
+    await page.key('Tab');
     assert.equal(await field('slip-0').isChecked(), false);
     await page.goBack();
     assert.match(await page.locator('main').innerText(), /Still to finish/);
@@ -1119,8 +1255,8 @@ async function slipReview() {
 
 // Rebuild the previous release where git history is available. Shallow
 // checkouts replay the exact saved bytes captured by the same test.
-async function previousFamily(hash='3147686d4851c13480a88dcfedc58bc78a918a9f') {
-  const fixture=new URL('./drafts/'+hash.slice(0,8)+'.json',import.meta.url);
+async function previousFamily(current='', hash=current ? 'c20fd48b0123655e55f5e5b8e00a91773f36b74d' : '3147686d4851c13480a88dcfedc58bc78a918a9f') {
+  const fixture=new URL('./drafts/'+hash.slice(0,8)+(current ? '-'+current : '')+'.json',import.meta.url);
   const root=temporary();
   const path=join(root,'BrightTax.html');
   const available=spawnSync('git',['cat-file','-e',hash]).status===0;
@@ -1144,10 +1280,45 @@ async function previousFamily(hash='3147686d4851c13480a88dcfedc58bc78a918a9f') {
       await select('birthMonth','6');
       await radio('residentOfSaskatchewanAllYear',true);
       await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
-      await select('maritalStatus','married');
+      const solo=current==='claims'||current==='support';
+      await select('maritalStatus',solo?'single':'married');
       await radio('statusChangedIn2025');
-      await radio('children',true);
+      await radio('children',!solo && current!=='split');
       await radio('hasDependants');
+      if (current) {
+        await next();
+        await next();
+        if (current==='claims') await activate(field('year-studentLoanInterest'));
+        if (current==='support') await activate(field('year-supportPayments'));
+        await next();
+        await activate(page.locator('summary'));
+        await page.locator('[name=listReviewed]:enabled').waitFor();
+        await activate(field('listReviewed'));
+        await next();
+        if (current==='support') {
+          await select('supportPayments.direction','paid');
+          await type('supportPayments.paid.total','427.12');
+          await type('supportPayments.paid.childSupport','0.00');
+          await radio('questions.supportPaid');
+          await radio('questions.supportReceived');
+          for (const box of await page.locator('[name^="supportPayments.meetsConditions-"]').all()) await activate(box);
+        } else if (current==='claims') await type('studentLoanInterest','123.45');
+        else {
+          await type('partner.netIncome','12345.67');
+          for (const key of ['hasRdsp','claimPartnerAmount','caregiver']) await radio('partner.'+key,current==='split' && key==='claimPartnerAmount');
+          if (current==='split') {
+            for (const box of await page.locator('[name^="partner.meetsConditions-"]').all()) await activate(box);
+            await next();
+            for (let n=0;await page.locator('.scope-group').count();n++) {
+              assert.ok(n<20);
+              for (const no of await page.locator('.scope-group input[value=false]').all()) await activate(no);
+              await next();
+            }
+            assert.match(await page.locator('h1').innerText(),/Review/);
+          }
+        }
+        await page.key('Tab');
+      }
       await page.locator('main[aria-busy=false]').waitFor();
       const raw=await page.evaluate(()=>localStorage.getItem('brighttax.app.2025.v1'));
       if (process.env.CAPTURE_PREVIOUS==='1') writeFileSync(fixture,raw+'\n');
@@ -1156,6 +1327,37 @@ async function previousFamily(hash='3147686d4851c13480a88dcfedc58bc78a918a9f') {
     } else await page.evaluate(raw=>localStorage.setItem('brighttax.app.2025.v1',raw),readFileSync(fixture,'utf8').trim());
     await page.reload();
     await go('start');
+    if (current) {
+      if (current==='support') {
+        assert.equal(clean(await field('supportPayments.paid.total').inputValue()),'427.12');
+        assert.equal(await field('supportPayments.direction').inputValue(),'paid');
+        await next();
+        assert.ok(await page.locator('.scope-group').count());
+        return console.log('Continued support draft from',hash.slice(0,8));
+      }
+      if (current==='split') {
+        await go('edit:pick');
+        await activate(page.locator('summary'));
+        await page.locator('[name=listReviewed]:enabled').waitFor();
+        await activate(field('listReviewed'));
+        await next();
+        await go('edit:scope');
+        const split='questions.otherPersonSplitIncome';
+        for (let n=0;!await field(split).count();n++) {
+          assert.ok(n<20);
+          await next();
+        }
+        assert.match(await page.locator('main').innerText(),/Your partner · 30300, 58120/);
+        assert.equal(await page.locator('[name="'+split+'"][value=false]').isChecked(),true);
+        return console.log('Kept the same T1206 claims from',hash.slice(0,8));
+      }
+      const family=current==='family';
+      const value=await field(family?'partner.netIncome':'studentLoanInterest').inputValue();
+      assert.equal(clean(value),family?'12345.67':'123.45');
+      await next();
+      assert.ok(await page.locator(family?'[name="dependentChildren.0.netIncome"]':'.scope-group').count());
+      return console.log('Continued saved',current,'draft from',hash.slice(0,8));
+    }
     assert.equal(await field('first').inputValue(),'Example');
     await next();
     await next();
@@ -1205,12 +1407,13 @@ async function device() {
     // Hold the same Web Lock in a second tab. No keystroke can be saved
     // until it is released, then all the waiting edits must be written.
     const initial = await saved(page);
-    await other.evaluate(() => new Promise((ready, reject) => {
+    const hold = tab => tab.evaluate(() => new Promise((ready, reject) => {
       navigator.locks.request('brighttax.app.2025.v1', () => new Promise(release => {
         window.releaseTestLock = release;
         ready(true);
       })).catch(reject);
     }));
+    await hold(other);
     await type('last', 'Two');
     assert.equal(await saved(page), initial);
     assert.equal(await page.locator('main').getAttribute('aria-busy'), 'true');
@@ -1225,12 +1428,132 @@ async function device() {
     await go('clear');
     await go('keep');
     assert.equal(await saved(page), before);
+    // A conflict leaves live work in the background tab. Stopping
+    // saving removes both backups without replacing either screen.
+    await other.realFocus();
+    await page.foreground();
+    assert.equal(await other.evaluate(()=>document.hidden),true);
+    const verifyStopped=async (tab,text)=>{
+      assert.equal(await controls(tab).field('last').inputValue(),text);
+      assert.equal(await controls(tab).field('save').isChecked(),false);
+      assert.equal(await saved(tab),null);
+      assert.equal(await tab.evaluate(()=>sessionStorage.length),0);
+    };
+    await other.evaluate(()=>{
+      window.stopSeen=new Promise(resolve=>addEventListener('storage',event=>{
+        if (event.key==='brighttax.app.2025.v1' && event.newValue===null) resolve(true);
+      }));
+    });
+    await field('save').click();
+    await other.evaluate(()=>window.stopSeen);
+    await verifyStopped(page,'Two');
+    await verifyStopped(other,'Three');
+    assert.match(await other.locator('[role=alert]').innerText(),/another tab/);
+    await field('save').click();
+    await settled(page);
+    const queued=await openFile();
+    await hold(page);
+    await field('save').click();
+    await controls(queued).field('last').fill('Pending');
+    await page.evaluate(()=>window.releaseTestLock());
+    await settled(queued);
+    await verifyStopped(page,'Two');
+    await verifyStopped(queued,'Pending');
+    assert.match(await queued.locator('[role=alert]').innerText(),/another tab/);
+    await controls(queued).field('last').fill('Still here');
+    await verifyStopped(queued,'Still here');
+    await queued.close();
     await go('clear');
     await go('erase');
     await page.locator('[data-go=start]').waitFor();
     await page.goBack();
     assert.equal(await saved(page), null);
     assert.match(await page.locator('main').innerText(), /Get started/);
+    // Start on empty storage. A blocked writer leaves a tab backup
+    // across reload. Clearing a second return must defeat that backup.
+    const waiting = await context.newPage();
+    await hold(page);
+    await controls(waiting).go('start');
+    await controls(waiting).type('first','Example');
+    await waiting.reload();
+    assert.match(await waiting.locator('main').innerText(), /Resume my answers/);
+    await page.evaluate(() => window.releaseTestLock());
+    await go('start');
+    await type('first','Second');
+    await settled(page);
+    await waiting.realFocus();
+    await page.foreground();
+    assert.equal(await waiting.evaluate(()=>document.hidden),true);
+    await go('clear');
+    await go('erase');
+    await page.locator('[data-go=start]').waitFor();
+    const empty = async (tab, revision) => {
+      await tab.locator('[data-go=start]').waitFor();
+      assert.match(await tab.locator('main').innerText(), /Get started/);
+      assert.deepEqual(await tab.evaluate(()=>[Object.entries(localStorage),Object.entries(sessionStorage)]),
+        [[['brighttax.app.2025.v1.revision',String(revision)]],[]]);
+    };
+    await empty(page,2);
+    await empty(waiting,2); // Even before reload, the other tab has no backup.
+    await waiting.reload();
+    await empty(waiting,2);
+    // Block normal storage notifications to exercise the writer's own
+    // revision check, then the return-to-tab check without a pending write.
+    await waiting.addInitScript(()=>{
+      addEventListener('storage',e=>e.stopImmediatePropagation(),true);
+    });
+    await waiting.reload();
+    await go('start');
+    await settled(page);
+    for (const revision of [3,4]) {
+      await waiting.reload();
+      await controls(waiting).go('start');
+      await settled(waiting);
+      await hold(page);
+      await go('clear');
+      await go('erase');
+      await controls(waiting).type('first','Example');
+      assert.match(await waiting.evaluate(()=>sessionStorage.getItem('brighttax.app.2025.v1.pending')), /Example/);
+      if (revision===4) await waiting.reload();
+      await page.evaluate(()=>window.releaseTestLock());
+      await empty(page,revision);
+      if (revision===4) {
+        assert.match(await waiting.evaluate(()=>sessionStorage.getItem('brighttax.app.2025.v1.pending')), /Example/);
+        await waiting.foreground();
+      }
+      await empty(waiting,revision);
+      if (revision===3) { await go('start'); await settled(page); }
+    }
+    // Model a queued writer whose verification read still sees its own
+    // write after a clear. No storage event, focus or further input helps it.
+    await controls(waiting).go('start');
+    await settled(waiting);
+    await waiting.evaluate(()=>{
+      const key='brighttax.app.2025.v1';
+      const {getItem,setItem}=Storage.prototype;
+      let stale;
+      Storage.prototype.setItem=function(name,value) {
+        setItem.call(this,name,value);
+        if (name===key) {
+          stale=value;
+          setItem.call(this,key+'.revision','5');
+          this.removeItem(key);
+        }
+      };
+      Storage.prototype.getItem=function(name) {
+        if (name===key && stale) {
+          Storage.prototype.getItem=getItem;
+          Storage.prototype.setItem=setItem;
+          window.readStale=true;
+          return stale;
+        }
+        return getItem.call(this,name);
+      };
+    });
+    await controls(waiting).field('first').fill('Queued');
+    await empty(waiting,5);
+    assert.equal(await waiting.evaluate(()=>window.readStale),true);
+    await waiting.close();
     for (const hash of ['434fa642','98924dc8']) {
       const old = readFileSync(new URL('./drafts/'+hash+'.json',import.meta.url),'utf8').trim();
       await page.evaluate(raw => localStorage.setItem('brighttax.app.2025.v1',raw),old);
@@ -1431,10 +1754,17 @@ try {
     ['disability-supports/04-medical-and-workers-benefit',768],
     ['disability-supports/05-student-ei-repayment',1280],
     ['disability-supports/06-attendant-care-and-disability-amount',390],
+    ['rdsp-income/01-single-disability-groceries',390],
+    ['rdsp-income/02-senior-no-oas-repayment',390],
+    ['rdsp-income/03-worker-disability-supplement',390],
+    ['rdsp-income/04-parent-child-benefits',390],
+    ['rdsp-income/06-ei-and-rdsp-repayment',390],
     ['rdsp-income/05-partner-amount-and-benefits',768],
 
     ['app-family/08-couple-child-disability',390],
     ['app-family/09-single-infirm-parent',768],
+    ['app-family/09-single-infirm-parent',390,false,'','parentPay'],
+    ['app-family/09-single-infirm-parent',768,false,'','parentPension'],
     ['app-family/10-child-and-adult-disability-transfers',1280],
 
     ['child-disability/02-care-reduces-supplements',390],
@@ -1458,6 +1788,18 @@ try {
     ['other-dependants/06-tuition-medical-and-donations',390],
 
 
+    ['support-payments/04-senior-pays-and-reduces-oas-repayment',390],
+    ['support-payments/04-senior-pays-and-reduces-oas-repayment',768,false,'','cppSupport'],
+    ['t4a-students/06-workers-benefit',768],['rrsp-income/06-other-income-workers-benefit',1280],
+    ['app-family/06-married-daycare-and-advances',390,false,'','survivor'],
+    ['child-care/01-single-expenses-limit',390,false,'','cppCare'],
+    ['t4a-students/06-workers-benefit',768,false,'','cppAward'],
+    ['rrsp-income/06-other-income-workers-benefit',390,false,'','cppWorker'],
+    ...pensionCases,
+    ['foreign-pension/03-us-social-security-split',390],['pension-split/06-receiver-age-68-own-pension',768],
+    ['spousal-plan/03-senior-both-parts',390],['spousal-plan/04-rrif-contributor',768],
+    ['partner/04-age-66-low-income-partner',390],['partner-transfers/04-credits-partly-used',1280],
+    ['partner-transfers/06-federal-only-after-offset',768],
     ['partner-workers-benefit/06-both-rc210-advances',390,false,'','advances'],
     ['app-family/06-married-daycare-and-advances',390,false,'','support'],
     ['app-family/06-married-daycare-and-advances',390],['app-family/07-separated-support-daycare-and-cwb',768],
@@ -1512,7 +1854,7 @@ try {
     ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
   // Bound simultaneous Chrome contexts and keep all workers busy.
-  const jobs = [device, corrections, slipReview, previousFamily, () => previousFamily('91303e48bfc3ff85f5b930a78000d1ef87518721'), () => previousFamily('2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => previousFamily('6bfe250aa3962136a497d4b2af89d325b58a6911'), () => previousFamily('367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
+  const jobs = [() => previousFamily('','91303e48bfc3ff85f5b930a78000d1ef87518721'),() => previousFamily('split','3f43570995493ba3f8b025bf961e83fd0c3e31a4'),() => previousFamily('family','3f43570995493ba3f8b025bf961e83fd0c3e31a4'),() => previousFamily('support','2637f8d7acd30dcd4b092f7ef9db0da866493d50'), () => pensionReview(open,controls), device, corrections, slipReview, previousFamily, () => previousFamily('','2637f8d7acd30dcd4b092f7ef9db0da866493d50'),() => previousFamily('','6bfe250aa3962136a497d4b2af89d325b58a6911'), () => previousFamily('family'), () => previousFamily('claims'), () => previousFamily('','367e120fa1220232b5c225291867c70747e8b698'), ...cases.map(args => () => run(...args))];
   const results = [];
   await Promise.all(Array.from({length: 7}, async () => {
     while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));
