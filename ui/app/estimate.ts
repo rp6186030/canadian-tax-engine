@@ -42,7 +42,8 @@ export function estimate(draft: Draft, form: Form = []) {
     const result = calculate(ready);
     switch (result.status) {
       case 'invalid': return { status: result.status, problems: result.problems.map(link), leftOut } as const;
-      case 'unsupported': return { status: result.status, reasons: result.reasons.map(link), leftOut } as const;
+      case 'unsupported': return { status: result.status, reasons: result.reasons.map(reason=>link(reason.code==='MEDICAL_WAGE_LOSS_PLAN' ?
+        {...reason,message:'BrightTax needs the wage-loss payment details to check line 45200. This version cannot enter those details yet.'} : reason)), leftOut } as const;
       case 'estimate': {
         const { result: ledger, ...summary } = result;
         return { ...summary, lines: ledger.lines, leftOut };

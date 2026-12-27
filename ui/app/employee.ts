@@ -274,7 +274,7 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'otherDependant
     s.childKeys=keys;
   }
   d.counts[list] = count + (remove === undefined ? 1 : -1);
-  invalidateAnswers(s,list+'.count',false,previous);
+  invalidateAnswers(s,list+'.count',false,previous,remove);
   if (marked) {
     invalidateAnswers(s,'dependentChildren.markedRemoved');
     if (coupled(d) && !included(d)) invalidateAnswers(s,'dependentChildren.lastMarkedRemoved');
@@ -285,6 +285,7 @@ export function changeChild(s: Employee, id: 'dependentChildren'|'otherDependant
 export function resize(s: Employee, count: number, id: SlipId | PensionList | typeof foreign = 't4Slips', remove = count) {
   if (count < 1 || count > 9999) return;
   const rows = isSlip(id) ? s.slips[id] : prefixes(s.draft,id);
+  const previousCount=rows.length;
   const previous = beforeEdit(s);
   if (count < rows.length) {
     const values = s.draft.values;
@@ -318,7 +319,7 @@ export function resize(s: Employee, count: number, id: SlipId | PensionList | ty
     rows.splice(remove, 1);
   } else while (rows.length < count) rows.push('');
   s.draft.counts[id] = count;
-  invalidateAnswers(s,id+'.count',false,previous);
+  invalidateAnswers(s,id+'.count',false,previous,count < previousCount ? remove : undefined);
   delete s.draft.finished[id];
 }
 
@@ -581,7 +582,8 @@ export function comparisons(s:Employee,beforeCare=false,readDeduction=false) {
 
 export function answerComparison(s:Employee,path:string,answer:string) {
   if (path.endsWith('.careChecked')) {
-    const amount=ownCare(s)?.deduction;
+    const amount=!s.draft.selected.includes('childCare') && s.draft.subjects[path]==='removed'
+      ? 'removed' : ownCare(s)?.deduction;
     if (amount!==undefined && answer==='true') {
       s.draft.values[path]='true';
       s.draft.subjects[path]=amount;

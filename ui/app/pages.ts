@@ -291,6 +291,8 @@ export function claimPage(s: Employee, id: Claim) {
         field(path,c.label!,v[path],'decimal'),details('What to include',p(c.prompt!))];
     }
     if (path.endsWith('.careChecked')) {
+      if (id==='dependentChildren') return [p('You removed the child care deduction from this return. Check the total claimed for this child. Leave out care you no longer claim. Keep any care still claimed on another return.','notice'),
+        tick(path,c.prompt!,v[path]==='true')];
       const confirm=tick(path,c.prompt!,deduction?.deduction!==undefined && v[path]==='true');
       confirm.querySelector('input')!.disabled=deduction?.deduction===undefined;
       return [confirm];
