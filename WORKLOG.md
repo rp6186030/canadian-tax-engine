@@ -2535,6 +2535,11 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: the app built and Chrome passed. All 44 shared browser estimates matched P1, with nine more foreign pension estimates on P2. npm test passed all 6,742 tests on its own after one slip test timed out alongside Chrome. All 43 mutations were caught.
 - Left or unclear: the shared answer table, mixed returns and #281 changes await approved commits for P1. The engine and expected returns are unchanged.
 
+### 2026-12-26 19:29 CST - #281 - Codex gpt-6.3-astra high - builder
+- Did: Updated the T4RSP and T4RIF questions to leave out boxes 35 and 37. Added optional T4A(OAS) box 23 to tax deducted on line 43700. Exported needsCppElection and let eligible CPP retirees skip election details when every T4 shows zero pensionable earnings, no CPP or CPP2 was deducted and there is no business. Schedule 8 omits the unknown months and limits.
+- Tested: All three type checks and 6,690 tests passed, along with the app build and browser checks. All 640 complete return results matched main at 98924dc8 byte for byte. Compared all 95 scope questions, their Yes outcomes and the T4RSP other amounts question. Only the three reviewed prompts and the OAS and RRIF stop messages changed. Of 2,160 additional CPP cases, only the 16 qualifying omissions changed.
+- Left or unclear: Positive T4RIF box 22 at 65 or older still stops because the CRA instructions disagree. The pension screens, independent returns, mixed check and review are separate work.
+
 ### 2026-12-26 18:33 CST - #264 App 3 batch B - Codex GPT-6.3 Astra - builder
 - Did: Added donations, medical expenses, tuition, student loan interest and the separate groceries benefit for one person. Joined the two hand-worked returns at 0265eb55 unchanged and the batch A fixes through ece790c6. Updated the scope evidence and rebuilt ui/app/dist/BrightTax.html.
 - Tested: All three type checks and 6,652 tests passed, including 630 round trips and 24 comparisons through the production controls. Chrome matched 29 settlements and the benefit lines, checked the Quebec stop, premium shortfall, unticked statements, Skip and Unsure. The parallel job took 30 seconds. All 54 isolated mistakes were caught in 53 seconds. A fresh build matched the file byte for byte.
@@ -2580,6 +2585,11 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested: Checked the pension and age amounts, recovery, foreign credits and settlements independently with exact fractions. The first comparison required explicit blank CPP and RRIF boxes, omission of informational OAS box 19, and omission of an unrelated spouse-death answer on the foreign-only case. No expected amounts changed. The final serial npm test passed all 6,686 tests after unrelated app-test timeouts in parallel runs.
 - Left or unclear: No residual comparison differences. In order, the four tax settlements are $12,098.72 owing, an $8,703.15 refund, $1,660.38 owing and $5,512.89 owing.
 
+### 2026-12-26 19:40 CST - #281 - Codex - hand-worked pension-stop returns
+- Did: Worked five 2025 Saskatchewan returns and the paired age-65 stop from official forms. The four refunds are $478.97, $127.46, $2,416.15 and $1,379.78. The age-64 return has a nil settlement. The 2025 CRA line 11500 page and T4RIF page 2 still conflict on the age-65 non-death box 22 amount.
+- Tested: Independently checked the key calculations, the five settlements and the structure of 458 form rows without using engine output. All 6,730 existing npm tests passed with one Vitest worker.
+- Left or unclear: Engine comparison awaits the #281 build. Remove .pending from the fixture filenames after the changes join to activate them in the engine and app comparison suites.
+
 ### 2026-12-26 19:29 CST - #281 - Codex gpt-6.3-astra high - builder
 - Did: Updated the T4RSP and T4RIF questions to leave out boxes 35 and 37. Added optional T4A(OAS) box 23 to tax deducted on line 43700. Exported needsCppElection and let eligible CPP retirees skip election details when every T4 shows zero pensionable earnings, no CPP or CPP2 was deducted and there is no business. Schedule 8 omits the unknown months and limits.
 - Tested: All three type checks and 6,690 tests passed, along with the app build and browser checks. All 640 complete return results matched main at 98924dc8 byte for byte. Compared all 95 scope questions, their Yes outcomes and the T4RSP other amounts question. Only the three reviewed prompts and the OAS and RRIF stop messages changed. Of 2,160 additional CPP cases, only the 16 qualifying omissions changed.
@@ -2589,3 +2599,28 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: joined batch B at 3147686d, the four hand-worked returns at bbde994c and #281 unchanged at 1c0f28a9. Added Canadian pension answers to the shared tables, moved the death question after the slips it covers, updated OAS 23 and RRIF and RRSP guidance and used needsCppElection.
 - Tested: npm test passed 6,806 tests. The app built, Chrome matched 368 lines on app-pensions 01 to 03 and all 69 mutations were caught. Checked both age boundaries, incomplete years, blank and zero pay, multiple T4s, withholding, rollover and LLP edits.
 - Left or unclear: foreign pension rows and return 04 follow on P2. The independent #281 review is still pending.
+
+### 2026-12-26 19:40 CST - #281 - Codex gpt-6.2-sol high - mixed check
+- Did: Joined 1c0f28a9 to 3147686d, kept both worklogs and overlaid the two revised pension questions on the main app report. Updated the independent oracle and generated controls for OAS box 23, pension split withholding, CPP election omission and the retained T4RIF stop.
+- Tested: Seeds 777641 and 777642 checked 42,388 cases between them, including 24,000 random returns and 2,400 reconciled couples. Each seed also checked 642 fixtures and 80,117 fixture values. Zero amount, status, benefit, invariant or couple differences. All 6,742 npm tests and three type checks passed.
+- Left or unclear: The CRA line 11500 page and the T4RIF slip still give different instructions for positive box 22 for someone 65 or older when the payment did not follow a death. The approved stop remains.
+
+### 2026-12-26 19:41 CST - #281 - Claude Opus 5.6 - reviewer
+- Did: Reviewed 1c0f28a9 against the 2025 slips, Schedule 8, T1032, CPT30 and the CRA pages. The four rules are right and no amount is wrong. Asked for one change: the RRSP income question still refuses someone whose T4RSP shows only box 35 or 37.
+- Tested: 1,500 invented returns against my own calculator, with all 1,247 estimates equal to the cent. 499 returns without an election equal main with one. All 642 saved returns equal main. 11 of 12 deliberate breaks noticed, and the other changes no number. npm ci, npm test (6,690), the app build and browser checks pass. A trial merge with main passes 6,742 tests.
+- Left or unclear: The wording fix and a second look. Only the CRA can settle T4RIF box 22 at 65 or older. My calculator did not cover farm or partnership income. The pension pages in #264 still list boxes 35 and 37 as stops.
+
+### 2026-12-26 19:45 CST - #281 - Claude Opus 5.6 - reviewer
+- Did: Second look at 207df849. The RRSP and RRIF questions now leave out slips showing only box 35 or 37, as asked. The engine differs from 1c0f28a9 only in those two questions. Approved.
+- Tested: npm test (6,754), the app build and browser checks pass. All 95 REPORT.md question rows match the reviewed text. The oracle agrees with all 648 hand-worked returns and still notices a missing, unexpected or wrong box 22 stop.
+- Left or unclear: Did not rerun the random part of mixed check round 43. Only the CRA can settle T4RIF box 22 at 65 or older. The pension pages in #264 still need the box 35, 37 and OAS box 23 changes.
+
+### 2026-12-26 19:52 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined approved main at b355d926 into P1. Compared pensionIncome and rrspWithdrawals with the topics, added the exception for slips with only 35 or 37 to Your slips and exercised all six pension-stops files in Chrome.
+- Tested: npm test passed 6,822 tests, the app built, Chrome matched 352 pension-stops lines and 368 app-pensions lines, and 69 of 69 mutations were caught. The engine and hand-worked files match the source commits.
+- Left or unclear: Return 03 stops at Married until partner and splitting pages exist. The age 65 RRIF stops on the slip page as required. P2 follows separately.
+
+### 2026-12-26 19:55 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Joined P1 at 32d66dda into P2. Moved foreign pension, tax, history and treaty checks to the shared answer tables. Kept earlier typed money visible and stopped a treaty answer on the pension page from reopening a completed T3 or T5 page. Recorded the checks in ui/app/REPORT.md.
+- Tested: npm test passed 6,843 tests, the app built and Chrome matched all 61 P1 estimates and 1,033 shared lines on ten additional returns, including 115 lines on app-pensions 04. Both expected stops held. All 70 mutations were caught. The engine and expected returns are unchanged from P1.
+- Left or unclear: The partner and pension splitting pages are still outside this batch. P1 and P2 await a combined review.

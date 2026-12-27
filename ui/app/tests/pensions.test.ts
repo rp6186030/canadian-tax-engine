@@ -13,7 +13,7 @@ import { listSignature } from '../scope';
 import { isSlip, signature } from '../slips';
 import { files, fixture, reference } from './fixtures';
 
-const returns = files.filter(name => /^foreign-pension\/0[1246]|^foreign-pension-tax\/0([1234]|5b)|^(pensions|seniors|app-pensions)\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(name));
+const returns = files.filter(name => /^foreign-pension\/0[1246]|^foreign-pension-tax\/0([1234]|5b)|^(pensions|seniors)\/|^pension-stops\/0([124]|5-rrif-box-22-at-64)|^app-pensions\/|^rrsp-income\/0[13457]|^spousal-plan\/06|^t4a-students\/0[23457]/.test(name));
 
 // Enter values through the actual page definitions. No fixture controls or prefilled Last checks.
 function typed(file: string) {

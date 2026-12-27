@@ -311,7 +311,7 @@ Leave out OAS, federal supplements and CPP benefits. BrightTax checks those sepa
 - For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).
 - You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.
 - You want to deduct past-service pension contributions on your 2025 return.
-- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.`);
+- You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter. Leave out a T4RIF with amounts only in box 35 or 37.`);
   expect(QUESTIONS.rrifExceptions.ask).toBe(`Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.
 Leave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.
 - There is an amount in box 18, 20 or 36, or a date in box 30.
