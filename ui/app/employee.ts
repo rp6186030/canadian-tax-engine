@@ -1,5 +1,5 @@
 import { isPension, isPensionList, isPaper, pensionDraft, pensionSteps, awards, election, prefixes, exceptions, latestCopy, noWork, rolloverBoxes, singleCopy, paperSignature, deathOwner, present, type PensionStep, type PensionList } from './pensions';
-import { beforeEdit, invalidateAnswers } from './dependencies';
+import { beforeEdit, invalidateAnswers, validEdit, type Edit } from './dependencies';
 import { claims, claimFields, isClaim, projectClaims } from './claims';
 import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
@@ -29,7 +29,7 @@ export const hasPremiums = (s: Employee) => s.chosen.includes('t4Slips') && s.sl
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
-  version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
+  edit?: Edit; version: 5; draft: Draft; province: string; children: string; chosen: string[]; list: string;
   slips: Record<SlipId, string[]>; deduction: string; checked: string; place: Step; part: number;
 };
 export function fresh(): Employee {
@@ -40,7 +40,8 @@ export function fresh(): Employee {
 export function validEmployee(raw: unknown): raw is Employee {
   if (!raw || typeof raw !== 'object') return false;
   const s = raw as Employee;
-  if (s.version !== 5 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
+  if (s.version !== 5 || !validDraft(s.draft) || Object.keys(s).some(k => k !== 'edit' && !Object.hasOwn(fresh(), k)) ||
+    (Object.hasOwn(s,'edit') && !validEdit(s.edit!, s.draft))) return false;
   const d = s.draft;
   return ['', ...provinces].includes(s.province) && ['', 'true', 'false'].includes(s.children) &&
     Array.isArray(s.chosen) && s.chosen.every(id => typeof id === 'string' && Object.hasOwn(titles, id)) &&
@@ -284,7 +285,7 @@ export function pending(s: Employee) {
 }
 
 export function calculationDraft(s: Employee) {
-  if (!validEmployee(s) || pending(s).length) return;
+  if (s.edit || !validEmployee(s) || pending(s).length) return;
   const values = scopeValues(s.draft, s.chosen, s.list);
   if (!values) return;
   values.pickedAll = 'true';

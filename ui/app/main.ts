@@ -1,6 +1,6 @@
 import { isPaper, isPension, isPensionList, papers, prefixes } from './pensions';
 import { pensionPage, updatePensionPage } from './pensionPages';
-import { beforeEdit, invalidateAnswers } from './dependencies';
+import { beforeEdit, invalidateAnswers, typeValue, settleEdit } from './dependencies';
 import { claimSignature, confirmations, isClaim, premiums } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
@@ -44,6 +44,7 @@ const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
 });
 const loaded = store.load();
 let s = loaded.status === 'loaded' ? loaded.draft : fresh();
+settleEdit(s);
 let started = loaded.status === 'loaded';
 // Older files let the person confirm slips with whole groups unopened.
 // Revisit the related checks when reading such a confirmation.
@@ -204,6 +205,7 @@ function edit(step: Step, box = '') {
 }
 
 function advance(acceptUnchecked = false) {
+  settle();
   if (page === 'home' || page === 'next') return;
   if (page === 'result') return go('next');
   if (page === 'review') {
@@ -302,8 +304,9 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   result = undefined;
   const d = s.draft;
   const path = name.replace(/-\d+$/,'');
-  const previous = beforeEdit(s);
-  delete d.finished[page as Page];
+  const typing = input.type === 'text' && name !== 'first' && name !== 'last';
+  const previous = typing ? undefined : beforeEdit(s);
+  if (!typing) delete d.finished[page as Page];
   if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
   else if (name === 'listReviewed') s.list = confirmList(s.chosen, checked, opened,
@@ -343,7 +346,8 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     const sentence = followUps(s,page).find(c => c.path === path)?.statements?.[Number(index)];
     if (sentence) tick(d,path!,sentence,checked);
   } else {
-    d.values[name] = input.type === 'checkbox' ? String(checked) : value;
+    if (typing) typeValue(s,name,value);
+    else d.values[name] = input.type === 'checkbox' ? String(checked) : value;
     if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
       const index = Number(name.split('.')[1]);
       const report = reportBox(page);
@@ -357,25 +361,41 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
         const prefix = 't4Slips.' + index + '.';
         document.getElementById(prefix + 'medical')!.hidden = !value;
       }
-      if (name.endsWith('.box85') || name.endsWith('.claim85'))
-        document.getElementById('t4Slips.' + index + '.portion')!.hidden = name.endsWith('.box85') || value !== 'true';
+      if (name.endsWith('.claim85')) document.getElementById('t4Slips.' + index + '.portion')!.hidden = value !== 'true';
     }
   }
-  const cleared = invalidateAnswers(s,path,false,previous);
+  const cleared = typing ? new Set<string>() : invalidateAnswers(s,path,false,previous);
   if (isPension(page)) updatePensionPage(d,page,input);
   if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
       (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
     document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
-  for (const input of app.querySelectorAll<HTMLInputElement>('input:checked')) {
-    const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
-    if (cleared.has(key)) input.checked = false;
-  }
+  reflect(cleared);
   if (name === 'province' || name === 'tuition.claimTraining' || name === 'tuition.transfer' ||
       name === 'benefits.hasChildren' || (page === 'benefits' && name.includes('-'))) draw(name);
   save();
 }
 
+function reflect(cleared: Set<string>) {
+  if (!cleared.size) return;
+  for (const input of app.querySelectorAll<HTMLInputElement>('input:checked')) {
+    const key = input.name.startsWith('slip-') ? page+'.'+input.name.slice(5)+'.confirmed' : input.name.replace(/-\d+$/,'');
+    if (cleared.has(key) || cleared.has(input.name)) input.checked = false;
+  }
+  for (const key of cleared) if (key.endsWith('.claim85')) {
+    const portion = document.getElementById(key.replace(/claim85$/, 'portion'));
+    if (portion) portion.hidden = true;
+  }
+  for (const select of app.querySelectorAll('select')) if (cleared.has(select.name)) select.value = '';
+}
+
+function settle() {
+  if (!s.edit) return;
+  reflect(settleEdit(s));
+  save();
+}
+
 async function handle(action: string) {
+  settle();
   const [op, arg = '', box = ''] = action.split(':');
   switch (op) {
     case 'resume-benefits':
@@ -501,11 +521,15 @@ document.addEventListener('click', e => {
   const button = (e.target as Element).closest<HTMLButtonElement>('button[data-go]');
   if (button) handle(button.dataset.go!);
 });
+app.addEventListener('focusout', e => {
+  if (e.target instanceof HTMLInputElement && s.edit?.path === e.target.name) settle();
+});
 app.addEventListener('submit', e => { e.preventDefault(); advance(); });
 app.addEventListener('input', e => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) change(e.target);
 });
 window.addEventListener('popstate', e => {
+  settle();
   const target = e.state;
   if (!target || target.generation !== generation) return go('home', 0, '', false);
   editing = target.editing;

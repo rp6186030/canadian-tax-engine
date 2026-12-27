@@ -34,7 +34,7 @@ export const papers: Record<Paper, {
     common: { box20: 'Taxable CPP benefits', box14: 'Retirement benefit', box22: 'Income tax deducted' },
     more: { box15: 'Survivor benefit', box16: 'Disability benefit', box19: 'Post-retirement benefit' },
     stops: '17 Child benefit · 18 Death benefit',
-    help: 'Copy box 20 as printed. It already includes the other benefits. Leave out your SIN, benefit number, date and month counts. Report child or death benefits below.',
+    help: 'Copy box 20 as printed. It already includes the other benefits. Leave out your SIN and benefit number. You may need the dates and month counts later if you worked in 2025. Report child or death benefits below.',
   },
   t4aSlips: {
     common: { box016: 'Pension or superannuation', box022: 'Income tax deducted', box018: 'Lump-sum payments', box024: 'Annuities' },

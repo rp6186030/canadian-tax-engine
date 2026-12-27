@@ -129,3 +129,8 @@ same complete lists of exceptions and examples.
 - RRSP and award conditions — “Are all the points that apply to you true? If unsure, answer No.”
 - Private pension income — “Check your private pensions, lump sums, RRIFs and annuities. Does any point below apply? If unsure, answer Yes.”
 - Spousal plan income — “Check both people’s withdrawals, even without a slip. Does any point below apply? If unsure, answer Yes.”
+
+Compare the parsed entry on leaving the field or continuing. Restoring the
+same value preserves every answer, tick and completed page. While typing,
+the estimate is unavailable. A saved draft retains both the initial entry
+and the edit so that reopening it performs the same comparison.

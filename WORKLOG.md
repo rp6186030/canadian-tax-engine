@@ -2609,3 +2609,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined approved main at b355d926 into P1. Compared pensionIncome and rrspWithdrawals with the topics, added the exception for slips with only 35 or 37 to Your slips and exercised all six pension-stops files in Chrome.
 - Tested: npm test passed 6,822 tests, the app built, Chrome matched 352 pension-stops lines and 368 app-pensions lines, and 69 of 69 mutations were caught. The engine and hand-worked files match the source commits.
 - Left or unclear: Return 03 stops at Married until partner and splitting pages exist. The age 65 RRIF stops on the slip page as required. P2 follows separately.
+
+### 2026-12-26 20:16 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Settled typed entries in the shared answer table on blur, Continue or reload. Preserved confirmations for equal parsed values, blocked estimates during edits and clarified CPP and additional slip instructions.
+- Tested: 6,824 npm tests passed. The app built, the Chrome runs passed including the second T4A at $514.20 and the mutation script caught 70 of 70 changes. A field walk restored every money, year, month and count entry.
+- Left or unclear: P2 still needs the country-specific treaty checks and help disclosures.

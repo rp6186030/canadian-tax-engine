@@ -404,6 +404,7 @@ async function run(file, width, stop = false) {
       await go('back');
       await go('edit:about');
       await field('birthYear').fill('2008');
+      await page.key('Tab');
       // The T5 has dividends. Return to adult age for the tax estimate.
       await field('birthYear').fill('2007');
       await select('birthMonth','10');
@@ -468,7 +469,9 @@ async function run(file, width, stop = false) {
     await go('back');
     await go('edit:t4Slips');
     if (keyboard) await page.key('End');
-    await type('t4Slips.0.box14', '0');
+    await field('t4Slips.0.box14').fill('54321.98');
+    assert.equal(await field('slip-0').isChecked(), true);
+    await page.key('Tab');
     assert.equal(await field('slip-0').isChecked(), false);
     await page.goBack();
     assert.match(await page.locator('main').innerText(), /Still to finish/);

@@ -4,6 +4,8 @@ import { seniorBirthYear, turningSeventy, turningSeventyOne } from '../../engine
 import { ids, pageFor, type Page } from './answers';
 import { applicableChecks, lastChecks, residence } from './scope';
 import { isSlip, slips } from './slips';
+import { dollars } from './entries';
+import { fieldAt } from './fields';
 import type { Employee } from './employee';
 
 // One entry per stored answer outside the printed slip boxes. [] means
@@ -93,6 +95,40 @@ export function beforeEdit(s:Employee) {
 // completed correction reopens all year-dependent answers.
 const editingYear = new WeakMap<Employee, ReturnType<typeof beforeEdit>>();
 const validYear = (year?: string) => /^[1-9]\d{3}$/.test(year ?? '') && Number(year) <= 2025;
+
+// Keep the starting value with the draft so a reload can settle the same
+// edit. The live value can still reveal a follow-up while the person types.
+export type Edit = { path: string; original: string | null };
+export function validEdit(edit: Edit, d: Employee['draft']) {
+  return !!edit && typeof edit.path === 'string' && Object.hasOwn(d.values, edit.path) &&
+    (edit.original === null || typeof edit.original === 'string') &&
+    ['money','number','string','percent'].includes(String(fieldAt(edit.path)));
+}
+
+export function typeValue(s: Employee, path: string, text: string) {
+  if (s.edit && s.edit.path !== path) settleEdit(s);
+  s.edit ??= { path, original: s.draft.values[path] ?? null };
+  s.draft.values[path] = text;
+}
+
+export function settleEdit(s: Employee) {
+  const cleared = new Set<string>();
+  if (!s.edit) return cleared;
+  const {path,original} = s.edit;
+  delete s.edit;
+  const d = s.draft, text = d.values[path]!;
+  if (original === null) delete d.values[path];
+  else d.values[path] = original;
+  const kind = fieldAt(path);
+  const parsed = (v: string) => kind === 'money' ? dollars(v) ?? v :
+    kind === 'number' && path !== 'birthYear' && /^\d+$/.test(v) && Number.isSafeInteger(Number(v)) ? String(Number(v)) : v;
+  // Retain the original spelling too. It can be part of a signed review.
+  if (parsed(original ?? '') === parsed(text)) return cleared;
+  const before = beforeEdit(s);
+  d.values[path] = text;
+  delete d.finished[pageFor(path,d.selected) as Page];
+  return invalidateAnswers(s,path,false,before);
+}
 
 const matches = (pattern: string, value: string) => {
   if (pattern === value) return true;
