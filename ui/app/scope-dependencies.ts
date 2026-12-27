@@ -1,7 +1,17 @@
+import { DIVIDEND_BOXES, INTEREST_BOXES } from '../../engine/input/sections/t5';
 import type { QuestionId } from '../../engine/input/scope';
 
 // Answer sources, independent of what makes a question visible. A list
 // includes adding, removing and selecting rows. Only named boxes count.
+// Revisit with each new form: rental exceptions need separately reported
+// home and farm sales. Capital gains need T1212 and business investment
+// losses. Farm depreciation can affect the gains deduction. T4 box 88 is
+// included below and still stops until exempt self-employment is supported.
+// Add partner age, UCCB and residence if collected. T778 needs both comparison
+// incomes and the age of each child with a disability. Revisit FHSA opening
+// dates and ownership, pension exception boxes and partnership allocations.
+// CRA tuition folio S1-F2-C2, paragraph 2.7. See the live Canadian fees prompt.
+export const occupationalYear = 2025 - 16;
 const nothing: string[] = [];
 function boxes(topic: string, ...keys: string[]) {
   return [topic+'.selected',topic+'.count',...keys.map(k=>topic+'.*.'+(/^\d/.test(k) ? 'box' : '')+k)];
@@ -15,9 +25,9 @@ const work = [...t4('14'),'otherEmploymentIncome.*','selfEmployment.*','farming.
 const plans = ['rrsp.selected','rrsp.unusedContributions','rrsp.contributionsMar4ToDec31of2025','rrsp.contributionsJan1ToMar2of2026'];
 const fees = ['tuition.selected','tuition.canadianFees','tuition.foreignFees'];
 const receipts = ['donations.*',...t4('46')];
-const t5Dividends = t5('10','11','12','24','25','26');
+const t5Dividends = t5(...DIVIDEND_BOXES);
 const dividends = [...t5Dividends,...t3('23','32','39','49','50','51'),'dividendsWithoutSlip.*'];
-const interest = [...t5('13','14','15'),...t3('25','26'),'otherInterest.*'];
+const interest = [...t5(...INTEREST_BOXES),...t3('25','26'),'otherInterest.*'];
 const joint = [...t3('18','joint'),...t5('23','joint'),'jointInvestmentConditions'];
 const gains = [...t3('21','foreignCapitalGains'),...t5('18'),...partnership('151'),'capitalGains.*'];
 const investments = [...interest,...dividends,...joint,...gains,'t5013Slips.*'];
@@ -45,10 +55,10 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   dividendType:[...t5Dividends,'dividendsWithoutSlip.*','foreignIncome.*'], // Issuer and dividend classification
   familyDividendTransfers:[...dividends,...joint], // Family-funded dividends outside joint review
   relatedBusinessDividends:dividends, // Business behind the dividends
-  sharedDividends:investments, // Investment shares and joint ownership
+  sharedDividends:[...investments,...t3('34','42'),...t5('16'),...options], // Every joint box, including costs, tax and option shares
   minorT5Dividends:['birthYear',...t5('13','14')], // Minor and dividends in interest or other income
   otherInvestmentIncome:[...investments,...foreign], // Missing or previously reported investment income
-  interestFromPrivateDebtor:['birthYear',...t5('13','14','15'),...t5Dividends,'otherInterest.*','dividendsWithoutSlip.*'], // Private debtor rule changes at 18
+  interestFromPrivateDebtor:['birthYear',...t5(...INTEREST_BOXES),...t5Dividends,'otherInterest.*','dividendsWithoutSlip.*'], // Private debtor rule changes at 18
   familyTransferInterest:['birthYear',...interest,...joint], // Family interest attribution changes at 18
   limitedPartnership:['t5013Slips.*','limitedPartnershipLosses.*'], // Omitted partnership income or losses
   rdspIncome:[...boxes('t4aSlips','131'),'rdspRepayment.*'], // RDSP amounts and repayment
@@ -59,7 +69,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   rrspWithdrawals:[...boxes('t4rspSlips','22','24','26','28'),'rrspRepayments.*'], // Missing withdrawals or repayment shortfalls
   scholarships:[...boxes('t4aSlips','105'),'scholarships.*','tuition.disabilityOrImpairment','tuition.monthsPartTime'], // Awards and student status
   otherIncome:[...t4('66','67'),...t3('26'),...boxes('t4aSlips','028','040'),'supportPayments.received.*','agriInvest.*'], // Other income excludes amounts already entered
-  indianActExemptIncome:t4('71'), // Exempt income on the slip
+  indianActExemptIncome:t4('69','71','88'), // Exempt income on the slip
   rrspContributionsBeforeWithdrawal:[...plans,'rrspRepayments.*',...boxes('t4rspSlips','25','27')], // Contributions before HBP or LLP withdrawals
   hbpOrLlpActivity:['rrspRepayments.*',...boxes('t4rspSlips','25','27')], // Withdrawals and repayment activity
   hbpLlpRepaymentDetails:['rrspRepayments.*',...plans], // Repayment requirements and designations
@@ -102,7 +112,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   skGraduateRetention:nothing, // Separate graduate retention claim
   saskatchewanCredits:nothing, // Other provincial credits
   livedOutsideSaskatchewanAtEndOf2024:nothing, // Historical residence supplied directly
-  tuitionEligibilityUncertain:fees, // Courses and exam fees being claimed
+  tuitionEligibilityUncertain:['birthYear',...fees], // Occupational course eligibility changes at 16
   foreignPropertyReporting:nothing, // Total cost of specified property independent of income
   cppPensionStarted:[...work,'t4aP.selected','t4aP.box14','t4aP.box20'], // Work plus retirement pension start
   cppDisabilityPension:[...work,'t4aP.selected','t4aP.box16','t4aP.box20'], // Work plus disability pension

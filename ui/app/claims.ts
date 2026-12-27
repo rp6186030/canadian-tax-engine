@@ -5,6 +5,7 @@ import { MEDICAL_CARE_QUESTION, MEDICAL_CONDITIONS_QUESTION, MEDICAL_EXPENSES_QU
   MEDICAL_WAGE_LOSS_QUESTION } from '../../engine/input/sections/medicalExpenses';
 import { STUDENT_LOAN_INTEREST_QUESTION } from '../../engine/input/sections/studentLoanInterest';
 import { TUITION_AMOUNT_QUESTIONS as fees, TUITION_ENROLMENT_QUESTIONS as study } from '../../engine/input/sections/tuition';
+import { occupationalYear } from './scope-dependencies';
 import type { Control, Draft } from './answers';
 
 export const claims = {
@@ -15,6 +16,7 @@ export const claims = {
 export type Claim = keyof typeof claims;
 export const isClaim = (id: string): id is Claim => Object.hasOwn(claims, id);
 export type ClaimField = Control & {
+  warning?: string;
   option?: boolean; label?: string; more?: boolean; optional?: boolean; derived?: boolean; choices?: string[];
 };
 export const decisions = ['medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren', 'benefits.skip'];
@@ -38,7 +40,9 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
   const box = (key: string, label: string, prompt?: string, more = false, optional = false) =>
     ({ path: id + '.' + key, label, ...(prompt && { prompt }), more, optional });
   const ask = (key: string, prompt: string) => ({ path: id + '.' + key, prompt });
-  const confirm = { path: id + '.confirm', prompt: statement + (id === 'donations' && payrollGifts(d).some(Boolean)
+  const warning = id === 'tuition' && Number(v.birthYear) > occupationalYear
+    ? 'If you were under 16 at the end of 2025, leave out fees that qualify only under the occupational-skills rules.' : '';
+  const confirm = { path: id + '.confirm', ...(warning && {warning}), prompt: statement + (id === 'donations' && payrollGifts(d).some(Boolean)
     ? ' I left gifts already reported in T4 box 46 out of the amounts I entered here.' : '') };
   switch (id) {
     case 'donations': return [

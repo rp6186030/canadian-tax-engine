@@ -78,7 +78,8 @@ receipts. Copy the federal and Saskatchewan unused amounts separately from
 your 2024 assessment or reassessment. Find your Canada training credit limit
 for 2025 on your latest notice. Enter zero for any of these three amounts
 that you know are zero. If you signed a transfer, use the amount on your
-certificate. Use your loan statement for **Student loan interest**.
+certificate. If you were under 16 at the end of 2025, leave out fees that
+qualify only under the occupational-skills rules. Use your loan statement for **Student loan interest**.
 
 **Child and groceries benefits** — The Canada Child Benefit and Canada
 Groceries and Essentials Benefit estimates cover July 2026 to June 2027.
@@ -120,7 +121,7 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 73 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 77 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic

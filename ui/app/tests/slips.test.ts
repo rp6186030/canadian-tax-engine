@@ -276,18 +276,16 @@ test('removing the middle slip moves its successor and confirmation, without kee
   expect(employeeResult(s)).toBeUndefined();
 });
 
-test('each stopping amount and flag keeps its own engine reason at the box', () => {
-  for (const id of ['t5Slips','t3Slips','t4eSlips'] as const) {
-    for (const key of [...spec(id).stops,spec(id).check]) {
-      const s = typed('app-slips/01-mixed');
-      const field = id + '.0.' + key;
-      s.draft.values[field] = key === spec(id).check ? 'true' : '1';
-      const issue = issues(s,id).find(p => p.field === field);
-      expect(issue,field).toBeDefined();
-      if (key !== spec(id).check) expect(issue!.message).toContain(spec(id).labels[key]!);
-      expect(employeeResult(s)).toBeUndefined();
-    }
-  }
+test.each((['t5Slips','t3Slips','t4eSlips'] as const).flatMap(id =>
+  [...spec(id).stops,spec(id).check].map(key => ({ id, key }))
+))('$id $key keeps its own engine reason at the box', ({id,key}) => {
+  const s = typed('app-slips/01-mixed');
+  const field = id + '.0.' + key;
+  s.draft.values[field] = key === spec(id).check ? 'true' : '1';
+  const issue = issues(s,id).find(p => p.field === field);
+  expect(issue,field).toBeDefined();
+  if (key !== spec(id).check) expect(issue!.message).toContain(spec(id).labels[key]!);
+  expect(employeeResult(s)).toBeUndefined();
 });
 
 test('an investment answer cannot come from an invisible or unreviewed condition', () => {
