@@ -53,7 +53,7 @@ export function validEmployee(raw: unknown): raw is Employee {
     [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k) || claimTicks.includes(k)) &&
     Object.keys(d.values).every(k => {
       if (k === 'benefits.stable' || k === 'benefits.cgeb') return d.values[k] === 'unsure' || k === 'benefits.cgeb' && d.values[k] === 'skip';
-      if (k.startsWith('benefits.')) return ['benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren'].includes(k);
+      if (k.startsWith('benefits.')) return ['benefits.under19Exception','benefits.newcomerInfo','benefits.hasChildren','benefits.skip'].includes(k);
       if (['medicalExpenses.meetsConditions','tuition.livedInSaskatchewanAtEndOf2024'].includes(k)) return false;
       return about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!);
     });
@@ -116,6 +116,7 @@ export function choose(s: Employee, id: string, yes: boolean) {
   s.draft.selected = s.chosen.filter(supported);
   delete s.draft.finished[id];
   if (isClaim(id)) delete s.draft.values[id + '.confirm'];
+  if (id === 'benefits') delete s.draft.values['benefits.skip'];
   if (id === 't4Slips' || isClaim(id)) resetClaim(s,id === 't4Slips' ? 'medicalExpenses' : id);
   if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
   if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);

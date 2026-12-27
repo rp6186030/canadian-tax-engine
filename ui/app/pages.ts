@@ -1,7 +1,7 @@
 import { MEDICAL_ELIGIBLE_EXPENSES_URL } from '../../engine/input/sections/medicalExpenses';
 import { DONATIONS_CARRYFORWARD_WARNING } from '../../engine/input/sections/donations';
 import { TUITION_QUESTION } from '../../engine/input/sections/tuition';
-import { claimFields, claimSignature, isClaim, type Claim, type ClaimField } from './claims';
+import { premiums, claimFields, claimSignature, isClaim, type Claim, type ClaimField } from './claims';
 import { officialURL } from './labels';
 import { MARITAL_STATUSES } from '../../engine/input/types';
 import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
@@ -189,7 +189,6 @@ function statements(s: Employee, c: Omit<ClaimField,'page'>) {
     p('Tick every statement you can confirm. When you continue, an unticked statement means No.'),
     ...c.statements!.map((text,i) => tick(c.path + '-' + i, text, !!s.draft.ticks[c.path]?.[text])),
     benefit && btn('I’m unsure', 'answer:' + c.path + ':unsure', 'outline'),
-    c.path === 'benefits.cgeb' && btn('Skip this benefit', 'answer:' + c.path + ':skip', 'outline'),
     benefit && !!answer && p((answer === 'skip' ? 'Skipped.' : 'Unsure.') + ' Tick a statement to review this answer again.', 'notice'));
 }
 
@@ -197,12 +196,15 @@ export function claimPage(s: Employee, id: Claim) {
   const d = s.draft;
   const v = d.values;
   const fields = claimFields(d,id);
+  if (id === 'benefits' && v['benefits.skip'] === 'true') return [h1(steps[id]), p('You skipped this estimate.'),
+    btn('Review benefit questions','resume-benefits','outline')];
   const intro = {
     donations: [p('Enter only the eligible amounts you choose to claim this year. Your T4 box 46 gifts are already included.'),
       p(DONATIONS_CARRYFORWARD_WARNING)],
     medicalExpenses: [p('Choose 12 months in a row ending in 2025. Check each receipt, then enter one total. Keep private details off this page.'),
       el('a', { href: officialURL(MEDICAL_ELIGIBLE_EXPENSES_URL), target: '_blank', rel: 'noopener noreferrer' },
-        'CRA list of eligible expenses and records (opens canada.ca)')],
+        'CRA list of eligible expenses and records (opens canada.ca)'),
+      ...premiums(d,true).map(({slip, amount}) => p('T4 slip ' + slip + ' · box 85 · ' + amount + '. Include these premiums once in the total below. BrightTax does not add them.', 'notice'))],
     tuition: [p('Use your 2025 certificates and your 2024 notice of assessment or reassessment. Enter 0.00 if you have no unused amount or limit.'),
       details('Which fees and unused amounts count?', p(TUITION_QUESTION))],
     studentLoanInterest: [p('Use your interest receipt or loan statement. Leave out the part of your payment that repaid the loan itself.')],
@@ -212,7 +214,22 @@ export function claimPage(s: Employee, id: Claim) {
     const path = c.path;
     if (c.derived) return [];
     if (c.statements) return [statements(s,c)];
-    if (path.endsWith('.confirm')) return [div('notice',tick(path,c.prompt!,v[path] === claimSignature(d,id)))];
+    if (path.endsWith('.confirm')) {
+      const ticked = v[path] === claimSignature(d,id);
+      const confirm = tick(path,c.prompt!,ticked);
+      const control = confirm.querySelector('input')!;
+      const hint = el('small', { role: 'status' });
+      if (!ticked && !group.open) {
+        control.disabled = true;
+        hint.textContent = 'Open More and check the other amounts before confirming.';
+        group.ontoggle = () => {
+          if (!group.open) return;
+          control.disabled = false;
+          hint.textContent = '';
+        };
+      }
+      return [div('notice',hint,confirm)];
+    }
     if (c.label) return [div('', field(path,c.label,v[path],fieldAt(path) === 'number' ? 'numeric' : 'decimal'),
       c.prompt && details('What to include', ...c.prompt.split('\n').filter(Boolean).map(text => p(text))))];
     const entry = question(path,c.prompt!,v[path],c.choices);
@@ -222,6 +239,7 @@ export function claimPage(s: Employee, id: Claim) {
   }
   const more = fields.filter(c => c.more);
   const group = details('More · other amounts', ...more.flatMap(render));
+  group.className = 'claim-more';
   group.open = more.some(c => !!v[c.path]);
   return [h1(steps[id]), ...intro[id], ...fields.flatMap(c => c.more ? c === more[0] ? [group] : [] : render(c))];
 }
@@ -265,6 +283,10 @@ export function reviewPage(s: Employee) {
   const topics = s.chosen.map(id => titles[id]).join(' · ') || 'None selected';
   const pretty = (value?: string) => value === 'true' ? 'Yes' : value === 'false' ? 'No' : value || 'Blank';
   return [h1(person ? 'Review for ' + person : 'Review'), p('Check your answers before asking for an estimate.', 'lead'),
+    ...(v['benefits.skip'] === 'true' ? [p('You skipped the groceries benefit estimate.')] : []),
+    ...(['trainingCreditClaimed','transferredOut'] as const).flatMap((key,i) => s.chosen.includes('tuition') && v['tuition.' + key] &&
+      v[i ? 'tuition.transfer' : 'tuition.claimTraining'] === 'false'
+      ? [p('Left out of this estimate · ' + (i ? 'Tuition transfer' : 'Canada training credit claim'), 'notice')] : []),
     ...(todo.length ? [div('notice', h2('Still to finish'), ...todo.map(({ step, box }) =>
       btn(steps[step] + ' · In progress', 'edit:' + step + ':' + box)))] : []),
     ...Object.keys(steps).filter(id => supported(id) && !s.chosen.includes(id) &&

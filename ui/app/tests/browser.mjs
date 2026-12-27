@@ -202,7 +202,9 @@ async function run(file, width, stop = false) {
           await radio('tuition.transfer',data.transferredOut !== '0.00');
           await radio('tuition.disabilityOrImpairment',data.disabilityOrImpairment);
         }
-        await activate(page.locator('form > details:last-of-type > summary'));
+        assert.ok(await field(id + '.confirm').isDisabled());
+        await activate(page.locator('.claim-more summary'));
+        await page.locator('[name="' + id + '.confirm"]:enabled').waitFor();
         for (const [key,value] of Object.entries(data)) {
           if (typeof value === 'boolean' || value === '0.00' && !['unusedFederal','unusedSaskatchewan','trainingCreditLimit'].includes(key)) continue;
           await type(id + '.' + key,value);

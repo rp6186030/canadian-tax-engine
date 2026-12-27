@@ -1,3 +1,4 @@
+import { MARITAL_STATUSES } from '../../engine/input/types';
 import { BENEFIT_QUESTIONS, cgebConditions } from '../../engine/input/sections/benefit-questions';
 import { householdQuestions } from '../../engine/input/sections/benefits';
 import { DONATIONS_QUESTION, DONATION_RECIPIENTS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION,
@@ -17,7 +18,7 @@ export const isClaim = (id: string): id is Claim => Object.hasOwn(claims, id);
 export type ClaimField = Control & {
   label?: string; more?: boolean; optional?: boolean; derived?: boolean; choices?: string[];
 };
-export const decisions = ['medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren'];
+export const decisions = ['medicalExpenses.forOthers', 'tuition.claimTraining', 'tuition.transfer', 'benefits.hasChildren', 'benefits.skip'];
 export const confirmations = ['donations.confirm', 'tuition.confirm'];
 const statement = 'I checked all the boxes on this page, including More. The boxes I left blank do not apply to me.';
 const gifts = DONATION_RECIPIENTS_QUESTION.split('\n');
@@ -48,8 +49,8 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
     ];
     case 'medicalExpenses': {
       const [heading, ...statements] = MEDICAL_CONDITIONS_QUESTION.split('\n').map(line => line.slice(2));
-      for (const { slip, amount } of premiums(d, true))
-        statements.push('I included the eligible premiums from T4 slip ' + slip + ', box 85 (' + amount + '), once in this total.');
+      for (const { slip } of premiums(d, true))
+        statements.push('I included the eligible premiums from T4 slip ' + slip + ', box 85, once in this total.');
       return [
         ask('forOthers', 'Are you claiming expenses for another dependant on line 33199?'),
         box('expenses', 'Eligible expenses for the 12 months · line 33099', MEDICAL_EXPENSES_QUESTION),
@@ -75,6 +76,7 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
       confirm,
     ];
     case 'benefits': {
+      if (v['benefits.skip'] === 'true') return [{ path: 'benefits', group: 'blank', derived: true }];
       const [heading, ...stable] = BENEFIT_QUESTIONS.stable;
       const fields: ClaimField[] = [{ path: 'benefits.stable', prompt: heading, statements: stable }];
       const agreed = (key: string, points: string[]) => !v[key] && points.every(text => d.ticks[key]?.[text]);
@@ -86,7 +88,9 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
       const points = [filed!, ...conditions];
       fields.push({ path: 'benefits.cgeb', prompt: [title, help, time].join('\n'), statements: points });
       if (agreed('benefits.cgeb', points)) {
-        const person = { birthYear: Number(v.birthYear), birthMonth: Number(v.birthMonth), maritalStatus: 'single' as const, partner: null };
+        const maritalStatus = MARITAL_STATUSES.find(status => status === v.maritalStatus);
+        if (!maritalStatus) return fields;
+        const person = { birthYear: Number(v.birthYear), birthMonth: Number(v.birthMonth), maritalStatus, partner: null };
         if (householdQuestions(person, { stable: true, ccb: 'skip', cgeb: 'yes' }).under19Exception)
           fields.push({ ...ask('under19Exception', BENEFIT_QUESTIONS.under19Exception.join('\n')), choices: ['yes','no','unsure'] });
         fields.push(ask('newcomerInfo', BENEFIT_QUESTIONS.newcomerInfo));
@@ -118,7 +122,7 @@ export function projectClaims(d: Draft) {
       for (const [key, action] of [['trainingCreditClaimed','claimTraining'], ['transferredOut','transfer']] as const)
         if (v['tuition.' + action] !== 'true') v['tuition.' + key] = '0';
     }
-    if (id === 'benefits') {
+    if (id === 'benefits' && v['benefits.skip'] !== 'true') {
       d.counts['benefits.children'] = 0;
       v['benefits.ccb'] = 'skip';
       if (v['benefits.hasChildren'] !== 'false') v['benefits.cgeb'] = 'skip';

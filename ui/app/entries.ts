@@ -199,6 +199,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   function read(path: string, at: Node, field: Field): unknown {
     const control = at.control;
     if (typeof field !== 'string') {
+      if (path === 'benefits' && draft.values['benefits.skip'] === 'true' && control?.group === 'blank') return null;
       if (control?.group && (!path.includes('.') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');
       if (control?.group === 'blank') return null;
       if ('repeat' in field) {

@@ -1,3 +1,4 @@
+import { premiums } from './claims';
 import { QUESTIONS, type QuestionId } from '../../engine/input/scope';
 import { SECTION_IDS, type SectionId } from '../../engine/input/sections';
 import { formFor, supported } from './forms';
@@ -82,9 +83,9 @@ export function answerNone(draft: Draft, shown: readonly QuestionId[]) {
 
 // A shared confirmation belongs to the claimant or row selected at review time.
 export function subject(draft: Draft, path: string): string {
-  if (path === 'medicalExpenses.meetsConditions') return JSON.stringify([path, draft.values['medicalExpenses.expenses']]);
+  if (path === 'medicalExpenses.meetsConditions') return JSON.stringify([path, draft.values['medicalExpenses.expenses'], premiums(draft,true)]);
   if (path.startsWith('benefits.') && !path.includes('.children.'))
-    return JSON.stringify([path, draft.values.birthYear, draft.values.birthMonth]);
+    return JSON.stringify([path, draft.values.birthYear, draft.values.birthMonth, draft.values.maritalStatus]);
   if (path === 'eligibleDependantConditions') {
     const claim = Object.keys(draft.values).find(k => /^dependentChildren\.\d+\.claim$/.test(k) &&
       draft.values[k] === 'eligibleDependant');

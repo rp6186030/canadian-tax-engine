@@ -25,7 +25,7 @@ function workings(lines: readonly ResultLine[]) {
           p(working)))));
 }
 
-export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false, children = false) {
+export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false, children = false, skipBenefits = false) {
   if (result.status !== 'estimate') {
     const links = result.status === 'error' ? [p(result.message)] :
       (result.status === 'invalid' ? result.problems : result.reasons.filter((r,i,all) =>
@@ -38,16 +38,16 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
   const breakdown = new Map([['42000','Federal tax'],['42100','CPP contributions'],['42800','Saskatchewan tax'],
     ['43500','Total payable'],['43700','Income tax deducted'],['44800','CPP overpayment'],
     ['45000','EI overpayment'],['45200','Refundable medical expense supplement'],['45350','Canada training credit'],['48200','Total credits']]);
-  const separate: HTMLElement[] = benefits ? [h2('Separate benefit estimate'),
+  const separate: HTMLElement[] = benefits || skipBenefits ? [h2('Separate benefit estimate'),
     p('July 2026 to June 2027 · These payments are separate from your refund. This estimate excludes the Canada Child Benefit, provincial credits and one-time payments.')] : [];
   if (benefits?.status === 'estimate' && benefits.cgeb.status === 'estimate') {
     separate.push(row('Canada Groceries and Essentials Benefit · yearly amount', formatDollars(benefits.cgeb.annual)),
       ...benefits.cgeb.payments.map(payment => row(payment.date, formatDollars(payment.amount))),
-      p(benefits.notice), p(benefits.filingNote), div('workings', ...workings(benefits.result.lines)));
+      ...(benefits.cgeb.timingNote ? [p(benefits.cgeb.timingNote)] : []), p(benefits.notice), p(benefits.filingNote), div('workings', ...workings(benefits.result.lines)));
   } else if (benefits?.status === 'unsupported') {
     separate.push(p('No benefit amount is shown.'), ...benefits.reasons.map(reason => p(reason.message)),
       btn('Check benefit answers','edit:benefits'));
-  } else if (benefits) separate.push(p(children
+  } else if (benefits || skipBenefits) separate.push(p(children
     ? 'No benefit amount is shown because this version cannot estimate payments with children.'
     : 'No benefit amount is shown because you skipped the groceries benefit.'));
   return [div('kicker', person ? person + '’s 2025 estimate' : 'Your estimate'),

@@ -232,3 +232,105 @@ test('an investment answer cannot come from an invisible or unreviewed condition
     expect(employeeResult(copy)).toBeUndefined();
   }
 });
+
+const mixed = 'app-claims/01-employee-claims';
+const birthday = 'app-claims/02-t5-turning-nineteen';
+
+test('claims cover every single-person key, with only partner and child entries reserved', () => {
+  const s = typed(mixed);
+  for (const id of ['donations','tuition','medicalExpenses','benefits'] as const) {
+    const fields = claimFields(id === 'benefits' ? typed(birthday).draft : s.draft,id)
+      .map(c => c.path.split('.')[1]).filter(key => !['confirm','claimTraining','transfer','hasChildren','forOthers'].includes(key!));
+    if (id === 'benefits') fields.push('partnerSplitIncome','cgebPartner');
+    expect(fields.sort()).toEqual(Object.keys(fieldAt(id)!).sort());
+  }
+  expect(claimFields(s.draft,'studentLoanInterest').map(c => c.path)).toEqual(['studentLoanInterest']);
+  expect(checks(s).flatMap(page => page.flatMap(group => group.ids))).toEqual(expect.arrayContaining([
+    'donations','minimumTaxExceptions','medicalExpensesForOthers','tuitionEligibilityUncertain','skGraduateRetention',
+  ]));
+});
+
+test('the exact claim review supplies only optional amounts and never answers a choice or notice amount', () => {
+  const s = typed(mixed);
+  const d = s.draft;
+  for (const id of ['donations','tuition'] as const) {
+    const path = id + '.confirm';
+    d.values[path] = d.values[path]!.replace('I checked','Old text');
+    expect(issues(s,id).some(p => p.field === path)).toBe(true);
+    d.values[path] = claimSignature(d,id);
+  }
+  expect(d.values['tuition.foreignFees']).toBeUndefined();
+  expect(withBlanks(s).values['tuition.foreignFees']).toBe('0');
+  d.values['tuition.foreignFees'] = '0.00';
+  expect(issues(s,'tuition').some(p => p.field === 'tuition.confirm')).toBe(true);
+  for (const key of ['unusedFederal','unusedSaskatchewan','trainingCreditLimit','claimTraining','transfer']) {
+    const path = 'tuition.' + key;
+    const value = d.values[path]!;
+    d.values[path] = '';
+    d.values['tuition.confirm'] = claimSignature(d,'tuition');
+    expect(issues(s,'tuition').some(p => p.field === path), key).toBe(true);
+    d.values[path] = value;
+  }
+  d.values['tuition.claimTraining'] = 'false';
+  d.values['tuition.transferredOut'] = '100';
+  d.values['tuition.confirm'] = claimSignature(d,'tuition');
+  expect(withBlanks(s).values).toMatchObject({ 'tuition.trainingCreditClaimed': '0', 'tuition.transferredOut': '0' });
+  expect(d.values['tuition.trainingCreditClaimed']).toBe('325.00');
+  d.values['tuition.transfer'] = 'true';
+  expect(withBlanks(s).values['tuition.transferredOut']).toBe('100');
+});
+
+test('medical review belongs to this total and all claimed T4 premiums, excluding declined ones', () => {
+  const s = typed(mixed);
+  const v = s.draft.values;
+  v['t4Slips.0.box85'] = '480.30';
+  expect(issues(s,'medicalExpenses').some(p => p.field === 'medicalExpenses.meetsConditions-0')).toBe(true);
+  resize(s,2,'t4Slips');
+  v['t4Slips.1.box85'] = '$1,000.00';
+  v['t4Slips.1.claim85'] = 'true';
+  v['medicalExpenses.expenses'] = '1,480.29';
+  const totalError = () => issues(s,'medicalExpenses').find(p => p.field === 'medicalExpenses.expenses');
+  expect(totalError()?.message).toContain('less than');
+  v['medicalExpenses.expenses'] = '1,480.30';
+  expect(totalError()).toBeUndefined();
+  v['t4Slips.1.claim85'] = 'false';
+  v['medicalExpenses.expenses'] = '480.30';
+  expect(totalError()).toBeUndefined();
+  v['medicalExpenses.forOthers'] = 'true';
+  expect(issues(s,'medicalExpenses').find(p => p.field === 'medicalExpenses.forOthers')?.message).toContain('33199');
+  choose(s,'medicalExpenses',false);
+  expect(issues(s,'t4Slips').find(p => p.field === 't4Slips.0.claim85')?.message).toContain('Add Medical');
+});
+
+test('age controls the extra benefit question and skipping or uncertainty keeps the tax estimate', () => {
+  const s = typed(birthday);
+  const d = s.draft;
+  const path = 'benefits.under19Exception';
+  expect(claimFields(typed(mixed).draft,'benefits').some(c => c.path === path)).toBe(false);
+  delete d.values[path];
+  expect(issues(s,'benefits').some(p => p.field === path)).toBe(true);
+  d.values[path] = 'unsure';
+  finish(withBlanks(s),'benefits');
+  expect(employeeResult(s)).toMatchObject({status:'estimate',benefits:{status:'unsupported'}});
+  d.values['benefits.skip'] = 'true';
+  finish(withBlanks(s),'benefits');
+  const result = employeeResult(s);
+  expect(result?.status).toBe('estimate');
+  if (result?.status === 'estimate') expect(result.benefits).toBeFalsy();
+});
+
+test('a v3 list with a previously unsupported claim reopens without losing a slip', () => {
+  const old = typed('04-middle');
+  old.chosen.push('tuition');
+  const next = migrate(old)!;
+  expect(next.place).toBe('pick');
+  expect(next.draft.selected).toContain('tuition');
+  expect(next.draft.values).toEqual(old.draft.values);
+  expect(employeeResult(next)).toBeUndefined();
+});
+
+test('cancelled T3 slips stop on box 16', () => {
+  const s = typed('app-slips/03-t5-t3-only');
+  s.draft.values['t3Slips.0.box16'] = 'C';
+  expect(issues(s,'t3Slips').find(p => p.field === 't3Slips.0.box16')?.message).toContain('cancelled');
+});
