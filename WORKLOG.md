@@ -2799,3 +2799,22 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Built investment sales including T5008 records, vacant land and earlier net capital loss claims. Kept duplicate checks separate from ownership, stopped partial or uncertain superficial losses, and joined the reviewed D1 changes at 52220616.
 - Tested: All 6,985 npm tests passed on rerun after timeouts under load. App build and full Chrome suite passed. At 390 px automated entry took 10.67 seconds for 30 sales. Editing sale 3 preserved 29 others and the matching pair. Checked a resumed main review, both land categories, a home stop, a partial claim and an explicit zero. The three new mutations were caught.
 - Left or unclear: Independent sales returns follow in review. T4PS gains, negative T5008 proceeds, converted business investment losses and superficial losses remain outside the engine. Homes and T5013 await D13 and D17.
+### 2026-12-26 21:48 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed C3 against the 2025 forms and main 2637f8d7. Checked the claim paths, all 95 scope questions across four household configurations, evidence tied to each person, and the actual main-to-C3 draft upgrade.
+- Tested: npm test (6,878), app build and repository browser check passed. Typed family 08–10 and six additional fixture-based variants in Chrome, matching 1,552 displayed lines to direct engine results. Adapted variants that need unsupported entries or duplicated the builder’s routes. Reproduced all four findings, exercised the T778-to-transfer-to-45200 chain after reload and replaced a dependant. Checked 390 px at 200% text, the built-file policy and hashes, and the unchanged engine, rates and existing expected amounts. The test setting changes from 5 to 20 seconds.
+- Left or unclear: Four corrections above. The six additional runs cover supported variants of the source fixtures as described.
+
+### 2026-12-26 21:55 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Compared D1 with e4ce022d and the 2025 CRA materials. Confirmed engine, rates and existing return fixtures are unchanged.
+- Tested: All 6,972 npm tests, app build and Chrome suite passed. Entered four D1 returns and seven additional mixes, matching all 1,641 displayed rows. Checked the code 77 refusal, both comparison reload routes, large text and actual drafts from 2637f8d7 and e4ce022d.
+- Left or unclear: Clarify the code 77 exclusion in the question and picker. The existing engine stop for box 11 received while living with a partner remains in scope for the separate engine task.
+
+### 2026-12-26 22:12 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Compared the join with 91303e48 and 3f435709 and checked the four earlier findings against the 2025 forms.
+- Tested: All 6,993 npm tests, the build and Chrome suite passed. Family 08–10 and five independent mixes matched all 1,758 displayed rows. Checked the pension edit with and without reload, old drafts and the folded page at 390 px with 200% text.
+- Left or unclear: Removing T778 still needs to reopen the care amount for each affected transfer.
+
+### 2026-12-26 22:22 CST - #264 - Claude Opus 5.6 - reviewer
+- Did: Checked the last change to batch D1 at 52220616: the reworded benefits question, the foreign interest line, the carry-over of drafts from 3f435709 and the join with main. Approved.
+- Tested: All 6,974 tests in two shards, type checks, app build and Chrome suite pass. Rates and existing returns are unchanged. The only engine change is the question's wording.
+- Left or unclear: The builder saw one Chrome select fail once and pass on the second run. It did not happen in my run.
