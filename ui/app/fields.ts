@@ -1,3 +1,4 @@
+import { confirmations, decisions } from './claims';
 // Raw entry paths accepted by this app. Parsed TaxInput also has computed fields
 // (gain, index, lateT4a...) and different nesting for rental sales.
 import { QUESTIONS } from '../../engine/input/scope';
@@ -480,6 +481,10 @@ export const fields: Group = {
 export function fieldAt(path: string): Field | undefined {
   if (/^(?:t4aOas|t4aP|t4(?:a|rif|rsp)Slips)\.(?:marked|latest|single|(?:\d+\.)?reviewed)$/.test(path) ||
       path === 'scholarships.program') return 'string';
+  if (path === 'benefits.skippedQuestion') return 'string';
+  if (/^t4Slips\.(0|[1-9]\d{0,3})\.portion85$/.test(path)) return 'money';
+  if (decisions.includes(path)) return 'boolean';
+  if (confirmations.includes(path)) return 'string';
   if (/^t3Slips\.(0|[1-9]\d{0,3})\.box16$/.test(path) || /^(t3|t5)Slips\.latest$/.test(path)) return 'string';
   if (/^t4Slips\.(0|[1-9]\d{0,3})\.claim85$/.test(path)) return 'boolean';
   if (path === 'rentalIncome.cca.includesHome' || path === 'farmCca.specialAcquisition' || path === 'farmCca.inheritedThisYear') return 'boolean';

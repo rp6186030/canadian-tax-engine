@@ -8,7 +8,7 @@ export const names = {
   "rrspRepayments": "Home Buyers’ Plan and Lifelong Learning Plan withdrawals and repayments",
   "employeeGstRebate": "GST/HST rebate for employees or partners · GST370",
   "canadaWorkersBenefit": "Canada workers benefit · Schedule 6 and RC210",
-  "benefits": "Canada Child Benefit or Canada Groceries and Essentials Benefit"
+  "benefits": "Canada Groceries and Essentials Benefit"
 };
 export const split = {
   "familyInvestments": "Investments funded by a relative or by you for a relative",
@@ -48,11 +48,13 @@ export const help: Record<string, string> = {
   "deferredSecurityOptions": "Include security option benefits, deductions, donations and elections, even outside your T4. Check Form T1212 and your 2024 notice of assessment.",
   "canadaWorkersBenefit": "Check advances for either person in RC210 boxes 10 and 11, even without a slip or planned claim. Include a disability supplement alone or a partner who died in 2025.",
   "otherDependants": "Include disability, tuition, care, medical expenses and transfers for children or adults. Check Form T1206 and line 23200 for anyone you claim or receive a credit from, including a partner for the workers benefit or medical supplement.",
-  "donations": "Include payroll gifts, unused gifts and gifts of property or securities by either partner.",
+  "donations": "Include unused gifts, gifts of property or securities, and any gifts you are unsure about. T4 box 46 is included automatically.",
+  "medicalExpenses": "Include eligible T4 box 85 premiums you want to claim. For another dependant on line 33199 choose Other dependants.",
+  "benefits": "Optional estimate for one person without children. The Canada Child Benefit is not in the app yet.",
   "extraTax": "Include a 2024 split income reserve, section 119, film or resource property, flow-through shares and tax shelters. Check business locations outside Saskatchewan, tax in multiple provinces, federal surtax, logging credits and RESP or profit-sharing taxes.",
   "foreignIncome": "Include any foreign tax paid, credit or exemption, and foreign property or accounts even without income, including Form T1135.",
   "employeeGstRebate": "Include GST/HST you paid on deductible job or partnership expenses, eligible professional dues or depreciable property (CCA). Check earlier years too.",
-  "tuition": "Include examination fees and any fees you are unsure qualify.",
+  "tuition": "Include exams, fees you are unsure about and unused federal or Saskatchewan amounts from your 2024 notice.",
   "cppElection": "Include earlier elections still in effect, stopping or restarting contributions and Forms CPT20 and CPT30.",
   "partner": "Include any partner during 2025, even abroad or living apart, and both people’s income, investments, receipts and social assistance. Check UCCB and RDSP amounts or repayments for the refundable medical expense supplement.",
   "partnerTransfers": "Include any transfer involving a partner, even if you both claim the same child.",

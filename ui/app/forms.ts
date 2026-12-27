@@ -1,12 +1,13 @@
 import { isPension, pensionControls, type PensionStep } from './pensions';
+import { claimFields, isClaim, type Claim } from './claims';
 import type { Control, Draft, Form } from './answers';
 import { fieldAt } from './fields';
-import { askPremiums } from './labels';
+import { askPremiums, portionPrompt } from './labels';
 import { amended, latest, fieldsFor, isSlip, rrsp, signature, spec, type SlipId } from './slips';
 
 export const keys = fieldsFor('t4Slips');
 export const slipSignature = signature('t4Slips');
-export const supported = (key: string): key is SlipId | PensionStep | 'rrsp' => isSlip(key) || isPension(key) || key === 'rrsp';
+export const supported = (key: string): key is SlipId | PensionStep | Claim | 'rrsp' => isClaim(key) || isSlip(key) || isPension(key) || key === 'rrsp';
 export function slipControls(d: Draft, id: SlipId): Control[] {
   const result: Control[] = [{ path: id }];
   for (let i = 0; i < (d.counts[id] ?? 0); i++) {
@@ -16,8 +17,10 @@ export function slipControls(d: Draft, id: SlipId): Control[] {
       result.push({ path, nullable: fieldAt(path) === 'string' && !(id === 't4Slips' && key === 'box10'),
         ...(key === spec(id).check && { prompt: spec(id).prompt }) });
     }
-    if (id === 't4Slips' && d.values[prefix + 'box85'] && !d.selected.includes('medicalExpenses'))
+    if (id === 't4Slips' && d.values[prefix + 'box85']) {
       result.push({ path: prefix + 'claim85', prompt: askPremiums });
+      if (d.values[prefix+'claim85'] === 'true') result.push({path:prefix+'portion85',prompt:portionPrompt});
+    }
   }
   if (amended(id,d.values)) result.push({ path: id + '.latest', prompt: latest(id) });
   return result;
@@ -42,13 +45,13 @@ export function formFor(draft: Draft, additional: Form = []): Control[] {
   const selected = new Set<string>(draft.selected);
   const result = additional.filter(c => {
     const key = c.path.split('.')[0]!;
-    return (!supported(key) || c.path.endsWith('.treatyExempt')) && applicable(draft, key);
+    return (!supported(key) || isClaim(key) || c.path.endsWith('.treatyExempt')) && applicable(draft, key);
   });
   for (const id of selected) {
     if (!supported(id)) continue;
-    // The engine also accepts CPP elections from a business. Those test
-    // returns supply the fields explicitly without a T4.
-    const defined: Control[] = isSlip(id) ? slipControls(draft, id)
+    // The test-only forms also exercise partner and child claims.
+    if (isClaim(id) && additional.some(c => c.path.split('.')[0] === id)) continue;
+    const defined: Control[] = isClaim(id) ? claimFields(draft, id) : isSlip(id) ? slipControls(draft, id)
       : isPension(id) ? pensionControls(draft,id,additional.length > 0)
       : Object.keys(rrsp).map(key => ({ path: 'rrsp.' + key }));
     const supplied = new Map(additional.filter(c => c.path.split('.')[0] === id).map(c => [c.path, c]));

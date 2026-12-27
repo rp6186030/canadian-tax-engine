@@ -40,13 +40,14 @@ export function resetLegacyChecks(draft: Draft) {
 }
 // Extend the preview's triggers without duplicating the question groups.
 const also: Record<string, string> = {
+  minimumTaxExceptions: 'payrollGift', medicalExpensesForOthers: 'medicalExpenses',
   employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
   sharedDividends: 't3Slips t5Slips', spousalPlanIncome: 'markedPlan',
 };
 const routing = [...sections.flatMap(group => {
   const ids = group.ids.filter(id => id !== foreign);
   const when = group.when!.replace(/\bt3Slips\b/g, ids.includes('capitalGains') ? 't3Gain' : 't3Slips');
-  const shared = ids.includes('sharedDividends') ? ['sharedDividends'] : [];
+  const shared: string[] = ids.filter(id => id === 'sharedDividends' || id === 'medicalExpensesForOthers');
   return [ids.filter(id => !shared.includes(id)), shared].filter(keys => keys.length).map(keys =>
     ({ ...group, ids: keys, when: [when, ...keys.map(k => also[k])].filter(Boolean).join(' ') }));
 }),
@@ -111,25 +112,11 @@ function triggers(draft: Draft, chosen: readonly string[]) {
 const triggered = (when: string, active: Set<string>) =>
   when.split(' ').some(term => term.split('+').every(key => active.has(key)));
 
-// Use the same trigger rules for asking and invalidating. Run before and
-// after editing, so both disappearing and newly applicable checks reopen.
-export function resetChecks(draft: Draft, topic: string) {
-  const active = triggers(draft, [topic]);
-  const base = triggers(draft, []);
-  for (const group of routing) {
-    const minor = group.ids.includes('minorT5Dividends');
-    const applies = minor ? topic === 't5Slips' || topic === 'birthYear'
-      : topic === 'birthYear' ? group.when!.includes('cppElection')
-      : !triggered(group.when!,base) && triggered(group.when!,active);
-    if (!applies) continue;
-    for (const id of group.ids) {
-      const key = 'questions.' + id;
-      if (draft.values[key] !== undefined) {
-        delete draft.values[key];
-        delete draft.finished.scope;
-      }
-    }
-  }
+// Unlike lastChecks, this ignores any stored answer. A disappearing
+// trigger must not keep its own question visible through that answer.
+export function applicableChecks(d:Draft,chosen:readonly string[]) {
+  const active = triggers(d,chosen);
+  return new Set(routing.filter(group=>triggered(group.when!,active)).flatMap(group=>group.ids));
 }
 
 const onPaper = (id: string, chosen: readonly string[]) =>

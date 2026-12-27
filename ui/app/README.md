@@ -5,8 +5,9 @@
 3. Keep the file in the same folder and use the same browser profile to find saved answers.
 
 The file works offline for one person who lived in Saskatchewan all year and
-on December 31, 2024. You can enter T4, T5, T3, T4E, T4A, T4A(OAS),
-T4A(P), T4RIF and T4RSP slips and RRSP contributions together. If you have nothing to enter, confirm an
+on December 31, 2024. You can enter T4, T5, T3, T4E, T4A, T4A(OAS), T4A(P), T4RIF and T4RSP slips, RRSP
+contributions, donations, medical expenses, tuition and student loan interest
+in any combination. If you have nothing to enter, confirm an
 empty list and answer Last checks. BrightTax is not certified by the CRA and
 cannot file a return.
 
@@ -14,10 +15,10 @@ Open **More** on Your slips and read the whole list. Select every topic that app
 including topics marked **Not in the app yet**. If you need one of those, BrightTax
 will tell you why it cannot give an estimate. On each slip, copy every amount, code
 and check mark. Open every numbered box group before confirming each slip. Leave empty boxes blank. Enter a printed zero as `0.00`.
-On a T4, a code in box 29 stops the estimate. If box 85 is filled, choose whether
-to claim those premiums. A claim needs the medical form, which is still to come.
-If you leave the claim out, the estimate excludes the refundable medical expense
-supplement on line 45200. The Canada Child Benefit is separate from your refund.
+On a T4, a code in box 29 stops the estimate. Copy box 46 on the slip only.
+If box 85 has an amount, choose whether to claim premiums. For each Yes,
+enter the part you paid during your chosen 12 months and can claim. The app
+leaves this box empty until you type the amount.
 
 Check T5 box 21 or T3 box 16 for the report code. For an amendment (A),
 remove the copy it replaces. Remove any cancelled slip (C). Keep an original
@@ -47,13 +48,44 @@ later and leaves them out of the estimate.
 For RRSPs, enter your unused contributions, both periods and your deduction
 limit. Choose the maximum or type a specific amount, including zero.
 
+## Claims and benefits
+
+Editing an entry reopens the questions that depend on it. For example,
+correcting pay in T4 box 14 asks you to check wage-loss payments again.
+Changing box 46 asks you to check the receipts against each payroll gift.
+Amounts you typed stay on the page.
+
+**Donations** — Enter the eligible gifts you choose to claim for 2025. Include
+older unused gifts first. T4 box 46 is already counted. Open **More** on both
+the donations and tuition pages before confirming which boxes do not apply.
+
+**Medical expenses** — Check the CRA list linked on the page. Pick 12 months
+in a row ending in 2025 and enter one eligible total. Include any T4 box 85
+portions you chose to claim once. The app checks that the total covers them
+and uses the engine’s refundable supplement on line 45200. Claims for other
+dependants need a later version.
+
+**Tuition** — Check T2202 boxes 24, 25 and 26, any other certificates and exam
+receipts. Copy the federal and Saskatchewan unused amounts separately from
+your 2024 assessment or reassessment. Find your Canada training credit limit
+for 2025 on your latest notice. Enter zero for any of these three amounts
+that you know are zero. If you signed a transfer, use the amount on your
+certificate. If you were under 16 at the end of 2025, leave out fees that
+qualify only under the occupational-skills rules. Use your loan statement for **Student loan interest**.
+
+**Canada Groceries and Essentials Benefit** — This optional estimate covers
+July 2026 to June 2027 for one person without children. It leaves out the
+Canada Child Benefit, provincial credits and one-time payments. You can skip
+it or choose **I’m unsure** and still see your tax estimate. Benefit payments
+are separate from your refund.
+
 Answer the foreign property question even if you only invest through a Canadian
 broker. Your total appears only after Review. An edit clears it.
 
-The app can read your earlier T4 draft. It keeps the original copy until your
+The app saves version 5 drafts and can read shipped versions 2 and 4. It keeps the original copy until your
 first edit. Your names, T4 amounts, topic choices and answers to questions
 asked of everyone stay. Check the list, confirm each slip and review Last checks
-again. The app leaves drafts from the unreleased version 3 untouched.
+again. It leaves version 3 and unreleased version 4 claim drafts untouched.
 
 Your browser can keep names and answers on this device. On a shared computer,
 untick **Save my answers on this device**. **Clear my answers** asks before it
@@ -61,7 +93,7 @@ removes the copy. Wait for **Saving…** to disappear before reloading or closin
 If saving fails, keep the page open and check the other tab for changes. If this
 browser cannot lock the draft, use only one tab. Unreadable copies are left alone.
 
-The app only opens canada.ca when you follow the marked link on What to do next.
+The app only opens canada.ca when you follow a marked link for medical expenses or filing.
 It opens a separate tab without sending your answers or the file address.
 
 ## Building and checking a copy
@@ -78,10 +110,14 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 43 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 67 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic
+
+For another claim, add its live fields in [claims.ts](claims.ts). Review the
+controls, choices, engine paths and Last checks together. Only the temporary
+calculation copy can supply zero for a confirmed inapplicable claim amount.
 
 For another slip, start with the reviewed box groups, labels and choices in
 [slips.ts](slips.ts). Register its controls in [forms.ts](forms.ts) and any

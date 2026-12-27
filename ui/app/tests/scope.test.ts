@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import { QUESTIONS } from '../../../engine/input/scope';
 import { newDraft, ids } from '../answers';
 import { help } from '../topic-help';
-import { resetChecks, confirmList, lastChecks, listSignature, reviewed, scopeValues, topicText } from '../scope';
+import { confirmList, lastChecks, listSignature, reviewed, scopeValues, topicText } from '../scope';
 import report from '../scope-review.json';
 
 test('every live question and its covering topic match the line-by-line review', () => {
@@ -147,25 +147,4 @@ test('the T5 age answer exists only on the calculation copy for an adult', () =>
   d.values.birthYear = '2008';
   expect(answer()).toBeUndefined();
   expect(lastChecks(d, chosen).flat().flatMap(g => g.ids)).toContain('minorT5Dividends');
-});
-
-test('each edit reopens only the checks triggered by that topic, leaving unconditional answers intact', () => {
-  const d = newDraft();
-  d.values.birthYear = '2008';
-  d.values['t5Slips.0.box18'] = '100';
-  d.values['t4Slips.0.box46'] = '100';
-  const unchanged = ['employmentIncomeNotOnT4','employerPrpp','foreignPropertyReporting','otherDeductions'];
-  const affected = {
-    t5Slips: ['minorT5Dividends','capitalGains','sharedDividends','otherInvestmentIncome'],
-    birthYear: ['minorT5Dividends'], t4Slips: ['donations'], rrsp: ['rrspTransfer'],
-    t3Slips: ['otherInvestmentIncome','sharedDividends','partXii2Credit'], t4eSlips: ['benefitsOutsideSlips'],
-  };
-  for (const [topic, removed] of Object.entries(affected)) {
-    const all = new Set([...unchanged,...Object.values(affected).flat()]);
-    for (const key of all) d.values['questions.' + key] = 'false';
-    d.finished.scope = 'done';
-    resetChecks(d,topic);
-    expect(d.finished.scope).toBeUndefined();
-    for (const key of all) expect(d.values['questions.' + key],topic+' '+key).toBe(removed.includes(key) ? undefined : 'false');
-  }
 });
