@@ -374,7 +374,7 @@ export function checkSlips(draft: Draft, id: SlipId | PensionStep | SaleStep | C
   const reader = new Reader();
   const section = SECTIONS[id] as Section<unknown>;
   const parsed = section.read(reader, entries[id], id, false);
-  const stops = id !== 't4Slips' && !isClaim(id) && parsed !== undefined && !reader.problems.length
+  const stops = id !== 't4Slips' && (!isClaim(id) || id==='netCapitalLosses') && parsed !== undefined && !reader.problems.length
     ? section.reasons(parsed, id, { taxYear: 2025, birthYear: Number(draft.values.birthYear), birthMonth: Number(draft.values.birthMonth) })
     : [];
   for (const problem of [...reader.problems, ...stops]) {

@@ -108,7 +108,7 @@ const expected: Record<string,string[]> = {
   explorationExpenses:[],
   employmentExpenses:['t4Slips.0.box77'],
   securityOptions:['t4Slips.0.box86','t4Slips.0.box39'],
-  lossesOfOtherYears:['netCapitalLosses.claimed'],
+  lossesOfOtherYears:['netCapitalLosses.selected'],
   capitalGainsDeduction:['t3Slips.0.box21'],
   otherDeductions:['rdspRepayment.amount'],
   cwbPartnerDied:['statusChangedIn2025'],

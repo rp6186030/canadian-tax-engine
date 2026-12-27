@@ -87,7 +87,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   limitedPartnership:['t5013Slips.*','limitedPartnershipLosses.*'], // Omitted partnership income or losses
   rdspIncome:[...t4a('131'),...rsp('28'),...rif('22'),'rdspRepayment.*'], // RDSP amounts and repayment
   rentalExceptions:['rentalIncome.*','t5013Slips.*',...relationship], // Rentals, ownership and partnership reporting
-  capitalGains:[...gains,'homeSales.*','rentalIncome.*','farmLandSales.*','farmCca.*','businessCca.*','netCapitalLosses.*','nonCapitalLosses.*'], // Gains and exceptions to separate reporting
+  capitalGains:[...gains,'homeSales.*','rentalIncome.*','farmLandSales.*','farmCca.*','businessCca.*','netCapitalLosses.selected','nonCapitalLosses.*'], // Gains and exceptions to separate reporting
   capitalGainsSplitIncome:['birthYear',...gains], // Age at 18 changes private gain test
   supportReceived:['supportPayments.direction','supportPayments.received.*','supportPayments.selected'], // Taxability of received support
   rrspWithdrawals:[...rsp('16','22','26','28'),'rrspRepayments.*'], // Missing withdrawals or repayment shortfalls
@@ -109,7 +109,7 @@ export const scopeSources: Record<QuestionId, readonly string[]> = {
   explorationExpenses:nothing, // Separate exploration expense claim
   employmentExpenses:[...t4('42','77'),'employmentExpenses.*'], // Expenses and allowances
   securityOptions:[...options,'capitalGains.dispositions.*'], // Option benefits, deductions and dispositions
-  lossesOfOtherYears:['nonCapitalLosses.*','netCapitalLosses.*','businessInvestmentLoss.*'], // Earlier losses claimed
+  lossesOfOtherYears:['nonCapitalLosses.*','netCapitalLosses.selected','businessInvestmentLoss.*'], // Fishing or business investment losses. The amount on 25300 cannot change this answer.
   capitalGainsDeduction:[...gains,'farmLandSales.*','capitalGainsDeduction.*'], // Gain type and deduction sought
   otherDeductions:['rdspRepayment.*','t4aOas.box20','t4aOas.selected',...rsp('22','28'),...rif('22'),...boxes('foreignPensions','country','amount','kind','exemptAmount','longTerm')], // Exceptions on lines 23200 and 25600
   cwbPartnerDied:cwb, // Schedule 6 and partner status

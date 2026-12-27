@@ -1,3 +1,4 @@
+import { NET_CAPITAL_LOSS_QUESTIONS as loss } from '../../engine/input/sections/netCapitalLosses';
 import { INVESTMENT_EXPENSES_QUESTION } from '../../engine/input/sections/investmentExpenses';
 import { INSTALMENTS_QUESTION } from '../../engine/input/sections/taxInstalments';
 import { supportFields, careFields, workerFields, projectWorkers, projectCare } from './working-family';
@@ -15,6 +16,7 @@ export const savings = { otherInterest: 'Canadian interest without a slip', divi
 export const claims = {
   partner: 'Your partner', dependentChildren: 'Dependent children', partnerTransfers: 'Transfers from your partner',
   supportPayments:'Support payments', childCare:'Child care · Form T778',
+  netCapitalLosses:'Net capital losses of other years',
   ...savings, investmentExpenses: 'Investment expenses',
   donations: 'Donations and gifts', medicalExpenses: 'Medical expenses', tuition: 'Tuition and Canada training credit',
   studentLoanInterest: 'Student loan interest', canadaWorkersBenefit:'Canada workers benefit · Schedule 6 and RC210', taxInstalments: 'Tax instalments for 2025', benefits: 'Child and groceries benefits',
@@ -61,6 +63,11 @@ export function claimFields(d: Draft, id: Claim): ClaimField[] {
     case 'dividendsWithoutSlip': return [
       ask('joint','Did you receive any of these dividends jointly with someone else?'),
       box('eligible','Actual eligible dividends'), box('other','Actual dividends other than eligible'),
+    ];
+    case 'netCapitalLosses': return [
+      box('available',loss.available.split('\n')[0]!,loss.available),
+      box('claimed',loss.claimed.split('\n')[0]!,loss.claimed),
+      ask('meetsConditions',loss.meetsConditions),
     ];
     case 'investmentExpenses': return [
       box('carryingCharges','Carrying charges, including eligible investment management fees'),

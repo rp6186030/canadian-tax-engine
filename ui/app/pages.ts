@@ -1,3 +1,4 @@
+import { formatDollars } from '../../engine/money';
 import { isSale } from './sales';
 import { saleReview } from './salePages';
 import { DIVIDENDS_WITHOUT_SLIP_QUESTION } from '../../engine/input/sections/dividends';
@@ -110,6 +111,7 @@ export function picker(s: Employee, opened: boolean) {
     !supported(id) && el('small', { role: 'alert' }, 'Not in the app yet. BrightTax cannot give an estimate with this topic.')));
   const topic = (id: string) => {
     const label = topicChoice(s,'topic',id,titles[id]!);
+    if (id==='netCapitalLosses') label.querySelector('span')!.append(el('small',{class:'topic-help'},'Use your earlier unused CRA balance, even if you plan to claim zero this year.'));
     if (id==='homeSales') label.querySelector('span')!.append(el('small',{class:'topic-help'},'Enter personal or investment land here. Homes and cottages still stop the estimate.'));
     if (id==='capitalGains') label.querySelector('span')!.append(el('small',{class:'topic-help'},'Include T5008 trades, fund sales, bonds, shares and crypto exchanges outside registered accounts. Use this topic for other sales, T4PS gains, reserves and exemptions too.'));
     if (help[id]) label.querySelector('span')!.append(el('small', { class: 'topic-help' }, help[id]!));
@@ -265,7 +267,12 @@ export function claimPage(s: Employee, id: Claim) {
   if (id === 'benefits' && v['benefits.skip'] === 'true') return [h1(steps[id]), p('You skipped this estimate.'),
     btn('Review benefit questions','resume-benefits','outline')];
   const nick = (key:string,label:string) => field('nickname.'+key,label+' nickname (optional)',d.displayNames[key],'text');
+  const gain=id==='netCapitalLosses' ? comparisons(s,false,true)?.gain : undefined;
   const intro = {
+    netCapitalLosses:[p('Use your latest CRA notice or CRA account. Enter the full unused net balance. Do not halve it again.'),
+      p(gain===undefined ? 'Line 12700 is not available yet. Check your earlier entries. You can enter 0.00 now and come back.' :
+        gain===null ? 'Line 12700 is blank. Enter 0.00 for your claim.' : 'Your taxable capital gains on line 12700 · '+formatDollars(gain),'notice'),
+      p('Use the oldest losses first. Claim no more than your balance or line 12700, whichever is lower. Enter 0.00 to keep all your losses for later.')],
     otherInterest:[p('Have your statements and notices of assessment or reassessment handy.'),
       p('Leave out registered plans, foreign income and anything already on a slip. Count each amount once. Enter 0.00 in a box if none.'),
       p('For a tax refund, enter just the interest. Leave that interest and reinvested interest out of the last box.')],
@@ -324,6 +331,7 @@ export function claimPage(s: Employee, id: Claim) {
       }
       return [div('notice',c.warning && p(c.warning),hint,confirm)];
     }
+    if (id==='netCapitalLosses' && !c.label) return [fullQuestion(path,c.prompt!,v[path])];
     if (path==='childCare.expenses') return [
       div('',p('Count only payments for eligible care given in 2025. BrightTax does not keep receipts.'),
         p('Enter only payments you have receipts for. If a receipt is missing, ask the provider for one before including the payment. If you cannot get one, check with the CRA before relying on a deduction. Keep your receipts yourself.'),

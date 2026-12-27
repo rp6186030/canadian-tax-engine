@@ -59,6 +59,8 @@ export const dependencies: Record<string, readonly string[]> = {
   'investmentExpenses.carryingCharges':nothing,'investmentExpenses.interestExpenses':nothing,'investmentExpenses.otherExpenses':nothing,
   'investmentExpenses.meetsConditions':[...expenses,...sales,...investmentAmounts,'otherInterest.onTaxRefund','studentLoanInterest','studentLoanInterest.selected','foreignIncome.*','t5013Slips.*'],
   taxInstalments:nothing,
+  'netCapitalLosses.available':nothing,'netCapitalLosses.claimed':nothing,
+  'netCapitalLosses.meetsConditions':['netCapitalLosses.available','netCapitalLosses.claimed'],
   'homeSales.#.type':nothing,
   'homeSales.#.meetsConditions':['homeSales.#.type','homeSales.#.yearAcquired','homeSales.#.proceeds',
     'homeSales.#.adjustedCostBase','homeSales.#.outlaysAndExpenses',...relationship],

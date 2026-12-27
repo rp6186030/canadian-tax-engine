@@ -8,7 +8,7 @@ import { beforeEdit, invalidateAnswers, typeValue, settleEdit } from './dependen
 import { claimSignature, confirmations, isClaim } from './claims';
 import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
-import { answerComparison, checks, choose, changeSale, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
+import { afterChecks, hasComparisons, answerComparison, checks, choose, changeSale, changeChild, startJulyList, syncFamily, employeeResult, fresh, issues, order, pending, resize, followUps, migrate, withBlanks, steps, validEmployee, type Step } from './employee';
 import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
@@ -296,14 +296,17 @@ function advance(acceptUnchecked = false) {
     prompt.querySelector('button')!.focus();
     return;
   }
-  if (page==='scope' && s.chosen.includes('childCare') && part===parts(page)-2 &&
-      (!editing || pending(s).some(item=>item.step==='childCare'))) return go('childCare');
+  const later=afterChecks(s);
+  if (page==='scope' && later.length && part===parts(page)-2 && hasComparisons(s)) {
+    const next=editing ? later.find(id=>pending(s).some(item=>item.step===id)) : later[0];
+    if (next) return go(next);
+  }
   if (part + 1 < parts(page)) return go(page, part + 1);
   if (problems.length) return edit(page, problems[0]!.field);
   if (page === 'scope') s.checked = JSON.stringify(checks(s));
   finish(withBlanks(s), page);
-  if (!editing && s.chosen.includes('childCare')) {
-    if (page==='childCare') return go('scope',parts('scope')-1);
+  if (!editing && later.length && hasComparisons(s)) {
+    if (page===later.at(-1)) return go('scope',parts('scope')-1);
     if (page==='scope') return go('review');
   }
   go(editing ? 'review' : order(s)[order(s).indexOf(page) + 1]!);
@@ -574,9 +577,10 @@ async function handle(action: string) {
     }
     case 'back': {
       if (page === 'home') return;
-      if (!editing && s.chosen.includes('childCare')) {
-        if (page==='scope' && part===parts('scope')-1) return go('childCare');
-        if (page==='childCare') return go('scope',parts('scope')-2);
+      const later=afterChecks(s);
+      if (!editing && later.length && hasComparisons(s)) {
+        if (page==='scope' && part===parts('scope')-1) return go(later.at(-1)!);
+        if (page===later[0]) return go('scope',parts('scope')-2);
         if (page==='review') return go('scope',parts('scope')-1);
       }
       if (part) return go(page, part - 1);

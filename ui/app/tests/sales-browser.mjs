@@ -116,3 +116,33 @@ export async function landReview(open,controls) {
     console.log('Vacant investment and personal land, home stop and personal floor passed');
   } finally { await page.close(); }
 }
+
+export async function priorLossReview(open,controls) {
+  const page=await open(390);
+  const {field,radio,select,type,next,fit}=controls(page);
+  try {
+    await start(page,controls,['capitalGains','netCapitalLosses']);
+    const at='capitalGains.dispositions.0.';
+    await select(at+'type','crypto');
+    await select(at+'record','own');
+    await radio(at+'joint');
+    await type(at+'proceeds','1200');
+    await type(at+'adjustedCostBase','800');
+    await type(at+'outlaysAndExpenses','10');
+    await field('capitalGains.checked').click();
+    await radio('capitalGains.loss');
+    await radio('capitalGains.meetsConditions',true);
+    await next();
+    await last(page,next);
+    await fit();
+    // Row 7 is 390. Row 23 applies once. Choose 100 of the 250 unused balance.
+    assert.match(await page.locator('main').innerText(),/12700 · \$195.00/);
+    await type('netCapitalLosses.available','250');
+    await type('netCapitalLosses.claimed','100');
+    await radio('netCapitalLosses.meetsConditions',true);
+    await next();
+    await next();
+    assert.equal(await page.locator('[data-form="T1"][data-line="25300"] strong').textContent(),'$100.00');
+    console.log('Crypto sale, available line 12700 and partial line 25300 claim passed');
+  } finally { await page.close(); }
+}

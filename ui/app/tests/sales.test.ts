@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { answerNone } from '../answers';
 import { beforeEdit, invalidateAnswers, settleEdit, typeValue } from '../dependencies';
-import { calculationDraft, changeSale, checks, choose, employeeResult, fresh, issues, migrate, reviewSteps, validEmployee, withBlanks } from '../employee';
+import { calculationDraft, comparisons, changeSale, checks, choose, employeeResult, fresh, issues, migrate, reviewSteps, validEmployee, withBlanks } from '../employee';
 import { finish, toEntries } from '../entries';
 import { listSignature } from '../scope';
 import { conditions, lossHelp, matching, trades } from '../sales';
@@ -167,4 +167,49 @@ test('an early acquisition or unsupported home cannot go through as vacant land'
     expect(issues(s,'homeSales')[0]?.message).toContain('only vacant');
     expect(employeeResult(s)).toBeUndefined();
   }
+});
+
+test('earlier losses use only the engine’s 12700 and never a provisional refund',()=>{
+  const s=example(), v=s.draft.values;
+  sale(s,0);
+  choose(s,'netCapitalLosses',true);
+  expect(comparisons(s,false,true)).toMatchObject({issue:{page:'pick',box:'list'}});
+  complete(s);
+  // 1,200 less 800 and 10 gives 390 on row 4 and 195 on 12700.
+  expect(comparisons(s,false,true)).toEqual({gain:19500});
+  v['questions.capitalGains']='true';
+  expect(comparisons(s,false,true)?.gain).toBeUndefined();
+  v['questions.capitalGains']='false';
+  Object.assign(v,{'netCapitalLosses.available':'195.01','netCapitalLosses.claimed':'195.01','netCapitalLosses.meetsConditions':'true'});
+  expect(employeeResult(s)).toMatchObject({status:'invalid',problems:[{field:'netCapitalLosses.claimed',message:expect.stringContaining('12700')}]});
+  for(const claim of ['194.99','195.00']) {
+    edit(s,'netCapitalLosses.claimed',claim);
+    expect(v['netCapitalLosses.meetsConditions']).toBeUndefined();
+    expect(v['questions.lossesOfOtherYears']).toBe('false');
+    v['netCapitalLosses.meetsConditions']='true';
+    complete(s);
+    expect(employeeResult(s)?.status).toBe('estimate');
+  }
+  edit(s,'netCapitalLosses.available','194.99');
+  v['netCapitalLosses.meetsConditions']='true';
+  expect(issues(s,'netCapitalLosses')[0]?.message).toContain('unused net capital losses');
+  edit(s,'netCapitalLosses.claimed','0.01');
+  v['netCapitalLosses.meetsConditions']='false';
+  expect(issues(s,'netCapitalLosses')[0]?.message).toContain('foreclosure');
+});
+
+test('a blank 12700 permits an explicit zero claim and No, never a blank amount',()=>{
+  const s=example(),v=s.draft.values;
+  choose(s,'netCapitalLosses',true);
+  Object.assign(v,{'netCapitalLosses.available':'80','netCapitalLosses.claimed':'','netCapitalLosses.meetsConditions':'false'});
+  complete(s);
+  expect(comparisons(s,false,true)).toEqual({gain:null});
+  expect(employeeResult(s)).toBeUndefined();
+  edit(s,'netCapitalLosses.claimed','0');
+  expect(issues(s,'netCapitalLosses').map(p=>p.field)).toContain('netCapitalLosses.meetsConditions');
+  v['netCapitalLosses.meetsConditions']='false';
+  complete(s);
+  const result=employeeResult(s);
+  expect(result?.status).toBe('estimate');
+  if (result?.status==='estimate') expect(result.lines.some(l=>l.ref.line==='25300')).toBe(false);
 });

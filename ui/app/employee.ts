@@ -27,12 +27,16 @@ export const steps = {
   ...pensionSteps, rrsp: 'RRSP contributions', ...laterClaims, scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
 };
 export type Step = keyof typeof steps;
+// These pages need ordinary scope answers. The final comparison questions
+// in turn need the taxpayer's chosen deductions.
+export const afterChecks=(s:Employee)=>(['netCapitalLosses','childCare'] as const).filter(id=>s.chosen.includes(id));
+export const hasComparisons=(s:Employee)=>checks(s).at(-1)?.some(group=>group.ids.some(id=>calculatedChecks.some(key=>id===key)));
 export const order = (s: Employee) => {
   const route = (Object.keys(steps) as Step[]).filter(step =>
     step === 'cppElection' ? election(s.draft) : !supported(step) || s.chosen.includes(step) || (step === 'scholarships' && awards(s.draft)));
-  if (s.chosen.includes('childCare')) {
-    route.splice(route.indexOf('childCare'),1);
-    route.splice(route.indexOf('review'),0,'childCare');
+  for(const id of afterChecks(s)) {
+    route.splice(route.indexOf(id),1);
+    route.splice(route.indexOf('review'),0,id);
   }
   return route;
 };
@@ -505,14 +509,14 @@ function evidence(s:Employee,id:string,facts:string[]) {
 // excludes that claim. The second uses the completed T778. Both set aside
 // the final comparison group, leaving every unrelated stop in force.
 const careAnswers=['childCare.exceptions','questions.childCareStudy'];
-export function comparisons(s:Employee,beforeCare=false) {
+export function comparisons(s:Employee,beforeCare=false,beforeLoss=false) {
   // The child care page may display the two incomes during typing. Its
   // provisional read excludes the claim. Only settled facts retire answers.
   if (s.edit && !(beforeCare && s.edit.path.startsWith('childCare.'))) return;
   const active = checks(s).flat().flatMap(g=>g.ids);
   const ids = calculatedChecks.filter(id=>active.includes(id));
-  if (!ids.length && !beforeCare) return;
-  for (const step of reviewSteps(s)) if (step!=='scope' && !(beforeCare && step==='childCare')) {
+  if (!ids.length && !beforeCare && !beforeLoss) return;
+  for (const step of reviewSteps(s)) if (step!=='scope' && !((beforeCare || beforeLoss) && step==='childCare') && !(beforeLoss && step==='netCapitalLosses')) {
     const problem=issues(s,step)[0];
     if (problem) return {issue:{page:step,box:problem.field,message:problem.message}};
   }
@@ -523,9 +527,12 @@ export function comparisons(s:Employee,beforeCare=false) {
   const draft=withBlanks(s,values);
   draft.finished={...draft.finished};
   draft.ticks=structuredClone(draft.ticks);
-  if (beforeCare) {
-    draft.selected=draft.selected.filter(id=>id!=='childCare');
-    for (const id of careChecks) values['questions.'+id]='false';
+  if (beforeCare || beforeLoss) {
+    if (draft.selected.includes('childCare')) {
+      draft.selected=draft.selected.filter(id=>id!=='childCare');
+      for (const id of careChecks) values['questions.'+id]='false';
+    }
+    if (beforeLoss) draft.selected=draft.selected.filter(id=>id!=='netCapitalLosses');
     finish(draft,'pick');
   }
   finish(draft,'scope');
@@ -533,6 +540,10 @@ export function comparisons(s:Employee,beforeCare=false) {
   if (result.status!=='estimate') {
     const issue=result.status==='invalid' ? result.problems[0] : result.status==='unsupported' ? result.reasons[0] : undefined;
     return {issue};
+  }
+  if (beforeLoss) {
+    const line=result.lines.find(l=>l.ref.form==='T1' && l.ref.line==='12700')?.value;
+    return {gain:line?.kind==='money' ? line.amount : null};
   }
   if (beforeCare) {
     const incomes=careIncomes(draft,result.lines);
@@ -584,9 +595,9 @@ export function pending(s: Employee) {
   // T778 needs the earlier scope answers. The final comparison group in
   // turn needs T778. Resume at that same point after an edit.
   const index = todo.findIndex(item=>item.step==='scope');
-  if (index>=0 && todo[index+1]?.step==='childCare' &&
+  if (index>=0 && hasComparisons(s) &&
       (!todo[index]!.box || calculatedChecks.some(id=>todo[index]!.box==='questions.'+id)))
-    todo.splice(index,0,...todo.splice(index+1,1));
+    todo.push(...todo.splice(index,1));
   return todo;
 }
 
