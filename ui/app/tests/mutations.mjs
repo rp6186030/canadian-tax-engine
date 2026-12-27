@@ -36,6 +36,7 @@ const mistakes = [
   ['entries', '...Object.keys(draft.ticks)', ''],
   ['storage', 'savedRevision === revision && ', ''],
   ['storage', 'if (!explicit && queuedRevision !== current)', 'if (false)'],
+  ['storage', "const explicit = reason === 'clear';", "const explicit = true;"],
   ['storage', 'previous = latest = null;', 'previous = null;'],
   ['storage', '!valid(draft) || previous === undefined', 'previous === undefined'],
   ['answers', 'if (validDraft(value)) return value;', 'return value;'],

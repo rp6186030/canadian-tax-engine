@@ -1170,6 +1170,41 @@ async function device() {
     await go('clear');
     await go('keep');
     assert.equal(await saved(page), before);
+    // A conflict leaves live work in the background tab. Stopping
+    // saving removes both backups without replacing either screen.
+    await other.realFocus();
+    await page.foreground();
+    assert.equal(await other.evaluate(()=>document.hidden),true);
+    const verifyStopped=async (tab,text)=>{
+      assert.equal(await controls(tab).field('last').inputValue(),text);
+      assert.equal(await controls(tab).field('save').isChecked(),false);
+      assert.equal(await saved(tab),null);
+      assert.equal(await tab.evaluate(()=>sessionStorage.length),0);
+    };
+    await other.evaluate(()=>{
+      window.stopSeen=new Promise(resolve=>addEventListener('storage',event=>{
+        if (event.key==='brighttax.app.2025.v1' && event.newValue===null) resolve(true);
+      }));
+    });
+    await field('save').click();
+    await other.evaluate(()=>window.stopSeen);
+    await verifyStopped(page,'Two');
+    await verifyStopped(other,'Three');
+    assert.match(await other.locator('[role=alert]').innerText(),/another tab/);
+    await field('save').click();
+    await settled(page);
+    const queued=await openFile();
+    await hold(page);
+    await field('save').click();
+    await controls(queued).field('last').fill('Pending');
+    await page.evaluate(()=>window.releaseTestLock());
+    await settled(queued);
+    await verifyStopped(page,'Two');
+    await verifyStopped(queued,'Pending');
+    assert.match(await queued.locator('[role=alert]').innerText(),/another tab/);
+    await controls(queued).field('last').fill('Still here');
+    await verifyStopped(queued,'Still here');
+    await queued.close();
     await go('clear');
     await go('erase');
     await page.locator('[data-go=start]').waitFor();

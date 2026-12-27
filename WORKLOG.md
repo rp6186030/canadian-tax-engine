@@ -2709,3 +2709,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Discarded the stale tab backup, pending writes, screen and result when another tab clears. An ordinary same-revision conflict preserves the pending copy.
 - Tested: 6,908 tests passed with three Vitest workers, app build and Chrome passed. Verified both stores with a background tab, a refused queued edit and a missed event before focus. The four isolated storage mutations were caught.
 - Left or unclear: Independent recheck of the cross-tab clear.
+
+### 2026-12-26 21:12 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: Separated the two ways to remove a saved return. Turning saving off cancels pending writes, keeps both tabs open with their answers and warns the other tab. Only Clear everything resets every tab, even when a tab missed both actions.
+- Tested: npm test (6,909), app build and Chrome browser check passed, including a background tab and a queued edit. A mutation treating both actions as a clear failed six tests.
+- Left or unclear: Ready for recheck. No engine or hand-worked return changes.

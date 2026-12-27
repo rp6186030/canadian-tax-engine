@@ -10,7 +10,7 @@ import { answerComparison, checks, choose, changeChild, startJulyList, syncFamil
 import { supported } from './forms';
 import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
 import { confirmList, listSignature } from './scope';
-import { localCopy } from './storage';
+import { localCopy, type Removal } from './storage';
 import { check11, expenseCheck, claimPage, aboutYou, contributions, investments, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
 import { btn, div, el, p } from './elements';
 import { nextSteps, resultPage } from './result';
@@ -42,7 +42,7 @@ const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
   const converted = migrate(raw);
   migrating = !!converted;
   return converted;
-}, () => window.sessionStorage, resetReturn);
+}, () => window.sessionStorage, removedElsewhere);
 const loaded = store.load();
 let s = loaded.status === 'loaded' ? loaded.draft : fresh();
 settleEdit(s);
@@ -82,9 +82,20 @@ window.addEventListener('beforeunload', e => {
     e.returnValue = true;
   }
 });
+function conflict() {
+  saving = false;
+  warning = 'Your latest answers could not be saved. The saved copy may have changed in another tab. Keep this page open and check the other copy.';
+  const control = byName('save');
+  if (control) control.checked = false;
+  status.textContent = warning;
+}
+function removedElsewhere(reason: Removal) {
+  lock?.discard();
+  if (reason === 'clear') resetReturn();
+  else conflict();
+}
 function resetReturn() {
   generation++;
-  lock?.discard();
   migrating = incompatible = started = false;
   s = fresh();
   warning = limited;
@@ -92,10 +103,10 @@ function resetReturn() {
   saving = true;
   go('home');
 }
-window.addEventListener('storage',store.checkClear);
-window.addEventListener('pageshow',store.checkClear);
-window.addEventListener('focus',store.checkClear);
-document.addEventListener('visibilitychange',store.checkClear);
+window.addEventListener('storage',store.checkRemoval);
+window.addEventListener('pageshow',store.checkRemoval);
+window.addEventListener('focus',store.checkRemoval);
+document.addEventListener('visibilitychange',store.checkRemoval);
 
 async function save() {
   if (migrating) return;
@@ -111,10 +122,7 @@ async function save() {
     writing.textContent = '';
   }
   if (!saved && generation === current && saving) {
-    saving = false;
-    warning = 'Your latest answers could not be saved. The saved copy may have changed in another tab. Keep this page open and check the other copy.';
-    const control = byName('save');
-    if (control) control.checked = false;
+    conflict();
   }
   status.textContent = warning;
 }
@@ -325,7 +333,7 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
   migrating = false;
   if (name === 'save') {
     saving = checked;
-    warning = saving ? limited : await store.clear(false) ? '' : 'This browser could not remove the saved copy.';
+    warning = saving ? limited : await store.remove('stopSaving') ? '' : 'This browser could not remove the saved copy.';
     return save();
   }
   const topic = name.split('-')[1] ?? '';
@@ -588,7 +596,7 @@ async function handle(action: string) {
       return app.querySelector<HTMLButtonElement>('[data-go=clear]')!.focus();
     case 'erase':
       app.inert = true;
-      const removed = await store.clear();
+      const removed = await store.remove('clear');
       app.inert = false;
       if (!removed) {
         warning = 'This browser could not remove the saved copy. Your answers have not been cleared.';
