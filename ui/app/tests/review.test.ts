@@ -80,10 +80,11 @@ test('1. omitting box 46 cannot silently remove a gift, whether the box is fille
 });
 
 test('1. a selected topic without an app definition blocks before calculation', () => {
-  const { draft } = fixture('14-rrsp-partial');
+  const { draft } = fixture('04-middle');
+  draft.selected.push('medicalExpenses');
   for (const page of pages(draft)) finish(draft, page);
   expect(estimate(draft)).toMatchObject({ status: 'invalid', problems: [
-    { box: 'rrsp', message: expect.stringContaining('Not in the app yet') },
+    { box: 'medicalExpenses', message: expect.stringContaining('Not in the app yet') },
   ] });
 });
 
@@ -202,8 +203,8 @@ test('5. a home is a required saved decision before showing a rental depreciatio
 });
 
 test('7. the count still guards an incomplete list in an additional section definition', () => {
-  const { draft, form } = fixture('t3-slips/01-ordinary-fund');
-  draft.counts.t3Slips = 2;
-  finish(draft, 't3Slips', form);
-  expect(toEntries(draft, form)).toMatchObject({ kind: 'invalid', problems: [{ field: 't3Slips' }] });
+  const { draft, form } = fixture('partnership-slip/06-two-slips-foreign-tax-and-net-capital-loss');
+  draft.counts.t5013Slips = 3;
+  finish(draft, 't5013Slips', form);
+  expect(toEntries(draft, form)).toMatchObject({ kind: 'invalid', problems: [{ field: 't5013Slips' }] });
 });

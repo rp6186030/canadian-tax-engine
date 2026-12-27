@@ -75,7 +75,8 @@
   "minorT5Dividends": {
     "ask": "Were you under 18 at the end of 2025, and did any amount in box 13 or box 14 of a T5 include dividends? Count dividends from a credit union or a mortgage investment corporation. Do not count ordinary interest. Answer no if you were 18 or older, or if these boxes contain no dividends.",
     "id": "t5Slips",
-    "topic": "T5 · Investment income — Include dividends reported as interest, including those paid to a minor."
+    "topic": "T5 · Investment income — Include dividends reported as interest, including those paid to a minor. Enter joint amounts, dividends, foreign income and gains on the slip only.",
+    "evidence": "Ask minors directly. The live question says No for age 18 or older at the end of 2025. Derive that answer from the birth year only on the calculation copy."
   },
   "otherInvestmentIncome": {
     "ask": "Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.\n- You received a T4PS slip, royalties or investment income outside the T3, T5013, interest, dividend and Schedule 3 amounts entered here.\n- You had foreign employment, business or rental income, or income from a controlled foreign affiliate or foreign trust.\n- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, pensions, support payments and Schedule 3 amounts entered here.\n- You already reported an amount you are entering on an earlier return. Ignore T4A fees or commissions you reported in an earlier year because you count income when you earn it, if you left them out of this year's income.",

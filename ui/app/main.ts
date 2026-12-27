@@ -1,10 +1,11 @@
-import { answerNone, type Page } from './answers';
+import { answerNone, tick, type Page } from './answers';
 import { finish } from './entries';
-import { checks, choose, employeeResult, fresh, hasPremiums, issues, order, pending, resize, slipSignature, steps, validEmployee, type Step } from './employee';
-import { keys } from './forms';
-import { confirmList, listSignature } from './scope';
+import { checks, choose, employeeResult, fresh, hasPremiums, issues, order, pending, resize, followUps, migrate, resetInvestments, withBlanks, steps, validEmployee, type Step } from './employee';
+import { supported } from './forms';
+import { amended, latest, reportBox, fieldsFor, isSlip, signature, spec } from './slips';
+import { confirmList, listSignature, resetChecks } from './scope';
 import { localCopy } from './storage';
-import { aboutYou, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
+import { aboutYou, contributions, investments, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
 import { btn, div, el, p } from './elements';
 import { nextSteps, resultPage } from './result';
 import type { ScreenResult } from './estimate';
@@ -30,10 +31,22 @@ function browserLock() {
 }
 const lock = browserLock();
 const limited = lock ? '' : 'Keep just one copy open. This browser cannot prevent two tabs from overwriting each other’s answers.';
-const store = localCopy(() => window.localStorage, validEmployee, lock);
+const reviewNotice = 'Your entries are here. Review Last checks again before getting an estimate.';
+let migrating = false;
+const store = localCopy(() => window.localStorage, validEmployee, lock, raw => {
+  const converted = migrate(raw);
+  migrating = !!converted;
+  return converted;
+});
 const loaded = store.load();
 let s = loaded.status === 'loaded' ? loaded.draft : fresh();
 let started = loaded.status === 'loaded';
+// Older files let the person confirm slips with whole groups unopened.
+// Revisit the related checks when reading such a confirmation.
+for (const id of Object.keys(s.slips)) if (isSlip(id) && s.slips[id].some(text => text && text !== signature(id))) {
+  s.slips[id].fill('');
+  resetChecks(s.draft,id);
+}
 let incompatible = loaded.status === 'incompatible';
 let saving = !incompatible && loaded.status !== 'unavailable';
 let warning = incompatible ? 'The saved answers are unreadable or from another version. They have not been overwritten.' :
@@ -50,6 +63,7 @@ const writing = el('div', { role: 'status', class: 'wrap screen' });
 app.before(status, writing);
 let saves = 0;
 async function save() {
+  if (migrating) return;
   if (!started || !saving || incompatible) { status.textContent = warning; return; }
   const current = generation;
   if (!saves++) {
@@ -74,7 +88,9 @@ function focusBox(key: string) {
   const node = byName(key) ?? document.getElementById(key) ?? app.querySelector<HTMLElement>('h1')!;
   for (let parent = node.parentElement; parent; parent = parent.parentElement)
     if (parent instanceof HTMLDetailsElement) parent.open = true;
-  if (key === 'listReviewed' && byName(key)?.disabled) {
+  if (key.startsWith('slip-') && byName(key)?.disabled) {
+    node.closest('section')?.querySelector<HTMLElement>('.unread summary')?.focus();
+  } else if (key === 'listReviewed' && byName(key)?.disabled) {
     app.querySelector<HTMLElement>('summary')?.focus();
   } else node.focus();
 }
@@ -115,23 +131,29 @@ function draw(box = '') {
   if (page === 'home') {
     app.replaceChildren(...welcome(started, incompatible), ...(!incompatible && started ? [clear] : []));
   } else {
-    const index = order.indexOf(page);
+    const route = order(s);
+    const index = route.indexOf(page);
     const aside = el('aside', {}, div('kicker', nameOf(s) ? nameOf(s) + '’s 2025 estimate' : '2025 estimate'),
-      ...order.map((step, i) => el('div', { class: 'step', 'aria-current': step === page ? 'step' : false },
-        el('span', {}, String(i + 1)), div('', steps[step], step === 't4Slips' && el('small', { class: 'status' },
-          s.draft.finished.t4Slips ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith('t4Slips.')) ? 'In progress' : 'Not started')))));
-    const body = {
+      ...route.map((step, i) => el('div', { class: 'step', 'aria-current': step === page ? 'step' : false },
+        el('span', {}, String(i + 1)), div('', steps[step], supported(step) && el('small', { class: 'status' },
+          s.draft.finished[step] ? 'Done' : page === step || Object.keys(s.draft.values).some(k => k.startsWith(step + '.')) ? 'In progress' : 'Not started')))));
+    const body = isSlip(page) ? slips(s, page) : {
       about: () => aboutYou(s, saving), year: () => year(s, part), pick: () => picker(s, opened),
-      t4Slips: () => slips(s), scope: () => last(s, part), review: () => reviewPage(s),
-      result: () => resultPage(result!, nameOf(s), hasPremiums(s)), next: nextSteps,
+      rrsp: () => contributions(s), scope: () => last(s, part), review: () => reviewPage(s),
+      result: () => resultPage(result!, nameOf(s), hasPremiums(s), !s.chosen.length), next: nextSteps,
     }[page]();
     const next = page === 'review' ? pending(s).length ? 'Finish next item' : 'See estimate' :
       page === 'result' ? 'What to do next' : editing && part === parts(page)-1 ? 'Back to review' : 'Continue';
-    const nav = div('bottom screen', btn('← Back', 'back'), page === 't4Slips' && btn('Skip for now', 'skip'),
+    const nav = div('bottom screen', btn('← Back', 'back'), supported(page) && btn('Skip for now', 'skip'),
       page === 'next' || (page === 'result' && result?.status !== 'estimate') ? btn('Review', 'review', 'outline') :
       !(page === 'about' && s.province !== 'Saskatchewan') && btn(next + ' →', 'next', 'primary'));
+    if (page === 'result' && result?.status !== 'error') for (const step of s.draft.selected) if (supported(step))
+      for (const c of followUps(s,step)) c.statements?.forEach((text,i) => {
+        if (!s.draft.values[c.path] && s.draft.ticks[c.path]?.[text] === false)
+          body.push(div('notice', p('Statement left unticked · ' + text), btn('Check my answer', 'edit:' + step + ':' + c.path + '-' + i)));
+      });
     app.replaceChildren(div('layout', aside, el('form', { autocomplete: 'off', novalidate: true },
-      div('mobile', 'Step ' + (index+1) + ' of ' + order.length + ' · ' + steps[page]), ...body, nav)), clear);
+      div('mobile', 'Step ' + (index+1) + ' of ' + route.length + ' · ' + steps[page]), ...body, nav)), clear);
     if (page === 'pick') {
       const more = app.querySelector('details')!;
       more.ontoggle = () => {
@@ -147,13 +169,13 @@ function draw(box = '') {
   window.scrollTo(0, 0);
   if (box) focusBox(box);
   else app.querySelector('h1')!.focus({ preventScroll: true });
-  status.textContent = warning;
+  status.textContent = migrating ? reviewNotice : warning;
 }
 
 function go(to: Step | 'home', index = 0, box = '', push = true) {
   if (incompatible || !started) to = 'home';
   if ((to === 'result' || to === 'next') && !result) to = 'review';
-  if (to === 't4Slips' && !s.chosen.includes('t4Slips')) to = 'pick';
+  if (supported(to) && !s.chosen.includes(to)) to = 'pick';
   page = to;
   part = page === 'home' ? 0 : Math.min(index, parts(page) - 1);
   if (page === 'pick') opened = s.list === listSignature(s.chosen) || box.startsWith('topic-');
@@ -173,7 +195,7 @@ function edit(step: Step, box = '') {
   go(step, Math.max(i, 0), box);
 }
 
-function advance() {
+function advance(acceptUnchecked = false) {
   if (page === 'home' || page === 'next') return;
   if (page === 'result') return go('next');
   if (page === 'review') {
@@ -190,6 +212,14 @@ function advance() {
     }
     return go('result');
   }
+  // Only a deliberate Continue reviews the visible statements. Skip never does.
+  const unchecked: HTMLInputElement[] = [];
+  if (supported(page)) for (const c of followUps(s,page)) c.statements?.forEach((text,i) => {
+    const input = byName(c.path + '-' + i);
+    if (!input || s.draft.values[c.path]) return;
+    tick(s.draft,c.path,text,input.checked);
+    if (!input.checked) unchecked.push(input);
+  });
   const problems = issues(s, page);
   const visible = problems.filter(p => p.field === 'list' || byName(p.field));
   if (visible.length) {
@@ -197,11 +227,22 @@ function advance() {
     if (search?.value) { search.value = ''; change(search); }
     return showErrors(visible);
   }
+  if (unchecked.length && !acceptUnchecked) {
+    clearWarning();
+    for (const box of unchecked) box.closest('label')!.append(el('b', { class: 'unticked' }, 'Unticked'));
+    const prompt = div('notice', p('BrightTax cannot give an estimate unless the unticked statements are true. Continue anyway to answer No.'),
+      btn('Go back and tick', 'focus:' + unchecked[0]!.name, 'outline'), btn('Continue anyway', 'anyway', 'primary'));
+    prompt.id = 'statement-warning';
+    prompt.setAttribute('role','alert');
+    unchecked[0]!.closest('fieldset')!.after(prompt);
+    prompt.querySelector('button')!.focus();
+    return;
+  }
   if (part + 1 < parts(page)) return go(page, part + 1);
   if (problems.length) return edit(page, problems[0]!.field);
   if (page === 'scope') s.checked = JSON.stringify(checks(s));
-  finish(s.draft, page);
-  go(editing ? 'review' : order[order.indexOf(page) + 1]!);
+  finish(withBlanks(s), page);
+  go(editing ? 'review' : order(s)[order(s).indexOf(page) + 1]!);
 }
 
 function confirmRemoval(control: HTMLElement, text: string, accept: () => void) {
@@ -216,7 +257,12 @@ function confirmRemoval(control: HTMLElement, text: string, accept: () => void) 
   keep.focus();
 }
 
+function clearWarning() {
+  app.querySelectorAll('#statement-warning,.unticked').forEach(n => n.remove());
+}
+
 async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) {
+  clearWarning();
   const { name, value } = input;
   const checked = input instanceof HTMLInputElement && input.checked;
   if (input.type === 'search') {
@@ -230,38 +276,49 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
     return;
   }
   if (name === 'full') return;
+  migrating = false;
   if (name === 'save') {
     saving = checked;
     warning = saving ? limited : await store.clear(false) ? '' : 'This browser could not remove the saved copy.';
     return save();
   }
-  if (!confirmed && input instanceof HTMLInputElement && name.endsWith('-t4Slips') && !checked &&
-      Object.keys(s.draft.values).some(k => k.startsWith('t4Slips.'))) {
+  const topic = name.split('-')[1] ?? '';
+  if (!confirmed && input instanceof HTMLInputElement && supported(topic) && !checked &&
+      Object.keys(s.draft.values).some(k => k.startsWith(topic + '.'))) {
     input.checked = true;
-    return confirmRemoval(input, 'Leave your T4s out? Your entries will be kept if you add them again. This version needs a T4 for an estimate.',
+    return confirmRemoval(input, 'Leave out ' + steps[topic] + '? Your entries will be kept if you add them again.',
       () => { input.checked = false; change(input, true); });
   }
   result = undefined;
   const d = s.draft;
+  const changed = name === 'birthYear' ? name : supported(page) && (name.startsWith(page + '.') || name === 'deduction') && !name.endsWith('.latest') ? page : '';
+  if (changed) resetChecks(d,changed);
   delete d.finished[page as Page];
   if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
   else if (name === 'listReviewed') s.list = confirmList(s.chosen, checked, opened,
     app.querySelector<HTMLInputElement>('input[type=search]')!.value);
-  else if (name.startsWith('slip-')) {
+  else if (name === 'deduction') {
+    s.deduction = value;
+    document.getElementById('chosen-amount')!.hidden = value !== 'amount';
+  } else if (isSlip(page) && name.endsWith('.latest')) {
+    d.values[name] = checked ? latest(page) : '';
+  } else if (isSlip(page) && name.startsWith('slip-')) {
     const index = Number(name.slice(5));
-    if (checked && keys.some(key => !byName('t4Slips.' + index + '.' + key))) {
-      s.slips[index] = '';
+    if (input.disabled) return;
+    if (checked && fieldsFor(page).some(key => !byName(page + '.' + index + '.' + key))) {
+      s.slips[page][index] = '';
       byName(name)!.checked = false;
       save();
-      return showErrors([{ field: name, message: 'This page is missing a T4 box. BrightTax cannot give an estimate.' }]);
+      return showErrors([{ field: name, message: 'This page is missing a slip box. BrightTax cannot give an estimate.' }]);
     }
-    s.slips[index] = checked ? slipSignature : '';
+    s.slips[page][index] = checked ? signature(page) : '';
   }
   else if (/^(year|topic|suggest)-/.test(name)) {
     choose(s, name.split('-')[1]!, checked);
     if (page === 'pick') {
       const search = app.querySelector('input[type=search]') as HTMLInputElement;
+      opened ||= app.querySelector('details')!.open;
       const query = search.value;
       draw();
       const current = app.querySelector('input[type=search]') as HTMLInputElement;
@@ -269,20 +326,45 @@ async function change(input: HTMLInputElement | HTMLSelectElement, confirmed = f
       change(current);
       focusBox(byName(name) ? name : name.replace('suggest-', 'topic-'));
     }
+  } else if (isSlip(page) && name.includes('-')) {
+    const [path,index] = name.split('-');
+    const sentence = followUps(s,page).find(c => c.path === path)?.statements?.[Number(index)];
+    if (sentence) tick(d,path!,sentence,checked);
   } else {
     d.values[name] = input.type === 'checkbox' ? String(checked) : value;
-    if (name.startsWith('t4Slips.')) {
+    if (name.endsWith('.treatyExempt')) {
+      const [owner] = name.split('.');
+      delete d.values[owner + '.latest'];
+      const latestBox = byName(owner + '.latest');
+      if (latestBox) latestBox.checked = false;
+      resetChecks(d,owner!);
+    }
+    if (isSlip(page) && name.startsWith(page + '.') && !name.endsWith('.treatyExempt')) {
+      if (page === 't5Slips' || page === 't3Slips') resetInvestments(s);
       const index = Number(name.split('.')[1]);
+      const report = reportBox(page);
+      if (report) {
+        delete d.values[page + '.latest'];
+        byName(page + '.latest')!.checked = false;
+        document.getElementById('amended')!.hidden = !amended(page,d.values);
+        if (name.endsWith('.' + report)) app.querySelector<HTMLButtonElement>('[data-go="remove:' + index + '"]')!.hidden =
+          s.slips[page].length === 1 && value !== 'C';
+        if (name.endsWith('.joint')) document.getElementById(page + '.' + index + '.share')!.hidden = value !== 'true';
+      }
       if (name.endsWith('.box85')) {
         const prefix = 't4Slips.' + index + '.';
         delete d.values[prefix + 'claim85'];
         document.getElementById(prefix + 'medical')!.hidden = !value;
         for (const radio of document.getElementsByName(prefix + 'claim85')) (radio as HTMLInputElement).checked = false;
       }
-      s.slips[index] = '';
+      s.slips[page][index] = '';
       byName('slip-' + index)!.checked = false;
     }
   }
+  if ((page === 't3Slips' || page === 't5Slips') && (name.startsWith('slip-') ||
+      (name.startsWith(page + '.') && !name.endsWith('.treatyExempt'))))
+    document.getElementById('investment-checks')!.replaceChildren(...investments(s,page));
+  if (changed) resetChecks(d,changed);
   if (s.checked && s.checked !== JSON.stringify(checks(s))) {
     s.checked = '';
     delete d.finished.scope;
@@ -297,20 +379,27 @@ async function handle(action: string) {
     case '0': return go('home');
     case 'start': started = true; return go(s.place, s.part);
     case 'next': return advance();
+    case 'anyway': return advance(true);
     case 'review': return go('review');
-    case 'edit': return edit(arg as Step, box);
+    case 'edit': {
+      const reason = result?.status === 'unsupported' && result.reasons.find(r => r.box === box);
+      edit(arg as Step, box);
+      if (reason && byName(box)) showErrors([{ field: box, message: reason.message }]);
+      return;
+    }
     case 'focus': return focusBox(arg);
     case 'back': {
       if (page === 'home') return;
       if (part) return go(page, part - 1);
       if (editing) return go('review');
-      const prev = order[order.indexOf(page)-1];
+      const prev = order(s)[order(s).indexOf(page)-1];
       return go(prev ?? 'home', prev ? parts(prev)-1 : 0);
     }
     case 'skip':
       result = undefined;
-      delete s.draft.finished.t4Slips;
-      return go(editing ? 'review' : 'scope');
+      if (!supported(page)) return;
+      delete s.draft.finished[page];
+      return go(editing ? 'review' : order(s)[order(s).indexOf(page)+1]!);
     case 'none': {
       const group = checks(s)[part]![Number(arg)]!;
       answerNone(s.draft, group.ids);
@@ -319,19 +408,29 @@ async function handle(action: string) {
       draw('questions.' + group.ids[0]);
       return;
     }
-    case 'remove': {
-      const count = s.slips.length;
-      return confirmRemoval(app.querySelector('[data-go=remove]')!, 'Delete slip ' + count + ' and all its entries?', () => {
-        if (s.slips.length === count) handle('delete-slip');
-      });
-    }
-    case 'add':
-    case 'delete-slip': {
-      result = undefined;
-      const count = s.slips.length + (op === 'add' ? 1 : -1);
-      resize(s, count);
-      save();
-      return draw('t4Slips.' + (count-1) + '.box10');
+    case 'remove':
+    case 'add': {
+      if (!isSlip(page)) return;
+      const id = page;
+      const count = s.slips[id].length;
+      const update = () => {
+        migrating = false;
+        result = undefined;
+        const next = count + (op === 'add' ? 1 : -1);
+        if (!next) {
+          choose(s,id,false);
+          for (const key of Object.keys(s.draft.values)) if (key.startsWith(id + '.')) delete s.draft.values[key];
+          delete s.draft.counts[id];
+          s.slips[id] = [];
+          return go('pick');
+        }
+        resize(s, next, id, Number(arg));
+        save();
+        draw(id + '.' + (next-1) + '.' + spec(id).common[0]);
+      };
+      if (op === 'add') return update();
+      return confirmRemoval(app.querySelector('[data-go="' + action + '"]')!,
+        'Delete slip ' + (Number(arg)+1) + ' and all its entries?', update);
     }
     case 'clear': {
       if (byName('keep')) return;
@@ -352,6 +451,7 @@ async function handle(action: string) {
         warning = 'This browser could not remove the saved copy. Your answers have not been cleared.';
         return draw();
       }
+      migrating = false;
       s = fresh();
       warning = limited;
       result = undefined;

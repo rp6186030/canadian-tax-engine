@@ -1,30 +1,29 @@
-import { OTHER_BOX_QUESTION } from '../../engine/input/sections/t4';
 import type { Control, Draft, Form } from './answers';
 import { fieldAt } from './fields';
+import { askPremiums } from './labels';
+import { amended, latest, fieldsFor, isSlip, rrsp, signature, spec, type SlipId } from './slips';
 
-// The first reviewed form. Both the page and the adapter use this definition.
-export const common = ['box10', 'box29', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box44'];
-export const exemptions = ['box28.cppQpp', 'box28.ei', 'box28.ppip'];
-export const more = Object.keys(fieldAt('t4Slips.0')!).filter(k =>
-  k !== 'box28' && k !== 'hasOtherBoxesOrCodes' && !common.includes(k)).sort((a,b) => a.localeCompare(b, 'en', { numeric: true }));
-export const keys = [...common, ...exemptions, ...more, 'hasOtherBoxesOrCodes'];
-export const entered = 'I entered every box on this slip that has an amount, a code or a check mark.';
-export const askPremiums = 'Do you want to claim the eligible premiums in box 85 as a medical expense?';
-export const slipSignature = JSON.stringify([entered, keys, OTHER_BOX_QUESTION, askPremiums]);
-
-function t4Slips(d: Draft): Control[] {
-  const rows = Array.from({ length: d.counts.t4Slips ?? 0 }, (_, i) =>
-    keys.map(key => ({
-      path: 't4Slips.' + i + '.' + key, nullable: key === 'box45',
-      ...(key === 'hasOtherBoxesOrCodes' && { prompt: OTHER_BOX_QUESTION }),
-    })));
-  const prompts = rows.flatMap((_, i) => d.values['t4Slips.' + i + '.box85'] && !d.selected.includes('medicalExpenses')
-    ? [{ path: 't4Slips.' + i + '.claim85', prompt: askPremiums }] : []);
-  return [{ path: 't4Slips' }, ...rows.flat(), ...prompts];
+export const keys = fieldsFor('t4Slips');
+export const slipSignature = signature('t4Slips');
+export const supported = (key: string): key is SlipId | 'rrsp' => isSlip(key) || key === 'rrsp';
+export function slipControls(d: Draft, id: SlipId): Control[] {
+  const result: Control[] = [{ path: id }];
+  for (let i = 0; i < (d.counts[id] ?? 0); i++) {
+    const prefix = id + '.' + i + '.';
+    for (const key of fieldsFor(id)) {
+      const path = prefix + key;
+      result.push({ path, nullable: fieldAt(path) === 'string' && !(id === 't4Slips' && key === 'box10'),
+        ...(key === spec(id).check && { prompt: spec(id).prompt }) });
+    }
+    if (id === 't4Slips' && d.values[prefix + 'box85'] && !d.selected.includes('medicalExpenses'))
+      result.push({ path: prefix + 'claim85', prompt: askPremiums });
+  }
+  if (amended(id,d.values)) result.push({ path: id + '.latest', prompt: latest(id) });
+  return result;
 }
 
-const definitions = { t4Slips };
 const companions: Record<string, string[]> = {
+  jointInvestmentConditions: ['jointInvestmentConditions','t3Slips','t5Slips','t5013Slips','foreignIncome','capitalGains','dividendsWithoutSlip'],
   t3Conditions: ['t3Slips'], t5013Conditions: ['t5013Slips'],
   foreignIncomeConditions: ['foreignIncome', 't5Slips'], foreignTaxConditions: ['foreignIncome', 't5Slips', 't3Slips'],
   eligibleDependantConditions: ['dependentChildren'], otherDependantsConditions: ['otherDependants'],
@@ -42,12 +41,14 @@ export function formFor(draft: Draft, additional: Form = []): Control[] {
   const selected = new Set<string>(draft.selected);
   const result = additional.filter(c => {
     const key = c.path.split('.')[0]!;
-    return !Object.hasOwn(definitions, key) && applicable(draft, key);
+    return (!supported(key) || c.path.endsWith('.treatyExempt')) && applicable(draft, key);
   });
-  for (const [id, define] of Object.entries(definitions)) {
-    if (!selected.has(id)) continue;
+  for (const id of selected) {
+    if (!supported(id)) continue;
+    const defined: Control[] = isSlip(id) ? slipControls(draft, id)
+      : Object.keys(rrsp).map(key => ({ path: 'rrsp.' + key }));
     const supplied = new Map(additional.filter(c => c.path.split('.')[0] === id).map(c => [c.path, c]));
-    for (const control of define(draft)) {
+    for (const control of defined) {
       if (supplied.size && !supplied.has(control.path)) result.push({ ...control, missing: true });
       else if (supplied.get(control.path)?.omitBlank) result.push({ ...control, omitBlank: true });
       else result.push(control);
