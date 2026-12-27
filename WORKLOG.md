@@ -2434,3 +2434,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the shared purchase wording, app scope review and join at a10f8dbe. Approved.
 - Tested: Three text variants, four purchase confirmation paths, 895 response comparisons, 6,600 tests, the app build and Chrome browser suite.
 - Left or unclear: No open findings in the recheck.
+
+### 2026-12-26 18:04 - #278 - Codex GPT-6.3 Astra - builder
+- Did: Added foreign pension tax to T2209, T2036 and T691 by country. Kept tax withheld separate from the final tax that counts. Updated the app fields, prompts, scope review and guides. Checked the saved forms and used ten web lookups including a repeated folio request.
+- Tested: npm ci, all three type checks, 6,619 tests, the app build and browser checks passed. All 625 existing returns matched cc41e47f, including 97,132 lines, 4,253 checklist items and one stop. Compared 95 scope questions and 805 existing prompts allowing the approved edits. Checked the new prompts and 72 blank and zero controls.
+- Left or unclear: Independent hand-worked returns, review and mixed check remain. BrightTax stops regional pension tax and splits it cannot allocate. Only the CRA can settle the difference between T691 Part 4 row 2 and folio 1.71. The guide explains when it matters.
