@@ -2514,3 +2514,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: added the five Canadian pension slips, the CPP work step and the T4A box 105 choice for one person. Recorded printed sources, engine limits and the facts behind each answer in ui/app/pension-review.md.
 - Tested: npm test passed all 6,721 tests. The app built. Chrome checked 26 pension routes against hand-worked lines plus the earlier routes, keyboard, correction, removal and reload checks. All 43 isolated mistakes were caught.
 - Left or unclear: this is a checkpoint. The shared answer reset table and new mixed returns await approval. T4RSP box 37 and OAS box 23 still stop in the engine. Foreign pensions follow separately.
+
+### 2026-12-26 19:28 CST - #264 - Codex gpt-6.3-astra high - builder
+- Did: added the RDSP check for positive T4RSP 28 and T4RIF 22, required one-copy confirmation on all five slips, moved OAS and CPP exceptions to their slips, removed the CPP placeholder, shortened the visible box labels and revised the answer checklist.
+- Tested: npm test passed all 6,726 tests. The app build and Chrome checks passed, including 26 pension routes and the RDSP stops. The mutation script caught all 43 mistakes.
+- Left or unclear: #281 owns the engine changes for T4RSP 35 and 37, T4RIF 35, OAS 23 and CPP with no pensionable pay. The shared answer table and new mixed returns still await approval.

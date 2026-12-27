@@ -16,6 +16,18 @@ text still covers missing amounts and exceptions. The picker now explains
 when an amount already belongs to a slip. No reviewed question changed.
 The shared reset table and new mixed returns are pending.
 
+The P1 review moved the full oldAgeSecurity and cppBenefits questions to
+the OAS and CPP slips. Each still requires its own answer. I compared
+rdspIncome with T4RSP box 28 and T4RIF box 22 on page 2 of both slips.
+For positive income, Last checks names each box and slip, then asks the
+live RDSP question once. Yes and Unsure stop. The test for rrsp-income 03
+tries both, then checks that No keeps the hand-worked result. Every type
+requires confirmation that each valid slip was entered once, including
+when none was amended. The test with two separate $42,500.30 pensions
+accepts both after confirmation. The CPP election topic alone cannot open
+the election page. The picker explains missing work. The work test still
+uses the engine predicates pending #281.
+
 Chrome typed pensions 01–07, seniors 01–08, rrsp-income 01, 03, 04, 05,
 07, spousal-plan 06 and t4a-students 02–05 and 07. It checked the estimate
 and the hand-worked lines. The OAS, CPP and employer pension route also
