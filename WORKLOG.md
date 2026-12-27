@@ -2487,3 +2487,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Verified the final migration and visible slip instructions.
 - Tested: All 6,630 tests, the app build, the Chrome check and an independent typed 01-mixed run. All 191 hand-worked ledger entries matched, with $1,503.68 owing.
 - Left or unclear: No blockers in this recheck.
+
+### 2026-12-26 18:38 CST - #278 - Codex gpt-6.2-sol high - mixed check recheck
+- Did: Joined the review fixes at ee403d98 and limited the oracle transfer stop to pension income in the foreign credit calculation. Sampled withholding that does not qualify for the credit in the linked couples.
+- Tested: Seeds 777633 and 777634 reconciled 1,200 couples apiece and checked 42,321 cases plus 637 hand-worked fixtures per seed. All three type checks and 6,648 npm tests passed. The verified runs had zero differences.
+- Left or unclear: The initial differences were the visible gross pension error field and an unrelated oracle stop on case 1715. The CRA worksheet supports the candidate refund of $10,872.81 and a zero medical supplement. Both checker expectations were corrected and rerun.

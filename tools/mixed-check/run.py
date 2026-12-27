@@ -2116,6 +2116,14 @@ def main():
                                 pair_checks["couples with a foreign pension"] += 1
                                 if pension_filers == 2:
                                     pair_checks["couples with two foreign pensions"] += 1
+                            pensions = previous_half[0]["input"].get("foreignPensions", ())
+                            for pension in (entry for entry in pensions if money(entry, "taxPaid")):
+                                if pension["country"] == "USA" and pension["kind"] == "socialSecurity":
+                                    pair_checks["transferor with U.S. Social Security withholding"] += 1
+                                elif pension.get("sourceExempt"):
+                                    pair_checks["transferor with source-exempt pension withholding"] += 1
+                                elif not money(pension, "eligibleTax"):
+                                    pair_checks["transferor with fully refunded pension withholding"] += 1
                             if any("farm building sale" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with a farm building sale"] += 1
                             if any("farm structure sale" in person[0]["parts"] for person in (previous_half, half)):

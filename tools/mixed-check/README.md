@@ -428,6 +428,16 @@ exemptions, zero eligible tax, unclear answers and splitting stops.
 They also exercise pension withholding with benefits, OAS repayment
 and federal and Saskatchewan minimum tax. [Foreign-pension rules and CRA sources](../../docs/foreign-pension-2025.md) · [T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
+The post-review run adds withholding to the transferor in about half
+of the linked couples. The added withholding is on U.S. Social
+Security, on pension income exempt in the paying country, or fully
+refunded. Directed comparisons check the same election with and
+without that withholding. A separate boundary adds one cent of
+qualifying tax from a pension or investment in the same country and
+checks when taxable pension income enters the foreign credit.
+The paired checks reconcile T1032 and both T1 withholding amounts.
+[T1032 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf#page=4)
+
 ### Minimum tax and carryover
 
 The #244 check covers displayed T691 amounts through Part 8. The

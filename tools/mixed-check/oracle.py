@@ -568,11 +568,9 @@ def foreign_pension_income(data):
         amount = money(entry, "amount")
         tax, eligible = money(entry, "taxPaid"), money(entry, "eligibleTax")
         field = f"foreignPensions[{index}]"
-        if tax and not amount:
-            raise Refusal(f"{field}.taxPaid")
         if not amount:
-            if eligible:
-                raise Refusal(f"{field}.eligibleTax")
+            if tax or eligible:
+                raise Refusal(f"{field}.amount")
             continue
         if not entry.get("meetsConditions"):
             raise Refusal("foreign pension conditions")
@@ -635,8 +633,6 @@ def foreign_pension_positions(other, investments, split):
         country = entry["country"]
         paid = money(entry, "taxPaid")
         if not paid and country not in countries:
-            if money(entry, "eligibleTax"):
-                raise Refusal(f"{field}.eligibleTax")
             continue
         if "sourceExempt" not in entry:
             raise Refusal(f"{field}.sourceExempt")
@@ -647,8 +643,6 @@ def foreign_pension_positions(other, investments, split):
             if giving:
                 raise Refusal("foreign pension split with credit")
             positions.append(ForeignPosition(country, taxable, tax, False, "foreign pension"))
-        elif paid and giving:
-            raise Refusal("foreign pension split with credit")
     for investment in investments:
         if (investment.country in pension_countries and not investment.tax
                 and investment.exempt is None and (investment.income or investment.taxable_gain)
@@ -4523,16 +4517,19 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[45200] = 0
     supplement_costs = t1[21500] + t1[33200]
     eligible_medical = bool(supplement_costs and earned >= earned_minimum and birth_year <= 2007)
+    preliminary = times(supplement_costs, 25)
+    capped = min(preliminary, med_max)
     if (partner_net is not None and questions.get("partnerMedicalAdjustments") and own_med_net < med_income_limit
             and eligible_medical):
         raise Refusal("partner medical adjustments", *split_income_alternative)
     if partner_net == 0 and spouse_repaid > spouse_income and own_med_net < med_income_limit and eligible_medical:
-        alternatives = (amt_reason,) if amt_reason and not federal_split_income_claim else ()
-        raise Refusal("partner RDSP medical supplement", *alternatives, *split_income_alternative)
-    if eligible_medical and family_net < med_income_limit:
+        # Column 2 floors at zero on row 5. Even that best case may give no supplement.
+        minimum_phase_out = times(positive(own_med_net - phase_start), 5)
+        if capped > minimum_phase_out:
+            alternatives = (amt_reason,) if amt_reason and not federal_split_income_claim else ()
+            raise Refusal("partner RDSP medical supplement", *alternatives, *split_income_alternative)
+    elif eligible_medical and family_net < med_income_limit:
         phase_income = positive(family_net - phase_start)
-        preliminary = times(supplement_costs, 25)
-        capped = min(preliminary, med_max)
         phase_out = times(phase_income, 5)
         t1[45200] = positive(capped - phase_out)
         earned_without_t4 = positive(released + off_slip_pay - t1[20700] - t1[21200] - t1[22900]) + positive(business)

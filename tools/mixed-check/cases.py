@@ -1061,6 +1061,25 @@ def taxed_pension(country, amount, paid, eligible, exemption=0):
         "taxConditions": True, **amounts(taxPaid=paid, eligibleTax=eligible)}
 
 
+def sample_split_pension_withholding(random, inputs, index):
+    """Sample withholding that does not enter the foreign credit for a transferor."""
+    profile = index % 6
+    if profile >= 3:
+        return
+    pensions = inputs.setdefault("foreignPensions", [])
+    amount = random.randrange(120001, 3500001)
+    if profile == 0:
+        social = next((entry for entry in pensions
+                       if entry["country"] == "USA" and entry["kind"] == "socialSecurity"), None)
+        if social is None:
+            social = social_security(amount)
+            pensions.append(social)
+        social.update(amounts(taxPaid=money(social, "amount") // 9), taxConditions=True)
+    else:
+        pension = taxed_pension("ISL", amount, amount // 9, 0)
+        pensions.append(pension | {"sourceExempt": profile == 1})
+
+
 def sample_foreign_pension_tax(rng, inputs, parts, index):
     """Layer a confirmed pension on a third of the original mixed returns."""
     if index % 3:
@@ -3304,6 +3323,16 @@ def rdsp_boundaries():
                 del inputs["medicalExpenses"]
             inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 5)])
             yield f"Partner RDSP net signed test {delta:+d} cents for {claim}", inputs, ["RDSP", "benefits"]
+    for adjusted_income in (3629389, 3629390, 3629391):
+        inputs = {"birthYear": 1984, "birthMonth": 6, "maritalStatus": "married",
+                  "partner": partner(0, claim=False), "t4Slips": [t4(3000000)],
+                  "medicalExpenses": medical_claim(0),
+                  "otherInterest": amounts(noSlip=0, creditedNotReceived=0, onTaxRefund=0),
+                  "disabilitySupports": confirmation(paid=90001, reimbursed=30000) | {
+                      "schoolWeeks": 0, "otherEarnedIncome": False}}
+        aim_with_interest(inputs, adjusted_income, "23600")
+        inputs["partner"].update(amounts(rdspRepayment=45001))
+        yield f"Partner RDSP and minimum supplement phaseout at {adjusted_income} cents", inputs, ["RDSP"]
     yield "Positive RDSP repayment needs confirmation", {
         "birthYear": 1980, "birthMonth": 6, "rdspRepayment": {"amount": "0.01", "meetsConditions": False}}, ["RDSP"]
     yield "RDSP repayment zero needs no confirmation", {
@@ -6144,6 +6173,8 @@ def foreign_pension_tax_boundaries():
         ("missing pension source tax answer", {}, ("sourceExempt",)),
         ("eligible tax higher than paid", {"eligibleTax": "3250.01"}, ()),
         ("tax recorded on zero pension", {"amount": "0.00", "exemptAmount": "0.00"}, ()),
+        ("only withholding recorded on zero pension", {"amount": "0.00", "exemptAmount": "0.00"}, ("eligibleTax",)),
+        ("only eligible tax recorded on zero pension", {"amount": "0.00", "exemptAmount": "0.00"}, ("taxPaid",)),
     ):
         pension = {key: value for key, value in (german | overrides).items() if key not in omissions}
         yield title, base | {"foreignPensions": [pension]}, parts
@@ -6182,6 +6213,18 @@ def foreign_pension_tax_boundaries():
         yield f"Foreign pension split with withholding and eligible tax {eligible}", couple | {
             "foreignPensions": [german | amounts(eligibleTax=eligible)],
             "pensionSplit": split_transferring(200000, 12)}, parts + ["partner"]
+    split = couple | {"pensionSplit": split_transferring(200000, 12),
+                      "t4aSlips": [t4a(withholding=100003, **amounts(box016=1200000))]}
+    for exempt_at_source in (True, False):
+        pension = german | {"eligibleTax": "0.00", "sourceExempt": exempt_at_source}
+        for investment_tax in (0, 1):
+            yield f"Split with source exemption {exempt_at_source} and same-country investment tax {investment_tax} cent", (
+                split | {"foreignPensions": [pension], "foreignIncomeConditions": True,
+                         "foreignTaxConditions": True, "foreignIncome": [foreign_position(
+                             country, income=100000, tax=investment_tax, exempt=False)]}), parts + ["partner"]
+    yield "Split with refunded pension and one cent of eligible tax on a second pension in that country", split | {
+        "foreignPensions": [german | {"eligibleTax": "0.00"},
+                            taxed_pension(country, 700000, 70000, 1)]}, parts + ["partner"]
     yield "Unrelated domestic split received alongside taxed foreign pension", couple | {
         "foreignPensions": [german], "pensionSplit": split_receiving(20100, 100)}, parts + ["partner"]
     overlap = couple | {"foreignPensions": [german], "pensionSplit": split_transferring(200000, 12),
@@ -6199,6 +6242,18 @@ def foreign_pension_variants():
         "zero foreign pension": base | {"foreignPensions": [*base["foreignPensions"],
             overseas_pension("GBR", 0, None) | {"meetsConditions": False}]},
     }
+    split = {"birthYear": 1958, "birthMonth": 6, "maritalStatus": "married", "partner": partner(1000000),
+             "t4aSlips": [t4a(withholding=180000, **amounts(box016=1200000))],
+             "pensionSplit": split_transferring(360000)}
+    for label, pension, withholding in (
+        ("U.S. Social Security", social_security(800000), {}),
+        ("exempt in paying country", overseas_pension("ISL", 800000, source_exempt=True), {}),
+        ("fully refunded tax", overseas_pension("ISL", 800000), {"eligibleTax": "0.00"}),
+    ):
+        yield f"Pension split is unchanged by {label} withholding", split | {"foreignPensions": [pension]}, {
+            "add withholding": split | {"foreignPensions": [pension | withholding |
+                                                           {"taxPaid": "900.00", "taxConditions": True}]},
+        }
 
 
 def foreign_income_boundaries():
@@ -6488,6 +6543,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
     for entry in giver_pensions.get("foreignPensions", ()):
         if "sourceExempt" in entry:
             entry["sourceExempt"] = True
+    sample_split_pension_withholding(random, giver_pensions, index)
     give_gross, give_exempt, *_ = foreign_pension_income(giver_pensions)
     receive_gross, receive_exempt, *_ = foreign_pension_income(receiver_pensions)
     any_age_eligible = lifetime + give_gross - give_exempt
