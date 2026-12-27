@@ -93,7 +93,7 @@ function typed(file: string) {
   return s;
 }
 
-test.each(['donations/01-all-entries-complete','donations/18-zero','no-t4/04-interest-donations',
+test.each(['app-claims/01-employee-claims','app-claims/02-t5-turning-nineteen','donations/01-all-entries-complete','donations/18-zero','no-t4/04-interest-donations',
   'medical/05-supplement-at-max','medical/07-reduced-and-donations','students/01-complete',
   'students/09-transfer-at-cap','students/12-training-fees-limit','students/15-unused-first','no-t4/05-interest-tuition',
   'app-slips/01-mixed','app-slips/02-t4e-only','app-slips/03-t5-t3-only',

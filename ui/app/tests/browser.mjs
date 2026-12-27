@@ -73,7 +73,7 @@ async function run(file, width, stop = false) {
   const page = await open(width);
   const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only';
   const { field, radio, go, next, type, fit, select, activate } = controls(page, keyboard);
-  const { input, lines, compare } = read(file);
+  const { input, lines, benefitLines = [], compare } = read(file);
   const claims = ['donations','medicalExpenses','tuition','studentLoanInterest','benefits'].filter(k => input[k] != null);
   const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
@@ -247,15 +247,23 @@ async function run(file, width, stop = false) {
       [row.dataset.form, row.dataset.part, row.dataset.line, row.querySelector('strong').textContent.replace(/[$,]/g, '')]));
     // Same convention as tests/returns/engine.test.ts. The handwritten
     // worksheets omit unused zeros, and ratio rows are not money or counts.
-    const expected = lines.filter(l => !l.ratio).map(l => [l.form, l.part ?? '', l.line, String(l.amount ?? l.count)]);
+    const expected = [...lines,...benefitLines].filter(l => !l.ratio).map(l => [l.form, l.part ?? '', l.line, String(l.amount ?? l.count)]);
     const keyed = rows => new Map(rows.map(([form, part, line, value]) => [JSON.stringify([form, part, line]), value]));
     const onPage = keyed(actual), onPaper = keyed(expected);
     assert.equal(onPage.size, actual.length);
     let shared = 0;
     for (const key of new Set([...onPage.keys(), ...onPaper.keys()])) {
-      if (compare === 'listed' && !onPaper.has(key)) continue;
+      if (compare === 'listed' && !key.includes('CGEB') && !onPaper.has(key)) continue;
       if (onPage.has(key) && onPaper.has(key)) shared++;
       assert.equal(onPage.get(key) ?? '0.00', onPaper.get(key) ?? '0.00', file + ' ' + key);
+    }
+    if (input.benefits) {
+      assert.match(await page.locator('main').innerText(), /separate from your refund/);
+      for (const { line, amount } of benefitLines.filter(l => l.line === 'Annual' || l.line.includes('-'))) {
+        const label = line === 'Annual' ? 'yearly amount' : line;
+        const rows = await page.locator('.row').evaluateAll(rows => rows.map(row => row.innerText));
+        assert.ok(rows.some(row => row.includes(label) && row.includes('$' + amount)), label);
+      }
     }
     assert.ok(shared > 0 && (file.includes('/') || shared > 130));
     if (file === 'no-t4/01-no-income')
@@ -492,6 +500,7 @@ async function corrections() {
 
 try {
   const cases = [
+    ['app-claims/01-employee-claims',390], ['app-claims/02-t5-turning-nineteen',768],
     ['donations/01-all-entries-complete',390], ['no-t4/04-interest-donations',768],
     ['medical/05-supplement-at-max',1280], ['medical/07-reduced-and-donations',390],
     ['students/01-complete',390], ['students/09-transfer-at-cap',768], ['students/12-training-fees-limit',1280],
