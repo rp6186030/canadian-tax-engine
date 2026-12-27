@@ -2886,6 +2886,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined main 97d8d436 (D1). Removing Child care now preserves each affected transfer total, explains how to correct it and requires fresh statements and confirmation. The wage-loss message explains why the app cannot use the payment details yet. The shared table now checks the old fields on a removal, even after another row moves into their place.
 - Tested: Ran npm test alone (7,018), then the build and Chrome from file. Family 08 matched the reviewer's $5,039.70 after removing care and entering zero. Checked a remaining claim on another return, saved drafts, rows, claim switches and the parsed entries and full estimate after removing each supported topic.
 - Left: Independent recheck. The other affected answers, including cases on main, are listed in ui/app/REPORT.md. No change to engine, rates or expected numbers beyond the main join.
+
 ### 2026-12-26 22:25 CST - #285 - Codex gpt-6.2-sol high - reviewer
 - Did: Reviewed the app diff from 3c77dca8 and checked the 2025 slip and Schedule 8.
 - Tested: All 6,984 npm tests, app build and Chrome suite passed. Checked slips, fixture stops, five mixes, six edit routes and actual main drafts.
@@ -2895,3 +2896,18 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined #285 and the box 21 entry with main 97d8d436 and checked the join.
 - Tested: All 7,005 tests, type checks, app build and Chrome suite pass. Random check with seed 777675: no different amounts. One return is refused by both sides for different reasons. It has a partnership profit of $3,500.01 and no pensionable pay, which is inside the approved five-cent exception.
 - Left or unclear: The random check does not yet count that exception when its own calculation also refuses the return. Round 46 should add this.
+
+### 2026-12-26 22:32 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed D2 against main 97d8d436 and the 2025 CRA forms. Checked reconciliation, adjusted cost, the loss gates, both land categories, line 25300, dependency updates, and both released draft builds.
+- Tested: All 6,993 tests passed when npm test ran alone after concurrent timeouts. Build and repository Chrome suite passed. Typed all four app-sales fixtures and eleven additional mixes. Compared 2,720 tax and benefit rows on the supported routes and saw the expected partial superficial-loss stop. Verified a one-cent excess claim, zero with No, sale editing and removal after reload, deselection, 30 sales at 390 px and 200% text, both released drafts, the offline policy and unchanged engine, rates and existing return fixtures.
+- Left or unclear: Fix the loss trigger and the scope of the earlier-loss confirmation. The amount hints above would make the entry page easier to use.
+
+### 2026-12-26 22:47:15 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked Family 08, removed entries, the wage-loss stop and the D1 join.
+- Tested: npm test (7,018 passed), app build, full Chrome suite, independent removal and reload routes, D1 mixed return, both saved versions and two deliberate test failures.
+- Left or unclear: Keep confirmations for unchanged facts, including a documented zero share of child care.
+
+### 2026-12-26 22:55 CST - #264 - Claude Opus 5.6 - reviewer
+- Did: Joined batch C3 at 0afc6f9c with main a59fdd8f. The last review finds no wrong amount. It asks for fewer repeated confirmations after removing an entry. I judged that not to block the merge, because the batch also fixes stale answers that main has today. The repeats are fixed in the next batch.
+- Tested: All tests, type checks, app build and the Chrome suite on the joined commit.
+- Left or unclear: Some answers are asked again although nothing about them changed.
