@@ -5,6 +5,8 @@ import { officialURL } from './labels';
 import { btn, div, el, h1, h2, p, row, tick } from './elements';
 
 const forms: Record<string, string> = {
+  S7: 'Schedule 7 · RRSP contributions', 'Schedule 3': 'Schedule 3 · Capital gains', T4E: 'T4E · EI repayment',
+  T2209: 'T2209 · Federal foreign tax credits', T2036: 'T2036 · Provincial foreign tax credit',
   T1: 'T1 · Personal tax return', SK428: 'SK428 · Saskatchewan tax',
   S8: 'Schedule 8 · CPP contributions', T2204: 'T2204 · EI overpayment',
   '5000-D1': '5000-D1 · Federal worksheet', '5008-D': '5008-D · Saskatchewan worksheet',
@@ -22,10 +24,11 @@ function workings(lines: readonly ResultLine[]) {
           p(working)))));
 }
 
-export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean) {
+export function resultPage(result: ScreenResult, person: string, omittedPremiums: boolean, empty = false) {
   if (result.status !== 'estimate') {
     const links = result.status === 'error' ? [p(result.message)] :
-      (result.status === 'invalid' ? result.problems : result.reasons).map(({ page, box, message }) =>
+      (result.status === 'invalid' ? result.problems : result.reasons.filter((r,i,all) =>
+        all.findIndex(other => other.message === r.message) === i)).map(({ page, box, message }) =>
         el('section', {}, p(message), btn('Check my entry', 'edit:' + page + ':' + box)));
     return [h1('BrightTax cannot estimate this'), ...links,
       p('BrightTax is not certified by the CRA and cannot file a return.')];
@@ -42,6 +45,7 @@ export function resultPage(result: ScreenResult, person: string, omittedPremiums
   return [div('kicker', person ? person + '’s 2025 estimate' : 'Your estimate'),
     h1(outcome.kind === 'zero' ? 'No refund or balance owing' : outcome.kind === 'refund' ? 'Estimated refund' : 'Estimated balance owing'),
     ...(outcome.kind === 'zero' ? [] : [el('output', { class: 'total' }, formatDollars(outcome.amount))]),
+    ...(empty && outcome.kind === 'zero' ? [p('BrightTax found no tax, refund or balance from what you entered.')] : []),
     ...(omittedPremiums ? [p('You left out the box 85 premiums. This estimate excludes the refundable medical expense supplement on line 45200.', 'notice')] : []),
     p(result.notice, 'notice'), h2('How it adds up'),
     ...lines.flatMap(({ ref, value }) => ref.form === 'T1' && breakdown.has(ref.line) && value.kind === 'money'

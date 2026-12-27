@@ -2453,3 +2453,37 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Joined mixed round 42 at 4cd7c781. Limited the transfer stop to pensions on 43300. Clarified national tax, U.S. citizenship, rounding, different tax years and older answers. Errors now point to the visible box when a tax amount is left over. The app reads the changes from the engine. Its reviewed scope text did not change.
 - Tested: npm ci, npm test (6,648), app build and browser checks passed. Chrome timed out once under parallel load and passed on retry. All 625 earlier returns matched cc41e47f across 97,132 lines, 4,253 checklist items and 805 prompts apart from approved text. Another 624 cases without pension tax and 72 blank or zero controls matched. Added split, withholding, refund, treaty and rounding tests.
 - Left or unclear: The checker will update the mixed oracle for the narrower split stop. Independent re-review remains.
+### 2026-12-26 17:50 CST - #264 - Codex - hand-worked app slips
+- Did: Added three 2025 Saskatchewan returns for mixed slips, T4E only, and T5 with T3 only. Committed the form workings at b2b1d35f before running the engine. The first comparison exposed a missed dividend-credit add-back in T2209 note 4 and showed that unused T1 lines 25700 and 41600 are blank for the two no-T4 returns. Reworked the credit from the form and recorded the correction at 1f27df4a.
+- Tested: Checked the slip amounts and settlements again with exact fractions. The final comparison found no engine amount differences. The mixed return owes $1,503.68, the T4E-only return gets $1,089.32 back, and the T5/T3 return owes $4,970.51. All 6,605 npm tests passed.
+- Left or unclear: The fixtures cover the engine results. The new app entry screens are outside this task.
+
+### 2026-12-26 17:59 CST - #264 App 3 batch A - Codex GPT-6.3 Astra - builder
+- Did: Built one slip flow for T4, T5, T3 and T4E, plus RRSP contributions, live investment checks, a nil-return path and version 2 draft migration. Joined main at cc41e47f and the three hand-worked returns at 59507de7. Rebuilt ui/app/dist/BrightTax.html.
+- Tested: All three type checks and 6,629 tests passed, including 628 round trips and 12 comparisons of parsed inputs through production controls. Chrome matched 18 returns, stopped without an amount for Quebec employment and royalties, and checked middle removal, migration, reload and keyboard use. The local job took 17 seconds. All 43 isolated mistakes were caught in 38 seconds.
+- Left or unclear: Independent review remains. Other topics still block, including separate medical, donation, tuition, benefit and family entries. Chrome was checked at three widths. No separate screen reader audit.
+
+### 2026-12-26 18:19 CST - #264 App 3 batch A review fixes - Codex
+- Did: Reopened affected Last checks, required the numbered groups on each slip, added T3 and T5 report-code safeguards and showed joint help only after Yes. Added an unticked-statement warning, exact links and one copy of each reason.
+- Tested: The three type checks and 6,630 tests passed. The parallel build and Chrome run passed the hand-worked cases and the new 390 px review routes, including the minor, amendments, cancellation and a saved tick after reload.
+- Left or unclear: Independent recheck remains. The claims branch will take these changes too.
+
+### 2026-12-26 18:28 CST - #264 App 3 batch A recheck - Codex
+- Did: Moved drafts to version 4. Reopened all conditional Last checks on version 2 upgrades, kept version 3 copies untouched and made the four other-box exceptions visible before Yes and No.
+- Tested: Built main at cc41e47f and upgraded a real draft after editing T4 box 44 from $5 to $15. The stale GST/HST rebate answer cleared, the entries stayed and the notice appeared. All three type checks, 6,630 tests, the build and Chrome passed in 25 seconds.
+- Left or unclear: Independent recheck remains. Batch B will use the same upgrade.
+
+### 2026-12-26 18:11 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Reviewed batch A at 7cd958e652f51e09bed867c7536c03a3230a69d2 against main, including the 95 scope questions, the slip instructions and the saved draft change.
+- Tested: npm test (6,629 passed), the app build, the repository Chrome run, six additional hand-worked Chrome routes with direct-engine ledger comparisons, and independent confirmation, editing, storage and CSP probes.
+- Left or unclear: Fix stale Last checks answers, the slip confirmation gate and report-code handling. No standalone reordering control was available to exercise.
+
+### 2026-12-26 18:25 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Rechecked batch A at 77dc5515510c9e9d96996fb6eb7fd59a106e6423 against the previous review and the owner’s follow-up decisions.
+- Tested: npm test (6,630 passed), the app build, the repository Chrome check, and independent click-and-key routes for scope edits, old T5 and RRSP drafts, 390 px slip review and two tabs.
+- Left or unclear: Invalidate unverified topic answers in previous drafts and put the other-box exceptions beside Yes and No.
+
+### 2026-12-26 18:31 CST - #264 - Codex gpt-6.2-sol high - reviewer
+- Did: Verified the final migration and visible slip instructions.
+- Tested: All 6,630 tests, the app build, the Chrome check and an independent typed 01-mixed run. All 191 hand-worked ledger entries matched, with $1,503.68 owing.
+- Left or unclear: No blockers in this recheck.

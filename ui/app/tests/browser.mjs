@@ -66,14 +66,24 @@ function controls(page, keyboard = false) {
     await page.type(option);
     assert.equal(await field(name).inputValue(), value);
   };
-  return { field, radio, go, next, type, fit, select, activate };
+  async function boxes(i) {
+    const groups = await page.locator('#row-' + i + ' > details.boxes > summary').all();
+    assert.ok(groups.length);
+    for (const group of groups) {
+      assert.match(await group.innerText(), /\d/);
+      if (!await group.evaluate(n => n.parentNode.open)) await activate(group);
+    }
+    await page.locator('[name="slip-' + i + '"]:enabled').waitFor();
+  }
+  return { field, radio, go, next, type, fit, select, activate, boxes };
 }
 
 async function run(file, width, stop = false) {
   const page = await open(width);
-  const keyboard = file === '01-no-tax';
-  const { field, radio, go, next, type, fit, select, activate } = controls(page, keyboard);
-  const { input, lines } = read(file);
+  const keyboard = file === '01-no-tax' || file === 'app-slips/02-t4e-only';
+  const { field, radio, go, next, type, fit, select, activate, boxes } = controls(page, keyboard);
+  const { input, lines, compare } = read(file);
+  const topics = ['t4Slips','t5Slips','t3Slips','t4eSlips'].filter(id => input[id]?.length);
   try {
     await fit();
     await go('start');
@@ -86,9 +96,10 @@ async function run(file, width, stop = false) {
     for (const key of ['statusChangedIn2025', 'children', 'hasDependants']) await radio(key);
     await fit();
     await next();
-    await activate(field('year-t4Slips'));
+    for (const id of topics) await activate(field('year-' + id));
     await fit();
     await next();
+    if (input.rrsp) await activate(field('year-rrsp'));
     await fit();
     await next();
     assert.ok(await field('listReviewed').isDisabled());
@@ -97,21 +108,85 @@ async function run(file, width, stop = false) {
     await fit();
     await activate(field('listReviewed'));
     await next();
-    for (const [i, slip] of input.t4Slips.entries()) {
-      if (i) await go('add');
-      const at = 't4Slips.' + i + '.';
-      for (const [key, value] of Object.entries(slip)) {
-        if (key === 'box10') await select(at + key, stop ? 'QC' : value);
-        else if (key === 'box28') {
-          for (const [kind, checked] of Object.entries(value)) if (checked) await activate(field(at + key + '.' + kind));
-        } else if (key === 'hasOtherBoxesOrCodes') assert.equal(value, false);
-        else if (value !== null) await type(at + key, value);
+    for (const id of topics) {
+      if (id === 't5Slips' && file === 'no-t4/02-interest-under-basic') {
+        // Remove the middle row and check the final T5 with and without a royalty.
+        await type('t5Slips.0.box13', '10000.00');
+        await radio('t5Slips.0.joint');
+        await radio('t5Slips.0.hasOtherBoxesOrCodes');
+        await boxes(0);
+        await activate(field('slip-0'));
+        await go('add');
+        await type('t5Slips.1.box13', '9999');
+        await go('add');
+        await type('t5Slips.2.box13', '456.78');
+        await radio('t5Slips.2.joint', true);
+        await radio('t5Slips.2.hasOtherBoxesOrCodes');
+        await boxes(2);
+        await activate(field('slip-2'));
+        await go('remove:1');
+        await go('confirm-removal');
+        assert.equal(await field('t5Slips.0.box13').inputValue(), '10000.00');
+        assert.equal(await field('t5Slips.1.box13').inputValue(), '456.78');
+        assert.ok(await page.locator('[name="t5Slips.1.joint"][value=true]').isChecked());
+        assert.ok(await field('slip-1').isChecked());
+        assert.equal(await field('t5Slips.2.box13').count(), 0);
+        await go('remove:1');
+        await go('confirm-removal');
+        await boxes(0);
+        await type('t5Slips.0.box17', '1');
+        await activate(field('slip-0'));
+        await next();
+        assert.equal(await page.locator(':focus').getAttribute('name'), 't5Slips.0.box17');
+        assert.match(await page.locator('.error').innerText(), /Royalties/);
+        assert.equal(await page.locator('[data-line],output').count(), 0);
+        await field('t5Slips.0.box17').fill('');
+        await field('t5Slips.0.box13').fill('');
       }
-      await radio(at + 'hasOtherBoxesOrCodes');
-      await activate(field('slip-' + i));
+      for (const [i, slip] of input[id].entries()) {
+        if (i) await go('add');
+        const at = id + '.' + i + '.';
+        if (id === 't5Slips' || id === 't3Slips') await radio(at + 'joint', slip.joint ?? (slip[id === 't3Slips' ? 'box18':'box23'] === '2'));
+        await boxes(i);
+        if (id === 't4eSlips') assert.match(await page.locator('main').innerText(), /printed 0.00/);
+        for (const [key, value] of Object.entries(slip)) {
+          if (value == null || ['joint','treatyExempt'].includes(key)) continue;
+          if (key === 'box28') {
+            for (const [kind, checked] of Object.entries(value)) if (checked) await activate(field(at + key + '.' + kind));
+          } else if (key.startsWith('has')) assert.equal(value, false);
+          else if (await field(at+key).evaluate(el => el?.tagName) === 'SELECT') await select(at+key, stop && key === 'box10' ? 'QC' : value);
+          else await type(at + key, value);
+        }
+        const check = at + (id === 't4eSlips' ? 'hasStoppingBoxes' : 'hasOtherBoxesOrCodes');
+        const exceptions = await page.locator('[name="' + check + '"][value=true]').evaluate(n => {
+          const field = n.closest('fieldset');
+          return [...field.children].slice(1,-2).map(p => p.innerText).join(' ');
+        });
+        assert.ok(exceptions.includes({
+          t4Slips: "Ignore your SIN (box 12), the pension plan registration number (box 50) and the employer's account number (box 54).",
+          t5Slips: 'Ignore your SIN (box 22), transit number (box 28) and account number (box 29). Ignore box 27 if you converted every amount to Canadian dollars.',
+          t3Slips: 'Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you alone or jointly.',
+          t4eSlips: 'Ignore box 12. Never enter your SIN.',
+        }[id]), exceptions);
+        await radio(check);
+        await activate(field('slip-' + i));
+      }
+      for (const box of await page.locator('#investment-checks input[type=checkbox]').all()) await activate(box);
+      for (const q of await page.locator('#investment-checks input[value=false]').all()) {
+        const path = await q.getAttribute('name');
+        const [topic, index] = path.split('.');
+        await radio(path, input[topic][index].treatyExempt);
+      }
+      await fit();
+      await next();
     }
-    await fit();
-    await next();
+    if (input.rrsp) {
+      const chosen = input.rrsp.amountToDeduct != null;
+      await activate(page.locator('[name=deduction][value=' + (chosen ? 'amount':'maximum') + ']'));
+      for (const [key,value] of Object.entries(input.rrsp)) if (value != null) await type('rrsp.' + key, value);
+      await fit();
+      await next();
+    }
     await radio('questions.employmentIncomeNotOnT4');
     for (let step = 0; await page.locator('.scope-group').count(); step++) {
       assert.ok(step < 32, 'Last checks did not advance');
@@ -119,6 +194,10 @@ async function run(file, width, stop = false) {
       if (await field('questions.foreignPropertyReporting').count()) {
         assert.match(await page.locator('main').innerText(), /foreign bank accounts.*non-registered foreign shares.*Canadian broker/);
         await radio('questions.foreignPropertyReporting');
+      }
+      for (const group of await page.locator('.scope-group').all()) {
+        const single = await group.evaluate(node => !node.querySelector('button') && node.querySelector('input').name);
+        if (single && !await page.locator('[name="' + single + '"]:checked').count()) await radio(single);
       }
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
       await next();
@@ -145,8 +224,8 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('.result-list li').evaluate(n => getComputedStyle(n, '::before').content), '"•"');
     assert.match(await page.locator('main').innerText(), /the former GST\/HST credit/);
     const summaries = await page.locator('.workings .form > summary').evaluateAll(nodes => nodes.map(n => n.textContent));
-    assert.ok(summaries.every(text => text.includes(' · ')));
-    assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
+    assert.ok(summaries.every(text => text.includes(' · ')), summaries.join(', '));
+    if (input.t4Slips?.length) assert.ok(summaries.includes('Schedule 8 · CPP contributions'));
     const actual = await page.locator('.workings [data-line]').evaluateAll(rows => rows.map(row =>
       [row.dataset.form, row.dataset.part, row.dataset.line, row.querySelector('strong').textContent.replace(/[$,]/g, '')]));
     // Same convention as tests/returns/engine.test.ts. The handwritten
@@ -157,15 +236,41 @@ async function run(file, width, stop = false) {
     assert.equal(onPage.size, actual.length);
     let shared = 0;
     for (const key of new Set([...onPage.keys(), ...onPaper.keys()])) {
+      if (compare === 'listed' && !onPaper.has(key)) continue;
       if (onPage.has(key) && onPaper.has(key)) shared++;
       assert.equal(onPage.get(key) ?? '0.00', onPaper.get(key) ?? '0.00', file + ' ' + key);
     }
-    assert.ok(shared > 130);
+    assert.ok(shared > 0 && (file.includes('/') || shared > 130));
+    if (file === 'no-t4/01-no-income')
+      assert.match(await page.locator('main').innerText(), /BrightTax found no tax, refund or balance/);
     await next();
     await fit();
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
+    if (file === 'app-slips/03-t5-t3-only') {
+      await go('back');
+      await go('edit:t3Slips');
+      const names = ['t3Conditions-0','foreignIncomeConditions-0','foreignTaxConditions-0'];
+      const left = [];
+      for (const name of names) {
+        left.push(await field(name).evaluate(box => box.closest('label').innerText));
+        await activate(field(name));
+      }
+      await next();
+      assert.equal(await page.locator('.unticked').count(), names.length);
+      await go('focus:' + names[0]);
+      assert.equal(await page.locator(':focus').getAttribute('name'), names[0]);
+      await go('anyway');
+      await next();
+      const message = await page.locator('main').innerText();
+      assert.equal(message.split('Check the conditions in the foreign income questions').length,2);
+      assert.equal(await page.locator('output').count(),0);
+      for (const sentence of left) assert.ok(message.includes(sentence));
+      await go('edit:t3Slips:foreignTaxConditions-0');
+      assert.equal(await page.locator(':focus').getAttribute('name'), names[2]);
+    }
+    if (!input.t4Slips?.length) return console.log(file, width, heading, outcome, shared, 'shared lines');
     await go('back');
     await go('edit:t4Slips');
     if (keyboard) await page.key('End');
@@ -182,6 +287,145 @@ async function run(file, width, stop = false) {
   } catch (error) {
     console.error(file, error, (await page.locator('main').innerText()).slice(-540));
     throw error;
+  } finally { await page.close(); }
+}
+
+async function slipReview() {
+  const page = await open(390);
+  const { field, select, radio, go, next, type, boxes, fit } = controls(page);
+  const slip = field('slip-0');
+  const list = async () => {
+    await page.locator('summary').click();
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await field('listReviewed').click();
+    await next();
+  };
+  try {
+    await go('start');
+    await select('province','Saskatchewan');
+    await type('birthYear','2008');
+    await select('birthMonth','12');
+    await radio('residentOfSaskatchewanAllYear',true);
+    await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
+    await select('maritalStatus','single');
+    for (const name of ['statusChangedIn2025','children','hasDependants']) await radio(name);
+    await next();
+    await field('year-t3Slips').click();
+    await next();
+    await next();
+    await list();
+    for (const [id,code] of [['t3Slips','box16'],['t5Slips','box21']]) {
+      if (id === 't5Slips') {
+        await page.locator('summary').click();
+        await page.locator('[name=listReviewed]:enabled').waitFor();
+        await field('topic-t5Slips').click();
+        await field('listReviewed').click();
+        await next();
+      }
+      const at = id + '.0.';
+      assert.ok(await slip.isDisabled());
+      assert.doesNotMatch(await page.locator('main').innerText(), /Joint T[35] \(box/);
+      await radio(at+'joint',true);
+      assert.match(await page.locator('main').innerText(), /Joint T[35] \(box/);
+      await radio(at+'joint');
+      assert.doesNotMatch(await page.locator('main').innerText(), /Joint T[35] \(box/);
+      await type(at+(id === 't5Slips' ? 'box13' : 'box26'),'30000');
+      await radio(at+'hasOtherBoxesOrCodes');
+      await page.locator('details.boxes summary').click();
+      assert.ok(await slip.isDisabled());
+      await boxes(0);
+      assert.match(await page.locator('main').innerText(),/O means original, A means amended, C means cancelled/);
+      await select(at+code,'O');
+      await slip.click();
+      await go('add');
+      assert.ok(await slip.isChecked());
+      await boxes(1);
+      await radio(id+'.1.joint');
+      await type(id+'.1.'+(id === 't5Slips' ? 'box13' : 'box26'),'28000');
+      await select(id+'.1.'+code,'A');
+      await radio(id+'.1.hasOtherBoxesOrCodes');
+      await field('slip-1').click();
+      await next();
+      const latest = field(id+'.latest');
+      assert.ok(await latest.getAttribute('aria-invalid'));
+      assert.equal(await page.locator('output').count(),0);
+      await latest.click();
+      await go('remove:0');
+      await go('confirm-removal');
+      assert.ok(await slip.isChecked());
+      assert.ok(!await latest.isChecked());
+      await latest.click();
+      await select(at+code,'C');
+      assert.ok(!await slip.isChecked());
+      await next();
+      assert.match(await page.locator('.error').innerText(), /cancelled/);
+      await go('remove:0');
+      await go('cancel-removal');
+      assert.equal(await field(at+code).inputValue(),'C');
+      await go('remove:0');
+      await go('confirm-removal');
+      assert.equal(await page.locator('h1').innerText(),'Your slips');
+      assert.ok(!await field('topic-'+id).isChecked());
+    }
+    await page.locator('summary').click();
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await field('topic-t5Slips').click();
+    await field('listReviewed').click();
+    await next();
+    await boxes(0);
+    await radio('t5Slips.0.joint');
+    await type('t5Slips.0.box13','16000');
+    await radio('t5Slips.0.hasOtherBoxesOrCodes');
+    await slip.click();
+    await page.locator('main[aria-busy=false]').waitFor();
+    await page.reload();
+    await go('start');
+    assert.ok(await slip.isChecked());
+    await next();
+    while (await page.locator('.scope-group').count()) {
+      assert.equal(await page.locator('.scope-group details').count(),0);
+      for (const group of await page.locator('.scope-group').all()) {
+        const single = await group.evaluate(n => !n.querySelector('button') && n.querySelector('input').name);
+        if (single) await radio(single);
+      }
+      for (const button of await page.locator('button[data-go^="none:"]').all()) await button.click();
+      await next();
+    }
+    await next();
+    assert.equal(await page.locator('h1').innerText(),'No refund or balance owing');
+    await go('back');
+    await go('edit:t5Slips');
+    await boxes(0);
+    await type('t5Slips.0.box14','5000');
+    await slip.click();
+    await next();
+    assert.match(await page.locator('main').innerText(),/Still to finish/);
+    await next();
+    const minor = 'questions.minorT5Dividends';
+    for (let step = 0; !await field(minor).count(); step++) {
+      assert.ok(step < 6 && await page.locator('.scope-group').count());
+      for (const group of await page.locator('.scope-group').all()) {
+        const single = await group.evaluate(n => !n.querySelector('button') && n.querySelector('input').name);
+        if (single) await radio(single);
+      }
+      for (const button of await page.locator('button[data-go^="none:"]').all()) await button.click();
+      await next();
+    }
+    assert.equal(await field(minor).count(),2);
+    assert.equal(await page.locator('[name="'+minor+'"]:checked').count(),0);
+    assert.equal(await page.locator('output').count(),0);
+    await fit();
+    while (await page.locator('.scope-group').count()) await page.goBack();
+    await go('edit:pick');
+    await field('suggest-t5Slips').click();
+    await go('confirm-removal');
+    await field('topic-t5Slips').click();
+    await field('listReviewed').click();
+    await next();
+    await go('edit:t5Slips');
+    assert.ok(!await slip.isChecked());
+    assert.equal(await field('t5Slips.0.box14').inputValue(),'5000');
+    console.log('Minor, ownership, closed groups, O/A/C, removal, reloading and reselection passed');
   } finally { await page.close(); }
 }
 
@@ -208,7 +452,7 @@ async function device() {
     await context.close();
     context = launch(profile, url, errors);
     const page = await openFile();
-    const { field, type, go } = controls(page);
+    const { field, type, go, next } = controls(page);
     assert.equal(await field('first').inputValue(), label);
     assert.match(await page.locator('aside').textContent(), /<b>Example<\/b>/);
     const other = await openFile();
@@ -241,6 +485,37 @@ async function device() {
     await page.goBack();
     assert.equal(await saved(page), null);
     assert.match(await page.locator('main').innerText(), /Get started/);
+    const legacy = JSON.stringify({
+      version: 2, draft: { version: 1, values: { 't4Slips.0.box14': '$12,345.67', 't4Slips.1.box14': '789.12',
+        'questions.employmentIncomeNotOnT4': 'false', 'questions.gstHstRebate': 'false' },
+        counts: { t4Slips: 2 }, parts: {}, selected: ['t4Slips'], finished: {}, ticks: {}, subjects: {}, displayNames: {} },
+      slips: ['', ''], chosen: ['t4Slips'], place: 't4Slips', part: 0, province: 'Saskatchewan', children: '', list: '', checked: '',
+    });
+    await page.evaluate(raw => localStorage.setItem('brighttax.app.2025.v1', raw), legacy);
+    await page.reload();
+    await go('start');
+    assert.equal(await saved(page), legacy);
+    assert.match(await page.locator('[role=alert]').innerText(), /Your entries are here. Review Last checks again before getting an estimate./);
+    await page.locator('summary').click();
+    await page.locator('[name=listReviewed]:enabled').waitFor();
+    await field('listReviewed').click();
+    await next();
+    await settled(page);
+    const upgraded = JSON.parse(await saved(page));
+    assert.equal(upgraded.version, 4);
+    assert.equal(upgraded.draft.values['questions.employmentIncomeNotOnT4'], 'false');
+    assert.equal(upgraded.draft.values['questions.gstHstRebate'], undefined);
+    await page.reload();
+    await go('start');
+    assert.equal(await field('t4Slips.0.box14').inputValue(), '$12,345.67');
+    assert.equal(await field('t4Slips.1.box14').inputValue(), '789.12');
+    assert.equal(await field('slip-0').isChecked(), false);
+    await settled(page);
+    const unreleased = JSON.stringify({ ...upgraded, version: 3 });
+    await page.evaluate(raw => localStorage.setItem('brighttax.app.2025.v1', raw), unreleased);
+    await page.reload();
+    assert.match(await page.locator('[role=alert]').innerText(), /unreadable/);
+    assert.equal(await saved(page), unreleased);
     await page.evaluate(() => localStorage.setItem('brighttax.app.2025.v1', 'damaged'));
     await page.reload();
     assert.match(await page.locator('[role=alert]').innerText(), /unreadable/);
@@ -297,15 +572,15 @@ async function corrections() {
     assert.match(await page.locator('#list').innerText(), /Tips and occasional pay missing from your T4/);
     assert.match(await page.locator('#list').innerText(), /T3 box 38 or T5013 box 209/);
     const search = page.locator('input[type=search]');
-    await search.fill('rrsp');
-    await field('topic-rrsp').click();
+    await search.fill('medical');
+    await field('topic-medicalExpenses').click();
     assert.ok(await field('listReviewed').isDisabled());
     await search.fill('');
     assert.equal(await search.inputValue(), '');
     await page.locator('[name=listReviewed]:enabled').waitFor();
     await field('listReviewed').click();
-    await invalid('topic-rrsp');
-    await field('topic-rrsp').click();
+    await invalid('topic-medicalExpenses');
+    await field('topic-medicalExpenses').click();
     assert.ok(!await field('listReviewed').isChecked());
     await field('listReviewed').click();
     await next();
@@ -331,10 +606,10 @@ async function corrections() {
     await field('t4Slips.0.box14').fill('$1,234.50');
     await invalid('t4Slips.0.hasOtherBoxesOrCodes');
     await go('add');
-    await go('remove');
+    await go('remove:1');
     await go('cancel-removal');
     assert.equal(await field('t4Slips.1.box14').count(), 1);
-    await go('remove');
+    await go('remove:1');
     await go('confirm-removal');
     assert.equal(await field('t4Slips.1.box14').count(), 0);
     await go('back');
@@ -351,7 +626,7 @@ async function corrections() {
     await field('t4Slips.0.box14').fill('18000.00');
     for (const [box, amount] of Object.entries({ 16: '862.75', 18: '295.20', 22: '540.12', 24: '18000.00', 26: '18000.00' }))
       await type('t4Slips.0.box' + box, amount);
-    await page.locator('section details summary').click();
+    await controls(page).boxes(0);
     await type('t4Slips.0.box85', '1300');
     await field('slip-0').click();
     await invalid('t4Slips.0.claim85');
@@ -374,8 +649,18 @@ try {
     ['01-no-tax', 390], ['04-middle', 768], ['07-multiple-overpaid', 1280],
     ['08-cpp-short', 768], ['10-ei-under-2000', 1280], ['11-ei-one-dollar', 390],
     ['03-federal-boundary', 390, true],
+    ['app-slips/01-mixed', 390], ['app-slips/02-t4e-only', 768], ['app-slips/03-t5-t3-only', 1280],
+    ['12-rrsp-limit', 390], ['14-rrsp-partial', 768], ['no-t4/01-no-income', 390],
+    ['no-t4/02-interest-under-basic', 390], ['foreign-income/02-saskatchewan-credit', 768],
+    ['t3-slips/01-ordinary-fund', 1280], ['t3-slips/02-three-t3-and-t5', 390],
+    ['ei-social-benefits/01-zero-rate', 768], ['ei-social-benefits/02-maternity-parental', 390],
   ];
-  const results = await Promise.allSettled([...cases.map(args => run(...args)), device(), corrections()]);
+  // Bound simultaneous Chrome contexts and keep all workers busy.
+  const jobs = [device, corrections, slipReview, ...cases.map(args => () => run(...args))];
+  const results = [];
+  await Promise.all(Array.from({length: 7}, async () => {
+    while (jobs.length) results.push(...await Promise.allSettled([jobs.shift()()]));
+  }));
   assert.deepEqual(errors, []);
   for (const result of results) if (result.status === 'rejected') { console.error(result.reason); process.exitCode = 1; }
 } finally { await browser.close(); rmSync(folder, { recursive: true, force: true }); }

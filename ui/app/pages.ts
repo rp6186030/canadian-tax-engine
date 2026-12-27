@@ -1,11 +1,15 @@
 import { MARITAL_STATUSES } from '../../engine/input/types';
 import { PARTNER_QUESTIONS } from '../../engine/input/sections/partner';
 import { QUESTIONS, RESIDENCY_REASON } from '../../engine/input/scope';
-import { DENTAL_CODES, EMPLOYMENT_PROVINCES, OTHER_BOX_QUESTION, T4_AMOUNTS_HELP, T4_OPTIONS_HELP } from '../../engine/input/sections/t4';
-import { checks, common, entered, exemptions, more, pending, provinces, slipSignature, steps, type Employee } from './employee';
+import { T4_AMOUNTS_HELP, T4_OPTIONS_HELP } from '../../engine/input/sections/t4';
+import { JOINT_ENTRY_HELP, JOINT_INVESTMENT_QUESTION } from '../../engine/input/sections/jointInvestments';
+import { checks, followUps, pending, provinces, reviewSteps, steps, type Employee } from './employee';
+import { fieldAt } from './fields';
+import { supported } from './forms';
 import { help } from './topic-help';
 import { categories, listSignature, residence, statement, titles } from './scope';
-import { askPremiums } from './forms';
+import { askPremiums } from './labels';
+import { amended, latest, reportBox, confirmation, exemptions, label, rrsp, signature, spec, type SlipId } from './slips';
 import { boxLabel, yearPages } from './labels';
 import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
 
@@ -14,13 +18,13 @@ export function welcome(saved: boolean, incompatible: boolean) {
   const desk = document.querySelector<HTMLTemplateElement>('#desk')!.content.cloneNode(true);
   return [
     div('hero', div('', div('kicker', 'Personal tax estimate'), h1('Will you get money back or owe?'),
-      p('Enter your T4 slips, follow the math line by line and check what you might have missed.', 'lead'),
+      p('Enter your slips and RRSP contributions, follow the math line by line and check what you might have missed.', 'lead'),
       div('actions', incompatible ? btn('Clear my answers', 'clear', 'primary') :
         btn(saved ? 'Resume my answers →' : 'Get started →', 'start', 'primary'))), desk),
     div('intro', el('section', {}, h2('What works today?'),
-      p('This version estimates 2025 tax for someone with one or more T4 slips who lived in Saskatchewan all year and on December 31, 2024.'),
+      p('This version estimates 2025 tax for one person who lived in Saskatchewan all year and on December 31, 2024. You can enter T4, T5, T3 and T4E slips and RRSP contributions, with or without a job.'),
       details('What’s outside this estimate?', p('Other slips, claims, partner and dependant entries are not in the app yet. BrightTax will stop if you need one.'))),
-    el('section', {}, h2('What to have ready'), el('ul', {}, el('li', {}, 'Every 2025 T4, including extra pages with codes'),
+    el('section', {}, h2('What to have ready'), el('ul', {}, el('li', {}, 'Every 2025 slip, RRSP receipts and your deduction limit'),
       el('li', {}, 'Your birth month and year'), el('li', {}, 'No SIN or account numbers needed')))),
     p('This is an estimate. BrightTax is not certified by the CRA and cannot file a return.', 'notice'),
   ];
@@ -75,7 +79,7 @@ export function year(s: Employee, i: number) {
 export function picker(s: Employee, opened: boolean) {
   const selected = s.chosen.map(id => div('item', tick('suggest-' + id,
     id === 't4Slips' ? 'Employment income · T4' : titles[id]!, true),
-    id !== 't4Slips' && el('small', { role: 'alert' }, 'Not in the app yet. BrightTax cannot give an estimate with this topic.')));
+    !supported(id) && el('small', { role: 'alert' }, 'Not in the app yet. BrightTax cannot give an estimate with this topic.')));
   const topic = (id: string) => {
     const label = tick('topic-' + id, titles[id]!, s.chosen.includes(id));
     if (help[id]) label.querySelector('span')!.append(el('small', { class: 'topic-help' }, help[id]!));
@@ -87,36 +91,107 @@ export function picker(s: Employee, opened: boolean) {
     el('div', { id: 'list' }, ...Object.entries(categories).map(([group, items]) =>
       el('section', {}, h2(group), ...Object.keys(items).map(id => div('item',
         topic(id),
-        id !== 't4Slips' && el('small', {}, 'Not in the app yet')))))));
+        !supported(id) && el('small', {}, 'Not in the app yet')))))));
   list.open = opened;
   const confirm = tick('listReviewed', statement, s.list === listSignature(s.chosen));
   confirm.querySelector('input')!.disabled = !opened;
   return [h1('Your slips'), p('Keep only the slips and situations you have. Untick anything that does not apply.', 'lead'),
+    p('If you have nothing to enter, leave the list empty and confirm it after reading all the topics.'),
+    p('If your T5, T3 or T4E already covers an amount, select just the slip for it. This includes joint income, dividends, foreign amounts, capital gains and EI. Choose another topic for anything else that applies.'),
     ...selected, list, div('notice', confirm, el('small', { id: 'confirmHelp' }, opened ?
       'Check this only after reading every topic.' : 'Open More and read the whole list first.'))];
 }
 
-export function slips(s: Employee) {
-  return [h1(steps.t4Slips), details('Questions and instructions',
-    ...[T4_AMOUNTS_HELP, T4_OPTIONS_HELP].flatMap(text => text.split('\n').map(line => p(line)))),
-    ...s.slips.map((signature, i) => {
-      const prefix = 't4Slips.' + i + '.';
+export function investments(s: Employee, id: SlipId) {
+  const checks = followUps(s, id);
+  if (!checks.length) return [];
+  return [h2('Check your investments'), ...checks.map(c => {
+    if (!c.statements) {
+      const [topic, index] = c.path.split('.');
+      return question(c.path, steps[topic as SlipId].split(' ')[0] + ' ' + (Number(index)+1) + ' · ' + c.prompt, s.draft.values[c.path]);
+    }
+    return el('fieldset', { id: c.path, tabindex: '-1' },
+      el('legend', {}, c.prompt!.split('\n')[0]!),
+      p('Tick every statement you can confirm. When you continue, an unticked statement means No.'),
+      ...c.statements.map((text,i) => tick(c.path + '-' + i, text, !!s.draft.ticks[c.path]?.[text])));
+  })];
+}
+
+export function slips(s: Employee, id: SlipId) {
+  const { common, more, stops, check, prompt, choices } = spec(id);
+  return [h1(steps[id]), ...(id === 't4Slips' ? [details('Questions and instructions',
+    ...[T4_AMOUNTS_HELP, T4_OPTIONS_HELP].flatMap(text => text.split('\n').map(line => p(line))))] : []),
+    ...s.slips[id].map((saved, i) => {
+      const prefix = id + '.' + i + '.';
       const value = (key: string) => s.draft.values[prefix + key];
-      const box = (key: string) => key === 'box10' || key === 'box45'
-        ? question(prefix + key, boxLabel(key), value(key), key === 'box10' ? EMPLOYMENT_PROVINCES : DENTAL_CODES)
-        : field(prefix + key, boxLabel(key), value(key), key === 'box29' ? 'numeric' : 'decimal');
-      const extra = details('More · boxes and codes', div('grid', ...more.map(box)));
-      extra.open = more.some(key => !!value(key));
-      return el('section', {}, h2('Slip ' + (i + 1)), div('grid', ...common.map(box)),
-        el('fieldset', {}, el('legend', {}, boxLabel('box28')), ...exemptions.map((key, j) =>
+      const box = (key: string) => choices[key] || key === 'joint'
+        ? question(prefix + key, label(id,key), value(key), choices[key])
+        : field(prefix + key, label(id,key), value(key), key === 'box29' ? 'numeric' : fieldAt(prefix + key) === 'string' ? 'text' : 'decimal');
+      const reviewed = saved === signature(id);
+      const confirm = tick('slip-' + i, confirmation(id), reviewed);
+      const control = confirm.querySelector('input')!;
+      const hint = el('small', { id: 'open-' + i, role: 'status' });
+      control.setAttribute('aria-describedby',hint.id);
+      const remaining = new Set<string>();
+      function update() {
+        control.disabled = !!remaining.size;
+        hint.textContent = remaining.size ? 'Open ' + [...remaining].join(' and ') + ' before confirming this slip.' : '';
+      }
+      function group(title: string, keys: string[]) {
+        const numbers = keys.filter(k => k.startsWith('box')).map(k => k.slice(3));
+        const node = details(title + ' · ' + numbers.join(', '), div('grid', ...keys.map(box)));
+        node.className = 'boxes';
+        node.open = keys.some(key => !!value(key));
+        if (!reviewed && !node.open) {
+          remaining.add(title);
+          node.classList.add('unread');
+          node.ontoggle = () => {
+            if (!node.open) return;
+            node.classList.remove('unread');
+            remaining.delete(title);
+            update();
+          };
+          update();
+        }
+        return node;
+      }
+      const other = fullQuestion(prefix + check, prompt, value(check));
+      const report = reportBox(id);
+      const remove = btn('Remove slip ' + (i + 1), 'remove:' + i);
+      remove.hidden = s.slips[id].length === 1 && (!report || value(report) !== 'C');
+      return el('section', { id: 'row-' + i }, h2('Slip ' + (i + 1)),
+        (id === 't5Slips' || id === 't3Slips') && div('', box('joint'),
+          el('div', { id: prefix + 'share', hidden: value('joint') !== 'true' }, p(JOINT_ENTRY_HELP[id], 'notice'),
+            id === 't5Slips' && p('Joint interest in box 13 · ' + JOINT_INVESTMENT_QUESTION.split('\n- ')[1]))),
+        div('grid', ...common.filter(k => k !== 'joint').map(box)),
+        id === 't4Slips' && el('fieldset', {}, el('legend', {}, boxLabel('box28')), ...exemptions.map((key, j) =>
           tick(prefix + key, ['CPP/QPP', 'EI', 'PPIP'][j]!, value(key) === 'true'))),
-        extra, el('div', { id: prefix + 'medical', hidden: !value('box85') },
+        group('More · boxes and codes', more),
+        !!stops.length && group('Boxes BrightTax can’t use yet', stops),
+        id === 't4Slips' && el('div', { id: prefix + 'medical', hidden: !value('box85') },
           question(prefix + 'claim85', askPremiums, value('claim85'))),
-        question(prefix + 'hasOtherBoxesOrCodes', OTHER_BOX_QUESTION, value('hasOtherBoxesOrCodes')),
-        p('If a code has no matching box here, answer Yes. Leave out personal and account numbers.'),
-        div('notice', tick('slip-' + i, entered, signature === slipSignature)),
-        i > 0 && i === s.slips.length - 1 && btn('Remove slip ' + (i + 1), 'remove'));
-    }), btn('+ Add slip', 'add', 'outline')];
+        other, div('notice', hint, confirm), remove);
+    }), btn('+ Add slip', 'add', 'outline'),
+    !!reportBox(id) && el('div', { id: 'amended', hidden: !amended(id,s.draft.values) },
+      tick(id + '.latest', latest(id), s.draft.values[id + '.latest'] === latest(id))), el('div', { id: 'investment-checks' }, ...investments(s,id))];
+}
+
+export function contributions(s: Employee) {
+  const entry = (key: string) => field('rrsp.' + key, rrsp[key as keyof typeof rrsp], s.draft.values['rrsp.' + key]);
+  return [h1(steps.rrsp), p('Schedule 7 · Use your receipts and latest notice of assessment or reassessment or Form T1028. Enter 0.00 where the amount is zero.'),
+    div('grid', ...Object.keys(rrsp).filter(k => k !== 'amountToDeduct').map(entry)),
+    el('fieldset', {}, el('legend', {}, 'How much do you want to deduct?'),
+      ...['maximum','amount'].map(k => el('label', { class: 'choice' },
+        el('input', { type: 'radio', name: 'deduction', value: k, checked: s.deduction === k }),
+        k === 'maximum' ? 'The maximum allowed' : 'A specific amount, including zero'))),
+    el('div', { id: 'chosen-amount', hidden: s.deduction !== 'amount' }, entry('amountToDeduct'))];
+}
+
+function fullQuestion(path: string, prompt: string, answer?: string) {
+  const control = question(path, prompt, answer);
+  const info = control.querySelector('details');
+  if (info) info.replaceWith(...Array.from(info.querySelectorAll('p')));
+  return control;
 }
 
 export function last(s: Employee, part: number) {
@@ -128,7 +203,7 @@ export function last(s: Employee, part: number) {
         ...ids.flatMap(id => [
           id === 'foreignPropertyReporting' && p('For Form T1135, count the total cost at any one time, even for property you still own. Include foreign bank accounts and non-registered foreign shares held through a Canadian broker.'),
           id === 'cpt30ElectionOrRevocation' && p('Include an earlier election still in effect or a midyear stop or restart, even if box 28 is blank.'),
-          question('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]),
+          fullQuestion('questions.' + id, QUESTIONS[id].ask, s.draft.values['questions.' + id]),
         ]),
         ids.length > 1 && btn('None of these apply to me', 'none:' + i, 'outline')))];
 }
@@ -142,7 +217,9 @@ export function reviewPage(s: Employee) {
   return [h1(person ? 'Review for ' + person : 'Review'), p('Check your answers before asking for an estimate.', 'lead'),
     ...(todo.length ? [div('notice', h2('Still to finish'), ...todo.map(({ step, box }) =>
       btn(steps[step] + ' · In progress', 'edit:' + step + ':' + box)))] : []),
-    ...(['about','year','pick','t4Slips','scope'] as const).map(step =>
+    ...Object.keys(steps).filter(id => supported(id) && !s.chosen.includes(id) &&
+      Object.keys(v).some(k => k.startsWith(id + '.'))).map(id => p('Left out of this estimate · ' + titles[id], 'notice')),
+    ...reviewSteps(s).map(step =>
       el('section', {}, div('row', h2(steps[step]), btn('Edit', 'edit:' + step, 'link')),
         step === 'pick' ? p(s.list === listSignature(s.chosen) ? 'You confirmed that none of the other topics apply' : 'Confirm the whole list.') :
         step === 'year' ? p(topics) : details('View entries',
@@ -151,9 +228,11 @@ export function reviewPage(s: Employee) {
               row('Marital status', pretty(v.maritalStatus)), row('Dependent children', pretty(s.children)),
               ...['residentOfSaskatchewanAllYear', 'questions.' + residence, 'statusChangedIn2025', 'hasDependants'].map((key,i) =>
                 row(['Saskatchewan all year', 'Outside Saskatchewan at the end of 2024', 'Status changed', 'Other dependant claims'][i]!, pretty(v[key])))] :
-            Object.entries(v).filter(([key,value]) => key.startsWith('t4Slips.') && value).map(([path,value]) => {
+            step === 'rrsp' ? Object.entries(rrsp).map(([k,text]) => row(text,
+              k === 'amountToDeduct' && s.deduction === 'maximum' ? 'Maximum' : pretty(v['rrsp.' + k]))) :
+            Object.entries(v).filter(([key,value]) => key.startsWith(step + '.') && !key.endsWith('.latest') && value).map(([path,value]) => {
               const [,index,key,sub] = path.split('.');
-              return row('Slip ' + (Number(index) + 1) + ' · ' + (key === 'hasOtherBoxesOrCodes' ? 'Other boxes or codes' : boxLabel(key!)) +
-                (sub ? ' · ' + sub : ''), pretty(value));
+              const title = key === 'treatyExempt' ? 'Treaty exemption' : key === 'claim85' ? askPremiums : label(step as SlipId,key!);
+              return row('Slip ' + (Number(index) + 1) + ' · ' + title + (sub ? ' · ' + sub : ''), pretty(value));
             }))))];
 }

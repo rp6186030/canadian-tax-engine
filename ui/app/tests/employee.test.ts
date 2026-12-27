@@ -3,6 +3,7 @@ import { answerNone } from '../answers';
 import { finish } from '../entries';
 import { checks, choose, employeeResult, fresh, hasPremiums, issues, pending, resize, slipSignature, validEmployee } from '../employee';
 import { listSignature, titles } from '../scope';
+import { supported } from '../forms';
 import { fixture } from './fixtures';
 
 function complete() {
@@ -14,7 +15,7 @@ function complete() {
   for (const [key, value] of Object.entries(draft.values))
     if (value && key !== 'pickedAll' && (!key.startsWith('questions.') || key.includes('livedOutside')) && !key.includes('box28'))
       s.draft.values[key] = value;
-  s.slips[0] = slipSignature;
+  s.slips.t4Slips[0] = slipSignature;
   s.list = listSignature(s.chosen);
   for (const group of checks(s).flat()) answerNone(s.draft, group.ids);
   s.checked = JSON.stringify(checks(s));
@@ -50,7 +51,7 @@ test('a missing T1135 answer stops at Review and Yes restores the T1135 warning'
 
 test('every other topic blocks the estimate, even if the list was confirmed', () => {
   const s = complete();
-  for (const id of Object.keys(titles)) if (id !== 't4Slips') {
+  for (const id of Object.keys(titles)) if (!supported(id)) {
     choose(s, id, true);
     s.list = listSignature(s.chosen);
     finish(s.draft, 'pick');
@@ -117,9 +118,9 @@ test('reject broken saved copies and never calculate from a stale confirmation',
   s.checked = '';
   expect(employeeResult(s)).toBeUndefined();
   s.checked = previous;
-  s.slips[0] = '';
+  s.slips.t4Slips[0] = '';
   expect(employeeResult(s)).toBeUndefined();
-  s.slips[0] = slipSignature;
+  s.slips.t4Slips[0] = slipSignature;
   s.list += 'new';
   expect(employeeResult(s)).toBeUndefined();
 });

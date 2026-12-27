@@ -2,77 +2,142 @@ import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { RESIDENCY_REASON } from '../../engine/input/scope';
 import { newDraft, validDraft, type Draft } from './answers';
-import { checkSlips, unfinished } from './entries';
-import { exemptions, keys, slipSignature } from './forms';
-export { common, entered, exemptions, more, slipSignature } from './forms';
+import { checkSlips, controls, unfinished } from './entries';
+import { supported } from './forms';
+import { amended, latest, reportBox, exemptions, fieldsFor, isSlip, signature, slips, spec, type SlipId } from './slips';
+export { slipSignature } from './forms';
 import { estimate } from './estimate';
-import { lastChecks, listSignature, residence, reviewed, scopeValues, titles } from './scope';
+import { lastChecks, listSignature, resetChecks, resetLegacyChecks, residence, reviewed, scopeValues, titles } from './scope';
 
 export const steps = {
   about: 'About you', year: 'Your year', pick: 'Your slips', t4Slips: 'T4 · Employment income',
-  scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
+  t5Slips: 'T5 · Investment income', t3Slips: 'T3 · Trust income', t4eSlips: 'T4E · Employment insurance',
+  rrsp: 'RRSP contributions', scope: 'Last checks', review: 'Review', result: 'Your estimate', next: 'What to do next',
 };
 export type Step = keyof typeof steps;
-export const order = Object.keys(steps) as Step[];
+export const order = (s: Employee) => (Object.keys(steps) as Step[]).filter(step => !supported(step) || s.chosen.includes(step));
+export const reviewSteps = (s: Employee) => order(s).filter(k => k !== 'review' && k !== 'result' && k !== 'next');
 export const provinces = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador',
   'Northwest Territories', 'Nova Scotia', 'Nunavut', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon'];
 const other = 'hasOtherBoxesOrCodes';
 const childBenefit = 'The Canada Child Benefit is separate from the refund and is not available in this app yet.';
-export const hasPremiums = (s: Employee) => s.slips.some((_, i) => !!s.draft.values['t4Slips.' + i + '.box85']);
+export const hasPremiums = (s: Employee) => s.chosen.includes('t4Slips') && s.slips.t4Slips.some((_, i) => !!s.draft.values['t4Slips.' + i + '.box85']);
 export const about = ['province', 'birthYear', 'birthMonth', 'residentOfSaskatchewanAllYear',
   'questions.' + residence, 'maritalStatus', 'statusChangedIn2025', 'children', 'hasDependants'];
 export type Employee = {
-  version: 2; draft: Draft; province: string; children: string; chosen: string[]; list: string;
-  slips: string[]; checked: string; place: Step; part: number;
+  version: 4; draft: Draft; province: string; children: string; chosen: string[]; list: string;
+  slips: Record<SlipId, string[]>; deduction: string; checked: string; place: Step; part: number;
 };
 export function fresh(): Employee {
-  return { version: 2, draft: newDraft(), province: '', children: '', chosen: [], list: '', slips: [],
+  return { version: 4, draft: newDraft(), province: '', children: '', chosen: [], list: '', deduction: '',
+    slips: { t4Slips: [], t5Slips: [], t3Slips: [], t4eSlips: [] },
     checked: '', place: 'about', part: 0 };
 }
 export function validEmployee(raw: unknown): raw is Employee {
   if (!raw || typeof raw !== 'object') return false;
   const s = raw as Employee;
-  if (s.version !== 2 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
+  if (s.version !== 4 || !validDraft(s.draft) || Object.keys(s).some(k => !Object.hasOwn(fresh(), k))) return false;
   const d = s.draft;
   return ['', ...provinces].includes(s.province) && ['', 'true', 'false'].includes(s.children) &&
     Array.isArray(s.chosen) && s.chosen.every(id => typeof id === 'string' && Object.hasOwn(titles, id)) &&
     new Set(s.chosen).size === s.chosen.length && typeof s.list === 'string' && typeof s.checked === 'string' &&
     typeof s.place === 'string' && Object.hasOwn(steps, s.place) && Number.isSafeInteger(s.part) && s.part >= 0 &&
-    Array.isArray(s.slips) && s.slips.every(v => typeof v === 'string') && s.slips.length === (d.counts.t4Slips ?? 0) &&
-    d.selected.join() === (s.chosen.includes('t4Slips') ? 't4Slips' : '') &&
-    Object.keys(d.counts).every(k => k === 't4Slips') && !Object.keys(d.ticks).length && !Object.keys(d.parts).length &&
-    Object.keys(d.values).every(k => about.includes(k) || k.startsWith('questions.') || k.startsWith('t4Slips.'));
+    ['', 'maximum', 'amount'].includes(s.deduction) &&
+    !!s.slips && typeof s.slips === 'object' && Object.keys(s.slips).every(isSlip) &&
+    Object.keys(slips).every(id => {
+      const rows = s.slips[id as SlipId];
+      return Array.isArray(rows) && rows.every(v => typeof v === 'string') && rows.length === (d.counts[id] ?? 0);
+    }) && d.selected.join() === s.chosen.filter(supported).join() &&
+    Object.keys(d.counts).every(isSlip) && !Object.keys(d.parts).length &&
+    [...Object.keys(d.ticks), ...Object.keys(d.subjects)].every(k => shared.includes(k)) &&
+    Object.keys(d.values).every(k => about.includes(k) || k.startsWith('questions.') || supported(k.split('.')[0]!));
+}
+
+// Keep the original bytes for the lock comparison. The first edit writes v4.
+export function migrate(raw: unknown): Employee | undefined {
+  if (validEmployee(raw)) return raw;
+  if (!raw || typeof raw !== 'object') return;
+  const old = raw as Omit<Employee, 'version'|'slips'|'deduction'> & { version: number; slips: string[] };
+  if (old.version !== 2 || !validDraft(old.draft) || !Array.isArray(old.slips) ||
+      !old.slips.every(v => typeof v === 'string') || !Array.isArray(old.chosen) ||
+      old.draft.selected.join() !== (old.chosen.includes('t4Slips') ? 't4Slips' : '') ||
+      Object.keys(old.draft.counts).some(id => id !== 't4Slips') || Object.keys(old.draft.ticks).length ||
+      Object.keys(old.draft.values).some(k => !about.includes(k) && !k.startsWith('questions.') && !k.startsWith('t4Slips.')) ||
+      Object.hasOwn(old, 'deduction')) return;
+  const next = { ...old, version: 4, slips: { ...fresh().slips, t4Slips: old.slips.map(() => '') }, deduction: '' };
+  if (!validEmployee({ ...next, chosen: old.chosen.filter(id => !supported(id) || id === 't4Slips') })) return;
+  next.draft.selected = old.chosen.filter(supported);
+  if (!validEmployee(next)) return;
+  for (const id of next.draft.selected) if (isSlip(id) && !next.slips[id].length) resize(next, 1, id);
+  resetLegacyChecks(next.draft);
+  next.list = next.checked = '';
+  next.place = 'pick';
+  delete next.draft.finished.t4Slips;
+  return next;
+}
+
+const shared = ['t3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions'];
+export function resetInvestments(s: Employee) {
+  s.draft.ticks = {};
+  s.draft.subjects = {};
+  for (const path of Object.keys(s.draft.values)) if (path.endsWith('.treatyExempt')) delete s.draft.values[path];
+  const owner = s.chosen.includes('t3Slips') ? 't3Slips' : 't5Slips';
+  delete s.draft.finished[owner];
 }
 
 export const checks = (s: Employee) => lastChecks(s.draft, s.chosen);
 export function choose(s: Employee, id: string, yes: boolean) {
+  resetChecks(s.draft,id);
+  if (isSlip(id)) {
+    s.slips[id].fill('');
+    delete s.draft.values[id + '.latest'];
+  }
   s.chosen = yes ? [...new Set([...s.chosen, id])] : s.chosen.filter(k => k !== id);
   s.list = '';
   delete s.draft.finished.pick;
-  if (id !== 't4Slips') return;
-  s.draft.selected = yes ? ['t4Slips'] : [];
-  delete s.draft.finished.t4Slips;
-  if (yes && !s.slips.length) resize(s, 1);
+  if (!supported(id)) return;
+  s.draft.selected = s.chosen.filter(supported);
+  delete s.draft.finished[id];
+  if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
+  if (yes && isSlip(id) && !s.slips[id].length) resize(s, 1, id);
 }
-export function resize(s: Employee, count: number) {
+export function resize(s: Employee, count: number, id: SlipId = 't4Slips', remove = count) {
   if (count < 1 || count > 9999) return;
-  for (const path of Object.keys(s.draft.values))
-    if (path.startsWith('t4Slips.') && Number(path.split('.')[1]) >= count) delete s.draft.values[path];
-  s.slips = Array.from({ length: count }, (_, i) => s.slips[i] ?? '');
-  s.draft.counts.t4Slips = count;
-  delete s.draft.finished.t4Slips;
+  const rows = s.slips[id];
+  resetChecks(s.draft,id);
+  delete s.draft.values[id + '.latest'];
+  if (count < rows.length) {
+    const values = s.draft.values;
+    const moved: typeof values = {};
+    for (const [path, value] of Object.entries(values)) if (path.startsWith(id + '.')) {
+      const [,index,...key] = path.split('.');
+      if (Number(index) < remove) continue;
+      delete values[path];
+      if (Number(index) > remove) moved[id + '.' + (Number(index)-1) + '.' + key.join('.')] = value;
+    }
+    Object.assign(values, moved);
+    rows.splice(remove, 1);
+  } else while (rows.length < count) rows.push('');
+  s.draft.counts[id] = count;
+  delete s.draft.finished[id];
+  if (id === 't3Slips' || id === 't5Slips') resetInvestments(s);
 }
 
 // A person's confirmations only supply blanks on this temporary copy.
-function withBlanks(s: Employee, values: Draft['values']): Draft {
-  s.slips.forEach((signature, i) => {
-    if (signature !== slipSignature) return;
-    for (const key of keys) {
-      if (key === 'box10' || key === 'box14' || key === other) continue;
-      values['t4Slips.' + i + '.' + key] ??= exemptions.includes(key) ? 'false' : '';
+export function withBlanks(s: Employee, values: Draft['values'] = { ...s.draft.values }): Draft {
+  for (const id of s.draft.selected) if (isSlip(id)) s.slips[id].forEach((saved, i) => {
+    if (saved !== signature(id)) return;
+    for (const key of fieldsFor(id)) {
+      if ((id === 't4Slips' && (key === 'box10' || key === 'box14')) || key === spec(id).check || key === 'joint') continue;
+      values[id + '.' + i + '.' + key] ??= exemptions.includes(key) ? 'false' : '';
     }
   });
+  if (s.deduction === 'maximum') values['rrsp.amountToDeduct'] = '';
   return { ...s.draft, values };
+}
+
+export function followUps(s: Employee, step: Step) {
+  return controls(withBlanks(s)).filter(c => c.page === step && (c.statements || c.path.endsWith('.treatyExempt')));
 }
 
 export function issues(s: Employee, step: Step): Problem[] {
@@ -100,34 +165,50 @@ export function issues(s: Employee, step: Step): Problem[] {
       }
     }
   } else if (step === 'pick') {
-    for (const id of s.chosen) if (id !== 't4Slips')
+    for (const id of s.chosen) if (!supported(id))
       add('topic-' + id, titles[id] + ' is not in the app yet. BrightTax cannot estimate a return that includes it.' +
         (id === 'benefits' || id === 'dependentChildren' ? ' ' + childBenefit : ''));
-    if (!s.chosen.includes('t4Slips')) add('topic-t4Slips', 'This version needs at least one T4. Without one, BrightTax cannot give an estimate.');
     if (!reviewed()) add('list', 'The questions have changed. This version cannot give an estimate.');
     else if (s.list !== listSignature(s.chosen)) add('list', 'Open the whole list and confirm it before continuing.');
-  } else if (step === 't4Slips') {
-    if (!s.slips.length) add('topic-t4Slips', 'Enter a T4 first.');
-    const problems = checkSlips(withBlanks(s, { ...v }));
-    for (const [i, signature] of s.slips.entries()) {
-      const prefix = 't4Slips.' + i + '.';
+  } else if (step === 'rrsp') {
+    for (const p of checkSlips(withBlanks(s), step)) if (p.field !== 'rrsp.amountToDeduct' || s.deduction === 'amount') errors.push(p);
+    if (!s.deduction) add('deduction', 'Choose the maximum or enter how much you want to deduct.');
+    else if (s.deduction === 'amount' && !v['rrsp.amountToDeduct'])
+      add('rrsp.amountToDeduct', 'Enter the amount to deduct, including 0.00 for none.');
+  } else if (isSlip(step)) {
+    const rows = s.slips[step];
+    if (!rows.length) add('topic-' + step, 'Enter at least one slip.');
+    const problems = checkSlips(withBlanks(s), step);
+    for (const [i, saved] of rows.entries()) {
+      const prefix = step + '.' + i + '.';
+      const report = reportBox(step);
+      if (report && v[prefix + report] === 'C') {
+        add(prefix + report, 'This slip is cancelled. Remove it before continuing.');
+        continue;
+      }
       const code = problems.find(p => p.field === prefix + 'box29');
       if (v[prefix + 'box29'] && code) { errors.push(code); continue; }
-      for (const key of keys) {
+      for (const key of [...fieldsFor(step), 'claim85']) {
         const path = prefix + key;
-        if (key === other && v[path] === 'true') add(path, OTHER_BOX_REASON.message + ' BrightTax cannot give an estimate.');
-        else if (key === 'box14' && !v[path]) add(path, 'Enter employment income from box 14. If it shows zero, enter 0.00.');
-        else if (key === 'box10' && !v[path]) add(path, 'Choose the province of employment from box 10.');
-        else if (key === other && v[path] !== 'false') add(path, 'Answer yes or no about other boxes or codes.');
-        else if (v[path] !== undefined) {
+        if (step === 't4Slips' && key === other && v[path] === 'true') add(path, OTHER_BOX_REASON.message + ' BrightTax cannot give an estimate.');
+        else if (step === 't4Slips' && key === 'box14' && !v[path]) add(path, 'Enter employment income from box 14. If it shows zero, enter 0.00.');
+        else if (step === 't4Slips' && key === 'box10' && !v[path]) add(path, 'Choose the province of employment from box 10.');
+        else if ((key === spec(step).check || key === 'joint') && !['true','false'].includes(v[path] ?? '')) add(path, 'Answer yes or no.');
+        else if (saved === signature(step) || v[path] !== undefined || key === 'claim85') {
           const issue = problems.find(p => p.field === path);
           if (issue) errors.push(issue);
         }
       }
-      const claim = problems.find(p => p.field === prefix + 'claim85');
-      if (claim) errors.push(claim);
-      if (signature !== slipSignature && v[prefix + other] !== 'true')
+      if (saved !== signature(step) && !(step === 't4Slips' && v[prefix + other] === 'true'))
         add('slip-' + i, 'Check this slip and confirm you copied every entry.');
+    }
+    if (amended(step,v) && v[step + '.latest'] !== latest(step))
+      add(step + '.latest', 'Remove replaced slips, then confirm the list.');
+    for (const c of followUps(s, step)) {
+      if (c.statements) {
+        const unseen = c.statements.findIndex(text => !Object.hasOwn(s.draft.ticks[c.path] ?? {}, text));
+        if (unseen >= 0) add(c.path + '-' + unseen, 'Review these statements before continuing.');
+      } else if (!v[c.path]) add(c.path, 'Answer yes or no.');
     }
   } else if (step === 'scope') {
     for (const { ids } of checks(s).flat()) for (const id of ids)
@@ -137,18 +218,23 @@ export function issues(s: Employee, step: Step): Problem[] {
 }
 
 export function pending(s: Employee) {
-  const open = unfinished(s.draft);
-  return (['about', 'year', 'pick', 't4Slips', 'scope'] as const).flatMap(step => {
+  const open = unfinished(withBlanks(s));
+  return reviewSteps(s).flatMap(step => {
     const problem = issues(s, step)[0];
     return problem || open.includes(step) || (step === 'scope' && s.checked !== JSON.stringify(checks(s)))
-      ? [{ step, box: problem?.field ?? (step === 't4Slips' ? 't4Slips.0.box10' : '') }] : [];
+      ? [{ step, box: problem?.field ?? (isSlip(step) ? step + '.0.' + spec(step).common[0] : '') }] : [];
   });
 }
 
-export function employeeResult(s: Employee) {
+export function calculationDraft(s: Employee) {
   if (!validEmployee(s) || pending(s).length) return;
   const values = scopeValues(s.draft, s.chosen, s.list);
   if (!values) return;
   values.pickedAll = 'true';
-  return estimate(withBlanks(s, values));
+  return withBlanks(s, values);
+}
+
+export function employeeResult(s: Employee) {
+  const draft = calculationDraft(s);
+  if (draft) return estimate(draft);
 }

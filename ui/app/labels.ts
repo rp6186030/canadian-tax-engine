@@ -1,4 +1,4 @@
-import { askPremiums } from './forms';
+export const askPremiums = 'Do you want to claim the eligible premiums in box 85 as a medical expense?';
 
 export function officialURL(address: string) {
   const url = new URL(address);
@@ -25,7 +25,8 @@ export const yearPages: [string, Record<string,string>, string[]][] = [
       farming: 'Farm crops or raise livestock?',
       rentalIncome: 'Rent out or sell a rental property?',
       t5013Slips: 'Receive a partnership slip (T5013)?',
-      t5Slips: 'Earn interest or dividends on savings or investments?',
+      t5Slips: 'Receive a T5 for interest or dividends?',
+      t3Slips: 'Receive a T3 from an investment trust?',
       t4aSlips: 'Receive a pension from work?',
       foreignPensions: 'Receive a foreign pension or U.S. Social Security?',
       t4aP: 'Get CPP benefits?',

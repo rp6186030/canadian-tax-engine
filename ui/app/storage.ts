@@ -14,7 +14,7 @@ export function localDraft(getStore: () => Store, lock?: Lock) {
   return localCopy(getStore, validDraft, lock);
 }
 
-export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T, lock?: Lock) {
+export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => data is T, lock?: Lock, upgrade?: (raw: unknown) => T | undefined) {
   // undefined means no verified read. null means a verified empty store.
   let previous: string | null | undefined;
   function load() {
@@ -27,6 +27,7 @@ export function localCopy<T>(getStore: () => Store, valid: (data: unknown) => da
       }
       let draft: unknown;
       try { draft = JSON.parse(raw); } catch { return { status: 'incompatible' } as const; }
+      if (!valid(draft) && upgrade) draft = upgrade(draft);
       if (!valid(draft)) return { status: 'incompatible' } as const;
       previous = raw;
       return { status: 'loaded', draft } as const;

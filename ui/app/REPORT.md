@@ -1,10 +1,94 @@
-# BrightTax employee flow and App 1 review
+# BrightTax slip entry and review
 
-Double-click **ui/app/dist/BrightTax.html**. This offline file estimates 2025
-Saskatchewan returns with one or more T4 slips. Other selected topics stop the
-estimate. This includes requests for separate benefits. The result page keeps
-any benefit ledger returned by the engine separate from the refund. The T4
-path does not request that ledger.
+Double-click **ui/app/dist/BrightTax.html**. Batch A covers one Saskatchewan
+resident for 2025. It accepts any combination of T4, T5, T3 and T4E slips
+and RRSP contributions, including no slips. A topic without an entry page
+still blocks the estimate. Partner, dependant, medical, tuition, separate
+donations and benefit entry pages remain outside this batch.
+
+## Batch A review fixes · December 26, 2026
+
+- The same topic triggers now reopen affected Last checks when entries, counts
+  or selection change. Always-asked answers stay. A T5 or birth-year edit
+  clears the minor's answer. The calculation copy alone derives No for adults.
+- Each slip requires opening all its numbered groups. An edit clears that slip's
+  tick. Adding or removing a neighbour preserves it. Removing the topic clears
+  its ticks. A saved confirmation for the current form survives reopening.
+- T3 box 16 is checked only in the app. T5 box 21 reaches the engine. Both
+  explain O, A and C. A needs a fresh list confirmation after each change.
+  C stops until removal or correction. Removing the last cancelled slip
+  requires confirmation and returns to Your slips.
+- Last checks shows the full lists. Joint instructions follow Yes. The T4E
+  prompt distinguishes printed zero from an unhandled amount. A single list
+  supplies each set of stop boxes, and tests compare their labels with the
+  engine's reasons.
+- Continue pauses on unticked statements. Continuing anyway records No.
+  Identical reasons appear once with links to the unticked statements.
+  The Chrome tests exercise the two-slip replacement, the minor's edited T5,
+  the foreign income refusal and each change above at 390 or 1280 px.
+
+I checked [T4013, box 16](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html)
+and the saved [2025 T3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf)
+and [T4015 Rev. 25, box 21](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4015/t4015-25e.pdf)
+on December 26, 2026. The live T4015 page is for 2026, so I used the saved 2025 guide.
+
+## App 3 batch A · December 26, 2026
+
+The form definitions live in [slips.ts](slips.ts) and [forms.ts](forms.ts).
+The same definitions drive the fields and the required answers. Every slip
+requires its own confirmation, including closed groups. Changing a slip
+clears its confirmation. Only a confirmed slip supplies blank boxes to a
+temporary copy. The draft retains printed zeros and keeps omitted topics
+available to restore. Review names the topics left out.
+
+| Entry | Fields and checks |
+| --- | --- |
+| T4 | [All reviewed codes](tests/t4-labels.test.ts), the three box 28 exemptions, the other-code question, the box 29 stop and the box 85 claim decision remain in place. |
+| T5 | Boxes 23, 13, 24–26 and 10–12 appear first. More has 14–16, 18, 21, 27 and 30. Boxes 17 and 19 stop for nonzero amounts. Boxes 22, 28 and 29 are private identifiers and never collected. |
+| T3 | Boxes 16, 18, 21 with the foreign gain footnote, 26, 49–51, 23, 32 and 39 appear first. More has 25, 34 and 42. The separate group covers 22, 24, 30, 31, 33, 35, 37, 38, 40, 41, 43, 45–48, 55 and 57. The other-code question covers unusual instructions. No personal or account identifiers are collected. |
+| Investments | Both slips ask for joint ownership, source country for foreign amounts and any unentered boxes. The last investment page uses the parsed slips to ask for treaty status by row and any required T3, joint investment, foreign income and foreign tax statements. Joint T5 interest alone gets the engine’s share guidance. |
+| T4E | Boxes 7, 14, 15 and 22 appear first. More has 17, 20, 23, 33 and 37. The engine asks one question for boxes 18, 21, 24, 26, 27, 30, 36 or an unknown code. |
+| RRSP | Schedule 7 lines 1, 2, 3 and 11 need amounts. For line 18 choose the maximum or enter an amount, including zero. A negative limit needs manual review. |
+
+The [field and parsed-input tests](tests/slips.test.ts) compare the adapter
+with every raw key for these topics and compare complete parsed inputs on
+12 returns using the production definitions. The browser also removes the
+middle of three T5s, verifies both remaining rows, exercises the royalty
+stop, and loads a version 2 draft with two T4s. Migration leaves the stored
+bytes unchanged until an edit and asks for fresh confirmations. The version 4
+copy retains both amounts across reload. Chrome also checks that an unreleased
+version 3 copy stays unreadable and unchanged.
+
+I built main at `cc41e47f` separately and typed the middle-income example
+in Chrome at 390 px. I added $5 in box 44, answered Last checks and edited
+box 44 to $15. The old file kept the GST/HST rebate answer with the slip
+tick empty. Opening those exact saved bytes in the new file kept the name,
+T4 amounts, topic selection and always-asked answers. It removed every
+conditional answer, reopened Last checks and displayed the review message.
+The slip pages show each live other-box question including its exceptions
+before Yes and No. Chrome checks the exceptions on all four slip types.
+
+The T5 help now points people to the slip for joint income, dividends,
+foreign amounts and gains. For `minorT5Dividends`, the exact engine question
+below explicitly permits No from age 18. Only the calculation copy gets
+that answer from the birth year. Changing the birth year clears the previous
+answer. Minors see the question. T3 box 21 or its foreign gain footnote and
+T5 box 18 trigger the gains questions. T3 box 18 identifies the beneficiary.
+Employer plan questions remain direct even without a T4. Schedule 7 holders
+also see the contribution question about refunds and age, even when single.
+The self-employment review from #274 is unchanged.
+
+For an empty list the hand-worked nil return and the engine both show
+nothing owing or refundable. The checklist explains which credits the CRA
+works out after filing. Filing instructions follow
+[the project’s filing guide](../../cra-submission/filing-your-own-return.md).
+
+Checked the printed 2025 CRA [T5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf),
+[T3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf),
+[T4E](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf)
+and [Schedule 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf)
+on December 26, 2026. The [three new returns](../../tests/returns/app-slips/README.md)
+were worked independently and merged unchanged from `59507de7`.
 
 ## Review of foreign pension tax for #278
 
@@ -115,15 +199,21 @@ The numbered tests are in [review.test.ts](tests/review.test.ts), except where l
 
 ## Verification
 
-[How to rerun the checks](README.md#building-and-checking-a-copy). The adapter
-round trip compares the exact entries from 625 hand-worked returns with the
+The [local job commands](README.md#building-and-checking-a-copy) ran in
+17 seconds with all 6,629 tests, three TypeScript checks and Chrome. The
+separate mutation run caught all 43 mistakes in 38 seconds. Its first pass
+missed retained ticks because invalidating the subject already blocked a
+number. The regression now checks the stored ticks and the reopened question.
+
+The adapter
+round trip compares the exact entries from 628 hand-worked returns with the
 engine input, then compares all lines and workings, reasons, checklists and
 benefits. The hand-worked return loader is test-only.
 
 Chrome opened the built file at a file URL in isolated profiles. Each example
 uses the visible controls. The browser check compares the heading, amount and
 each money or count row by form, part and line with the expected JSON. Like
-the return tests it allows an unmatched money row only if zero. It skips
+the return tests it checks the listed lines for partial worksheets. For full worksheets an unmatched money row must be zero. It skips
 worksheet ratios. Shared rows are the rows present on both sides.
 
 | Hand-worked return | Width | Expected and shown | Shared rows |
@@ -135,9 +225,22 @@ worksheet ratios. Shared rows are the rows present on both sides.
 | 10-ei-under-2000 | 1280 | $32.80 refund | 140 |
 | 11-ei-one-dollar | 390 | No refund or balance owing | 138 |
 | 03-federal-boundary with box 10 deliberately changed to QC | 390 | No amount. The reason links to box 10. | — |
+| 12-rrsp-limit | 390 | $1,375.47 refund | 159 |
+| 14-rrsp-partial | 768 | $1,351.63 refund | 159 |
+| app-slips/01-mixed | 390 | $1,503.68 owing | 184 |
+| app-slips/02-t4e-only | 768 | $1,089.32 refund | 81 |
+| app-slips/03-t5-t3-only | 1280 | $4,970.51 owing | 114 |
+| ei-social-benefits/01-zero-rate | 768 | $5,817.94 owing | 138 |
+| ei-social-benefits/02-maternity-parental | 390 | $3,194.81 owing | 139 |
+| foreign-income/02-saskatchewan-credit | 768 | $4,657.15 owing | 109 |
+| no-t4/01-no-income | 390 | No refund or balance owing | 79 |
+| no-t4/02-interest-under-basic | 390 | No refund or balance owing | 83 |
+| t3-slips/01-ordinary-fund | 1280 | $1,020.56 refund | 129 |
+| t3-slips/02-three-t3-and-t5 | 390 | $5,823.29 owing | 108 |
 
-The first example uses only the keyboard, including Tab through the topic list.
-The browser check doubles text on that path and checks for horizontal overflow.
+The first example and the T4E-only return use only the keyboard, including Tab
+through the topic list. The browser check doubles text on both paths and
+checks for horizontal overflow.
 It also exercises Back, a changed amount after an estimate, errors and focus,
 a skipped page, unsupported topics, slip removal, literal markup in a label,
 reload, closing and reopening Chrome, two tabs, blocked saving, unreadable
@@ -152,7 +255,7 @@ topic list. **More** has to be opened before the list can be confirmed.
 The confirmation covers the exact category, topic and help wording, the
 selection and the statement. An answer previously given directly stays visible.
 The app uses the [approved trigger table](../design/scope.mjs) for additional
-groups. A T4 entry or a personal answer can make a listed question direct.
+groups. Slip entries and personal answers can make a listed question direct.
 
 [scope.test.ts](tests/scope.test.ts) checks the [review table](scope-review.json)
 against the live engine wording and the topic text. A changed question or an
@@ -176,7 +279,7 @@ list confirmation to No for the other covered questions on a temporary copy.
 | `familyDividendTransfers` | Apart from investments covered by the joint investment question, did any dividends come from money or property lent or given between you and a family member? Check both directions. Include transfers through a trust and anything bought with the money. Answer yes if unsure. | Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust. |
 | `relatedBusinessDividends` | Did any dividends come directly or indirectly from a business involving a relative? Answer yes only for shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation. Listed shares are shares traded on such a stock exchange. | Dividends, with or without a slip — Include foreign companies, T4PS, capital gains dividends, private or family businesses and dividends of uncertain type. Count dividends on investments funded by a relative or by you for them, even through a trust. |
 | `sharedDividends` | Does any of this apply to your investments outside registered plans? Answer yes if any point applies or you are unsure.<br>- For a joint investment, you cannot work out what share to report.<br>- You entered a joint investment without marking it as joint, entered more or less than your share or left out a share you must report. Check income and sales even if you had no slip or the joint code was missing.<br>- You entered an amount from an investment you held for someone else, or an estate or trust was a co-owner. If your name is on an account only to help its owner and none of the money is yours, leave its income out, check that the owner reports it and answer no for this point. A fund that issued your T3 does not count as a co-owner just for issuing the slip.<br>- You owned private company shares jointly, even if you got them through employee options.<br>- You have dividends to share with someone else outside the joint amounts entered here.<br>Answer no if none apply. For joint interest, generally report your share based on how much you contributed. If only one person funded the account, do not split the interest. | Joint investments — Include any shared account, private company shares or property held for another person, and co-owners including trusts and estates. |
-| `minorT5Dividends` | Were you under 18 at the end of 2025, and did any amount in box 13 or box 14 of a T5 include dividends? Count dividends from a credit union or a mortgage investment corporation. Do not count ordinary interest. Answer no if you were 18 or older, or if these boxes contain no dividends. | T5 · Investment income — Include dividends reported as interest, including those paid to a minor. |
+| `minorT5Dividends` | Were you under 18 at the end of 2025, and did any amount in box 13 or box 14 of a T5 include dividends? Count dividends from a credit union or a mortgage investment corporation. Do not count ordinary interest. Answer no if you were 18 or older, or if these boxes contain no dividends. | T5 · Investment income — Include dividends reported as interest, including those paid to a minor. Enter joint amounts, dividends, foreign income and gains on the slip only. |
 | `otherInvestmentIncome` | Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.<br>- You received a T4PS slip, royalties or investment income outside the T3, T5013, interest, dividend and Schedule 3 amounts entered here.<br>- You had foreign employment, business or rental income, or income from a controlled foreign affiliate or foreign trust.<br>- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, pensions, support payments and Schedule 3 amounts entered here.<br>- You already reported an amount you are entering on an earlier return. Ignore T4A fees or commissions you reported in an earlier year because you count income when you earn it, if you left them out of this year's income. | Other investments, partnerships, foreign income or property — Include private loans, T4PS, royalties, foreign trusts and amounts reported in earlier years. Include any return from a relative’s private company, partnership or trust, even without a loan or slip. |
 | `interestFromPrivateDebtor` | Was any amount you enter from a T5 slip or without a slip (interest, a dividend or other income) paid by a private company, a partnership or a trust (not a mutual fund)? Do not count bank or credit union deposits, government debt or publicly traded debt. If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it. | Other investments, partnerships, foreign income or property — Include private loans, T4PS, royalties, foreign trusts and amounts reported in earlier years. Include any return from a relative’s private company, partnership or trust, even without a loan or slip. |
 | `familyTransferInterest` | Does either point apply to interest you have not already checked in the joint investment question? Include joint Canadian interest if you skipped that question. Answer yes if unsure.<br>- A relative under 18 at the end of 2025 earned interest on money or property you lent or gave them.<br>- You were under 18 at the end of 2025 and earned interest on money or property a relative lent or gave you.<br>Include transfers through a trust and anything bought with the money. Leave out interest on Canada child benefit payments deposited in the child’s name. Answer no if neither applies. | Investments funded by a relative or by you for a relative — Include interest, dividends and other payments on money or property either relative gave or lent the other. Count indirect transfers, trusts and investments in a child’s own name. |
