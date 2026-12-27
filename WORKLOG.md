@@ -2705,6 +2705,7 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Changed one expected result with coordinator approval. The T929 case with $100 pay, zero in box 26 and no CPP or CPP2 now gives an estimate because missing months cannot affect contributions. Row 4 is $10,100 including tips. Kept the stop test with pensionable pay and deductions.
 - Tested: npm test passed all 6,811 tests and type checks. The app build and Chrome suite passed. Against main 2637f8d7, all 654 returns without a positive box 16 and 288 extra cases matched byte for byte, including input checks, election visibility and complete results. All 95 scope questions matched.
 - Left or unclear: Independent returns, review, mixed checks and the app screen are separate work. Payments for earlier years and disability with retirement remain outside this calculation.
+
 ### 2026-12-26 20:30 CST - #264 - Codex gpt-6.2-sol high - reviewer
 - Did: Rechecked the P1 and P2 fixes at ab68774c and verified the final annotation-only change.
 - Tested: npm test, build, repository Chrome check, the original three routes and independent Chrome edit, reload, refund and country changes.
@@ -2764,10 +2765,12 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked the C2 fixes and the fields required in each route.
 - Tested: npm test, build, Chrome suite, seven RC210 cases and a claim round trip, receipt stop and recovery, support edit after reload, two projection tests.
 - Left or unclear: No C2 blockers at this commit. Review the pension join separately.
+
 ### 2026-12-26 21:16 CST - #285 - Codex - hand-worked CPP disability returns
 - Did: Worked five Saskatchewan returns from 2025 Schedule 8 and the T1, including the previous app return with box 21, both CPP contributions withheld in error, the six-month CPP2 offset, and Parts 4 and 5 for business income. Schedule 8 page 5 row 29 and page 9 rows 48–50 give a refund only after the applicable offsets, so return 05 has $456.37 at line 42100.
 - Tested: Separate exact arithmetic verified 166 amounts and counts, all five settlements and the pending fixture structure. All 6,800 npm tests passed. The current suite skipped the new pending fixtures.
 - Left or unclear: Rename the five files from .json.pending to .json when box 21 support lands, then compare the listed working. The five paper settlements are a $1,705.81 refund and balances of $313.00, $343.93, $13,126.79 and $2,427.30.
+
 ### 2026-12-26 21:16 CST - #285 - Codex gpt-6.3-astra high - builder
 - Did: Used T4A(P) box 21 for Schedule 8 with pay, business income or both. Documented the CRA rules, the approved zero-month row and stops. Registered the number field in the app.
 - Changed one expected result with coordinator approval. The T929 case with $100 pay, zero in box 26 and no CPP or CPP2 now gives an estimate because missing months cannot affect contributions. Row 4 is $10,100 including tips. Kept the stop test with pensionable pay and deductions.
@@ -2808,3 +2811,13 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Reviewed the pension and C2 join against both parents.
 - Tested: All 6,953 npm tests, app build, Chrome suite, six independent returns, immediate reload, three main drafts and ordinary cross-tab saves.
 - Left or unclear: The upgraded T778 draft needs the changed topic list confirmed once. No release blocker.
+
+### 2026-12-26 21:34 CST - #285 - Claude Opus 5.6 - reviewer
+- Did: Reviewed e9a2d010 against Schedule 8 pages 3 to 11, the T4A(P) page, T929 and lines 11400, 22215, 30800, 31000 and 44800. Requested changes: people with a loss or small profit and no T4 pay are refused where main gives an estimate, two messages do not lead to box 21, and the docs state our box 21 reading as the CRA's rule.
+- Tested: Own Schedule 8 calculator on 1,113 estimates with no differences. 1,552 returns without box 16 identical to main. 12 deliberate breaks, 11 noticed. All 6,811 tests, type checks, app build and Chrome suite pass. A trial patch for the refusals and messages also passes all tests.
+- Left or unclear: The three must-fixes. No CRA page read links box 21 to line A or explains the count after a late approval. The CPP Act could not be opened.
+
+### 2026-12-26 21:45 CST - #285 - Claude Opus 5.6 - reviewer
+- Did: Rechecked the three review fixes at 4e99c9c3 and approved them. Corrected two faults in my own test scripts and the figures in my first review.
+- Tested: Own Schedule 8 calculator on 1,182 distinct returns with no differences. 7,788 returns without pensionable pay and 2,016 with it, with no estimate that should have stopped. New stops against main are only the approved ones in the year of turning 65. 14 deliberate breaks, 11 noticed and 3 with no effect on amounts. All 6,869 tests, engine types, app build and Chrome suite pass.
+- Left or unclear: Two optional items, a test for blank Part 2 rows and one docs sentence. The CPP Act and the box 21 count after a late approval remain unchecked.
