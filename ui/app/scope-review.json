@@ -18,7 +18,7 @@
     "topic": "Other work payments, wage replacement or special deductions — Include grants, royalties, clergy housing, foreign work, rebates received for employment expenses or dues, unemployment top-ups, taxable benefits, premiums, wage protection, settlements, veterans’ payments and profit sharing."
   },
   "oldAgeSecurity": {
-    "ask": "Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.\n- You have an OAS benefit, supplement, repayment or tax deduction you could not enter, including a missing slip.\n- Your T4A(OAS) shows Quebec income tax in box 23.\n- You received a payment for an earlier year.",
+    "ask": "Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.\nEnter Quebec income tax deducted in T4A(OAS) box 23 separately from box 22. Both count on line 43700.\n- You have an OAS benefit, supplement, repayment or tax deduction you could not enter, including a missing slip.\n- You received a payment for an earlier year.",
     "id": "t4aOas",
     "topic": "T4A(OAS) · Old age security — Include supplements, Allowance, repayments and earlier payments, even without a slip."
   },
@@ -33,7 +33,7 @@
     "topic": "Other pensions, retirement plans, transfers or withdrawals — Include foreign plans, IRA conversions, annuities, lump sums, death payments, transfers, repayments, past-service deductions and missing or negative amounts."
   },
   "rrifExceptions": {
-    "ask": "Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.\nIgnore box 37. The slip says to leave this annuity purchase out of income and deductions.\n- There is an amount in box 18, 20, 35 or 36, or a date in box 30.\nMark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.\n- Box 22 shows a deduction in brackets.",
+    "ask": "Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.\nLeave out box 35, a direct transfer after a marriage or common-law relationship ended. Leave out the annuity purchase in box 37 and do not claim a deduction for it.\n- There is an amount in box 18, 20 or 36, or a date in box 30.\nMark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.\n- Box 22 shows a deduction in brackets.",
     "id": "t4rifSlips",
     "topic": "T4RIF · Retirement income — Include spousal RRIFs, dates, deductions and exceptions."
   },

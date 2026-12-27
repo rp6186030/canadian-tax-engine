@@ -130,6 +130,39 @@ const w = chart('23500');
 const row = (n: string) => from(w(n));
 
 describe('5000-R pp. 3–5, 7–8 and 5000-D1 pp. 2–3', () => {
+  test('T4A(OAS) box 23 alone is tax deducted outside Quebec, including a printed zero', () => {
+    const slip = (box23: unknown) => ({ t4aOas: oas({ box23 }) });
+    expect(estimate(slip(null))).toEqual(estimate({ t4aOas: oas() }));
+    for (const amount of ['0.00', '123.45']) {
+      const { result } = estimate(slip(amount));
+      check(result, t1('43700'), amount, 'Total income tax deducted (amounts from all Canadian slips)',
+        'Sum of slips: $' + amount, input('t4aOas.box23'));
+    }
+    expect(estimate(slip('123.45')).outcome).toEqual({ kind: 'refund', amount: 12345 });
+    blocked({ ...slip('123.45'), residentOfSaskatchewanAllYear: false }, 'NOT_SASKATCHEWAN_ALL_YEAR');
+    for (const bad of ['-0.01', '0.001', 1, '90071992547409.92']) invalid(slip(bad), 't4aOas.box23');
+    invalid({ t4aOas: oas({ box22: '90071992547409.91', box23: '0.01' }) }, 't4aOas.box23');
+  });
+
+  test('box 23 never changes OAS recovery, supplements or the repayment worksheet', () => {
+    for (const [box18, box20, box21, box22, noSlip] of [
+      ['9000.00', '800.00', '6000.00', '200.00', '0.00'],
+      ['9800.00', '800.00', null, '200.00', '92000.00'],
+      ['0.00', null, '0.00', null, '100000.00'],
+    ] as const) {
+      const sample = (box23: string | null) => estimate({
+        t4aOas: oas({ box18, box20, box21, box22, box23 }), otherInterest: interest(noSlip),
+      });
+      const before = sample(null);
+      const after = sample('40.01');
+      const unaffected = ({ result }: typeof before) => result.lines.filter(({ ref }) =>
+        ref.form !== 'T1' || !['43700', '48200', '167', '48400', '48500'].includes(ref.line));
+      expect(unaffected(after)).toEqual(unaffected(before));
+      if (box22) check(after.result, t1('43700'), '240.01', 'Total income tax deducted (amounts from all Canadian slips)',
+        'Sum of slips: $200.00 + $40.01', input('t4aOas.box22'), input('t4aOas.box23'));
+    }
+  });
+
   // 9,000 OAS + 5,000 CPP (4,800 retirement + 200 post-retirement) + 6,000 supplements
   // + 100 social assistance = 20,100. 25000 removes 6,100. Both taxes zero, refund both boxes 22.
   test('low-income supplements, tax withheld and CPP detail counted once', () => {
@@ -425,8 +458,8 @@ describe('slip validation and scope', () => {
   });
   test('complete slip and deduction questions, with an explicit answer when uncertain', () => {
     expect(QUESTIONS.oldAgeSecurity.ask).toBe(`Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.
+Enter Quebec income tax deducted in T4A(OAS) box 23 separately from box 22. Both count on line 43700.
 - You have an OAS benefit, supplement, repayment or tax deduction you could not enter, including a missing slip.
-- Your T4A(OAS) shows Quebec income tax in box 23.
 - You received a payment for an earlier year.`);
     expect(QUESTIONS.cppBenefits.ask).toBe(`Does any of this apply to your Canada Pension Plan (CPP) or Quebec Pension Plan (QPP) benefits? Answer yes if you are unsure.
 - You received QPP benefits.

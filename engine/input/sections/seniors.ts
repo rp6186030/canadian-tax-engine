@@ -12,22 +12,25 @@ export const turningSeventy = year(federal.values.cppTurningSeventy);
 const retirementBirthYear = year(federal.values.cppRetirementLatestBirthDate);
 export const turningSeventyOne = year(federal.values.rrspLastContributionBirthYear);
 
-const oas = ['box18', 'box20', 'box21', 'box22'] as const;
+const oas = ['box18', 'box20', 'box21', 'box22', 'box23'] as const;
 const cpp = ['box14', 'box15', 'box16', 'box18', 'box19', 'box20', 'box22'] as const;
 type Slip<K extends string> = Readonly<Record<K, Cents | null>>;
 
-function readSlip<K extends string>(keys: readonly K[], signed: readonly K[] = []) {
+function readSlip<K extends string>(keys: readonly K[], signed: readonly K[] = [], optional: readonly K[] = []) {
   return (reader: Reader, raw: unknown, path: string): Slip<K> | null | undefined => {
     if (raw === null) return null;
     const obj = reader.object(raw, path, keys);
     if (!obj) return undefined;
-    return Object.fromEntries(keys.map(key => [key, reader.money(obj, key, path, signed.includes(key)) ?? null])) as Slip<K>;
+    return Object.fromEntries(keys.map(key => {
+      const amount = optional.includes(key) ? reader.optionalMoney(obj, key, path) : reader.money(obj, key, path, signed.includes(key));
+      return [key, amount ?? null];
+    })) as Slip<K>;
   };
 }
 
 export const t4aOas: Section<Slip<typeof oas[number]> | null> = {
   none: null,
-  read: readSlip(oas, ['box18', 'box21']),
+  read: readSlip(oas, ['box18', 'box21'], ['box23']),
   reasons: (slip, path) => (slip?.box18 ?? ZERO) < ZERO ? [reasonAt(path + '.box18', {
     code: 'NEGATIVE_OAS', cra: 'T1 line 11300',
     message: 'BrightTax cannot handle a negative taxable pension in T4A(OAS) box 18. Check the slip with Service Canada.',
@@ -37,6 +40,8 @@ export const t4aOas: Section<Slip<typeof oas[number]> | null> = {
     ...(slip.box18 === null ? [] : [{ line: '11300' as const, amount: slip.box18, input: 't4aOas.box18' }]),
     ...(slip.box20 === null ? [] : [{ line: '23200' as const, amount: slip.box20, input: 't4aOas.box20' }]),
     ...(slip.box22 === null ? [] : [{ line: '43700' as const, amount: slip.box22, input: 't4aOas.box22' }]),
+    // The residence check limits estimates to Saskatchewan residents all year.
+    ...(slip.box23 === null ? [] : [{ line: '43700' as const, amount: slip.box23, input: 't4aOas.box23' }]),
   ],
 };
 
