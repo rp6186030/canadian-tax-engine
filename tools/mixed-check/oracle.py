@@ -91,7 +91,7 @@ def cpp_months(year, month, election):
     return positive(last - first + 1)
 
 
-def cpp_disability_period(data, employment, pensionable, has_business, business):
+def cpp_disability_period(data, pay, pensionable, deducted, has_business, business):
     """Schedule 8 Part 2(b), with the approved unsupported combinations."""
     slip = data.get("t4aP") or {}
     questions = data.get("questions") or {}
@@ -103,22 +103,35 @@ def cpp_disability_period(data, employment, pensionable, has_business, business)
         raise Refusal("CPP disability box 21 without benefit")
     if questions.get("cppBenefits"):
         raise Refusal("CPP benefits require review")
-    if not (disability or questions.get("cppDisabilityPension")) or not (employment or has_business):
+    if not (disability or questions.get("cppDisabilityPension")) or not (pay or deducted or has_business):
         return None, False
 
     year, month = data.get("birthYear", 1990), data.get("birthMonth", 6)
-    if year >= 2007 or year < 1960 or (year == 1960 and excluded is not None and excluded > month):
-        raise Refusal("CPP disability age")
-    if money(slip, "box14"):
-        raise Refusal("CPP disability and retirement")
-    if year == 1960 and excluded == month and month < 12 and (pensionable or business > 0):
+    if year < 1955:
+        # Part 2(g) fixes the combined count even if the disability history is unclear.
+        return 0, False
+
+    retirement = money(slip, "box14")
+    if year == 1960 and month < 12 and not pay and retirement and business > 0:
         raise Refusal("CPP retirement start")
-    if disability and excluded is not None:
+
+    # With no pay, there is nothing in Part 3 to alter the exemption. Check
+    # the rounded base and additional contributions at each Part 4 month count.
+    business_can_owe = business > LIMITS["cpp"][2] and any(
+        cpp_part4(business, count, Ledger())[2] for count in range(13))
+    uncertain_age = year >= 2007 or year < 1960 or (year == 1960 and excluded is not None and excluded > month)
+    if pay or business_can_owe:
+        if retirement:
+            if excluded is None:
+                raise Refusal("CPP disability months missing")
+            raise Refusal("CPP disability and retirement")
+        if uncertain_age:
+            raise Refusal("CPP disability age")
+    if year == 1960 and month < 12 and excluded == month and (pensionable or business > 0):
+        raise Refusal("CPP retirement start")
+    if disability and excluded is not None and not retirement and not uncertain_age:
         return 12 - excluded, False
-    # With no pensionable wages, a business at or below the exemption
-    # cannot owe CPP from Part 4 or 5. Check the printed table at every
-    # possible month count, including independent rounding of the two bands.
-    if pensionable or any(cpp_part4(business, count, Ledger())[2] for count in range(13)):
+    if pensionable or business_can_owe:
         raise Refusal("CPP disability months missing")
     return None, True
 
@@ -4175,17 +4188,20 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                                2: money(investment, "interestExpenses"),
                                3: money(investment, "otherExpenses"), 4: t1[22100]})
     cpp_deducted = boxes(t4, "box16", "box16A")
-    cpp_employment = bool(t4_pay or pensionable_pay or cpp_deducted)
+    has_pay = bool(t4_pay or pensionable_pay)
+    cpp_employment = bool(has_pay or cpp_deducted)
     own_business = (business_form, "", "9946") in out
     has_business = own_business or printed_box(t5013, "box104", "box116")
     disability_months, missing_disability = cpp_disability_period(
-        data, cpp_employment, pensionable_pay, has_business, cpp_business)
+        data, has_pay, pensionable_pay, cpp_deducted, has_business, cpp_business)
     if disability_months is not None:
         months = disability_months
     if missing_disability:
         months = None
         out.cpp_disability_months_omitted = True
-        if t1[11410] and cpp_employment and cpp_disability_rounding_only(t4, cpp_business):
+        in_rounding_band = LIMITS["cpp"][2] < cpp_business <= LIMITS["cpp"][2] + 5
+        if t1[11410] and not pensionable_pay and in_rounding_band and (
+                not cpp_employment or cpp_disability_rounding_only(t4, cpp_business)):
             out.cpp_disability_rounding_profit = cpp_business
     if cpp_retirement_start:
         raise Refusal("CPP retirement start")
@@ -4196,7 +4212,6 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                 del out[key]
     self_cpp = (0, 0, 0)
     missing_election = months and (1955 <= birth_year <= 1960 and money(data.get("t4aP"), "box14") and not election)
-    has_pay = t4_pay or pensionable_pay
     separate_month = has_business and not has_pay and election.get("month")
     unknown_business_months = has_business and (cpp_business > 0 or not has_pay) and missing_election
     if has_business and missing_disability:
