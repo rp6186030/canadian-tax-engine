@@ -11,6 +11,8 @@ test('each saved control outside the printed boxes has an explicit rule, even wh
   for (const path of [...about,...ids.map(id=>'questions.'+id), ...confirmations,...decisions,
     ...Object.keys(rrsp).map(key=>'rrsp.'+key), 'listReviewed','checked','first','last','deduction','studentLoanInterest',
     't4Slips.#.claim85','t4Slips.#.portion85','t5Slips.latest','t3Slips.latest','benefits.skippedQuestion',
+    't5007Slips.latest','t5007Slips.#.box13','taxInstalments','investmentExpenses.meetsConditions',
+    'otherInterest.joint','dividendsWithoutSlip.joint',
     't3Conditions','foreignIncomeConditions','foreignTaxConditions','jointInvestmentConditions',
     ...Object.keys(slips).flatMap(id=>isSlip(id) ? ['confirmed',spec(id).check,
       ...(spec(id).common.includes('joint') ? ['joint','treatyExempt'] : [])].map(k=>id+'.#.'+k) : [])])
@@ -100,7 +102,7 @@ const expected: Record<string,string[]> = {
   childCareOvernight:['childCare.expenses'],
   childCareDisability:['childCare.childrenWithDisability','dependentChildren.1.careGroup'],
   childCareAbroad:['residentOfSaskatchewanAllYear'],
-  childCareStudy:['comparison.T778','t4aP.box20','t4aOas.box21','t4aSlips.0.box016','t4rifSlips.1.box16','t4rspSlips.0.box28','foreignPensions.0.amount','partner.netIncome','t4Slips.1.box14','t5Slips.1.box30','childCare.otherPerson.netIncome','childCare.sameIncome','childCare.otherPerson.situation.weeks','supportPayments.received.total','supportPayments.paid.childSupport'],
+  childCareStudy:['comparison.T778','t5007Slips.0.box10','t5007Slips.1.box11','investmentExpenses.carryingCharges','otherInterest.noSlip','dividendsWithoutSlip.eligible','t4aP.box20','t4aOas.box21','t4aSlips.0.box016','t4rifSlips.1.box16','t4rspSlips.0.box28','foreignPensions.0.amount','partner.netIncome','t4Slips.1.box14','t5Slips.1.box30','childCare.otherPerson.netIncome','childCare.sameIncome','childCare.otherPerson.situation.weeks','supportPayments.received.total','supportPayments.paid.childSupport'],
   supportPaid:['supportPayments.paid.total','supportPayments.direction'],
   explorationExpenses:[],
   employmentExpenses:['t4Slips.0.box77'],
